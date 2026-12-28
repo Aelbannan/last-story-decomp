@@ -64,7 +64,7 @@ public:
     explicit CampSaveLoad(atn::Task* parent);
     virtual ~CampSaveLoad();        // slot 0, 0x80117EF4
     virtual bool Query();           // slot 1, 0x80117FE4
-    virtual void LoopExecute();     // slot 2, 0x801185E0
+    virtual void Execute();         // slot 2, 0x801185E0
     virtual void Draw();            // slot 3, 0x801189B4
     virtual void OnOpen();          // slot 5, 0x801191A0: the menu opens, name descriptive
     virtual void OnClose();         // slot 6, 0x801191A4: the menu closes, name descriptive

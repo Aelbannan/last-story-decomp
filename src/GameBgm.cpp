@@ -110,7 +110,7 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
     player->Stop(frame);
 }
 
-void GameBgm::LoopExecute() {
+void GameBgm::Execute() {
     if (mHasNext != 0 && (mState == STATE_PLAYING || mState == STATE_SILENT)) {
         mHasNext = 0;
         mSwapPlayers = 1;

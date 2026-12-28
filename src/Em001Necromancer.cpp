@@ -143,7 +143,7 @@ bool Em001Necromancer::Query() {
     if (mQueryStep == 0) {
         if (!mParamFile.IsLoading()) {
             atn::static_string<256, char> effectName("/effect/ef_sk036e.efp");
-            if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
+            if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetCurrentScene() != 0) {
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
@@ -155,7 +155,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (point != 0) {
                                 mWarpPoint.push_back(point);
                             }
@@ -164,7 +164,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (point != 0) {
                                 mReinforcePoint.push_back(point);
                             }
@@ -221,7 +221,7 @@ bool Em001Necromancer::Query() {
     return false;
 }
 
-void Em001Necromancer::LoopExecute() {
+void Em001Necromancer::Execute() {
     mTarget = mAIData.mTarget;
     mActionTimer++;
     if (mSecondMagicTimer >= 0) {

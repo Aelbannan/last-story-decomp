@@ -45,7 +45,7 @@ bool Cannon::Query() {
     return false;
 }
 
-void Cannon::LoopExecute() {
+void Cannon::Execute() {
     Update(mModel, 1);
     Update(mModelCrush, 1);
     if (mState == STATE_INIT) {

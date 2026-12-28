@@ -45,7 +45,7 @@ bool PickTask::Query() {
     return IsChildTaskAllQueried() != 0;
 }
 
-void PickTask::LoopExecute() {
+void PickTask::Execute() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
         return;
     }
@@ -91,8 +91,8 @@ void PickTask::LoopExecute() {
                     }
 
                     if (distSq < sightRadius * sightRadius) {
-                        if (diff.Dot(chara->GetFront()) >= 0.5f &&
-                            (!other->mHide || diff.Dot(other->GetFront()) > 0.0f)) {
+                        if (diff.Dot(chara->GetDirection()) >= 0.5f &&
+                            (!other->mHide || diff.Dot(other->GetDirection()) > 0.0f)) {
                             if (gColliList->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
                                                                      other->mColliCapsule.mShape.mEnd,
                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
@@ -142,7 +142,7 @@ void PickTask::LoopExecute() {
         }
 
         if (pick.mSafeAreaId > 0 || pick.mUnsafeAreaId > 0) {
-            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
             if (scene != 0) {
                 int inSafe = 0;
                 int inUnsafe = 0;

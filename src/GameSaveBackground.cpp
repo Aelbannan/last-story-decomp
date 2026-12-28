@@ -20,7 +20,7 @@ bool GameSaveBackground::Query() {
     return IsChildTaskAllQueried() != 0;
 }
 
-void GameSaveBackground::LoopExecute() {
+void GameSaveBackground::Execute() {
     int error;
 
     if (!mIsRunning) {

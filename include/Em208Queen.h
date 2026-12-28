@@ -30,7 +30,7 @@ public:
 
     virtual ~Em208Queen();                                // slot 0  0x802C7CBC
     virtual bool Query();                                 // slot 1  0x802C7D3C
-    virtual void LoopExecute();                           // slot 2  0x802C7F10
+    virtual void Execute();                               // slot 2  0x802C7F10
     virtual void Draw();                                  // slot 3  0x802C85B0
     virtual void UpdateCollision();                       // slot 6  0x802C9388
     virtual void ControlMotion();                         // slot 7  0x802C9750

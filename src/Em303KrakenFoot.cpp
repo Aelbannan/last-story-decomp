@@ -177,7 +177,7 @@ void Em303KrakenFoot::ReadParameter(const char* str, unsigned int len) {
     } while (csv.NextLine());
 }
 
-void Em303KrakenFoot::LoopExecute() {
+void Em303KrakenFoot::Execute() {
     SelectTarget();
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
@@ -553,7 +553,7 @@ void Em303KrakenFoot::UpdateCatch() {
         if (!mCaughtChara->IsDead()) {
             StartStagger();
         } else {
-            mCaughtChara->StartKnockdown(-GetFront(), -1, 0);
+            mCaughtChara->StartKnockdown(-GetDirection(), -1, 0);
             StartHoldEnd();
         }
     }
@@ -588,7 +588,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
             }
             mPosition += diff * distance;
         }
-        atn::Vector3 direction = GetFront();
+        atn::Vector3 direction = GetDirection();
         direction.y = 0.0f;
         direction.Normalize();
         atn::Vector3 back = atn::RotMatrix('y', M_PI) * diff.GetNormalize();

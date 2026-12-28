@@ -87,7 +87,7 @@ bool EnvSeManager::Query() {
     return ready != 0;
 }
 
-void EnvSeManager::LoopExecute() {
+void EnvSeManager::Execute() {
     if (mIsLoadingSoundStopping != 0 && !mLoadingSound.IsAttachedSound()) {
         mLoadingSound.Release();
         atn::SE::ReleaseExtraBank();
@@ -456,7 +456,7 @@ void EnvSeManager::ReadEnvSeFile() {
                         break;
                     }
                     if (name[0] != ';') {
-                        mLines[line].mStart = atoi(csv.GetCell());
+                        mLines[line].mStart = atoi(csv.GetCurrentCell());
                         mLines[line].mEnd = atoi(csv.GetNextCell());
                         line++;
                     }

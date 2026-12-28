@@ -20,7 +20,7 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class HealPoint : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum { STATE_INIT = 0, STATE_OFF = 1, STATE_ON = 2 };
     HealPoint(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mModel(8, 0x20), mSkill(0), mSkillEffect(0) {
@@ -34,7 +34,7 @@ public:
     }
     virtual ~HealPoint();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -47,7 +47,7 @@ public:
     static HealPoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040ED00
 
 private:
-    // Inlined in LoopExecute and ScriptTrigger; the names are descriptive.
+    // Inlined in Execute and ScriptTrigger; the names are descriptive.
     void StartSkillEffect();
     void StopSkillEffect();
     void OnEndSkillEffect(SkillEffect* effect);  // 0x8040FAA4, name descriptive

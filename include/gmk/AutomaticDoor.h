@@ -17,7 +17,7 @@ class AutomaticDoor : public GimmickCommon {
 public:
     // Values of mState. Names descriptive, from the columns PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the csv file.
     enum {
-        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_INIT = 0,          // Execute calls Start
         STATE_CLOSED = 1,
         STATE_OPEN_REQUEST = 2,
         STATE_OPEN = 3,
@@ -33,7 +33,7 @@ public:
     AutomaticDoor(atn::Task* parent, int id, int no);  // 0x803F47A0
     virtual ~AutomaticDoor();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

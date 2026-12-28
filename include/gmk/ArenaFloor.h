@@ -23,7 +23,7 @@ class ArenaFloor : public GimmickCommon {
 public:
     // Values of mState. Names descriptive: the pieces move from their places by mOffset and back.
     enum {
-        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_INIT = 0,          // Execute calls Start
         STATE_AWAY = 1,
         STATE_COME_REQUEST = 2,
         STATE_COMING = 3,
@@ -54,7 +54,7 @@ public:
     }
     virtual ~ArenaFloor();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

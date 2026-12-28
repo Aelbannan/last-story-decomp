@@ -42,7 +42,7 @@ bool Ocean::Query() {
     return false;
 }
 
-void Ocean::LoopExecute() {
+void Ocean::Execute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }

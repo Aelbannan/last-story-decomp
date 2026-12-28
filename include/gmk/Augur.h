@@ -17,7 +17,7 @@ public:
     Augur(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041EBF4
     virtual ~Augur();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool IsActive();

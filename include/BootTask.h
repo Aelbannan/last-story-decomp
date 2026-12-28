@@ -10,7 +10,7 @@ public:
     explicit BootTask(atn::Task* parent) : atn::Task(parent), mState(0) {}
     virtual ~BootTask() {}
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
 
 private:
     int mState;     // +0x48

@@ -30,7 +30,7 @@ public:
     explicit GameBgm(atn::Task* parent);
     virtual ~GameBgm();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
 
     static GameBgm* SetTask(atn::Task* parent);  // 0x8037C8C4, creates instance_ when needed
 
@@ -60,7 +60,7 @@ public:
     static GameBgm* instance_;  // 0x8087F448
 
 private:
-    // Fades a player out and keeps its position. Inlined twice in LoopExecute; the name is descriptive.
+    // Fades a player out and keeps its position. Inlined twice in Execute; the name is descriptive.
     void StopPlayer(atn::Bgm* player, int frame);
 
     int mState;            // +0x48, 1: start a change, 2: preparing, 3: old music stops, 4: starts, 5: both, 6: plays, 7: silent

@@ -57,7 +57,7 @@ public:
 
     explicit NewCampPartsStatus(NewCampTask* parent);
     virtual ~NewCampPartsStatus();                     // slot 0, 0x80526BC0
-    virtual void LoopExecute();                        // slot 2, 0x80526CC0
+    virtual void Execute();                            // slot 2, 0x80526CC0
     virtual void Draw();                               // slot 3, 0x80526D98
     virtual void SetMap(MapTask* map);                 // slot 5, 0x80526C20
     virtual void SetupLayouts();                       // slot 6, 0x80527414

@@ -164,7 +164,7 @@ int ControlCannonThrow::Execute() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetRotation().y));
                 if ((pos - mTargetPosition).GetLength() < mRadius) {
                     gmk::ScriptParam param;
                     param.mState = gmk::Cannonball::STATE_SHOT;
@@ -193,7 +193,7 @@ int ControlCannonThrow::Execute() {
         Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
         if (queen != 0 && queen->IsEating()) {
             atn::Vector3 pos =
-                queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetRotation().y));
             if ((pos - mTargetPosition).GetLength() < mRadius) {
                 queen->mIsCannonAimed = 1;
             }
@@ -209,7 +209,7 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mCursorPosition = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;
+    mCursorPosition = mOwner->GetPosition() + mOwner->GetDirection() * 30.0f;
     mRadius = mOwner->GetCannonball()->GetExplodeRadius();
     mOwner->SetSkill(0);
     mOwner->mSkillPlace.mTarget = mCursorPosition;
@@ -243,7 +243,7 @@ int ControlCannonTarget::Execute() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetRotation().y));
                 if ((pos - mCursorPosition).GetLength() < mRadius) {
                     queen->mIsCannonAimed = 1;
                 }

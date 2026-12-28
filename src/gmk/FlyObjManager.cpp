@@ -126,7 +126,7 @@ bool FlyObjManager::Query() {
     return false;
 }
 
-void FlyObjManager::LoopExecute() {
+void FlyObjManager::Execute() {
     if (mPoint->mEnable != 0 && mFlyState == 3) {
         for (unsigned int i = 0; i < mUnitNum; i++) {
             mUnits[i].Update();

@@ -47,7 +47,7 @@ public:
     FlyObjManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80427F28
     virtual ~FlyObjManager();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
     virtual int ScriptTrigger(ScriptParam* param);

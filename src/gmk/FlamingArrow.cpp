@@ -131,7 +131,7 @@ FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
     return 0;
 }
 
-void FlamingArrow::LoopExecute() {
+void FlamingArrow::Execute() {
     if (!IsActive()) {
         return;
     }
@@ -207,7 +207,7 @@ void FlamingArrow::LoopExecute() {
         return;
     }
     const db::Skill* skill = db::GetSkill(mPoint->mIntParams[0]);
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mPoint->mIntParams[1]);
+    const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mPoint->mIntParams[1]);
     atn::Vector3 target;
     if (point != 0) {
         target = point->mPosition;

@@ -60,7 +60,7 @@ public:
 
     virtual ~Em203GreaterDaemon();                        // slot 0  0x802883A4
     virtual bool Query();                                 // slot 1  0x802885EC
-    virtual void LoopExecute();                           // slot 2  0x80288E38
+    virtual void Execute();                               // slot 2  0x80288E38
     virtual void Draw();                                  // slot 3  0x80289974
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80289978
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80289C98
@@ -127,7 +127,7 @@ public:
     void ResetAction();
     void StartGroundWait();
     void StartTakeOff();
-    void UpdateGroundWait();  // action mode 14, inlined in LoopExecute (0x80288E38), the name is descriptive
+    void UpdateGroundWait();  // action mode 14, inlined in Execute (0x80288E38), the name is descriptive
     bool IsStunEnable(int mode) const;
     bool IsWaitEnd();
 

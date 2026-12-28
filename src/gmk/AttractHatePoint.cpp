@@ -76,7 +76,7 @@ void AttractHatePoint::Start() {
     ScriptTrigger(&param);
 }
 
-void AttractHatePoint::LoopExecute() {
+void AttractHatePoint::Execute() {
     if (Config::instance_->mIsDemo != 0) {
         return;
     }

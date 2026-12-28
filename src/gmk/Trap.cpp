@@ -61,7 +61,7 @@ void Trap::Start() {
     mState = STATE_WAIT;
 }
 
-void Trap::LoopExecute() {
+void Trap::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

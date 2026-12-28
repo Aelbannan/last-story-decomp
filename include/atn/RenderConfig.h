@@ -322,6 +322,7 @@ public:
     float GetMinZ() const { return mMinZ; }
     float GetMaxX() const { return mMaxX; }
     float GetMaxY() const { return mMaxY; }
+    ShadowParam& GetShadowParams() { return mShadow; }  // inlined, name in LastWorld_tools.rso, reference inferred
     float GetMaxZ() const { return mMaxZ; }
     // Inlined in 0x8048E9E0; the names are descriptive.
     int GetGammaValue() const { return mDebugParam.mGamma; }

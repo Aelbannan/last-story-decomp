@@ -62,7 +62,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(CONTROL_MODE_PROGRAM);
     SetCtrlModeSub(CTRL_SUB_ATTACK);
-    GameScene* scene = GameTask::Order()->GetScene();
+    GameScene* scene = GameTask::Order()->GetCurrentScene();
     int no = scene->FindMovePoint(mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     const gs::MovePoint* point = &scene->mMovePointList[no - 1];
     mMoveDistance = point->mPosition - mPosition;
@@ -151,7 +151,7 @@ bool Em203GreaterDaemon::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        GameScene* scene = GameTask::Order()->GetScene();
+        GameScene* scene = GameTask::Order()->GetCurrentScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             int skill;
@@ -194,7 +194,7 @@ bool Em203GreaterDaemon::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mFlyPoint.push_back(point);
                         }
@@ -203,14 +203,14 @@ bool Em203GreaterDaemon::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mHoverPoint.push_back(point);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "CenterPoint") == 0) {
                     int id = atn::atoi(csv.GetNextCell());
-                    mCenterPoint = GameTask::Order()->GetScene()->FindPoint(id);
+                    mCenterPoint = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                 } else if (strcmp(cell, "1stStepSkill") == 0) {
                     do {
                         skill = atn::atoi(csv.GetNextCell());
@@ -254,7 +254,7 @@ bool Em203GreaterDaemon::Query() {
             } while (csv.NextLine());
         }
         ClearTargetLines();
-        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(1001);
+        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(1001);
         if (point != 0) {
             mCenterPosition = point->mPosition;
         } else {
@@ -283,7 +283,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     mGroundTimer++;
 }
 
-void Em203GreaterDaemon::LoopExecute() {
+void Em203GreaterDaemon::Execute() {
     UpdateTarget();
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -589,37 +589,41 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
     }
     int route[4];  // numbers of the points: the last one, the start, the end, the next one
     if (mActionMode == ACTION_MODE_FLY) {
-        int start = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
-        int end = GameTask::Order()->GetScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
+        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
+                                                                        -1.0f, 1);
+        int end = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2,
+                                                                      -1.0f, 1);
         route[1] = mRoutePoint;
         route[0] = mPrevRoutePoint;
-        route[2] = GameTask::Order()->GetScene()->GetNextPoint(route[1], end);
+        route[2] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], end);
         if (route[2] == 0) {
-            route[2] = GameTask::Order()->GetScene()->GetNextPoint(route[1], start);
+            route[2] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], start);
         }
         mNextRoutePoint = route[2];
-        route[3] = GameTask::Order()->GetScene()->GetNextPoint(route[2], end);
+        route[3] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[2], end);
         if (route[3] == 0) {
-            route[3] = GameTask::Order()->GetScene()->GetNextPoint(route[1], start);
+            route[3] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], start);
         }
     } else if (mActionMode == ACTION_MODE_FLY_2) {
-        int start = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-        int end = GameTask::Order()->GetScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
+        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 1,
+                                                                        -1.0f, 1);
+        int end = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1,
+                                                                      -1.0f, 1);
         route[1] = mRoutePoint;
         route[0] = mPrevRoutePoint;
-        route[2] = GameTask::Order()->GetScene()->GetNextPoint(route[1], end);
+        route[2] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], end);
         if (route[2] == 0) {
             route[2] = start;
         }
         mNextRoutePoint = route[2];
-        route[3] = GameTask::Order()->GetScene()->GetNextPoint(route[2], end);
+        route[3] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[2], end);
         if (route[3] == 0) {
             route[3] = start;
         }
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i] = GameTask::Order()->GetScene()->mMovePointList[route[i] - 1].mPosition;
+        points[i] = GameTask::Order()->GetCurrentScene()->mMovePointList[route[i] - 1].mPosition;
     }
     if (curve != 0) {
         (points[2] - points[1]).GetLength();  // the result is not used
@@ -641,9 +645,10 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
         mRouteRate = 0.0f;
     }
     if (mDebugDisp != 0) {
-        int no = GameTask::Order()->GetScene()->FindMovePoint(mTarget->GetPosition(), GetColliMask(), 0, 1, -1.0f, 1);
-        atn::DrawHelper::instance_->DrawLineSphere(GameTask::Order()->GetScene()->mMovePointList[no - 1].mPosition,
-                                                   10.0f, 10000.0f, 0xFF0000FF);
+        int no = GameTask::Order()->GetCurrentScene()->FindMovePoint(mTarget->GetPosition(), GetColliMask(), 0, 1,
+                                                                     -1.0f, 1);
+        atn::DrawHelper::instance_->DrawLineSphere(
+            GameTask::Order()->GetCurrentScene()->mMovePointList[no - 1].mPosition, 10.0f, 10000.0f, 0xFF0000FF);
     }
 }
 
@@ -739,7 +744,7 @@ void Em203GreaterDaemon::SelectGroundAction(int force) {
         direction.Normalize();
     }
     float limit = -0.5f;
-    atn::Vector3 front(GetFront());
+    atn::Vector3 front(GetDirection());
     if (direction.Dot(front) > limit) {
         if (length <= 45.0f + mClawID->mEffect.mRange) {
             if (force == 0 || mActionTimer > mGrandAttackTime) {
@@ -776,7 +781,8 @@ void Em203GreaterDaemon::UpdateFly() {
             mRotation.y += mTurnAngle / end;
         }
     } else if (mActionState == 1) {
-        int no = GameTask::Order()->GetScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
+        int no = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2,
+                                                                     -1.0f, 1);
         if (mNextRoutePoint == no && mFlownDistance > mFlyingDist) {
             if (mLowHp != 0) {
                 if (GameTask::Order()->GetLocalFlag(20) == 0) {
@@ -789,7 +795,7 @@ void Em203GreaterDaemon::UpdateFly() {
                 mModel.SetMotion(0, 0x144, 0.0f, 0, 0, 0.1f, 1);
                 mActionState = 2;
                 mFlownDistance = 0.0f;
-                GameScene* scene = GameTask::Order()->GetScene();
+                GameScene* scene = GameTask::Order()->GetCurrentScene();
                 int end = scene->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
                 mMoveDistance = scene->mMovePointList[end - 1].mPosition - mPosition;
                 mTurnAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPosition - mFlightEndPoint->mPosition).y - mRotation.y);
@@ -802,7 +808,7 @@ void Em203GreaterDaemon::UpdateFly() {
         if (mModel.GetMotionFrame(0) >= end) {
             StartAirWait();
             mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
-            GameScene* scene = GameTask::Order()->GetScene();
+            GameScene* scene = GameTask::Order()->GetCurrentScene();
             int no = scene->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
             mPosition = scene->mMovePointList[no - 1].mPosition;
         } else {
@@ -1048,7 +1054,7 @@ void Em203GreaterDaemon::UpdateClaw() {
     if ((mModel.GetMotionFrame(0) > 36.0f && mModel.GetMotionFrame(0) < 40.0f) ||
         (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
-        position += GetFront() * 20.0f;
+        position += GetDirection() * 20.0f;
         BattleTask::Order()->Attack(0, 0, this, mClawID, mHitId, 0.0f, 30, -1);
     } else {
         mHitId = BattleTask::Order()->GetHitId();
@@ -1235,8 +1241,10 @@ void Em203GreaterDaemon::StartFly() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
-    mRoutePoint = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
-    mPrevRoutePoint = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
+    mRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
+                                                                      -1.0f, 1);
+    mPrevRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
+                                                                          -1.0f, 1);
     mMoveDistance = mFlightStartPoint->mPosition - mPosition;
     mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
     mTurnAngle = -PI / 2.0f;
@@ -1625,7 +1633,7 @@ atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetOffset(float rotationY) co
 atn::Vector3 Em203GreaterDaemon::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position(mModel.GetNodeMatrix("head")->GetTranslation());
     position.y += 5.0f;
-    position += GetFront() * 7.0f;
+    position += GetDirection() * 7.0f;
     return position;
 }
 

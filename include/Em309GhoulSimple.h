@@ -53,7 +53,7 @@ public:
 
     virtual ~Em309GhoulSimple() {}                        // slot 0  0x8030A07C
     virtual bool Query();                                 // slot 1  0x80305EDC
-    virtual void LoopExecute();                           // slot 2  0x8030646C
+    virtual void Execute();                               // slot 2  0x8030646C
     virtual void Draw();                                  // slot 3  0x803066F0
     virtual void UpdateCollision();                       // slot 6  0x80308D14
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80309E6C

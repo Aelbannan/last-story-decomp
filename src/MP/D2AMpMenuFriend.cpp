@@ -219,7 +219,7 @@ void D2AMpMenuFriend::EndPrevState() {
     }
 }
 
-void D2AMpMenuFriend::LoopExecute() {
+void D2AMpMenuFriend::Execute() {
     if (mSkip != 0) {
         mSkip = 0;
         return;

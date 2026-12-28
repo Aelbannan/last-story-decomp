@@ -167,7 +167,7 @@ void Em303KrakenFootMp::ReadParameter(const char* str, unsigned int len) {
     } while (csv.NextLine());
 }
 
-void Em303KrakenFootMp::LoopExecute() {
+void Em303KrakenFootMp::Execute() {
     if (IsLiving()) {
         mDeathStarted = false;
     }

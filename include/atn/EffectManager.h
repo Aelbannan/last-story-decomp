@@ -102,7 +102,7 @@ public:
 
     EffectManager(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);  // 0x80239828
     virtual ~EffectManager();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void Render(RenderManager* renderManager);  // 0x80239D1C
 

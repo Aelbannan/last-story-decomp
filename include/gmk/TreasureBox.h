@@ -18,9 +18,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class TreasureBox : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
-        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_INIT = 0,          // Execute calls Start
         STATE_CLOSED = 1,
         STATE_OPEN_REQUEST = 2,  // closes the box if mLocData is set
         STATE_OPENING = 3,
@@ -35,7 +35,7 @@ public:
     }
     virtual ~TreasureBox();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

@@ -27,7 +27,7 @@ public:
     PassBoard(atn::Task* parent, int id, int no);  // inlined in SetTask
     virtual ~PassBoard();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -38,8 +38,8 @@ public:
     virtual void SetMindows(atn::MindowsFolder* folder);
     virtual void SetGimmickState(int state);
 
-    void UpdateColli();  // inlined in LoopExecute, name is descriptive
-    void PlaySE(const atn::Vector3& position);  // inlined in LoopExecute (stack slot of the handle), descriptive
+    void UpdateColli();  // inlined in Execute, name is descriptive
+    void PlaySE(const atn::Vector3& position);  // inlined in Execute (stack slot of the handle), descriptive
 
     static PassBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042D628
 

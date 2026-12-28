@@ -220,7 +220,7 @@ void NandManager::StartSave() {
     }
 }
 
-void NandManager::LoopExecute() {
+void NandManager::Execute() {
     switch (mState) {
         case STATE_WAIT:
             if (mWait > 0) {

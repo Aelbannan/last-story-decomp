@@ -297,8 +297,8 @@ bool LastCocoonImago::Query() {
         atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonImago");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0) {
-            if (GameTask::instance_->GetScene() != 0) {
-                mPoint2 = GameTask::instance_->GetScene()->FindPoint(2);
+            if (GameTask::instance_->GetCurrentScene() != 0) {
+                mPoint2 = GameTask::instance_->GetCurrentScene()->FindPoint(2);
             }
         }
         mTurnRate = 0.02f;
@@ -318,7 +318,7 @@ bool LastCocoonImago::Query() {
     return false;
 }
 
-void LastCocoonImago::LoopExecute() {
+void LastCocoonImago::Execute() {
     if (mGimmick28060 == 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
             if (gimmick->mId == 28060 && gimmick->mNo == 100) {

@@ -55,7 +55,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
             mPersons[index].mDestPoint = point;
             mPersons[index].mNpc = 0;
             mPersons[index].mDirection = atn::Vector3(0.0f, (float)(rand() % 1001) / 1000.0f * 2.0f - 1.0f, 0.0f);
-            mPersons[index].mPosition = GameTask::instance_->GetScene()->GetRandomMovePosition(point);
+            mPersons[index].mPosition = GameTask::instance_->GetCurrentScene()->GetRandomMovePosition(point);
             mPersons[index].mDPos = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
@@ -70,8 +70,8 @@ bool CrowdSimulation::Query() {
     return IsChildTaskAllQueried();
 }
 
-void CrowdSimulation::LoopExecute() {
-    GameScene* scene = GameTask::instance_->GetScene();
+void CrowdSimulation::Execute() {
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (!scene->IsQueriedTask()) {
         return;
     }

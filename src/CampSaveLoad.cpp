@@ -292,7 +292,7 @@ inline void CampSaveLoad::UpdateSlot() {
 }
 
 // 0x801185E0
-void CampSaveLoad::LoopExecute() {
+void CampSaveLoad::Execute() {
     UpdateSlot();
     if (atn::Pad::instance_ == 0) {
         return;
@@ -624,7 +624,7 @@ void CampSaveLoad::UpdateAccess() {
     if (mAccessType == ACCESS_FILE) {
         if (mIsLoad == 0) {
             GameSaveBackground* background = mSaveTask->mBackground;
-            if (!background->mIsRunning) {
+            if (!background->IsProcessing()) {
                 if (background->GetLastError() == 0) {
                     SetSlot(mSlot, mSaveTask->mHeaders[mSlot]);
                     SetState(STATE_SAVED, 0);
@@ -640,7 +640,7 @@ void CampSaveLoad::UpdateAccess() {
             }
         } else {
             GameLoadBackground* background = mLoadTask->mBackground;
-            if (!background->mIsRunning) {
+            if (!background->IsProcessing()) {
                 if (background->GetLastError() != 0) {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
@@ -650,7 +650,7 @@ void CampSaveLoad::UpdateAccess() {
                     mWarning = 1;
                 } else {
                     mLoadTask->MakeSaveData(mSlot);
-                    if (GetHeader(mSlot).IsBroken() || GameLoadTask::saveData_->IsBroken()) {
+                    if (GetHeader(mSlot).IsBroken() || GameLoadTask::GetSaveData()->IsBroken()) {
                         SetState(STATE_WARNING, 1);
                         PlaySystemSe(11);
                         if (mCampInfo2 != 0) {
@@ -673,7 +673,7 @@ void CampSaveLoad::UpdateAccess() {
     } else {
         if (mIsLoad == 0) {
             GameSaveBackground* background = mSaveTask->mBackground;
-            if (!background->mIsRunning) {
+            if (!background->IsProcessing()) {
                 if (background->GetLastError() == 0) {
                     SetSlot(mSlot, mSaveTask->mHeaders[mSlot]);
                     SetState(STATE_DELETED, 0);
@@ -689,7 +689,7 @@ void CampSaveLoad::UpdateAccess() {
             }
         } else {
             GameLoadBackground* background = mLoadTask->mBackground;
-            if (!background->mIsRunning) {
+            if (!background->IsProcessing()) {
                 if (background->GetLastError() == 0) {
                     SetSlot(mSlot, mLoadTask->mHeaders[mSlot]);
                     SetState(STATE_DELETED, 0);

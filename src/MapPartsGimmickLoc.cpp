@@ -133,7 +133,7 @@ bool MapPartsGimmickLoc::Query() {
 }
 
 // The early return follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-void MapPartsGimmickLoc::LoopExecute() {
+void MapPartsGimmickLoc::Execute() {
     if (!mVisible) {
         return;
     }

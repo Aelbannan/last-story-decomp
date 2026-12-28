@@ -132,7 +132,7 @@ inline int Em203GreaterDaemonRed::SelectFarPoint() {
         return 0;
     }
     FindNearHoverPoint(1);
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mNextHoverPoint = &scene->mMovePointList[no - 1];
     if (mNearestHoverPoint == 0 || mNextHoverPoint == 0 || mNearestHoverPoint == mNextHoverPoint) {
@@ -207,7 +207,7 @@ bool Em203GreaterDaemonRed::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -333,7 +333,7 @@ bool Em203GreaterDaemonRed::Query() {
     return false;
 }
 
-void Em203GreaterDaemonRed::LoopExecute() {
+void Em203GreaterDaemonRed::Execute() {
     if (GameTask::instance_->GetLocalFlag(230) == 1) {
         GameTask::instance_->SetLocalFlag(230, 2);
         GameTask* game = GameTask::instance_;
@@ -758,7 +758,7 @@ void Em203GreaterDaemonRed::SelectGroundAction(int force) {
         started = true;
     } else {
         float limit = mActionMode == ACTION_MODE_GROUND_TURN ? 0.0f : 0.5f;
-        atn::Vector3 front(GetFront());
+        atn::Vector3 front(GetDirection());
         if (direction.Dot(front) > limit) {
             if (length <= 40.0f + mClawID[mLvDown]->mEffect.mRange) {
                 if (force == 0 || mActionTimer > mGrandAttackTime) {
@@ -1036,7 +1036,7 @@ void Em203GreaterDaemonRed::UpdateClaw() {
     } else if ((mModel.GetMotionFrame(0) > 36.0f && mModel.GetMotionFrame(0) < 40.0f) ||
                (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
-        position += GetFront() * 20.0f;
+        position += GetDirection() * 20.0f;
         BattleTask::instance_->Attack(0, 0, this, mClawID[mLvDown], mHitId, 0.0f, 30, -1);
     } else {
         mHitId = BattleTask::instance_->GetHitId();
@@ -1080,7 +1080,7 @@ void Em203GreaterDaemonRed::UpdateBreath() {
         mBreathTimer = 33;
         mBreathHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
-        position += GetFront() * 20.0f;
+        position += GetDirection() * 20.0f;
         position.y = 0.0f;
         mBreathStart = position;
         mBreathRotation = mRotation;
@@ -1271,7 +1271,7 @@ void Em203GreaterDaemonRed::UpdateSpecialAttacked() {
             direction.Normalize();
             mPosition -= direction * 0.5f;
             mPosition.y += 2.5f;
-            atn::Vector3 front(GetFront());
+            atn::Vector3 front(GetDirection());
             direction = atn::Lerp(front, direction, 0.3f);
             if (frame > 10.0f) {
                 mModel.SetMotionSpeed(0, 0.25f);
@@ -1496,7 +1496,7 @@ int Em203GreaterDaemonRed::FindNearHoverPoint(int unused) {
             index = i;
         }
     }
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mNearestHoverPoint = &scene->mMovePointList[no - 1];
     return 1;
@@ -1529,7 +1529,7 @@ atn::Vector3 Em203GreaterDaemonRed::GetMeteorCameraTargetOffset(float rotationY)
 atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position(mModel.GetNodeMatrix("head")->GetTranslation());
     position.y += 10.0f;
-    position += GetFront() * 10.0f;
+    position += GetDirection() * 10.0f;
     return position;
 }
 

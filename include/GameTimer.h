@@ -12,7 +12,7 @@ public:
     explicit GameTimer(atn::Task* parent) : atn::Task(parent), mState(0), mTime(0), mEndTime(0), mCountDown(1) {}
     virtual ~GameTimer();        // slot 0, 0x803CE550
     virtual bool Query();        // slot 1, 0x803CE5B0
-    virtual void LoopExecute();  // slot 2, 0x803CE5DC
+    virtual void Execute();  // slot 2, 0x803CE5DC
     virtual void Draw();         // slot 3, 0x803CE684
 
     // 0x803CE4B0. Named like the creators in LastWorld_tools.rso.

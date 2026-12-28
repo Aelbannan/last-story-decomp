@@ -99,7 +99,7 @@ inline bool Brazier::CheckCrush() {
     return false;
 }
 
-void Brazier::LoopExecute() {
+void Brazier::Execute() {
     if (mPoint != 0) {
         if (mIsEnabled != mPoint->mEnable) {
             if (mIsEnabled != 0) {

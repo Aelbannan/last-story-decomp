@@ -128,7 +128,7 @@ void LoadMapLink() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkJumpLine* line = &sJumpLines[index];
-                line->mSceneNo = atoi(csv.GetCell());
+                line->mSceneNo = atoi(csv.GetCurrentCell());
                 line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();
@@ -189,7 +189,7 @@ void LoadMapLink() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkDispLine* line = &sDispLines[index];
-                line->mSceneNo = atoi(csv.GetCell());
+                line->mSceneNo = atoi(csv.GetCurrentCell());
                 line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();

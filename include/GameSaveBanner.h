@@ -19,7 +19,7 @@ public:
     GameSaveBanner(atn::Task* parent, GameSaveBackground* background);
     virtual ~GameSaveBanner();   // slot 0, 0x803B9140
     virtual bool Query();        // slot 1, 0x803B91DC
-    virtual void LoopExecute();  // slot 2, 0x803B97C4
+    virtual void Execute();  // slot 2, 0x803B97C4
 
     // 0x803B9044. Named like the creators in LastWorld_tools.rso.
     static GameSaveBanner* SetTask(atn::Task* parent, GameSaveBackground* background);

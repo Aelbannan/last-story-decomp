@@ -38,7 +38,7 @@ void LoadBgmIdTable() {
         cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && (int)strlen(cell) != 0 && atoi(cell) > 0) {
             BgmIdTable& table = sBgmIds[index];
-            table.mId = atoi(csv.GetCell());
+            table.mId = atoi(csv.GetCurrentCell());
             sprintf(table.mName, "%s", csv.GetNextCell());
             csv.GetNextCell();
             table.mKeepsPosition = atoi(csv.GetNextCell());

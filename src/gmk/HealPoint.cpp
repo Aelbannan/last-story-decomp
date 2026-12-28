@@ -52,7 +52,7 @@ void HealPoint::Start() {
     ScriptTrigger(&param);
 }
 
-void HealPoint::LoopExecute() {
+void HealPoint::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

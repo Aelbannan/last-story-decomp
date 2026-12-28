@@ -29,7 +29,7 @@ public:
     virtual ~D2A_TaskInstanceBase();
 
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     // 0x801F69A8 <32, 8>

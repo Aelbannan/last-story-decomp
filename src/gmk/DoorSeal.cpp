@@ -48,7 +48,7 @@ void DoorSeal::Start() {
     ScriptTrigger(&param);
 }
 
-void DoorSeal::LoopExecute() {
+void DoorSeal::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

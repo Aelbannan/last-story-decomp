@@ -290,7 +290,7 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                     } else {
                         list.Add(name);
                     }
-                    list.mStrings[list.mCount - 1].mType = 1;
+                    list.mStrings[list.GetCount() - 1].mType = 1;
                     count++;
                     if (flags & FileList::LIST_RECURSIVE) {
                         if ((*last = new (MEMORY_TAG_1, "", "", 0) DirectoryNode) == 0) {
@@ -308,7 +308,7 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                     } else {
                         list.Add(name);
                     }
-                    list.mStrings[list.mCount - 1].mType = 2;
+                    list.mStrings[list.GetCount() - 1].mType = 2;
                     count++;
                 }
             }

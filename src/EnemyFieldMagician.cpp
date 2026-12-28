@@ -30,7 +30,7 @@ inline void EnemyFieldMagician::SetFieldColli(bool field, bool weak) {
 // Plays an effect of the field in front of the magician.
 inline void EnemyFieldMagician::PlayFieldEfp(int index) {
     atn::Vector3 position = mPosition;
-    position += GetFront() * 10.0f;
+    position += GetDirection() * 10.0f;
     position.y += 15.0f;
     atn::eff::nbEffGroup(mFieldEfps, 0);
     atn::EffectManager::instance_->PlayEfp(mFieldEfps[index], position, mRotation, 1.0f);
@@ -147,7 +147,7 @@ void EnemyFieldMagician::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void EnemyFieldMagician::LoopExecute() {
+void EnemyFieldMagician::Execute() {
     bool unuse = false;
     if (mFieldUnuseLocalFlag >= 0 && GameTask::instance_ != 0 &&
         GameTask::instance_->GetLocalFlag(mFieldUnuseLocalFlag) == 1) {
@@ -214,7 +214,7 @@ void EnemyFieldMagician::LoopExecute() {
                 Update();
                 UpdateStatus();
             } else {
-                LoopExecuteChara();
+                ExecuteChara();
             }
             break;
     }
@@ -331,7 +331,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
             atn::Vector3 direction = info.mDirection;
             direction.y = 0.0f;
             direction.Normalize();
-            if (direction.Dot(-GetFront()) >= 0.0f) {
+            if (direction.Dot(-GetDirection()) >= 0.0f) {
                 bool weak = mWeakFieldTimer > 0;
                 bool damage = false;
                 if (info.mSkill->mType == db::Skill::TYPE_MAGIC && info.mSkill->mAttributes[2] < 0.1f) {
@@ -368,7 +368,7 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
                 mCtrlModeSub == CTRL_SUB_DAMAGE) {
                 if (info.mForce.GetSquareLength() < 16.0f) {
                     if (info.mForce.GetSquareLength() < 0.00001f) {
-                        info.mForce = -GetFront();
+                        info.mForce = -GetDirection();
                     } else {
                         info.mForce.Normalize();
                     }

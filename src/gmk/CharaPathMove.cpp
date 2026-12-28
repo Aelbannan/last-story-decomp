@@ -78,7 +78,7 @@ void CharaPathMove::Start() {
     }
 }
 
-void CharaPathMove::LoopExecute() {
+void CharaPathMove::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }
@@ -237,7 +237,7 @@ void CharaPathMove::PathChara::Update(int isPreMove) {
                 mChara->SetRotation(rot);
                 atn::Vector3 pos = mChara->mPosition;
                 float speed = mSpeed;
-                pos += mChara->GetFront() * speed;
+                pos += mChara->GetDirection() * speed;
                 mChara->mPosition = pos;
                 if (dist < 10.0f) {
                     mNextPoint++;

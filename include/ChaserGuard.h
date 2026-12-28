@@ -19,10 +19,10 @@ public:
     ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x8017CB9C
 
     virtual ~ChaserGuard();      // slot 0, 0x8017D000
-    virtual void LoopExecute();  // slot 2, 0x8017D0B0
+    virtual void Execute();  // slot 2, 0x8017D0B0
     virtual void Draw();         // slot 3, 0x8017D138
 
-    void UpdateState();          // 0x8017D13C, name descriptive: called by LoopExecute: runs the state and draws the debug display
+    void UpdateState();          // 0x8017D13C, name descriptive: called by Execute: runs the state and draws the debug display
     void UpdateChase();          // 0x8017E650, name descriptive: state 1
     void UpdateCaught();         // 0x8017E9D8, name descriptive: state 3
     void UpdateLost();           // 0x8017F118, name descriptive: state 4

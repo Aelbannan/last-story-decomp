@@ -82,7 +82,7 @@ bool DropItem::Query() {
     return false;
 }
 
-void DropItem::LoopExecute() {
+void DropItem::Execute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }

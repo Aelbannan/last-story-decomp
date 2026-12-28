@@ -94,7 +94,7 @@ inline void PassBoard::PlaySE(const atn::Vector3& position) {
     atn::SE::Play(sPassBoardSe, position, 1.0f, 0, -1);
 }
 
-void PassBoard::LoopExecute() {
+void PassBoard::Execute() {
     if (mState == 0) {
         Start();
     }

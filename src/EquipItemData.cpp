@@ -18,12 +18,12 @@ EquipItemData::EquipItemData(atn::CsvTab* csv)
         mModel.LoadRequest(name, 0);
         mNodeNo = atn::crc32(csv->GetNextCell());
         if (strcmp(csv->GetNextCell(), "") != 0) {
-            mScale.x = atn::atof(csv->GetCell());
+            mScale.x = atn::atof(csv->GetCurrentCell());
             mScale.y = atn::atof(csv->GetNextCell());
             mScale.z = atn::atof(csv->GetNextCell());
         }
         if (strcmp(csv->GetNextCell(), "") != 0) {
-            mIsVisible = atn::atoi(csv->GetCell()) != 0;
+            mIsVisible = atn::atoi(csv->GetCurrentCell()) != 0;
         }
         mState = STATE_MODEL;
     }

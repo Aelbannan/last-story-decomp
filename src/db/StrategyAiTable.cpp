@@ -54,7 +54,7 @@ void LoadStrategyAiTable() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';' && cell[0] != '#') {
             StrategyAi* ai = &sTable[index];
-            ai->mNo = atoi(csv.GetCell());
+            ai->mNo = atoi(csv.GetCurrentCell());
             csv.GetNextCell();
             ai->mType = GetType(csv.GetNextCell());
             for (int i = 0; i < 6; i++) {

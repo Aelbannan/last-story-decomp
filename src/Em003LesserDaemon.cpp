@@ -389,7 +389,7 @@ inline void Em003LesserDaemon::UpdateChildDamaged() {
     ControlAction();
 }
 
-void Em003LesserDaemon::LoopExecute() {
+void Em003LesserDaemon::Execute() {
     ClearEnemyHate();
     mTargetChanged = 0;
     mAIData.mPrevTarget = mAIData.mTarget;
@@ -686,7 +686,7 @@ void Em003LesserDaemon::ControlMotion() {
         mModel.SetMotionSpeed(0, 1.0f);
         return;
     }
-    atn::Vector3 forward = GetFront();
+    atn::Vector3 forward = GetDirection();
     atn::Vector3 direction = mVelocity;
     direction.Normalize();
     float dot = forward.Dot(direction);
@@ -990,7 +990,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
                 control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
-                atn::Vector3 forward = GetFront();
+                atn::Vector3 forward = GetDirection();
                 forward.y += 1.0f;
                 forward.Normalize();
                 int count = 3;
@@ -998,7 +998,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
                     atn::Vector3 direction;
                     direction = forward;
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
-                    atn::Vector3 axis = GetFront();
+                    atn::Vector3 axis = GetDirection();
                     direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetTarget();
@@ -1222,7 +1222,7 @@ void Em003LesserDaemon::StartBarrier() {
     // The three change places in a triangle. Everyone gets a goal and then a point to dash to.
     int no = rand() % 3;
     int action = mNextActionMode;
-    atn::Vector3 forward = GetFront();
+    atn::Vector3 forward = GetDirection();
     atn::Vector3 side(20.0f, 0.0f, 0.0f);
     side.Transform(atn::RotMatrix('y', mRotation.y));
     atn::Vector3 position[3];

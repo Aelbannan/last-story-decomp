@@ -327,10 +327,10 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
     if (parent != 0 && instance_ == 0) {
         if (stageSelectData_.mEnable != 0) {
             instance_ = new (MEMORY_TAG_1, "", "", 0) GameTask(parent, stageSelectData_.mOption);
-        } else if (GameLoadTask::saveData_ != 0) {
-            const GameSceneSaveData::MapInfo& mapInfo = GameLoadTask::saveData_->mMap.mMapInfo;
+        } else if (GameLoadTask::GetSaveData() != 0) {
+            const GameSceneSaveData::MapInfo& mapInfo = GameLoadTask::GetSaveData()->mMap.mMapInfo;
             Option saveOption(mapInfo.mType, mapInfo.mId, mapInfo.mSubId);
-            saveOption.mSaveData = GameLoadTask::saveData_;
+            saveOption.mSaveData = GameLoadTask::GetSaveData();
             instance_ = new (MEMORY_TAG_1, "", "", 0) GameTask(parent, saveOption);
             if (GameLoadTask::saveData_ != 0) {
                 delete GameLoadTask::saveData_;
@@ -434,9 +434,9 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (atn::AudioDevice::Order() != 0) {
         if (IsTownLikeMap(option.mMapType, option.mMapId, option.mMapSubId)) {
-            atn::AudioDevice::Order()->SetSoundHeap(GetGameSoundHeapSize());
+            atn::AudioDevice::Order()->SetSoundHeap(GameSoundControl::GetSoundHeapSizeTown());
         } else {
-            atn::AudioDevice::Order()->SetSoundHeap(GetBootSoundHeapSize());
+            atn::AudioDevice::Order()->SetSoundHeap(GameSoundControl::GetSoundHeapSizeDungeon());
         }
     }
     if (!HasNoBattleUI(option.mMapType, option.mMapId, option.mMapSubId)) {
@@ -857,7 +857,7 @@ bool GameTask::IsTownMap() const {
     return false;
 }
 
-// The functions below are inlined in LoopExecute; their names are descriptive.
+// The functions below are inlined in Execute; their names are descriptive.
 
 // Can the characters of the next map be loaded before the scene ends.
 static bool CanPreload(int oldMapType, int mapType, int mapId, int mapSubId) {
@@ -897,7 +897,7 @@ inline void GameTask::UpdateTasks(int num) {
     int pause = mFlags & TASK_FLAG_PAUSE;
     SetTaskPause(0);
     while (num > 0) {
-        ExecuteRoot();
+        LoopExecute();
         atn::EffectManager::instance_->UpdateEfpInfo(0, 0, -1);
         atn::EffectManager::instance_->UpdateEff();
         num--;
@@ -907,7 +907,7 @@ inline void GameTask::UpdateTasks(int num) {
 }
 
 // 0x80368280
-void GameTask::LoopExecute() {
+void GameTask::Execute() {
     mPlayTime++;
     mPlayTime = mPlayTime < 107999970 ? mPlayTime : 107999970;  // 999:59:59
     if (mSaveWait != 0) {
@@ -939,7 +939,7 @@ void GameTask::LoopExecute() {
                     int charaId;
                     for (int i = 0; (charaId = table->mCharaIds[i]) >= 0; i++) {
                         if (charaId >= 199900 && charaId <= 199999) {
-                            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
+                            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
                         }
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
@@ -1097,9 +1097,9 @@ void GameTask::LoopExecute() {
                 int newHeap = IsTownLikeMap(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
                 if (oldHeap != newHeap) {
                     if (newHeap != 0) {
-                        atn::AudioDevice::Order()->SetSoundHeap(GetGameSoundHeapSize());
+                        atn::AudioDevice::Order()->SetSoundHeap(GameSoundControl::GetSoundHeapSizeTown());
                     } else {
-                        atn::AudioDevice::Order()->SetSoundHeap(GetBootSoundHeapSize());
+                        atn::AudioDevice::Order()->SetSoundHeap(GameSoundControl::GetSoundHeapSizeDungeon());
                     }
                 }
             }
@@ -1372,7 +1372,7 @@ void GameTask::LoopExecute() {
                 if (mScene->GetMap()->mType != MapTask::MAP_TYPE_MP_COOP &&
                     mScene->GetMap()->mType != MapTask::MAP_TYPE_MP_PVP) {
                     mFadeCapture->mLayer = 18;
-                    mFadeCapture->Capture();
+                    mFadeCapture->CaptureScreen();
                     mGameOverRequest = 1;
                 }
                 if (mTutorialTask != 0) {
@@ -1663,7 +1663,7 @@ void GameTask::LoopExecute() {
 
     if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CAMP_MENU) != 0 && CanOpenMenu()) {
         mFadeCapture->mLayer = 18;
-        mFadeCapture->Capture();
+        mFadeCapture->CaptureScreen();
         mOpenMenuRequest = 1;
         mMenuPage = -1;
         mMenuPageParam = -1;
@@ -1858,14 +1858,14 @@ void GameTask::Draw() {
     mFadeColor->FreezeTask();
     if (mNextSceneInfo.mStep != 0) {
         if (mNextSceneInfo.mStep == 1) {
-            mFadeCapture->Capture();
+            mFadeCapture->CaptureScreen();
         }
         mFadeColor->MeltTask();
         return;
     }
     if (mFadeCaptureType >= 0) {
         mFadeCapture->mLayer = mFadeCaptureType;
-        mFadeCapture->Capture();
+        mFadeCapture->CaptureScreen();
         mFadeCaptureType = -1;
     }
     if (gCrossbowMenuTask->IsFreezeTask()) {
@@ -2189,11 +2189,11 @@ void GameTask::UpdateSpecialAttackCamera() {
         if (mActionCamera.mIsRunning != 0 && (mActionCamera.mType == 2 || mActionCamera.mType == 3)) {
             switch (db::GetPlayerTypeFromCharaId(mActionCameraChara->mCharaId)) {
                 case db::PLAYER_TYPE_ELZA:
-                    static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
+                    static_cast<BattleCharaTask*>(mActionCameraChara)->ExecuteChara();
                     break;
                 case db::PLAYER_TYPE_QUARK:
                 case db::PLAYER_TYPE_SEIREN:
-                    static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
+                    static_cast<BattleCharaTask*>(mActionCameraChara)->ExecuteChara();
                     if (mActionCamera.mFrame >= 61) {
                         EnemyManager::instance_->MeltTask();
                     }
@@ -2211,12 +2211,12 @@ void GameTask::UpdateSpecialAttackCamera() {
                     if (mActionCameraChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                         (mActionCameraChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_MAGIC ||
                          mActionCameraChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_MAGIC_END)) {
-                        static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
+                        static_cast<BattleCharaTask*>(mActionCameraChara)->ExecuteChara();
                     }
                     break;
                 case db::PLAYER_TYPE_KANAN:
                 case db::PLAYER_TYPE_MANAMIA:
-                    static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
+                    static_cast<BattleCharaTask*>(mActionCameraChara)->ExecuteChara();
                     if (mActionCameraChara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM ||
                         (mActionCameraChara->mCtrlModeSub != CharaTask::CTRL_SUB_MAGIC &&
                          mActionCameraChara->mCtrlModeSub != CharaTask::CTRL_SUB_MAGIC_END)) {
@@ -2405,7 +2405,7 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
 // 0x8036DDD4
 PlayerTask* GameTask::FindFrontFriend() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    atn::Vector3 direction = player->GetFront();
+    atn::Vector3 direction = player->GetDirection();
     for (PlayerTask* friendTask = FriendManager::instance_->GetFriendTop(); friendTask != 0;
          friendTask = friendTask->GetNext()) {
         if (friendTask->IsFreezeTask() || friendTask->mDragger != 0 || friendTask->IsCaughtByThread()) {
@@ -2442,7 +2442,7 @@ PlayerTask* GameTask::FindFrontFriend() {
 GimmickCommon* GameTask::FindUsableGimmick() const {
     bool flag = mGlobalFlag[31] == 1;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    atn::Vector3 direction = player->GetFront();
+    atn::Vector3 direction = player->GetDirection();
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mHelpAction == 6 && gimmick->CanOperate(player->mPosition, direction, flag)) {
             return gimmick;
@@ -2527,7 +2527,7 @@ bool GameTask::CanOpenMenu() {
 // 0x8036E430
 void GameTask::OpenFieldMenu(int page, int pageParam) {
     mFadeCapture->mLayer = 18;
-    mFadeCapture->Capture();
+    mFadeCapture->CaptureScreen();
     mOpenMenuRequest = 1;
     mMenuPage = page;
     mMenuPageParam = pageParam;
@@ -3001,7 +3001,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     if (atn::RenderManager::instance_->mLayers[3] != 0) {
         atn::RenderManager::instance_->mLayers[3]->SetEnabled(1);
     }
-    atn::RenderConfig::instance_->mShadow.mEnabled = 1;
+    atn::RenderConfig::instance_->GetShadowParams().mEnabled = 1;
     atn::RenderConfig::instance_->mDebugParam.mDisableFog = 0;
     mTutorialTaskQueue.clear();
     mTutorialPopupQueue.clear();
@@ -3402,7 +3402,7 @@ void GameTask::RequestGameOver() {
         return;
     }
     mFadeCapture->mLayer = 18;
-    mFadeCapture->Capture();
+    mFadeCapture->CaptureScreen();
     mGameOverRequest = 1;
 }
 
@@ -3830,7 +3830,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
     if (point != 0) {
         rotation.Set(0.0f, point->mRotationY, 0.0f);
     } else {
-        rotation = chara->GetDirection();
+        rotation = chara->GetRotation();
         for (int i = 0; i < 4; i++) {
             atn::Vector3 start(position);
             start.y += 5.0f;
@@ -4812,7 +4812,7 @@ void GameTask::ClearTutorialPopup() {
 void GameTask::StartAutoSave() {
     if (Config::instance_->mIsDemo == 0 && mIsDungeonFinished == 0 && mSaveWait == 0) {
         GameSaveWriteBuffer* buffer = mSaveBuffer.get();
-        if (buffer != 0 && !mGameSaveBackground->mIsRunning) {
+        if (buffer != 0 && !mGameSaveBackground->IsProcessing()) {
             buffer->GetGameSaveData()->Save();
             buffer->GetGameSaveDataHeader()->Create(*buffer->GetGameSaveData(), atn::GetCalenderTime());
             if (mIsUnsaved != 0) {
@@ -4825,7 +4825,7 @@ void GameTask::StartAutoSave() {
 }
 
 // 0x80376804
-void GamePauseTask::LoopExecute() {
+void GamePauseTask::Execute() {
     if (mWaitFrame > 0 && --mWaitFrame == 0) {
         mGameTask->SetTaskPause(1);
         atn::EffectManager::instance_->SetTaskPause(1);

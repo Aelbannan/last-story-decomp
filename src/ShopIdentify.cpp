@@ -90,7 +90,7 @@ bool ShopIdentify::Query() {
     return false;
 }
 
-void ShopIdentify::LoopExecute() {
+void ShopIdentify::Execute() {
     switch (mState) {
     case STATE_OPEN:
         UpdateOpen();

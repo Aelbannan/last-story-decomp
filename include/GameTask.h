@@ -314,7 +314,7 @@ public:
     static int IsEvent() { return instance_ != 0 && instance_->GetState() == STATE_EVENT; }
     int GetState() const { return mState; }                                   // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
-    GameScene* GetScene() { return mScene; }
+    GameScene* GetCurrentScene() { return mScene; }  // 0x8013C504, name in LastWorld_tools.rso
     unsigned int GetPlayTime() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
     void SetFadeCaptureType(int value) { mFadeCaptureType = value; }  // 0x805BB598, name descriptive
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
@@ -330,7 +330,7 @@ public:
 
     virtual ~GameTask();         // 0x80366454
     virtual bool Query();        // 0x80366E54
-    virtual void LoopExecute();  // 0x80368280
+    virtual void Execute();  // 0x80368280
     virtual void Draw();         // 0x8036B7F4
 
     Option mOption;                         // +0x0048

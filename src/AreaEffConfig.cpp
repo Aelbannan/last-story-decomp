@@ -68,7 +68,7 @@ void AreaEffConfig::ParseFile() {
         } else {
             std::vector<atn::static_string<32, char> > names;
             while (csv.GetNextCell()[0] != '\0') {
-                names.push_back(atn::static_string<32, char>(csv.GetCell()));
+                names.push_back(atn::static_string<32, char>(csv.GetCurrentCell()));
             }
 
             Info info;

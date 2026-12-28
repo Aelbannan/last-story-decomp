@@ -8,7 +8,7 @@ class GameLoadBackground : public GameSaveLoadBackgroundCommon {
 public:
     explicit GameLoadBackground(atn::Task* parent) : GameSaveLoadBackgroundCommon(parent), mBuffer(0) {}
     virtual ~GameLoadBackground();
-    virtual void LoopExecute();
+    virtual void Execute();
 
     static GameLoadBackground* SetTask(atn::Task* parent);  // 0x803B33F8, name from LastWorld_tools.rso
     void Start(const char* name, signed char* buffer, unsigned int size, int offset);

@@ -334,7 +334,7 @@ bool Em204Mulue::Query() {
     return false;
 }
 
-void Em204Mulue::LoopExecute() {
+void Em204Mulue::Execute() {
     SetBaseMotion(27, 20);
     SetBaseMotion(28, 455);
     SetBaseMotion(29, 455);
@@ -644,7 +644,7 @@ void Em204Mulue::SelectAction() {
         atn::Vector3 difference = target - mPosition;
         float distance = difference.GetLength();
         float angle = atn::NormalizeDegree(
-            atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+            atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if (mAfterSpinTimer >= 60 && (player->HasBufferedSkill(156, 0) || player->HasBufferedSkill(160, 0))) {
             if (!GameTask::instance_->GetLocalFlag(220)) {
@@ -755,7 +755,7 @@ void Em204Mulue::Move() {
     }
     UpdateMove();
     atn::Vector3 center = GetCapsuleCenter();
-    SpecialEnemyBase::DamageGimmicks(center, GetFront(), 100, 1.2f * mCollisionRadius, (float)M_PI);
+    SpecialEnemyBase::DamageGimmicks(center, GetDirection(), 100, 1.2f * mCollisionRadius, (float)M_PI);
     SelectAction();
 }
 
@@ -1364,7 +1364,7 @@ void Em204Mulue::StartSelectedAction() {
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
     float angle = atn::NormalizeDegree(
-        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
     bool front = false;
     if (angle <= 22.5f && angle >= -22.5f) {
         front = true;

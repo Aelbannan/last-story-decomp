@@ -12,7 +12,7 @@ GameLoadBackground* GameLoadBackground::SetTask(atn::Task* parent) {
     return 0;
 }
 
-void GameLoadBackground::LoopExecute() {
+void GameLoadBackground::Execute() {
     int value;
 
     if (!mIsRunning) {

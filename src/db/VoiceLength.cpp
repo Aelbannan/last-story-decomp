@@ -61,7 +61,7 @@ void LoadVoiceLength() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#') {
             VoiceLength* length = &sTable[index];
-            length->mNameCrc = atn::crc32(csv.GetCell());
+            length->mNameCrc = atn::crc32(csv.GetCurrentCell());
             csv.GetNextCell();
             csv.GetNextCell();
             length->mLength = atoi(csv.GetNextCell());

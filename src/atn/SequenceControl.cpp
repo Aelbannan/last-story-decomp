@@ -21,7 +21,7 @@ bool SequenceControl::Query() {
     return true;
 }
 
-void SequenceControl::LoopExecute() {
+void SequenceControl::Execute() {
     if (mCurrent != 0) {
         return;
     }

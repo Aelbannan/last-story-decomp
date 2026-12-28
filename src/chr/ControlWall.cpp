@@ -28,7 +28,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     mDirection = direction;
     mDirection.y = 0.0f;
     if (mDirection.GetSquareLength() < 0.00001f) {
-        mDirection = mOwner->GetFront();
+        mDirection = mOwner->GetDirection();
     } else {
         mDirection.Normalize();
     }
@@ -226,7 +226,7 @@ int ControlWallSlash::Execute() {
         if (mHitDone == 0 && mTimer <= 0.0f) {
             mHitDone = 1;
             mOwner->ClearChant();
-            Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
+            Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetRotation());
             if (mOwner->mStatus.HasTensionTime()) {
                 const db::Skill* bonusSkill = db::GetSkill(5013);
                 BattleTask* bonusTask = BattleTask::Order();

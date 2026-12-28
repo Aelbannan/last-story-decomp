@@ -51,7 +51,7 @@ int ControlLadder::Execute() {
         case 0:
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
                 if (model->GetMotionNo(0) == 0x55) {
-                    atn::Vector3 rotation(mOwner->GetDirection());
+                    atn::Vector3 rotation(mOwner->GetRotation());
                     rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
                     mOwner->SetRotation(rotation);
                 }
@@ -84,7 +84,7 @@ int ControlLadder::Execute() {
                         model->SetMotionSpeed(0, 1.0f);
                         mMotionStartPosition = position;
                         mMotionGoalPosition = goal;
-                        atn::Vector3 rotation(mOwner->GetDirection());
+                        atn::Vector3 rotation(mOwner->GetRotation());
                         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
                         mOwner->SetRotation(rotation);
                         mOwner->SetMotionMoveFlags(0, 0, 0);
@@ -117,7 +117,7 @@ int ControlLadder::Execute() {
             }
             model->SetMotionSpeed(0, move / 0.3f);
             atn::Vector3 position(mOwner->GetPosition());
-            atn::Vector3 rotation(mOwner->GetDirection());
+            atn::Vector3 rotation(mOwner->GetRotation());
             int isClimbing = 1;
             position += mDirection * (isUp ? move : -move);
             if (move > 0.0f) {
@@ -151,8 +151,8 @@ int ControlLadder::Execute() {
             }
             atn::ColliResult entry;
             if (isClimbing) {
-                atn::Vector3 start(position - mOwner->GetFront() * 8.0f);
-                atn::Vector3 end(position + mOwner->GetFront() * 8.0f);
+                atn::Vector3 start(position - mOwner->GetDirection() * 8.0f);
+                atn::Vector3 end(position + mOwner->GetDirection() * 8.0f);
                 start.y -= 5.0f;
                 end.y -= 5.0f;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
@@ -275,7 +275,7 @@ int ControlAlleyWay::Execute() {
         float move;
         if (model->GetMotionNo(0) == 0x4D || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
             move = 0.3f;
-            if (fabsf(atn::NormalizeAngle(rotation.y - mOwner->GetDirection().y)) > (float)M_PI / 2.0f) {
+            if (fabsf(atn::NormalizeAngle(rotation.y - mOwner->GetRotation().y)) > (float)M_PI / 2.0f) {
                 move = -move;
             }
             if (mOwner->GetStickLength() < 0.4f) {

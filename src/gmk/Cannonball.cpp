@@ -132,7 +132,7 @@ void Cannonball::Start() {
     ScriptTrigger(&param);
 }
 
-void Cannonball::LoopExecute() {
+void Cannonball::Execute() {
     if (mPoint->mEnable == 0) {
         return;
     }

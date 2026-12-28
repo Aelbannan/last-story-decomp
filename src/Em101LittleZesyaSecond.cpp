@@ -38,7 +38,7 @@ inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
 inline void Em101LittleZesyaSecond::UpdateDash() {
     const db::Skill* skill = db::GetSkill(1507);
     float rate = (mModel.GetMotionFrame(0) - 17.0f) / 8.0f;
-    atn::Vector3 position = mPosition + GetFront() * 120.0f * rate;
+    atn::Vector3 position = mPosition + GetDirection() * 120.0f * rate;
     BattleTask::instance_->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     if (mActionState == 0) {
         atn::eff::nbEffGroup(0, 0);
@@ -149,7 +149,7 @@ void Em101LittleZesyaSecond::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void Em101LittleZesyaSecond::LoopExecute() {
+void Em101LittleZesyaSecond::Execute() {
     mTarget = mAIData.mTarget;
     mActionTimer++;
     if (GameTask::instance_->GetLocalFlag(250) == 1) {
@@ -554,7 +554,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
 int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                               const atn::Vector3& direction) const {
     if (mGuard && !mStatus.IsDefenseDown()) {
-        if (direction.Dot(-GetFront()) > -0.5f) {
+        if (direction.Dot(-GetDirection()) > -0.5f) {
             return mCtrlMode != CONTROL_MODE_PROGRAM ? 2 : 1;
         }
     }

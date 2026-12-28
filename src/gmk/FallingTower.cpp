@@ -47,7 +47,7 @@ bool FallingTower::Query() {
     return false;
 }
 
-void FallingTower::LoopExecute() {
+void FallingTower::Execute() {
     if (mState == STATE_INIT) {
         Start();
     } else if (mState == STATE_FALL_REQUEST) {

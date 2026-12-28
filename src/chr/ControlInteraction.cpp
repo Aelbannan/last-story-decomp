@@ -71,7 +71,7 @@ int ControlDuckUnderA::Execute() {
 
 ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_B, 0x4A) {
-    mDirection = mOwner->GetFront();
+    mDirection = mOwner->GetDirection();
     mSpeed = 0.5f;
     mBlendTimer = 3;
     mPrevPosition = mOwner->mPosition;
@@ -89,7 +89,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
 ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation)
     : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_JOIST, 0x200) {
     mOwner->mRotation = rotation;
-    mDirection = mOwner->GetFront();
+    mDirection = mOwner->GetDirection();
     mSpeed = 0.5f;
     mBlendTimer = 0;
     mOwner->StopMove();

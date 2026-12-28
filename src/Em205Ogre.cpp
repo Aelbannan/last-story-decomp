@@ -103,7 +103,7 @@ void Em205Ogre::ReadSpecialParameter(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em205Ogre::LoopExecute() {
+void Em205Ogre::Execute() {
     if (!mRemote || !IsLiving()) {
         UpdateActionMode();
         FindHealCircle();

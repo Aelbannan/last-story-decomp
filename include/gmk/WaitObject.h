@@ -73,7 +73,7 @@ public:
     WaitObject(atn::Task* parent, int id, int no);  // 0x80419010
     virtual ~WaitObject();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -104,7 +104,7 @@ private:
     template <typename T>
     bool IsCharaNear(CharaManager<T>* manager, const Trigger& row) const;  // 0x8041B28C, name descriptive
 
-    // Moves the collision to the model. Inlined in Start and LoopExecute; the name is descriptive.
+    // Moves the collision to the model. Inlined in Start and Execute; the name is descriptive.
     void UpdateCollision();
     int FindActiveRow();  // 0x8041AAC0, name descriptive: number of the row whose condition is true, -1 if there is none
 

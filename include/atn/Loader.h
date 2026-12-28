@@ -33,7 +33,7 @@ public:
     explicit Loader(Task* parent);         // 0x8046D84C
     virtual ~Loader();           // slot 0 0x8046D9B0
     virtual bool Query();        // slot 1 0x8046DD5C
-    virtual void LoopExecute();  // slot 2 0x8046DD60
+    virtual void Execute();  // slot 2 0x8046DD60
     virtual void Draw();         // slot 3 0x8046E058
 
     void ReplaceLanguage(char* dest, const char* name);     // 0x8046DBF8, name descriptive: copies the name with "_jp" for "_xx"

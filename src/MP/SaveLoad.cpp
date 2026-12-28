@@ -32,7 +32,7 @@ SaveLoad::~SaveLoad() {
     }
 }
 
-void SaveLoad::LoopExecute() {
+void SaveLoad::Execute() {
     switch (mState) {
     case STATE_IDLE:
         if (!mRequests.empty()) {
@@ -60,7 +60,7 @@ void SaveLoad::LoopExecute() {
         }
         break;
     case STATE_LOAD:
-        if (!mLoad->mIsRunning) {
+        if (!mLoad->IsProcessing()) {
             if (mLoad->GetLastError() == 0) {
                 Request& request = mRequests.front();
                 memcpy(request.mBuffer, mTransferBuffer.get(), request.mSize);
@@ -74,7 +74,7 @@ void SaveLoad::LoopExecute() {
         atn::Loader::Order()->SetNowLoading(0);
         break;
     case STATE_SAVE:
-        if (!mSave->mIsRunning) {
+        if (!mSave->IsProcessing()) {
             if (mSave->GetLastError() == 0) {
                 mState = STATE_IDLE;
             } else {
@@ -91,9 +91,9 @@ void SaveLoad::LoopExecute() {
 }
 
 void SaveLoad::TakeSaveData() {
-    mSaveData = GameLoadTask::saveData_;
-    mSlot = GameLoadTask::saveDataIndex_;
-    mVersion = GameLoadTask::saveDataVersion_;
+    mSaveData = GameLoadTask::GetSaveData();
+    mSlot = GameLoadTask::GetSaveDataIndex();
+    mVersion = GameLoadTask::GetSaveDataVersion();
     GameLoadTask::saveData_ = 0;
 }
 
@@ -104,8 +104,8 @@ void SaveLoad::WriteSaveData() {
     mSaveData->SetCrc();
     memcpy(mWriteBuffer->mData, mSaveData, sizeof(GameSaveData));
     mWriteBuffer->GetGameSaveDataHeader()->Create(*mWriteBuffer->GetGameSaveData(), atn::GetCalenderTime());
-    mWriteBuffer->GetGameSaveDataHeader()->SetMembers(GameLoadTask::backupHeader_);
-    mWriteBuffer->GetGameSaveDataHeader()->mVersion = mVersion;
+    mWriteBuffer->GetGameSaveDataHeader()->SetMembers(GameLoadTask::GetBackupHeader());
+    mWriteBuffer->GetGameSaveDataHeader()->SetVersion(mVersion);
     mWriteBuffer->GetGameSaveDataHeader()->SetCrc();
     mRequests.push_back(Request(REQUEST_SAVE_SLOT, mWriteBuffer.get(), mSlot));
 }

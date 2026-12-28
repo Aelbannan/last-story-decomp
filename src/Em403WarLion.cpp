@@ -137,7 +137,7 @@ void Em403WarLion::InitMindows() {
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
-void Em403WarLion::LoopExecute() {
+void Em403WarLion::Execute() {
     mActionTimer++;
     mTarget = mAIData.mTarget;
     atn::Vector3 position = mPosition;
@@ -802,7 +802,7 @@ void Em403WarLion::SelectAction() {
                 } else {
                     atn::Vector3 escapePosition;
                     float escapeRotation;
-                    FindSidePosition(&escapePosition, &escapeRotation, target, mTarget->GetDirection().y, 20.0f);
+                    FindSidePosition(&escapePosition, &escapeRotation, target, mTarget->GetRotation().y, 20.0f);
                     mEscapePosition = escapePosition;
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
                     StartEscape();
@@ -833,7 +833,7 @@ void Em403WarLion::SelectAction() {
             StartJumpEnd();
         } else if (mMoveState == 3) {
             float angle =
-                atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+                atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
             if (atn::Abs(angle) <= 60.0f && distance < 200.0f) {
                 atn::Vector3 start = mPosition;
                 start.y += 10.0f;
@@ -980,7 +980,7 @@ void Em403WarLion::UpdateAngerEnd() {
             SetMotion(0x140, 1.0f, 0, 0);
             atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(610);
+            const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(610);
             if (point != 0) {
                 position = point->mPosition;
             }
@@ -1013,7 +1013,7 @@ void Em403WarLion::UpdateRoomLight() {
             SetMotion(0x140, 1.0f, 0, 0);
             atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(610);
+            const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(610);
             if (point != 0) {
                 position = point->mPosition;
             }
@@ -1354,7 +1354,7 @@ atn::Vector3 Em403WarLion::FindFarPoint(int* id, int isSecondSide, int isFirstSi
     for (int i = 0; i < 10; i++) {
         const JumpPoint& jump = sJumpPoints[i];
         if (jump.mSecondSide == isSecondSide && jump.mFirstSide == isFirstSide) {
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
+            const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
                 if (distance > maxDistance) {
@@ -1379,7 +1379,7 @@ atn::Vector3 Em403WarLion::GetNextPoint(int id, int* nextId) {
             next = i == 9 ? sJumpPoints[0].mId : sJumpPoints[i + 1].mId;
         }
     }
-    const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(next);
+    const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(next);
     if (point != 0) {
         result = point->mPosition;
     }
@@ -1410,15 +1410,15 @@ bool Em403WarLion::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId) {
             break;
         }
     }
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+    const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
     if (point != 0) {
         startPosition = point->mPosition;
     }
-    point = GameTask::Order()->GetScene()->FindPoint(middle);
+    point = GameTask::Order()->GetCurrentScene()->FindPoint(middle);
     if (point != 0) {
         middlePosition = point->mPosition;
     }
-    point = GameTask::Order()->GetScene()->FindPoint(last);
+    point = GameTask::Order()->GetCurrentScene()->FindPoint(last);
     if (point != 0) {
         lastPosition = point->mPosition;
     }

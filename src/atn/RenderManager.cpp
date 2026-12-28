@@ -352,7 +352,7 @@ void RenderManager::Render() {
     }
 
     for (int i = 0; i < 20; i++) {
-        if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
+        if (i == 3 && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
             continue;
         }
         if (i == 4 && mReflectionEnabled == 0) {
@@ -369,7 +369,7 @@ void RenderManager::Render() {
     LCEnable();
     for (int i = 0; i < 20; i++) {
         mIsFogSet = 0;
-        if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
+        if (i == 3 && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
             continue;
         }
         if (i == 4 && mReflectionEnabled == 0) {

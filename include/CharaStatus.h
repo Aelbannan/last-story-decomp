@@ -212,6 +212,7 @@ public:
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent, int show);  // 0x8012F440
     float GetTensionTime() const { return mTensionTime; }
+    void SetLevelGuardCount(int count) { mFreeDeathNum = count; }  // inlined, name in LastWorld_tools.rso
     int GetFreeDeathNum() const { return mFreeDeathNum; }  // inlined in 0x805AC75C, the name is descriptive
 
     // Inlined in 0x803E0E10, the name is descriptive: mFreeDeathNum without the frame that is running after the death.

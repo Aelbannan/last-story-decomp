@@ -29,7 +29,7 @@ bool PlayEffect::Query() {
     return !CheckCommonState();
 }
 
-void PlayEffect::LoopExecute() {
+void PlayEffect::Execute() {
     if (mState == 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mSound.Stop(10, 0);

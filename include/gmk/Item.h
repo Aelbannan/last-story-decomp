@@ -22,7 +22,7 @@ public:
         mDropItem->mFallToGround = 0;
     }
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
     virtual int ScriptTrigger(ScriptParam* param);

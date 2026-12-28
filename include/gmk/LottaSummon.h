@@ -15,7 +15,7 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class LottaSummon : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum { STATE_OFF = 1, STATE_READY = 2, STATE_SUMMON = 3, STATE_SUMMONED = 4 };
     LottaSummon(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mPoint(0), mChara(0), mIsEnabled(1), mIsPlayerNear(0), mBlowTimer(0) {
@@ -23,7 +23,7 @@ public:
     }
     virtual ~LottaSummon();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

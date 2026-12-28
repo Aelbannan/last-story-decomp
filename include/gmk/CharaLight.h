@@ -27,7 +27,7 @@ public:
     CharaLight(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80422684
     virtual ~CharaLight();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

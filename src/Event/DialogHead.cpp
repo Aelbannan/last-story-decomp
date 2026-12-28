@@ -143,7 +143,7 @@ void DialogHead::SetSide(int isRight) {
 }
 
 // 0x80225DDC
-void DialogHead::LoopExecute() {
+void DialogHead::Execute() {
     mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
     mModel.SetMatrix(atn::TransMatrix(GetSettings().mPos));
     for (int i = 0; i < mModel.GetChunk()->mNodeCount; i++) {

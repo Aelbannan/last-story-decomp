@@ -81,7 +81,7 @@ bool ShopColor::Query() {
     return false;
 }
 
-void ShopColor::LoopExecute() {
+void ShopColor::Execute() {
     switch (mState) {
     case STATE_OPEN:
         UpdateOpen();

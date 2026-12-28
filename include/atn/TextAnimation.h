@@ -48,7 +48,7 @@ public:
     explicit TextAnimation(Task* parent);  // 0x800D9410
     virtual ~TextAnimation();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     static TextAnimation* SetTask(Task* parent);  // 0x800D94F8, name descriptive

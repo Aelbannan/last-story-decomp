@@ -26,7 +26,7 @@ public:
 
     virtual ~Em202_01_BSpider();                    // slot 0  0x8026FDD0
     virtual bool Query();                           // slot 1  0x8026FECC
-    virtual void LoopExecute();                     // slot 2  0x8026FFE4
+    virtual void Execute();                         // slot 2  0x8026FFE4
     virtual void Draw();                            // slot 3  0x80270500
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80270774
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802709E0

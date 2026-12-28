@@ -136,7 +136,7 @@ void TutorialTask::Start(const atn::Camera& camera) {
     mNextCamera = mCamera;
     if (mChara != 0) {
         mPosition = mChara->GetPosition();
-        mRotation = mChara->GetDirection();
+        mRotation = mChara->GetRotation();
     } else {
         mPosition = atn::constant::VEC3_ZERO;
         mRotation = atn::constant::VEC3_ZERO;
@@ -183,7 +183,7 @@ void TutorialTask::StartPage() {
 }
 
 // 0x805BAC18
-void TutorialTask::LoopExecute() {
+void TutorialTask::Execute() {
     PageInfo& page = mPages[mPage];
     switch (mState) {
     case STATE_PAGE: {
@@ -391,7 +391,7 @@ void TutorialTask::ParseFile() {
             page.mCameraTarget.z = atn::atof(csv.GetNextCell());
             page.mAngleOfView = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
             if (strcmp(csv.GetNextCell(), "") != 0) {
-                std::string name = csv.GetCell();
+                std::string name = csv.GetCurrentCell();
                 std::string path = "movie/" + name;
                 if (atn::GetLangType() != 0 && atn::GetLangType() != 1) {
                     std::string movie = atn::FileGetNameWithoutExtension(name);
@@ -593,7 +593,7 @@ inline bool TutorialPopup::IsWaiting() const {
 }
 
 // 0x805BCD00
-void TutorialPopup::LoopExecute() {
+void TutorialPopup::Execute() {
     if (mState == STATE_END) {
         return;
     }

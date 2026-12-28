@@ -28,7 +28,7 @@ public:
     explicit CrossbowMenuTask(atn::Task* parent);
     virtual ~CrossbowMenuTask();  // slot 0, 0x801E9464
     virtual bool Query();         // slot 1, 0x801E94D4
-    virtual void LoopExecute();   // slot 2, 0x801E97E8
+    virtual void Execute();       // slot 2, 0x801E97E8
     virtual void Draw();          // slot 3, 0x801E996C
 
     // 0x801E9398. Named like the creators in LastWorld_tools.rso.

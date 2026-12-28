@@ -59,7 +59,7 @@ void LottaSummon::Start() {
     ScriptTrigger(&param);
 }
 
-void LottaSummon::LoopExecute() {
+void LottaSummon::Execute() {
     if (mPoint != 0) {
         int active = mPoint->mEnable;
         if (active == 0 && mIsEnabled != 0) {
@@ -84,7 +84,7 @@ void LottaSummon::LoopExecute() {
             int ctrlMode = mChara->mCtrlMode;
             int subMode = mChara->mCtrlModeSub;
             if (!(ctrlMode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_DIVE)) {
-                GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+                GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
                 if (scene != 0) {
                     atn::Vector3 pos;
                     atn::Vector3 rot;
@@ -136,7 +136,7 @@ void LottaSummon::LoopExecute() {
                                 if (!(fabsf(sqLen) < FLT_EPSILON) && sqLen > 2.0f * 2.0f) {
                                     dir.Normalize();
                                 } else {
-                                    dir = -player->GetFront();
+                                    dir = -player->GetDirection();
                                 }
                                 player->StartPushedDown(dir, 1, 0, 0);
                             }

@@ -177,7 +177,7 @@ void NewCampPartsItem::SetMap(MapTask* map) {
     mCampSort->SetTaskPause(0);
 }
 
-void NewCampPartsItem::LoopExecute() {
+void NewCampPartsItem::Execute() {
     SetupLayouts();
 }
 

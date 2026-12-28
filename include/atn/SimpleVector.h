@@ -10,12 +10,12 @@ namespace atn {
 // empty__Q23atn16SimpleVectorBaseCFv, atn::SimpleVector<T>.
 class SimpleVectorBase {
 public:
-    SimpleVectorBase() : mSize(0), mCapacity(0) {}
-    unsigned int size() const { return mSize; }
-    bool empty() const { return mSize == 0; }
+    SimpleVectorBase() : size_(0), mCapacity(0) {}
+    unsigned int size() const { return size_; }
+    bool empty() const { return size_ == 0; }
 
 protected:
-    unsigned int mSize;      // +0x00
+    unsigned int size_;      // +0x00, name in an assert text of LastWorld_tools.rso
     unsigned int mCapacity;  // +0x04
 };
 
@@ -27,12 +27,12 @@ public:
     // Inlined in 0x80214BF4 and 0x802137DC.
     explicit SimpleVector(unsigned int capacity) : mData(0) {
         resize(capacity);
-        mSize = 0;
+        size_ = 0;
     }
     // Inlined at 0x805553D8.
     SimpleVector(const SimpleVector& other) : mData(0) {
         resize(other.size());
-        for (unsigned int i = 0; i < mSize; i++) {
+        for (unsigned int i = 0; i < size_; i++) {
             mData[i] = other[i];
         }
     }
@@ -48,7 +48,7 @@ public:
         if (mCapacity <= capacity) {
             T* data = new (tag, "", "", 0) T[capacity];
             if (mData != 0) {
-                unsigned int count = capacity > mSize ? mSize : capacity;
+                unsigned int count = capacity > size_ ? size_ : capacity;
                 for (unsigned int i = 0; i < count; ++i) {
                     data[i] = mData[i];
                 }
@@ -62,21 +62,21 @@ public:
     void resize(unsigned int size, MemoryTag tag = MEMORY_TAG_0, const char* = 0) {
         T* data = size != 0 ? new (tag, "", "", 0) T[size] : 0;
         if (mData != 0) {
-            unsigned int count = size > mSize ? mSize : size;
+            unsigned int count = size > size_ ? size_ : size;
             for (unsigned int i = 0; i < count; ++i) {
                 data[i] = mData[i];
             }
             delete[] mData;
         }
         mData = data;
-        mSize = size;
+        size_ = size;
         mCapacity = size;
     }
     // Inlined at 0x8017B1C4.
     SimpleVector& operator=(const SimpleVector& other) {
         clear();
         resize(other.size());
-        for (unsigned int i = 0; i < mSize; i++) {
+        for (unsigned int i = 0; i < size_; i++) {
             mData[i] = other[i];
         }
         return *this;
@@ -84,16 +84,16 @@ public:
     void push_back(const T& value) {
         if (mData == 0 || mCapacity == 0) {
             reserve(8);
-        } else if (mSize >= mCapacity) {
-            reserve(mSize * 2);
+        } else if (size_ >= mCapacity) {
+            reserve(size_ * 2);
         }
-        mData[mSize] = value;
-        mSize++;
+        mData[size_] = value;
+        size_++;
     }
 
     // Inlined at 0x802B9E0C; the name follows the standard library.
     void clear() {
-        mSize = 0;
+        size_ = 0;
         mCapacity = 0;
         if (mData != 0) {
             delete[] mData;
@@ -105,9 +105,9 @@ public:
     const T* GetData() const { return mData; }
     // Inlined in 0x80368280; the names follow the standard library.
     T* begin() { return mData; }
-    T* end() { return mData + mSize; }
+    T* end() { return mData + size_; }
     const T* begin() const { return mData; }
-    const T* end() const { return mData + mSize; }
+    const T* end() const { return mData + size_; }
     // Returns the element behind the erased ones, as the function below. The result is not used in 0x80368280, but the index
     // has a register of its own there, next to that of the loop.
     T* erase(T* first, T* last) {
@@ -116,10 +116,10 @@ public:
         }
         unsigned int index = first - begin();
         unsigned int count = last - first;
-        for (unsigned int i = index; i < mSize - count; i++) {
+        for (unsigned int i = index; i < size_ - count; i++) {
             mData[i] = mData[i + count];
         }
-        mSize -= count;
+        size_ -= count;
         return &mData[index];
     }
     // Inlined in atn::d2a::VarManager (0x801FE89C). The name is in LastWorld_tools.rso. Its compiled copy shows that
@@ -130,15 +130,15 @@ public:
             return end();
         }
         unsigned int index = position - mData;
-        for (unsigned int i = index; i < mSize - 1; i++) {
+        for (unsigned int i = index; i < size_ - 1; i++) {
             mData[i] = mData[i + 1];
         }
-        mSize--;
+        size_--;
         return &mData[index];
     }
 
     // Keeps the memory. Inlined in 0x800BDBC8; the name is descriptive.
-    void erase_all() { mSize = 0; }
+    void erase_all() { size_ = 0; }
 
     T& operator[](int index) { return mData[index]; }
     const T& operator[](int index) const { return mData[index]; }

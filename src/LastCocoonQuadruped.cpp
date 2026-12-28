@@ -184,7 +184,7 @@ bool LastCocoonQuadruped::Query() {
         atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonQuadruped");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0) {
-            if (GameTask::instance_->GetScene() != 0) {
+            if (GameTask::instance_->GetCurrentScene() != 0) {
                 // Nothing is read from the file.
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
@@ -216,7 +216,7 @@ bool LastCocoonQuadruped::Query() {
     return false;
 }
 
-void LastCocoonQuadruped::LoopExecute() {
+void LastCocoonQuadruped::Execute() {
     SelectTarget();
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
@@ -414,7 +414,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
     }
     if (mStatus.GetHPRate() < 0.5f) {
         mMoveState = 7;
-        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
+        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(600);
         if (point != 0) {
             mEscapePosition = point->mPosition;
             mEscapeRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
@@ -811,7 +811,7 @@ void LastCocoonQuadruped::SelectAction() {
                             no = gimmick->GetNo();
                             atn::Vector3 direction = position - mPosition;
                             float length = direction.GetLength();
-                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
+                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
                             if (atn::Abs(angle) <= 360.0f && length < 100.0f) {  // the angle is always smaller
                                 isFound = true;
                                 break;
@@ -847,7 +847,7 @@ void LastCocoonQuadruped::SelectAction() {
         // BUG: goes on after StartNormal, also when mVictim is 0.
         atn::Vector3 direction = mVictim->GetPosition() - mPosition;
         float length = difference.GetLength();  // to mTarget, not to mVictim
-        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
+        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
         if (atn::Abs(angle) <= 45.0f && length < 100.0f) {
             atn::Vector3 start = mPosition;
             start.y += 10.0f;
@@ -1083,7 +1083,7 @@ void LastCocoonQuadruped::UpdateJumpOnGimmick() {
         }
         mPosition += move;
         if (mModel.GetMotionFrame(0) > 20.0f) {
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
+            const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(600);
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - mPosition;
                 float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
@@ -1376,7 +1376,7 @@ atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int isSecondSide, int is
     for (int i = 0; i < 10; i++) {
         const JumpPoint& jump = sJumpPoints[i];
         if (jump.mSecondSide == isSecondSide && jump.mFirstSide == isFirstSide) {
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
+            const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
                 if (distance > maxDistance) {
@@ -1401,7 +1401,7 @@ atn::Vector3 LastCocoonQuadruped::GetNextPoint(int id, int* nextId) {
             next = i == 9 ? sJumpPoints[0].mId : sJumpPoints[i + 1].mId;
         }
     }
-    const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(next);
+    const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(next);
     if (point != 0) {
         result = point->mPosition;
     }
@@ -1436,15 +1436,15 @@ bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* la
             break;
         }
     }
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+    const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
     if (point != 0) {
         startPosition = point->mPosition;
     }
-    point = GameTask::Order()->GetScene()->FindPoint(middle);
+    point = GameTask::Order()->GetCurrentScene()->FindPoint(middle);
     if (point != 0) {
         middlePosition = point->mPosition;
     }
-    point = GameTask::Order()->GetScene()->FindPoint(last);
+    point = GameTask::Order()->GetCurrentScene()->FindPoint(last);
     if (point != 0) {
         lastPosition = point->mPosition;
     }

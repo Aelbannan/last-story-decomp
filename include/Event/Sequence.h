@@ -400,7 +400,7 @@ public:
     Sequence(atn::Task* parent);  // 0x8053D0F8
     virtual ~Sequence();          // 0x8053E6E4
     virtual bool Query();         // 0x8053E8C4
-    virtual void LoopExecute();   // 0x8053F114
+    virtual void Execute();       // 0x8053F114
     virtual void Draw();          // 0x8053F4F4
 
     static Sequence* SetTask(atn::Task* parent);  // 0x8053E870

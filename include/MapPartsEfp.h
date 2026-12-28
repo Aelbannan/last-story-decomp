@@ -17,7 +17,7 @@ public:
     MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv);
     virtual ~MapPartsEfp();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
 private:

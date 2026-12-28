@@ -116,7 +116,7 @@ bool MapPartsModel::Query() {
     return false;
 }
 
-void MapPartsModel::LoopExecute() {}
+void MapPartsModel::Execute() {}
 
 void MapPartsModel::Draw() {
     if (mHasBox != 0 &&

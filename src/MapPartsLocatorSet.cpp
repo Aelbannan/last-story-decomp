@@ -131,7 +131,7 @@ bool MapPartsLocatorSet::Query() {
     return false;
 }
 
-void MapPartsLocatorSet::LoopExecute() {
+void MapPartsLocatorSet::Execute() {
     if (!mVisible) {
         return;
     }

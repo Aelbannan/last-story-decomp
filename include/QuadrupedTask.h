@@ -16,7 +16,7 @@ public:
     QuadrupedTask(atn::Task* parent, int charaId);  // 0x80566424
     virtual ~QuadrupedTask();                       // slot 0, 0x805664E0
     virtual bool Query();                           // slot 1, 0x80566560
-    virtual void LoopExecute();                     // slot 2, 0x80566CF8
+    virtual void Execute();                         // slot 2, 0x80566CF8
     virtual void Draw();                            // slot 3, 0x80566E94
     virtual void UpdateCollision();                 // slot 6, 0x80568B9C
     virtual void ControlMotion();                   // slot 7, 0x805682DC
@@ -28,7 +28,7 @@ public:
 private:
     // The names are descriptive.
     void InitMindows();  // removed by the linker; only its texts "Quadruped" and "DebugDisp" are left (0x8075FE44)
-    void UpdateAction();  // 0x80566FB8, name descriptive: called by LoopExecute, handles the action mode
+    void UpdateAction();  // 0x80566FB8, name descriptive: called by Execute, handles the action mode
     // UpdateMove calls SelectAiAction, then one of the five functions behind it by the AI state at +0xD3A.
     bool SelectAiAction(CharaTask* chara);  // 0x80567428, name descriptive
     void UpdateMove();  // 0x80567600, name descriptive

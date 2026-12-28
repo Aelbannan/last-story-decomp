@@ -17,7 +17,7 @@ public:
     explicit CharaManager(atn::Task* parent);
     virtual ~CharaManager() {}
     virtual bool Query() { return IsChildTaskAllQueried(); }
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void StartAll();  // name descriptive
 

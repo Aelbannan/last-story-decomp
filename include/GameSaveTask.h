@@ -27,7 +27,7 @@ public:
     }
     virtual ~GameSaveTask();     // slot 0, 0x803B7A08
     virtual bool Query();        // slot 1, 0x803B7A60
-    virtual void LoopExecute();  // slot 2, 0x803B7AD0
+    virtual void Execute();  // slot 2, 0x803B7AD0
     virtual void Draw();         // slot 3, 0x803B7E20
 
     // 0x803B7944. Named like the creators in LastWorld_tools.rso.

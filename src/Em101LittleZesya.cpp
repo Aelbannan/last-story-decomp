@@ -256,7 +256,7 @@ void Em101LittleZesya::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void Em101LittleZesya::LoopExecute() {
+void Em101LittleZesya::Execute() {
     mTarget = mAIData.mTarget;
     if (mTarget == 0) {
         mTarget = PlayerManager::instance_->GetCharaTop();

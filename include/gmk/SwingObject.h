@@ -73,7 +73,7 @@ public:
     SwingObject(atn::Task* parent, int id, int no);  // inlined in both SetTask
     virtual ~SwingObject();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
     virtual void ParseFileAfterLoad();

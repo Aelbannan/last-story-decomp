@@ -32,7 +32,7 @@ bool Bat::Query() {
     return false;
 }
 
-void Bat::LoopExecute() {
+void Bat::Execute() {
     int i;
     for (i = 0; i < mNum; i++) {
         (this->*mUnits[i].mFunc)(i);

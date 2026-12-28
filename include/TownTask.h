@@ -41,7 +41,7 @@ public:
     TownTask(atn::Task* parent, int type, int id, int subId);  // 0x805B6C60
     virtual ~TownTask();                                       // slot 0, 0x805B6EB0
     virtual bool Query();                                      // slot 1, 0x805B7220
-    virtual void LoopExecute();                                // slot 2, 0x805B739C
+    virtual void Execute();                                    // slot 2, 0x805B739C
     virtual void Draw();                                       // slot 3, 0x805B7B24
 
     static TownTask* GetInstance() { return instance_; }  // 0x803830A0

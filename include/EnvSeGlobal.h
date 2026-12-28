@@ -10,7 +10,7 @@ public:
     EnvSeGlobal(atn::Task* parent, int index) : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_GLOBAL) {}
     virtual ~EnvSeGlobal();              // slot 0 0x80362D90
     virtual bool Query();                // slot 1 0x80362E84
-    virtual void LoopExecute();          // slot 2 0x80362E88
+    virtual void Execute();              // slot 2 0x80362E88
     virtual void Draw();                 // slot 3 0x80362E8C
     virtual void ParseParam(atn::Csv* csv);  // slot 5 0x80362E14, position
     virtual bool IsHearable();           // slot 6 0x8036327C, always true

@@ -8,7 +8,7 @@
 namespace std {
 
 // Parts of <algorithm> that the copy of the library does not have yet. All are used by
-// GameTask::LoopExecute (0x80368584).
+// GameTask::Execute (0x80368584).
 template <typename T>
 inline void sort(T* first, T* last) {
     less<T> compare;

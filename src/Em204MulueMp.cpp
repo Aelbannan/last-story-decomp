@@ -284,7 +284,7 @@ bool Em204MulueMp::Query() {
     return false;
 }
 
-void Em204MulueMp::LoopExecute() {
+void Em204MulueMp::Execute() {
     SetCapsuleEnable(mCapsuleActive);
     if (!mRemote) {
         if (IsLiving() && mActionMode != ACTION_MODE_WAIT && !CanFight()) {
@@ -519,7 +519,7 @@ void Em204MulueMp::Move() {
     }
     UpdateMove();
     atn::Vector3 center = GetCapsuleCenter();
-    DamageGimmicks(center, GetFront(), 100, 1.2f * mCollisionRadius, (float)M_PI);
+    DamageGimmicks(center, GetDirection(), 100, 1.2f * mCollisionRadius, (float)M_PI);
     SelectAction();
 }
 
@@ -566,7 +566,7 @@ void Em204MulueMp::SelectAction() {
         atn::Vector3 difference = target - mPosition;
         float distance = difference.GetLength();
         float angle = atn::NormalizeDegree(
-            atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+            atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
         if (mAfterSpinTimer < mMoveTime) {
             switch (mAttackCount % 5) {
                 case 0:
@@ -946,7 +946,7 @@ void Em204MulueMp::StartSelectedAction() {
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
     float angle = atn::NormalizeDegree(
-        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
     bool front = false;
     if (angle <= 22.5f && angle >= -22.5f) {
         front = true;

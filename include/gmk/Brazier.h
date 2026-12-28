@@ -15,9 +15,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Brazier : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
-        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_INIT = 0,          // Execute calls Start
         STATE_SET = 1,
         STATE_ROLL_REQUEST = 2,
         STATE_ROLL_START = 3,
@@ -28,7 +28,7 @@ public:
     Brazier(atn::Task* parent, int id, int no);  // 0x804068B8
     virtual ~Brazier();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -42,7 +42,7 @@ public:
     static Brazier* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804067D8
 
 private:
-    bool CheckCrush();  // inlined in LoopExecute, descriptive name
+    bool CheckCrush();  // inlined in Execute, descriptive name
     void UpdateRoll();
     bool CanReset();
 

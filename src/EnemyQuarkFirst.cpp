@@ -193,7 +193,7 @@ void EnemyQuarkFirst::ReadParameter(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void EnemyQuarkFirst::LoopExecute() {
+void EnemyQuarkFirst::Execute() {
     float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (hpRate <= 0.4f) {
         mPhase = 2;
@@ -771,7 +771,7 @@ void EnemyQuarkFirst::UpdateAction() {
                         !(mTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
                           mTarget->mCtrlModeSub == CTRL_SUB_DAMAGE_LAST_ONE)) {
                         mTarget->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(
-                            mTarget, GetFront(), 9));
+                            mTarget, GetDirection(), 9));
                         mTarget->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
                     }
                 }

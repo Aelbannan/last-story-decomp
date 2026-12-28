@@ -43,7 +43,7 @@ public:
 
     virtual ~Em305Vampire();                        // slot 0  0x802E89B0
     virtual bool Query();                           // slot 1  0x802E8B88
-    virtual void LoopExecute();                     // slot 2  0x802E9590
+    virtual void Execute();                         // slot 2  0x802E9590
     virtual void Draw();                            // slot 3  0x802E9D38
     virtual void UpdateCollision();                 // slot 6  0x802EA27C
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x802E9DEC

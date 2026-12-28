@@ -154,7 +154,7 @@ public:
     Manager(atn::Task* parent);  // 0x8047CF7C
     virtual ~Manager();          // 0x8047DF70
     virtual bool Query();        // 0x80487184
-    virtual void LoopExecute();  // 0x80487490
+    virtual void Execute();  // 0x80487490
     virtual void Draw();         // 0x80487FA0
 
     // The names without a remark are in LastWorld_tools.rso.

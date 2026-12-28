@@ -80,7 +80,7 @@ void FloatingBox::Start() {
     ScriptTrigger(&param);
 }
 
-void FloatingBox::LoopExecute() {
+void FloatingBox::Execute() {
     if (mState == 0) {
         Start();
     }

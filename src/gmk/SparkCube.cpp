@@ -80,7 +80,7 @@ void SparkCube::Start() {
     ScriptTrigger(&param);
 }
 
-void SparkCube::LoopExecute() {
+void SparkCube::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

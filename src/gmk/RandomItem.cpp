@@ -69,7 +69,7 @@ bool RandomItem::Query() {
 
 void RandomItem::Start() {
     mState = 1;
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return;
     }
@@ -97,7 +97,7 @@ void RandomItem::Start() {
     }
 }
 
-void RandomItem::LoopExecute() {
+void RandomItem::Execute() {
     if (mState == 0) {
         mPrevCameraMode = 0;
         if (mItemState != 0) {
@@ -297,7 +297,8 @@ void RandomItem::UpdateItem() {
             if (atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
                 GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
-                GameUI::Order()->OpenMessage(GameTask::instance_->GetScene()->GetMessage(mMessageNo + rand() % 4), 0, 0.0f);
+                GameUI::Order()->OpenMessage(GameTask::instance_->GetCurrentScene()->GetMessage(mMessageNo + rand() % 4), 0,
+                                             0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.TurnOnlyTo(mItemPosition);
                 SetState(3);

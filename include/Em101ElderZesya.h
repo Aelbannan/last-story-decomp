@@ -75,7 +75,7 @@ public:
 
     virtual ~Em101ElderZesya();                           // slot 0  0x80256014
     virtual bool Query();                                 // slot 1  0x802561C4
-    virtual void LoopExecute();                           // slot 2  0x80256C04
+    virtual void Execute();                               // slot 2  0x80256C04
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80259604
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                   const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80257A94

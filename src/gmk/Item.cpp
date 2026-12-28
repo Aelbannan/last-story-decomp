@@ -23,7 +23,7 @@ bool Item::Query() {
     return false;
 }
 
-void Item::LoopExecute() {
+void Item::Execute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }

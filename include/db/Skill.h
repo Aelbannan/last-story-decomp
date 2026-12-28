@@ -142,13 +142,16 @@ const Skill* GetSkill(int id);   // 0x80219E6C, 0 if there is none
 
 }  // namespace db
 
-// Tests of SkillBase::mType, false for a null pointer. One of them is db::IsMagicSkill
-// (LastWorld_tools.rso), but which one is not proven.
+// Tests of SkillBase::mType, false for a null pointer.
 void LoadSkillParam();                        // 0x8021996C, name descriptive: reads skill_param.csv and its texts
 void LoadSkillParamText();                    // 0x80219C30, name descriptive: reads the texts alone
 int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
 int IsAttackSkill(const db::SkillBase* skill);  // 0x8021A77C, name descriptive: 0
-int IsMagic(const db::SkillBase* skill);  // 0x8021A7A0, name descriptive: 1 to 6
+namespace db {
+// 0x8021A7A0: 1 to 6. The name is in LastWorld_tools.rso; there SkillDebug starts a skill with StartMagic if it is true
+// and else with StartCharge or Attack, so it stands for all kinds of magic.
+int IsMagicSkill(const db::SkillBase* skill);
+}  // namespace db
 int IsAttackMagic(const db::SkillBase* skill);  // 0x8021A888, name descriptive: 1 or 4
 int IsHealMagic(const db::SkillBase* skill);  // 0x8021A8D0, name descriptive: 2 or 5
 int IsSupportMagic(const db::SkillBase* skill);  // 0x8021A918, name descriptive: 3 or 6

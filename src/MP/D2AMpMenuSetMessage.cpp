@@ -288,7 +288,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
     }
 }
 
-void D2AMpMenuSetMessage::LoopExecute() {
+void D2AMpMenuSetMessage::Execute() {
     if (mSkipExecute != 0) {
         mSkipExecute = 0;
         return;

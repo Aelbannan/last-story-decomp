@@ -70,7 +70,7 @@ bool D3Anime::Query() {
     return !CheckState();
 }
 
-void D3Anime::LoopExecute() {
+void D3Anime::Execute() {
     if (CheckState()) {
         return;
     }

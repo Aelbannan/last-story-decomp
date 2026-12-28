@@ -14,7 +14,7 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class FallingTower : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0, STATE_STAND = 1, STATE_FALL_REQUEST = 2, STATE_FALL = 3, STATE_SPLASH = 4, STATE_FALLEN = 5
     };
@@ -32,7 +32,7 @@ public:
     FallingTower(atn::Task* parent, int id, int no);  // 0x8040FB44
     virtual ~FallingTower();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

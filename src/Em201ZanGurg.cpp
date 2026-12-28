@@ -161,7 +161,7 @@ void Em201ZanGurg::ReadParameter(const char* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em201ZanGurg::LoopExecute() {
+void Em201ZanGurg::Execute() {
     mTarget = PlayerManager::instance_->GetCharaTop();
     mSightControl.SetTargetNode(&mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;

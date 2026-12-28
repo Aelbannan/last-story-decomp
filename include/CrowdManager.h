@@ -16,7 +16,7 @@ public:
     CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum);  // 0x801EA534
     virtual ~CrowdManager();                                                        // slot 0 0x801EA874
     virtual bool Query();                                                           // slot 1 0x801EA920
-    virtual void LoopExecute();                                                     // slot 2 0x801EA924
+    virtual void Execute();                                                         // slot 2 0x801EA924
     virtual void Draw();                                                            // slot 3 0x801EAB24
 
     static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum);  // 0x801EA4B0

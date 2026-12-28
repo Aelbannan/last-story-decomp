@@ -30,7 +30,7 @@ public:
     }
     virtual ~InteractionSpot();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);

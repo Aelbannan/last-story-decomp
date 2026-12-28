@@ -45,6 +45,7 @@ public:
 
     // Inlined in 0x8038B148, the names are descriptive.
     void SetParam(const EquipParam* param) { mParam = param; }  // 0x804D63FC
+    const EquipParam* GetEquipParam() const { return mParam; }  // inlined, name in LastWorld_tools.rso
     int GetNumber() const { return mNumber; }
     atn::Model* GetModel() { return &mModel; }  // inlined in 0x80226320 and 0x80226B48
     int GetKind() const { return GetNumber() % 1000 / 10; }

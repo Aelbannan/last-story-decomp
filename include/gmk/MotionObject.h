@@ -91,7 +91,7 @@ public:
     MotionObject(atn::Task* parent, int id, int no);  // 0x80412B80
     virtual ~MotionObject();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

@@ -49,7 +49,7 @@ public:
     ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind);
     virtual ~ShopUpGrade();           // slot 0, 0x8058B408
     virtual bool Query();             // slot 1, 0x8058B4A8
-    virtual void LoopExecute();       // slot 2, 0x8058B868
+    virtual void Execute();           // slot 2, 0x8058B868
     virtual void Draw();              // slot 3, 0x8058B930
     virtual void ChangeState(int state);  // slot 5, 0x8058BBB4: changes the state
     virtual void AcceptQuestion(int state);  // slot 6, 0x8058BE7C: the player answered yes

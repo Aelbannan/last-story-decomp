@@ -26,7 +26,7 @@ public:
     PostFxManager(Task* parent);  // inlined in 0x800A8FF0
     virtual ~PostFxManager();     // 0x800A9450
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     void AddEffects();  // 0x800A9558, name descriptive: adds the effects that are enabled to the layers

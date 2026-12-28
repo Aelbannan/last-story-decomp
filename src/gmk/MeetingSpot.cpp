@@ -56,7 +56,7 @@ void MeetingSpot::Start() {
     SetState(0);
 }
 
-void MeetingSpot::LoopExecute() {
+void MeetingSpot::Execute() {
     bool cancel = !IsActive();
     if (!cancel) {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;

@@ -55,7 +55,7 @@ public:
 
     virtual ~Em201ZanGurgFinal();                         // slot 0  0x802652F4
     virtual bool Query();                                 // slot 1  0x802655A8
-    virtual void LoopExecute();                           // slot 2  0x80265B00
+    virtual void Execute();                               // slot 2  0x80265B00
     virtual void Draw();                                  // slot 3  0x8026618C
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80266254
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80266A24
@@ -117,7 +117,7 @@ public:
     void StartExplosion(const char* nodeName);  // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
 
     void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
-    // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in LoopExecute with it.
+    // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in Execute with it.
     void StartMotion(int motionNo, int loop, float speed = 1.0f, float frame = 0.0f) {
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;

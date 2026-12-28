@@ -6,7 +6,7 @@
 #include "atn/MindowsScopePtr.h"
 
 // sizeof 0x60 (allocation in 0x80334B38). Primary vtable 0x807890F8, instance pointer 0x8087F408.
-// LoopExecute, Draw and slot 5 are inherited from CharaManager<EnemyTask>.
+// Execute, Draw and slot 5 are inherited from CharaManager<EnemyTask>.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class EnemyManager : public CharaManager<EnemyTask> {

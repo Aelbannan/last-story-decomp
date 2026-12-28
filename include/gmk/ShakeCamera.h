@@ -9,7 +9,7 @@ namespace gmk {
 
 class ShakeCamera : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum { STATE_INIT = 0, STATE_OFF = 1, STATE_ON = 2 };
     ShakeCamera(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point) {
@@ -18,7 +18,7 @@ public:
     }
     virtual ~ShakeCamera();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);

@@ -45,7 +45,7 @@ public:
 
     virtual ~Em203GreaterDaemonRed();                     // slot 0  0x80293BC8
     virtual bool Query();                                 // slot 1  0x80293E30
-    virtual void LoopExecute();                           // slot 2  0x802946BC
+    virtual void Execute();                               // slot 2  0x802946BC
     virtual void Draw();                                  // slot 3  0x80294F88
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802956D8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80295988

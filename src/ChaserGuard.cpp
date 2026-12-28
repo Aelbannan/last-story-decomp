@@ -94,7 +94,7 @@ ChaserGuard::~ChaserGuard() {
     }
 }
 
-void ChaserGuard::LoopExecute() {
+void ChaserGuard::Execute() {
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED && PlayerManager::instance_->GetCharaTop() != 0 &&
         !PlayerManager::instance_->GetCharaTop()->IsDead()) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -420,7 +420,7 @@ void ChaserGuard::SetState(State state) {
             if (mFoundGuard != 0) {
                 float angle = 2.0f * (float)M_PI * (ChaseManager::sInstance->GetGuardCount() - 2) / 8.0f;
                 for (int i = 0; i < 8; i++) {
-                    atn::Vector3 direction = -mFoundGuard->GetFront();
+                    atn::Vector3 direction = -mFoundGuard->GetDirection();
                     direction.Transform(atn::RotMatrixY(angle + 2.0f * (float)M_PI * i / 9.0f));
                     atn::Vector3 position = mFoundGuard->mPosition + direction * 20.0f;
                     atn::Vector3 start;

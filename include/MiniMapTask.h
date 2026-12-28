@@ -24,7 +24,7 @@ public:
     MiniMapTask(atn::Task* parent, const char* name);  // 0x804A7F18
     virtual ~MiniMapTask();                            // 0x804A83E4
     virtual bool Query();                              // 0x804A8504
-    virtual void LoopExecute();                        // 0x804A8644
+    virtual void Execute();                            // 0x804A8644
     virtual void Draw();                               // 0x804A894C
     virtual int GetRenderType();                       // 0x804AC3E8, calls the same method of mModel
     virtual void VFunc05();                            // 0x804AC3F8, calls the same method of mModel

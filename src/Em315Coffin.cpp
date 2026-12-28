@@ -114,7 +114,7 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em315Coffin::LoopExecute() {
+void Em315Coffin::Execute() {
     mAITable = &mCoffinAITable;
     if (!(mRemote && IsLiving())) {
         UpdateActionMode();
@@ -408,7 +408,7 @@ void Em315Coffin::UpdateAction() {
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0) {
                 atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
-                mJumpEnd = mJumpTarget->GetPosition() - GetFront() * 10.0f;
+                mJumpEnd = mJumpTarget->GetPosition() - GetDirection() * 10.0f;
                 atn::ColliResult entry;
                 atn::Vector3 start = mJumpEnd;
                 start.y += 1.0f;

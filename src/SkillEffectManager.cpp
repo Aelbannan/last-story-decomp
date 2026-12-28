@@ -150,7 +150,7 @@ int SkillEffectManager::IsLoading() {
     return loading;
 }
 
-// Number of the magic circles on the side of the character, like CountHealCircles for the other type. Inlined in LoopExecute,
+// Number of the magic circles on the side of the character, like CountHealCircles for the other type. Inlined in Execute,
 // the name is descriptive.
 inline int SkillEffectManager::CountMagicCircles(const CharaTask* player) {
     int count = 0;
@@ -165,7 +165,7 @@ inline int SkillEffectManager::CountMagicCircles(const CharaTask* player) {
 }
 
 // 0x8059B32C
-void SkillEffectManager::LoopExecute() {
+void SkillEffectManager::Execute() {
     SkillEffect* effects = mEffects;
     int i;
     for (i = 0; i < 32; i++) {

@@ -28,7 +28,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* raisedArea, float mi
     stick.y = 0.0f;
     stick.z = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     float length = stick.GetLength();
-    atn::Vector3 rotation(mOwner->GetDirection());
+    atn::Vector3 rotation(mOwner->GetRotation());
     if (length >= 0.4f) {
         float cameraAngle = atn::RenderManager::Order()->GetCamera().GetRotation().y;
         rotation = atn::GetRotationFromDirection(stick);
@@ -67,7 +67,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* raisedArea, float mi
         float distance = move.GetLength();
         if (distance > 0.0f) {
             move.Normalize();
-            atn::Vector3 direction = mOwner->GetFront();
+            atn::Vector3 direction = mOwner->GetDirection();
             if (sectorAngle < 0.0f) {
                 direction = -direction;
             }
@@ -88,7 +88,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* raisedArea, float mi
                 mCursorPosition = mBasePosition + move;
             }
         }
-        atn::Vector3 ownerRotation(mOwner->GetDirection());
+        atn::Vector3 ownerRotation(mOwner->GetRotation());
         ownerRotation.y = atn::GetRotationFromDirection(move).y;
         mOwner->SetRotation(ownerRotation);
     } else {

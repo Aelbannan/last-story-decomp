@@ -32,7 +32,7 @@ public:
     GameOverTask(atn::Task* parent, int menuKind);
     virtual ~GameOverTask();     // slot 0, 0x80376D40
     virtual bool Query();        // slot 1, 0x80376DD8
-    virtual void LoopExecute();  // slot 2, 0x803775DC
+    virtual void Execute();  // slot 2, 0x803775DC
     virtual void Draw();         // slot 3, 0x803780F8
 
     void MakeItems();  // 0x80377298, name descriptive

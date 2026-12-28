@@ -17,7 +17,7 @@ public:
     explicit SkillEffectManager(atn::Task* parent);
     virtual ~SkillEffectManager();  // slot 0, 0x8059AD10
     virtual bool Query();           // slot 1, 0x8059AF70
-    virtual void LoopExecute();     // slot 2, 0x8059B32C
+    virtual void Execute();         // slot 2, 0x8059B32C
     virtual void Draw();            // slot 3, 0x8059B5FC
 
     // The names of the next three are descriptive.

@@ -69,7 +69,7 @@ public:
     PigeonManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80405E48
     virtual ~PigeonManager();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
 
@@ -78,7 +78,7 @@ public:
     // Inlined in UpdateWalk and Query: the first pigeon near the position. The name is descriptive.
     Unit* FindNear(const Unit* unit);
 
-    void Reset() {  // inlined in LoopExecute, the name is descriptive
+    void Reset() {  // inlined in Execute, the name is descriptive
         for (int i = 0; i < mUnitNum; i++) {
             mUnits[i].PlaceRandom();
         }

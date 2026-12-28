@@ -25,7 +25,7 @@ public:
     explicit MarketTask(atn::Task* parent);  // 0x804A1E44
     virtual ~MarketTask();                   // 0x804A2078
     virtual bool Query();                    // 0x804A2128
-    virtual void LoopExecute();              // 0x804A2294
+    virtual void Execute();                  // 0x804A2294
     virtual void Draw();                     // 0x804A2338
 
     void UpdatePrices();                // 0x804A233C, name descriptive: moves the prices on

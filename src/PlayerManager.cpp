@@ -87,7 +87,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
         mHead->SetScriptId(player->GetScriptId());
         player->SetScriptId(temp);
 
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         for (unsigned int i = 0; i < scene->mFriendTeamList.size(); i++) {
             if (scene->mFriendTeamList[i].mLeader == mHead) {
                 scene->mFriendTeamList[i].mLeader = player;

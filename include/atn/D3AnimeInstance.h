@@ -15,7 +15,7 @@ public:
     D3AnimeInstance(Task* parent, const char* name, int flag);
     virtual ~D3AnimeInstance();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     int Start(int loop);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();

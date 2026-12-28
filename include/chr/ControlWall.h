@@ -43,7 +43,7 @@ public:
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_DOWN);
         mStartPosition = mOwner->GetPosition();
         atn::Model* model = mOwner->GetModel();
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
         mOwner->SetRotation(rotation);
         model->SetActiveSetNum(1);

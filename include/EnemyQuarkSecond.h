@@ -50,7 +50,7 @@ public:
 
     virtual ~EnemyQuarkSecond();                          // slot 0  0x8034515C
     virtual bool Query();                                 // slot 1  0x80338FD0
-    virtual void LoopExecute();                           // slot 2  0x80339760
+    virtual void Execute();                               // slot 2  0x80339760
     virtual void ControlMotion();                         // slot 7  0x8033C364
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80339F8C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8033A154

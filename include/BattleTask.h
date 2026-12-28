@@ -244,7 +244,7 @@ public:
     BattleTask(atn::Task* parent);  // 0x800F1430
     virtual ~BattleTask();          // 0x800F1F94
     bool Query();  // 0x800F26D4
-    virtual void LoopExecute();     // 0x800F3EF4
+    virtual void Execute();         // 0x800F3EF4
     virtual void Draw();            // 0x800F5314
 
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_

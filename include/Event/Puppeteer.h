@@ -18,7 +18,7 @@ public:
 
     virtual ~Puppeteer() {}
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     // Weak at 0x8000DDA0 for CharaTask, inlined in 0x8000E6B0 for atn::Model. The name is descriptive.

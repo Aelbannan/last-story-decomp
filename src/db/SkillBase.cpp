@@ -151,7 +151,7 @@ int fn_8021A684(const db::SkillBase* skill) {
 
 int IsAttackSkill(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_ATTACK; }
 
-int IsMagic(const db::SkillBase* skill) {
+int db::IsMagicSkill(const db::SkillBase* skill) {
     return IsAttackMagic(skill) || IsHealMagic(skill) || IsSupportMagic(skill);
 }
 

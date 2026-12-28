@@ -32,7 +32,7 @@ public:
     }
     virtual ~Ocean();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

@@ -123,7 +123,7 @@ static inline void SkipLobby() {
     }
 }
 
-void D2AMpMenuMessageList::LoopExecute() {
+void D2AMpMenuMessageList::Execute() {
     if (mSkip != 0) {
         mSkip = 0;
         return;

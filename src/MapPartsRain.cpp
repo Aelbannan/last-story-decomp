@@ -13,7 +13,7 @@ MapPartsRain* MapPartsRain::SetTask(atn::Task* parent, int type, atn::CsvTab& cs
 }
 
 MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab& csv) : MapPartsBase(parent, type), mEnabled(0) {
-    const char* option = csv.GetCell();
+    const char* option = csv.GetCurrentCell();
     do {
         if (strcmp(option, "ON") == 0) {
             mEnabled = 1;
@@ -74,7 +74,7 @@ bool MapPartsRain::Query() {
     return true;
 }
 
-void MapPartsRain::LoopExecute() {
+void MapPartsRain::Execute() {
     if (mEnabled != 0) {
         mRain.Update();
     }

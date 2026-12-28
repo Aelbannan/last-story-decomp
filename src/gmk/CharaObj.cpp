@@ -52,12 +52,12 @@ void CharaObj::Start() {
         mChara->mModel.SetMotionSpeed(0, 1.0f);
         mChara->mModel.SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
         if (mHasFaceMotion != 0) {
-            mChara->mFaceControl.SetMotion(0x142, true, true, true, 1.0f, 0.0f);
+            mChara->GetFaceControl().SetMotion(0x142, true, true, true, 1.0f, 0.0f);
         }
     }
 }
 
-void CharaObj::LoopExecute() {
+void CharaObj::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }
@@ -143,7 +143,7 @@ void GmkChara::Draw() {
     DrawRegister();
 }
 
-void GmkChara::LoopExecute() {
+void GmkChara::Execute() {
     Update();
 }
 

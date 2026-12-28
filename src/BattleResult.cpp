@@ -98,7 +98,7 @@ static inline void PlayWithLoop(atn::D2A_TaskInstance* task, atn::D2A_TaskInstan
     }
 }
 
-void BattleResult::LoopExecute() {
+void BattleResult::Execute() {
     mName->FreezeTask();
     mItem->FreezeTask();
     mItemLoop->FreezeTask();

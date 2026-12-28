@@ -44,7 +44,7 @@ public:
 
     virtual ~LastCocoonQuadruped() {}                     // slot 0, 0x80468D48
     virtual bool Query();                                 // slot 1, 0x8045FE70
-    virtual void LoopExecute();                           // slot 2, 0x80460458
+    virtual void Execute();                               // slot 2, 0x80460458
     virtual void Draw();                                  // slot 3, 0x80460A90
     virtual void UpdateCollision();                       // slot 6, 0x80461520
     virtual void ControlMotion();                         // slot 7, 0x804628B4

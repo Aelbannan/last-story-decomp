@@ -35,10 +35,10 @@ int ControlChaseCaught::Execute() {
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
     }
-    atn::Vector3 position(mChaser->GetPosition() + mChaser->GetFront() * 5.0f);
+    atn::Vector3 position(mChaser->GetPosition() + mChaser->GetDirection() * 5.0f);
     mOwner->SetPosition(atn::Lerp(mOwner->GetPosition(), position, 0.2f));
-    atn::Vector3 rotation(0.0f, atn::NormalizeAngle(mChaser->GetDirection().y - mOwner->GetDirection().y), 0.0f);
-    mOwner->SetRotation(mOwner->GetDirection() + rotation * 0.2f);
+    atn::Vector3 rotation(0.0f, atn::NormalizeAngle(mChaser->GetRotation().y - mOwner->GetRotation().y), 0.0f);
+    mOwner->SetRotation(mOwner->GetRotation() + rotation * 0.2f);
     return result;
 }
 
@@ -62,8 +62,8 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int rele
 }
 
 int ControlChaseHeld::Execute() {
-    mOwner->SetPosition(mChaser->GetPosition() + mChaser->GetFront() * 5.0f);
-    mOwner->SetRotation(mChaser->GetDirection());
+    mOwner->SetPosition(mChaser->GetPosition() + mChaser->GetDirection() * 5.0f);
+    mOwner->SetRotation(mChaser->GetRotation());
     if (mOwner->IsPlayer() || mOwner->IsFriend()) {
         if (mReleaseSwingCount > 0) {
             GameUI::Order()->mIsLeverShown = 1;
@@ -96,7 +96,7 @@ int ControlChaseRelease::Execute() {
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mOwner->GetDirection(), 1.0f, 0);
+    mOwner->fn_8013CB68(0.0f, mOwner->GetRotation(), 1.0f, 0);
     return result;
 }
 
@@ -123,7 +123,7 @@ int ControlChaseAssist::Execute() {
     }
     if (!mArrived) {
         atn::Vector3 position(player->GetPosition() +
-                              player->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f);
+                              player->GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f);
         atn::Vector3 direction(position - mOwner->GetPosition());
         float squareLength = direction.GetSquareLength();
         mMoveTime++;
@@ -166,7 +166,7 @@ int ControlChaseFollow::Execute() {
     atn::Vector3 position(player->GetPosition());
     atn::Vector3 target(position);
     // Point behind the player; the result is not used.
-    float angle = -(float)M_PI * 0.75f + player->GetDirection().y;
+    float angle = -(float)M_PI * 0.75f + player->GetRotation().y;
     atn::Vector3 back(atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrix('y', angle));
     atn::Vector3 direction(target - mOwner->GetPosition());
     float squareLength = direction.GetSquareLength();
@@ -211,9 +211,9 @@ int ControlChaseCatch::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
+    direction.Transform(atn::RotMatrix('y', mOwner->GetRotation().y));
     atn::Matrix3x4 matrix(atn::ScaleMatrix(mCaughtChara->GetScale()));
-    matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
+    matrix.PreMultiply(atn::EulerMatrix(mOwner->GetRotation()));
     matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
     if (mCaughtChara->GetAttachMatrix() != 0) {
         // Moves the caught character: whoever owns the matrix that carries it, the matrix is written here.
@@ -237,9 +237,9 @@ int ControlChaseHold::Execute() {
         result = 1;
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrix('y', mOwner->GetRotation().y));
         atn::Matrix3x4 matrix(atn::ScaleMatrix(mCaughtChara->GetScale()));
-        matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
+        matrix.PreMultiply(atn::EulerMatrix(mOwner->GetRotation()));
         matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         if (mCaughtChara->GetAttachMatrix() != 0) {
             // Moves the caught character: whoever owns the matrix that carries it, the matrix is written here.

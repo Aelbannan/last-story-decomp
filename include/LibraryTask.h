@@ -32,7 +32,7 @@ public:
     explicit LibraryTask(atn::Task* parent);  // 0x80468FBC
     virtual ~LibraryTask();                   // slot 0, 0x80469144
     virtual bool Query();                     // slot 1, 0x80469230
-    virtual void LoopExecute();               // slot 2, 0x80469494
+    virtual void Execute();                   // slot 2, 0x80469494
     virtual void Draw();                      // slot 3, 0x80469650
     virtual void ChangeState(int state);      // slot 5, 0x804699A4, name descriptive
 

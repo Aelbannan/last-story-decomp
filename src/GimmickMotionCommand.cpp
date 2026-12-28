@@ -335,7 +335,7 @@ GimmickStateCommand::~GimmickStateCommand() {
     StopSounds(0);
 }
 
-void GimmickStateCommand::LoopExecute() {
+void GimmickStateCommand::Execute() {
     if (mForceFrame > 0) {
         mForceFrame--;
         mState = mGimmick->GetState();

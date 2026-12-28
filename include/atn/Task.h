@@ -8,7 +8,7 @@ namespace atn {
 // Verified sizeof(atn::Task) == 0x48 from __ct__Q23atn4TaskFPQ23atn4Task (0x800D1D3C)
 // and Init (0x800D1D94). Derived task fields begin at +0x48.
 // Confirmed RSO methods (docs/lastworld_tools_symbols.txt):
-//   Task(Task* parent), ~Task(), Query(), LoopExecute(), Draw(), DeleteCallBack(Task*),
+//   Task(Task* parent), ~Task(), Query(), Execute(), LoopExecute(), Draw(), DeleteCallBack(Task*),
 //   DeleteTask(), FreezeTask(), MeltTask(), IsFreezeTask() const, IsQueriedTask() const,
 //   IsChildTaskAllQueried(), SetTaskPause(int)
 // Member names without a source in their comment are descriptive.
@@ -20,13 +20,13 @@ public:
         TASK_FLAG_QUERIED = 2,         // Query has returned true
         TASK_FLAG_FREEZE = 4,          // FreezeTask
         TASK_FLAG_ROOT = 0x10,         // stays out of the list of its parent
-        TASK_FLAG_EXECUTED = 0x20,     // LoopExecute has run once, Draw needs it
+        TASK_FLAG_EXECUTED = 0x20,     // Execute has run once, Draw needs it
         TASK_FLAG_DELETE = 0xDEAD0000  // DeleteTask, all of these bits
     };
     explicit Task(Task* parent);
     virtual ~Task();
     virtual bool Query();
-    virtual void LoopExecute() {}  // 0x8004312C
+    virtual void Execute() {}  // 0x8004312C
     virtual void Draw() {}         // 0x80043128
     virtual void DeleteCallBack(Task* task) {}  // 0x80013CAC
 
@@ -45,8 +45,8 @@ public:
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
 
-    // The names of these are descriptive.
-    void ExecuteRoot();            // 0x800D2494, name descriptive: runs Query() and LoopExecute() of all tasks below the root
+    // 0x800D2494, name in LastWorld_tools.rso: runs Query() and Execute() of all tasks below the root
+    void LoopExecute();
     void DrawRoot();               // 0x800D2AD8, name descriptive: runs Draw() of all tasks below the root
     void DestroyDeletedRoot();     // 0x800D2D7C, name descriptive: destroys the tasks that got DeleteTask() below the root
     void SetDeleteCallBack(Task* task);  // 0x800D3F28, name descriptive: this gets DeleteCallBack(task); with 0 this forgets its own receiver
@@ -94,7 +94,7 @@ protected:
     void Init(Task* parent);         // 0x800D1D94, name descriptive: initialization
     void Destroy();                  // 0x800D2398, name descriptive: runs the delete callback and destroys this task
     void QueryChildren();            // 0x800D26A4, name descriptive: Query() for the tasks below a paused task
-    void ExecuteChildren();          // 0x800D2868, name descriptive: Query() and LoopExecute() for the tasks below
+    void ExecuteChildren();          // 0x800D2868, name descriptive: Query() and Execute() for the tasks below
     void DrawChildren();             // 0x800D2C50, name descriptive: Draw() for the tasks below
     void DestroyDeletedChildren();   // 0x800D32B8, name descriptive: destroys the tasks below that got DeleteTask()
     void DestroyChildren();          // 0x800D37B8, name descriptive: destroys all tasks below

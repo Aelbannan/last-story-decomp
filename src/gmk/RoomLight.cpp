@@ -64,7 +64,7 @@ void RoomLight::Start() {
     ScriptTrigger(&param);
 }
 
-void RoomLight::LoopExecute() {
+void RoomLight::Execute() {
     if (mState == 0) {
         Start();
     }

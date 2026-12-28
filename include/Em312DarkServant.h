@@ -52,7 +52,7 @@ public:
 
     virtual ~Em312DarkServant();                          // slot 0  0x8030DC9C
     virtual bool Query();                                 // slot 1  0x8030DD40
-    virtual void LoopExecute();                           // slot 2  0x8030E160
+    virtual void Execute();                               // slot 2  0x8030E160
     virtual void Draw();                                  // slot 3  0x8030E258
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80310098
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8030E36C

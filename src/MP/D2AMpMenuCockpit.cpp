@@ -97,7 +97,7 @@ void D2AMpMenuCockpit::SetState(int state) {
 void D2AMpMenuCockpit::OnClose() {
 }
 
-void D2AMpMenuCockpit::LoopExecute() {
+void D2AMpMenuCockpit::Execute() {
     switch (mState) {
     case STATE_START:
         UpdateStart();

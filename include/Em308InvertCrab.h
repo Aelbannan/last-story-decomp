@@ -34,7 +34,7 @@ public:
 
     virtual ~Em308InvertCrab();                           // slot 0  0x802F18E0
     virtual bool Query();                                 // slot 1  0x802F1A2C
-    virtual void LoopExecute();                           // slot 2  0x802F2294
+    virtual void Execute();                               // slot 2  0x802F2294
     virtual void Draw();                                  // slot 3  0x802F2AF4
     virtual void UpdateCollision();                       // slot 6  0x802F2AF8
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802F2D1C

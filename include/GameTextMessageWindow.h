@@ -25,7 +25,7 @@ public:
     explicit GameTextMessageWindow(atn::Task* parent);
     virtual ~GameTextMessageWindow();  // slot 0, 0x803B6260
     virtual bool Query();              // slot 1, 0x803B62C8
-    virtual void LoopExecute();        // slot 2, 0x803B6324
+    virtual void Execute();            // slot 2, 0x803B6324
 
     // SetTask, Open, Close and PushNext are in LastWorld_tools.rso with these parameters.
     static GameTextMessageWindow* SetTask(atn::Task* parent);  // 0x803B612C

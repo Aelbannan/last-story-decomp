@@ -31,7 +31,7 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
 // the name and body are not proven.
 bool ControlSitting::IsStickFront() const {
     float limit = (float)M_PI / 2.0f;
-    float angle = atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetDirection().y);
+    float angle = atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetRotation().y);
     return fabsf(angle) < limit && mOwner->GetStickLength() > 0.4f;
 }
 
@@ -42,7 +42,7 @@ int ControlSitting::Execute() {
         float rate = (float)mTimer / 8.0f;
         mOwner->SetPosition(atn::Lerp(mSeatPosition, mStartPosition, rate));
 
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         rotation.y += atn::NormalizeAngle(mSeatRotation.y - mStartRotation.y) / 8.0f;
         mOwner->SetRotation(rotation);
     }
@@ -54,7 +54,7 @@ int ControlSitting::Execute() {
         }
     } else if (model->GetMotionNo(0) == 0x79) {
         if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.4f) {
-            if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetDirection().y)) < (float)M_PI / 2.0f) {
+            if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetRotation().y)) < (float)M_PI / 2.0f) {
                 model->SetMotion(0, 0x7A, 0.0f, 0, 0, 0.1f, 1);
             }
         }

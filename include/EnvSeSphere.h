@@ -11,7 +11,7 @@ public:
     EnvSeSphere(atn::Task* parent, int index) : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_SPHERE) {}
     virtual ~EnvSeSphere();              // slot 0 0x80362344
     virtual bool Query();                // slot 1 0x8036243C
-    virtual void LoopExecute();          // slot 2 0x80362440
+    virtual void Execute();              // slot 2 0x80362440
     virtual void Draw();                 // slot 3 0x80362598
     virtual void ParseParam(atn::Csv* csv);  // slot 5 0x803623C8, centre and radius
 

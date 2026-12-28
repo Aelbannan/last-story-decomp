@@ -15,7 +15,7 @@ public:
     MapPartsRain(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049CE40
     virtual ~MapPartsRain();                                      // slot 0, 0x8049D1BC
     virtual bool Query();                                         // slot 1, 0x8049D22C
-    virtual void LoopExecute();                                   // slot 2, 0x8049D234
+    virtual void Execute();                                       // slot 2, 0x8049D234
     virtual void Draw();                                          // slot 3, 0x8049D24C
     virtual void SetMindows(atn::MindowsFolder* folder);          // slot 5, 0x8049D1B4
 

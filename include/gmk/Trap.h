@@ -14,9 +14,9 @@ namespace gmk {
 // States: 1 hidden, 2 closes, 3 holds the player, 4 the player got free, 5 opens, 6 gone.
 class Trap : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
-        STATE_INIT = 0,             // LoopExecute calls Start
+        STATE_INIT = 0,             // Execute calls Start
         STATE_WAIT = 1,
         STATE_CATCH = 2,
         STATE_CAUGHT = 3,           // until the player has shaken the bat off
@@ -32,7 +32,7 @@ public:
     }
     virtual ~Trap();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

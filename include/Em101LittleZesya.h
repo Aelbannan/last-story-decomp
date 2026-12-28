@@ -38,7 +38,7 @@ public:
 
     virtual ~Em101LittleZesya();                    // slot 0  0x8025CDE0
     virtual bool Query();                           // slot 1  0x8025CEF8
-    virtual void LoopExecute();                     // slot 2  0x8025D648
+    virtual void Execute();                         // slot 2  0x8025D648
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8025F7D0
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8025F8C8
 

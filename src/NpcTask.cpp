@@ -28,7 +28,7 @@ bool NpcTask::Query() {
     return !IsLoading();
 }
 
-void NpcTask::LoopExecute() {
+void NpcTask::Execute() {
     ControlAction();
     Update();
 }

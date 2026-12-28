@@ -51,7 +51,7 @@ public:
     MapTask(atn::Task* parent, int type, int id, int subId);  // 0x8049D974
     virtual ~MapTask();                                       // slot 0, 0x8049DDD8
     virtual bool Query();                                     // slot 1, 0x8049DEE4
-    virtual void LoopExecute();                               // slot 2, 0x8049EBAC
+    virtual void Execute();                                   // slot 2, 0x8049EBAC
     virtual void Draw();                                      // slot 3, 0x8049ED6C
 
     int GetMapType() const { return mType; }

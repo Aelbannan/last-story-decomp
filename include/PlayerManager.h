@@ -6,7 +6,7 @@
 #include "atn/MindowsScopePtr.h"
 
 // sizeof 0x60 (allocation in 0x80549D90). Primary vtable 0x80794928, instance pointer 0x8087F8A0.
-// LoopExecute and Draw are inherited from CharaManager<PlayerTask>.
+// Execute and Draw are inherited from CharaManager<PlayerTask>.
 // The names of the members are descriptive, unless a comment says something else.
 class PlayerManager : public CharaManager<PlayerTask> {
 public:

@@ -20,7 +20,7 @@ static const atn::Vector3 sMirrorPosition(0.0f, 0.0f, 26.81f);  // 0x807C7CAC, n
 
 static inline int ResolveCharaId(int charaId) {
     if (charaId >= 201750 && charaId <= 201759) {
-        return db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 10]);
+        return db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 10));
     }
     switch (charaId) {
     case 201708:
@@ -71,7 +71,7 @@ bool CopyRobotTask::Query() {
     return false;
 }
 
-void CopyRobotTask::LoopExecute() {
+void CopyRobotTask::Execute() {
     if (!mDamageSpheres.empty()) {
         mDamageSpheres.clear();
     }

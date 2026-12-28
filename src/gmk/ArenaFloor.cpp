@@ -105,7 +105,7 @@ void ArenaFloor::Start() {
     ScriptTrigger(&param);
 }
 
-void ArenaFloor::LoopExecute() {
+void ArenaFloor::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

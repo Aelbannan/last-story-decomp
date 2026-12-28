@@ -380,7 +380,7 @@ inline void ChickenManager::PlaySE(const char* name) {
     mSound.SetSound3d(mSoundDistance, 1);
 }
 
-void ChickenManager::LoopExecute() {
+void ChickenManager::Execute() {
     if (mPoint->mEnable == 0) {
         if (mSound.GetCore() != 0) {
             mSound.Stop(0, 0);

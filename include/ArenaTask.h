@@ -44,7 +44,7 @@ public:
     explicit ArenaTask(atn::Task* parent);
     virtual ~ArenaTask();        // slot 0, 0x800434A8
     virtual bool Query();        // slot 1, 0x80043508
-    virtual void LoopExecute();  // slot 2, 0x8004350C
+    virtual void Execute();  // slot 2, 0x8004350C
     virtual void Draw();         // slot 3, 0x800437A4
 
     void InitMembers();                                           // 0x80043A24, name descriptive

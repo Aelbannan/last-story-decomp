@@ -67,7 +67,7 @@ void Em006DarkMaster::ReadTextFile(const char* str, unsigned int len) {
     } while (csv.NextLine());
 }
 
-void Em006DarkMaster::LoopExecute() {
+void Em006DarkMaster::Execute() {
     if (!mRemote || !IsLiving()) {
         UpdateActionMode();
         CountServants();

@@ -78,7 +78,7 @@ bool MapPartsArea::Query() {
 }
 
 void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
-    const char* word = csv.GetCell();
+    const char* word = csv.GetCurrentCell();
     if (strcmp(word, "AMBIENT_COLOR") == 0) {
         scene->mAmbient.r = atn::atof(csv.GetNextCell());
         scene->mAmbient.g = atn::atof(csv.GetNextCell());
@@ -442,7 +442,7 @@ void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
     }
 }
 
-void MapPartsArea::LoopExecute() {
+void MapPartsArea::Execute() {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::Scene& scene = mAreas[i]->mScene;
         atn::Vector2 speed = atn::RenderConfig::instance_->GetCloudSpeed();  // not used, but the game reads it

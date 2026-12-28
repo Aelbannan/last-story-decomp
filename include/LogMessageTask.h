@@ -37,7 +37,7 @@ public:
     explicit LogMessageTask(atn::Task* parent);
     virtual ~LogMessageTask();   // slot 0, 0x8047882C
     virtual bool Query();        // slot 1, 0x804788B4
-    virtual void LoopExecute();  // slot 2, 0x804788BC
+    virtual void Execute();  // slot 2, 0x804788BC
     virtual void Draw();         // slot 3, 0x80478A70
 
     static LogMessageTask* SetTask(atn::Task* parent);  // 0x80478714

@@ -79,7 +79,7 @@ bool CrowdManager::Query() {
     return IsChildTaskAllQueried();
 }
 
-void CrowdManager::LoopExecute() {
+void CrowdManager::Execute() {
     mPosition = atn::RenderManager::instance_->mCamera.GetTarget();
 
     mTpcSize = 0;
@@ -212,7 +212,7 @@ void CrowdManager::AddNpc() {
         NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mId);
         npc->SetTaskPause(1);
         npc->SetAITable(npc->mAiType, (*mTypes)[typeNo].mAiNo);
-        npc->mMoveSpeed = (*mTypes)[typeNo].mMoveSpeed;
+        npc->SetMoveSpeed((*mTypes)[typeNo].mMoveSpeed);
         npc->mAIData.mAreaID = (*mTypes)[typeNo].mCharaId;
         npc->mCrowdTypeNo = typeNo;
         mTypeNums[typeNo]++;
@@ -257,7 +257,8 @@ void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     mNpcNum--;
     mTypeNums[npc->mCrowdTypeNo]--;
 
-    int point = GameTask::Order()->GetScene()->FindMovePoint(npc->mPosition, npc->GetColliMask(), 0, 0, -1.0f, 1);
+    int point = GameTask::Order()->GetCurrentScene()->FindMovePoint(npc->mPosition, npc->GetColliMask(), 0, 0, -1.0f,
+                                                                    1);
     person->mPoint = point;
     person->mDestPoint = point;
     person->mNpc = 0;

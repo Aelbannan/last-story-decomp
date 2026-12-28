@@ -26,7 +26,7 @@ public:
 
     virtual ~Chara() {}          // slot 0, 0x804FC52C
     virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x804FC584
-    virtual void LoopExecute() {                       // slot 2, 0x804FC5AC
+    virtual void Execute() {                           // slot 2, 0x804FC5AC
         if (mIsActivated == 0) {
             Activate();
             mIsActivated = 1;
@@ -63,7 +63,7 @@ public:
             Update();
         } else {
             mIsDefeatEnded = 0;
-            LoopExecuteChara();
+            ExecuteChara();
         }
     }
     virtual void Draw() { DrawRegister(); }  // slot 3, 0x804FC7E0
@@ -76,7 +76,7 @@ public:
     }
 
 private:
-    int mIsActivated;    // +0x14B0: 0, 1 after the first LoopExecute
+    int mIsActivated;    // +0x14B0: 0, 1 after the first Execute
     int mIsDefeatEnded;  // +0x14B4: 0
 };
 

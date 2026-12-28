@@ -119,14 +119,14 @@ void LoadCharaParam() {
                 sCharaParams[index].mArmsCategories[i] = 3;
                 sCharaParams[index].mArmsNumbers[i] = 0;
             } else {
-                if (strncmp(csv.GetCell(), "ws", 2) == 0) {
+                if (strncmp(csv.GetCurrentCell(), "ws", 2) == 0) {
                     sCharaParams[index].mArmsCategories[i] = 0;
-                } else if (strncmp(csv.GetCell(), "wg", 2) == 0) {
+                } else if (strncmp(csv.GetCurrentCell(), "wg", 2) == 0) {
                     sCharaParams[index].mArmsCategories[i] = 1;
                 } else {
                     sCharaParams[index].mArmsCategories[i] = 2;
                 }
-                sCharaParams[index].mArmsNumbers[i] = atoi(csv.GetCell() + 2);
+                sCharaParams[index].mArmsNumbers[i] = atoi(csv.GetCurrentCell() + 2);
             }
         }
         for (int i = 0; i < 4; i++) {

@@ -188,7 +188,7 @@ void MenuCommonTask::HideWithoutCursor() {
     }
 }
 
-void MenuCommonTask::LoopExecute() {
+void MenuCommonTask::Execute() {
     mTargets.clear();
     mIsDecided = 0;
     const atn::Pad* pad = atn::Pad::instance_;

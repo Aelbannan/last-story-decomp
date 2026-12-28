@@ -862,7 +862,7 @@ struct ScoreData : atn::net::FuncMessagePayload {
 
 #pragma pack(pop)
 
-void Manager2::LoopExecute() {
+void Manager2::Execute() {
     if (mState == STATE_PLAY && !GetPlayStep()) {
         for (int i = 0; i < GetPlayerNum(); i++) {
             PlayerInfo* player = GetPlayer(i);
@@ -1650,7 +1650,7 @@ void Manager2::LoopExecute() {
                 ((BattleCharaTask*)player->mChara)->SetShowHateLine(0);
                 player->mChara->SetTeam(player->mTeam);
                 if (player->mSetting.mChara == 12 || player->mSetting.mChara == 21) {
-                    GameScene* scene = mGameTask->GetScene();
+                    GameScene* scene = mGameTask->GetCurrentScene();
                     if (scene != 0) {
                         const atn::SimpleArray<gs::AiArea>& entries = scene->GetAiAreaList();
                         for (unsigned int j = 0; j < entries.size(); j++) {
@@ -4280,7 +4280,7 @@ void Manager2::SendMoveData() {
         if (chara->GetHide() && chara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
-        data->mAngle = chara->GetDirection().y;
+        data->mAngle = chara->GetRotation().y;
         data->mTurn = atn::NormalizeAngle(chara->GetPrevRotationsY(0) - chara->GetPrevRotationsY(1));
         atn::Vector3 position = chara->GetModel()->GetMotionBuffers()[chara->GetReferenceNodeNo()].mTranslation;
         position.z -= chara->GetWallPushBack();
@@ -4309,7 +4309,7 @@ void Manager2::SendMoveData() {
         if (player->mChara->GetHide() && player->mChara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
-        data->mAngle = player->mChara->GetDirection().y;
+        data->mAngle = player->mChara->GetRotation().y;
         data->mTurn = atn::NormalizeAngle(player->mChara->GetPrevRotationsY(0) - player->mChara->GetPrevRotationsY(1));
         atn::Vector3 position =
             player->mChara->GetModel()->GetMotionBuffers()[player->mChara->GetReferenceNodeNo()].mTranslation;
@@ -4340,7 +4340,7 @@ void Manager2::SendMoveData() {
         if (entry.mChara->GetHide() && entry.mChara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
-        data->mAngle = entry.mChara->GetDirection().y;
+        data->mAngle = entry.mChara->GetRotation().y;
         data->mTurn = atn::NormalizeAngle(entry.mChara->GetPrevRotationsY(0) - entry.mChara->GetPrevRotationsY(1));
         atn::Vector3 position = entry.mChara->GetModel()->GetMotionBuffers()[entry.mChara->GetReferenceNodeNo()].mTranslation;
         position.z -= entry.mChara->GetWallPushBack();
@@ -4761,10 +4761,11 @@ float GetDebugLineY(int line) {
 // Its place is behind the weak functions, see MP/Manager2.h.
 template <typename Points>
 int StartPointCollector<Points>::Collect(Manager2* manager, Points& points, int team) {
-    if (manager->mGameTask == 0 || manager->mGameTask->GetScene() == 0 || !manager->mGameTask->GetScene()->IsQueriedTask()) {
+    if (manager->mGameTask == 0 || manager->mGameTask->GetCurrentScene() == 0 ||
+        !manager->mGameTask->GetCurrentScene()->IsQueriedTask()) {
         return 0;
     }
-    GameScene* scene = manager->mGameTask->GetScene();
+    GameScene* scene = manager->mGameTask->GetCurrentScene();
     for (unsigned int i = 0; i < scene->mWarpPointList.size(); i++) {
         const gs::WarpPoint* point = &scene->mWarpPointList[i];
         if (manager->mGameMode == GAME_MODE_PLAYER) {
@@ -6372,7 +6373,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
             }
             if (skill->mCondition.Check(CharaStatus::COND_DIZZY) &&
                 target->mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
-                target->StartPiyo(-target->GetFront(), 0, (skill->mFlags >> 9) & 1);
+                target->StartPiyo(-target->GetDirection(), 0, (skill->mFlags >> 9) & 1);
             }
             if (damage) {
                 BattleTask* battle = BattleTask::instance_;

@@ -92,7 +92,7 @@ void AutomaticDoor::Start() {
     }
 }
 
-void AutomaticDoor::LoopExecute() {
+void AutomaticDoor::Execute() {
     if (mState == STATE_INIT) {
         Start();
     } else if (mState == STATE_OPEN_REQUEST) {
@@ -316,7 +316,7 @@ void AutomaticDoor::ParseFile() {
             } else if (strcmp(cell, "_EFF") == 0) {
                 for (int i = 0; i < 3; i++) {
                     if (strlen(csv.GetNextCell()) != 0) {
-                        mStateParams[0].mEfps[i].LoadRequest(csv.GetCell());
+                        mStateParams[0].mEfps[i].LoadRequest(csv.GetCurrentCell());
                     }
                 }
             }
@@ -329,7 +329,7 @@ void AutomaticDoor::ParseFile() {
             } else if (strcmp(cell, "_EFF") == 0) {
                 for (int i = 0; i < 3; i++) {
                     if (strlen(csv.GetNextCell()) != 0) {
-                        mStateParams[2].mEfps[i].LoadRequest(csv.GetCell());
+                        mStateParams[2].mEfps[i].LoadRequest(csv.GetCurrentCell());
                     }
                 }
             }
@@ -342,7 +342,7 @@ void AutomaticDoor::ParseFile() {
             } else if (strcmp(cell, "_EFF") == 0) {
                 for (int i = 0; i < 3; i++) {
                     if (strlen(csv.GetNextCell()) != 0) {
-                        mStateParams[1].mEfps[i].LoadRequest(csv.GetCell());
+                        mStateParams[1].mEfps[i].LoadRequest(csv.GetCurrentCell());
                     }
                 }
             }

@@ -55,7 +55,7 @@ public:
 
     virtual ~Em302KrakenMp() {}                           // slot 0  0x802E1DF0
     virtual bool Query();                                 // slot 1  0x802DE27C
-    virtual void LoopExecute();                           // slot 2  0x802DEE28
+    virtual void Execute();                               // slot 2  0x802DEE28
     virtual void Draw();                                  // slot 3  0x802DF384
     virtual void UpdateCollision();                       // slot 6  0x802DFFF4
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802DF96C

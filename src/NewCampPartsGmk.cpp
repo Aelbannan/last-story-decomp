@@ -101,7 +101,7 @@ void NewCampPartsGmk::SetMap(MapTask* map) {
     }
 }
 
-void NewCampPartsGmk::LoopExecute() {}
+void NewCampPartsGmk::Execute() {}
 
 void NewCampPartsGmk::Draw() {}
 

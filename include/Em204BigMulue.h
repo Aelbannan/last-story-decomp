@@ -53,7 +53,7 @@ public:
 
     virtual ~Em204BigMulue();                             // slot 0  0x802B21FC
     virtual bool Query();                                 // slot 1  0x802AC590
-    virtual void LoopExecute();                           // slot 2  0x802AD930
+    virtual void Execute();                               // slot 2  0x802AD930
     virtual void Draw();                                  // slot 3  0x802ADE54
     virtual void UpdateCollision();                       // slot 6  0x802AE674
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x802B1F2C
@@ -91,7 +91,7 @@ public:
     int mNextActionState;            // +0x14DC, 0x802AC3DC, state in which the next action starts
     int mAfterWalkAction;            // +0x14E0, 0x802AC3E0, action that follows the walk
     int mExtraWaitFrame;             // +0x14E4, 0x802AC3E4, added to mWaitFrame
-    bool mLoopExecuted;              // +0x14E8, 0x802AC3E8, LoopExecute ran once
+    bool mExecuted;              // +0x14E8, 0x802AC3E8, Execute ran once
     CharaTask* mUnk14EC;             // +0x14EC, 0x802AEC8C, target at the start of mode 8; never read
     unsigned char mUnk14F0[0xC];     // +0x14F0, never used
     float mAttackDistance;           // +0x14FC, debug label "AttackDistance"

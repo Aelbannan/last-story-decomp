@@ -200,7 +200,7 @@ bool Em305Vampire::Query() {
     return false;
 }
 
-void Em305Vampire::LoopExecute() {
+void Em305Vampire::Execute() {
     mTarget = mAIData.mTarget;
     if (mWeakenTimer > 0 && mActionMode != ACTION_MODE_STUN) {
         mWeakenTimer--;

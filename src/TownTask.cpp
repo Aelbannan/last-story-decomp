@@ -73,7 +73,7 @@ bool TownTask::Query() {
 }
 
 // 0x805B739C
-void TownTask::LoopExecute() {
+void TownTask::Execute() {
     mWaitFrame--;
     switch (mPositionKind) {
     case 0:
@@ -91,7 +91,7 @@ void TownTask::LoopExecute() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_EVENT && mWaitFrame < 0) {
         UpdateBlocks(0);
     }
-    MapTask::LoopExecute();
+    MapTask::Execute();
 
     // The blocks use the scene of this map.
     MapPartsArea* area = GetCurrentArea();

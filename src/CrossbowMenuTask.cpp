@@ -99,7 +99,7 @@ void CrossbowMenuTask::ResetCursor() {
     mCursor = 0;
 }
 
-void CrossbowMenuTask::LoopExecute() {
+void CrossbowMenuTask::Execute() {
     if (mIsDirty != 0) {
         MakeItemList();
         mIsDirty = 0;

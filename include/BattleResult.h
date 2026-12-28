@@ -33,7 +33,7 @@ public:
     explicit BattleResult(atn::Task* parent);  // 0x800EFFD8
     virtual ~BattleResult();                   // slot 0 0x800F015C
     virtual bool Query();                      // slot 1 0x800F01BC
-    virtual void LoopExecute();                // slot 2 0x800F03C4
+    virtual void Execute();                    // slot 2 0x800F03C4
     virtual void Draw();                       // slot 3 0x800F0BC0
 
     static BattleResult* SetTask(atn::Task* parent);  // 0x800EFF68

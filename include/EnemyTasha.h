@@ -50,7 +50,7 @@ public:
 
     virtual ~EnemyTasha() {}                              // slot 0  0x8035B42C
     virtual bool Query();                                 // slot 1  0x80355C98
-    virtual void LoopExecute();                           // slot 2  0x803563E4
+    virtual void Execute();                               // slot 2  0x803563E4
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x8035B034
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80357004
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8035B234

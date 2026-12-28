@@ -90,7 +90,7 @@ static const ActionType::Param s_Params[] = {
 
 static GameScene* GetGameScene() {
     if (GameTask::instance_ != 0) {
-        return GameTask::instance_->GetScene();
+        return GameTask::instance_->GetCurrentScene();
     }
     return Manager::s_Instance->mScene != 0 ? Manager::s_Instance->mScene : 0;
 }
@@ -169,7 +169,7 @@ void Sequence::StartEvent() {
                 if (scene != 0) {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
-                            GameTask::instance_->GetScene()->AddFreezeParam(2, enemy->mScriptID);
+                            GameTask::instance_->GetCurrentScene()->AddFreezeParam(2, enemy->mScriptID);
                             enemy->SetVisible(0);
                         }
                     }
@@ -318,7 +318,7 @@ void Sequence::RestoreActors() {
     }
 }
 
-void Sequence::LoopExecute() {
+void Sequence::Execute() {
     UpdateState();
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].Update();

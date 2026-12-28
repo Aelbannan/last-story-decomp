@@ -176,7 +176,7 @@ void TeamAI::SetHpRate(int value) {
         chara->mStatus.mHP = value * chara->mStatus.mBaseParam.mMaxHP / 100.0f;
         chara->mStatus.ClampHpMp();
         if (value <= 0 && BattleTask::instance_ != 0) {
-            BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetFront());
+            BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetDirection());
         }
     }
 }

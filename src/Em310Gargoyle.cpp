@@ -113,7 +113,7 @@ bool Em310Gargoyle::Query() {
     return false;
 }
 
-void Em310Gargoyle::LoopExecute() {
+void Em310Gargoyle::Execute() {
     if (!GameTask::instance_->GetLocalFlag(mBattleParam.mAppearFlag)) {
         mAIData.mBattleMode = 0;
         return;
@@ -254,7 +254,7 @@ void Em310Gargoyle::Draw() {
                                                  atn::Color(1.0f, 0.0f, 0.0f, 1.0f).ToArgb());
 
         for (int i = 0; i < 4; i++) {
-            GameScene* scene = GameTask::Order()->GetScene();
+            GameScene* scene = GameTask::Order()->GetCurrentScene();
             atn::Color color(0.0f, 0.0f, 0.0f, 0.0f);
             color.Set(0.25f * i, 0.25f * i, 0.25f * i, 1.0f);
             atn::Vector3 rotation = atn::GetRotationFromDirection(mBattleParam.mDiveDirections[i]).GetNormalize();
@@ -413,7 +413,7 @@ void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
 }
 
 void Em310Gargoyle::UpdateFlyRound() {
-    GameScene* scene = GameTask::Order()->GetScene();
+    GameScene* scene = GameTask::Order()->GetCurrentScene();
     SetControlMode(CONTROL_MODE_ACTION);
     FlyOnRoute();
     if (mIsShotDown) {
@@ -421,8 +421,8 @@ void Em310Gargoyle::UpdateFlyRound() {
         float minLength = 1e16f;
         int index = -1;
         for (int i = 0; i < 4; i++) {
-            GameScene* scene = GameTask::Order()->GetScene();
-            atn::Vector3 position = mPosition + GetFront() * 150.0f;
+            GameScene* scene = GameTask::Order()->GetCurrentScene();
+            atn::Vector3 position = mPosition + GetDirection() * 150.0f;
             atn::Vector3 distance = scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition - position;
             float length = distance.GetLength();
             float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(distance).y - mRotation.y));
@@ -517,7 +517,7 @@ void Em310Gargoyle::UpdateFlyRound() {
         }
     }
 
-    int last = GameTask::Order()->GetScene()->GetMovePointNo(mBattleParam.mEndPointId);
+    int last = GameTask::Order()->GetCurrentScene()->GetMovePointNo(mBattleParam.mEndPointId);
     atn::Vector3 lastPosition(scene->GetMovePointByNo(last)->mPosition);
     atn::Vector3 lastDistance = lastPosition - mPosition;
     if (lastDistance.GetLengthXZ() < 20.0f) {
@@ -610,7 +610,7 @@ void Em310Gargoyle::StartDiveAttack() {
     const GameScene* scene = GameTask::instance_->mScene;
     mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;
     mDiveCurvePoints[1] = mPosition;
-    mDiveCurvePoints[2] = mPosition + GetFront() * 150.0f;
+    mDiveCurvePoints[2] = mPosition + GetDirection() * 150.0f;
     mDiveCurvePoints[2].y += 20.0f;
     mDiveCurvePoints[3] = scene->FindPoint(mBattleParam.mDivePoints[mDivePointIndex].mStart)->mPosition;
     mDiveCurvePoints[4] = scene->FindPoint(mBattleParam.mDivePoints[mDivePointIndex].mEnd)->mPosition;

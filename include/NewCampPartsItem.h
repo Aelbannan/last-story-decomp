@@ -42,7 +42,7 @@ public:
 
     explicit NewCampPartsItem(NewCampTask* parent);
     virtual ~NewCampPartsItem();         // slot 0, 0x80516CA8
-    virtual void LoopExecute();          // slot 2, 0x80516DFC
+    virtual void Execute();              // slot 2, 0x80516DFC
     virtual void Draw();                 // slot 3, 0x80516E0C
     virtual void SetMap(MapTask* map);   // slot 5, 0x80516D38
     virtual void SetupLayouts();         // slot 6, 0x80517660

@@ -196,7 +196,7 @@ void Em201ZanGurgFinal::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void Em201ZanGurgFinal::LoopExecute() {
+void Em201ZanGurgFinal::Execute() {
     SelectTarget();
     mActionTimer++;
     if (mExplosionTime > 0) {
@@ -474,7 +474,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                 if (mPushVelocity.GetSquareLength() > 0.0f) {
                     StartDamageReaction(mPushVelocity, -1);
                 } else {
-                    StartDamageReaction(-GetFront(), -1);
+                    StartDamageReaction(-GetDirection(), -1);
                 }
                 StoreActionMode(ACTION_MODE_NORMAL);
                 ResetAction();
@@ -666,7 +666,7 @@ void Em201ZanGurgFinal::SelectAttack() {
             }
         }
         if (distance <= 35.0f) {
-            bool front = direction.Dot(GetFront()) >= 0.0f;
+            bool front = direction.Dot(GetDirection()) >= 0.0f;
             if (front) {
                 switch (rand() % 3) {
                 case 0:
@@ -960,7 +960,7 @@ void Em201ZanGurgFinal::UpdateHomingShots() {
         int num = MAX(7, targets.size());
         int hitId = BattleTask::Order()->GetHitId();
         for (int i = 0; i < num; i++) {
-            atn::Vector3 direction = GetFront() * atn::RotMatrix('y', i * (2.0f * (float)M_PI / num));
+            atn::Vector3 direction = GetDirection() * atn::RotMatrix('y', i * (2.0f * (float)M_PI / num));
             direction.y += 0.4f;
             if (targets.size() != 0) {
                 HomingParam homing;
@@ -986,7 +986,7 @@ void Em201ZanGurgFinal::UpdateCatch() {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving() && !player->IsEarlyDive()) {
                 atn::Vector3 direction = player->mPosition - mPosition;
-                if (direction.Dot(GetFront()) >= (float)cos((float)M_PI / 4)) {
+                if (direction.Dot(GetDirection()) >= (float)cos((float)M_PI / 4)) {
                     float distance = direction.GetSquareLength();
                     if (distance < 1600.0f) {
                         if (player == mTarget) {
@@ -1002,8 +1002,8 @@ void Em201ZanGurgFinal::UpdateCatch() {
             }
         }
         if (mCaughtChara != 0) {
-            atn::Vector3 position = mPosition + GetFront() * 20.0f;
-            atn::Vector3 direction = -GetFront();
+            atn::Vector3 position = mPosition + GetDirection() * 20.0f;
+            atn::Vector3 direction = -GetDirection();
             mCaughtChara->StartStickZanGurgStand(position, direction);
         } else {
             mCatchHit = 0;
@@ -1043,8 +1043,8 @@ void Em201ZanGurgFinal::UpdateCatchLeader() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->GetHitIndex() < 5) {
-            atn::Vector3 position = mPosition + GetFront() * 20.0f;
-            atn::Vector3 direction = -GetFront();
+            atn::Vector3 position = mPosition + GetDirection() * 20.0f;
+            atn::Vector3 direction = -GetDirection();
             player->StartStickZanGurgCliff(position, direction);
         } else {
             player->StartEndCliffhangZanGurg(mPosition);
@@ -1232,7 +1232,7 @@ void Em201ZanGurgFinal::UpdateWarpAttack() {
     }
     if (mActionState == 1 && mModel.GetMotionFrame(0) > 54.0f) {
         mActionState = 2;
-        atn::Vector3 position = mPosition + GetFront() * 20.0f;
+        atn::Vector3 position = mPosition + GetDirection() * 20.0f;
         atn::EffectManager::GetInstance()->SetGroup(0, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mWe006Efp, position, atn::constant::VEC3_ZERO, 3.0f);
         const db::Skill* skill = db::GetSkill(0x619);
@@ -1495,7 +1495,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         atn::Vector3 start = prevState == 3 ? player->mPosition : mPosition;
         start.y += 10.0f;
         atn::Vector3 end = start;
-        atn::Vector3 direction = prevState == 3 ? player->GetFront() : GetFront();
+        atn::Vector3 direction = prevState == 3 ? player->GetDirection() : GetDirection();
         atn::Vector3 side = (direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) - direction).GetNormalize();
         end += side * 40.0f;
         mSwordEnd = end;
@@ -1612,7 +1612,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     atn::Vector3 start = chara->mPosition;
                     start.y += 10.0f;
                     atn::Vector3 end = start;
-                    atn::Vector3 charaDirection = chara->GetFront();
+                    atn::Vector3 charaDirection = chara->GetDirection();
                     atn::Vector3 side;
                     side = charaDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) - charaDirection;
                     side.Normalize();

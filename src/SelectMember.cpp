@@ -71,7 +71,7 @@ bool SelectMember::Query() {
     return false;
 }
 
-void SelectMember::LoopExecute() {
+void SelectMember::Execute() {
     switch (mState) {
         case STATE_INIT:
             MakeMemberList();

@@ -54,7 +54,7 @@ public:
 
     virtual ~EnemyJill() {}                               // slot 0  0x803334D0
     virtual bool Query();                                 // slot 1  0x8032E2D4
-    virtual void LoopExecute();                           // slot 2  0x8032E938
+    virtual void Execute();                               // slot 2  0x8032E938
     virtual void Draw();                                  // slot 3  0x8032ECB8
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8032EDC4
     virtual void SetDead();                               // slot 15 0x8032EF2C

@@ -51,7 +51,7 @@ void OpenBoard::Start() {
     ScriptTrigger(&param);
 }
 
-void OpenBoard::LoopExecute() {
+void OpenBoard::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

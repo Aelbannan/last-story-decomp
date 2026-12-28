@@ -34,7 +34,7 @@ public:
     ShopIdentify(atn::Task* parent, int shopNo, int town);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
     virtual bool Query();             // slot 1, 0x80588908
-    virtual void LoopExecute();       // slot 2, 0x80588B1C
+    virtual void Execute();           // slot 2, 0x80588B1C
     virtual void Draw();              // slot 3, 0x80588BE4
     virtual void ChangeState(int state);  // slot 5, 0x80588E28: changes the state
     virtual void AcceptQuestion(int state);  // slot 6, 0x8058910C: the player answered yes

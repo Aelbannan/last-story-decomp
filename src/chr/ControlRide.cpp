@@ -38,8 +38,8 @@ ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     mRider->mModel.SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mRider->GetPosition();
     mSeatPosition = mBeast->GetModel()->GetNodeMatrix("seatpoint")->GetTranslation();
-    mStartRotation = mRider->GetDirection();
-    mBeastRotation = mBeast->GetDirection();
+    mStartRotation = mRider->GetRotation();
+    mBeastRotation = mBeast->GetRotation();
 }
 
 int ControlRideBeast::Execute() {

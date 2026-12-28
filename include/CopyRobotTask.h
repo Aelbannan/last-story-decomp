@@ -18,7 +18,7 @@ public:
     CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point);
     virtual ~CopyRobotTask();                       // slot 0, 0x801CC3AC
     virtual bool Query();                           // slot 1, 0x801CC460
-    virtual void LoopExecute();                     // slot 2, 0x801CC4F4
+    virtual void Execute();                         // slot 2, 0x801CC4F4
     virtual void Draw();                            // slot 3, 0x801CCC8C
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13, 0x801CCCFC
 

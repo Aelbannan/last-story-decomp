@@ -68,7 +68,7 @@ bool Em002_01BlackSkelton::Query() {
     return false;
 }
 
-void Em002_01BlackSkelton::LoopExecute() {
+void Em002_01BlackSkelton::Execute() {
     UpdateStatus();
     int visible = 0;
     if (mAIData.mBattleMode == 0) {

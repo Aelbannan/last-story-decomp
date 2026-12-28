@@ -50,7 +50,7 @@ public:
 
     virtual ~Em203GreaterDaemonRedMp() {}                 // slot 0  0x802A4A04
     virtual bool Query();                                 // slot 1  0x8029CF00
-    virtual void LoopExecute();                           // slot 2  0x8029D7AC
+    virtual void Execute();                               // slot 2  0x8029D7AC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8029DEF8
     virtual void InitDamageSphere();                      // slot 18 0x8029E2AC
     virtual void UpdateDamageSphere();                    // slot 19 0x8029E480

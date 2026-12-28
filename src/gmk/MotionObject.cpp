@@ -67,7 +67,7 @@ void MotionObject::Start() {
     UpdateCollision();
 }
 
-void MotionObject::LoopExecute() {
+void MotionObject::Execute() {
     if (mIsStateEnd != 0) {
         mIsStateEnd = 0;
         ScriptParam param(mStateSetting[mState].mNextState);

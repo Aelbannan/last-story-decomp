@@ -123,7 +123,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
 
 // Action 7: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
+    const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -136,7 +136,7 @@ inline void Em202Spider::RunToNeedlePoint() {
 
 // Action 8: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
+    const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -262,7 +262,7 @@ bool Em202Spider::Query() {
     return false;
 }
 
-void Em202Spider::LoopExecute() {
+void Em202Spider::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_RUN || mActionMode == ACTION_MODE_TURN) {
         mTargetMode = TARGET_MODE_NONE;
@@ -371,7 +371,7 @@ void Em202Spider::LoopExecute() {
     atn::Vector3 start(mPosition);
     start.y -= 7.0f;
     if (mActionMode == ACTION_MODE_NEEDLE) {
-        atn::Vector3 offset = GetFront() * 20.0f;
+        atn::Vector3 offset = GetDirection() * 20.0f;
         start += offset;
         mColliSphere.mRadius = mCollisionRadius;
         mColliSphere.mCenter = start;
@@ -410,7 +410,7 @@ void Em202Spider::Damaged(AttackInfo& info, int unused) {
         }
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
-            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
             // The angle is in degrees here, but cos takes radians.
             if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
                 if (dot < -(float)cos(90.0)) {
@@ -474,7 +474,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
 void Em202Spider::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         if (mActionMode == ACTION_MODE_NEEDLE) {
-            atn::Vector3 offset = GetFront() * 20.0f;
+            atn::Vector3 offset = GetDirection() * 20.0f;
             mDamageSpheres[0].mRadius = 1.5f * mCollisionRadius;
             mDamageSpheres[0].mPosition = mPosition + mColliOffset + offset;
             mDamageSpheres[0].mPosition.y += 0.5f * mDamageSpheres[0].mRadius;
@@ -531,7 +531,7 @@ void Em202Spider::UpdateMove() {
         if (mIsRunning != 0) {
             rate *= 2.0f;
             if (mDashSkill != 0) {
-                SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 20, mDashSkill->mEffect.mRadius,
+                SpecialEnemyBase::DamageGimmicks(mPosition, GetDirection(), 20, mDashSkill->mEffect.mRadius,
                                                  mDashSkill->mEffect.mAngle);
                 BattleTask::instance_->Attack(0, 0, this, mDashSkill, mHitId, rotation.y - mRotation.y, 30, -1);
             }
@@ -681,7 +681,7 @@ void Em202Spider::UpdateNeedle() {
         case 2:
             if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-                atn::Vector3 direction = GetFront();
+                atn::Vector3 direction = GetDirection();
                 BattleTask::instance_->Throw(this, mNeedleSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else if (12.5f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 13.5f) {
                 mStepTimer++;
@@ -712,7 +712,7 @@ void Em202Spider::UpdateRun() {
             return;
         }
     } else {
-        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
+        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mRunPointId);
         atn::Vector3 difference = mPosition - point->mPosition;
         difference.y = 0.0f;
         float squareLength = difference.GetSquareLength();
@@ -866,13 +866,13 @@ void Em202Spider::StartRunAway() {
     atn::ColliResult sideEntry;
     atn::ColliResult frontEntry;
     atn::Vector3 end;
-    end = atn::Vector3(1000.0f * -GetFront().x, 0.0f, 0.0f);
+    end = atn::Vector3(1000.0f * -GetDirection().x, 0.0f, 0.0f);
     end += GetPosition();
     int side = gColliList->FindSegmentHit(&sideEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
     if (side != 0 && (sideEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {
         side = 0;
     }
-    end = atn::Vector3(0.0f, 0.0f, 1000.0f * -GetFront().z);
+    end = atn::Vector3(0.0f, 0.0f, 1000.0f * -GetDirection().z);
     end += GetPosition();
     int front = gColliList->FindSegmentHit(&frontEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
     if (front != 0 && (frontEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {

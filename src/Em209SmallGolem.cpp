@@ -137,7 +137,7 @@ inline void Em209SmallGolem::ControlAppear() {
     }
 }
 
-void Em209SmallGolem::LoopExecute() {
+void Em209SmallGolem::Execute() {
     mTarget = mAIData.mTarget;
     if (IsDead() && mCanRevive && mActionMode == ACTION_MODE_DEAD && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();

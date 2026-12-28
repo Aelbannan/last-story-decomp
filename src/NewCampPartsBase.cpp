@@ -167,7 +167,7 @@ bool NewCampPartsBase::Query() {
     return isQueried;
 }
 
-void NewCampPartsBase::LoopExecute() {}
+void NewCampPartsBase::Execute() {}
 
 void NewCampPartsBase::PlacePart(LayoutPart* part, const char* locator) {
     PlacePartModel(part, part->GetModel(), locator);

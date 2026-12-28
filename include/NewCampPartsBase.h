@@ -127,7 +127,7 @@ public:
     explicit NewCampPartsBase(NewCampTask* parent);
     virtual ~NewCampPartsBase();                            // slot 0, 0x8050FA80
     virtual bool Query();                                   // slot 1, 0x80510080
-    virtual void LoopExecute();                             // slot 2, 0x805100FC
+    virtual void Execute();                                 // slot 2, 0x805100FC
     virtual void Draw();                                    // slot 3, 0x80510CB4
     // The names of slots 5 to 22 are descriptive.
     virtual void SetMap(MapTask*) {}                        // slot 5, 0x801CFC44

@@ -20,7 +20,7 @@ public:
     explicit GameSoundControl(atn::Task* parent)
         : atn::Task(parent), mUnk4C(0), mUnk50(0), mUnk54(0), mUnk58(0), mUnk5C(0.5f), mUnk60(15) {}
     virtual ~GameSoundControl();  // slot 0, 0x803CDA5C
-    virtual void LoopExecute();   // slot 2, 0x803CDCA0
+    virtual void Execute();       // slot 2, 0x803CDCA0
 
     // 0x803CD9A8. Named like the creators in LastWorld_tools.rso.
     static GameSoundControl* SetTask(atn::Task* parent);
@@ -33,6 +33,10 @@ public:
     void fn_803CE070();                                   // 0x803CE070, empty
     int GetBgmPosition(unsigned int sound) const;         // 0x803CE074, name descriptive, saved position in ms, or -1
     int SaveBgmPosition(unsigned int sound, int position);  // 0x803CE0B4, name descriptive, saves position of up to 4 pieces of music
+
+    // 0x803CE148, name in LastWorld_tools.rso; GameTask takes this one of the two if the map is not like a town.
+    static unsigned int GetSoundHeapSizeDungeon();
+    static unsigned int GetSoundHeapSizeTown();  // 0x803CE154, name descriptive, after the one above
 
     static GameSoundControl* GetInstance() { return instance_; }
     static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons
@@ -47,8 +51,6 @@ public:
     atn::static_vector<BgmPosition, 4> mBgmPositions;  // +0x64, 0x803CDA38
 };
 
-unsigned int GetBootSoundHeapSize();  // 0x803CE148, name descriptive
-unsigned int GetGameSoundHeapSize();  // 0x803CE154, name descriptive
 int IsTownLikeMap(int mapType, int mapId, int mapSubId);  // 0x803CE160, name descriptive: map type 1, 2-16 or 2-68-1
 int fn_803CE278(int mapType, int mapId, int mapSubId);
 

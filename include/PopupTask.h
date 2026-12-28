@@ -73,7 +73,7 @@ public:
     explicit PopupTask(atn::Task* parent);
     virtual ~PopupTask();        // slot 0, 0x8054A924
     virtual bool Query();        // slot 1, 0x8054B048
-    virtual void LoopExecute();  // slot 2, 0x8054B0A0
+    virtual void Execute();  // slot 2, 0x8054B0A0
     virtual void Draw();         // slot 3, 0x8054B328
 
     void LoadLayouts();  // 0x8054A9AC, name descriptive, loads the layouts

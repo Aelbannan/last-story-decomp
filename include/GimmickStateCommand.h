@@ -20,7 +20,7 @@ public:
     // Inlined in 0x803F1310.
     explicit GimmickStateCommand(GimmickCommon* gimmick);
     virtual ~GimmickStateCommand();  // 0x803F1474
-    virtual void LoopExecute();      // 0x803F1508
+    virtual void Execute();          // 0x803F1508
 
     static GimmickStateCommand* SetTask(GimmickCommon* gimmick);      // 0x803F1310, name descriptive, creates the task
     void StopSounds(int atOnce);                                      // 0x803F1A38, name descriptive

@@ -24,7 +24,7 @@ public:
     explicit D2AMpMenuSetRule(atn::Task* parent);
     virtual ~D2AMpMenuSetRule();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void OnOpen();  // name descriptive
     virtual void OnClose();  // name descriptive
@@ -56,7 +56,7 @@ private:
     };
 
     void PlaceRuleLists();
-    void UpdateStart();  // inlined in LoopExecute, the name is descriptive
+    void UpdateStart();  // inlined in Execute, the name is descriptive
     int GetPlayerCountMax();
 
     atn::D2A_Task* mRuleBase;                       // +0x48, online_rule_base.d2a
@@ -64,7 +64,7 @@ private:
     atn::D2A_Task* mInfoBack;                       // +0x58, online_info_back.d2a
     int mState;                                     // +0x5C
     int mPrevState;                                 // +0x60
-    int mSkipExecute;                               // +0x64, skips one LoopExecute
+    int mSkipExecute;                               // +0x64, skips one Execute
     int mCursor;                                    // +0x68
     int mValues[ITEM_COUNT];                        // +0x6C
     int mMode;                                      // +0x78, copy of Manager2::mGameMode

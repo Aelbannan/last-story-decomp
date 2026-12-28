@@ -154,7 +154,7 @@ inline void Em208Queen::UpdateRoar() {
     } else if (mActionTimer == 50) {
         const db::Skill* skill = db::GetSkill(1661);
         atn::Vector3 position(-450.0f, 0.0f, -1100.0f);
-        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(607);
+        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(607);
         if (point != 0) {
             position = point->mPosition;
         }
@@ -197,7 +197,7 @@ inline void Em208Queen::UpdateEat() {
     }
 }
 
-void Em208Queen::LoopExecute() {
+void Em208Queen::Execute() {
     if (mActionMode == ACTION_MODE_TACKLE) {
         mTurnRate = 1.0f / 6.0f;
     } else {
@@ -892,7 +892,7 @@ inline int Em208Queen::SelectTacklePoint() const {
     int count = 0;
     for (int i = 0; i < TACKLE_POINT_COUNT; i++) {
         int id = sTacklePoints[i];
-        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(id);
+        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
         if (point != 0 && (point->mPosition - mPosition).GetSquareLength() > 170.0f * 170.0f) {
             ids[count++] = point->mId;
         }
@@ -912,7 +912,7 @@ void Em208Queen::StartTackle(int next, CharaTask* target) {
     }
     mTacklePointId = SelectTacklePoint();
     mUnk1514 = 0;
-    const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(mTacklePointId);
+    const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(mTacklePointId);
     if (point == 0) {
         SetAction(6);
     } else {

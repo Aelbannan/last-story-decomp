@@ -23,7 +23,7 @@ public:
 
     virtual ~Np131LivingArmor();                    // slot 0  0x805460D0
     virtual bool Query();                           // slot 1  0x8054616C
-    virtual void LoopExecute();                     // slot 2  0x8054622C
+    virtual void Execute();                         // slot 2  0x8054622C
     virtual void Draw();                            // slot 3  0x805469D4
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x805473E0
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80547468

@@ -162,7 +162,7 @@ void GameOverTask::SetState(int state) {
     }
 }
 
-void GameOverTask::LoopExecute() {
+void GameOverTask::Execute() {
     if (gMenuCommonTask != 0) {
         gMenuCommonTask->mTargets.clear();
     }
@@ -175,7 +175,7 @@ void GameOverTask::LoopExecute() {
         case 0:
         case 1:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->ContinueGame(0, GameLoadTask::saveData_, 0);
+                GameTask::instance_->ContinueGame(0, GameLoadTask::GetSaveData(), 0);
             }
             break;
         case 2:
@@ -184,7 +184,7 @@ void GameOverTask::LoopExecute() {
             break;
         case 3:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->ContinueGame(1, GameLoadTask::saveData_, 0);
+                GameTask::instance_->ContinueGame(1, GameLoadTask::GetSaveData(), 0);
             }
             break;
         case 4:
@@ -288,12 +288,12 @@ void GameOverTask::LoopExecute() {
                     mLoadTask->StartLoad(0);
                 }
             }
-        } else if (mLoadTask != 0 && !mLoadTask->mBackground->mIsRunning) {
+        } else if (mLoadTask != 0 && !mLoadTask->mBackground->IsProcessing()) {
             if (mLoadTask->mBackground->GetLastError() != 0) {
                 loadFailed = true;
             } else {
                 mLoadTask->MakeSaveData(0);
-                if (GameLoadTask::saveData_->IsBroken() != 0) {
+                if (GameLoadTask::GetSaveData()->IsBroken() != 0) {
                     if (GameLoadTask::saveData_ != 0) {
                         delete GameLoadTask::saveData_;
                         GameLoadTask::saveData_ = 0;

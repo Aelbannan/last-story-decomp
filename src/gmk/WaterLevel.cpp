@@ -46,7 +46,7 @@ void WaterLevel::Start() {
     ScriptTrigger(&param);
 }
 
-void WaterLevel::LoopExecute() {
+void WaterLevel::Execute() {
     if (mState == 0) {
         Start();
     }

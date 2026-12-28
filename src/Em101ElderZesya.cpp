@@ -192,7 +192,7 @@ bool Em101ElderZesya::Query() {
 }
 
 void Em101ElderZesya::ReadParameter() {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int count = 0;
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
@@ -262,7 +262,7 @@ void Em101ElderZesya::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void Em101ElderZesya::LoopExecute() {
+void Em101ElderZesya::Execute() {
     mUnk16A4++;
     if (GameTask::instance_->GetLocalFlag(101) == 1) {
         return;
@@ -395,7 +395,7 @@ void Em101ElderZesya::LoopExecute() {
             if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
                 player->StartGetUp();
             } else {
-                player->StartKnockdown(-player->GetFront(), -1, 0);
+                player->StartKnockdown(-player->GetDirection(), -1, 0);
                 player->SetDead();
             }
         }
@@ -650,14 +650,14 @@ void Em101ElderZesya::UpdateLightSword() {
                 control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
-                atn::Vector3 forward = GetFront();
+                atn::Vector3 forward = GetDirection();
                 forward.y += 1.0f;
                 forward.Normalize();
                 int count = 10;
                 for (int i = 0; i < count; i++) {
                     atn::Vector3 direction(forward);
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
-                    atn::Vector3 axis = GetFront();
+                    atn::Vector3 axis = GetDirection();
                     direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetTarget();

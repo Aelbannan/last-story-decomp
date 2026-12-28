@@ -35,7 +35,7 @@ static inline float Abs(const float& value) { return fabsf(value); }
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mIsHPLow(0), mNextActionState(0), mAfterWalkAction(ACTION_MODE_NORMAL),
       mExtraWaitFrame(0),
-      mLoopExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30), mAttackChanceFrame(80),
+      mExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30), mAttackChanceFrame(80),
       mTumbleFrame(180), mStaggerFrame(80), mStingTime(60), mBaseMotionSpeed(0.4f), mBaseMotionBlendSpeed(0.01f),
       mAttackCount(0), mTumbleDamageRate(0.1f), mStaggerGauge(0.0f), mDownAfterTackle(0), mUnk1A40(true), mCollisionOnOff(1),
       mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
@@ -167,9 +167,9 @@ void Em204BigMulue::UpdateDamageColliPosition() {
     }
 }
 
-void Em204BigMulue::LoopExecute() {
-    if (!mLoopExecuted) {
-        mLoopExecuted = true;
+void Em204BigMulue::Execute() {
+    if (!mExecuted) {
+        mExecuted = true;
         SetPartsColliEnable(1);
         GameTask::instance_->SetGlobalFlag(104, 1, 0);
     }

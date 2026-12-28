@@ -200,7 +200,7 @@ bool PopupTask::Query() {
 }
 
 // 0x8054B0A0
-void PopupTask::LoopExecute() {
+void PopupTask::Execute() {
     for (PopupText* text = mPopups.begin(); text != mPopups.end();) {
         text->mFrame++;
         if (text->mFrame >= text->mEndFrame) {

@@ -128,7 +128,7 @@ public:
 
     explicit NewCampPartsMapSelect(NewCampTask* parent);
     virtual ~NewCampPartsMapSelect();                  // slot 0, 0x8051C2AC
-    virtual void LoopExecute();                        // slot 2, 0x8051CF7C
+    virtual void Execute();                            // slot 2, 0x8051CF7C
     virtual void Draw();                               // slot 3, 0x8051D868
     virtual void SetMap(MapTask* map);                 // slot 5, 0x8051CA78
     virtual void SetupLayouts();                       // slot 6, 0x8051EC54

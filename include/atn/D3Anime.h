@@ -24,7 +24,7 @@ public:
     D3Anime(Task* parent, const char* name, int flag);
     virtual ~D3Anime();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     void DrawLayout();  // 0x80202460, name descriptive
     int Start(int loop);

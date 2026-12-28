@@ -308,7 +308,7 @@ public:
     explicit GameUI(atn::Task* parent);  // 0x803CE980
     virtual ~GameUI();                   // slot 0 0x803CF79C
     virtual bool Query();                // slot 1 0x803CF8F0
-    virtual void LoopExecute();          // slot 2 0x803CF938
+    virtual void Execute();              // slot 2 0x803CF938
     virtual void Draw();                 // slot 3 0x803CFC74
 
     // Weak at 0x803CF740, name descriptive: removes the marks of the access points.

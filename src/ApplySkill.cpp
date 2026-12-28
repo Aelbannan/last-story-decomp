@@ -63,7 +63,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
     if (skill != 0 && result != 0 && result->IsDamage()) {
         if (BattleEffSe::GetLoopEfp(skill->mEffectId)) {
             atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
-            atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
+            atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetRotation();
             float scale = attacker != 0 ? attacker->GetSkillScale() : 1.0f;
             SkillEffectManager::instance_->Play(skill, attacker, target, effectPosition, effectRotation, scale,
                                                 0);
@@ -141,7 +141,7 @@ int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* atta
     }
     if (item != 0 && result != 0 && result->IsDamage() && BattleEffSe::GetLoopEfp(item->mEffectId)) {
         atn::Vector3 position = target->GetPosition();
-        atn::Vector3 rotation = target->GetDirection();
+        atn::Vector3 rotation = target->GetRotation();
         SkillEffectManager::instance_->Play(item, attacker, target, position, rotation, 1.0f,
                                             0);
     }

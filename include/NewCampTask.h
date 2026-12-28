@@ -96,7 +96,7 @@ public:
     explicit NewCampTask(atn::Task* parent);
     virtual ~NewCampTask();      // slot 0, 0x8052B014
     virtual bool Query();        // slot 1, 0x8052B190
-    virtual void LoopExecute();  // slot 2, 0x8052BD00
+    virtual void Execute();  // slot 2, 0x8052BD00
     virtual void Draw();         // slot 3, 0x8052C0F4
 
     void Open(const OpenOption& option);  // 0x8052C10C, name descriptive: opens the menu

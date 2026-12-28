@@ -38,14 +38,14 @@ public:
         atn::Vector3 mRot;  // +0x0C
     };
 
-    void SetItem(int itemId, int num, int price);  // inlined in LoopExecute, name is descriptive
+    void SetItem(int itemId, int num, int price);  // inlined in Execute, name is descriptive
 
     static RandomMerchant* SetTask(atn::Task* parent, int id, int no);  // 0x804310B0
 
     RandomMerchant(atn::Task* parent, int id, int no);  // 0x8043119C
     virtual ~RandomMerchant();                          // 0x80431388
     virtual bool Query();                               // 0x80431458
-    virtual void LoopExecute();                         // 0x80431774
+    virtual void Execute();                             // 0x80431774
     virtual void Draw();                                // 0x80432390
     virtual bool IsLoadingResource();                   // 0x80432394
     virtual void ParseFile();                           // 0x8043239C

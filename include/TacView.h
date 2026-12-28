@@ -134,7 +134,7 @@ public:
 
     // Area that is selected, sizeof 0x24, written as a whole at 0x801A3A10. The type name is descriptive.
     struct Area {
-        // Values of mKind. Names descriptive, from SetCommand and LoopExecute.
+        // Values of mKind. Names descriptive, from SetCommand and Execute.
         enum { KIND_NONE = 0, KIND_AREA = 1, KIND_ENEMY = 2 };
         Area()
             : mKind(KIND_NONE), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsFixed(false), mIsWide(false) {}
@@ -166,7 +166,7 @@ public:
     explicit TacView(atn::Task* parent);
     virtual ~TacView();          // slot 0, 0x805A7650
     virtual bool Query();        // slot 1, 0x805A76E4
-    virtual void LoopExecute();  // slot 2, 0x805A7820
+    virtual void Execute();  // slot 2, 0x805A7820
     virtual void Draw();         // slot 3, 0x805A96D4
 
     void SetCommand(BattleCharaTask* chara, int direction);  // 0x805A96D8, name descriptive: gives the command of a direction

@@ -72,7 +72,7 @@ int main() {
 
         gSystemProfiler->mTask.Start();
         if (!HomeButtonMenu::instance_->IsOpen()) {
-            gRootTask->ExecuteRoot();
+            gRootTask->LoopExecute();
             gColliList->UpdateActives();
         }
         gSystemProfiler->mTask.End();

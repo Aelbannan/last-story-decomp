@@ -60,7 +60,7 @@ public:
     MapPartsGimmickLoc(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80496F6C
     virtual ~MapPartsGimmickLoc();                                      // slot 0, 0x804970D4
     virtual bool Query();                                               // slot 1, 0x80497374
-    virtual void LoopExecute();                                         // slot 2, 0x80497874
+    virtual void Execute();                                             // slot 2, 0x80497874
     virtual void Draw();                                                // slot 3, 0x80498574
     virtual bool IsHideBirdView(const atn::Vector3& pos);               // slot 6, 0x80499FE4
     virtual void ParseOption(atn::CsvTab& csv);                         // slot 8, 0x80497248

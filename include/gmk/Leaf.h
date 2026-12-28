@@ -47,7 +47,7 @@ public:
     }
     virtual ~Leaf();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
     virtual float GetRadius() const;
@@ -61,7 +61,7 @@ public:
     static Leaf* SetTask(atn::Task* parent, int id, int no);  // 0x80400728
 
 private:
-    void UpdateInstance(int index);  // inlined in LoopExecute, the name is descriptive
+    void UpdateInstance(int index);  // inlined in Execute, the name is descriptive
     void InitPieces();
     void UpdateWind();
     void UpdateChara();

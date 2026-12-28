@@ -193,7 +193,7 @@ inline void EnemyTrista::StartEvent() {
     }
 }
 
-void EnemyTrista::LoopExecute() {
+void EnemyTrista::Execute() {
     if (mCtrlMode == CONTROL_MODE_AI) {
         SetControlMode(CONTROL_MODE_ACTION);
     }
@@ -212,7 +212,7 @@ void EnemyTrista::LoopExecute() {
                     mActionTimer = mWaitFrame - 15;
                 }
             } else {
-                atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
+                atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetDirection();
                 BattleTask* battle = BattleTask::instance_;
                 battle->ApplySkillInRange(this, mEventDamageSkill, battle->GetHitId(), position, 0, 30, -1, 1);
             }
@@ -329,7 +329,7 @@ void EnemyTrista::UpdateWait() {
         case CONTROL_MODE_POINT_MOVE:
             SetControlMode(CONTROL_MODE_ACTION);
             if (mDiveNext) {
-                StartDive(GetFront());
+                StartDive(GetDirection());
                 mDiveNext = 0;
                 mActionTimer += 500;
             }
@@ -342,7 +342,7 @@ void EnemyTrista::UpdateWait() {
                 StartOneMotionTarget(322, &mAIData.mTarget->mModel.mPose.mMtx, 0);
                 mGuard = 0;
             } else if (mDiveNext) {
-                atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+                atn::Vector3 side = GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
@@ -351,7 +351,7 @@ void EnemyTrista::UpdateWait() {
                                                                    0)) {
                     StartDive(side);
                 } else {
-                    side = GetFront().Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
+                    side = GetDirection().Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
                     if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
                                                                        GetColliMask() | atn::ColliList::QUERY_NO_CHARA,

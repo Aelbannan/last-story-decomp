@@ -447,7 +447,7 @@ void D2AMpMenuLobby::EndPrevState() {
     }
 }
 
-void D2AMpMenuLobby::LoopExecute() {
+void D2AMpMenuLobby::Execute() {
     mTimer++;
     if (mSkipExecute != 0) {
         UpdateSlots();

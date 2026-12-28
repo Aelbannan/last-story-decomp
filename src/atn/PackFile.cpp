@@ -157,7 +157,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
                 const char* name = names + dirNames[i];
                 list->Add(name);
                 count++;
-                list->mStrings[list->mCount - 1].mType = 1;
+                list->mStrings[list->GetCount() - 1].mType = 1;
                 if (flags & FileList::LIST_RECURSIVE) {
                     char subPath[0x100];
                     sprintf(subPath, "%s/%s", path, name);
@@ -170,7 +170,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
                 if (all || strcmp(extension, "*") == 0 || FileGetExtension(name) == extension) {
                     list->Add(name);
                     count++;
-                    list->mStrings[list->mCount - 1].mType = 2;
+                    list->mStrings[list->GetCount() - 1].mType = 2;
                 }
             }
         }

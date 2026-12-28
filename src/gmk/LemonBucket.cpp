@@ -92,7 +92,7 @@ inline void LemonBucket::ResetLemons() {
     }
 }
 
-void LemonBucket::LoopExecute() {
+void LemonBucket::Execute() {
     if (mPoint->mEnable == 0) {
         ResetLemons();
         return;

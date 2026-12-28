@@ -183,10 +183,10 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
     int motion = mOwner->mBaseMotions[19];
     if (mOwner->GetHide() != 0) {
         motion = mOwner->mBaseMotions[24];
-        mDirection = mOwner->GetFront();
+        mDirection = mOwner->GetDirection();
     } else {
-        atn::Vector3 rotation(mOwner->GetDirection());
-        atn::Vector3 ownerFront(mOwner->GetFront());
+        atn::Vector3 rotation(mOwner->GetRotation());
+        atn::Vector3 ownerFront(mOwner->GetDirection());
         float dot = direction.Dot(ownerFront);
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
@@ -302,8 +302,8 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     if (mOwner->GetHide() != 0) {
         motion = mOwner->mBaseMotions[24];
     } else {
-        atn::Vector3 rotation(mOwner->GetDirection());
-        atn::Vector3 ownerFront(mOwner->GetFront());
+        atn::Vector3 rotation(mOwner->GetRotation());
+        atn::Vector3 ownerFront(mOwner->GetDirection());
         float dot = direction.Dot(ownerFront);
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
@@ -438,7 +438,7 @@ int ControlAttackSetup::Execute() {
 }
 
 ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& target)
-    : ControlAttackBase(owner, owner->GetFront()), mTargetPosition(target) {
+    : ControlAttackBase(owner, owner->GetDirection()), mTargetPosition(target) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DASH_ATTACK;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -471,7 +471,7 @@ int ControlDashAttack::Execute() {
 }
 
 ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
-    : ControlAttackBase(owner, owner->GetFront()), mUnk1C(target), mJumpMove(move) {
+    : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -523,7 +523,7 @@ atn::Vector3 ControlJumpAttack::GetPosition() const {
 }
 
 ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
-    : ControlAttackBase(owner, owner->GetFront()), mUnk1C(target), mJumpMove(move) {
+    : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -638,7 +638,7 @@ int ControlSideWallAttack::Execute() {
 }
 
 ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& direction)
-    : ControlAttackBase(owner, owner->GetFront()), mGuarded(0) {
+    : ControlAttackBase(owner, owner->GetDirection()), mGuarded(0) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_GUARD_COUNTER;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -649,7 +649,7 @@ ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& d
     if (direction.GetSquareLength() > 0.0001f) {
         mDirection = (-direction).GetNormalize();
     } else {
-        mDirection = mOwner->GetFront();
+        mDirection = mOwner->GetDirection();
     }
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -709,7 +709,7 @@ int ControlHitBackBullet::Execute() {
     int result = 0;
     atn::Model& model = *mOwner->GetModel();
     if (IsHitFrame() != 0) {
-        atn::Vector3 forward(mOwner->GetFront());
+        atn::Vector3 forward(mOwner->GetDirection());
         for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = mBullets[i]->GetOwner();
             atn::Vector3 center((target->mColliCapsule.GetStart() + target->mColliCapsule.GetEnd()) * 0.5f);
@@ -741,7 +741,7 @@ void ControlHitBackBullet::Cancel() {
 }
 
 ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
-    : ControlAttackBase(owner, owner->GetFront()), mTarget(target) {
+    : ControlAttackBase(owner, owner->GetDirection()), mTarget(target) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAP_ATTACK;
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
@@ -756,7 +756,7 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     mDirection.Normalize();
     mTime = 0.0f;
     mStartPosition = mOwner->GetPosition();
-    mTurnStartRotation = mOwner->GetDirection();
+    mTurnStartRotation = mOwner->GetRotation();
     mOwner->mVelocity = mDirection * 2.0f;
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
@@ -775,7 +775,7 @@ int ControlSwapAttack::Execute() {
     }
     if (!(model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 1.0f)) {
         atn::Vector3 position(mOwner->GetPosition());
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         atn::Vector3 velocity(mOwner->mVelocity);
         atn::Vector3 oldRotation(rotation);
         if (mTime <= 19.0f) {
@@ -800,7 +800,7 @@ int ControlSwapAttack::Execute() {
             rotation.y += angle * MIN(1.0f, (mTime - 15.0f) / 15.0f);
             mOwner->SetRotation(rotation);
         } else {
-            mTurnStartRotation = mOwner->GetDirection();
+            mTurnStartRotation = mOwner->GetRotation();
         }
         return 0;
     }

@@ -107,7 +107,7 @@ void LayerShadow::Prepare(RenderCommand* list) {
     }
     mCamera = RenderManager::Order()->GetCamera();
 
-    Vector3 direction = -RenderConfig::instance_->mShadow.mDirection;
+    Vector3 direction = -RenderConfig::instance_->GetShadowParams().mDirection;
     Scene* scene = RenderManager::Order()->FindCameraScene();
     if (scene->mHasShadow != 0) {
         direction = -scene->mShadow.mDirection;

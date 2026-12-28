@@ -15,7 +15,7 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class CharaPathMove : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum { STATE_INIT = 0, STATE_ACTIVE = 1 };
     // Character on the path, a line CHARA of the file. sizeof 0x30 (allocation in 0x8043DE34). The name is descriptive.
     struct PathChara {
@@ -49,7 +49,7 @@ public:
     CharaPathMove(atn::Task* parent, int id, int no);  // 0x8043D618
     virtual ~CharaPathMove();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -62,7 +62,7 @@ public:
     static CharaPathMove* SetTask(atn::Task* parent, int id, int no);  // 0x8043D594
 
 private:
-    void UpdateCharas(int isPreMove);  // inlined in Start and LoopExecute, name is descriptive
+    void UpdateCharas(int isPreMove);  // inlined in Start and Execute, name is descriptive
 
     int mIsLoop;                              // +0xF4, csv PARAM
     int mNoPreMove;                           // +0xF8, csv PARAM

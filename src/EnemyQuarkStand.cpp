@@ -132,7 +132,7 @@ bool EnemyQuarkStand::Query() {
                                     CharaStatus::COND_BETOBETO | CharaStatus::COND_WEAK_POISON;
         mStatus.mImmuneCondition |= CharaStatus::COND_LEVEL_DOWN | CharaStatus::COND_GUARD_BREAK |
                                     CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        GameScene* scene = GameTask::Order() ? GameTask::Order()->GetScene() : 0;
+        GameScene* scene = GameTask::Order() ? GameTask::Order()->GetCurrentScene() : 0;
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -219,7 +219,7 @@ bool EnemyQuarkStand::Query() {
     return false;
 }
 
-void EnemyQuarkStand::LoopExecute() {
+void EnemyQuarkStand::Execute() {
     if (mIsAppearing) {
         if (mModel.GetMotionFrame(0) >= 110.0f) {
             SetVisible(1);
@@ -529,14 +529,14 @@ void EnemyQuarkStand::StartAction(int action) {
 // Moves the collision capsule in front of the character.
 void EnemyQuarkStand::UpdateColliCapsule() {
     atn::Capsule shape = mColliCapsule.mShape;
-    shape.mStart = mColliSphere.mCenter + GetFront() * 10.0f;
+    shape.mStart = mColliSphere.mCenter + GetDirection() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
 }
 
 void EnemyQuarkStand::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mColliSphere.mCenter + GetFront() * 10.0f;
+    sphere.mPosition = mColliSphere.mCenter + GetDirection() * 10.0f;
     sphere.mRadius = mColliSphere.mRadius;
     sphere.mPosition.y -= 10.0f;
     mDamageSpheres.push_back(sphere);
@@ -558,7 +558,7 @@ void EnemyQuarkStand::UpdateDamageSphere() {
     }
     int i = 0;
     mDamageSpheres[i].mRadius = mColliSphere.mRadius;
-    mDamageSpheres[i].mPosition = mColliSphere.mCenter + GetFront() * 10.0f;
+    mDamageSpheres[i].mPosition = mColliSphere.mCenter + GetDirection() * 10.0f;
     mDamageSpheres[i].mPosition.y -= 10.0f;
     i++;
     mDamageSpheres[i].mRadius = 10.0f;
@@ -583,14 +583,14 @@ void EnemyQuarkStand::WalkToTarget() {
     int isFar = 1;
     if (distance < mShortRange && distance > 0.0f) {
         difference.Normalize();
-        if (difference.Dot(GetFront()) > 0.25881904f) {
+        if (difference.Dot(GetDirection()) > 0.25881904f) {
             isFar = 0;
         }
     }
     if (isFar || mModel.GetMotionNo(0) == 20) {
         TurnToTargetAngle(0.1f);
         StartMotion(20, 1, 1.0f);
-        mPosition += GetFront() * 0.3f;
+        mPosition += GetDirection() * 0.3f;
     } else {
         mAttackWaitTimer++;
     }
@@ -599,7 +599,7 @@ void EnemyQuarkStand::WalkToTarget() {
 // Direction and matrix of the laser, which starts at a position.
 void EnemyQuarkStand::SetLaserPosition(const atn::Vector3& position) {
     float distance = atn::Lerp(100.0f, 500.0f, MAX(0.0f, MIN(1.0f, (mModel.GetMotionFrame(0) - 60.0f) / 20.0f)));
-    atn::Vector3 target = mPosition + GetFront() * distance;
+    atn::Vector3 target = mPosition + GetDirection() * distance;
     mLaserDirection = target - position;
     float scale = MAX(1.0f, mLaserDirection.GetLength() / 250.0f);
     mLaserDirection.Normalize();
@@ -651,7 +651,7 @@ void EnemyQuarkStand::UpdateLaser() {
             }
             float distance =
                 atn::Lerp(100.0f, 500.0f, MAX(0.0f, MIN(1.0f, (mModel.GetMotionFrame(0) - 60.0f) / 20.0f)));
-            atn::Vector3 target = mPosition + GetFront() * distance;
+            atn::Vector3 target = mPosition + GetDirection() * distance;
             if (!mLaserExplosions.full()) {
                 LaserExplosion point;
                 point.mTimer = 25.0f;
@@ -830,7 +830,7 @@ void EnemyQuarkStand::UpdateTackle() {
                                               -1);
             GameTask::Order()->SetShake(10, 1.0f, 1.0f);
             mAttackWay.mStart = mPosition;
-            mAttackWay.mTarget += GetFront() * 10.0f;
+            mAttackWay.mTarget += GetDirection() * 10.0f;
             mActionState++;
         }
     } else if (mActionState == 2) {
@@ -885,7 +885,7 @@ void EnemyQuarkStand::UpdateStickAttack() {
         if (mModel.GetMotionFrame(0) >= 88.0f) {
             GameTask::Order()->SetShake(10, 4.0f, 5.0f);
             if (mStickChara != 0 && !mIsStickReleased) {
-                atn::Vector3 position = mStickChara->GetPosition() - GetFront() * 0.5f;
+                atn::Vector3 position = mStickChara->GetPosition() - GetDirection() * 0.5f;
                 BattleTask::Order()->Explode(this, mStickSkill, BattleTask::Order()->GetHitId(),
                                                position, mRotation, 0.0f, 0, 30,
                                                -1, -1, 1.0f);
@@ -962,7 +962,7 @@ void EnemyQuarkStand::UpdateBulletRain() {
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
-            atn::Vector3 position = mPosition + GetFront() * 35.0f;
+            atn::Vector3 position = mPosition + GetDirection() * 35.0f;
             position.y += 30.0f;
             mLaserMatrix = atn::TransMatrix(position);
             mLaserMatrix.Scale(0.1f, 0.1f, 0.1f);
@@ -971,7 +971,7 @@ void EnemyQuarkStand::UpdateBulletRain() {
             atn::SE::Play("SE_EM211_028", 1.0f, 0, -1);
         }
     } else if (mActionState == 1) {
-        atn::Vector3 position = mPosition + GetFront() * 35.0f;
+        atn::Vector3 position = mPosition + GetDirection() * 35.0f;
         position.y += 30.0f;
         float scale = atn::Lerp(0.1f, 4.0f, mModel.GetMotionFrame(0) / 35.0f);
         if (mModel.GetMotionFrame(0) >= 35.0f) {
@@ -1043,9 +1043,9 @@ void EnemyQuarkStand::AddThunders() {
         }
     }
     for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-        atn::Vector3 position = player->mPosition + player->GetFront() * 0.1f;
+        atn::Vector3 position = player->mPosition + player->GetDirection() * 0.1f;
         if (player->mType == TYPE_PLAYER || player == mTarget) {
-            thunder.mPosition = position + player->GetFront() * 0.1f;
+            thunder.mPosition = position + player->GetDirection() * 0.1f;
             thunder.mTimer = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
             thunder.mEffectStarted = 0;
             thunder.mEffectGroup = mThunderNo++;
@@ -1227,7 +1227,7 @@ void EnemyQuarkStand::UpdateBattleEnd() {
                 isEnabled = 1;
             }
             difference.Normalize();
-            if (difference.Dot(GetFront()) < 0.0f) {
+            if (difference.Dot(GetDirection()) < 0.0f) {
                 isEnabled = 0;
             }
             if (isEnabled) {
@@ -1312,8 +1312,8 @@ void EnemyQuarkStand::StartShockWave() {
 
 // The one of two points of the map that is farther from the player.
 static inline atn::Vector3 GetFarPoint() {
-    const gs::WarpPoint* point3 = GameTask::Order()->GetScene()->FindPoint(3);
-    const gs::WarpPoint* point4 = GameTask::Order()->GetScene()->FindPoint(4);
+    const gs::WarpPoint* point3 = GameTask::Order()->GetCurrentScene()->FindPoint(3);
+    const gs::WarpPoint* point4 = GameTask::Order()->GetCurrentScene()->FindPoint(4);
     atn::Vector3 a = point3->mPosition;
     atn::Vector3 b = point4->mPosition;
     atn::Vector3 player = PlayerManager::Order()->GetLeader()->mPosition;
@@ -1422,7 +1422,7 @@ void EnemyQuarkStand::StartJumpToTarget(int isShort) {
     atn::Vector3 direction = mCenterPosition - mTarget->GetPosition();
     direction.y = 0.0f;
     if (direction.GetSquareLength() < 0.0001f) {
-        direction = mTarget->GetFront();
+        direction = mTarget->GetDirection();
     } else {
         direction.Normalize();
     }
@@ -1609,7 +1609,7 @@ void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int i
         }
         if (distance <= range) {
             difference.Normalize();
-            atn::Vector3 direction = GetFront();
+            atn::Vector3 direction = GetDirection();
             direction.y = 0.0f;
             if ((float)acos(difference.Dot(direction)) <= 0.5f * angle && isBreak) {
                 GimmickDamageParam param;
@@ -1805,7 +1805,7 @@ atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetOffset(float rotationY) const
 atn::Vector3 EnemyQuarkStand::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 result = mModel.GetNodeMatrix("head")->GetTranslation();
     result.y += 5.0f;
-    result += GetFront() * 5.0f;
+    result += GetDirection() * 5.0f;
     return result;
 }
 

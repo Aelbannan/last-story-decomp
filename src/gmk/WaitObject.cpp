@@ -110,7 +110,7 @@ void WaitObject::Start() {
     ScriptTrigger(&param);
 }
 
-void WaitObject::LoopExecute() {
+void WaitObject::Execute() {
     if (mPoint != 0 && mPoint->mEnable == 0) {
         return;
     }

@@ -85,9 +85,9 @@ inline void EnemySeaLizerd::ControlAppear() {
     }
 }
 
-void EnemySeaLizerd::LoopExecute() {
+void EnemySeaLizerd::Execute() {
     if (mRemote) {
-        LoopExecuteChara();
+        ExecuteChara();
         return;
     }
     switch (mActionMode) {
@@ -119,7 +119,7 @@ void EnemySeaLizerd::LoopExecute() {
                 mDamageCount = mSwimDamageCount;
                 mActionWaitTimer = 60;
             }
-            LoopExecuteChara();
+            ExecuteChara();
         } else {
             Update();
         }
@@ -195,7 +195,7 @@ void EnemySeaLizerd::StartJumpBehind() {
     mModel.SetMotionFrame(0, 6.0f);
     mDamageCount = 0;
     mJumpStart = mPosition;
-    mJumpEnd = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
+    mJumpEnd = mAIData.mTarget->mPosition + mAIData.mTarget->GetDirection();
     atn::Vector3 start = mJumpEnd;
     start.y += 5.0f;
     atn::Vector3 end = mJumpEnd;

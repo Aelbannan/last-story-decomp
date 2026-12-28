@@ -39,7 +39,7 @@ public:
     SelectMember(atn::Task* parent, int placeId, bool askSave);
     virtual ~SelectMember();     // slot 0, 0x80571804
     virtual bool Query();        // slot 1, 0x8057185C
-    virtual void LoopExecute();  // slot 2, 0x80571980
+    virtual void Execute();  // slot 2, 0x80571980
     virtual void Draw();         // slot 3, 0x80571A2C
 
     int IsDecided() const { return mIsDecided; }  // inlined in 0x80368280, the name is descriptive

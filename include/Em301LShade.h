@@ -39,7 +39,7 @@ public:
 
     virtual ~Em301LShade() {}                             // slot 0  0x802D710C
     virtual bool Query();                                 // slot 1  0x802D0594
-    virtual void LoopExecute();                           // slot 2  0x802D0B84
+    virtual void Execute();                               // slot 2  0x802D0B84
     virtual void Draw();                                  // slot 3  0x802D228C
     virtual void UpdateCollision();                       // slot 6  0x802D320C
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802D22A0

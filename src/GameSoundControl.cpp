@@ -62,7 +62,7 @@ void GameSoundControl::StartBattleEndBgm() {
     }
 }
 
-void GameSoundControl::LoopExecute() {
+void GameSoundControl::Execute() {
     UpdateSituationBgm();
 
     int isSpecialMap = 0;
@@ -191,11 +191,11 @@ int GameSoundControl::SaveBgmPosition(unsigned int sound, int position) {
     return 0;
 }
 
-unsigned int GetBootSoundHeapSize() {
+unsigned int GameSoundControl::GetSoundHeapSizeDungeon() {
     return 0x2D5000;
 }
 
-unsigned int GetGameSoundHeapSize() {
+unsigned int GameSoundControl::GetSoundHeapSizeTown() {
     return 0x2D5000;
 }
 

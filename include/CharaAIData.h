@@ -45,7 +45,7 @@ struct PickData {
     void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
     unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
     int IsSlowWalk() const { return mFlags & FLAG_SLOW_WALK; }  // weak function in the game, name descriptive
-    // Counts the frames in which the player was seen. Inlined in PickTask::LoopExecute, the name is descriptive. The result is
+    // Counts the frames in which the player was seen. Inlined in PickTask::Execute, the name is descriptive. The result is
     // inferred: its caller does not read it, but the game keeps the branch that "return false" leaves.
     bool CountUp(BattleCharaTask* chara, bool isNear) {
         mFoundFrame++;

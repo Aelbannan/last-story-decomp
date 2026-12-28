@@ -67,7 +67,7 @@ SongManager::~SongManager() {
     instance_ = 0;
 }
 
-void SongManager::LoopExecute() {
+void SongManager::Execute() {
     if (mBgm == 0) {
         return;
     }

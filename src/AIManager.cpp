@@ -109,7 +109,7 @@ bool AIManager::Query() {
     return true;
 }
 
-void AIManager::LoopExecute() {
+void AIManager::Execute() {
     mStepTime += atn::RenderConfig::Order()->GetFrameStep();
     mStepNum = 0;
     while (mStepTime >= 1.0f) {
@@ -123,7 +123,7 @@ void AIManager::LoopExecute() {
 
 void AIManager::Draw() {
     if (mDebugMode != 0) {
-        if (atn::Mindows::instance_ == 0 || atn::Mindows::instance_->mField04 == 0) {
+        if (atn::Mindows::instance_ == 0 || atn::Mindows::instance_->IsOpen() == 0) {
             // Up and down change the kind, left and right the character.
             if (atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B8) ||
                 atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B2)) {
@@ -246,7 +246,7 @@ void AIManager::Draw() {
 
     if (mDebugMode != 0) {
         atn::DrawHelper* helper = atn::DrawHelper::instance_;
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         if (helper == 0 || scene == 0) {
             return;
         }
@@ -580,7 +580,7 @@ void AIManager::WarpToRandomPoint(CharaTask* chara, boost::function<bool(const g
 }
 
 int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function) {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int total = 0;
     atn::SimpleArray<int> weights;
     weights.Create(scene->mMovePointNum);
@@ -675,7 +675,7 @@ int AIManager::ExecuteScript(CharaTask* chara) {
 int AIManager::RunBattleScript(CharaTask* chara) {
     const db::AITable* aiTable = chara->GetAITable();
     CharaAIData* data = chara->GetAIData();
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene == 0 || aiTable == 0) {
         return 0;
     }
@@ -801,7 +801,7 @@ int AIManager::RunTownScript(CharaTask* chara) {
 
     const db::AITable* aiTable = chara->GetAITable();
     CharaAIData* data = chara->GetAIData();
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene == 0 || aiTable == 0) {
         return 0;
     }
@@ -865,7 +865,7 @@ void AIManager::AddMaxHate(const CharaTask* chara, const CharaTask* target) {
 
 // Inlined in 0x80017EB0, the name is descriptive.
 static inline GimmickCommon* FindGimmick(int gimmickId, int no) {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene != 0 && scene->mMap != 0) {
         if (gimmickId < 1000) {
             gimmickId *= 1000;
@@ -908,7 +908,7 @@ int AIManager::FindBaseArea(const CharaTask* chara, atn::Vector3* position) {
 }
 
 int AIManager::IsOutOfAiArea(const CharaTask* chara) {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
     if (scene != 0 && chara->mAIData.mBaseAreaID > 0) {
         atn::Segment segment;
@@ -1091,7 +1091,7 @@ int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, flo
 
 int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
                                         float minLength, float maxLength, int baseAreaId, int minWeight, int d, unsigned int colliMask, int checkWay) {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
     if (scene != 0) {
         int start = scene->FindMovePoint(position, colliMask, 0, 0, -1.0f, checkWay);
@@ -1182,7 +1182,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
 
 int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle, float minLength,
                                         float maxLength, int baseAreaId, int minWeight) {
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
     if (scene != 0) {
         if (start == 0) {
@@ -1303,7 +1303,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
     int subArea = chara->mAIData.mBaseAreaID;
     int result = 0;
     int connectIndex = 0;
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     float minLength = 1.0e16f;
     float minDot = cosf(atn::math::DegreeToRadian(angle));
 

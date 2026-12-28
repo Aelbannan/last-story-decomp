@@ -39,7 +39,7 @@ bool Em002_02SkeltonKing::Query() {
     return false;
 }
 
-void Em002_02SkeltonKing::LoopExecute() {
+void Em002_02SkeltonKing::Execute() {
     mKingColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         mKingColliSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -78,7 +78,7 @@ void Em002_02SkeltonKing::LoopExecute() {
         }
         if (update) {
             ReleaseSkelton(mThrowEnemy);
-            LoopExecuteChara();
+            ExecuteChara();
         }
         break;
     }
@@ -159,7 +159,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
     } else if (mModel.mMotionSets[0].mMotionNo == 112) {
         if (mModel.GetMotionFrame(0) >= 10.0f && mThrowEnemy != 0) {
             atn::Vector3 target =
-                mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetFront() * 10.0f;
+                mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetDirection() * 10.0f;
             target.y += 4.0f;
             if (mThrowEnemy != 0) {
                 mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(

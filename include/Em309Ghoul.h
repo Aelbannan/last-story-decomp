@@ -43,7 +43,7 @@ public:
 
     virtual ~Em309Ghoul();                                // slot 0  0x802FCF50
     virtual bool Query();                                 // slot 1  0x802FD134
-    virtual void LoopExecute();                           // slot 2  0x802FD328
+    virtual void Execute();                               // slot 2  0x802FD328
     virtual void Draw();                                  // slot 3  0x80305BB8
     virtual void UpdateCollision();                       // slot 6  0x802FF604
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802FDDAC

@@ -237,7 +237,7 @@ void D2ACommonDialog::Cancel() {
     atn::D2A_Task::Play(mLayouts[4], -1.0f, 0);
 }
 
-void D2ACommonDialog::LoopExecute() {
+void D2ACommonDialog::Execute() {
     if (mState != STATE_NOTICE && mState != STATE_YES_NO) {
         return;
     }

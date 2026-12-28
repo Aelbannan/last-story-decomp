@@ -43,7 +43,7 @@ public:
     TutorialPopup(atn::Task* parent, int id, CharaTask* chara);  // 0x805BC740
     virtual ~TutorialPopup();    // slot 0, 0x805BD450
     virtual bool Query();        // slot 1, 0x805BC9F4
-    virtual void LoopExecute();  // slot 2, 0x805BCD00
+    virtual void Execute();  // slot 2, 0x805BCD00
 
     void ParseFile();    // 0x805BCF08, name descriptive: reads the pages from the file
     void NextPage();     // 0x805BD29C, name descriptive: goes to the next page

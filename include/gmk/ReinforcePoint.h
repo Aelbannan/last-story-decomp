@@ -28,7 +28,7 @@ public:
     }
     virtual ~ReinforcePoint();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool IsActive();

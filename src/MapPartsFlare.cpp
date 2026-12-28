@@ -36,7 +36,7 @@ bool MapPartsFlare::Query() {
     return IsChildTaskAllQueried();
 }
 
-void MapPartsFlare::LoopExecute() {
+void MapPartsFlare::Execute() {
     mFlare->DebugDraw();
 }
 

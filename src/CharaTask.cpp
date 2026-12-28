@@ -1376,7 +1376,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
             break;
         case CharaAIData::ACT_WARP:
             if (mAIData.mActModeSub == 0) {
-                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mWarpPointId) : 0;
                 if (point != 0) {
                     mPosition = point->mPosition;
@@ -1388,7 +1388,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
             break;
         case CharaAIData::ACT_MOVE_TO_WARP_POINT:
             if (mAIData.mActModeSub == 0) {
-                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mWarpPointId) : 0;
                 if (point != 0) {
                     pointMove.SetWarpPoint(mAIData.mWarpPointId, mPosition, 0);
@@ -2007,12 +2007,12 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761DC() == 1) {
                         atn::Vector3 way = (other->mPosition - start).GetNormalize();
                         if (mCtrlMode == CONTROL_MODE_PLAYER) {
-                            StartPushedDown((-way + GetFront()).GetNormalize(), 1, 0, 0);
+                            StartPushedDown((-way + GetDirection()).GetNormalize(), 1, 0, 0);
                         }
                     } else {
                         atn::Vector3 way = (other->mPosition - start).GetNormalize();
                         if (mCtrlMode == CONTROL_MODE_PLAYER) {
-                            StartPushedDown((-way + GetFront()).GetNormalize(), 1, 0, 0);
+                            StartPushedDown((-way + GetDirection()).GetNormalize(), 1, 0, 0);
                         }
                         return;
                     }
@@ -2036,7 +2036,7 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                             StartPushedDown(-way, 1, heavy, 0);
                         }
                     } else if (GetType() == TYPE_ENEMY && mIdTable->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
-                        StartPushedDown((-way + GetFront()).GetNormalize(), 1, 0, 0);
+                        StartPushedDown((-way + GetDirection()).GetNormalize(), 1, 0, 0);
                     }
                     return;
                 }
@@ -2444,7 +2444,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     atn::ColliResult entry;
     atn::Vector3 start;
     start = position;
-    atn::Vector3 front = GetFront();
+    atn::Vector3 front = GetDirection();
     atn::Sphere sphere = GetColliSphere(position);
     sphere.mCenter -= front * 2.5f;
     sphere.mRadius = 3.0f;
@@ -2726,7 +2726,7 @@ void CharaTask::ControlMotion() {
             mModel.SetMotionSpeed(0, 1.0f);
             return;
         }
-        atn::Vector3 direction = GetFront();
+        atn::Vector3 direction = GetDirection();
         atn::Vector3 move = mVelocity;
         move.Normalize();
         float dot = direction.Dot(move);
@@ -3194,7 +3194,7 @@ void CharaTask::Update() {
         int clear = 1;
         atn::Vector3 move;
         if (useDirection) {
-            move = GetFront() * forward;
+            move = GetDirection() * forward;
         } else {
             atn::Vector3 reference = mModel.GetNodeMatrix(mReferenceNodeNo)->GetTranslation();
             atn::Vector3 neck = mModel.GetNodeMatrix(mNeckNodeNo)->GetTranslation();
@@ -3202,7 +3202,7 @@ void CharaTask::Update() {
         }
         move.y = 0.0f;
         if (move.GetSquareLength() > 0.01f) {
-            if (move.GetNormalize().Dot(GetFront()) > 0.5f) {
+            if (move.GetNormalize().Dot(GetDirection()) > 0.5f) {
                 atn::ColliResult entry;
                 unsigned int mask = GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
                 atn::Sphere sphere = GetColliSphere(mPosition);
@@ -3739,8 +3739,8 @@ void CharaTask::UpdateCollision() {
             end.x = start.x;
             end.z = start.z;
             radius -= 0.5f;
-            start += GetFront() * 2.0f;
-            end += GetFront() * 2.0f;
+            start += GetDirection() * 2.0f;
+            end += GetDirection() * 2.0f;
         }
     } else {
         end = start;
@@ -3852,7 +3852,7 @@ void CharaTask::CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeC
                    ((mHide && mHideSide != 0) || GetCrouch())) {
             atn::Vector3 rotation = atn::GetRotationFromDirection(mAimDirection);
             atn::Vector3 translation = matrix->GetTranslation();
-            atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+            atn::Vector3 side = GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
             float angle = 0.4f * -rotation.x;
             if (angle > (float)M_PI * 0.2f) {
                 angle = (float)M_PI * 0.2f;
@@ -5527,8 +5527,8 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         if ((mPointFlags & gs::NpcSetPoint::FLAG_FALL_DEAD) == gs::NpcSetPoint::FLAG_FALL_DEAD) {
             atn::Vector3 rotation(mRotation);
             atn::ColliResult entry;
-            atn::Vector3 start = mPosition + GetFront() * 10.0f;
-            atn::Vector3 end = mPosition + GetFront() * -10.0f;
+            atn::Vector3 start = mPosition + GetDirection() * 10.0f;
+            atn::Vector3 end = mPosition + GetDirection() * -10.0f;
             start.y -= 10.0f;
             end.y -= 10.0f;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
@@ -6061,7 +6061,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
             if (mGuard && mCtrlMode != CONTROL_MODE_PROGRAM) {
                 bool guard = mGuardFrame < 30 ||
                              (mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE;
-                if (direction.Dot(-GetFront()) > -0.70710677f && guard) {
+                if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
                     if (mStatus.IsLearnedSkill(2, 0) || mStatus.IsLearnedSkill(3, 0) || mStatus.IsLearnedSkill(46, 0) ||
                         gManager2 != 0) {
                         return 2;
@@ -6078,7 +6078,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
             if (BattleTask::instance_->CheckAutoSkill(8, this, attacker)) {
                 guard = true;
             }
-            if (direction.Dot(-GetFront()) > -0.70710677f && guard) {
+            if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
                 if (FindBufferedSkill(6025) != 0) {
                     return 2;
                 }
@@ -6246,13 +6246,13 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int keepMotion) {
     atn::Vector3 nearest;
     atn::GetSquareDistance(mPosition, segment, &nearest);
     mPosition = nearest;
-    atn::Vector3 look = GetFront();
+    atn::Vector3 look = GetDirection();
     if (look.Dot(mHideDirection) >= 0.0f) {
         mHideForward = 1;
     } else {
         mHideForward = 0;
     }
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene != 0 && mHideFlags == 0) {
         scene->mHidePointList[mHideStartNo - 1].mIsUsed = 1;
         scene->mHidePointList[mHideEndNo - 1].mIsUsed = 1;
@@ -6280,7 +6280,7 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int keepMotion) {
 void CharaTask::EndHide() {
     mHide = 0;
     mHideLow = 0;
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene != 0 && mHideStartNo > 0 && mHideEndNo > 0) {
         scene->mHidePointList[mHideStartNo - 1].mIsUsed = 0;
         scene->mHidePointList[mHideEndNo - 1].mIsUsed = 0;
@@ -6323,7 +6323,7 @@ int CharaTask::FindHideSide() {
                 start += mHideDirection * 6.0f;
             }
             start.y += mHideLow && side != 3 ? 6.0f : 12.0f;
-            atn::Vector3 end = start + GetFront() * 5.0f;
+            atn::Vector3 end = start + GetDirection() * 5.0f;
             if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
                                                               atn::ColliAttribute::FLAG_PASS_SHOT |
                                                               atn::ColliList::QUERY_NO_CHARA | 2, 0, 0)) {
@@ -6678,7 +6678,7 @@ bool CharaTask::IsInFront(const CharaTask* other) const {
         atn::Vector3 direction = other->mPosition - mPosition;
         direction.y = 0.0f;
         direction.Normalize();
-        if (direction.Dot(GetFront()) > 0.70710677f) {
+        if (direction.Dot(GetDirection()) > 0.70710677f) {
             result = true;
         }
     }
@@ -6687,7 +6687,7 @@ bool CharaTask::IsInFront(const CharaTask* other) const {
 
 // 0x801561E4
 void CharaTask::StartAttackFront(const db::Skill* skill) {
-    atn::Vector3 direction = GetFront();
+    atn::Vector3 direction = GetDirection();
     StartAttackTo(skill, GetPosition() + direction, 0, 0.0f, 0, 0, 0);
 }
 
@@ -6709,7 +6709,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
     if (direction.GetSquareLength() > 0.0001f) {
         direction.Normalize();
     } else {
-        direction = GetFront();
+        direction = GetDirection();
     }
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
@@ -6779,7 +6779,7 @@ void CharaTask::StartAttackNext(const db::Skill* skill, const atn::Vector3& targ
     if (direction.GetSquareLength() > 0.0001f) {
         direction.Normalize();
     } else {
-        direction = GetFront();
+        direction = GetDirection();
     }
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAttackNext(this, direction));
 }
@@ -6802,7 +6802,7 @@ void CharaTask::StartMultiAttack(const db::Skill* skill, const atn::Vector3& tar
     if (direction.GetSquareLength() > 0.0001f) {
         direction.Normalize();
     } else {
-        direction = GetFront();
+        direction = GetDirection();
     }
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMultiAttack(this, direction));
 }
@@ -6825,7 +6825,7 @@ void CharaTask::StartSideWallAttack(const db::Skill* skill, const atn::Vector3& 
     if (direction.GetSquareLength() > 0.0001f) {
         direction.Normalize();
     } else {
-        direction = GetFront();
+        direction = GetDirection();
     }
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSideWallAttack(this, direction));
 }
@@ -7149,7 +7149,7 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
             newPosition.x += 5.0f * cosf(mRotation.y);
             newPosition.z += -5.0f * sinf(mRotation.y);
         } else {
-            newPosition += -1.5f * GetFront();
+            newPosition += -1.5f * GetDirection();
         }
         newPosition += atn::Vector3(0.0f, 1.0f, 0.0f).Cross(mHideDirection) * 2.0f;
         atn::Vector3 start = mPosition;
@@ -7872,7 +7872,7 @@ bool CharaTask::CanSwap(const CharaTask* other) const {
     if (fabsf(direction.y) > 3.0f) {
         return false;
     }
-    return !(direction.Dot(GetFront()) < 0.5f);
+    return !(direction.Dot(GetDirection()) < 0.5f);
 }
 
 // The character in front of owner that can change places with it. Inlined in 0x8016AFE8, the name is descriptive.
@@ -8306,7 +8306,7 @@ void CharaTask::ClearAttackers() {
 // 0x8016F67C
 bool CharaTask::HasLowWallInFront() {
     atn::Vector3 hit;
-    atn::Vector3 direction = GetFront();
+    atn::Vector3 direction = GetDirection();
     direction *= 2.0f + mColliSphere.mRadius;
     atn::Vector3 start = mPosition;
     atn::Vector3 end = mPosition + direction;
@@ -8326,7 +8326,7 @@ bool CharaTask::HasLowWallInFront() {
 
 // 0x8016F824
 void CharaTask::MoveToMovePoint(int id, int flags) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene != 0) {
         if (id > 0) {
             mPointMove.SetPoint(scene->GetMovePointNo(id), mPosition, flags);
@@ -8345,7 +8345,7 @@ void CharaTask::MoveToMovePoint(int id, int flags) {
 
 // 0x8016FDCC
 void CharaTask::MoveToHidePoint(int id, int flags) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene != 0) {
         if (id > 0) {
             int no = scene->GetHidePointNo(id);
@@ -8372,7 +8372,7 @@ void CharaTask::MoveToWarpPoint(int id, int flags) {
         mSeatChara->MoveToWarpPoint(id, flags);
         return;
     }
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene != 0) {
         if (id > 0) {
             mPointMove.SetWarpPoint(id, mPosition, flags);
@@ -8436,7 +8436,7 @@ void CharaTask::StopPointMove() {
         ClearAiAction(0, 0, 1, 1);
         mAIData.SetAction(CharaAIData::ACT_WAIT);
         gAIManager->ExecuteScript(this);
-        GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+        GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
         if (scene != 0) {
             scene->mEventScript->RemovePointMove(this);
         }
@@ -8511,7 +8511,7 @@ bool CharaTask::ClimbOver(const atn::Vector3& position, const atn::Vector3& dire
         end.y += 5.0f;
         end += forward * (3.0f + mColliSphere.mRadius);
         if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
-            GameTask::instance_->GetScene()->IsNearLowWall(position, forward, this)) {
+            GameTask::instance_->GetCurrentScene()->IsNearLowWall(position, forward, this)) {
             StartGuardMountle(forward);
             return true;
         }
@@ -8527,7 +8527,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
         return false;
     }
     forward.Normalize();
-    if (mType != TYPE_PLAYER && forward.Dot(GetFront()) < 0.2f) {
+    if (mType != TYPE_PLAYER && forward.Dot(GetDirection()) < 0.2f) {
         return false;
     }
     if (mModel.GetMotion(65) == 0) {
@@ -8614,7 +8614,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
             enable = false;
         } else {
             forward.Normalize();
-            if (forward.Dot(GetFront()) < 0.8660254f) {
+            if (forward.Dot(GetDirection()) < 0.8660254f) {
                 enable = false;
             }
         }
@@ -8642,7 +8642,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     unsigned int mask = atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliList::QUERY_NO_CHARA;
     if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
         mWallRunCount++;
-        if (mWallRunCount > limit && GameTask::instance_->GetScene()->IsNearHighWall(position, forward, this) &&
+        if (mWallRunCount > limit && GameTask::instance_->GetCurrentScene()->IsNearHighWall(position, forward, this) &&
             entry.mNormal.Dot(-forward) > 0.8660254f) {
             atn::Vector3 wallPosition = entry.mContact;
             atn::Vector3 normal = entry.mNormal;
@@ -8694,7 +8694,7 @@ bool CharaTask::ClimbWall(const atn::Vector3& position, const atn::Vector3& dire
     }
     forward.Normalize();
     float limit = cos(M_PI / 6.0);
-    if (forward.Dot(GetFront()) < limit) {
+    if (forward.Dot(GetDirection()) < limit) {
         return false;
     }
     atn::Vector3 start;
@@ -8738,7 +8738,7 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
     }
     atn::Vector3 forward(direction.x, 0.0f, direction.z);
     if (forward.GetSquareLength() < 0.01f) {
-        forward = GetFront();
+        forward = GetDirection();
         return false;
     }
     forward.Normalize();
@@ -8902,7 +8902,7 @@ void CharaTask::UpdateLookTarget(float distance) {
         mSightControl.ClearTarget(0.3f);
         return;
     }
-    if (GameTask::instance_ == 0 || GameTask::instance_->GetScene() == 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->GetCurrentScene() == 0) {
         return;
     }
     if (GetType() == TYPE_PLAYER && GameTask::instance_->GetCamera().mMode == GameCamera::MODE_CHASE_REAR) {
@@ -8931,7 +8931,7 @@ void CharaTask::UpdateLookTarget(float distance) {
             return;
         }
     }
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int priority = 0;
     for (unsigned int i = 0; i < scene->mAttentionPointList.size(); i++) {
         const gs::AttentionPoint& point = scene->mAttentionPointList[i];
@@ -8972,7 +8972,7 @@ void CharaTask::UpdateLookTarget(float distance) {
         float playerDistance = direction.GetSquareLength();
         if (playerDistance < 4900.0f && playerDistance > 0.1f) {
             direction.Normalize();
-            if (direction.Dot(GetFront()) > -0.5f) {
+            if (direction.Dot(GetDirection()) > -0.5f) {
                 int kind = GameTask::instance_->fn_803761DC();
                 if (IsPlayerType(db::GetPlayerTypeFromCharaId(mCharaId))) {
                     kind = 2;
@@ -9086,7 +9086,7 @@ void CharaTask::Deactivate() {
     }
     mMotionCommand.StopLoop(0);
     if (GameTask::instance_ != 0) {
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         if (scene != 0 && scene->IsQueriedTask()) {
             scene->SetConstrainModelVisible(this, 0);
         }
@@ -9100,7 +9100,7 @@ void CharaTask::Activate() {
     SetEnableExtraColli(1);
     PlayModelEfp();
     if (GameTask::instance_ != 0) {
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         if (scene != 0 && scene->IsQueriedTask()) {
             scene->SetConstrainModelVisible(this, 1);
         }
@@ -9167,7 +9167,7 @@ void CharaTask::UpdateSurrounded() {
             } else {
                 atn::Vector3 direction = mPosition - chara->mPosition;
                 SafeNormalize(direction);
-                if (direction.Dot(chara->GetFront()) < -0.5f) {
+                if (direction.Dot(chara->GetDirection()) < -0.5f) {
                     attack = true;
                 }
             }
@@ -10056,7 +10056,7 @@ void CharaTask::LeaveSeat(int clear) {
         mTurnTwist = 0.0f;
         mLeanTwist = 0.0f;
         mAttachMatrix = 0;
-        atn::Vector3 direction = GetFront();
+        atn::Vector3 direction = GetDirection();
         atn::Matrix3x4 matrix = atn::RotMatrix('y', -1.5707964f);
         direction.Transform(matrix);
         direction *= 5.0f;
@@ -10125,7 +10125,7 @@ void CharaTask::StartPathMove() {
     if (mPathPoints.size() < 2) {
         return;
     }
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return;
     }

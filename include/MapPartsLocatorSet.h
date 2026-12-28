@@ -46,7 +46,7 @@ public:
     MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A09C
     virtual ~MapPartsLocatorSet();                                      // slot 0, 0x8049A6B8
     virtual bool Query();                                               // slot 1, 0x8049A7D8
-    virtual void LoopExecute();                                         // slot 2, 0x8049AA1C
+    virtual void Execute();                                             // slot 2, 0x8049AA1C
     virtual void Draw();                                                // slot 3, 0x8049AAFC
     virtual bool IsHideBirdView(const atn::Vector3& pos);               // slot 6, 0x8049B980
     virtual atn::AABB MakeBox(atn::AABBTree* tree);                     // slot 7, 0x8049AC18

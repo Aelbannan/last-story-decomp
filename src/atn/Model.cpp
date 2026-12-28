@@ -862,7 +862,7 @@ int ModelBase::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position,
     if (!frustum->IsInside(sphere)) {
         return 0;
     }
-    if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->mShadow.mCullDistance) {
+    if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->GetShadowParams().mCullDistance) {
         return 0;
     }
     if (box != 0) {

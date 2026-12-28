@@ -58,7 +58,7 @@ public:
     WindyItem(atn::Task* parent, int id, int no);  // 0x80436EB8
     virtual ~WindyItem();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -72,7 +72,7 @@ public:
 private:
     void ResetTimer();             // inlined; time until the next wind
     void ClearUnit(FlyingItem& unit);  // inlined
-    // Both are inlined in LoopExecute, the names are descriptive.
+    // Both are inlined in Execute, the names are descriptive.
     void ClearUnits();
     void UpdateUnits();
     void StartGust();  // 0x804392C0, name descriptive: starts one gust and its items

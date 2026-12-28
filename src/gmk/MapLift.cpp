@@ -177,7 +177,7 @@ inline int MapLift::GetMotionIndex(int state) const {
     }
 }
 
-void MapLift::LoopExecute() {
+void MapLift::Execute() {
     if (mState != mPrevState) {
         int motionIdx = GetMotionIndex(mState);
         if (0 <= motionIdx && motionIdx < MOTION_NUM && mMotionSpeeds[motionIdx] < 0.0f) {

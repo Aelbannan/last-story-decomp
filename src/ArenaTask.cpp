@@ -67,7 +67,7 @@ bool ArenaTask::Query() {
     return IsChildTaskAllQueried();
 }
 
-void ArenaTask::LoopExecute() {
+void ArenaTask::Execute() {
     if (mState == 1) {
         mEnemyDeathNum = 0;
         mAllyDeathNum = 0;
@@ -93,7 +93,7 @@ void ArenaTask::LoopExecute() {
                     if (mStartPoints.size() != 0) {
                         const gs::WarpPoint** pointIt = &mStartPoints[rand() % mStartPoints.size()];
                         const gs::WarpPoint* point = *pointIt;
-                        atn::Vector3 rot = member.mTask->GetDirection();
+                        atn::Vector3 rot = member.mTask->GetRotation();
                         rot.y = point->mRotationY;
                         member.mTask->SetPosition(point->mPosition);
                         member.mTask->SetRotation(rot);
@@ -162,7 +162,7 @@ void ArenaTask::Draw() {
 }
 
 void ArenaTask::InitMembers() {
-    mScene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    mScene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (mScene == 0) {
         return;
     }
@@ -250,7 +250,7 @@ void ArenaTask::OpenMessage(int index) {
     if (window == 0 || !window->IsReady(6.0f)) {
         return;
     }
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return;
     }

@@ -35,7 +35,7 @@ public:
     explicit Popup(atn::Task* parent);
     virtual ~Popup();            // slot 0, 0x80501434
     virtual bool Query();        // slot 1, 0x80501494
-    virtual void LoopExecute();  // slot 2, 0x8050158C
+    virtual void Execute();  // slot 2, 0x8050158C
 
     // 0x805012C8. Named like the creators in LastWorld_tools.rso.
     static Popup* SetTask(atn::Task* parent);

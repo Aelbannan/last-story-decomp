@@ -12,7 +12,7 @@
 // The scene of the game or, while there is no game, of the event viewer. Inlined at every use; the name is descriptive.
 static inline GameScene* GetCurrentScene() {
     if (GameTask::instance_ != 0) {
-        return GameTask::instance_->GetScene();
+        return GameTask::instance_->GetCurrentScene();
     }
     if (Event::Manager::s_Instance != 0) {
         return Event::Manager::s_Instance->mScene;
@@ -167,7 +167,7 @@ int CharaPointMove::Start() {
                     mNextPosition = GetPointPosition(mNext);
                 } else {
                     mNextPosition = mTarget->GetPosition();
-                    atn::Vector3 offset = mTarget->GetFront();
+                    atn::Vector3 offset = mTarget->GetDirection();
                     offset.Transform(atn::RotMatrixY(mTargetOffsetAngle));
                     mNextPosition += offset * 15.0f;
                     mUsePoints = 0;
@@ -198,7 +198,7 @@ void CharaPointMove::Update() {
             mDest = scene->FindMovePoint(mTargetPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
         } else if (mDestKind == MOVE_TARGET_ANGLE) {
             atn::Vector3 position = mTarget->GetPosition();
-            atn::Vector3 offset = mTarget->GetFront();
+            atn::Vector3 offset = mTarget->GetDirection();
             offset.Transform(atn::RotMatrixY(mTargetOffsetAngle));
             position += offset * 15.0f;
             mDest = scene->FindMovePoint(position, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
@@ -320,7 +320,7 @@ void CharaPointMove::Update() {
             Stop(0, 0, 0);
         } else {
             mNextPosition = mTarget->GetPosition();
-            atn::Vector3 offset = mTarget->GetFront();
+            atn::Vector3 offset = mTarget->GetDirection();
             offset.Transform(atn::RotMatrixY(mTargetOffsetAngle));
             mNextPosition += offset * 15.0f;
             mMoveVector = mNextPosition - mOwner->GetPosition();
@@ -349,7 +349,7 @@ float CharaPointMove::GetDistance() const {
             return (mTargetPosition - mOwner->GetPosition()).GetLength();
         } else if (mDestKind == MOVE_TARGET_ANGLE) {
             atn::Vector3 position = mTarget->GetPosition();
-            atn::Vector3 offset = mTarget->GetFront();
+            atn::Vector3 offset = mTarget->GetDirection();
             offset.Transform(atn::RotMatrixY(mTargetOffsetAngle));
             position += offset * 15.0f;
             return (position - mOwner->GetPosition()).GetLength();

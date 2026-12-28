@@ -107,7 +107,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
 int ControlStagger::Execute() {
     float a = 0.0f;
     float b = 1.0f;
-    atn::Vector3 rotation(mOwner->GetDirection());
+    atn::Vector3 rotation(mOwner->GetRotation());
     mTimer--;
     int motionNo = mOwner->mModel.GetMotionNo(0);
     bool loop = mOwner->mModel.IsMotionLoop(0);
@@ -143,7 +143,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mDirection = mOwner->GetFront();
+    mDirection = mOwner->GetDirection();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
     }

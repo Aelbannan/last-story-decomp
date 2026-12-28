@@ -317,7 +317,7 @@ bool GameUI::Query() {
     return false;
 }
 
-void GameUI::LoopExecute() {
+void GameUI::Execute() {
     UpdateTownPictures();
 
     if (mSeekShine != 0 && !mSeekShine->IsFreezeTask() && GameTask::Order() != 0 &&
@@ -1458,7 +1458,7 @@ void GameUI::UpdateScreen() {
                         if (offset.GetSquareLengthXZ() > 0.001f) {
                             atn::Vector3 direction(offset.x, 0.0f, offset.z);
                             direction.Normalize();
-                            distance += 6.0f * (1.0f - direction.Dot(player->GetFront()));
+                            distance += 6.0f * (1.0f - direction.Dot(player->GetDirection()));
                         }
                         if (distance < 60.0f) {
                             if (nearest > distance) {
@@ -1539,9 +1539,9 @@ void GameUI::UpdateScreen() {
                 } else {
                     if (mSeekShineOpen->GetTimer() <= 0.0f) {
                         mSeekShineOpen->SetTimer(1.0f);
-                        if (GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0 &&
-                            GameTask::Order()->GetScene()->IsQueriedTask() &&
-                            GameTask::Order()->GetScene()->CountSeekTargets() > 0) {
+                        if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentScene() != 0 &&
+                            GameTask::Order()->GetCurrentScene()->IsQueriedTask() &&
+                            GameTask::Order()->GetCurrentScene()->CountSeekTargets() > 0) {
                             mSoundFlags |= SOUND_SEEK;
                             mSeekSoundStep = 1;
                         }

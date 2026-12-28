@@ -13,7 +13,7 @@ namespace gmk {
 // States: 1 off, 2 waits for a player, 3 exploded and waiting to come back.
 class LandMine : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0,
         STATE_OFF = 1,
@@ -30,7 +30,7 @@ public:
     }
     virtual ~LandMine();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

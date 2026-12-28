@@ -29,7 +29,7 @@ public:
 
     virtual ~Em006DarkMaster();                 // slot 0  0x80254648
     virtual bool Query();                       // slot 1  0x802546CC
-    virtual void LoopExecute();                 // slot 2  0x802548C8
+    virtual void Execute();                     // slot 2  0x802548C8
     virtual void Draw();                        // slot 3  0x80254B94
     virtual void DamagedSub(AttackInfo& info);  // slot 14 0x80254C9C
     virtual void StartIdle();                   // slot 61 0x80254F24

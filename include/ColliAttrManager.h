@@ -34,7 +34,7 @@ public:
         : atn::Task(parent), mEnableSe(1), mLoading(0), mForceAttrId(-1) {}
     virtual ~ColliAttrManager();  // 0x80183B2C
     virtual bool Query();         // 0x80183C54
-    virtual void LoopExecute();   // 0x80183C58
+    virtual void Execute();       // 0x80183C58
     virtual void Draw();          // 0x80183CFC, empty
 
     static ColliAttrManager* SetTask(atn::Task* parent);  // 0x801839FC, creates and returns instance_

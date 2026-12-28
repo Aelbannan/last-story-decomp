@@ -38,7 +38,7 @@ public:
 
     explicit NewCampPartsHint(NewCampTask* parent);
     virtual ~NewCampPartsHint();                       // slot 0, 0x80514AB0
-    virtual void LoopExecute();                        // slot 2, 0x80514C14
+    virtual void Execute();                            // slot 2, 0x80514C14
     virtual void Draw();                               // slot 3, 0x80514C90
     virtual void SetMap(MapTask* map);                 // slot 5, 0x80514B44
     virtual void SetupLayouts();                       // slot 6, 0x8051531C

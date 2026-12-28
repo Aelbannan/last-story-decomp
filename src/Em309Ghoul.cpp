@@ -97,7 +97,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
             mNoMove = true;
         }
     }
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     const gs::WarpPoint* center = scene->FindPoint(901);
     if (center != 0) {
         mCenterPoint = center;
@@ -155,7 +155,7 @@ bool Em309Ghoul::Query() {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             mCurrentBasePoint = mBasePoints[0];
         }
         mPointMove.mMovePointType = 1;
@@ -182,7 +182,7 @@ bool Em309Ghoul::Query() {
     return result;
 }
 
-void Em309Ghoul::LoopExecute() {
+void Em309Ghoul::Execute() {
     UpdateTarget();
     mActionTimer++;
     mUnk15EC++;
@@ -625,7 +625,7 @@ void Em309Ghoul::SelectAction() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DAMAGE) {
         return;
     }
-    GameTask::Order()->GetScene();  // the result is not used
+    GameTask::Order()->GetCurrentScene();  // the result is not used
     PlayerTask* leader = PlayerManager::Order()->GetCharaTop();
     float targetPointDistance = 1e16f;
     float pointDistance = 1e16f;
@@ -1451,7 +1451,7 @@ void Em309Ghoul::UpdateFit() {
             mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
         }
         mRotation.y += 2.0f * (float)M_PI / (1.0f + mModel.GetMotionEndFrame(0));
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         atn::Vector3 move(0.0f, 0.0f, 50.0f / mModel.GetMotionEndFrame(0));
         move.Transform(atn::RotMatrix('y', scene->FindPoint(901)->mRotationY));
         mPosition -= move;

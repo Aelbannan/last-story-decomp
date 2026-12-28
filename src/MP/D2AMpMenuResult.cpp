@@ -282,7 +282,7 @@ void D2AMpMenuResult::UpdateItem() {
     mItemMark->SetVRect("pos0026(1)", rect);
 }
 
-void D2AMpMenuResult::LoopExecute() {
+void D2AMpMenuResult::Execute() {
     if (mPosing != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_MP_RESULT) {
         CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
         chara->SetControlLock(0);

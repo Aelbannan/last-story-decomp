@@ -11,7 +11,7 @@ public:
         : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_POINT), mIsLinePoint(0) {}
     virtual ~EnvSePoint();               // slot 0 0x803611E8
     virtual bool Query();                // slot 1 0x803612DC
-    virtual void LoopExecute();          // slot 2 0x803612E0
+    virtual void Execute();              // slot 2 0x803612E0
     virtual void Draw();                 // slot 3 0x803612F4
     virtual void ParseParam(atn::Csv* csv);  // slot 5 0x8036126C, position
 

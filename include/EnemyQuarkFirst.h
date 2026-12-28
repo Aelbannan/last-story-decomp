@@ -34,7 +34,7 @@ public:
 
     virtual ~EnemyQuarkFirst();                           // slot 0  0x803387DC
     virtual bool Query();                                 // slot 1  0x80334E74
-    virtual void LoopExecute();                           // slot 2  0x80335374
+    virtual void Execute();                               // slot 2  0x80335374
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80338568
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80335788
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,

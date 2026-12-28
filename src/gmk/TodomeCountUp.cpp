@@ -94,7 +94,7 @@ void TodomeCountUp::Start() {
     ScriptTrigger(&param);
 }
 
-void TodomeCountUp::LoopExecute() {
+void TodomeCountUp::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

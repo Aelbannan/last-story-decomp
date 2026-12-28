@@ -46,7 +46,7 @@ bool LastCocoonChrysalis::Query() {
         atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonChrysalis");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
-            if (GameTask::Order()->GetScene() != 0) {
+            if (GameTask::Order()->GetCurrentScene() != 0) {
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     csv.GetNextCell();
@@ -65,7 +65,7 @@ bool LastCocoonChrysalis::Query() {
     return false;
 }
 
-void LastCocoonChrysalis::LoopExecute() {
+void LastCocoonChrysalis::Execute() {
     mUnk14C0++;
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);

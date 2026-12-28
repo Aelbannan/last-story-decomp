@@ -172,7 +172,7 @@ NewTitleTask::~NewTitleTask() {
 bool NewTitleTask::Query() {
     atn::Loader::sInstance->SetNowLoading(0);
     if (mQueryStep == 0) {
-        if (!mLoadBackground->mIsRunning) {
+        if (!mLoadBackground->IsProcessing()) {
             mQueryStep++;
             mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
             mLoadTask->mShowList = 0;
@@ -411,7 +411,7 @@ void NewTitleTask::SetState(int state) {
             mFadeCapture->SetDuration(60);
             mFadeCapture->SetTime(0);
             mFadeCapture->SetDepth(-100.0f);
-            mFadeCapture->Capture();
+            mFadeCapture->CaptureScreen();
             mFrame = 0;
             if (mLogoBgm.mHandle.GetCore() != 0) {
                 mLogoBgm.Stop(90);
@@ -511,7 +511,7 @@ void NewTitleTask::SetState(int state) {
     }
 }
 
-void NewTitleTask::LoopExecute() {
+void NewTitleTask::Execute() {
     Config* config = Config::instance_;
     mLogo->FreezeTask();
     mLogoClose->FreezeTask();
@@ -1332,7 +1332,7 @@ void NewTitleTask::ParseTitleParam() {
 
 void NewTitleTask::MapSettings::Save() {
     mScene = *atn::RenderManager::instance_->GetMainScene();
-    mShadow = atn::RenderConfig::Order()->mShadow;
+    mShadow = atn::RenderConfig::Order()->GetShadowParams();
     mClearColor = atn::RenderConfig::instance_->GetClearColor();
     mBloom = atn::RenderConfig::instance_->GetBloom();
     mDof = atn::RenderConfig::instance_->GetDof();

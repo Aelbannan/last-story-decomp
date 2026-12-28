@@ -64,7 +64,7 @@ int ControlOneMotionTarget::Execute() {
     atn::Vector3 dir = targetPos - pos;
     dir.y = 0.0f;
     dir.Normalize();
-    atn::Vector3 rot(mOwner->GetDirection());
+    atn::Vector3 rot(mOwner->GetRotation());
     atn::Vector3 targetRot = atn::GetRotationFromDirection(dir);
     float angle = atn::NormalizeAngle(targetRot.y - rot.y);
     if (fabsf(angle) > (float)M_PI / 10.0f) {

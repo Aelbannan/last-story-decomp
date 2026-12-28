@@ -18,7 +18,7 @@ public:
     }
     virtual ~SequenceControl();                 // 0x800C36B8
     virtual bool Query();                       // 0x800C3718
-    virtual void LoopExecute();                 // 0x800C3720
+    virtual void Execute();                     // 0x800C3720
     virtual void Draw();                        // 0x800C37E0
     virtual void DeleteCallBack(Task* task);    // 0x800C37E4
 

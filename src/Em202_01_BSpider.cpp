@@ -67,7 +67,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
       mAttackCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
       mUnk14EC(0), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
-        sPointPositions[i] = GameTask::instance_->GetScene()->FindMovePoint(POINT_IDS[i])->mPosition;
+        sPointPositions[i] = GameTask::instance_->GetCurrentScene()->FindMovePoint(POINT_IDS[i])->mPosition;
     }
     mMoveSpeed = 0.5f;
     mCtrlMode = CONTROL_MODE_ACTION;
@@ -109,7 +109,7 @@ bool Em202_01_BSpider::Query() {
     return false;
 }
 
-void Em202_01_BSpider::LoopExecute() {
+void Em202_01_BSpider::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= ACTION_MODE_NEEDLE && mActionMode <= ACTION_MODE_MOVE_TO_POINT) {
         mTargetMode = TARGET_MODE_NONE;
@@ -235,7 +235,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int unused) {
     }
     if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED && info.mSkill->mType != db::Skill::TYPE_MAGIC) {
         bool guard = false;
-        float dot = (info.mHitPosition - mPosition).Dot(GetFront());
+        float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
         // The angle is in degrees here, but cos takes radians.
         if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
             if (dot < -(float)cos(90.0)) {
@@ -348,7 +348,7 @@ void Em202_01_BSpider::UpdateNeedle() {
                 }
             } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-                atn::Vector3 direction = GetFront();
+                atn::Vector3 direction = GetDirection();
                 BattleTask::Order()->Throw(this, db::GetSkill(1010), position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
             break;

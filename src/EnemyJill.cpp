@@ -164,7 +164,7 @@ inline void EnemyJill::EndCamera(GameCamera* camera) {
     }
 }
 
-void EnemyJill::LoopExecute() {
+void EnemyJill::Execute() {
     if (mLastEventStarted == 0) {
         if (mCtrlMode == CONTROL_MODE_AI) {
             SetControlMode(CONTROL_MODE_ACTION);
@@ -200,7 +200,7 @@ void EnemyJill::LoopExecute() {
                         if (mEventDamageSkill != 0) {
                             BattleTask::Order()->Explode(
                                 this, mEventDamageSkill, BattleTask::Order()->GetHitId(),
-                                mAIData.mTarget->GetPosition() + mAIData.mTarget->GetFront(), GetDirection(), 0.0f,
+                                mAIData.mTarget->GetPosition() + mAIData.mTarget->GetDirection(), GetRotation(), 0.0f,
                                 0, 30, -1, -1, 1.0f);
                         }
                     }

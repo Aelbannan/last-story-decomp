@@ -14,7 +14,7 @@ public:
     explicit StrapTask(atn::Task* parent);  // 0x805A6270
     virtual ~StrapTask();                   // 0x805A6370
     virtual bool Query();                   // 0x805A6404
-    virtual void LoopExecute();             // 0x805A646C
+    virtual void Execute();                 // 0x805A646C
     virtual void Draw();                    // 0x805A6614
 
 private:

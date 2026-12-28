@@ -178,7 +178,7 @@ void CharaStatus::CalcBaseParam() {
         for (int i = 0; i < 5; i++) {
             const Protector* equipment = mOwner->mProtectorParts[i];
             if (equipment != 0) {
-                AddParam(&mBaseParam, equipment->mParam);
+                AddParam(&mBaseParam, equipment->GetEquipParam());
             }
         }
     }
@@ -674,7 +674,7 @@ void CharaStatus::Update() {
                         gManager2->mIsOwnDamage = 1;
                     }
                 }
-                BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetFront());
+                BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetDirection());
                 if (gManager2 != 0) {
                     gManager2->mIsOwnDamage = old;
                 }

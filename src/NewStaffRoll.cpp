@@ -106,7 +106,7 @@ void NewStaffRoll::ParseFile() {
     }
 }
 
-void NewStaffRoll::LoopExecute() {
+void NewStaffRoll::Execute() {
     if (mStartWaitTime > 0.0f) {
         mStartWaitTime -= atn::RenderConfig::instance_->GetFrameStep();
         if (mStartWaitTime <= 0.0f) {

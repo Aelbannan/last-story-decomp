@@ -175,6 +175,6 @@ int GameSaveBanner::SaveRequest(int& error) {
     return atn::NandManager::instance_->SaveRequest("banner.bin", (const char*)&mBanner, GetSize(), 0, error);
 }
 
-void GameSaveBanner::LoopExecute() {}
+void GameSaveBanner::Execute() {}
 
 int GameSaveBanner::GetSize() const { return mIconNum * ICON_SIZE + offsetof(NANDBanner, iconTexture); }

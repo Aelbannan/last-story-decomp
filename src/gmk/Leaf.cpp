@@ -60,7 +60,7 @@ inline void Leaf::UpdateInstance(int index) {
     mPieces[index].mInstance->SetMatrix(world);
 }
 
-void Leaf::LoopExecute() {
+void Leaf::Execute() {
     switch (mLeafState) {
     case 0:
         InitPieces();
@@ -272,10 +272,10 @@ void Leaf::BlowPieces(CharaTask* chara) {
         } else if (isAttack) {
             diff.x = (mPosition.x + mPieces[i].mOffset.x) -
                      (chara->mPosition.x +
-                      chara->GetFront().x * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
+                      chara->GetDirection().x * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
             diff.y = (mPosition.z + mPieces[i].mOffset.z) -
                      (chara->mPosition.z +
-                      chara->GetFront().z * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
+                      chara->GetDirection().z * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
             float lenSq2 = diff.x * diff.x + diff.y * diff.y;
             if (lenSq2 < 225.0f) {
                 float dist = (float)sqrt(lenSq2);

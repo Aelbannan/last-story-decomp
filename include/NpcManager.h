@@ -7,7 +7,7 @@
 #include "boost/array.h"
 
 // sizeof 0x78 (allocation in 0x805477CC). Primary vtable 0x80794740, instance pointer 0x8087F890.
-// LoopExecute, Draw and slot 5 are inherited from CharaManager<NpcTask>.
+// Execute, Draw and slot 5 are inherited from CharaManager<NpcTask>.
 // The names of the members are descriptive, unless a comment says something else.
 class NpcManager : public CharaManager<NpcTask> {
 public:

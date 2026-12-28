@@ -111,7 +111,7 @@ public:
     NewTitleTask(atn::Task* parent, int titleNo);
     virtual ~NewTitleTask();     // slot 0, 0x805327B4
     virtual bool Query();        // slot 1, 0x80532ABC
-    virtual void LoopExecute();  // slot 2, 0x80534074
+    virtual void Execute();  // slot 2, 0x80534074
     virtual void Draw();         // slot 3, 0x805363F8
 
     int MoveCursor(int num, int direction);   // 0x80533A2C, name descriptive: moves the cursor, up and down or (1) left and right

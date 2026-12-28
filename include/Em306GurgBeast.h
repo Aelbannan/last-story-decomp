@@ -39,7 +39,7 @@ public:
 
     virtual ~Em306GurgBeast();                            // slot 0  0x802EE7B8
     virtual bool Query();                                 // slot 1  0x802EE838
-    virtual void LoopExecute();                           // slot 2  0x802EEBA8
+    virtual void Execute();                               // slot 2  0x802EEBA8
     virtual void Draw();                                  // slot 3  0x802EEFE0
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x802F1490
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802EF0FC
@@ -59,7 +59,7 @@ public:
 
     void ControlByPad();                            // inlined in UpdateActionMode; the name is descriptive
     void SelectHomePoint();                         // inlined in UpdateActionMode; the name is descriptive
-    void UpdateColliCapsule();                      // inlined in LoopExecute; the name is descriptive
+    void UpdateColliCapsule();                      // inlined in Execute; the name is descriptive
 
     CharaTask* mRushTarget;                    // +0x14D4, 0x802EE658, target of the rush (0x802EF7B8)
     atn::Vector3 mRushDirection;               // +0x14D8, 0x802EF264, direction of the rush

@@ -47,7 +47,7 @@ public:
 
     T* GetNextCell();                 // returns mCell; <c,44,13,34>: 0x8005B3CC, <c,9,13,34>: 0x8005B9CC
     void SetTrimLeft(int value) { mTrimLeft = value; }  // 0x80499388, weak function, name descriptive: blanks at the start of a cell are left out
-    T* GetCell() { return mCell; }    // the last cell again, 0x800422CC; the name is descriptive
+    T* GetCurrentCell() { return mCell; }  // the last cell again, 0x800422CC, name in LastWorld_tools.rso
     int NextLine();                   // 0 at the end; <c,44,13,34>: 0x8005B5F8, <c,9,13,34>: 0x8005BBF8
     void SetTrimStr(const T* str);    // <c,44,13,34>: 0x8005B6E8, <c,9,13,34>: 0x8005BCE8
 

@@ -137,7 +137,7 @@ void Em312DarkServant::ReadParameter(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em312DarkServant::LoopExecute() {
+void Em312DarkServant::Execute() {
     if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
@@ -581,7 +581,7 @@ void Em312DarkServant::UpdateAction() {
                         direction.Normalize();
                     }
                 } else {
-                    direction = GetFront();
+                    direction = GetDirection();
                 }
                 if (motion.mTurnType == 0 || mAction.mTimer < 15) {
                     rotation = atn::GetRotationFromDirection(direction);

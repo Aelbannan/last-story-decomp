@@ -21,7 +21,7 @@ public:
     explicit GameMessageWindow(atn::Task* parent);  // inlined in SetTask
     virtual ~GameMessageWindow();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
 
     static GameMessageWindow* SetTask(atn::Task* parent);  // 0x803B5470
 

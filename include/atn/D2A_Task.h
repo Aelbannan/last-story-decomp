@@ -21,7 +21,7 @@ public:
     D2A_Task(Task* parent, const char* name, int noWait);  // 0x801F407C
     virtual ~D2A_Task();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     void AdvanceTimer();
     void UpdateParts();  // 0x801F45F4, name descriptive: moves the parts to the current frame

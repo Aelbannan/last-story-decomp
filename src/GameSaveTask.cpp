@@ -20,7 +20,7 @@ GameSaveTask::~GameSaveTask() {}
 
 bool GameSaveTask::Query() {
     atn::Loader::sInstance->SetNowLoading(0);
-    if (mBackground != 0 && mBackground->mIsRunning) {
+    if (mBackground != 0 && mBackground->IsProcessing()) {
         return false;
     }
     if (UpdateReadHeaders() == 0) {
@@ -29,7 +29,7 @@ bool GameSaveTask::Query() {
     return false;
 }
 
-void GameSaveTask::LoopExecute() {
+void GameSaveTask::Execute() {
     if (mShowList == 0) {
         return;
     }
@@ -90,7 +90,7 @@ void GameSaveTask::LoopExecute() {
 
         case STATE_SAVING:
             if (mBackground != 0) {
-                if (!mBackground->mIsRunning) {
+                if (!mBackground->IsProcessing()) {
                     mState = STATE_SELECT;
                 }
             } else {
@@ -100,7 +100,7 @@ void GameSaveTask::LoopExecute() {
 
         case STATE_DELETING:
             if (mBackground != 0) {
-                if (!mBackground->mIsRunning) {
+                if (!mBackground->IsProcessing()) {
                     mState = STATE_SELECT;
                 }
             } else {

@@ -26,7 +26,7 @@ public:
     ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
     virtual bool Query();             // slot 1, 0x8058537C
-    virtual void LoopExecute();       // slot 2, 0x805855CC
+    virtual void Execute();           // slot 2, 0x805855CC
     virtual void Draw();              // slot 3, 0x80585694
     virtual void ChangeState(int state);  // slot 5, 0x80585994
     virtual void AcceptQuestion(int state);  // slot 6, 0x80585C70

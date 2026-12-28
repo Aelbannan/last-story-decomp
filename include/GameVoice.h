@@ -113,7 +113,7 @@ public:
     explicit GameVoice(atn::Task* parent) : atn::Task(parent), mVoiceNum(1) {}
     virtual ~GameVoice();        // slot 0 0x803E8948
     virtual bool Query();        // slot 1 0x803E8A24
-    virtual void LoopExecute();  // slot 2 0x803E8A50
+    virtual void Execute();  // slot 2 0x803E8A50
 
     static GameVoice* SetTask(atn::Task* parent);  // 0x803E836C, creates instance_
 

@@ -108,7 +108,7 @@ void NewCampPartsStatus::SetMap(MapTask* map) {
     SetLayoutVisible(0);
 }
 
-void NewCampPartsStatus::LoopExecute() {
+void NewCampPartsStatus::Execute() {
     SetupLayouts();
     ApproachZero(mMoveRate, 0.2f);
     ApproachZero(mArrow, 0.1f);

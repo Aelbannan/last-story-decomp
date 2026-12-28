@@ -58,7 +58,7 @@ public:
     explicit D2A_Manager(Task* parent);
     virtual ~D2A_Manager();      // slot 0, 0x801F0EF4
     virtual bool Query();        // slot 1, 0x801F0F74
-    virtual void LoopExecute();  // slot 2, 0x801F1048
+    virtual void Execute();  // slot 2, 0x801F1048
     virtual void Draw();         // slot 3, 0x801F1094, empty
 
     Texture* GetWindowTexture(int resource, int part);  // 0x801F1098, name descriptive

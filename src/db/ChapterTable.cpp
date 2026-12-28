@@ -76,7 +76,7 @@ void LoadChapterTable() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0 && strcmp(csv.GetNextCell(), "") != 0) {
             db::ChapterTable table;
-            table.mUnk00 = atoi(csv.GetCell());
+            table.mUnk00 = atoi(csv.GetCurrentCell());
             table.mChapter = atoi(csv.GetNextCell());
             ParseMapName(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
             strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));

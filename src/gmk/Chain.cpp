@@ -108,7 +108,7 @@ Chain::Node::Node() {
     mVelocity.Set(0.0f, 0.0f, 0.0f);
 }
 
-void Chain::LoopExecute() {
+void Chain::Execute() {
     if ((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
         return;
     }

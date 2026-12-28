@@ -80,7 +80,7 @@ bool D2A_Task::Query() {
     return false;
 }
 
-void D2A_Task::LoopExecute() {
+void D2A_Task::Execute() {
     if (mVisible == 0) {
         return;
     }

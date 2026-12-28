@@ -1703,7 +1703,7 @@ bool GameEventScript::IsPageTrue(const gs::EventScript* page, int onlyGlobal) {
 }
 
 // 0x80398704
-void GameEventScript::LoopExecute() {
+void GameEventScript::Execute() {
     if (Config::instance_->mPauseScriptExecute != 0) {
         return;
     }
@@ -2152,7 +2152,7 @@ void GameEventScript::FindKeyBox() {
                 if (box.mIsFrontOnly != 0) {
                     atn::Vector3 boxDirection(0.0f, 0.0f, 1.0f);
                     boxDirection.Transform(atn::RotMatrix('y', (float)M_PI + box.mRotationY));
-                    atn::Vector3 playerDirection = player->GetFront();
+                    atn::Vector3 playerDirection = player->GetDirection();
                     canStart &= boxDirection.Dot(playerDirection) > 0.70710677f;
                 }
                 canStart &= IsTouchingBox(i, playerSphere, 0);
@@ -2428,7 +2428,7 @@ bool GameEventScript::IsMessage(const gs::Command* command) {
     return false;
 }
 
-// Always inlined in LoopExecute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734 and
+// Always inlined in Execute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734 and
 // 0x8039CF8C. The name is descriptive.
 bool GameEventScript::ContinueCommand() {
     static const ExecFunc waitFuncs[] = {
@@ -3170,7 +3170,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
         }
         break;
     case CHARA_INFO_MOVE_SPEED:
-        chara->mMoveSpeed = value / 100.0f;
+        chara->SetMoveSpeed(value / 100.0f);
         break;
     case CHARA_INFO_NO_GRAVITY:
         if (value != 0) {
@@ -3214,7 +3214,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
     case CHARA_INFO_LIFE:
         chara->mStatus.mLife = value;
         if (value < 5) {
-            chara->mStatus.mFreeDeathNum = 0;
+            chara->mStatus.SetLevelGuardCount(0);
         }
         break;
     case CHARA_INFO_LEVEL:
@@ -3918,17 +3918,17 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
         switch (com->mType) {
         case Com041::CONTROL_TURN_BY:
             if (!warp) {
-                float rotationY = com->mRotationY + chara->GetDirection().y;
+                float rotationY = com->mRotationY + chara->GetRotation().y;
                 chara->MoveToPosition(chara->GetPosition(), 0, rotationY, -1.0f);
             } else {
-                chara->SetRotation(chara->GetDirection() + atn::Vector3(0.0f, com->mRotationY, 0.0f));
+                chara->SetRotation(chara->GetRotation() + atn::Vector3(0.0f, com->mRotationY, 0.0f));
             }
             break;
         case Com041::CONTROL_TURN_TO:
             if (!warp) {
                 chara->MoveToPosition(chara->GetPosition(), 0, com->mRotationY, -1.0f);
             } else {
-                atn::Vector3 rotation(chara->GetDirection());
+                atn::Vector3 rotation(chara->GetRotation());
                 rotation.y = com->mRotationY;
                 chara->SetRotation(rotation);
             }
@@ -3958,7 +3958,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
                 if (!warp) {
                     chara->MoveToPosition(chara->GetPosition(), 0, atn::GetRotationFromDirection(direction).y, -1.0f);
                 } else {
-                    atn::Vector3 rotation(chara->GetDirection());
+                    atn::Vector3 rotation(chara->GetRotation());
                     rotation.y = atn::GetRotationFromDirection(direction).y;
                     chara->SetRotation(rotation);
                 }
@@ -3966,7 +3966,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
             break;
         }
         case Com041::CONTROL_MOVE_TO_SET_POINT: {
-            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
             if (scene != 0) {
                 atn::Vector3 position;
                 atn::Vector3 rotation;
@@ -3987,7 +3987,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
             if (!warp) {
                 chara->MoveToWarpPoint(com->mPointId, 0);
             } else {
-                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
                 if (point != 0) {
                     chara->SetPosition(point->mPosition);
@@ -3997,7 +3997,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
             break;
         }
         case Com041::CONTROL_FACE_WARP_POINT: {
-            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - chara->GetPosition();
@@ -4007,7 +4007,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
                 if (!warp) {
                     chara->MoveToPosition(chara->GetPosition(), 0, atn::GetRotationFromDirection(direction).y, -1.0f);
                 } else {
-                    atn::Vector3 rotation(chara->GetDirection());
+                    atn::Vector3 rotation(chara->GetRotation());
                     rotation.y = atn::GetRotationFromDirection(direction).y;
                     chara->SetRotation(rotation);
                 }
@@ -4015,7 +4015,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
             break;
         }
         case Com041::CONTROL_FACE_ATTENTION_POINT: {
-            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
             const gs::AttentionPoint* point = scene != 0 ? scene->FindAttentionPoint(com->mPointId) : 0;
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - chara->GetPosition();
@@ -4025,7 +4025,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
                 if (!warp) {
                     chara->MoveToPosition(chara->GetPosition(), 0, atn::GetRotationFromDirection(direction).y, -1.0f);
                 } else {
-                    atn::Vector3 rotation(chara->GetDirection());
+                    atn::Vector3 rotation(chara->GetRotation());
                     rotation.y = atn::GetRotationFromDirection(direction).y;
                     chara->SetRotation(rotation);
                 }
@@ -4082,7 +4082,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
                         break;
                     }
                     case Com041::CONTROL_MOVE_TO_SET_POINT: {
-                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
                         if (scene != 0) {
                             atn::Vector3 position;
                             atn::Vector3 rotation;
@@ -4095,7 +4095,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
                         break;
                     }
                     case Com041::CONTROL_MOVE_TO_WARP_POINT: {
-                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
                         const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
                         if (point != 0) {
                             chara->SetPosition(point->mPosition);
@@ -4541,7 +4541,7 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::Command* 
                         } else if (com->mType == Com057::SKILL_EXPLODE) {
                             if (BattleTask::instance_ != 0) {
                                 BattleTask::instance_->mDisableSP = 1;
-                                atn::Vector3 position = chara->GetCapsuleCenter() + chara->GetFront();
+                                atn::Vector3 position = chara->GetCapsuleCenter() + chara->GetDirection();
                                 BattleTask* battle = BattleTask::instance_;
                                 battle->Explode(chara, skill, battle->GetHitId(), position, chara->mRotation, 0.0f, 0,
                                                 30, -1, -1, 1.0f);
@@ -4617,7 +4617,7 @@ void GameEventScript::ExecComKnockOut(ExecResult& result, const gs::Command* com
             break;
         case Com058::KNOCK_OUT_LIE: {
             chara->FreezeTask();
-            chara->StartKnockdown(-chara->GetFront(), -1, 0);
+            chara->StartKnockdown(-chara->GetDirection(), -1, 0);
             chara->mModel.SetMotionBlend(0, 1.0f);
             chara->mModel.SetMotionFrame(0, chara->mModel.GetMotionEndFrame(0));
             chara->Update();
@@ -4625,7 +4625,7 @@ void GameEventScript::ExecComKnockOut(ExecResult& result, const gs::Command* com
             break;
         }
         case Com058::KNOCK_OUT_FALL: {
-            chara->StartKnockdown(-chara->GetFront(), -1, 0);
+            chara->StartKnockdown(-chara->GetDirection(), -1, 0);
             break;
         }
         }
@@ -4899,7 +4899,7 @@ void GameEventScript::ExecComSetDrawing(ExecResult& result, const gs::Command* c
         break;
     case 1:
         target = atn::RenderManager::instance_->mLayers[3];
-        atn::RenderConfig::instance_->mShadow.mEnabled = com->mValue;
+        atn::RenderConfig::instance_->GetShadowParams().mEnabled = com->mValue;
         break;
     }
     if (target != 0) {
@@ -5261,7 +5261,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
             camera.SetTarget(0);
             mAttentionChara = 0;
         } else {
-            GameScene* scene = game->GetScene();
+            GameScene* scene = game->GetCurrentScene();
             CharaTask* chara;
             switch (com->mTargetType) {
             case Com082::TARGET_POINT: {
@@ -5618,9 +5618,9 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 break;
             case 2:
                 if (chara->mMainArms != 0) {
-                    chara->StartOneMotionTransition(13, chara->GetFront() * -13.0f);
+                    chara->StartOneMotionTransition(13, chara->GetDirection() * -13.0f);
                 } else {
-                    chara->StartOneMotionTransition(14, chara->GetFront() * -13.0f);
+                    chara->StartOneMotionTransition(14, chara->GetDirection() * -13.0f);
                 }
                 break;
             case 3:
@@ -5631,11 +5631,11 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 }
                 break;
             case 4: {
-                chara->StartOneMotionTransition(15, chara->GetFront() * 2.5f);
+                chara->StartOneMotionTransition(15, chara->GetDirection() * 2.5f);
                 break;
             }
             case 5: {
-                chara->StartOneMotionTransition(16, chara->GetFront() * 0.0f);
+                chara->StartOneMotionTransition(16, chara->GetDirection() * 0.0f);
                 break;
             }
             }
@@ -6789,7 +6789,7 @@ template <typename Manager>
 void GameEventScript::FindKeyPage(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
                                   atn::SimpleArray<EventPageInfo>& infos, int type) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    atn::Vector3 playerDirection = player->GetFront();
+    atn::Vector3 playerDirection = player->GetDirection();
     for (unsigned int i = 0; i < points.size(); i++) {
         const gs::NpcSetPoint& point = points[i];
         if (infos[i].mPage >= 0) {
@@ -6829,7 +6829,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
     mChara = 0;
     mTriggerType = type;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    atn::Vector3 playerDirection = player->GetFront();
+    atn::Vector3 playerDirection = player->GetDirection();
     GameUI::ButtonHelp help;
     if (mLookedPageId <= 0) {
         // The characters that the camera points at; the nearest one counts.

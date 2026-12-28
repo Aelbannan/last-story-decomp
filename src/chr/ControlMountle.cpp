@@ -112,13 +112,13 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
     mOwner->SetGuardStance(0);
     mOwner->StopMove();
     mDirection = position;
-    float dot = mOwner->GetFront().Dot(position);
+    float dot = mOwner->GetDirection().Dot(position);
     if (dot > atn::math::Cos((float)M_PI / 4.0f)) {
         model->SetMotion(0, 0x43, 0.0f, 0, 0, 0.1f, 1);
         mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     } else if (dot > atn::math::Cos((float)M_PI * 3.0f / 4.0f)) {
         float angle = atn::GetRotationFromDirection(position).y;
-        if (atn::NormalizeAngle(angle - mOwner->GetDirection().y) > 0.0f) {
+        if (atn::NormalizeAngle(angle - mOwner->GetRotation().y) > 0.0f) {
             model->SetMotion(0, 0x41, 0.0f, 0, 0, 0.1f, 1);
             mOwner->SetRotation(atn::GetRotationFromDirection(mDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f))));
         } else {
@@ -187,7 +187,7 @@ int ControlGuardMountle::Execute() {
     if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
         mOwner->ClearAiAction(0, 1, 1, 1);
     }
-    mOwner->fn_8013CB68(1.0f, mOwner->GetDirection(), mSpeed, 0);
+    mOwner->fn_8013CB68(1.0f, mOwner->GetRotation(), mSpeed, 0);
     return 1;
 }
 
@@ -235,7 +235,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     if (normal.GetSquareLength() > 0.001f) {
         normal.Normalize();
     } else {
-        normal = -mOwner->GetFront();
+        normal = -mOwner->GetDirection();
     }
     mDirection = -normal;
     mWallPosition -= mDirection * 3.0f;
@@ -400,7 +400,7 @@ atn::Vector3 ControlJump::GetPosition() const { return mOwner->GetPosition(); }
 boost::function<void()> ControlJump::GetNextFunc() const {
     if (mClimbWall) {
         if (mOwner->GetPosition().y >= 90.0f) {
-            return boost::bind(&CharaTask::StartWallUp, mOwner, mOwner->GetFront());
+            return boost::bind(&CharaTask::StartWallUp, mOwner, mOwner->GetDirection());
         }
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlWallMountle(mOwner, mDirection, mGoalPosition, 1));

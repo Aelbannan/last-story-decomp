@@ -82,7 +82,7 @@ bool GameChoiceWindow::Query() {
     return false;
 }
 
-void GameChoiceWindow::LoopExecute() {
+void GameChoiceWindow::Execute() {
     switch (mState) {
     case STATE_OPENING:
         mTime++;
@@ -246,7 +246,7 @@ bool GameMessageWindow::Query() {
     return false;
 }
 
-void GameMessageWindow::LoopExecute() {
+void GameMessageWindow::Execute() {
     switch (mState) {
     case STATE_OPENING:
         if (mWindow->GetTimer() >= mWindow->GetLastFrame()) {
@@ -308,8 +308,8 @@ void GameMessageWindow::OpenNext(const GameMessage& message, int time) {
 }
 
 void GameMessageWindow::OpenChoice(int id) {
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
-        const GameMessage* message = GameTask::instance_->GetScene()->GetMessage(id);
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
+        const GameMessage* message = GameTask::instance_->GetCurrentScene()->GetMessage(id);
         if (message != 0) {
             OpenChoice(message);
         }
@@ -390,9 +390,9 @@ inline bool GameTextMessageWindow::IsKeyActive() {
     bool active = false;
     if (Config::instance_->mKeyInput.IsPadDisable()) {
         active = true;
-        if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0 &&
-            GameTask::instance_->GetScene()->mEventScript != 0) {
-            const gs::Command* command = GameTask::instance_->GetScene()->mEventScript->GetCurrentCommand();
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0 &&
+            GameTask::instance_->GetCurrentScene()->mEventScript != 0) {
+            const gs::Command* command = GameTask::instance_->GetCurrentScene()->mEventScript->GetCurrentCommand();
             if (command != 0 && (command->mId == 0x5C || command->mId == 0x61)) {
                 active = false;
             }
@@ -401,7 +401,7 @@ inline bool GameTextMessageWindow::IsKeyActive() {
     return active;
 }
 
-// The order of the two sounds on the stack of LoopExecute shows that this is a function.
+// The order of the two sounds on the stack of Execute shows that this is a function.
 inline void GameTextMessageWindow::PlayVoice() {
     mVoice.Stop(0, 0);
     float volume = 1.0f;
@@ -464,7 +464,7 @@ bool GameTextMessageWindow::Query() {
     return false;
 }
 
-void GameTextMessageWindow::LoopExecute() {
+void GameTextMessageWindow::Execute() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         mWindow->FreezeTask();
         return;

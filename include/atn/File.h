@@ -63,6 +63,7 @@ public:
     int Add(const char* format, ...);  // 0x8006BD78, name descriptive: adds a name, returns the count
     int Find(const char* name, int ignoreCase);  // 0x8006C300, name descriptive: index of the first name that contains it, or -1
 
+    int GetCount() const { return mCount; }  // inlined, name in LastWorld_tools.rso
     const char* GetStrings(int index) const { return mStrings[index].mName.c_str(); }  // 0x8046D19C, name in LastWorld_tools.rso
 
     int mCount;                       // +0x04

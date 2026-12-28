@@ -24,7 +24,7 @@ public:
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
     virtual ~D2AMpMenuFriendRoom();                   // slot 0, 0x804BA088
     virtual bool Query();                             // slot 1, 0x804BA138
-    virtual void LoopExecute();                       // slot 2, 0x804BA82C
+    virtual void Execute();                           // slot 2, 0x804BA82C
     virtual void Draw();                              // slot 3, 0x804BAFAC
     virtual void OnOpen();                            // slot 5, 0x804BA824, name descriptive
     virtual void OnClose();                           // slot 6, 0x804BA828, name descriptive

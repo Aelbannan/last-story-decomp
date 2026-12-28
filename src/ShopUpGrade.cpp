@@ -240,7 +240,7 @@ bool ShopUpGrade::Query() {
     return false;
 }
 
-void ShopUpGrade::LoopExecute() {
+void ShopUpGrade::Execute() {
     switch (mState) {
     case STATE_OPEN:
         UpdateOpen();

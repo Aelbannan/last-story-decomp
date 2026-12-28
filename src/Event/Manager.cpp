@@ -650,7 +650,7 @@ int Manager::Stop(int id, int skip) {
         }
     }
     sequence->Stop(skip);
-    sequence->LoopExecute();
+    sequence->Execute();
     sequence->RequestRelease(skip);
     return 1;
 }
@@ -763,7 +763,7 @@ void Manager::UpdateFadeCapture() {
         fade->mLayer = 18;
         fade->mDuration = mFadeCaptureFrames;
         fade->mStep = 1;
-        fade->Capture();
+        fade->CaptureScreen();
         mFadeCaptureState = FADE_CAPTURE_READY;
     } else if (mFadeCaptureState == FADE_CAPTURE_START) {
         fade->MeltTask();
@@ -914,7 +914,7 @@ void Manager::ExecCommands() {
 
 CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& position, float rotation) {
     if (charaId >= 199900 && charaId <= 199999) {
-        charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
+        charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
     }
     CharaTask* chara;
     if (kind == 0) {
@@ -1731,7 +1731,7 @@ bool Manager::Query() {
     return true;
 }
 
-void Manager::LoopExecute() {
+void Manager::Execute() {
     if (mBackup.mIsBlending != 0) {
         mBackup.mBlendRate -= 0.1f;
         if (mBackup.mBlendRate <= 0.0f) {
@@ -1856,7 +1856,7 @@ void Manager::LoopExecute() {
     }
 }
 
-void PostSequence::LoopExecute() {
+void PostSequence::Execute() {
     if (Manager::s_Instance->mOverrideCamera != 0) {
         Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].SetCamera(*Manager::s_Instance->mOverrideCamera);
         Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].Update(1);

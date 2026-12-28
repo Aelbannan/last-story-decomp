@@ -33,7 +33,7 @@ public:
 
     virtual ~Em308ParmCrab();                             // slot 0  0x802F726C
     virtual bool Query();                                 // slot 1  0x802F73FC
-    virtual void LoopExecute();                           // slot 2  0x802F7E0C
+    virtual void Execute();                               // slot 2  0x802F7E0C
     virtual void Draw();                                  // slot 3  0x802F83E4
     virtual void UpdateCollision();                       // slot 6  0x802F8678
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802F87E0

@@ -8,13 +8,13 @@ namespace atn {
 
 // Fixed-capacity ring buffer: the count, N elements in place, then the index of the first element.
 // Names from LastWorld_tools.rso: atn::static_deque<T, N>; the game has <int, 8> and <BattleTask::AttackLog, 32>.
-// The count and the elements are those of static_vector: Event::Manager::LoopExecute calls the same empty (0x803D6EDC).
+// The count and the elements are those of static_vector: Event::Manager::Execute calls the same empty (0x803D6EDC).
 template <typename T, int N>
 class static_deque : public static_container<T, N> {
 public:
     // Two classes as in the deque of the Microsoft standard library (Dinkumware): the position is in const_iterator, and the
     // operators of iterator go through a pointer to that base class. The game shows it: the size is read again on each pass
-    // of the loops in BattleTask::LoopExecute (0x800F3EF4), BattleTask::Draw (0x800F5314) and Event::Manager::Play
+    // of the loops in BattleTask::Execute (0x800F3EF4), BattleTask::Draw (0x800F5314) and Event::Manager::Play
     // (0x8047EA34), Draw keeps the copy that `it++` makes, and only `!(a == b)` gives its registers.
     class const_iterator {
     public:
@@ -59,34 +59,34 @@ public:
     static_deque() : mHead(0) {}
 
     iterator begin() { return iterator(this, 0); }
-    iterator end() { return iterator(this, mSize); }
+    iterator end() { return iterator(this, m_size); }
     T& operator[](unsigned int index) { return mItems[(mHead + index) % N]; }
     const T& operator[](unsigned int index) const { return mItems[(mHead + index) % N]; }
 
-    bool full() const { return mSize >= N; }
+    bool full() const { return m_size >= N; }
 
     // Appends without an overflow check; the caller tests full() (0x80376374).
     void push_back(const T& value) {
-        mItems[(mHead + mSize) % N] = value;
-        mSize++;
+        mItems[(mHead + m_size) % N] = value;
+        m_size++;
     }
     // Inlined in BattleTask::Explode (0x800FAB80) and at 0x8032F764; does not check the size.
     void pop_front() {
         mHead = (mHead + 1) % N;
-        mSize--;
+        m_size--;
     }
 
     // Closes the gap; returns the position of the element after it.
     iterator erase(iterator position) {
-        for (unsigned int i = position.mIndex; i < mSize - 1; i++) {
+        for (unsigned int i = position.mIndex; i < m_size - 1; i++) {
             (*this)[i] = (*this)[i + 1];
         }
-        mSize--;
+        m_size--;
         return position;
     }
 
     T& front() { return mItems[mHead]; }  // weak at 0x80487C08, inlined in 0x80372964; no modulo
-    T& back() { return mItems[(mHead + mSize - 1) % N]; }  // inlined in 0x8032F828
+    T& back() { return mItems[(mHead + m_size - 1) % N]; }  // inlined in 0x8032F828
 
 private:
     unsigned int mHead;  // +0x04 + N * sizeof(T)

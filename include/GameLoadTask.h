@@ -26,12 +26,18 @@ public:
     static int saveDataIndex_;                // 0x8087DD60, slot of the save data for the next GameTask
     static int saveDataVersion_;              // 0x8087DD64, and its version
 
+    // Inlined; the names are in LastWorld_tools.rso.
+    static GameSaveData* GetSaveData() { return saveData_; }
+    static GameSaveDataHeader& GetBackupHeader() { return backupHeader_; }
+    static int GetSaveDataIndex() { return saveDataIndex_; }
+    static int GetSaveDataVersion() { return saveDataVersion_; }
+
     static GameLoadTask* SetTask(atn::Task* parent, const Option& option);  // 0x803B27F8
 
     GameLoadTask(atn::Task* parent, const Option& option);
     virtual ~GameLoadTask();     // slot 0, 0x803B29E8
     virtual bool Query();        // slot 1, 0x803B2A40
-    virtual void LoopExecute();  // slot 2, 0x803B2A68
+    virtual void Execute();  // slot 2, 0x803B2A68
     virtual void Draw();         // slot 3, 0x803B30D8
 
     void MakeSaveData(int slot);  // 0x803B2FBC, name descriptive: makes the GameSaveData from the file that has been read

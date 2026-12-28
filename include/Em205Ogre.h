@@ -34,7 +34,7 @@ public:
 
     virtual ~Em205Ogre() {}                               // slot 0  0x802BA898
     virtual bool Query();                                 // slot 1  0x802B7970
-    virtual void LoopExecute();                           // slot 2  0x802B7CE0
+    virtual void Execute();                               // slot 2  0x802B7CE0
     virtual void Draw();                                  // slot 3  0x802B7DE8
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x802B9BC8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802B7E60

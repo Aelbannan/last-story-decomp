@@ -13,6 +13,7 @@ public:
     // Inlined in the destructor of GameLoadBackground, with a copy at 0x803B3480.
     virtual ~GameSaveLoadBackgroundCommon() {}
 
+    bool IsProcessing() const { return mIsRunning; }  // inlined, name in LastWorld_tools.rso
     int GetLastError() const;        // 0x803B8144, name from LastWorld_tools.rso, inferred from its body
     void ClearSlot(int slot);        // 0x803B8160, name descriptive: overwrites a save slot with zeroes
     void StartTransfer(int allocate);  // 0x803B8200, name descriptive: marks the transfer as running, allocates +0x150 if asked to

@@ -142,7 +142,7 @@ inline void Em316LastLaser::TurnToTarget() {
     }
 }
 
-void Em316LastLaser::LoopExecute() {
+void Em316LastLaser::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode < ACTION_MODE_CHARGE || mActionMode > ACTION_MODE_LASER_END) {
         mTarget = GetNearestPlayer();

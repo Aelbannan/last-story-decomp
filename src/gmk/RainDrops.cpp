@@ -39,7 +39,7 @@ void RainDrops::Start() {
     }
 }
 
-void RainDrops::LoopExecute() {
+void RainDrops::Execute() {
     if (mState == mPrevState) {
         return;
     }

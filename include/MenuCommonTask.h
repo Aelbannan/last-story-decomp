@@ -53,7 +53,7 @@ public:
     explicit MenuCommonTask(atn::Task* parent);  // 0x804A2A34
     virtual ~MenuCommonTask();                   // slot 0, 0x804A2C98
     virtual bool Query();                        // slot 1, 0x804A2D2C
-    virtual void LoopExecute();                  // slot 2, 0x804A3228
+    virtual void Execute();                      // slot 2, 0x804A3228
     virtual void Draw();                         // slot 3, 0x804A3438
 
     void Show();         // 0x804A2F98, name descriptive: shows the task without a message

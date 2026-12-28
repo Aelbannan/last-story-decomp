@@ -42,7 +42,7 @@ public:
 
     virtual ~Em204MulueMp() {}                            // slot 0  0x802B73FC
     virtual bool Query();                                 // slot 1  0x802B28BC
-    virtual void LoopExecute();                           // slot 2  0x802B2F64
+    virtual void Execute();                               // slot 2  0x802B2F64
     virtual void Draw();                                  // slot 3  0x802B3248
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802B3498
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802B3534

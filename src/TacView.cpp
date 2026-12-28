@@ -212,7 +212,7 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
     }
 }
 
-void TacView::LoopExecute() {
+void TacView::Execute() {
     mLayout.mSelect->FreezeTask();
     mLayout.mHpFlash->FreezeTask();
     mLayout.mFace->FreezeTask();

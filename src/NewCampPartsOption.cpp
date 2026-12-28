@@ -357,7 +357,7 @@ void NewCampPartsOption::SetCommandNames(int setting) {
     }
 }
 
-void NewCampPartsOption::LoopExecute() {
+void NewCampPartsOption::Execute() {
     SetupLayouts();
     for (int i = 0; i < PAGE_NUM; i++) {
         for (int j = 0; j < mPages[i].mNum; j++) {

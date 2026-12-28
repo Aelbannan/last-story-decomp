@@ -24,7 +24,7 @@ public:
     explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060
     virtual ~D2AMpMenuMessageList();                   // slot 0, 0x804C319C
     virtual bool Query();                              // slot 1, 0x804C3220
-    virtual void LoopExecute();                        // slot 2, 0x804C3B78
+    virtual void Execute();                            // slot 2, 0x804C3B78
     virtual void Draw();                               // slot 3, 0x804C506C
     virtual void OnOpen();                             // slot 5, 0x804C38B8, name descriptive
     virtual void OnClose();                            // slot 6, 0x804C38BC, name descriptive
@@ -55,7 +55,7 @@ private:
     int mState;                                       // +0x94
     int mPrevState;                                   // +0x98
     int mUnk9C;                                       // +0x9C, never used
-    int mSkip;                                        // +0xA0, skips one LoopExecute
+    int mSkip;                                        // +0xA0, skips one Execute
     int mUnkA4;                                       // +0xA4, only set by the constructor
     int mUnkA8;                                       // +0xA8, only set by the constructor
     int mCursor;                                      // +0xAC

@@ -38,7 +38,7 @@ bool BulletPoint::Query() {
 
 void BulletPoint::Start() {}
 
-void BulletPoint::LoopExecute() {
+void BulletPoint::Execute() {
     if (!IsActive()) {
         return;
     }

@@ -337,7 +337,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
         mPushDirection.Normalize();
     } else {
         mRotation = mOwner->mRotation;
-        mPushDirection = -mOwner->GetFront();
+        mPushDirection = -mOwner->GetDirection();
     }
     if (mTimer <= 0.0f) {
         mTimer = mLong != 0 ? PIYO_TIME_LONG : PIYO_TIME;

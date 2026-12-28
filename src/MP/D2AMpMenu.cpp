@@ -521,7 +521,7 @@ void D2AMpMenu::EndPrevState() {
     }
 }
 
-void D2AMpMenu::LoopExecute() {
+void D2AMpMenu::Execute() {
     if (mSkip) {
         mSkip = 0;
         return;

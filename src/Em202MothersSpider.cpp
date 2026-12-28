@@ -120,7 +120,7 @@ bool Em202MothersSpider::Query() {
     return false;
 }
 
-void Em202MothersSpider::LoopExecute() {
+void Em202MothersSpider::Execute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
@@ -258,7 +258,7 @@ void Em202MothersSpider::LoopExecute() {
         PlayLegHits();
         mLegHitTimer = 0;
     }
-    SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
+    SpecialEnemyBase::DamageGimmicks(mPosition, GetDirection(), 1000, 1.2f * mCollisionRadius, PI);
     mSwallowMatrix = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
@@ -282,7 +282,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int unused) {
         }
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
-            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
@@ -322,14 +322,14 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
         if (info.mAttacker != 0 && info.mAttacker->mSwallowed) {
             mInnerHitCount++;
             if (mMustSpitOut == 0 && mInnerHitCount > mSpitOutNum) {
-                atn::Vector3 direction = GetFront();
+                atn::Vector3 direction = GetDirection();
                 direction.Transform(atn::RotMatrix('y', PI));
                 StartDamageReaction(direction, -1);
                 mMustSpitOut = 1;
             }
         }
         if (info.mSkill->mType == db::Skill::TYPE_MAGIC) {
-            atn::Vector3 direction = GetFront();
+            atn::Vector3 direction = GetDirection();
             direction.Transform(atn::RotMatrix('y', PI));
             StartDamageReaction(direction, -1);
             mMustSpitOut = 1;
@@ -563,7 +563,7 @@ void Em202MothersSpider::UpdateSpitOut() {
             break;
         case 2:
             if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 15.0f) {
-                atn::Vector3 direction = GetFront();
+                atn::Vector3 direction = GetDirection();
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 position += direction * 10.0f;
                 if (!mCaughtCharas.empty()) {

@@ -77,8 +77,8 @@ void Table::Load() {
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_CROWD_OFF : 0;
         entry.mAutoLightFixType = GetBlendType(csv.GetNextCell());
         entry.mAutoLightFixRatio = atn::atof(csv.GetNextCell());
-        entry.mKeyIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCell());
-        entry.mAmbientIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCell());
+        entry.mKeyIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCurrentCell());
+        entry.mAmbientIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCurrentCell());
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_PLAYER_STOP : 0;
         mEntries[index] = entry;
         index++;

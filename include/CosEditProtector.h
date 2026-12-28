@@ -39,7 +39,7 @@ public:
         BOARD_SELECT = 0, BOARD_LIST = 1, BOARD_ARMOR = 2, BOARD_WEAPON = 3, BOARD_COLOR_MENU = 4, BOARD_COLOR_SETS = 5,
         BOARD_PARTS = 6, BOARD_COLOR = 7, BOARD_EFFECT = 8
     };
-    // Values of mState. Names descriptive, after the function that LoopExecute calls.
+    // Values of mState. Names descriptive, after the function that Execute calls.
     enum {
         STATE_SELECT = 0,
         STATE_CLOSE = 1,

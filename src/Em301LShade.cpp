@@ -195,7 +195,7 @@ bool Em301LShade::Query() {
           mSk012cEfp.IsLoading() || mMb001bEff.IsLoading() || mSk013aEfp.IsLoading() || mSk013dEfp.IsLoading() ||
           mSk013cEfp.IsLoading() || mUc020dEfp.IsLoading() || mUc020aEfp.IsLoading() || mUc015Efp.IsLoading() ||
           mBd013Efp.IsLoading() || mMagicEfps[0].IsLoading() || mMagicEfps[1].IsLoading() || mParamFile.IsLoading())) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetCurrentScene() != 0) {
             unsigned int size = mParamFile.GetSize();
             atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
@@ -204,7 +204,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mAppearPoint.push_back(point);
                         }
@@ -215,7 +215,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mReinforcePoint.push_back(point);
                         }
@@ -284,7 +284,7 @@ bool Em301LShade::Query() {
     return false;
 }
 
-void Em301LShade::LoopExecute() {
+void Em301LShade::Execute() {
     if (mActionMode != ACTION_MODE_SHADES_ATTACK) {
         mTarget = mAIData.mTarget;
     }
@@ -854,7 +854,7 @@ void Em301LShade::UpdateShadesAttack() {
                                                           0, 0)) {
             mAttackPosition = entry.mPosition;
         }
-        mAttackPosition += mTarget->GetFront();
+        mAttackPosition += mTarget->GetDirection();
         atn::eff::nbEffGroup(this, 10);
         atn::EffectManager::instance_->PlayEfp(mSk012cEfp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
     }

@@ -20,7 +20,7 @@ bool GameTimer::Query() {
     return IsChildTaskAllQueried() != 0;
 }
 
-void GameTimer::LoopExecute() {
+void GameTimer::Execute() {
     if (mState == 1) {
         if (mCountDown) {
             mTime = mTime - 1 > mEndTime ? mTime - 1 : mEndTime;

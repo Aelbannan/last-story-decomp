@@ -113,7 +113,7 @@ void NewCampPartsHint::SetMap(MapTask* map) {
     SetLayoutVisible(0);
 }
 
-void NewCampPartsHint::LoopExecute() {
+void NewCampPartsHint::Execute() {
     SetupLayouts();
     if (IsActivePage()) {
         mOpenRate = atn::Lerp(mOpenRate, 0.0f, 0.2f);

@@ -187,7 +187,7 @@ void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em314Ivy::LoopExecute() {
+void Em314Ivy::Execute() {
     FindTargetWhileHidden();
     UpdateActionMode();
     UpdateStatus();
@@ -653,7 +653,7 @@ void Em314Ivy::ThrowCaughtChara() {
         }
         BattleTask::instance_->AddLogEvent(4, 0, amount, 0);
     }
-    atn::Vector3 force = GetFront();
+    atn::Vector3 force = GetDirection();
     force *= mReleaseForce;
     force.y += 0.25f * mReleaseForce;
     int motionNo = -1;

@@ -12,7 +12,7 @@ public:
     EnvSeBox(atn::Task* parent, int index) : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_BOX) {}
     virtual ~EnvSeBox();                 // slot 0 0x80362774
     virtual bool Query();                // slot 1 0x80362924
-    virtual void LoopExecute();          // slot 2 0x80362928
+    virtual void Execute();              // slot 2 0x80362928
     virtual void Draw();                 // slot 3 0x80362B94
     virtual void ParseParam(atn::Csv* csv);  // slot 5 0x803627F8
 

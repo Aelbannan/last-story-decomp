@@ -144,7 +144,7 @@ public:
     explicit EnvSeManager(atn::Task* parent);  // 0x8035DFB8
     virtual ~EnvSeManager();                   // slot 0 0x8035E314
     virtual bool Query();                      // slot 1 0x8035E524
-    virtual void LoopExecute();                // slot 2 0x8035E550
+    virtual void Execute();                    // slot 2 0x8035E550
     virtual void Draw();                       // slot 3 0x8035E5B8
 
     static EnvSeManager* SetTask(atn::Task* parent);  // 0x8035DF48, creates instance_ when needed

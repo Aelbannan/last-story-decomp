@@ -66,7 +66,7 @@ bool MarketTask::Query() {
     return true;
 }
 
-void MarketTask::LoopExecute() {
+void MarketTask::Execute() {
     if (mSoundTimer > 0) {
         mSoundTimer--;
     }

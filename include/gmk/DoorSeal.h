@@ -10,7 +10,7 @@ namespace gmk {
 
 class DoorSeal : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0, STATE_SEALED = 1, STATE_OPEN_REQUEST = 2, STATE_OPENING = 3, STATE_OPENED = 4, STATE_CLOSING = 5
     };
@@ -20,7 +20,7 @@ public:
     }
     virtual ~DoorSeal();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

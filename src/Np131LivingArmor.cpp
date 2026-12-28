@@ -76,7 +76,7 @@ void Np131LivingArmor::ControlGimmickAction() {
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         mActionMode = ACTION_MODE_NORMAL;
         if (mPosition.y > 90.0f) {
-            mPushVelocity = GetFront() * 3.0f;
+            mPushVelocity = GetDirection() * 3.0f;
         }
         ResetControl(0, 0, 0);
         ClearAiAction(0, 1, 1, 1);
@@ -85,7 +85,7 @@ void Np131LivingArmor::ControlGimmickAction() {
     UpdateStatus();
 }
 
-void Np131LivingArmor::LoopExecute() {
+void Np131LivingArmor::Execute() {
     mShowHateLine = 1;
     mShowStatus = 1;
     switch (mActionMode) {
@@ -152,7 +152,7 @@ void Np131LivingArmor::LoopExecute() {
         mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     default:
-        LoopExecuteChara();
+        ExecuteChara();
         mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     }
@@ -278,7 +278,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
     int usable = 0;
     atn::Vector3 direction = nearest->mPosition - player->mPosition;
     direction.y = 0.0f;
-    if (nearestDistance < 30.0f && direction.Dot(player->GetFront()) > cosf((float)M_PI / 4.0f)) {
+    if (nearestDistance < 30.0f && direction.Dot(player->GetDirection()) > cosf((float)M_PI / 4.0f)) {
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
             if (player->mCtrlModeSub == CTRL_SUB_ATTACK) {
                 usable = 1;

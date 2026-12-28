@@ -27,7 +27,7 @@ public:
 
     virtual ~Em101LittleZesyaSecond() {}                  // slot 0  0x80262840
     virtual bool Query();                                 // slot 1  0x80260218
-    virtual void LoopExecute();                           // slot 2  0x802604E0
+    virtual void Execute();                               // slot 2  0x802604E0
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80260EBC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80260F88
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,

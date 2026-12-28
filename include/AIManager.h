@@ -59,7 +59,7 @@ public:
     explicit AIManager(atn::Task* parent);
     virtual ~AIManager();
     virtual bool Query();
-    virtual void LoopExecute();  // 0x800149E4
+    virtual void Execute();  // 0x800149E4
     virtual void Draw();         // 0x80014A5C, the debug windows
 
     // Returns the instance; a call to it is visible in the load order of 0x80254F6C.

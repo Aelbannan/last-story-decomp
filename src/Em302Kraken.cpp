@@ -252,7 +252,7 @@ bool Em302Kraken::Query() {
               mBs028Efp.IsLoading() || mBs029aEfp.IsLoading() || mBs029cEfp.IsLoading() || mBs081aEfp.IsLoading() ||
               mBs081bEfp.IsLoading() || mBs049cEfp.IsLoading() || mParamFile.IsLoading())) {
             if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 &&
-                GameTask::Order()->GetScene() != 0) {
+                GameTask::Order()->GetCurrentScene() != 0) {
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
@@ -260,7 +260,7 @@ bool Em302Kraken::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (point != 0) {
                                 mAppearPoint.push_back(point);
                             }
@@ -272,7 +272,7 @@ bool Em302Kraken::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (point != 0) {
                                 mReinforcePoint.push_back(point);
                             }
@@ -324,7 +324,7 @@ bool Em302Kraken::Query() {
                         }
                     } else if (strcmp(cell, "charge_point") == 0) {
                         int id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mChargePoint = point;
                         }
@@ -377,7 +377,7 @@ bool Em302Kraken::Query() {
     return false;
 }
 
-void Em302Kraken::LoopExecute() {
+void Em302Kraken::Execute() {
     if (mActionMode != ACTION_MODE_SHADES_ATTACK) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();

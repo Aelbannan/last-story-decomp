@@ -25,7 +25,7 @@ public:
     };
     // Name from LastWorld_tools.rso (the undefined symbols of its battle_chara_task functions). sizeof 0x1C.
     struct NextActionCommand {
-        // Values of mCommand and mNextCommand. Names descriptive, from what LoopExecute does. 3 and 4 have no code.
+        // Values of mCommand and mNextCommand. Names descriptive, from what Execute does. 3 and 4 have no code.
         enum {
             COMMAND_NONE = 0,
             COMMAND_BACK_STEP = 1,
@@ -62,7 +62,7 @@ public:
 
     virtual ~BattleCharaTask();                          // slot 0  0x800E2D4C
     virtual bool Query();                                // slot 1  0x800E2DD4
-    virtual void LoopExecute() { LoopExecuteChara(); }   // slot 2  0x800EF3E8
+    virtual void Execute() { ExecuteChara(); }       // slot 2  0x800EF3E8
     virtual void Draw();                                 // slot 3  0x800E41FC
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x800EBF1C
     virtual void DamagedSub(AttackInfo& info);           // slot 14 0x800E854C
@@ -74,7 +74,7 @@ public:
     virtual void ControlDeadNpc();                       // slot 58 0x800EACEC, name descriptive: other characters
 
     // The names are descriptive. The parameters are the registers read before they are written.
-    void LoopExecuteChara();  // 0x800E2FE0, name descriptive: per-frame update; EnemyTask classes call it, too
+    void ExecuteChara();  // 0x800E2FE0, name descriptive: per-frame update; EnemyTask classes call it, too
     void UpdateAimTarget();  // 0x800E3F5C, name descriptive
     void DrawReticle();  // 0x800E426C, name descriptive
     void ControlButtons(GameTask* task);  // 0x800E4278, name descriptive: the buttons that all weapons share

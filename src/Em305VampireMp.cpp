@@ -128,7 +128,7 @@ bool Em305VampireMp::Query() {
     return false;
 }
 
-void Em305VampireMp::LoopExecute() {
+void Em305VampireMp::Execute() {
     mTarget = mAIData.mTarget;
     if (!mRemote || !IsLiving()) {
         if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {

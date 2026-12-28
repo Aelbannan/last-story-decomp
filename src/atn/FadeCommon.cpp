@@ -91,7 +91,7 @@ void FadeCapture::Draw() {
     }
 }
 
-void FadeCapture::Capture() {
+void FadeCapture::CaptureScreen() {
     RenderManager::instance_->AddResolveTexture(&mTexture, mLayer);
     mIsCaptured = 1;
 }

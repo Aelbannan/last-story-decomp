@@ -22,7 +22,7 @@ public:
     CostumeEditChara(atn::Task* parent, CharaTask* chara, int playerType);
     virtual ~CostumeEditChara();  // slot 0, 0x801E81DC
     virtual bool Query();         // slot 1, 0x801E8244
-    virtual void LoopExecute();   // slot 2, 0x801E8534
+    virtual void Execute();       // slot 2, 0x801E8534
     virtual void Draw();          // slot 3, 0x801E8F9C
 
     // The character with the number of the player at a place of the page; parent 0: none.

@@ -29,6 +29,7 @@ public:
 
     void Create(const GameSaveData& data, const OSCalendarTime& time);  // 0x803BE8C0
     void SetMembers(GameSaveDataHeader& other);                         // 0x803BEA08
+    void SetVersion(int version) { mVersion = version; }  // inlined, name in LastWorld_tools.rso
     void SetCrc();                                                      // 0x803BEA7C, name descriptive: sets the checksum
     int IsEnable() const;                                               // 0x803BEAB4
     int IsBroken() const;  // 0x803BEB54, name descriptive: is the checksum wrong; 0 before version 13

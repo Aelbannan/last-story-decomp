@@ -199,7 +199,7 @@ bool SwingObject::Query() {
     return false;
 }
 
-void SwingObject::LoopExecute() {
+void SwingObject::Execute() {
     if (mId != 10042 &&
         (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
         mModel.SetLodNo(MAX(0, mModel.GetLodNum() - 1));

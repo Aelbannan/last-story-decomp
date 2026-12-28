@@ -36,7 +36,7 @@ public:
     ShopColor(atn::Task* parent, int shopNo, int town);
     virtual ~ShopColor();                                     // slot 0, 0x80586FD0
     virtual bool Query();                                     // slot 1, 0x80587070
-    virtual void LoopExecute();                               // slot 2, 0x80587250
+    virtual void Execute();                                   // slot 2, 0x80587250
     virtual void Draw();                                      // slot 3, 0x805873BC
     virtual void ChangeState(int state);                      // slot 5, 0x80587B74
     virtual void AcceptQuestion(int state);                   // slot 6, 0x80587C5C

@@ -150,7 +150,7 @@ void FragileObject::Start() {
     ScriptTrigger(&param);
 }
 
-void FragileObject::LoopExecute() {
+void FragileObject::Execute() {
     if (mState == STATE_REMOVED) {
         return;
     }
@@ -364,7 +364,7 @@ void FragileObject::ParseFileAfterLoad() {
             csv.GetNextCell();
             csv.GetNextCell();
             while (strlen(csv.GetNextCell()) != 0) {
-                const char* cell = csv.GetCell();
+                const char* cell = csv.GetCurrentCell();
                 if (strcmp(cell, "NO_AUTO_CRUSH") == 0) {
                     mFlags |= FLAG_NO_AUTO_CRUSH;
                 } else if (strcmp(cell, "AUTO_DRAW_OFF") == 0) {

@@ -36,7 +36,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int pointId, int flags, flo
 int ControlCliffhang::Execute() {
     if (mFinished == 0) {
         atn::Model* model = mOwner->GetModel();
-        atn::Vector3 rot(mOwner->GetDirection());
+        atn::Vector3 rot(mOwner->GetRotation());
         switch (mStep) {
             case 0: {
                 float rate = 0.0f;  // its constant stands in front of the 2.0f
@@ -44,7 +44,7 @@ int ControlCliffhang::Execute() {
                     rate = model->GetMotionFrame(0) / (model->GetMotionEndFrame(0) - 2.0f);
                     atn::Vector3 pos(atn::Lerp(mStartPosition, mFromPosition, rate));
                     mOwner->SetPosition(pos);
-                    mOwner->SetRotation(atn::Vector3(0.0f, mTurnStep + mOwner->GetDirection().y, 0.0f));
+                    mOwner->SetRotation(atn::Vector3(0.0f, mTurnStep + mOwner->GetRotation().y, 0.0f));
                 } else {
                     mOwner->SetPosition(mFromPosition);
                 }
@@ -124,7 +124,7 @@ int ControlCliffhang::Execute() {
                     float speed = model->GetMotionSpeed(0);
                     float rate = (speed * step) / model->GetMotionEndFrame(0);
                     atn::Vector3 pos(mOwner->GetPosition());
-                    pos += (mOwner->GetFront() * 4.0f) * rate;
+                    pos += (mOwner->GetDirection() * 4.0f) * rate;
                     mOwner->SetPosition(pos);
                 }
                 if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -161,7 +161,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
         return;
     }
 
-    atn::Vector3 rot(mOwner->GetDirection());
+    atn::Vector3 rot(mOwner->GetRotation());
     if (mUsePointRotation != 0) {
         rot.y = mPointRotation.y;
     } else if (useAngle != 0) {
@@ -172,7 +172,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
         case 0: {
             model->SetMotion(0, mUseOtherMotions != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 0.1f, 1);
             mStartPosition = mOwner->GetPosition();
-            float diffY = atn::NormalizeAngle(rot.y - mOwner->GetDirection().y);
+            float diffY = atn::NormalizeAngle(rot.y - mOwner->GetRotation().y);
             mTurnStep = diffY / (model->GetMotionEndFrame(0) - 2.0f);
             if (mUseOtherMotions != 0 && GameVoice::instance_ != 0 &&
                 (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
@@ -198,7 +198,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
 }
 
 int ControlCliffhang::LoadPoint(int pointId) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return 0;
     }

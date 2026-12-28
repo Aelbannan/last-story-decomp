@@ -74,7 +74,7 @@ int ControlStickByQuark::Execute() {
             if (!mEscaped && model.GetMotionFrame(0) >= 88.0f) {
                 mThrownOff = true;
                 mOwner->SetPosition(mOwner->GetAttachMatrix()->GetTranslation());
-                mOwner->SetRotation(atn::GetRotationFromDirection(-mQuark->GetFront()));
+                mOwner->SetRotation(atn::GetRotationFromDirection(-mQuark->GetDirection()));
                 mOwner->mAttachMatrix = 0;
             }
         }
@@ -89,7 +89,7 @@ int ControlStickByQuark::Execute() {
     }
     if (result && mOwner->mAttachMatrix != 0) {
         mOwner->SetPosition(mOwner->GetAttachMatrix()->GetTranslation());
-        mOwner->SetRotation(atn::GetRotationFromDirection(-mQuark->GetFront()));
+        mOwner->SetRotation(atn::GetRotationFromDirection(-mQuark->GetDirection()));
         mOwner->mAttachMatrix = 0;
     }
     return result;
@@ -132,7 +132,7 @@ ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 o
     atn::Vector3 position(offset);
     position.Transform(atn::RotMatrixY(angle));
     position += target->mPosition;
-    mApproachTurn = (PI + angle - mOwner->GetDirection().y) / 24.0f;
+    mApproachTurn = (PI + angle - mOwner->GetRotation().y) / 24.0f;
     GameTask::instance_->GetCamera().KeepView();
     mApproachMove = atn::Vector3(position - mOwner->mPosition) / 24.0f;
     atn::Model& model = *mOwner->GetModel();
@@ -155,7 +155,7 @@ inline void ControlThrust::Hit(const atn::Vector3& position, const atn::Vector3&
 int ControlThrust::Execute() {
     atn::Model& model = *mOwner->GetModel();
     atn::Vector3 position(mOwner->GetPosition());
-    atn::Vector3 rotation(mOwner->GetDirection());
+    atn::Vector3 rotation(mOwner->GetRotation());
     if (mRewinding != 0) {
         if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsLiving() && GameUI::instance_ != 0) {
             GameUI::ButtonHelp help(6, 0x10);
@@ -180,7 +180,7 @@ int ControlThrust::Execute() {
     } else {
         GameTask::instance_->mCamera.mThrustRate = 1.0f;
         if (model.GetMotionFrame(0) > 54.0f && model.GetMotionFrame(0) <= 55.0f) {
-            Hit(mOwner->GetPosition(), mOwner->GetDirection());
+            Hit(mOwner->GetPosition(), mOwner->GetRotation());
             GameTask::instance_->mCamera.SetShake(10, 0.3f, 0.3f);
             if (mRepeatCount >= 1) {
                 atn::SE::Play("SE_SP009_002", mOwner->GetPosition(), 1.5f, 0, -1);
@@ -238,7 +238,7 @@ ControlThrustForCrab::ControlThrustForCrab(CharaTask* owner, CharaTask* target) 
     position += target->GetPosition();
     mApproachMove = atn::Vector3(position - mOwner->GetPosition()) / 40.0f * 1.5f;
     mReturnMove = atn::Vector3(mOwner->GetPosition() - position) / 25.0f;
-    atn::Vector3 rotation(owner->GetDirection());
+    atn::Vector3 rotation(owner->GetRotation());
     rotation.y = atn::GetRotationFromDirection(position - mOwner->GetPosition()).y;
     mOwner->SetRotation(rotation);
     atn::Model& model = *mOwner->GetModel();
@@ -366,7 +366,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(CharaTask* owner, CharaTa
         direction.Normalize();
         mOwner->SetRotation(atn::GetRotationFromDirection(direction));
     }
-    mMoveDirection = mOwner->GetFront();
+    mMoveDirection = mOwner->GetDirection();
 }
 
 inline void ControlThrustForQuarkStand::Hit(const db::Skill* skill, const atn::Vector3& position,
@@ -469,31 +469,31 @@ int ControlThrustForGhoul::Execute() {
             const db::Skill* skill = mOwner->GetSkill();
             atn::Vector3 position(model.GetNodeMatrix("rightwepoint")->GetTranslation());
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(mOwner, skill, battle->GetHitId(), position, mOwner->GetDirection(), 0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(mOwner, skill, battle->GetHitId(), position, mOwner->GetRotation(), 0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->mCamera.SetShake(6, 0.0f, 2.0f);
         }
         mPosition = mOwner->GetPosition();
         mPosition.y += 20.0f;
     } else if (frame <= 80.0001f) {
         if (!mReturnStarted) {
-            atn::Vector3 move(mOwner->GetFront() * -25.0f);
+            atn::Vector3 move(mOwner->GetDirection() * -25.0f);
             mGoalPosition = mOwner->GetPosition() + move;
             atn::Vector3 start(mOwner->GetPosition());
             start.y += 10.0f;
             atn::Vector3 end(start + move);
             atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-                move = mOwner->GetFront() * -25.0f;
+                move = mOwner->GetDirection() * -25.0f;
                 move.Transform(atn::RotMatrixY(0.9424779f));
                 mGoalPosition = mOwner->GetPosition() + move;
                 end = start + move;
                 if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-                    move = mOwner->GetFront() * -25.0f;
+                    move = mOwner->GetDirection() * -25.0f;
                     move.Transform(atn::RotMatrixY(-0.9424779f));
                     mGoalPosition = mOwner->GetPosition() + move;
                     end = start + move;
                     if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-                        move = mOwner->GetFront() * -20.0f;
+                        move = mOwner->GetDirection() * -20.0f;
                         mGoalPosition = mOwner->GetPosition() + move;
                     }
                 }
@@ -689,7 +689,7 @@ int ControlMatHoldGuard::Execute() {
 
 boost::function<void()> ControlMatHoldGuard::GetNextFunc() const {
     if (mRestPressCount <= 0) {
-        return boost::bind(&CharaTask::StartGuardCounter, mOwner, -mOwner->GetFront());
+        return boost::bind(&CharaTask::StartGuardCounter, mOwner, -mOwner->GetDirection());
     }
     return ControlBase::GetNextFunc();
 }
@@ -770,7 +770,7 @@ int ControlMatHold::Execute() {
 
 boost::function<void()> ControlMatHold::GetNextFunc() const {
     if (mRestPressCount <= 0) {
-        return boost::bind(&CharaTask::StartGuardCounter, mOwner, -mOwner->GetFront());
+        return boost::bind(&CharaTask::StartGuardCounter, mOwner, -mOwner->GetDirection());
     }
     return ControlBase::GetNextFunc();
 }
@@ -802,7 +802,7 @@ ControlMatHoldRelease::ControlMatHoldRelease(CharaTask* owner) : ControlBase(own
 int ControlMatHoldRelease::Execute() {
     atn::Model& model = *mOwner->GetModel();
     if (model.GetMotionFrame(0) < 25.0f) {
-        atn::Vector3 direction(-mOwner->GetFront());
+        atn::Vector3 direction(-mOwner->GetDirection());
         mOwner->SetPushVelocity(direction * 0.33f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -1387,7 +1387,7 @@ int ControlAbsorbedHP::Execute() {
 boost::function<void()> ControlAbsorbedHP::GetNextFunc() const {
     if (mRestSwingCount > 0) {
         atn::Vector3 direction(0.0f, 0.0f, -1.0f);
-        direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrix('y', mOwner->GetRotation().y));
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }
@@ -1629,7 +1629,7 @@ ControlReflectLaser::ControlReflectLaser(CharaTask* owner, const atn::Vector3& d
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_REFLECT_LASER);
     atn::Vector3 position(mOwner->GetPosition());
     position.y += 13.0f;
-    position += mOwner->GetFront() * 4.0f;
+    position += mOwner->GetDirection() * 4.0f;
     mLaserMatrix = atn::TransMatrix(position);
     mLaserMatrix.Rotate(atn::GetRotationFromDirection(mDirection));
     mLaserMatrix.Scale(1.0f, 1.0f, mLength);
@@ -1651,11 +1651,11 @@ int ControlReflectLaser::Execute() {
     if (model->GetMotionFrame(0) > end) {
         model->SetMotionSpeed(0, 0.02f);
     }
-    mOwner->SetPushVelocity(mOwner->GetFront() * -0.05f);
-    mOwner->ControlActionSub(0.0f, mOwner->GetDirection(), 1.0f, 0);
+    mOwner->SetPushVelocity(mOwner->GetDirection() * -0.05f);
+    mOwner->ControlActionSub(0.0f, mOwner->GetRotation(), 1.0f, 0);
     atn::Vector3 position(mOwner->GetPosition());
     position.y += 13.0f;
-    position += mOwner->GetFront() * 4.0f;
+    position += mOwner->GetDirection() * 4.0f;
     atn::Vector3 rotation(atn::GetRotationFromDirection(mDirection));
     if (mOwner->IsPlayer()) {
         if (mOwner->GetStickLength() > 0.4f) {

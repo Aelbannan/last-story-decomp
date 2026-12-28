@@ -30,7 +30,7 @@ public:
 
     virtual ~Em201ZanGurg();                        // slot 0  0x80262C40
     virtual bool Query();                           // slot 1  0x80262CF8
-    virtual void LoopExecute();                     // slot 2  0x80262FB4
+    virtual void Execute();                         // slot 2  0x80262FB4
     virtual void Draw();                            // slot 3  0x8026357C
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80263580
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802639C8

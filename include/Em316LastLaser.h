@@ -61,7 +61,7 @@ public:
 
     virtual ~Em316LastLaser();                            // slot 0  0x8031B3CC
     virtual bool Query();                                 // slot 1  0x8031B6E0
-    virtual void LoopExecute();                           // slot 2  0x8031B9B4
+    virtual void Execute();                               // slot 2  0x8031B9B4
     virtual void Draw();                                  // slot 3  0x8031C530
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8031C534
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8031C584

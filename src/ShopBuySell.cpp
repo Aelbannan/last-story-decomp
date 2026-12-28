@@ -145,7 +145,7 @@ bool ShopBuySell::Query() {
     return false;
 }
 
-void ShopBuySell::LoopExecute() {
+void ShopBuySell::Execute() {
     switch (mState) {
     case STATE_OPEN:
         UpdateOpen();

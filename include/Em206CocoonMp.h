@@ -40,7 +40,7 @@ public:
 
     virtual ~Em206CocoonMp() {}                           // slot 0  0x802C0B68
     virtual bool Query();                                 // slot 1  0x802BABCC
-    virtual void LoopExecute();                           // slot 2  0x802BADB0
+    virtual void Execute();                               // slot 2  0x802BADB0
     virtual void UpdateCollision();                       // slot 6  0x802BCE84
     virtual void ControlMotion();                         // slot 7  0x802BCD3C
     virtual void SetEnableExtraColli(int enable);         // slot 12 0x802BDF68

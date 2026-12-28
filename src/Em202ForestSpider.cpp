@@ -154,7 +154,7 @@ bool Em202ForestSpider::Query() {
     return false;
 }
 
-void Em202ForestSpider::LoopExecute() {
+void Em202ForestSpider::Execute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
@@ -281,7 +281,7 @@ void Em202ForestSpider::LoopExecute() {
         PlayLegHits();
         mLegHitTimer = 0;
     }
-    SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
+    SpecialEnemyBase::DamageGimmicks(mPosition, GetDirection(), 1000, 1.2f * mCollisionRadius, PI);
 }
 
 void Em202ForestSpider::Draw() {
@@ -302,7 +302,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int unused) {
         }
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
-            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }

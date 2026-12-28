@@ -21,7 +21,7 @@ public:
 
     virtual ~Em202MothersSpider();                        // slot 0  0x80279930
     virtual bool Query();                                 // slot 1  0x802799C0
-    virtual void LoopExecute();                           // slot 2  0x8027A478
+    virtual void Execute();                               // slot 2  0x8027A478
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8027AC38
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8027AF4C
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,

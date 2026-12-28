@@ -18,7 +18,7 @@ public:
     FloatingBox(atn::Task* parent, int id, int no);  // inlined in SetTask
     virtual ~FloatingBox();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

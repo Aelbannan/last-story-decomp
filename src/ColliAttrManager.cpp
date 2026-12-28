@@ -49,7 +49,7 @@ bool ColliAttrManager::Query() {
     return IsChildTaskAllQueried();
 }
 
-void ColliAttrManager::LoopExecute() {
+void ColliAttrManager::Execute() {
     if (mLoading != 0) {
         int loading = 0;
         for (unsigned int i = 0; i < mAttrs.size(); i++) {

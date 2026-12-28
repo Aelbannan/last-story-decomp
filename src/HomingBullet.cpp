@@ -183,7 +183,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
                 chara->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
-                mPosition = chara->mPosition + chara->GetFront() * 8.0f;
+                mPosition = chara->mPosition + chara->GetDirection() * 8.0f;
                 mPosition.y += 13.0f;
                 mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();

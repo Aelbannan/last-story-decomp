@@ -351,7 +351,7 @@ bool PigeonManager::Query() {
     return false;
 }
 
-void PigeonManager::LoopExecute() {
+void PigeonManager::Execute() {
     if (mPoint->mEnable == 0) {
         return;
     }

@@ -50,7 +50,7 @@ public:
     RotaryRoom(atn::Task* parent, int id, int no);  // inlined in SetTask
     virtual ~RotaryRoom();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -67,7 +67,7 @@ public:
     void SetMapEffects(int start);  // 0x80425878, name descriptive: starts or stops the effects of the map
 
 private:
-    void UpdateColli();  // inlined in Query and LoopExecute, the name is descriptive
+    void UpdateColli();  // inlined in Query and Execute, the name is descriptive
 
     MapTask* mMap;                 // +0xF4
     atn::Vector3 mStateRotation;   // +0xF8, rotation of the state

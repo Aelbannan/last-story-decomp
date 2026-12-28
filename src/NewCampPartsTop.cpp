@@ -121,7 +121,7 @@ bool NewCampPartsTop::IsDialogOpen() {
     return mState != STATE_MENU;
 }
 
-void NewCampPartsTop::LoopExecute() {
+void NewCampPartsTop::Execute() {
     if (mState == STATE_INFO) {
         mCampInfo3->SetTimerStep(3.0f);
     } else {
@@ -242,7 +242,7 @@ void NewCampPartsTop::ExecutePage() {
                 case INFO_CONTINUE:
                 case INFO_LOAD:
                     mCampTask->Close();
-                    GameTask::instance_->ContinueGame(0, GameLoadTask::saveData_, 0);
+                    GameTask::instance_->ContinueGame(0, GameLoadTask::GetSaveData(), 0);
                     if (GameTask::instance_->mScene != 0) {
                         GameTask::instance_->mScene->FreezeTask();
                     }
@@ -286,12 +286,12 @@ void NewCampPartsTop::ExecutePage() {
                         mLoadTask->StartLoad(0);
                     }
                 }
-            } else if (mLoadTask != 0 && !mLoadTask->mBackground->mIsRunning) {
+            } else if (mLoadTask != 0 && !mLoadTask->mBackground->IsProcessing()) {
                 if (mLoadTask->mBackground->GetLastError() != 0) {
                     isError = 1;
                 } else {
                     mLoadTask->MakeSaveData(0);
-                    if (GameLoadTask::saveData_->IsBroken()) {
+                    if (GameLoadTask::GetSaveData()->IsBroken()) {
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
                             GameLoadTask::saveData_ = 0;

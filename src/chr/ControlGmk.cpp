@@ -159,7 +159,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
     if (mGimmick != 0) {
         atn::Vector3 direction = mGimmick->GetPosition() - mOwner->GetPosition();
         atn::Vector3 rotation;
-        rotation = mOwner->GetDirection();
+        rotation = mOwner->GetRotation();
         rotation.y = atn::GetRotationFromDirection(direction).y;
         mOwner->SetRotation(rotation);
     }

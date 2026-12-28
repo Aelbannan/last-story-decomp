@@ -160,7 +160,7 @@ TeamAI::TeamAI()
       mTargetType(0),
       mAttackerMax(2), mState(0), mMemberNum(0) {}
 
-void TeamAIManager::LoopExecute() {
+void TeamAIManager::Execute() {
     for (TeamNode* team = mRoot.mFirstChild; team != 0; team = team->mNext) {
         static_cast<TeamAI*>(team)->ExecCommands();
     }

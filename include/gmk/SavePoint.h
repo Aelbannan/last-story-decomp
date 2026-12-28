@@ -14,7 +14,7 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class SavePoint : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_CLOSED = 0,  // not usable, as in battles
         STATE_OPEN = 1,
@@ -35,7 +35,7 @@ public:
     }
     virtual ~SavePoint();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

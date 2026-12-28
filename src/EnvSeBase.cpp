@@ -184,7 +184,7 @@ bool EnvSePoint::Query() {
     return IsChildTaskAllQueried();
 }
 
-void EnvSePoint::LoopExecute() {
+void EnvSePoint::Execute() {
     if (mIsLinePoint == 0) {
         UpdatePlaying();
     }
@@ -226,7 +226,7 @@ bool EnvSeLine::Query() {
     return IsChildTaskAllQueried();
 }
 
-void EnvSeLine::LoopExecute() {
+void EnvSeLine::Execute() {
     if (atn::SoundManager::instance_ == 0) {
         return;
     }
@@ -294,7 +294,7 @@ bool EnvSeSphere::Query() {
     return IsChildTaskAllQueried();
 }
 
-void EnvSeSphere::LoopExecute() {
+void EnvSeSphere::Execute() {
     if (atn::SoundManager::instance_ == 0) {
         return;
     }
@@ -350,7 +350,7 @@ bool EnvSeBox::Query() {
     return IsChildTaskAllQueried();
 }
 
-void EnvSeBox::LoopExecute() {
+void EnvSeBox::Execute() {
     if (atn::SoundManager::instance_ == 0) {
         return;
     }
@@ -412,7 +412,7 @@ bool EnvSeGlobal::Query() {
     return IsChildTaskAllQueried();
 }
 
-void EnvSeGlobal::LoopExecute() {
+void EnvSeGlobal::Execute() {
     UpdatePlaying();
 }
 

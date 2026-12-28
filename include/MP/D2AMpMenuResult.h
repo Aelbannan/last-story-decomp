@@ -40,7 +40,7 @@ public:
     explicit D2AMpMenuResult(atn::Task* parent);
     virtual ~D2AMpMenuResult();  // slot 0, 0x804C5CE8
     virtual bool Query();        // slot 1, 0x804C5D74
-    virtual void LoopExecute();  // slot 2, 0x804C68E0
+    virtual void Execute();  // slot 2, 0x804C68E0
     virtual void Draw();         // slot 3, 0x804C6E20
     virtual void OnOpen();       // slot 5, 0x804C66C8, name descriptive
     virtual void OnClose();      // slot 6, 0x804C66CC, name descriptive
@@ -68,7 +68,7 @@ private:
     void SetOwnResult();  // 0x804C76EC, name descriptive: fills the window of the own player
     void SetRanking();   // 0x804C7D7C, name descriptive: fills the ranking
     void SetItemRanking();  // 0x804C822C, name descriptive: fills the ranking with the items
-    // Inlined in LoopExecute, one for each state; the names are descriptive.
+    // Inlined in Execute, one for each state; the names are descriptive.
     void UpdateRankPlayer();
     void UpdateRankTeam();
     void UpdateItem();
@@ -92,7 +92,7 @@ private:
     int mPrevState;                                  // +0xE8
     int mUnkEC;                                      // +0xEC, cleared by every state, never read
     int mResult;                                     // +0xF0, MatchResult::mOutcome, index in mArena
-    int mSkip;                                       // +0xF4, skips one LoopExecute
+    int mSkip;                                       // +0xF4, skips one Execute
     int mShown[PLAYER_NUM];                          // +0xF8, the window has a player
     bool mHideHelp;                                  // +0x104
     atn::D2A_TaskGroup<atn::D2A_Task*, 36> mLayouts;  // +0x108

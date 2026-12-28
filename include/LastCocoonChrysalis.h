@@ -23,7 +23,7 @@ public:
 
     virtual ~LastCocoonChrysalis();                 // slot 0, 0x80452908
     virtual bool Query();                           // slot 1, 0x80452998
-    virtual void LoopExecute();                     // slot 2, 0x80452B6C
+    virtual void Execute();                         // slot 2, 0x80452B6C
     virtual void Draw();                            // slot 3, 0x80452F08, empty
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13, 0x80452F0C, empty
     virtual void DamagedSub(AttackInfo& info);      // slot 14, 0x80452F10, empty

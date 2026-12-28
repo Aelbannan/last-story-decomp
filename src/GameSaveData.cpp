@@ -72,7 +72,7 @@ void GameSceneSaveData::Save() {
     mMapInfo.mId = map->mId;
     mMapInfo.mSubId = map->mSubId;
 
-    GameScene* scene = task->GetScene();
+    GameScene* scene = task->GetCurrentScene();
     GameEventScript* script = scene->GetEventScript();
     int eventNum = 0;
     const std::map<int, bool>& events = script->mStartedPages;
@@ -197,7 +197,7 @@ void GameSceneSaveData::LoadMap() {
         task->SetLocalFlag(i, mLocalFlag[i]);
     }
 
-    GameScene* scene = task->GetScene();
+    GameScene* scene = task->GetCurrentScene();
     GameEventScript* script = scene->GetEventScript();
     script->GetPages().clear();
     for (int i = 0; i < mEventNum; i++) {
@@ -379,7 +379,7 @@ void PlayerSaveData::Load() {
         player->mActionMode = CharaTask::ACTION_MODE_NORMAL;
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
-            player->StartKnockdown(-player->GetFront(), -1, 0);
+            player->StartKnockdown(-player->GetDirection(), -1, 0);
         }
         if (mPlayers[index].mArms >= 0) {
             player->ChangeArms(player->mCharaId == 1 ? 0 : mPlayers[index].mArms, 0, 0);
@@ -621,7 +621,7 @@ void InventorySaveData::Save() {
         mOverflowItems[i] = inventory->GetOverflowItemId(i) - 100000;
     }
     for (int i = 0; i < UNK94B4_NUM; i++) {
-        mPlayerTypes[i] = inventory->mPlayerTypes[i];
+        mPlayerTypes[i] = inventory->GetPlayerOrder(i);
     }
     if (GameTask::instance_ != 0) {
         mPlayTime = GameTask::instance_->GetPlayTime();
@@ -647,7 +647,7 @@ void InventorySaveData::Load() {
         }
     }
 
-    if (GameLoadTask::saveDataVersion_ < 10) {
+    if (GameLoadTask::GetSaveDataVersion() < 10) {
         for (int i = 0; i < OLD_ITEM_MAX + OLD_ITEM2_MAX; i++) {
             if (i < OLD_ITEM_MAX) {
                 const Inventory::ItemStruct16_old* items = mOldItems;
@@ -690,7 +690,7 @@ void InventorySaveData::Load() {
         }
     }
 
-    if (GameLoadTask::saveDataVersion_ >= 3) {
+    if (GameLoadTask::GetSaveDataVersion() >= 3) {
         for (int i = 0; i < 16; i++) {
             inventory->GetSavedColors(i) = mSavedColors[i];
         }
@@ -856,7 +856,7 @@ void InventorySaveData::InitNewGame(int type) {
 
 // 0x803BD79C
 void ConfigSaveData::Load() {
-    if (GameLoadTask::saveDataVersion_ >= 7) {
+    if (GameLoadTask::GetSaveDataVersion() >= 7) {
         Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
         Config::instance_->SetPlayerConfig(player);
@@ -868,7 +868,7 @@ void ConfigSaveData::Load() {
         SetConfig::instance_->SetBrightness(mBrightness);
     }
     // Settings of the camera that the old versions did not have
-    if (GameLoadTask::saveDataVersion_ < 8) {
+    if (GameLoadTask::GetSaveDataVersion() < 8) {
         SetConfig::CameraConfig& camera = SetConfig::instance_->mCamera;
         camera.mAttackTurnSpeed = 1.0f;
         camera.mTurnSpeed = 1.0f;
@@ -877,11 +877,11 @@ void ConfigSaveData::Load() {
         camera.mRotDelay = 31.0f;
         camera.mFlags = SetConfig::FLAG_AMBIENT_CAMERA;
     }
-    if (GameLoadTask::saveDataVersion_ < 14) {
+    if (GameLoadTask::GetSaveDataVersion() < 14) {
         SetConfig::instance_->mCamera.mTurnSpeed = 1.0f;
         SetConfig::instance_->mCamera.mRotDelay = 1.0f;
     }
-    if (GameLoadTask::saveDataVersion_ < 15) {
+    if (GameLoadTask::GetSaveDataVersion() < 15) {
         SetConfig::instance_->mCamera.mAttackTurnSpeed = 1.0f;
     }
 }
@@ -993,7 +993,7 @@ void GameSaveData::Swap() {}
 
 // 0x803BE854
 int GameSaveData::IsBroken() const {
-    if (GameLoadTask::saveDataVersion_ >= 12 && mCrc != CalcCrc()) {
+    if (GameLoadTask::GetSaveDataVersion() >= 12 && mCrc != CalcCrc()) {
         return 1;
     }
     return 0;

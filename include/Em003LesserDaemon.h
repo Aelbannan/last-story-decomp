@@ -40,7 +40,7 @@ public:
 
     virtual ~Em003LesserDaemon();                   // slot 0  0x8024AB20
     virtual bool Query();                           // slot 1  0x8024AD30
-    virtual void LoopExecute();                     // slot 2  0x8024B4F0
+    virtual void Execute();                         // slot 2  0x8024B4F0
     virtual void Draw();                            // slot 3  0x8024C468
     virtual void ControlMotion();                   // slot 7  0x8024CD24
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8024C46C

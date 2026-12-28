@@ -23,7 +23,7 @@ public:
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
     virtual ~D2ACommonDialog();                   // 0x804AC588
     virtual bool Query();                         // 0x804AC5E0
-    virtual void LoopExecute();                   // 0x804AD8CC
+    virtual void Execute();                       // 0x804AD8CC
     virtual void Draw();                          // 0x804ADB60
 
     // Values of mState. The names are descriptive.

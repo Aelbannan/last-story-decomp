@@ -18,7 +18,7 @@ public:
 
     explicit NewCampPartsGmk(NewCampTask* parent);
     virtual ~NewCampPartsGmk();          // slot 0, 0x80512A88
-    virtual void LoopExecute();          // slot 2, 0x80512C74
+    virtual void Execute();              // slot 2, 0x80512C74
     virtual void Draw();                 // slot 3, 0x80512C78
     virtual void SetMap(MapTask* map);   // slot 5, 0x80512B48
     virtual void Open();                 // slot 7, 0x80512C7C

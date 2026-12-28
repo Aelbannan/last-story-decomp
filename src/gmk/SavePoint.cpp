@@ -62,7 +62,7 @@ void SavePoint::Start() {
     ScriptTrigger(&param);
 }
 
-void SavePoint::LoopExecute() {
+void SavePoint::Execute() {
     if (Config::instance_->mNoSave != 0) {
         return;
     }

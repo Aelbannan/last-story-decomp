@@ -33,7 +33,7 @@ public:
 
     virtual ~Em005DoppelGanger();                   // slot 0  0x80250D90
     virtual bool Query();                           // slot 1  0x80250ECC
-    virtual void LoopExecute();                     // slot 2  0x80251344
+    virtual void Execute();                         // slot 2  0x80251344
     virtual void Draw();                            // slot 3  0x80252A84
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80252A90
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80252C40
@@ -41,7 +41,7 @@ public:
     virtual void UpdateDamageSphere();              // slot 19 0x802529CC
     virtual void ControlDeadNpc();                  // slot 58 0x80253684
 
-    // These four are inlined in LoopExecute, the names are descriptive.
+    // These four are inlined in Execute, the names are descriptive.
     void ControlAttackSetup();
     void ControlThrow();
     void PlayTargetOutEfp();

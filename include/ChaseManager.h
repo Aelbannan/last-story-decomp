@@ -29,7 +29,7 @@ public:
     explicit ChaseManager(atn::Task* parent);  // 0x80182418
     virtual ~ChaseManager();                   // 0x801825F0
     virtual bool Query();                      // 0x80182918
-    virtual void LoopExecute();                // 0x801829B4
+    virtual void Execute();                    // 0x801829B4
     virtual void Draw();                       // 0x80183584, empty
 
     static ChaseManager* SetTask(atn::Task* parent);  // 0x801823A8, creates and returns sInstance

@@ -233,7 +233,7 @@ bool Em308ParmCrab::Query() {
     return false;
 }
 
-void Em308ParmCrab::LoopExecute() {
+void Em308ParmCrab::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_TURN) {
         mTargetMode = TARGET_MODE_NONE;
@@ -350,7 +350,7 @@ void Em308ParmCrab::UpdateCollision() {
     position.y -= 2.0f;
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
     if (mActionMode == ACTION_MODE_NEEDLE) {
-        offset = GetFront() * 10.0f;
+        offset = GetDirection() * 10.0f;
     }
     position += offset;
     mColliSphere.mCenter = position;
@@ -373,7 +373,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int unused) {
                 direction *= -1.0f;
             }
             if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
-                float cosine = direction.Dot(GetFront());
+                float cosine = direction.Dot(GetDirection());
                 if (cosine > (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
                     info.mIsGuarded = 1;
                     info.mForce = atn::constant::VEC3_ZERO;

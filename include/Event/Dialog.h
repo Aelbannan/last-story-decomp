@@ -27,7 +27,7 @@ public:
     explicit Dialog(atn::Task* parent);
     virtual ~Dialog();           // slot 0, 0x80229D20
     virtual bool Query();        // slot 1, 0x802296BC
-    virtual void LoopExecute();  // slot 2, 0x80229DEC, empty
+    virtual void Execute();  // slot 2, 0x80229DEC, empty
     virtual void Draw();         // slot 3, 0x80229AC0
 
     // The names of the parameters are descriptive.

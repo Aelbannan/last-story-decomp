@@ -35,7 +35,7 @@ public:
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
     virtual ~D2AMpMenu();                   // slot 0, 0x804AF288
     virtual bool Query();                   // slot 1, 0x804AF384
-    virtual void LoopExecute();             // slot 2, 0x804B0F58
+    virtual void Execute();                 // slot 2, 0x804B0F58
     virtual void Draw();                    // slot 3, 0x804B2C20
     virtual void OnOpen();                  // slot 5, 0x804B0A70, name descriptive
     virtual void OnClose();                 // slot 6, 0x804B0A74, name descriptive
@@ -271,7 +271,7 @@ private:
     int mOwnRow;                                      // +0xCC, line of the own player, -1 for none
     int mReady;                                       // +0xD0, Query has finished
     int mHasFriend;                                   // +0xD4
-    int mSkip;                                        // +0xD8, skips one LoopExecute
+    int mSkip;                                        // +0xD8, skips one Execute
     int mCanShow;                                     // +0xDC, the ranking is loaded, or the connection has started
     int mIsFirstRequest;                              // +0xE0, second argument of RequestRanking
     int mCursor;                                      // +0xE4

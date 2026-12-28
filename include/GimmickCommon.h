@@ -78,7 +78,7 @@ public:
 
     virtual ~GimmickCommon();                                   // slot 0  0x803EC69C
     virtual bool Query() { return true; }                       // slot 1  0x803EDF74
-    virtual void LoopExecute() {}                               // slot 2  0x803EDF70
+    virtual void Execute() {}                                   // slot 2  0x803EDF70
     virtual void Draw() {}                                      // slot 3  0x803EDF6C
     virtual bool IsLoadingResource();                           // slot 5  0x803ECB7C, are the resources loading
     virtual void ParseFile();                                   // slot 6  0x803ECBCC, parse the gimmick's CSV file
@@ -126,7 +126,7 @@ public:
     int GetKind() const { return mKind; }                          // 0x80279798
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x802797A0
     const atn::Vector3& GetRotation() const { return mRotation; }  // name descriptive
-    // Inlined in 0x800112E0 like CharaTask::GetFront, the name is descriptive.
+    // Inlined in 0x800112E0 like CharaTask::GetDirection, the name is descriptive.
     atn::Vector3 GetDirection() const {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
         direction.Transform(atn::RotMatrixY(mRotation.y));

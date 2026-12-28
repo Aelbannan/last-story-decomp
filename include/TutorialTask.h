@@ -65,7 +65,7 @@ public:
     TutorialTask(atn::Task* parent, int id, CharaTask* chara);  // 0x805B9FC8
     virtual ~TutorialTask();     // slot 0, 0x805BD3B0
     virtual bool Query();        // slot 1, 0x805BA16C
-    virtual void LoopExecute();  // slot 2, 0x805BAC18
+    virtual void Execute();  // slot 2, 0x805BAC18
     virtual void Draw();         // slot 3, 0x805BB5A0
 
     void Start(const atn::Camera& camera);  // 0x805BA358

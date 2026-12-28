@@ -23,7 +23,7 @@ bool PostFxManager::Query() {
     return IsChildTaskAllQueried();
 }
 
-void PostFxManager::LoopExecute() {}
+void PostFxManager::Execute() {}
 
 void PostFxManager::Draw() {
     mGodRay.Update();

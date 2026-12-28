@@ -116,8 +116,8 @@ static bool IsTextNearer(float distance) {
 inline void GameVoice::Voice::Reset(int fadeFrames, int keepOwner) {
     mHandle.Stop(fadeFrames, 0);
     if (!keepOwner) {
-        if (mOwner != 0 && mLipSync.mParams.size() != 0 && mOwner->mLipSyncControl.GetData() == &mLipSync) {
-            mOwner->mLipSyncControl.SetData(0);
+        if (mOwner != 0 && mLipSync.mParams.size() != 0 && mOwner->GetLipControl().GetData() == &mLipSync) {
+            mOwner->GetLipControl().SetData(0);
         }
         mBinary.Release();
         mOwner = 0;
@@ -157,7 +157,7 @@ bool GameVoice::Query() {
     return IsChildTaskAllQueried() != 0;
 }
 
-void GameVoice::LoopExecute() {
+void GameVoice::Execute() {
     for (BattleVoice* voice = mBattleVoices.begin(); voice != mBattleVoices.end();) {
         if (voice->mFrame >= voice->mDelay) {
             if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_PLAY &&
@@ -195,7 +195,7 @@ void GameVoice::LoopExecute() {
                             unsigned int size = command->mVoice->mBinary.GetSize();
                             command->mVoice->mLipSync.Analyze(command->mVoice->mBinary.GetBuffer(), size);
                             command->mVoice->mBinary.Release();
-                            command->mChara->mLipSyncControl.SetData(&command->mVoice->mLipSync);
+                            command->mChara->GetLipControl().SetData(&command->mVoice->mLipSync);
                         }
                     }
                     command->mState = Command::STATE_PLAY;
@@ -218,7 +218,7 @@ void GameVoice::LoopExecute() {
                     }
                 } else if (command->mVoice != 0) {
                     if (!command->mVoice->mHandle.IsAttachedSound()) {
-                        if (command->mChara == 0 || command->mChara->mLipSyncControl.IsEnd()) {
+                        if (command->mChara == 0 || command->mChara->GetLipControl().IsEnd()) {
                             isEnd = true;
                         }
                     }
@@ -469,7 +469,7 @@ void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float priority) {
     }
     GameScene* scene;
     if (GameTask::instance_ != 0) {
-        scene = GameTask::instance_->GetScene();
+        scene = GameTask::instance_->GetCurrentScene();
     } else {
         scene = 0;
     }

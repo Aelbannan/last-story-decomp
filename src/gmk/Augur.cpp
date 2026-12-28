@@ -48,7 +48,7 @@ void Augur::Start() {
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     atn::Vector3 offset(-7.0f, 0.0f, 6.0f);
     offset.Transform(atn::RotMatrixY(mRotation.y));
-    GameScene* scene = GameTask::Order()->GetScene();
+    GameScene* scene = GameTask::Order()->GetCurrentScene();
     mWaitPosition = mPosition + offset;
     mWaitRotation = mRotation;
     mWaitRotation.y = atn::NormalizeAngle(mWaitRotation.y + (float)M_PI / 2.0f);
@@ -82,7 +82,7 @@ void Augur::FindAugurChara() {
     }
 }
 
-void Augur::LoopExecute() {
+void Augur::Execute() {
     if (mAugurChara != 0 && mAugurChara->IsDeleteRequestedTask()) {
         mAugurChara = 0;
         if (mCustomer != 0 && !mCustomer->IsDeleteRequestedTask()) {
@@ -127,7 +127,7 @@ void Augur::LoopExecute() {
         break;
     case STATE_SIT: {
         mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
-        mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
+        mCustomer->SetRotation(mCustomer->GetRotation() + mRotationStep);
         atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(STATE_TELL);
@@ -147,7 +147,7 @@ void Augur::LoopExecute() {
     case STATE_RESULT_A:
     case STATE_RESULT_B: {
         mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
-        mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
+        mCustomer->SetRotation(mCustomer->GetRotation() + mRotationStep);
         atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(STATE_END);
@@ -256,7 +256,7 @@ void Augur::SetState(int state) {
         SetMotion(mCustomer->GetModel(), 0x9D, 0);
         mMoveStep = mPosition - mCustomer->GetPosition();
         mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
-        mRotationStep = mRotation - mCustomer->GetDirection();
+        mRotationStep = mRotation - mCustomer->GetRotation();
         mRotationStep.x = atn::NormalizeAngle(mRotationStep.x);
         mRotationStep.y = atn::NormalizeAngle(mRotationStep.y);
         mRotationStep.z = atn::NormalizeAngle(mRotationStep.z);

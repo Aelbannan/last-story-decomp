@@ -41,7 +41,7 @@ public:
 
     virtual ~LastCocoonImago() {}                               // slot 0, 0x8045F9A0
     virtual bool Query();                                       // slot 1, 0x80458590
-    virtual void LoopExecute();                                 // slot 2, 0x8045883C
+    virtual void Execute();                                     // slot 2, 0x8045883C
     virtual void UpdateCollision();                             // slot 6, 0x8045B594
     virtual void ControlMotion();                               // slot 7, 0x8045B40C
     virtual void SetEnableExtraColli(int enable);               // slot 12, 0x8045D1EC

@@ -93,7 +93,7 @@ void Task::SetTaskPause(int pause) {
     }
 }
 
-void Task::ExecuteRoot() {
+void Task::LoopExecute() {
     CheckTask(this);
     if (mParent != 0 && (mFlags & TASK_FLAG_ROOT) == 0) {
         return;
@@ -149,7 +149,7 @@ void Task::ExecuteChildren() {
             }
             if ((flags & (TASK_FLAG_DELETE | TASK_FLAG_PAUSE | TASK_FLAG_QUERIED |
                           TASK_FLAG_FREEZE)) == TASK_FLAG_QUERIED) {
-                task->LoopExecute();
+                task->Execute();
                 task->mFlags |= TASK_FLAG_EXECUTED;
             }
             if (!(task->mFlags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {

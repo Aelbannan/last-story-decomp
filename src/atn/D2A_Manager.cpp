@@ -219,7 +219,7 @@ bool D2A_Manager::Query() {
     return ret;
 }
 
-void D2A_Manager::LoopExecute() {
+void D2A_Manager::Execute() {
     for (int i = 0; i < 10; i++) {
         mLayouts[i]->AdvanceTimer();
     }

@@ -45,7 +45,7 @@ bool Puppeteer<CharaTask>::Query() {
 }
 
 template <>
-void Puppeteer<CharaTask>::LoopExecute() {
+void Puppeteer<CharaTask>::Execute() {
     Sequence* sequence = mSequence;
     if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12()) &&
         mObject != 0 &&
@@ -58,7 +58,7 @@ void Puppeteer<CharaTask>::LoopExecute() {
             }
             if (!mUseRotation) {
                 atn::Vector3 translation = matrix.GetTranslation();
-                matrix = atn::EulerMatrixYXZ(mObject->GetDirection());
+                matrix = atn::EulerMatrixYXZ(mObject->GetRotation());
                 matrix.SetTranslation(translation);
                 translation = mLocalMatrix.GetTranslation();
                 mLocalMatrix = atn::EulerMatrixYXZ(atn::constant::VEC3_ZERO);
@@ -90,7 +90,7 @@ bool Puppeteer<atn::Model>::Query() {
 }
 
 template <>
-void Puppeteer<atn::Model>::LoopExecute() {
+void Puppeteer<atn::Model>::Execute() {
     Sequence* sequence = mSequence;
     if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12())) {
         if (mParentMatrix != 0) {
@@ -565,7 +565,7 @@ void Actor::SaveState() {
         mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         mCharaPuppeteer->GetObject()->StopMove();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
-        mCharaPuppeteer->GetObject()->mFaceControl.EndMotion(0);
+        mCharaPuppeteer->GetObject()->GetFaceControl().EndMotion(0);
         if (mCharaPuppeteer->GetObject()->GetInWater()) {
             mCharaPuppeteer->GetObject()->mInWater = 0;
         }
@@ -667,7 +667,7 @@ void Actor::RestoreState() {
         }
         model->ClearMotion(4, 0.0f);
         model->ClearMotion(3, 0.0f);
-        mCharaPuppeteer->GetObject()->mFaceControl.EndMotion(1);
+        mCharaPuppeteer->GetObject()->GetFaceControl().EndMotion(1);
         model->SetNodeVariations(mSavedState.mNodeVars);
         mCharaPuppeteer->GetObject()->SetMotionMoveFlags(0, 0, 0);
         for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {
@@ -676,8 +676,8 @@ void Actor::RestoreState() {
         model->SetNodeVisible("op_hand_line", 0);
         EndHeading(0.3f);
         EndEyes(0.3f);
-        mCharaPuppeteer->GetObject()->mFaceControl.mHoldBlink = 0;
-        atn::LipSyncControl* lipSync = &mCharaPuppeteer->GetObject()->mLipSyncControl;
+        mCharaPuppeteer->GetObject()->GetFaceControl().mHoldBlink = 0;
+        atn::LipSyncControl* lipSync = &mCharaPuppeteer->GetObject()->GetLipControl();
         lipSync->mData = 0;
         lipSync->mPosition = 0.0f;
         if (mSavedState.mArms == -1) {
@@ -851,7 +851,7 @@ atn::Vector3 Actor::GetDirection() const {
     switch (mState) {
     case STATE_PLAYER:
     case STATE_CHARA:
-        return mCharaPuppeteer->GetObject()->GetFront();
+        return mCharaPuppeteer->GetObject()->GetDirection();
     case STATE_GIMMICK:
         return mGimmick->GetDirection();
     case STATE_MODEL:
@@ -983,7 +983,7 @@ void Actor::SetFacialMotion(int motionNo, Sequence* sequence, int eyes, int neck
         bool useEyes = eyes ? true : false;
         bool useNeck = neck ? true : false;
         bool useHair = hair ? true : false;
-        chara->mFaceControl.SetMotion(motionNo, useEyes, useNeck, useHair, maxBlend, 0.0f);
+        chara->GetFaceControl().SetMotion(motionNo, useEyes, useNeck, useHair, maxBlend, 0.0f);
     }
 }
 

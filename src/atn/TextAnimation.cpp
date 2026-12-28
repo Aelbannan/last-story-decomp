@@ -320,6 +320,6 @@ TextAnimation::~TextAnimation() { instance_ = 0; }
 
 bool TextAnimation::Query() { return true; }
 
-void TextAnimation::LoopExecute() {}
+void TextAnimation::Execute() {}
 
 }  // namespace atn

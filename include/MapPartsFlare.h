@@ -14,7 +14,7 @@ public:
     MapPartsFlare(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80496CC0
     virtual ~MapPartsFlare();                                      // slot 0, 0x80496E00
     virtual bool Query();                                          // slot 1, 0x80496E94
-    virtual void LoopExecute();                                    // slot 2, 0x80496EDC
+    virtual void Execute();                                        // slot 2, 0x80496EDC
     virtual void Draw();                                           // slot 3, 0x80496EE4, empty
 
 private:

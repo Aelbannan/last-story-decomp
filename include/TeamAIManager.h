@@ -23,7 +23,7 @@ public:
     explicit TeamAIManager(atn::Task* parent);
     virtual ~TeamAIManager();    // slot 0, 0x805B342C
     virtual bool Query();        // slot 1, 0x805B3424
-    virtual void LoopExecute();  // slot 2, 0x805B3860
+    virtual void Execute();  // slot 2, 0x805B3860
     virtual void Draw();         // slot 3, 0x805B41A8
 
     static void GetScriptName(char* name, int id);  // not in the game; the name is descriptive

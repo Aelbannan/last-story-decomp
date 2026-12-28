@@ -20,7 +20,7 @@ public:
     explicit D2AMpMenuSetMessage(atn::Task* parent);  // 0x804C87E0
     virtual ~D2AMpMenuSetMessage();                   // slot 0, 0x804C8C30
     virtual bool Query();                             // slot 1, 0x804C8CF4
-    virtual void LoopExecute();                       // slot 2, 0x804C972C
+    virtual void Execute();                           // slot 2, 0x804C972C
     virtual void Draw();                              // slot 3, 0x804CAF88
     virtual void OnOpen();                            // slot 5, 0x804C9358, name descriptive
     virtual void OnClose();                           // slot 6, 0x804C935C, name descriptive
@@ -81,7 +81,7 @@ private:
     atn::D2A_Task* mScrollBar;                         // +0xD4, scroll_bar.d2a
     int mState;                                        // +0xD8
     int mPrevState;                                    // +0xDC
-    int mSkipExecute;                                  // +0xE0, skips one LoopExecute
+    int mSkipExecute;                                  // +0xE0, skips one Execute
     int mCursor;                                       // +0xE4
     int mCount;                                        // +0xE8, number of messages in the group
     int mTop;                                          // +0xEC, number of messages above the window

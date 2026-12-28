@@ -155,7 +155,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
 
 int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float rotation) {
     int count = 0;
-    atn::Vector3 direction = GetFront();
+    atn::Vector3 direction = GetDirection();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
     direction.Transform(matrix);
     float limit = cos(0.017453292f * angle);

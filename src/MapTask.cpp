@@ -374,7 +374,7 @@ void MapTask::SetPartsScenes() {
     }
 }
 
-void MapTask::LoopExecute() {
+void MapTask::Execute() {
     UpdateArea();
     MapPartsArea* areas = GetCurrentArea();
     if (areas != 0) {
@@ -549,7 +549,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                     if (strcmp("", csv.GetNextCell()) == 0) {
                         break;
                     }
-                    bloom.mColor[i].r = atn::atof(csv.GetCell());
+                    bloom.mColor[i].r = atn::atof(csv.GetCurrentCell());
                     bloom.mColor[i].g = atn::atof(csv.GetNextCell());
                     bloom.mColor[i].b = atn::atof(csv.GetNextCell());
                     bloom.mBias[i] = atn::atoi(csv.GetNextCell());
@@ -568,7 +568,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             godRay.ReadCsv(csv);
             atn::RenderConfig::instance_->SetGodRay(godRay);
         } else if (strcmp(cell, "SHADOW") == 0 && isLocked == 0) {
-            atn::RenderConfig::instance_->mShadow.ReadCsv(csv);
+            atn::RenderConfig::instance_->GetShadowParams().ReadCsv(csv);
         } else if (strcmp(cell, "GAMMA") == 0 && isLocked == 0) {
             atn::RenderConfig::instance_->mGamma.ReadCsv(csv);
         } else if (strcmp(cell, "REFLECT") == 0 && isLocked == 0) {

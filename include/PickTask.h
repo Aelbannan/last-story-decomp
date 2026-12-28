@@ -18,14 +18,14 @@ public:
     PickTask(atn::Task* parent);
     virtual ~PickTask();         // slot 0 0x80548DE8
     virtual bool Query();        // slot 1 0x80548E48
-    virtual void LoopExecute();  // slot 2 0x80548E74
+    virtual void Execute();  // slot 2 0x80548E74
 
     static PickTask* SetTask(atn::Task* parent);  // 0x80548D58, creates it only once
 
     static PickTask* instance_;  // 0x8087F898, name inferred from the other tasks
 
 private:
-    // Inlined at every read of the flags in LoopExecute, the name is descriptive.
+    // Inlined at every read of the flags in Execute, the name is descriptive.
     int GetFlags(int i, int j) const { return mFlags[i][j]; }
 
     unsigned char mUnk48[4];            // +0x48, never used

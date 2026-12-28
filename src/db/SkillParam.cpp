@@ -55,7 +55,7 @@ void LoadSkillParam() {
         if (strcmp(csv.GetNextCell(), "") == 0) {
             skill.mHitEffectType = -1;
         } else {
-            skill.mHitEffectType = atoi(csv.GetCell() + 2);
+            skill.mHitEffectType = atoi(csv.GetCurrentCell() + 2);
         }
         skill.mBaseSkillId = atoi(csv.GetNextCell());
         skill.mUnkCC = atoi(csv.GetNextCell());

@@ -13,9 +13,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class OpenBoard : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
-        STATE_INIT = 0,    // LoopExecute calls Start
+        STATE_INIT = 0,    // Execute calls Start
         STATE_ACTIVE = 1,
         STATE_STOPPED = 2
     };
@@ -116,7 +116,7 @@ public:
     }
     virtual ~OpenBoard();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

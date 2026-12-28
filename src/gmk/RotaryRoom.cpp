@@ -196,7 +196,7 @@ void RotaryRoom::Start() {
     ScriptTrigger(&param);
 }
 
-void RotaryRoom::LoopExecute() {
+void RotaryRoom::Execute() {
     TurnUnits(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mRotOffsetFrame))));
     UpdateColli();
     SelectRoomArea();

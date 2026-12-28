@@ -73,7 +73,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
-    atn::Vector3 front = mOwner->GetFront();
+    atn::Vector3 front = mOwner->GetDirection();
     float dot = front.Dot(direction);
     if (dot > 0.70710677f) {
         model.SetMotion(0, 0x90, 0.0f, 0, 1, 0.1f, 1);
@@ -189,7 +189,7 @@ int ControlPushedDown::Execute() {
             } else if (angle < -limit) {
                 angle = -limit;
             }
-            atn::Vector3 newRotation(mOwner->GetDirection());
+            atn::Vector3 newRotation(mOwner->GetRotation());
             newRotation.y += angle;
             mOwner->SetRotation(newRotation);
             if (fabsf(angle) < limit) {
@@ -224,7 +224,7 @@ int ControlPushedDown::Execute() {
         atn::Vector3 direction = mStartPosition - position;
         float distance = direction.GetLength();
         if (distance < 0.01f) {
-            atn::Vector3 newRotation(mOwner->GetDirection());
+            atn::Vector3 newRotation(mOwner->GetRotation());
             float angle = atn::NormalizeAngle(mStartRotation.y - newRotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);
@@ -244,7 +244,7 @@ int ControlPushedDown::Execute() {
                 position = mStartPosition;
             }
             mOwner->SetPosition(position);
-            atn::Vector3 newRotation(mOwner->GetDirection());
+            atn::Vector3 newRotation(mOwner->GetRotation());
             float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - newRotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);
@@ -285,7 +285,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     model.SetMotionSpeed(0, 1.0f);
     if (motionNo != -1) {
         model.SetMotion(0, motionNo, 0.0f, 0, 1, 0.1f, 1);
-    } else if (mOwner->GetFront().Dot(mDirection) > 0.0f) {
+    } else if (mOwner->GetDirection().Dot(mDirection) > 0.0f) {
         model.SetMotion(0, 0x52, 0.0f, 0, 1, 0.1f, 1);
     } else {
         model.SetMotion(0, 0x53, 0.0f, 0, 1, 0.1f, 1);
@@ -339,7 +339,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, -2.0f);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
-    atn::Vector3 side = chara->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 side = chara->GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     if (side.Dot(direction) > 0.0f) {
         mDirection = (direction + side).GetNormalize();
     } else {
@@ -369,7 +369,7 @@ int ControlPushedAvoid::Execute() {
             float speed = atn::Lerp(1.5f, 0.5f, rate);
             atn::Vector3 position = mOwner->GetPosition() + mDirection * speed;
             mOwner->SetPosition(position);
-            atn::Vector3 rotation(mOwner->GetDirection());
+            atn::Vector3 rotation(mOwner->GetRotation());
             float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(-mDirection).y - rotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);
@@ -412,7 +412,7 @@ int ControlPushedAvoid::Execute() {
                 position = mStartPosition;
             }
             mOwner->SetPosition(position);
-            atn::Vector3 rotation(mOwner->GetDirection());
+            atn::Vector3 rotation(mOwner->GetRotation());
             float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - rotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);

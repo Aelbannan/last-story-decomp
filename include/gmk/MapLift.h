@@ -42,7 +42,7 @@ public:
     MapLift(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804296DC
     virtual ~MapLift();                                         // slot 0, 0x80429868
     virtual bool Query();                                       // slot 1, 0x80429964
-    virtual void LoopExecute();                                 // slot 2, 0x80429F90
+    virtual void Execute();                                     // slot 2, 0x80429F90
     virtual void Draw();                                        // slot 3, 0x8042A2FC
     virtual bool IsLoadingResource();                           // slot 5, 0x8042A300
     virtual void ParseFile();                                   // slot 6, 0x8042A360
@@ -56,7 +56,7 @@ public:
 
 private:
     bool IsTargetLocator(const char* name) const;  // inlined in Query, descriptive name
-    int GetMotionIndex(int state) const;           // inlined in LoopExecute, descriptive name
+    int GetMotionIndex(int state) const;           // inlined in Execute, descriptive name
 
     const gs::GimmickPoint* mPoint;         // +0x0F4
     int mPrevState;                         // +0x0F8

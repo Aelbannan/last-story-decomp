@@ -480,7 +480,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             mVelocity *= -1.0f;
             mVelocity.Normalize();
         } else {
-            mVelocity = mHitChara->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) + mHitChara->GetFront();
+            mVelocity = mHitChara->GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) + mHitChara->GetDirection();
             mVelocity.Normalize();
         }
         mVelocity = (mVelocity + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;
@@ -514,7 +514,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             if (no >= 0) {
                 atn::Vector3 way = mPosition - mLastPosition;
                 if (way.IsZero()) {
-                    way = mHitChara->GetFront();
+                    way = mHitChara->GetDirection();
                 } else {
                     way.Normalize();
                 }

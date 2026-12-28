@@ -41,7 +41,7 @@ public:
     D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode);
     virtual ~D2AMpMenuLobby();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void OnOpen();  // name descriptive
     virtual void OnClose();  // name descriptive
@@ -158,7 +158,7 @@ private:
     int mPrevState;                                   // +0xD8C
     int mNextState;                                   // +0xD90
     int mUnkD94;                                      // +0xD94, never used
-    int mSkipExecute;                                 // +0xD98, skips one LoopExecute
+    int mSkipExecute;                                 // +0xD98, skips one Execute
     int mUnkD9C;                                      // +0xD9C, only set by the constructor
     int mUnkDA0;                                      // +0xDA0, never read
     int mMapDecided;                                  // +0xDA4

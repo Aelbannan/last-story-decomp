@@ -21,7 +21,7 @@ TownTpcLoader* TownTpcLoader::SetTask(atn::Task* parent, int x, int y, MapTask* 
 bool TownTpcLoader::Query() {
     if (mStep < 2) {
         if (mStep >= 1) {
-            GameScene* scene = GameTask::instance_->GetScene();
+            GameScene* scene = GameTask::instance_->GetCurrentScene();
             if (scene->mQueryState > 0) {
                 for (int i = 0; i < scene->mNpcSetPointList.size(); i++) {
                     atn::Vector3 position = scene->GetNpcPosition(i);

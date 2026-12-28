@@ -105,6 +105,7 @@ public:
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
     atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    int GetPlayerOrder(int index) const { return mPlayerTypes[index]; }  // inlined, name in LastWorld_tools.rso
     static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
     PlayerEquipInfo& GetEquipInfo(int no) { return mEquipInfos[no]; }  // 0x801D80A0

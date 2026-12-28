@@ -38,7 +38,7 @@ void ShakeCamera::Start() {
     ScriptTrigger(&param);
 }
 
-void ShakeCamera::LoopExecute() {
+void ShakeCamera::Execute() {
     if (mState == STATE_OFF) {
         return;
     }

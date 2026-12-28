@@ -67,7 +67,7 @@ bool MiniMapTask::Query() {
     return false;
 }
 
-void MiniMapTask::LoopExecute() {
+void MiniMapTask::Execute() {
     for (unsigned int i = 0; i < mCharaIcons.size(); i++) {
         int iconNo = mCharaIcons[i].mIconNo;
         mIcons[iconNo].mPosition = mCharaIcons[i].mChara->mPosition;

@@ -172,7 +172,7 @@ void D2AMpMenuFriendRoom::UpdateStart() {
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
 
-void D2AMpMenuFriendRoom::LoopExecute() {
+void D2AMpMenuFriendRoom::Execute() {
     switch (mState) {
     case STATE_START:
         UpdateStart();

@@ -132,7 +132,7 @@ int ControlChant::Execute() {
             mRadius = skill->mEffect.mRadius;
             if (skill->mLaunchKind == 4) {
                 mTarget = mOwner;
-                mCursorPosition = mOwner->GetPosition() + mOwner->GetFront() * 0.1f;
+                mCursorPosition = mOwner->GetPosition() + mOwner->GetDirection() * 0.1f;
             } else {
                 mTarget = 0;
             }
@@ -147,7 +147,7 @@ int ControlChant::Execute() {
                 mCursorPosition = mTarget->GetPosition();
             }
             if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4) {
-                mCursorPosition = mBasePosition + mOwner->GetFront() * 0.1f;
+                mCursorPosition = mBasePosition + mOwner->GetDirection() * 0.1f;
             }
         } else if (mChantFrame >= mChantTime || (skill != 0 && mChantFrame >= skill->mCastTime)) {
             mMagicNext = true;
@@ -242,7 +242,7 @@ int ControlChant::Execute() {
     }
     if (mOwner->mType != CharaTask::TYPE_PLAYER && !(atn::Abs(way.GetSquareLength()) < FLT_EPSILON)) {
         way.Normalize();
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         rotation.y = atn::GetRotationFromDirection(way).y;
         mOwner->SetRotation(rotation);
     }
@@ -512,7 +512,7 @@ int ControlMagic::Execute() {
                         }
                     }
                 }
-                atn::Vector3 front(mOwner->GetFront());
+                atn::Vector3 front(mOwner->GetDirection());
                 front.y += 3.0f;
                 front.Normalize();
                 int num = skill->mId == 6042 ? 6 : 4;
@@ -525,7 +525,7 @@ int ControlMagic::Execute() {
                     atn::Vector3 way;
                     way = front;
                     float rate = (i - 0.5f * (num - 1)) / (0.5f * (num - 1));
-                    way.Transform(atn::RotMatrix(mOwner->GetFront(), (float)M_PI / 4.0f * rate));
+                    way.Transform(atn::RotMatrix(mOwner->GetDirection(), (float)M_PI / 4.0f * rate));
                     homing.mStraightTime = rand() % 5 + 15;
                     homing.mTargetNode = atn::crc32(nodes[i]);
                     BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, Bullet::FLAG_ONLY_CHARAS, 0, 0.0f,
@@ -571,11 +571,11 @@ int ControlMagic::Execute() {
                     BattleTask::instance_->PopupDamage(result, mTarget->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f),
                                                        mOwner, mTarget, 0, 1);
                 } else {
-                    Battle::ApplySkillGround(&result, skill, mOwner, mTargetPosition, mOwner->GetDirection(), 0);
+                    Battle::ApplySkillGround(&result, skill, mOwner, mTargetPosition, mOwner->GetRotation(), 0);
                 }
                 if (skill->mEffectId != 0) {
                     BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, 0, mOwner->GetPosition(),
-                                                        mOwner->GetDirection(), 1.0f,
+                                                        mOwner->GetRotation(), 1.0f,
                                                         atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     BattleTask::instance_->PlayExplodeSe(skill->mEffectId, mOwner->GetPosition(), 1.0f);
                 }

@@ -23,7 +23,7 @@ public:
     explicit GameChoiceWindow(atn::Task* parent);
     virtual ~GameChoiceWindow();  // slot 0, 0x803B443C
     virtual bool Query();         // slot 1, 0x803B4494
-    virtual void LoopExecute();   // slot 2, 0x803B4564
+    virtual void Execute();       // slot 2, 0x803B4564
 
     // The names of the methods are descriptive.
     static GameChoiceWindow* SetTask(atn::Task* parent);  // inlined in 0x803B5470

@@ -70,7 +70,7 @@ void SkeltonsMirror::Start() {
     mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 
-void SkeltonsMirror::LoopExecute() {
+void SkeltonsMirror::Execute() {
     if (mState == 0) {
         Start();
     }

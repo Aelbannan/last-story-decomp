@@ -154,7 +154,7 @@ bool Em005DoppelGanger::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
         mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
         mMissingMotionFlags |= CharaParamBase::FLAG_NO_KYORO;
-        const GameScene* scene = GameTask::instance_->GetScene();
+        const GameScene* scene = GameTask::instance_->GetCurrentScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -218,7 +218,7 @@ bool Em005DoppelGanger::Query() {
     return false;
 }
 
-void Em005DoppelGanger::LoopExecute() {
+void Em005DoppelGanger::Execute() {
     if (mIsFirstFrame != 0) {
         mIsFirstFrame = 0;
         GameTask::Order()->SetGlobalFlag(217, 3, 0);
@@ -914,7 +914,7 @@ int ControlCall::Execute() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em005_DoppelGanger" (0x80743BF4) and "DebugDisp" behind those of
-// LoopExecute, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not
+// Execute, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not
 // proven.
 void Em005DoppelGanger::SetMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em005_DoppelGanger");

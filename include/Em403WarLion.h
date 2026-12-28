@@ -39,7 +39,7 @@ public:
 
     virtual ~Em403WarLion();                             // slot 0  0x80322E10
     virtual bool Query();                                // slot 1  0x80322F74
-    virtual void LoopExecute();                          // slot 2  0x80323690
+    virtual void Execute();                              // slot 2  0x80323690
     virtual void Draw();                                 // slot 3  0x80323C6C
     virtual void UpdateCollision();                      // slot 6  0x80325BA0
     virtual void ControlMotion();                        // slot 7  0x803252E0

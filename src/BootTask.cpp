@@ -29,7 +29,7 @@ bool BootTask::Query() {
             SetConfig::instance_->LoadSoundMode();
         }
         LoadMapEnvSe();
-        atn::AudioDevice::Order()->SetSoundHeap(GetBootSoundHeapSize());
+        atn::AudioDevice::Order()->SetSoundHeap(GameSoundControl::GetSoundHeapSizeDungeon());
         mState = 1;
         /* fallthrough */
     case 1:
@@ -42,7 +42,7 @@ bool BootTask::Query() {
     return mState == 3;
 }
 
-void BootTask::LoopExecute() {
+void BootTask::Execute() {
     DeleteTask();
     atn::SequenceControl::m_pSequenceControl->SetNextId(atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mStartSequence.c_str()));
 }

@@ -66,7 +66,7 @@ public:
     ChickenManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040D244
     virtual ~ChickenManager();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void ParseFile();
 
@@ -75,7 +75,7 @@ public:
     // Inlined in UpdateWalk, UpdateFly and Query: the first chicken near the position. The names are descriptive.
     Unit* FindNear(const Unit* unit);
 
-    void Reset() {  // inlined in LoopExecute, the name is descriptive
+    void Reset() {  // inlined in Execute, the name is descriptive
         for (int i = 0; i < mUnitNum; i++) {
             mUnits[i].PlaceRandom();
         }
@@ -85,7 +85,7 @@ private:
     // Values of mState2, the names are descriptive.
     enum { STATE_ACTIVE = 0, STATE_FAR = 1, STATE_RESET = 2 };
 
-    void PlaySE(const char* name);  // inlined in LoopExecute, the name is descriptive
+    void PlaySE(const char* name);  // inlined in Execute, the name is descriptive
 
     bool mModelRequested;            // +0xF4, are the models requested
     char mModelName[256];            // +0xF5

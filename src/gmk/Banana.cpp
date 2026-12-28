@@ -65,7 +65,7 @@ void Banana::Start() {
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
 }
 
-void Banana::LoopExecute() {
+void Banana::Execute() {
     if (mState == STATE_OFF || mPoint->mEnable == 0) {
         return;
     }

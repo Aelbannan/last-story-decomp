@@ -24,7 +24,7 @@ public:
     explicit D2AMpMenuCockpit(atn::Task* parent);  // 0x804B4CB8
     virtual ~D2AMpMenuCockpit();                   // slot 0, 0x804B4F70
     virtual bool Query();                          // slot 1, 0x804B4FE0
-    virtual void LoopExecute();                    // slot 2, 0x804B5320
+    virtual void Execute();                        // slot 2, 0x804B5320
     virtual void Draw();                           // slot 3, 0x804B5494
     virtual void Slot5();                          // slot 5, 0x804B6984
     virtual void OnClose();                        // slot 6, 0x804B531C, name descriptive

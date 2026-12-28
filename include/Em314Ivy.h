@@ -36,7 +36,7 @@ public:
 
     virtual ~Em314Ivy();                                  // slot 0  0x80310458
     virtual bool Query();                                 // slot 1  0x803104D4
-    virtual void LoopExecute();                           // slot 2  0x80310EF8
+    virtual void Execute();                               // slot 2  0x80310EF8
     virtual void Draw();                                  // slot 3  0x80311090
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x8031348C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x803111AC

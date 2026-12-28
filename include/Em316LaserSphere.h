@@ -34,7 +34,7 @@ public:
     // The destructor (slot 0, 0x8031AF88) is not declared: it stands behind vector<unsigned long>::insert, where
     // the compiler puts one that it makes itself; one written in the class would come before it.
     virtual bool Query();                                 // slot 1  0x803165EC
-    virtual void LoopExecute();                           // slot 2  0x80316A68
+    virtual void Execute();                               // slot 2  0x80316A68
     virtual void Draw();                                  // slot 3  0x80317040
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80317110
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80317188

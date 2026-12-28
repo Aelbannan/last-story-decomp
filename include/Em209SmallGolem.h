@@ -29,7 +29,7 @@ public:
 
     virtual ~Em209SmallGolem();                           // slot 0  0x802CD2E4
     virtual bool Query();                                 // slot 1  0x802CD3BC
-    virtual void LoopExecute();                           // slot 2  0x802CD73C
+    virtual void Execute();                               // slot 2  0x802CD73C
     virtual void Draw();                                  // slot 3  0x802CE42C
     virtual int CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix,
                                            const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);  // slot 5  0x802CFE78

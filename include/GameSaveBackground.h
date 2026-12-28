@@ -17,7 +17,7 @@ public:
     }
     virtual ~GameSaveBackground();  // slot 0, 0x803B8FE8
     virtual bool Query();           // slot 1, 0x803B8D10
-    virtual void LoopExecute();     // slot 2, 0x803B8D3C
+    virtual void Execute();         // slot 2, 0x803B8D3C
 
     static GameSaveBackground* SetTask(atn::Task* parent);  // 0x803B8C6C
 

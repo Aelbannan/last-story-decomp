@@ -31,7 +31,7 @@ public:
 
     virtual ~Em206EggMonster() {}                         // slot 0  0x802C7AA8
     virtual bool Query();                                 // slot 1  0x802C0F28
-    virtual void LoopExecute();                           // slot 2  0x802C1208
+    virtual void Execute();                               // slot 2  0x802C1208
     virtual void ControlMotion();                         // slot 7  0x802C2B68
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802C25C4
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802C2944
@@ -51,9 +51,9 @@ public:
     void UpdateWalk();  // 0x802C3EDC, name descriptive
     void UpdateSwing();  // 0x802C42D4, name descriptive: updates ACTION_MODE_SWING
     void UpdateJump();  // 0x802C4480, name descriptive: updates ACTION_MODE_JUMP
-    void ControlEndNearTarget();                                // inlined in LoopExecute, descriptive name
-    void ControlWeb();                                          // inlined in LoopExecute, descriptive name
-    void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in LoopExecute, descriptive name
+    void ControlEndNearTarget();                                // inlined in Execute, descriptive name
+    void ControlWeb();                                          // inlined in Execute, descriptive name
+    void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in Execute, descriptive name
     void StartThrow();                                          // 0x802C4858, name descriptive: starts to throw at mTarget
     void StartDeath();                                          // 0x802C4B70, name descriptive: starts to die
     void DamageGimmicks(int damage, float distance, float angle);  // 0x802C4E80, name descriptive: damages gimmicks in front of it

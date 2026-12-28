@@ -81,7 +81,7 @@ bool GimmickManager::Query() {
     return false;
 }
 
-void GimmickManager::LoopExecute() {
+void GimmickManager::Execute() {
     if (mSeTableLoading != 0) {
         if (mLoadSeTableTask->IsQueriedTask()) {
             mLoadSeTableTask->DeleteTask();

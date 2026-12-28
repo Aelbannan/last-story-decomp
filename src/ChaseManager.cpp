@@ -166,7 +166,7 @@ bool ChaseManager::Query() {
            !mArrowEffs[1].IsLoading() && !mNearEffs[0].IsLoading() && !mNearEffs[1].IsLoading();
 }
 
-void ChaseManager::LoopExecute() {
+void ChaseManager::Execute() {
     if (mState != STATE_STOPPED && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetCameraTarget(0);

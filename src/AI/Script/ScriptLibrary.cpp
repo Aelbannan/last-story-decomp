@@ -322,7 +322,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
 
 int GetScriptMoveSpeed() { return 100.0f * gScriptChara->GetMoveSpeed(); }
 
-void SetScriptMoveSpeed(int speed) { gScriptChara->mMoveSpeed = speed / 100.0f; }
+void SetScriptMoveSpeed(int speed) { gScriptChara->SetMoveSpeed(speed / 100.0f); }
 
 void PlayScriptMotion(const char* name, const CharaTask* chara) {
     if (chara != 0) {

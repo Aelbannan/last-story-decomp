@@ -235,6 +235,6 @@ int MovieData::check() const {
     return 1;
 }
 
-void MovieTask::LoopExecute() {}
+void MovieTask::Execute() {}
 
 }  // namespace Event

@@ -44,7 +44,7 @@ EffectManager::~EffectManager() {
     instance_ = 0;
 }
 
-void EffectManager::LoopExecute() {
+void EffectManager::Execute() {
     UpdateEfpInfo(0, 0, -1);
     UpdateEff();
 }

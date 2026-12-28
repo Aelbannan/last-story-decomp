@@ -163,7 +163,7 @@ void Em306GurgBeast::ReadParameter(const char* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em306GurgBeast::LoopExecute() {
+void Em306GurgBeast::Execute() {
     if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
@@ -217,7 +217,7 @@ void Em306GurgBeast::LoopExecute() {
 }
 
 // The capsule reaches from the body to the tail. The orders of the strings and constants show that it
-// is no inline member and stands behind LoopExecute.
+// is no inline member and stands behind Execute.
 void Em306GurgBeast::UpdateColliCapsule() {
     mColliSphere.mRadius = mCollisionRadius;
     mColliSphere.mCenter = mPosition + mColliOffset;
@@ -506,7 +506,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRidingPlayer->SetControlMode(CONTROL_MODE_PLAYER);
                 mRidingPlayer->StopMove();
                 mRidingPlayer->mAttachMatrix = 0;
-                atn::Vector3 move = mRidingPlayer->GetFront();
+                atn::Vector3 move = mRidingPlayer->GetDirection();
                 move.Transform(atn::RotMatrixY(PI));
                 move *= 2.0f;
                 mRidingPlayer->mVelocity = move;
@@ -525,7 +525,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
                 mRider->mSightControl.ClearTarget(0.3f);
-                atn::Vector3 move = mRider->GetFront();
+                atn::Vector3 move = mRider->GetDirection();
                 move.Transform(atn::RotMatrixY(PI));
                 move *= 2.0f;
                 mRider->mVelocity = move;
@@ -696,7 +696,7 @@ void Em306GurgBeast::UpdateAction() {
 void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power) {
     atn::Vector3 position(mPosition);
     atn::Vector3 rotation(mRotation);
-    atn::Vector3 front = GetFront();
+    atn::Vector3 front = GetDirection();
     float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep();
     angle = MIN(PI / 2.0f, MAX(-PI / 2.0f, angle));
@@ -775,7 +775,7 @@ void Em306GurgBeast::SelectRiddenMotion() {
     if (mMoveLength > 0.3f) {
         atn::Vector3 direction(mVelocity.x, 0.0f, mVelocity.z);
         direction.Normalize();
-        atn::Vector3 front = GetFront();
+        atn::Vector3 front = GetDirection();
         if (direction.Dot(front) < (float)cos(PI / 4.0f)) {
             mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -844,7 +844,7 @@ void Em306GurgBeast::GetOff(int release) {
         mRidingPlayer->StopMove();
         mRidingPlayer->mAttachMatrix = 0;
         // It jumps off to the left side.
-        atn::Vector3 move = mRidingPlayer->GetFront();
+        atn::Vector3 move = mRidingPlayer->GetDirection();
         move.Transform(atn::RotMatrixY(-PI / 2.0f));
         move *= 5.0f;
         mRidingPlayer->mVelocity = move;

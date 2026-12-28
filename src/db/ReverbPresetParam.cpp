@@ -53,7 +53,7 @@ void LoadReverbPresetParam() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && (int)strlen(cell) != 0) {
             db::ReverbPresetParam* param = &sPresets[index];
-            param->mId = atoi(csv.GetCell());
+            param->mId = atoi(csv.GetCurrentCell());
             param->mFusedMode = GetFusedMode(csv.GetNextCell());
             param->mFusedTime = atn::atof(csv.GetNextCell());
             param->mFilter = atn::atof(csv.GetNextCell());

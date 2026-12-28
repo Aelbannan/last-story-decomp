@@ -36,7 +36,7 @@ inline int InteractionSpot::GetNearestPoint(const CharaTask* chara) const {
 void InteractionSpot::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     mInteractionPoints[0] = scene->FindInteractionPoint(mPoint->mIntParams[0]);
     mInteractionPoints[1] = scene->FindConnectSecond(mInteractionPoints[0]);
     if (mInteractionPoints[1] == 0) {
@@ -46,7 +46,7 @@ void InteractionSpot::Start() {
     SetState(0);
 }
 
-void InteractionSpot::LoopExecute() {
+void InteractionSpot::Execute() {
     bool cancel = !IsActive();
     if (!cancel) {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
@@ -105,7 +105,7 @@ void InteractionSpot::LoopExecute() {
     }
 }
 
-// Removed by the linker. Reconstructed from the constant 1.0f at 0x8088670C, which stands between those of LoopExecute
+// Removed by the linker. Reconstructed from the constant 1.0f at 0x8088670C, which stands between those of Execute
 // and 0x8042917C, and from MeetingSpot::SetCharaMotion, which stands at the same place there. That one
 // has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
 void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
@@ -166,7 +166,7 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         float distSq = diff.GetSquareLength();
         if (distSq < 22500.0f && distSq > bestDistSq) {
             diff.Normalize();
-            atn::Vector3 dir = npc->GetFront();
+            atn::Vector3 dir = npc->GetDirection();
             if (diff.Dot(dir) > 0.70710677f) {
                 bestDistSq = distSq;
                 best = npc;

@@ -89,7 +89,7 @@ void CharaLight::Start() {
     ScriptTrigger(&param);
 }
 
-void CharaLight::LoopExecute() {
+void CharaLight::Execute() {
     if (mState == 0) {
         Start();
     }

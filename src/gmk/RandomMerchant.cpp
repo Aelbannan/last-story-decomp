@@ -109,7 +109,7 @@ inline void RandomMerchant::SetItem(int itemId, int num, int price) {
     mPrice = price;
 }
 
-void RandomMerchant::LoopExecute() {
+void RandomMerchant::Execute() {
     if (mMerchantState >= 2) {
         if (mCharaSet[mCharaIndex].mGimmick != 0) {
             atn::Vector3 offset(0.0f, 0.0f, -3.0f);

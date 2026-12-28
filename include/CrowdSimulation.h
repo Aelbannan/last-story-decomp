@@ -45,7 +45,7 @@ public:
     CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB9B0
     virtual ~CrowdSimulation();                                              // slot 0 0x801EBD80
     virtual bool Query();                                                    // slot 1 0x801EBE34
-    virtual void LoopExecute();                                              // slot 2 0x801EBE38
+    virtual void Execute();                                                  // slot 2 0x801EBE38
     virtual void Draw();                                                     // slot 3 0x801EC154
 
     static CrowdSimulation* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB93C

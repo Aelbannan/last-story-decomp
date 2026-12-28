@@ -25,7 +25,7 @@ public:
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0
     virtual ~D2AMpMenuFriend();                   // slot 0, 0x804B6D4C
     virtual bool Query();                         // slot 1, 0x804B6DFC
-    virtual void LoopExecute();                   // slot 2, 0x804B7920
+    virtual void Execute();                       // slot 2, 0x804B7920
     virtual void Draw();                          // slot 3, 0x804B8A80
     virtual void OnOpen();                        // slot 5, 0x804B76EC, name descriptive
     virtual void OnClose();                       // slot 6, 0x804B76F0, name descriptive
@@ -83,7 +83,7 @@ private:
     int mUnk2C4;                                      // +0x2C4, never used
     int mTop;                                         // +0x2C8, number of friends above the window
     int mArrowTimes[ARROW_NUM];                       // +0x2CC, flashing of the arrows of the digit, -1 for none
-    int mSkip;                                        // +0x2D4, skips one LoopExecute
+    int mSkip;                                        // +0x2D4, skips one Execute
     int mUnk2D8;                                      // +0x2D8, only set by the constructor
     int mUnk2DC;                                      // +0x2DC, only set by the constructor
     int mCursor;                                      // +0x2E0, 0 for the own line, which adds a friend

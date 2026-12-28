@@ -104,7 +104,7 @@ inline void CosEditBase::ShowCharas() {
 }
 
 // 0x801CD210
-void CosEditBase::LoopExecute() {
+void CosEditBase::Execute() {
     SetupLayouts();
     if (mLoadings.size() != 0) {
         atn::Loader::sInstance->SetNowLoading(0);

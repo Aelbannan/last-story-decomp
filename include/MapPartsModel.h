@@ -16,7 +16,7 @@ public:
     MapPartsModel(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049BAAC, inlined in Create
     virtual ~MapPartsModel();                                      // slot 0, 0x8049C350
     virtual bool Query();                                          // slot 1, 0x8049C3C0
-    virtual void LoopExecute();                                    // slot 2, 0x8049C454, empty
+    virtual void Execute();                                        // slot 2, 0x8049C454, empty
     virtual void Draw();                                           // slot 3, 0x8049C458
     virtual bool IsHideBirdView(const atn::Vector3& pos);          // slot 6, 0x8049C8A8
     virtual atn::AABB MakeBox(atn::AABBTree* tree);                // slot 7, 0x8049C688

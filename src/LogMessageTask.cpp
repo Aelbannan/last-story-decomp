@@ -35,7 +35,7 @@ bool LogMessageTask::Query() {
     return true;
 }
 
-void LogMessageTask::LoopExecute() {
+void LogMessageTask::Execute() {
     for (LogMessage* it = mMessages.begin(); it != mMessages.end();) {
         it->mFrame++;
         if (Config::instance_->mLogMessageMode == 2 && it->mFrame > 150) {

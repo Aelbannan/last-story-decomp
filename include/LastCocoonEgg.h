@@ -34,7 +34,7 @@ public:
 
     virtual ~LastCocoonEgg();                             // slot 0, 0x80453570
     virtual bool Query();                                 // slot 1, 0x8045374C
-    virtual void LoopExecute();                           // slot 2, 0x804541A0
+    virtual void Execute();                               // slot 2, 0x804541A0
     virtual void Draw();                                  // slot 3, 0x8045456C
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13, 0x804549E8
     virtual void DamagedSub(AttackInfo& info);            // slot 14, 0x804549F8

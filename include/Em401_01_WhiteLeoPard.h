@@ -27,7 +27,7 @@ public:
 
     virtual ~Em401_01_WhiteLeoPard();                     // slot 0  0x8031EC5C
     virtual bool Query();                                 // slot 1  0x8031ECDC
-    virtual void LoopExecute();                           // slot 2  0x8031F654
+    virtual void Execute();                               // slot 2  0x8031F654
     virtual void Draw();                                  // slot 3  0x8031F810
     virtual void UpdateCollision();                       // slot 6  0x80321BCC
     virtual void ControlMotion();                         // slot 7  0x8032130C

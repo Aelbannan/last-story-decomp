@@ -309,7 +309,7 @@ static int GetSceneLevel() {
     return 4;
 }
 
-void NewCampPartsMapSelect::LoopExecute() {
+void NewCampPartsMapSelect::Execute() {
     mAnimeFrame += 1.0f;
     if (mAnimeFrame > 35.0f) {
         mAnimeFrame = 6.0f;
@@ -834,7 +834,7 @@ void NewCampPartsMapSelect::ExecutePage() {
             } else if (30.0f <= mLeaveFrame) {
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->mFadeCapture->SetLayer(18);
-                    GameTask::instance_->mFadeCapture->Capture();
+                    GameTask::instance_->mFadeCapture->CaptureScreen();
                     mGoToMapNext = true;
                 }
             }

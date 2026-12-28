@@ -32,7 +32,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
 
 void ModelDraw::DrawNodes(const NodeChunk* node) {
     int hasShadow = 1;
-    if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && RenderConfig::instance_->mShadow.mEnabled) ||
+    if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && RenderConfig::instance_->GetShadowParams().mEnabled) ||
         RenderConfig::instance_->mSelfShadow) {
         // Outside of the frustum of the shadow.
         if (RenderConfig::instance_->mCullShadowShaders && !RenderManager::instance_->mShadowCamera.mFrustum.IsInside(mSphere)) {

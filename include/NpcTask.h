@@ -13,7 +13,7 @@ public:
     NpcTask(atn::Task* parent, int charaId);  // passes 1 as the type of CharaTask
     virtual ~NpcTask();                       // slot 0, 0x80547D20
     virtual bool Query();                     // slot 1, 0x80547D9C
-    virtual void LoopExecute();               // slot 2, 0x80547DC4
+    virtual void Execute();                   // slot 2, 0x80547DC4
     virtual void Draw();                      // slot 3, 0x80547DF8
 
     static NpcTask* SetTask(atn::Task* parent, int charaId);  // 0x80547C2C

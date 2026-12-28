@@ -51,7 +51,7 @@ void ReinforcePoint::Start() {
     mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
 }
 
-void ReinforcePoint::LoopExecute() {
+void ReinforcePoint::Execute() {
     if (mChara == 0 || mChara->mRemote || !IsActive()) {
         if (mChara != 0 && mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE)) {
             mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_REINFORCE;
@@ -156,8 +156,8 @@ void ReinforcePoint::LoopExecute() {
             atn::Vector3 start = mPoint->mPosition;
             atn::Vector3 end = mPoint->mPosition;
             const gs::WarpPoint* point = 0;
-            if (GameTask::instance_->GetScene() != 0) {
-                point = GameTask::instance_->GetScene()->FindPoint(mPoint->mIntParams[6]);
+            if (GameTask::instance_->GetCurrentScene() != 0) {
+                point = GameTask::instance_->GetCurrentScene()->FindPoint(mPoint->mIntParams[6]);
             }
             if (point != 0) {
                 start = point->mPosition;

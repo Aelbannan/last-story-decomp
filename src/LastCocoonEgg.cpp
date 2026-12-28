@@ -176,7 +176,7 @@ bool LastCocoonEgg::Query() {
                                     CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         CreateMindows();
         if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
-            if (GameTask::Order()->GetScene() != 0) {
+            if (GameTask::Order()->GetCurrentScene() != 0) {
                 // Nothing is read from the file.
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
@@ -257,7 +257,7 @@ bool LastCocoonEgg::Query() {
     return false;
 }
 
-void LastCocoonEgg::LoopExecute() {
+void LastCocoonEgg::Execute() {
     SelectTarget();
     if (mDebugDisp != 0) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M') && mCatchState == 0) {
@@ -435,7 +435,7 @@ void LastCocoonEgg::UpdateMove() {
         float rate = mFloatTimer / 240.0f;
         float y = sinf(2.0f * (float)M_PI * rate);
         y *= 3.0f;
-        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(601);
+        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(601);
         if (point != 0) {
             mPosition = point->mPosition;
         } else {

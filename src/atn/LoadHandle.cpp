@@ -46,7 +46,7 @@ void LoadHandle::LoadRequestWait(const char* name) {
     LoadRequest(name);
     if (mCore != 0) {
         while (true) {
-            Loader::sInstance->LoopExecute();
+            Loader::sInstance->Execute();
             if (gWaitCallback != 0) {
                 gWaitCallback->CallAll();
             }

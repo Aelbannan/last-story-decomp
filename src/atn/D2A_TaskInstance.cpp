@@ -106,7 +106,7 @@ bool D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::Query() {
 }
 
 template <int VAR_MAX, int TEXT_MAX>
-void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::LoopExecute() {
+void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::Execute() {
     if (mVisible) {
         AdvanceTimer();
     }

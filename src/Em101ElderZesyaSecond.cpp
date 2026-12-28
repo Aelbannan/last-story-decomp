@@ -178,7 +178,7 @@ inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
     }
 }
 
-void Em101ElderZesyaSecond::LoopExecute() {
+void Em101ElderZesyaSecond::Execute() {
     mTarget = mAIData.mTarget;
     if (mTarget == 0) {
         mAIData.mTarget = mTarget = PlayerManager::instance_->GetCharaTop();

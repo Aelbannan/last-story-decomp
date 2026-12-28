@@ -101,7 +101,7 @@ bool LibraryTask::Query() {
     return true;
 }
 
-void LibraryTask::LoopExecute() {
+void LibraryTask::Execute() {
     if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0x34)) {
         LoadTable(mTable.GetBuffer(), mTable.GetSize(), 1);
     }
@@ -353,7 +353,7 @@ bool BookTask::Query() {
     return false;
 }
 
-void BookTask::LoopExecute() {
+void BookTask::Execute() {
     mFlashL = 0 > mFlashL - 1 ? 0 : mFlashL - 1;
     mFlashR = 0 > mFlashR - 1 ? 0 : mFlashR - 1;
     if (mState == STATE_READ) {

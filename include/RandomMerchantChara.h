@@ -25,7 +25,7 @@ public:
     }
     virtual ~RandomMerchantChara() {}                  // slot 0, 0x80432C90
     virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x80432C68
-    virtual void LoopExecute() { Update(); }           // slot 2, 0x80432C64
+    virtual void Execute() { Update(); }               // slot 2, 0x80432C64
     virtual void Draw() { DrawRegister(); }            // slot 3, 0x80432C60
 };
 

@@ -43,7 +43,7 @@ public:
     OnOff(atn::Task* parent, int id, int no);  // 0x803F75B8
     virtual ~OnOff();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

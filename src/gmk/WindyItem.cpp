@@ -134,7 +134,7 @@ inline void WindyItem::UpdateUnits() {
     }
 }
 
-void WindyItem::LoopExecute() {
+void WindyItem::Execute() {
     if (mState == 0) {
         if (mUnitNum > 0) {
             ClearUnits();
@@ -181,7 +181,7 @@ void WindyItem::LoopExecute() {
     GameTask* game = GameTask::instance_;
     if (game != 0 && player != 0 && game->mCamera.IsLookMode()) {
         float range = 600.0f;
-        if (mWindBox != 0 && mWindBox->mDirection.Dot(player->GetFront()) < 0.0f) {
+        if (mWindBox != 0 && mWindBox->mDirection.Dot(player->GetDirection()) < 0.0f) {
             range = 200.0f;
         }
         for (int i = 0; i < 8; i++) {

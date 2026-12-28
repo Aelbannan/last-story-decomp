@@ -148,7 +148,7 @@ bool BattleCharaTask::Query() {
 }
 
 // 0x800E2FE0
-void BattleCharaTask::LoopExecuteChara() {
+void BattleCharaTask::ExecuteChara() {
     mHideEndWait--;
     mTouchHelpWait = mTouchHelpWait - 1 < 0 ? 0 : mTouchHelpWait - 1;
     if (mNextAction.mCommand != BattleCharaTask::NextActionCommand::COMMAND_NONE && --mNextAction.mDelay < 0) {
@@ -337,7 +337,7 @@ void BattleCharaTask::LoopExecuteChara() {
             atn::Vector3 diff = mPosition - player->mPosition;
             if (fabsf(diff.y) >= 400.0f) {
                 SetDead();
-                StartKnockdown(-GetFront(), -1, 0);
+                StartKnockdown(-GetDirection(), -1, 0);
             }
         }
     }
@@ -362,7 +362,7 @@ void BattleCharaTask::UpdateAimTarget() {
     atn::ColliBase* colli = 0;
     int enemy = 0;
     int gimmick = 0;
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (GameTask::instance_->mCamera.GetMode() == GameCamera::MODE_SHOOT ||
         GameTask::instance_->mCamera.GetMode() == GameCamera::MODE_CROUCH) {
         const atn::Camera& camera = atn::RenderManager::instance_->GetCamera();
@@ -505,18 +505,18 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                     if (direction.GetSquareLength() > 0.001f) {
                                         direction.Normalize();
                                     } else {
-                                        direction = GetFront();
+                                        direction = GetDirection();
                                     }
                                     if (side == 3) {
-                                        if (direction.Dot(GetFront()) < 0.0f) {
+                                        if (direction.Dot(GetDirection()) < 0.0f) {
                                             kind = 0;
                                         }
                                     } else if (side == 2) {
-                                        if (direction.Dot(GetFront()) > 0.0f) {
+                                        if (direction.Dot(GetDirection()) > 0.0f) {
                                             mPosition += mHideDirection * 5.0f;
                                         }
                                     } else if (side == 1) {
-                                        if (direction.Dot(GetFront()) > 0.0f) {
+                                        if (direction.Dot(GetDirection()) > 0.0f) {
                                             mPosition += mHideDirection * -5.0f;
                                         }
                                     }
@@ -953,7 +953,7 @@ void BattleCharaTask::ExecActionMode() {
 void BattleCharaTask::StartDiveByStick() {
     atn::Vector3 stick(0.0f, 0.0f, 1.0f);
     stick.Transform(atn::RotMatrixY(GetStickRotation().y));
-    atn::Vector3 front = GetFront();
+    atn::Vector3 front = GetDirection();
     float limit = cos(atn::math::DegreeToRadian(30.0f));
     if (front.Dot(stick) < limit || SwapWithFrontChara(front) == 0) {
         int mode = Config::instance_->mSurround.mMode;
@@ -1524,7 +1524,7 @@ void BattleCharaTask::CheckAttractHateButton() {
                     int num = targets.size() < 7 ? 7 : targets.size();
                     int hitId = BattleTask::instance_->GetHitId();
                     for (int i = 0; i < num; i++) {
-                        atn::Vector3 direction = GetFront() * atn::RotMatrixY(i * (2.0f * (float)M_PI / num));
+                        atn::Vector3 direction = GetDirection() * atn::RotMatrixY(i * (2.0f * (float)M_PI / num));
                         direction.y += 0.4f;
                         if (targets.size() != 0) {
                             HomingParam homing;
@@ -1817,7 +1817,7 @@ void BattleCharaTask::ChantSelectedSkill() {
     }
     position += offset;
     if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4) {
-        position = mPosition + GetFront() * 0.1f;
+        position = mPosition + GetDirection() * 0.1f;
     }
     if (mCrouch) {
         GameTask::instance_->mCamera.SetMode(GameCamera::MODE_SHOOT);
@@ -2035,7 +2035,7 @@ void BattleCharaTask::ExecNextAction() {
                     } else if (!mIsComPlayer && ClimbOverGuard(mPosition, mVelocity, &guard)) {
                         if (mAIData.mActMode == CharaAIData::ACT_NEAR_ATTACK && mAIData.mActModeSub == 1 &&
                             mAIData.mTargetGimmick == 0 && mAIData.mTarget != 0) {
-                            mHideDirection = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+                            mHideDirection = GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                             mActionMode = ACTION_MODE_ATTACK;
                             if (BattleTask::instance_ != 0) {
                                 mHitId = BattleTask::instance_->GetHitId();
@@ -2314,7 +2314,7 @@ void BattleCharaTask::Die() {
 // 0x800EB4AC
 void BattleCharaTask::ExecAiShoot() {
     if (mCtrlMode != CONTROL_MODE_PROGRAM && mMainArms != 0 && mMainArms->mCategory == ArmsParam::CATEGORY_CROSSBOW) {
-        atn::Vector3 direction = GetFront();
+        atn::Vector3 direction = GetDirection();
         atn::Vector3 position;
         atn::Vector3 goal;
         atn::Vector3 look;

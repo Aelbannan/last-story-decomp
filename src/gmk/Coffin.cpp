@@ -155,7 +155,7 @@ void Coffin::Start() {
     ScriptTrigger(&param);
 }
 
-void Coffin::LoopExecute() {
+void Coffin::Execute() {
     if (mState == STATE_INIT) {
         Start();
     } else if (mState == STATE_OPEN_REQUEST) {

@@ -51,7 +51,7 @@ void Courtyard::Start() {
     ScriptTrigger(&param);
 }
 
-void Courtyard::LoopExecute() {
+void Courtyard::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

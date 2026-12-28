@@ -27,7 +27,7 @@ MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab& csv)
     mWaves[1].mPeriod = 0.7f;
     mWaves[1].mPhase = atn::math::DegreeToRadian(70.0f);
 
-    const char* option = csv.GetCell();
+    const char* option = csv.GetCurrentCell();
     do {
         if (strcmp(option, "WAVE") == 0) {
             int no = atn::atoi(csv.GetNextCell());
@@ -62,7 +62,7 @@ bool MapPartsOcean::Query() {
     return false;
 }
 
-void MapPartsOcean::LoopExecute() {
+void MapPartsOcean::Execute() {
     float height[2];
     for (int i = 0; i < 2; i++) {
         height[i] = mWaves[i].mAmplitude * sinf(mTime * mWaves[i].mPeriod + mWaves[i].mPhase);
@@ -73,5 +73,5 @@ void MapPartsOcean::LoopExecute() {
         matrix->PreMultiply(mModel.mPose.mMtx);
     }
     mTime += 1.0f / 30.0f;
-    MapPartsModel::LoopExecute();
+    MapPartsModel::Execute();
 }

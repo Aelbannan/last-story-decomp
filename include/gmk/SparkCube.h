@@ -14,9 +14,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class SparkCube : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
-        STATE_INIT = 0,      // LoopExecute calls Start
+        STATE_INIT = 0,      // Execute calls Start
         STATE_NORMAL = 1,
         STATE_CHARGE = 2,    // waits for the explosion
         STATE_EXPLODED = 3,  // without collision until the return
@@ -27,7 +27,7 @@ public:
 
     virtual ~SparkCube();                                          // 0x80426260
     virtual bool Query();                                          // 0x80426344
-    virtual void LoopExecute();                                    // 0x804265E8
+    virtual void Execute();                                        // 0x804265E8
     virtual void Draw();                                           // 0x80426878
     virtual bool IsLoadingResource();                              // 0x8042693C
     virtual void ParseFile();                                      // 0x804269E0

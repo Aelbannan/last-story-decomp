@@ -9,7 +9,7 @@ CharaManager<PlayerTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
 }
 
 template <>
-void CharaManager<PlayerTask>::LoopExecute() {
+void CharaManager<PlayerTask>::Execute() {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mReloadTextures) {
@@ -147,7 +147,7 @@ CharaManager<EnemyTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
 }
 
 template <>
-void CharaManager<EnemyTask>::LoopExecute() {
+void CharaManager<EnemyTask>::Execute() {
     EnemyTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mReloadTextures) {
@@ -246,7 +246,7 @@ CharaManager<NpcTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
 }
 
 template <>
-void CharaManager<NpcTask>::LoopExecute() {
+void CharaManager<NpcTask>::Execute() {
     NpcTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mReloadTextures) {

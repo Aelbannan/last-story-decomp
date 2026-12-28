@@ -110,7 +110,7 @@ bool Em401_01_WhiteLeoPard::Query() {
     return false;
 }
 
-void Em401_01_WhiteLeoPard::LoopExecute() {
+void Em401_01_WhiteLeoPard::Execute() {
     mAttackWaitTimer++;
     if (!IsDead()) {
         SelectTarget();
@@ -316,7 +316,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     float distance = 1e16f;
-    GameScene* scene = GameTask::Order()->GetScene();
+    GameScene* scene = GameTask::Order()->GetCurrentScene();
     atn::Vector3 rotation = mRotation;
     atn::Vector3 difference = atn::constant::VEC3_ZERO;
     if (mAIData.mTarget != 0) {
@@ -709,7 +709,7 @@ void Em401_01_WhiteLeoPard::StartDash() {
     if (mDashTarget != 0) {
         mDashDirection = mDashTarget->mPosition - mPosition;
     } else {
-        mDashDirection = GetFront();
+        mDashDirection = GetDirection();
     }
     mDashDirection.y = 0.0f;
     mDashDistance = mDashDirection.GetLength();

@@ -223,7 +223,7 @@ inline void Em206CocoonMp::StartJump() {
     mModel.SetMotion(0, 0x168, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     mMoveStart = mPosition;
-    mMoveEnd = GameTask::instance_->GetScene()->FindPoint(500)->mPosition;
+    mMoveEnd = GameTask::instance_->GetCurrentScene()->FindPoint(500)->mPosition;
 }
 
 inline void Em206CocoonMp::StartRollEnd() {
@@ -284,7 +284,7 @@ bool Em206CocoonMp::Query() {
     return false;
 }
 
-void Em206CocoonMp::LoopExecute() {
+void Em206CocoonMp::Execute() {
     if (mCallToggle != mPrevCallToggle) {
         GameTask::instance_->SetLocalFlag(10, 1);
         mPrevCallToggle = mCallToggle;

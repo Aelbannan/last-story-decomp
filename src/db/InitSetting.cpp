@@ -42,7 +42,7 @@ void LoadInitSetting() {
                 if (strcmp(cell, "end") == 0) {
                     break;
                 }
-                int id = atoi(csv.GetCell());
+                int id = atoi(csv.GetCurrentCell());
                 int count = atoi(csv.GetNextCell());
                 if (id > 0 && count > 0) {
                     sSetting->mItems[num].mId = id;
@@ -62,7 +62,7 @@ void LoadInitSetting() {
                 if (strcmp(cell, "end") == 0) {
                     break;
                 }
-                int kind = atoi(csv.GetCell());
+                int kind = atoi(csv.GetCurrentCell());
                 int rate = atoi(csv.GetNextCell());
                 if (0 <= kind && kind < 10 && rate >= 0) {
                     sSetting->mDrop.mKindRates[kind] = rate;
@@ -79,11 +79,11 @@ void LoadInitSetting() {
                     break;
                 }
                 if (line == 0) {
-                    sSetting->mDrop.mWeaponRate = atn::atof(csv.GetCell());
+                    sSetting->mDrop.mWeaponRate = atn::atof(csv.GetCurrentCell());
                 } else if (line == 1) {
-                    sSetting->mDrop.mItemRate = atn::atof(csv.GetCell());
+                    sSetting->mDrop.mItemRate = atn::atof(csv.GetCurrentCell());
                 } else if (line == 2) {
-                    sSetting->mDrop.mItemRate2 = atn::atof(csv.GetCell());
+                    sSetting->mDrop.mItemRate2 = atn::atof(csv.GetCurrentCell());
                 }
                 line++;
             }

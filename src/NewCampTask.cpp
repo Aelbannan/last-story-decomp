@@ -226,7 +226,7 @@ bool NewCampTask::Query() {
     return false;
 }
 
-void NewCampTask::LoopExecute() {
+void NewCampTask::Execute() {
     if (mIsClosing != 0) {
         Close();
         mIsClosing = 0;
@@ -620,7 +620,7 @@ void NewCampTask::ChangePage(int page) {
 void NewCampTask::MapBackup::Save() {
     mScene = *atn::RenderManager::Order()->GetMainScene();
     mCamera = atn::RenderManager::Order()->mCamera;
-    mShadow = atn::RenderConfig::Order()->mShadow;
+    mShadow = atn::RenderConfig::Order()->GetShadowParams();
     mClearColor = atn::RenderConfig::Order()->mClearColor;
     mBloom = atn::RenderConfig::Order()->mBloom;
     mDof = atn::RenderConfig::Order()->mDof;

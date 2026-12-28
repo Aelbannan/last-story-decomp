@@ -66,7 +66,7 @@ bool StrapTask::Query() {
 }
 
 // 0x805A646C
-void StrapTask::LoopExecute() {
+void StrapTask::Execute() {
     switch (mState) {
         case STATE_SHOW: {
             bool isEnd = false;

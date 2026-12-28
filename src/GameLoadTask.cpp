@@ -49,7 +49,7 @@ static inline char* ReadFile(const char* name) {
     return buffer;
 }
 
-void GameLoadTask::LoopExecute() {
+void GameLoadTask::Execute() {
     if (mShowList == 0) {
         return;
     }
@@ -108,7 +108,7 @@ void GameLoadTask::LoopExecute() {
             break;
 
         case STATE_LOADING:
-            if (!mBackground->mIsRunning) {
+            if (!mBackground->IsProcessing()) {
                 mState = STATE_CLOSE;
             }
             break;

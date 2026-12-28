@@ -472,6 +472,6 @@ void Dialog::Draw() {
 Dialog::~Dialog() {}
 
 // 0x80229DEC
-void Dialog::LoopExecute() {}
+void Dialog::Execute() {}
 
 }  // namespace Event

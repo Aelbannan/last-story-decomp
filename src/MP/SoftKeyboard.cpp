@@ -171,7 +171,7 @@ void SoftKeyboard::ShowText() {
     }
 }
 
-void SoftKeyboard::LoopExecute() {
+void SoftKeyboard::Execute() {
     switch (mState) {
     case STATE_CLOSED:
         mLogo->Freeze();

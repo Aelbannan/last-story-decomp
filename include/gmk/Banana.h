@@ -11,7 +11,7 @@ namespace gmk {
 // States: 1 off, 2 lies on the ground, 3 flies away, 4 waits to come back.
 class Banana : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0,
         STATE_OFF = 1,
@@ -25,7 +25,7 @@ public:
     }
     virtual ~Banana();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

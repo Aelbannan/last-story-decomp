@@ -155,7 +155,7 @@ void Em309GhoulSimple::ReadParameter(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void Em309GhoulSimple::LoopExecute() {
+void Em309GhoulSimple::Execute() {
     if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
@@ -300,7 +300,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_ATTACK_ROLLING:
-            mMoveDirection = -GetFront();
+            mMoveDirection = -GetDirection();
             mMoveRotation.Set(0.0f, 0.0f, 0.0f);
             PlayMotion(330, 1.0f, 0.0f, 0, 1);
             mAction.mHitId = BattleTask::instance_->GetHitId();
@@ -689,7 +689,7 @@ bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
         return false;
     }
     float radius = mColliCapsule.GetRadius();
-    target = mDamageSpheres[1].mPosition + GetFront() * radius * 0.8f;
+    target = mDamageSpheres[1].mPosition + GetDirection() * radius * 0.8f;
     return true;
 }
 

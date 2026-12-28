@@ -34,7 +34,7 @@ bool MapPartsEfp::Query() {
     return !mEfp.IsLoading();
 }
 
-void MapPartsEfp::LoopExecute() {
+void MapPartsEfp::Execute() {
     switch (mPlayMode) {
     case 0:
         if (mPlayed != 0) {

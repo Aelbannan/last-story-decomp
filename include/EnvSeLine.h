@@ -12,7 +12,7 @@ public:
     EnvSeLine(atn::Task* parent, int index) : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_LINE) {}
     virtual ~EnvSeLine();                // slot 0 0x80361CA4
     virtual bool Query();                // slot 1 0x80361D50
-    virtual void LoopExecute();          // slot 2 0x80361D54
+    virtual void Execute();              // slot 2 0x80361D54
     virtual void Draw();                 // slot 3 0x8036205C
     virtual void ParseParam(atn::Csv* csv);  // slot 5 0x803614E8, list of segments
 

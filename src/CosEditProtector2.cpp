@@ -372,7 +372,7 @@ void CosEditProtector::ExecPartsSelect() {
             db::CostumeEditInfo* info = GetEditInfo(category);
             CostumeEditParam* param = GetEditParam(category);
             Protector* protector = GetEditChara()->mChara->GetProtector(category);
-            db::OptionList* list = GetOptionList(protector->mParam->mType, category);
+            db::OptionList* list = GetOptionList(protector->GetEquipParam()->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];
                 for (unsigned int i = 0; i < 3; i++) {
@@ -503,7 +503,7 @@ void CosEditProtector::ListParts() {
         Protector* protector = GetEditProtector(category);
         if (protector->mHidden == 0) {
             db::CostumeEditInfo* info = GetEditInfo(category);
-            db::OptionList* list = GetOptionList(protector->mParam->mType, category);
+            db::OptionList* list = GetOptionList(protector->GetEquipParam()->mType, category);
             for (int j = 0; j < list->mNum; j++) {
                 db::OptionName& option = list->mOptions[j];
                 if (option.mFree != 0) {
@@ -572,7 +572,7 @@ void CosEditProtector::UpdatePartsList(int index) {
             Protector* protector = GetEditProtector(category);
             CostumeEditParam* param = GetEditParam(category);
             db::CostumeEditInfo* info = GetEditInfo(category);
-            db::OptionList* options = GetOptionList(protector->mParam->mType, category);
+            db::OptionList* options = GetOptionList(protector->GetEquipParam()->mType, category);
             int optionNo = mPartsLines[page][no].mNumber;
             const db::OptionName* opt = &options->mOptions[optionNo];
             task->SetVariableString("item01", opt->mName.c_str());

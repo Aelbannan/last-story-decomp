@@ -36,7 +36,7 @@ bool TreasureBox::Query() {
     return false;
 }
 
-void TreasureBox::LoopExecute() {
+void TreasureBox::Execute() {
     if (mState == STATE_INIT) {
         Start();
     } else if (mState == STATE_OPEN_REQUEST) {

@@ -762,7 +762,7 @@ void BattleTask::ClearBattle() {
     ClearCharaData();
 }
 
-// Inlined in LoopExecute, the names are descriptive.
+// Inlined in Execute, the names are descriptive.
 inline void BattleTask::UpdateBullets() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
         mBullet[i].ClearEnded();
@@ -789,7 +789,7 @@ inline void BattleTask::UpdateUnkCBAC() {
 }
 
 // 0x800F3EF4
-void BattleTask::LoopExecute() {
+void BattleTask::Execute() {
     if (PlayerManager::instance_ == 0 || EnemyManager::instance_ == 0) {
         return;
     }
@@ -1612,7 +1612,8 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
         ApplyAttackHit(attacker, targets[i].mChara, targets[i].mNo, skill, hitId, time);
         if (mAttackInfo.mResult.IsDamage() && targets[i].mChara->GetDamageSphere(targets[i].mNo) != 0) {
             atn::Vector3 position = mAttackInfo.mHitPosition;
-            atn::Vector3 front = targets[i].mChara->GetDamageSphere(targets[i].mNo)->mPosition + targets[i].mChara->GetFront();
+            atn::Vector3 front = targets[i].mChara->GetDamageSphere(targets[i].mNo)->mPosition +
+                                 targets[i].mChara->GetDirection();
             if (attacker->mStatus.FindWeaponSP(40) != 0 || attacker->mStatus.FindBuffSP(40) != 0) {
                 int id = instance_->GetHitId();
                 Explode(attacker, db::GetSkill(9001), id, position, attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -1627,22 +1628,23 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                     int id = instance_->GetHitId();
                     Explode(attacker, db::GetSkill(9003), id,
                             target->GetDamageSphere(2)->mPosition - atn::Vector3(0.0f, target->GetDamageSphere(2)->mRadius, 0.0f) +
-                                target->GetFront(),
+                                target->GetDirection(),
                             attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 } else {
                     int id = instance_->GetHitId();
-                    Explode(attacker, db::GetSkill(9003), id, target->mPosition + target->GetFront(), attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                    Explode(attacker, db::GetSkill(9003), id, target->mPosition + target->GetDirection(), attacker->mRotation,
+                            0.0f, 0, 30, -1, -1, 1.0f);
                 }
             }
             if (attacker->mStatus.FindWeaponSP(52) != 0) {
-                PlayExplodeEfp(9005, 0, 0, 0, front, attacker->GetDirection(), 1.0f,
+                PlayExplodeEfp(9005, 0, 0, 0, front, attacker->GetRotation(), 1.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9005, front, 1.0f);
             }
             if (attacker->mStatus.FindWeaponSP(7) != 0 || attacker->mStatus.FindWeaponSP(8) != 0 ||
                 attacker->mStatus.FindWeaponSP(9) != 0) {
                 float distance = (attacker->mPosition - targets[i].mChara->mPosition).GetLength();
-                PlayExplodeEfp(9007, 0, 0, 0, attacker->GetPosition(), attacker->GetDirection(), distance / 30.0f,
+                PlayExplodeEfp(9007, 0, 0, 0, attacker->GetPosition(), attacker->GetRotation(), distance / 30.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9007, front, 1.0f);
                 atn::static_vector<const CharaTask*, 16> charas;
@@ -1773,7 +1775,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         }
     }
     float scale = 1.0f;
-    if (IsMagic(skill) && attacker != 0) {
+    if (db::IsMagicSkill(skill) && attacker != 0) {
         scale = attacker->GetSkillScale();
     }
     if (IsGimmickSkill(skill)) {
@@ -1957,7 +1959,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         }
     }
     if (effect != 0) {
-        PlayApplyEfp(skill->mEffectId, 0, 0, 0, attacker->GetPosition(), attacker->GetDirection(), 1.0f,
+        PlayApplyEfp(skill->mEffectId, 0, 0, 0, attacker->GetPosition(), attacker->GetRotation(), 1.0f,
                      atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         PlayExplodeSe(skill->mEffectId, attacker->GetPosition(), 1.0f);
     }
@@ -2073,7 +2075,7 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
     float nearest = 1e16f;
     float scale = 1.0f;
     int result = -1;
-    if (IsMagic(skill) && attacker != 0) {
+    if (db::IsMagicSkill(skill) && attacker != 0) {
         scale = attacker->GetSkillScale();
     }
     for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
@@ -2218,7 +2220,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     if (!(atn::Abs(mAttackInfo.mForce.GetSquareLength()) < FLT_EPSILON)) {
         mAttackInfo.mForce.Normalize();
     } else {
-        mAttackInfo.mForce = -target->GetFront();
+        mAttackInfo.mForce = -target->GetDirection();
     }
     mAttackInfo.mForce *= force;
     if (target->mSurrounded && mAttackInfo.mForce.GetSquareLength() > 0.01f) {
@@ -2274,7 +2276,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
     if (!(atn::Abs(mAttackInfo.mForce.GetSquareLength()) < FLT_EPSILON)) {
         mAttackInfo.mForce.Normalize();
     } else {
-        mAttackInfo.mForce = -target->GetFront();
+        mAttackInfo.mForce = -target->GetDirection();
     }
     mAttackInfo.mForce *= force;
     if (attacker != 0 && target->GetHide() && mAttackInfo.mSkill->mId == 313) {
@@ -3882,7 +3884,7 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
         if (chara->mAIData.mUnk114 == 1 || chara->mAIData.mUnk114 == 6) {
             return false;
         }
-        const gs::AiArea* area = GameTask::instance_->GetScene()->FindAiArea(chara->mAIData.mAreaID);
+        const gs::AiArea* area = GameTask::instance_->GetCurrentScene()->FindAiArea(chara->mAIData.mAreaID);
         if (area != 0 && area->mShootAreaID >= 0 && area->mShootAreaID != target->mAIData.mAreaID) {
             return false;
         }
@@ -5609,7 +5611,7 @@ bool BattleTask::CanShootArea(const CharaTask* a, const CharaTask* b) {
     if (a == 0 || b == 0 || !GameTask::instance_->IsShootAreaEnabled()) {
         return true;
     }
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return true;
     }
@@ -5888,13 +5890,13 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
         }
         for (int i = 0; i < 4; i++) {
             const Protector* equip = chara->GetProtector(i);
-            if (equip == 0 || equip->mParam == 0) {
+            if (equip == 0 || equip->GetEquipParam() == 0) {
                 continue;
             }
             for (int j = 0; j < 2; j++) {
-                const db::wp::SP& sp = equip->mParam->mSPs[j];
+                const db::wp::SP& sp = equip->GetEquipParam()->mSPs[j];
                 if (CheckSPCharaCondition(sp, chara)) {
-                    db::wp::BuffSP buff(&sp, (unsigned int)equip->mParam, chara, 1, 0);
+                    db::wp::BuffSP buff(&sp, (unsigned int)equip->GetEquipParam(), chara, 1, 0);
                     if (sp.mType == 29 || sp.mType == 31 || sp.mType == 33) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
@@ -6149,7 +6151,7 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
         break;
     case 5:
         if (chara != 0) {
-            chara->StartAvoid(-chara->GetFront() * 0.2f);
+            chara->StartAvoid(-chara->GetDirection() * 0.2f);
             const atn::Model* model = chara->GetModel();
             PlayApplyEfp(9009, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                          atn::Color(1.0f, 1.0f, 1.0f, 1.0f));

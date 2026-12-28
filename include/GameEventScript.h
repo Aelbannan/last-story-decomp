@@ -106,7 +106,7 @@ public:
     GameEventScript(GameScene* scene, const char* name, int mapType, int mapSubId);
     virtual ~GameEventScript();  // slot 0, 0x80394320
     virtual bool Query();        // slot 1, 0x80394BA4
-    virtual void LoopExecute();  // slot 2, 0x80398704
+    virtual void Execute();  // slot 2, 0x80398704
     virtual void Draw();         // slot 3, 0x8039BC6C
 
     static GameEventScript* SetTask(GameScene* scene, const char* name, int mapType, int mapSubId);  // 0x80393610

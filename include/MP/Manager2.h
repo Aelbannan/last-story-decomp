@@ -408,7 +408,7 @@ public:
 
     virtual ~Manager2();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     void SendLobbyData(PlayerInfo* player, int type);  // 0x804D8250, name descriptive: sends LobbyData of a player

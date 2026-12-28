@@ -32,7 +32,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     velocity.y *= 0.3f;
     mOwner->SetPushVelocity(velocity);
     int fromBehind = 0;
-    if (normal.Dot(mOwner->GetFront()) > cosf((float)M_PI / 6.0f)) {
+    if (normal.Dot(mOwner->GetDirection()) > cosf((float)M_PI / 6.0f)) {
         mRotation = atn::GetRotationFromDirection(normal);
         fromBehind = 1;
     } else {
@@ -126,7 +126,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     if (direction.GetSquareLength() > 0.0001f) {
         mRotation = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
-        mRotation = mOwner->GetFront();
+        mRotation = mOwner->GetDirection();
     }
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
@@ -582,7 +582,7 @@ int ControlGuarded::Execute() {
         result = 1;
     }
     if (mNoPush == 0 && model.GetMotionFrame(0) < 25.0f) {
-        atn::Vector3 back = -mOwner->GetFront();
+        atn::Vector3 back = -mOwner->GetDirection();
         mOwner->SetPushVelocity(back * 0.33f);
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
@@ -651,8 +651,8 @@ int ControlDamageLastOne::Execute() {
         } else if (model.mMotionSets[0].mMotionNo == 0x1DD) {
             if (model.GetMotionFrame(0) >= 23.0f) {
                 model.SetMotion(0, 0x30, 0.0f, 0, 1, 0.2f, 1);
-                atn::Vector3 velocity = mOwner->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
-                velocity = -mOwner->GetFront() * 6.0f - velocity * 2.0f;
+                atn::Vector3 velocity = mOwner->GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+                velocity = -mOwner->GetDirection() * 6.0f - velocity * 2.0f;
                 mOwner->SetPushVelocity(velocity);
             }
         }

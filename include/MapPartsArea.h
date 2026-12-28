@@ -27,7 +27,7 @@ public:
 
     virtual ~MapPartsArea();                         // slot 0, 0x804920D8
     virtual bool Query();                            // slot 1, 0x804923B4
-    virtual void LoopExecute();                      // slot 2, 0x80495EA8
+    virtual void Execute();                          // slot 2, 0x80495EA8
     virtual void Draw();                             // slot 3, 0x80495F78
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 5, 0x80495788
     virtual atn::AABB MakeBox(atn::AABBTree* tree);  // slot 7, 0x804961B4

@@ -133,7 +133,7 @@ void OnOff::Start() {
     ScriptTrigger(&param);
 }
 
-void OnOff::LoopExecute() {
+void OnOff::Execute() {
     if (mPoint != 0 && mPoint->mEnable == 0) {
         if ((mColliBox.GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
             mColliBox.ClearFlags(atn::ColliBase::FLAG_ACTIVE);

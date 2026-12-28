@@ -29,7 +29,7 @@ public:
     }
     virtual ~WaterLevel();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -43,7 +43,7 @@ public:
     static WaterLevel* SetTask(atn::Task* parent, int id, int no);  // 0x8042E36C
 
 private:
-    // Inlined in LoopExecute, which the order of the stack shows. The name is descriptive.
+    // Inlined in Execute, which the order of the stack shows. The name is descriptive.
     void UpdateColli() {
         const atn::Matrix3x4* mtx = mModel.GetNodeMatrix(mReflectPlaneNode);
         atn::Vector3 pos;

@@ -128,18 +128,18 @@ void CharaSightControl::Update() {
         }
         atn::Vector3 dir;
         if (mNeckNodeNo < 0) {
-            targetRot = mOwner->GetDirection();
+            targetRot = mOwner->GetRotation();
         } else {
             dir = targetPos - mOwner->GetModel()->GetNodeMatrix(mNeckNodeNo)->GetTranslation();
             if (dir.IsZero()) {
-                targetRot = mOwner->GetDirection();
+                targetRot = mOwner->GetRotation();
             } else {
                 dir.Normalize();
                 targetRot = atn::GetRotationFromDirection(dir);
             }
         }
         targetRot.Apply(atn::NormalizeAngle);
-        targetRot.y -= mOwner->GetDirection().y;
+        targetRot.y -= mOwner->GetRotation().y;
         targetRot.Apply(atn::NormalizeAngle);
         targetRot *= 0.7f;
         if (targetRot.x > 0.0f) {
@@ -178,11 +178,11 @@ void CharaSightControl::Update() {
         for (int i = 0; i < 2; i++) {
             atn::Vector3 dir;
             if (eyeNodeNo[i] < 0) {
-                eyeTargetRot[i] = mOwner->GetDirection();
+                eyeTargetRot[i] = mOwner->GetRotation();
             } else {
                 dir = eyeTargetPos - mOwner->GetModel()->GetNodeMatrix(eyeNodeNo[i])->GetTranslation();
                 if (dir.IsZero()) {
-                    eyeTargetRot[i] = mOwner->GetDirection();
+                    eyeTargetRot[i] = mOwner->GetRotation();
                 } else {
                     dir.Normalize();
                     eyeTargetRot[i] = atn::GetRotationFromDirection(dir);

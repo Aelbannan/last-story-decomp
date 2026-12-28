@@ -74,7 +74,7 @@ void Fireworks::Start() {
     ScriptTrigger(&param);
 }
 
-void Fireworks::LoopExecute() {
+void Fireworks::Execute() {
     if (mState == 0) {
         Start();
     }

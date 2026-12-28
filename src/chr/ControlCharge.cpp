@@ -70,9 +70,9 @@ ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vec
         mHasGoal = 1;
     } else {
         if (!IsTacViewWind()) {
-            mCursorPosition = mBasePosition + mOwner->GetFront() * (10.0f + mRadius);
+            mCursorPosition = mBasePosition + mOwner->GetDirection() * (10.0f + mRadius);
         } else {
-            mCursorPosition = mBasePosition + mOwner->GetFront() * 20.0f;
+            mCursorPosition = mBasePosition + mOwner->GetDirection() * 20.0f;
         }
         mHasGoal = 0;
     }
@@ -172,7 +172,7 @@ int ControlCharge::Execute() {
             if (mUseKey0 == 0 && mOwner->mCharaId == 1) {
                 TacView::Area wind;
                 wind.mKind = TacView::Area::KIND_AREA;
-                wind.mPosition = mOwner->GetPosition() + mOwner->GetFront() * 5.0f;
+                wind.mPosition = mOwner->GetPosition() + mOwner->GetDirection() * 5.0f;
                 wind.mRadius = 100.0f;
                 wind.mIsFixed = false;
                 TacView::GetInstance()->mArea = wind;
@@ -272,7 +272,7 @@ int ControlChargeAttackBase::IsHitFrame() { return mHitDone != 0 && mTimer > -6.
 void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal) {
     atn::Vector3 direction(goal - start);
     if (GetSquareLengthXZ(direction) < 0.00001f) {
-        goal += owner->GetFront() * 0.01f;
+        goal += owner->GetDirection() * 0.01f;
         return;
     }
     direction.Normalize();
@@ -345,7 +345,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
         if (i == 0) {
             offset.Set(0.0f, 0.0f, 0.0f);
         } else {
-            offset = owner->GetFront();
+            offset = owner->GetDirection();
             offset.Transform(atn::RotMatrixY(2.0f * ((float)M_PI * i) / 3.0f));
             offset *= 2.0f;
         }
@@ -376,9 +376,9 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     atn::Vector3 way(goal - start);
     way.y = 0.0f;
     if (way.GetSquareLength() < 0.00001f) {
-        goal += owner->GetFront() * 0.01f;
+        goal += owner->GetDirection() * 0.01f;
     } else if (way.GetNormalize().Dot(direction) < 0.0f) {
-        goal = start + owner->GetFront() * 0.001f;
+        goal = start + owner->GetDirection() * 0.001f;
     }
     if (MP::IsVersusBattle()) {
         if (GameTask::instance_->GetCurrentMap()->GetMapId() == 1 &&
@@ -429,7 +429,7 @@ int ControlChargeAttack::Execute() {
     if (mHitDone == 0 && mTimer <= 0.0f) {
         mHitDone = 1;
         mOwner->ClearChant();
-        Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
+        Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetRotation());
         if (mOwner->mStatus.HasTensionTime()) {
             const db::Skill* bonusSkill = db::GetSkill(5013);
             BattleTask* task = BattleTask::instance_;
@@ -475,7 +475,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
                 mGoalPosition = entry.mContact;
             }
             if (GetSquareLengthXZ(mGoalPosition - mStartPosition) < 0.00001f) {
-                mGoalPosition += mOwner->GetFront() * 0.01f;
+                mGoalPosition += mOwner->GetDirection() * 0.01f;
             }
         }
     }
@@ -512,7 +512,7 @@ int ControlHighJumpAttack::Execute() {
             mHitDone = 1;
             mOwner->ClearChant();
             const db::Skill* skill = mOwner->GetSkill();
-            Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
+            Hit(skill, mOwner->GetPosition() + mOwner->GetDirection() * 10.0f, mOwner->GetRotation());
             if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
                 mOwner->mStatus.mTension = 0.0f;
                 if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
@@ -579,13 +579,13 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
                 mGoalPosition = entry.mContact;
             }
             if (GetSquareLengthXZ(mGoalPosition - mStartPosition) < 0.00001f) {
-                mGoalPosition += mOwner->GetFront() * 0.01f;
+                mGoalPosition += mOwner->GetDirection() * 0.01f;
             }
         }
     }
     atn::Vector3 direction(mGoalPosition - mStartPosition);
     if (direction.GetSquareLength() < 0.00001f) {
-        direction = mOwner->GetFront();
+        direction = mOwner->GetDirection();
     }
     atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(direction).y, 0.0f);
     if (mOwner->mType != CharaTask::TYPE_PLAYER) {
@@ -623,7 +623,7 @@ int ControlQuarkSeirenAttack::Execute() {
         mOwner->SetPosition(mGoalPosition);
         mOwner->ClearChant();
         const db::Skill* skill = mOwner->GetSkill();
-        Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
+        Hit(skill, mOwner->GetPosition() + mOwner->GetDirection() * 10.0f, mOwner->GetRotation());
         if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             mOwner->mStatus.mTension = 0.0f;
             if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
@@ -674,7 +674,7 @@ int ControlZanTackle::Execute() {
     float move = 0.0f;
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
-    atn::Vector3 rotation(mOwner->GetDirection());
+    atn::Vector3 rotation(mOwner->GetRotation());
     if (model.GetMotionNo(0) == 0x14A) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.SetMotion(0, 0x14B, 0.0f, 1, 0, 0.1f, 1);
@@ -688,7 +688,7 @@ int ControlZanTackle::Execute() {
                 model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             }
         }
-        atn::Vector3 position(mOwner->GetPosition() + mOwner->GetFront() * 5.0f);
+        atn::Vector3 position(mOwner->GetPosition() + mOwner->GetDirection() * 5.0f);
         BattleTask* task = BattleTask::instance_;
         task->Explode(mOwner, db::GetSkill(164), mHitId, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {

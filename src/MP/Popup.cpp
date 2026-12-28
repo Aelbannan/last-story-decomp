@@ -52,7 +52,7 @@ bool Popup::Query() {
     return false;
 }
 
-void Popup::LoopExecute() {
+void Popup::Execute() {
     if (gManager2 == 0 || !gManager2->IsPlayRunning()) {
         return;
     }
@@ -95,7 +95,7 @@ void Popup::LoopExecute() {
                 if (sqDist < maxDist && slot >= 0) {
                     mEntries[slot].mItem = item;
                     mEntries[slot].mSquareDistance = sqDist;
-                    mEntries[slot].mDirectionDot = diff.Dot(chara->GetFront());
+                    mEntries[slot].mDirectionDot = diff.Dot(chara->GetDirection());
                 }
             }
         }

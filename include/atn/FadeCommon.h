@@ -14,7 +14,7 @@ public:
           mFlagAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
     virtual ~FadeCommon();                         // slot 0, 0x8006A09C
     virtual bool Query() { return true; }          // slot 1, 0x8006A944
-    virtual void LoopExecute() { UpdateFade(); }   // slot 2, 0x8006A940
+    virtual void Execute() { UpdateFade(); }       // slot 2, 0x8006A940
     virtual void Draw() {}                         // slot 3, 0x8006A94C
 
     void UpdateFade();        // 0x8006A0F4, name descriptive, advances the time

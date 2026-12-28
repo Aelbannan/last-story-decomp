@@ -13,7 +13,7 @@ class SequenceRoot : public atn::Task {
 public:
     explicit SequenceRoot(atn::Task* parent) : atn::Task(parent) {}
     virtual bool Query() { return true; }  // slot 1, 0x80490034
-    virtual void LoopExecute() {}           // slot 2, 0x80490030, empty
+    virtual void Execute() {}               // slot 2, 0x80490030, empty
     virtual void Draw() {}                  // slot 3, 0x8049002C, empty
     virtual ~SequenceRoot() { instance_ = 0; }   // slot 0, 0x8048FFCC
 

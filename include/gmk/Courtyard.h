@@ -11,7 +11,7 @@ namespace gmk {
 // States: 1 at rest, 2 and 3 motion 0 plays, 4 motion 0 is over, 5 motion 0 plays backwards.
 class Courtyard : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0, STATE_BEFORE = 1, STATE_MOVE_REQUEST = 2, STATE_MOVE = 3, STATE_AFTER = 4, STATE_MOVE_BACK = 5
     };
@@ -20,7 +20,7 @@ public:
     }
     virtual ~Courtyard();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

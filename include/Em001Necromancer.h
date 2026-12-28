@@ -40,7 +40,7 @@ public:
 
     virtual ~Em001Necromancer();                          // slot 0  0x802446F0
     virtual bool Query();                                 // slot 1  0x80244898
-    virtual void LoopExecute();                           // slot 2  0x80245340
+    virtual void Execute();                               // slot 2  0x80245340
     virtual void Draw();                                  // slot 3  0x802458BC
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80245ADC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80245BBC

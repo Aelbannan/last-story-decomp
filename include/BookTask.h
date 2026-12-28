@@ -40,7 +40,7 @@ public:
     BookTask(atn::Task* parent, const char* file, const wchar_t* name);  // 0x8046A370
     virtual ~BookTask();                  // slot 0, 0x8046A5A8
     virtual bool Query();                 // slot 1, 0x8046A690
-    virtual void LoopExecute();           // slot 2, 0x8046A8A4
+    virtual void Execute();               // slot 2, 0x8046A8A4
     virtual void Draw();                  // slot 3, 0x8046A90C
     virtual void ChangeState(int state);  // slot 5, 0x8046A980, name descriptive
 

@@ -979,9 +979,9 @@ void AddDepthShadowStages(TevState& state, int flags) {
     GXSetTevSwapModeTable(rampSwap, GX_CH_RED, GX_CH_ALPHA, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(depthSwap, GX_CH_ALPHA, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 
-    Color color = RenderConfig::Order()->mShadow.mColor;
+    Color color = RenderConfig::Order()->GetShadowParams().mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::Order()->mShadow.mMode;
+    int mode = RenderConfig::Order()->GetShadowParams().mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mHasShadow != 0) {
         shadowColor = scene->mShadow.mColor;
@@ -1081,9 +1081,9 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     int shadowMatrix = GX_PTTEXMTX0 + shadowMap * 3;
     int rampMatrix = shadowMatrix + 3;
 
-    Color color = RenderConfig::Order()->mShadow.mColor;
+    Color color = RenderConfig::Order()->GetShadowParams().mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::Order()->mShadow.mMode;
+    int mode = RenderConfig::Order()->GetShadowParams().mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mHasShadow != 0) {
         shadowColor = scene->mShadow.mColor;
@@ -1159,7 +1159,7 @@ void AddSimpleShadowStage(TevState& state, int flags) {
     Matrix3x4 matrix = projection * (manager->mShadowCamera.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
-    int mode = RenderConfig::Order()->mShadow.mMode;
+    int mode = RenderConfig::Order()->GetShadowParams().mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mHasShadow != 0) {
         mode = scene->mShadow.mMode;

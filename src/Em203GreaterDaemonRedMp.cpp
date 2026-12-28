@@ -152,7 +152,7 @@ bool Em203GreaterDaemonRedMp::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_LEVEL_DOWN | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE | CharaStatus::COND_GUARD_BREAK;
-        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
+        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetCurrentScene() : 0;
         const gs::WarpPoint* center = 0;
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -310,7 +310,7 @@ bool Em203GreaterDaemonRedMp::Query() {
     return false;
 }
 
-void Em203GreaterDaemonRedMp::LoopExecute() {
+void Em203GreaterDaemonRedMp::Execute() {
     if (!mRemote) {
         UpdateActionMode();
     } else {
@@ -610,7 +610,7 @@ void Em203GreaterDaemonRedMp::SelectGroundAction(int force) {
         direction.Normalize();
     }
     float limit = mActionMode == ACTION_MODE_GROUND_TURN ? 0.0f : 0.5f;
-    atn::Vector3 front(GetFront());
+    atn::Vector3 front(GetDirection());
     if (direction.Dot(front) > limit) {
         if (length <= 40.0f + mClawID->mEffect.mRange) {
             if (force == 0 || mActionTimer > mGrandAttackTime) {
@@ -840,7 +840,7 @@ void Em203GreaterDaemonRedMp::UpdateClaw() {
     if ((mModel.GetMotionFrame(0) > 36.0f && mModel.GetMotionFrame(0) < 40.0f) ||
         (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
-        position += GetFront() * 35.0f;
+        position += GetDirection() * 35.0f;
         BattleTask::instance_->Attack(0, 0, this, mClawID, mHitId, 0.0f, 30, -1);
     } else {
         mHitId = BattleTask::instance_->GetHitId();
@@ -890,7 +890,7 @@ void Em203GreaterDaemonRedMp::UpdateBreath() {
         mBreathTimer = 33;
         mBreathHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
-        position += GetFront() * 20.0f;
+        position += GetDirection() * 20.0f;
         position.y = 0.0f;
         mBreathStart = position;
         mBreathRotation = mRotation;
@@ -1293,7 +1293,7 @@ int Em203GreaterDaemonRedMp::FindNearHoverPoint(int unused) {
             index = i;
         }
     }
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mNearestHoverPoint = &scene->mMovePointList[no - 1];
     return 1;
@@ -1317,7 +1317,7 @@ int Em203GreaterDaemonRedMp::FindFarHoverPoint() {
         return 0;
     }
     FindNearHoverPoint(1);
-    GameScene* scene = GameTask::instance_->GetScene();
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mNextHoverPoint = &scene->mMovePointList[no - 1];
     if (mNearestHoverPoint == 0 || mNextHoverPoint == 0) {

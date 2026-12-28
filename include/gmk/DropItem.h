@@ -21,7 +21,7 @@ class DropItem : public GimmickCommon {
 public:
     DropItem(atn::Task* parent, int id, int no);  // 0x80409438
     virtual bool Query();                         // 0x804095F0
-    virtual void LoopExecute();                   // 0x804096D4
+    virtual void Execute();                       // 0x804096D4
     virtual void Draw();                          // 0x8040A32C
     virtual bool IsLoadingResource();             // 0x8040A994
     virtual void ParseFile();                     // 0x8040AA10

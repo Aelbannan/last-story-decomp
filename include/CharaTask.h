@@ -211,7 +211,7 @@ public:
 
     virtual ~CharaTask();                                                   // slot 0  0x80136138
     virtual bool Query() { return IsLoading() == 0; }  // slot 1 0x8017CB74
-    // Slots 2 to 4 (LoopExecute, Draw and DeleteCallBack) are the empty functions of atn::Task.
+    // Slots 2 to 4 (Execute, Draw and DeleteCallBack) are the empty functions of atn::Task.
     virtual int CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                                            const atn::ModelNodeCallbackContext& context) {  // slot 5 0x800EF3E0
         return 0;
@@ -463,7 +463,7 @@ public:
     void CalcBaseMatrix();  // 0x80144710, name in LastWorld_tools.rso, likely this one: position and rotation to the matrix of mModel
     void SetDissolveEffect(float top, float bottom, int flags, const atn::Texture* texture);  // 0x80144F4C, name descriptive
     void SetBrightness(int brightness);  // 0x80147A18, name descriptive: stores mBrightness and gives it to the models
-    void Update();                                       // 0x80145334, per-frame part of every LoopExecute, 118 calls
+    void Update();                                       // 0x80145334, per-frame part of every Execute, 118 calls
     void UpdateEquipModels(float distance);  // 0x80148B38, name descriptive: a is not used
     DamageSphere* GetDamageSphere(int index);            // 0x80148B0C, name descriptive: one of mDamageSpheres, 0 out of range
     bool IsShieldShown();                                // inlined in DrawRegister, the name is descriptive
@@ -799,6 +799,7 @@ public:
     const SkillPlace& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
+    void SetMoveSpeed(float speed) { mMoveSpeed = speed; }  // inlined, name in LastWorld_tools.rso
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     int GetScriptId() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; name in LastWorld_tools.rso
     void SetScriptId(int no) { mScriptID = no; }  // 0x8000DCFC, name descriptive
@@ -806,12 +807,16 @@ public:
     const atn::Vector3& GetColliOffset() const { return mColliOffset; }
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
     const atn::Vector3& GetScale() const { return mScale; }         // 0x803727D4, name descriptive
-    const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
+    const atn::Vector3& GetRotation() const { return mRotation; }  // 0x8012A1B8, name descriptive
+    // Both are inlined; the names are in LastWorld_tools.rso, the reference types are inferred.
+    CharaFaceControl& GetFaceControl() { return mFaceControl; }
+    atn::LipSyncControl& GetLipControl() { return mLipSyncControl; }
     CharaSightControl& GetSightControl() { return mSightControl; }  // 0x80373094, name descriptive
     bool IsPlayer() const { return mType == TYPE_PLAYER; }                    // 0x800F7F80
 
-    // Weak functions in the game, the names are descriptive.
-    atn::Vector3 GetFront() const {  // 0x8014052C, name descriptive: direction that the character looks in
+    // Weak functions in the game, the names are descriptive if nothing else is said.
+    // 0x8014052C, name in LastWorld_tools.rso: direction that the character looks in
+    atn::Vector3 GetDirection() const {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
         direction.Transform(atn::RotMatrixY(mRotation.y));
         return direction;
@@ -1021,7 +1026,7 @@ public:
     }
     int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }  // name descriptive
     // Inlined in 0x803A4568, name descriptive. The version that is not const uses the operator[] at 0x80339F24:
-    // it stands in front of SetUntargetable behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
+    // it stands in front of SetUntargetable behind EnemyQuarkSecond::Execute, so a header mentions it before.
     const EquipItemData* GetProtectorItem(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
     EquipItemData* GetProtectorItem(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 

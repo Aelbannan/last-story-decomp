@@ -70,7 +70,7 @@ public:
     static CosEditBase* SetTask(NewCampTask* parent);
     explicit CosEditBase(NewCampTask* parent);
     virtual ~CosEditBase();                            // slot 0, 0x801CD184
-    virtual void LoopExecute();                        // slot 2, 0x801CD210
+    virtual void Execute();                            // slot 2, 0x801CD210
     virtual void Draw();                               // slot 3, 0x801CDD2C
     virtual void SetupLayouts();                       // slot 6, 0x801CD5A4
     virtual void ExecutePage() {}                      // slot 9, 0x801CFC54

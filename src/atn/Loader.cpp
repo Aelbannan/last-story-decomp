@@ -231,7 +231,7 @@ bool Loader::Query() {
     return IsChildTaskAllQueried();
 }
 
-void Loader::LoopExecute() {
+void Loader::Execute() {
     UpdateDVD();
     std::list<LoadCore*>::iterator it = mRequests.begin();
     if (it != mRequests.end()) {

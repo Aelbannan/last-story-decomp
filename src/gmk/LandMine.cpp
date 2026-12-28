@@ -76,7 +76,7 @@ void LandMine::Start() {
     mColli.SetOwner(this);
 }
 
-void LandMine::LoopExecute() {
+void LandMine::Execute() {
     if (mState == STATE_OFF) {
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         return;

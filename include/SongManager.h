@@ -97,7 +97,7 @@ public:
 
     explicit SongManager(atn::Task* parent);
     virtual ~SongManager();      // slot 0, 0x805A2438
-    virtual void LoopExecute();  // slot 2, 0x805A2510
+    virtual void Execute();  // slot 2, 0x805A2510
     virtual void Draw();         // slot 3, 0x805A2FD4, empty
 
     void SetState(int state);  // 0x805A2FD8, name descriptive

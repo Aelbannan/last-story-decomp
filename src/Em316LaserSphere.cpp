@@ -127,7 +127,7 @@ bool Em316LaserSphere::Query() {
     return false;
 }
 
-void Em316LaserSphere::LoopExecute() {
+void Em316LaserSphere::Execute() {
     for (int i = 2; i >= 0; i--) {
         mAfterimageModels[i].SetMatrix(i == 0 ? mModel.GetMatrix() : mAfterimageModels[i - 1].GetMatrix());
         mAfterimageModels[i].CalcMatrixStack(0, 0);
@@ -578,7 +578,7 @@ void Em316LaserSphere::UpdateLaser() {
         mLaserTarget->GetCtrlModeSub() == CTRL_SUB_REFLECT_LASER) {
         end = mLaserTarget->GetPosition();
         end.y += 13.0f;
-        end += mLaserTarget->GetFront() * 4.0f;
+        end += mLaserTarget->GetDirection() * 4.0f;
         mLaserDirection = end - (mPosition + mLaserDirection * mCollisionRadius);
         float length = mLaserDirection.GetLength() / 50.0f;
         mLaserDirection.Normalize();

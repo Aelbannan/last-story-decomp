@@ -447,7 +447,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         CheckPageMode(mFriendSetPointList[index])) {
         int charaId = mFriendSetPointList[index].mCharaId;
         if (charaId >= 199900 && charaId < 200000) {
-            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
+            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
         }
         PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, CharaTask::TYPE_FRIEND, charaId);
         chara->SetTaskPause(1);
@@ -672,7 +672,7 @@ const gs::InteractionPointConnect* GameScene::FindInteractionConnect(int kind, i
     return 0;
 }
 
-void GameScene::LoopExecute() {
+void GameScene::Execute() {
     UpdateCameraBox();
     UpdateBgmBox();
     for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
@@ -1681,7 +1681,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                         if (word[0] == ';') {
                             continue;
                         }
-                        atoi(csv.GetCell());
+                        atoi(csv.GetCurrentCell());
                         int from = atoi(csv.GetNextCell());
                         int to = atoi(csv.GetNextCell());
                         int flags = atoi(csv.GetNextCell());

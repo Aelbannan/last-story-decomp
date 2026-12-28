@@ -665,7 +665,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     angle += (param->mAngleOfView - angle) * param->mZoomSpeed;
 
     const atn::Vector3& playerPosition = player->GetControlPosition();
-    atn::Vector3 playerRotation = player->GetDirection();
+    atn::Vector3 playerRotation = player->GetRotation();
     target = playerPosition;
     target.y += param->mOffsetY;
     center = target;
@@ -1145,7 +1145,7 @@ void GameCamera::UpdateChaseRear(const CharaTask* player) {
     angle += (mChaseRearParam.mAngleOfView - angle) * mChaseRearParam.mZoomSpeed;
 
     const atn::Vector3& playerPosition = player->GetControlPosition();
-    atn::Vector3 playerRotation = player->GetDirection();
+    atn::Vector3 playerRotation = player->GetRotation();
     target = playerPosition;
     target.y += mChaseRearParam.mOffsetY;
     mBaseTarget = target;
@@ -1550,7 +1550,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         head.mCenter = player->mModel.GetNodeMatrix(player->mNeckNodeNo)->GetTranslation();
         head.mRadius = 2.1f;
         if (atn::IsOverlap(segment, head)) {
-            atn::Vector3 front = head.mCenter + player->GetFront() * head.mRadius;
+            atn::Vector3 front = head.mCenter + player->GetDirection() * head.mRadius;
             atn::Vector3 move = front - position;
             float length = move.GetLength();
             if (length > 0.0001f) {
@@ -1776,7 +1776,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         head.mCenter = player->mModel.GetNodeMatrix(player->mNeckNodeNo)->GetTranslation();
         head.mRadius = 2.1f;
         if (atn::IsOverlap(segment, head)) {
-            atn::Vector3 front = head.mCenter + player->GetFront() * head.mRadius;
+            atn::Vector3 front = head.mCenter + player->GetDirection() * head.mRadius;
             atn::Vector3 move = front - position;
             float length = move.GetLength();
             if (length > 0.0001f) {
@@ -1831,7 +1831,7 @@ void GameCamera::UpdateChant(const CharaTask* player) {
     }
     if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
         player->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
-        aim += player->GetFront() * 10.0f;
+        aim += player->GetDirection() * 10.0f;
     }
     target += (aim - target) * mChantParam.mMoveSpeed;
     atn::Vector3 direction = target - player->mPosition;
@@ -3407,8 +3407,8 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             SetMode(MODE_CHASE_REAR);
         } else if (ChaseManager::GetInstance() && ChaseManager::GetInstance()->IsChasing()) {
             SetMode(MODE_CHASE);
-        } else if (GameTask::Order() && GameTask::Order()->GetScene()) {
-            const gs::CameraBox* box = GameTask::Order()->GetScene()->FindCameraBox(player);
+        } else if (GameTask::Order() && GameTask::Order()->GetCurrentScene()) {
+            const gs::CameraBox* box = GameTask::Order()->GetCurrentScene()->FindCameraBox(player);
             if (box) {
                 if (box->mCameraKind == 1) {
                     SetMode(MODE_FIX);

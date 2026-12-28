@@ -20,7 +20,7 @@ public:
     MapPartsOcean(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049C960
     virtual ~MapPartsOcean();                                      // slot 0, 0x8049CB88
     virtual bool Query();                                          // slot 1, 0x8049CBE0
-    virtual void LoopExecute();                                    // slot 2, 0x8049CC5C
+    virtual void Execute();                                        // slot 2, 0x8049CC5C
     virtual void SetMindows(atn::MindowsFolder* folder);           // slot 5, 0x8049CA9C
 
 private:

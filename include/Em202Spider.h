@@ -34,7 +34,7 @@ public:
 
     virtual ~Em202Spider();                         // slot 0  0x8027CD9C
     virtual bool Query();                           // slot 1  0x8027CF28
-    virtual void LoopExecute();                     // slot 2  0x8027D838
+    virtual void Execute();                         // slot 2  0x8027D838
     virtual void Draw();                            // slot 3  0x8027E19C
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8027E410
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8027E678

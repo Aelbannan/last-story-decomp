@@ -63,7 +63,7 @@ public:
     explicit NandManager(Task* parent);
     virtual ~NandManager();      // slot 0 0x800A54B0
     virtual bool Query();        // slot 1 0x800A2D60
-    virtual void LoopExecute();  // slot 2 0x800A2DE0
+    virtual void Execute();  // slot 2 0x800A2DE0
 
     // Whether a request is running; the argument gets the last error.
     bool IsProcessing(int& error) const;  // 0x800A4228

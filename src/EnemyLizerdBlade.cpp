@@ -67,7 +67,7 @@ void EnemyLizerdBlade::ReadParameter() {
     } while (csv.NextLine());
 }
 
-void EnemyLizerdBlade::LoopExecute() {
+void EnemyLizerdBlade::Execute() {
     switch (mActionMode) {
     case ACTION_MODE_PRESS:
         UpdatePress();
@@ -97,7 +97,7 @@ void EnemyLizerdBlade::LoopExecute() {
             }
         }
         if (mActionMode < ACTION_MODE_PRESS) {
-            LoopExecuteChara();
+            ExecuteChara();
         } else {
             Update();
             UpdateStatus();
@@ -151,7 +151,7 @@ void EnemyLizerdBlade::UpdateTackle() {
         mTackleFrame += atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 moved = mPosition;
         fn_8013CB68(1.0f, mRotation, 1.8f, 1);
-        atn::Vector3 position = mPosition + GetFront() * 14.0f;
+        atn::Vector3 position = mPosition + GetDirection() * 14.0f;
         BattleTask* battle = BattleTask::instance_;
         battle->Explode(this, db::GetSkill(mTackleSkillId), mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         moved -= mPosition;

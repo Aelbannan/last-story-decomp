@@ -31,7 +31,7 @@ public:
     explicit SoftKeyboard(atn::Task* parent);
     virtual ~SoftKeyboard();     // slot 0, 0x80504A44
     virtual bool Query();        // slot 1, 0x80504AB8
-    virtual void LoopExecute();  // slot 2, 0x80504D50
+    virtual void Execute();  // slot 2, 0x80504D50
     virtual void Draw();         // slot 3, 0x80505084
 
     static SoftKeyboard* SetTask(atn::Task* parent);  // 0x80502978, the name follows the other tasks

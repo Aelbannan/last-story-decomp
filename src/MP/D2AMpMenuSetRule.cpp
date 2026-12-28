@@ -137,7 +137,7 @@ void D2AMpMenuSetRule::UpdateStart() {
     PlaceRuleLists();
 }
 
-void D2AMpMenuSetRule::LoopExecute() {
+void D2AMpMenuSetRule::Execute() {
     if (mSkipExecute != 0) {
         mSkipExecute = 0;
         return;

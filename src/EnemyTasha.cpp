@@ -199,7 +199,7 @@ inline void EnemyTasha::StartEvent() {
     }
 }
 
-void EnemyTasha::LoopExecute() {
+void EnemyTasha::Execute() {
     if (mAIData.mBattleMode == 0) {
         mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     } else {

@@ -249,7 +249,7 @@ bool Em302KrakenMp::Query() {
               mBd005Efp.IsLoading() || mBs028Efp.IsLoading() || mBs029aEfp.IsLoading() || mBs029cEfp.IsLoading() ||
               mParamFile.IsLoading())) {
             if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 &&
-                GameTask::Order()->GetScene() != 0) {
+                GameTask::Order()->GetCurrentScene() != 0) {
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
@@ -257,7 +257,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (point != 0) {
                                 mAppearPoint.push_back(point);
                             }
@@ -296,7 +296,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                             if (id != 0 && point != 0) {
                                 mReinforcePoint.push_back(point);
                             }
@@ -319,7 +319,7 @@ bool Em302KrakenMp::Query() {
                         }
                     } else if (strcmp(cell, "charge_point") == 0) {
                         int id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mChargePoint = point;
                         }
@@ -363,7 +363,7 @@ bool Em302KrakenMp::Query() {
     return false;
 }
 
-void Em302KrakenMp::LoopExecute() {
+void Em302KrakenMp::Execute() {
     if (mReinforceType != mPrevReinforceType) {
         if (mReinforceType == 1) {
             GameTask::instance_->SetLocalFlag(11, 1);

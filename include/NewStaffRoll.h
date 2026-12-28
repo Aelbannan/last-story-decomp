@@ -35,7 +35,7 @@ public:
     explicit NewStaffRoll(atn::Task* parent);
     virtual ~NewStaffRoll();     // slot 0, 0x8053121C
     virtual bool Query();        // slot 1, 0x8053133C
-    virtual void LoopExecute();  // slot 2, 0x80531820
+    virtual void Execute();  // slot 2, 0x80531820
     virtual void Draw();         // slot 3, 0x805319C8
 
     void ParseFile();            // 0x80531398, name descriptive: parses the staff roll CSV

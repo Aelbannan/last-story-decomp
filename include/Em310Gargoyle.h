@@ -46,7 +46,7 @@ public:
 
     virtual ~Em310Gargoyle();                       // slot 0  0x8030A5D8
     virtual bool Query();                           // slot 1  0x8030A6A0
-    virtual void LoopExecute();                     // slot 2  0x8030A848
+    virtual void Execute();                         // slot 2  0x8030A848
     virtual void Draw();                            // slot 3  0x8030AF10
     virtual void UpdateCollision();                 // slot 6  0x8030D348
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8030B41C

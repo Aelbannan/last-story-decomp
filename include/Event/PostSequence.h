@@ -13,7 +13,7 @@ class PostSequence : public atn::Task {
 public:
     explicit PostSequence(atn::Task* parent) : atn::Task(parent) {}
     virtual bool Query() { return true; }  // slot 1, 0x8048FFC4
-    virtual void LoopExecute();             // slot 2, 0x80487C3C
+    virtual void Execute();                 // slot 2, 0x80487C3C
     virtual void Draw() {}                  // slot 3, 0x8048FFC0, empty
     virtual ~PostSequence() { instance_ = 0; }   // slot 0, 0x8048FF60
 

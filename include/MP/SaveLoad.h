@@ -40,7 +40,7 @@ public:
 
     explicit SaveLoad(atn::Task* parent);
     virtual ~SaveLoad();         // slot 0, 0x80502368
-    virtual void LoopExecute();  // slot 2, 0x80502460
+    virtual void Execute();  // slot 2, 0x80502460
 
     static SaveLoad* SetTask(atn::Task* parent);        // 0x80502100, the name follows the other tasks
     void TakeSaveData();                                // 0x8050270C, name descriptive: takes over the save data for the next GameTask

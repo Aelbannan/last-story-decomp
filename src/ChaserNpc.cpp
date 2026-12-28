@@ -49,7 +49,7 @@ ChaserNpc::~ChaserNpc() {
     sInstance = 0;
 }
 
-void ChaserNpc::LoopExecute() {
+void ChaserNpc::Execute() {
     mMoveSpeed = 1.0f;
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mState != STATE_NONE && mState != STATE_CAUGHT && mCatchRestFrame == 0 &&
@@ -244,7 +244,7 @@ void ChaserNpc::SetState(int state) {
 }
 
 void ChaserNpc::ChooseNextPoint() {
-    GameScene* scene = GameTask::Order()->GetScene();
+    GameScene* scene = GameTask::Order()->GetCurrentScene();
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     int index = -1;
     int playerPoint = scene->FindMovePoint(player->mPosition, player->GetColliMask(), 0, 0, -1.0f, 1);

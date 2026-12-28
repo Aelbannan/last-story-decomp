@@ -34,7 +34,7 @@ public:
     Chain(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043B7E8
     virtual ~Chain();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual void SetScene(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);

@@ -59,7 +59,7 @@ public:
     explicit GimmickManager(atn::Task* parent);
     virtual ~GimmickManager();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
 
     static GimmickManager* SetTask(atn::Task* parent);     // 0x803EDFBC, creates and returns instance_

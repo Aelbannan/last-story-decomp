@@ -93,7 +93,7 @@ void QuadrupedTask::InitMindows() {
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
-void QuadrupedTask::LoopExecute() {
+void QuadrupedTask::Execute() {
     if (mCtrlMode == CONTROL_MODE_AI) {
         mCtrlMode = CONTROL_MODE_QUADRUPED;
     }
@@ -164,7 +164,7 @@ void QuadrupedTask::UpdateAction() {
                 atn::Abs(move.z) < 0.1f) {
                 if (++mAIData.mStuckCount > 3) {
                     if (HasLowWallInFront()) {
-                        atn::Vector3 front = GetFront();
+                        atn::Vector3 front = GetDirection();
                     StartMountle(front);
                     }
                 } else {
@@ -183,7 +183,7 @@ void QuadrupedTask::UpdateAction() {
             if (mInertia > 0.1f && atn::Abs(move.x) < 0.1f && atn::Abs(move.y) < 0.1f &&
                 atn::Abs(move.z) < 0.1f) {
                 if (++mAIData.mStuckCount > 3 && HasLowWallInFront()) {
-                    atn::Vector3 front = GetFront();
+                    atn::Vector3 front = GetDirection();
                     StartMountle(front);
                     mAIData.mStuckCount = 0;
                 }

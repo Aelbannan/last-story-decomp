@@ -17,10 +17,10 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class FragileObject : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger. The last two are only orders to
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger. The last two are only orders to
     // ScriptTrigger.
     enum {
-        STATE_INIT = 0,                      // LoopExecute calls Start
+        STATE_INIT = 0,                      // Execute calls Start
         STATE_NORMAL = 1,
         STATE_CRACK_REQUEST = 2,
         STATE_CRACKED = 3,                   // the crush follows after mCrushParam frames
@@ -65,7 +65,7 @@ public:
     FragileObject(atn::Task* parent, int id, int no);  // 0x803F1C38
     virtual ~FragileObject();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();
@@ -87,9 +87,9 @@ public:
 private:
     // Inlined in GetCurrentModel; the name is descriptive.
     bool IsBroken(int state) const { return 4 <= state && state <= 6; }
-    // Moves the collisions to the model. Inlined in Start and LoopExecute; the name is descriptive.
+    // Moves the collisions to the model. Inlined in Start and Execute; the name is descriptive.
     void UpdateCollision();
-    // Change the materials and nodes for the current frame. Each is inlined twice in LoopExecute; the names are
+    // Change the materials and nodes for the current frame. Each is inlined twice in Execute; the names are
     // descriptive.
     void UpdateGlow();
     void UpdateAnime();

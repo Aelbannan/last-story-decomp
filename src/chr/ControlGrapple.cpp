@@ -31,7 +31,7 @@ int ControlJumpAt::Execute() {
     float rate = model->GetMotionFrame(0) / model->GetMotionEndFrame(0);
     atn::Vector3 position(atn::Lerp(mStartPosition, mTarget->GetPosition(), rate));
     mOwner->SetPosition(position);
-    atn::Vector3 rotation(mTarget->GetDirection());
+    atn::Vector3 rotation(mTarget->GetRotation());
     rotation.y += (float)M_PI;
     mOwner->SetRotation(rotation);
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -49,16 +49,16 @@ boost::function<void()> ControlJumpAt::GetNextFunc() const {
 int ControlGrapple::Execute() {
     atn::Vector3 position(mHeldChara->GetPosition());
     atn::Vector3 offset(0.0f, 0.0f, 0.5f);
-    offset.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
+    offset.Transform(atn::RotMatrix('y', mHeldChara->GetRotation().y));
     position += offset;
     mOwner->SetPosition(position);
-    atn::Vector3 rotation(mHeldChara->GetDirection());
+    atn::Vector3 rotation(mHeldChara->GetRotation());
     rotation.y += (float)M_PI;
     mOwner->SetRotation(rotation);
     if (mOwner->IsDead()) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
-        direction.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
+        direction.Transform(atn::RotMatrix('y', mHeldChara->GetRotation().y));
         mHeldChara->StartDamageReaction(direction, -1);
         return 1;
     }
@@ -71,7 +71,7 @@ int ControlGrapple::Execute() {
 
 boost::function<void()> ControlGrapple::GetNextFunc() const {
     atn::Vector3 direction(0.0f, 0.0f, 2.0f);
-    direction.Transform(atn::RotMatrixY(mHeldChara->GetDirection().y));
+    direction.Transform(atn::RotMatrixY(mHeldChara->GetRotation().y));
     return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
 }
 
@@ -111,7 +111,7 @@ int ControlGrappled::Execute() {
     if (mOwner->mStatus.mHP <= 1.0f) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, 2.0f);
-        direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrix('y', mOwner->GetRotation().y));
         mHolder->StartDamageReaction(direction, -1);
         return 1;
     }
@@ -124,12 +124,12 @@ int ControlGrappled::Execute() {
 boost::function<void()> ControlGrappled::GetNextFunc() const {
     if (mOwner->GetStatus()->IsDead()) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
-        direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrixY(mOwner->GetRotation().y));
         return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
     }
     if (mRestSwingCount > 0) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
-        direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrixY(mOwner->GetRotation().y));
         return boost::bind(&CharaTask::StartDamageReaction, mOwner, direction, -1);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
@@ -139,12 +139,12 @@ boost::function<void()> ControlGrappled::GetNextFunc() const {
 int ControlGrappleThrown::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) < 112.0f) {
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         rotation.y += (float)M_PI / 112.0f;
         mOwner->SetRotation(rotation);
         atn::Vector3 move(0.0f, -98.1f / (float)(Config::Order()->mFrameRate * Config::Order()->mFrameRate),
                           0.125f);
-        move.Transform(atn::EulerMatrix(mOwner->GetDirection()));
+        move.Transform(atn::EulerMatrix(mOwner->GetRotation()));
         atn::ColliResult entry;
         atn::Sphere sphere = mOwner->GetColliSphere(mOwner->GetPosition());
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
@@ -174,7 +174,7 @@ ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* holder) 
 int ControlGrappledThrow::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) < 112.0f) {
-        atn::Vector3 rotation(mOwner->GetDirection());
+        atn::Vector3 rotation(mOwner->GetRotation());
         rotation.y += (float)M_PI / 112.0f;
         mOwner->SetRotation(rotation);
     }

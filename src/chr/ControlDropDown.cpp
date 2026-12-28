@@ -108,11 +108,12 @@ int ControlDropDown::Execute() {
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
                             atn::RotMatrixY((2.0f * (float)M_PI) * ((float)(rand() % 1001) / 1000.0f));
-                        mOwner->SetPosition(player->mPosition + (player->GetFront().GetTransformed(randRot)) * 5.0f);
+                        mOwner->SetPosition(player->mPosition +
+                                            (player->GetDirection().GetTransformed(randRot)) * 5.0f);
                     }
                 } else {
                     if (gColliList != 0) {
-                        atn::Vector3 forward = mOwner->GetFront();
+                        atn::Vector3 forward = mOwner->GetDirection();
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
                         atn::Vector3 side = up.Cross(forward);
                         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
@@ -156,7 +157,7 @@ int ControlDropDown::Execute() {
                         }
                     }
 
-                    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+                    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
                     if (scene != 0) {
                         int pointNo = scene->FindMovePoint(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
                         if (pointNo > 0) {

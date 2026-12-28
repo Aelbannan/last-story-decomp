@@ -134,7 +134,7 @@ public:
 
     virtual ~Em315Coffin();                               // slot 0  0x80313848
     virtual bool Query();                                 // slot 1  0x8031393C
-    virtual void LoopExecute();                           // slot 2  0x80313E44
+    virtual void Execute();                               // slot 2  0x80313E44
     virtual void Draw();                                  // slot 3  0x80313FC4
     virtual void UpdateMotionCallback();                  // slot 8  0x80313FC0
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80316034

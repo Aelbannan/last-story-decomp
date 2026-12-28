@@ -22,7 +22,7 @@ class DropItem;
 // The same is true for the functions, apart from those that the RSO names.
 class Cannonball : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger.
     enum {
         STATE_INIT = 0,
         STATE_SET = 1,        // at the place of the scene
@@ -37,7 +37,7 @@ public:
     Cannonball(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9FA8
     virtual ~Cannonball();
     virtual bool Query();
-    virtual void LoopExecute();
+    virtual void Execute();
     virtual void Draw();
     virtual bool IsLoadingResource();
     virtual void ParseFile();

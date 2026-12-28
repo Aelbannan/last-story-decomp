@@ -71,7 +71,7 @@ bool CostumeEditChara::Query() {
     return false;
 }
 
-void CostumeEditChara::LoopExecute() {
+void CostumeEditChara::Execute() {
     mOffset = atn::Lerp(mOffset, mOffsetTarget, 0.3f);
     mMovePosition = atn::Lerp(mMovePosition, mMoveTarget, 0.3f);
     mPosition = mMovePosition + mOffset;

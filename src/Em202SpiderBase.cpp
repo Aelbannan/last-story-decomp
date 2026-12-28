@@ -225,7 +225,7 @@ bool Em202SpiderBase::Query() {
     return false;
 }
 
-void Em202SpiderBase::LoopExecute() {
+void Em202SpiderBase::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_TURN) {
         mTargetMode = TARGET_MODE_NONE;
@@ -307,7 +307,7 @@ void Em202SpiderBase::LoopExecute() {
     atn::Vector3 start(mPosition);
     start.y -= 2.0f;
     if (mActionMode == ACTION_MODE_NEEDLE) {
-        atn::Vector3 offset = GetFront() * 10.0f;
+        atn::Vector3 offset = GetDirection() * 10.0f;
         start += offset;
         mColliSphere.mRadius = mCollisionRadius;
         mColliSphere.mCenter = start;
@@ -337,7 +337,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int unused) {
         }
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC && !(fabsf(mGuardTheta) < FLT_EPSILON)) {
             bool guard = false;
-            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
             if (mActionMode == ACTION_MODE_NEEDLE) {
                 if (dot < -(float)cos(mGuardTheta / 2.0f)) {
                     guard = true;

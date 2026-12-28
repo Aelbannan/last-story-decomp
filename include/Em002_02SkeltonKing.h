@@ -22,7 +22,7 @@ public:
 
     virtual ~Em002_02SkeltonKing();                 // slot 0  0x80249F98
     virtual bool Query();                           // slot 1  0x80248F08
-    virtual void LoopExecute();                     // slot 2  0x80249004
+    virtual void Execute();                         // slot 2  0x80249004
     virtual void UpdateCollision();                 // slot 6  0x80249D40
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80249C14
 

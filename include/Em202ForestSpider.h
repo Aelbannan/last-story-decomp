@@ -59,7 +59,7 @@ public:
 
     virtual ~Em202ForestSpider();                   // slot 0  0x80272E0C
     virtual bool Query();                           // slot 1  0x80272FB8
-    virtual void LoopExecute();                     // slot 2  0x80273970
+    virtual void Execute();                         // slot 2  0x80273970
     virtual void Draw();                            // slot 3  0x80273FE8
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80274268
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802744BC

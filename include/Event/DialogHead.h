@@ -25,7 +25,7 @@ public:
     DialogHead(atn::Task* parent, const CharaTask* chara);
     // The destructor (slot 0, 0x80227FC0) is not written out: it stands behind the weak functions.
     virtual bool Query();        // slot 1, 0x8022589C
-    virtual void LoopExecute();  // slot 2, 0x80225DDC
+    virtual void Execute();  // slot 2, 0x80225DDC
     virtual void Draw();         // slot 3, 0x802262B8
 
     virtual int GetRenderType();                      // IRender slot 1, 0x80227F98, that of the model

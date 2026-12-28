@@ -162,7 +162,7 @@ void Em206EggMonster::UpdateParts() {
     mHateLineRadius = 0.01f;
 }
 
-void Em206EggMonster::LoopExecute() {
+void Em206EggMonster::Execute() {
     mMotionSpeeds.x = 0.03f;
     if (mQueryStep == 0) {
         for (int i = 0; i < 3; i++) {
@@ -685,7 +685,7 @@ int Em206EggMonster::SelectAction() {
         }
     }
     if (action == 4) {
-        GameScene* scene = GameTask::instance_->GetScene();
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         int point = scene->GetMovePointNo(19);
         if (point != 0) {
             atn::Vector3 diff = scene->mMovePointList[point - 1].mPosition - mPosition;

@@ -23,7 +23,7 @@ public:
 
     virtual ~EnemyLizerdBlade() {}                  // slot 0  0x80334ACC
     virtual bool Query();                           // slot 1  0x8033385C
-    virtual void LoopExecute();                     // slot 2  0x80333A6C
+    virtual void Execute();                         // slot 2  0x80333A6C
     virtual void ControlMotion();                   // slot 7  0x803349D8
     virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x803349EC
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80334A64

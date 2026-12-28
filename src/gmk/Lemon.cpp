@@ -60,7 +60,7 @@ bool Lemon::Query() {
     return CheckCommonState() == 0;
 }
 
-void Lemon::LoopExecute() {
+void Lemon::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }

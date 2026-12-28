@@ -228,7 +228,7 @@ void CharaAIData::StartGuardPoint(CharaTask* chara, int pointId, float distance)
     StartAction(chara, ACT_GUARD_POINT);
     mWarpPointId = pointId;
     mDistance = distance;
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(pointId) : 0;
     if (point != 0) {
         mDestPosition = point->mPosition;
@@ -314,7 +314,7 @@ void CharaAIData::StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float
 
 // 0x8011CAE4
 void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return;
     }
@@ -454,7 +454,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                 mApproachCount = 0;
                 break;
             }
-            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
             if (scene != 0) {
                 for (unsigned int i = 0; i < scene->mEnemySetPointList.size(); i++) {
                     const gs::NpcSetPoint& point = scene->mEnemySetPointList[i];
