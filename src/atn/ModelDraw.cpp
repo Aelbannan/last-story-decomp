@@ -247,8 +247,8 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
     if (material->mMatSrc == 1) {
         GXSetTevKColor(GX_KCOLOR1, matColor);
     } else {
-        GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-        GXSetTevKColor(GX_KCOLOR1, white);
+        // Each inlined copy of this literal has its own constant (0x80880C50, 0x80880C54); a named local has only one.
+        GXSetTevKColor(GX_KCOLOR1, (GXColor){0xFF, 0xFF, 0xFF, 0xFF});
     }
     GXSetTevKColor(GX_KCOLOR2, scene->mLightSurround);
     GXSetChanAmbColor(GX_COLOR0A0, ambColor);
