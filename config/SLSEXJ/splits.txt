@@ -905,7 +905,7 @@ chr/ControlStickByQuark.cpp:
 	.rodata     start:0x80739700 end:0x80739F70
 	.data       start:0x8077DCF0 end:0x8077EFB0
 	.bss        start:0x807C7B98 end:0x807C7BD0
-	.sdata      start:0x8087DA00 end:0x8087DA08
+	.sdata      start:0x8087DA00 end:0x8087DA04
 	.sbss       start:0x8087F0C0 end:0x8087F0C8
 	.sdata2     start:0x80881FB8 end:0x80882130
 

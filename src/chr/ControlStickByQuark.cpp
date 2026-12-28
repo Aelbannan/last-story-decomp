@@ -42,7 +42,7 @@ static inline atn::Vector3 LerpVector(const atn::Vector3& a, const atn::Vector3&
 
 ControlStickByQuark::ControlStickByQuark(CharaTask* owner, EnemyQuarkStand* quark)
     : ControlBase(owner), mQuark(quark), mEscaped(false), mStruck(false), mThrownOff(false), mRestSwingCount(30) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x53);
 }
 
@@ -123,7 +123,7 @@ void ControlStickByQuark::Cancel() { mOwner->mAttachMatrix = 0; }
 
 ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int canRepeat)
     : ControlBase(owner), mTarget(target), mRepeatable(canRepeat), mRepeatCount(0), mRewinding(0) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x4B);
     float angle = target->mRotation.y;
     atn::Vector3 position(offset);
@@ -227,9 +227,11 @@ int ControlThrust::Execute() {
 }
 
 ControlThrustForCrab::ControlThrustForCrab(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x4C);
-    atn::Vector3 position(0.0f, -20.451f, 0.0f);
+    // Setting y on its own is inferred: the constructor needs the instructions that this leaves before scheduling.
+    atn::Vector3 position(0.0f, 0.0f, 0.0f);
+    position.y = -20.451f;
     position += target->GetPosition();
     mApproachMove = atn::Vector3(position - mOwner->GetPosition()) / 40.0f * 1.5f;
     mReturnMove = atn::Vector3(mOwner->GetPosition() - position) / 25.0f;
@@ -274,7 +276,7 @@ int ControlThrustForCrab::Execute() {
 
 ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* target, const atn::Vector3 position)
     : ControlBase(owner) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x4D);
     if (target->mIdTable->mSpecialType == 30) {
         atn::EffectManager::instance_->PlayEfp(target->mBd004Efp, &mOwner->mMainArms->mModel, 1.0f);
@@ -529,7 +531,7 @@ void ControlThrustForGhoul::Cancel() {
 
 ControlThrustForCocoon::ControlThrustForCocoon(CharaTask* owner, CharaTask* target, int skillId)
     : ControlBase(owner), mTarget(target), mSkillId(skillId), mHitDone(false) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x4F);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
@@ -582,7 +584,7 @@ int ControlThrustForCocoon::Execute() {
 }
 
 ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x41);
     mOwner->fn_8016DA4C();
     atn::Model& model = *mOwner->GetModel();
@@ -691,7 +693,7 @@ boost::function<void()> ControlMatHoldGuard::GetNextFunc() const {
 void ControlMatHoldGuard::Cancel() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
 
 ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mHolder(holder) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x6E);
     mOwner->fn_8016DA4C();
     if (mOwner->GetCrouch()) {
@@ -726,7 +728,7 @@ int ControlMatHoldPre::Execute() {
 
 ControlMatHold::ControlMatHold(CharaTask* owner, atn::Matrix3x4* node)
     : ControlBase(owner), mAttachMatrix(node), mRestPressCount(20) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x6E);
     mOwner->fn_8016DA4C();
     if (mOwner->GetCrouch()) {
@@ -1129,7 +1131,7 @@ boost::function<void()> ControlThrownBreakSkelton::GetNextFunc() const {
 ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int playSound)
     : ControlBase(owner), mStep(0), mUnk0C(catcher), mHoldStrength(90), mPlaySound(playSound) {
     if (mOwner->mActionMode != 2) {
-        mOwner->mActionMode = 0;
+        mOwner->fn_802657FC(0);
     }
     mOwner->SetCtrlModeSub(0x74);
     mOwner->mColliCapsule.ClearFlags(1);
@@ -1317,7 +1319,7 @@ atn::Vector3 ControlThrownSimple::GetPosition() const { return mUnk08; }
 
 ControlAbsorbedHP::ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, const db::Skill* skill)
     : ControlBase(owner), mRestSwingCount(30), mDamageTimer(3) {
-    mOwner->mActionMode = 0;
+    mOwner->fn_802657FC(0);
     mOwner->SetCtrlModeSub(0x82);
     mAttacker = attacker;
     mSkill = skill;
