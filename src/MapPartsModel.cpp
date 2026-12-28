@@ -103,14 +103,14 @@ void MapPartsModel::Slot8(atn::CsvTab& csv) {
     mtx.Rotate(rotation);
     mtx.fn_80372754(scale);
     mModel.fn_80316E38(mtx);
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 MapPartsModel::~MapPartsModel() {}
 
 bool MapPartsModel::Query() {
     if (mModel.IsLoading() == 0) {
-        mModel.fn_8000D430(0);
+        mModel.CalcMatrixStack(0);
         return true;
     }
     return false;
@@ -130,7 +130,7 @@ void MapPartsModel::Draw() {
         mtx.m[1][3] = pos.y;
         mtx.m[2][3] = pos.z;
         mModel.fn_80316E38(mtx);
-        mModel.fn_8000D430(0);
+        mModel.CalcMatrixStack(0);
     }
 
     if (Config::instance_->mUnk018 != 0 && mVisible != 0) {

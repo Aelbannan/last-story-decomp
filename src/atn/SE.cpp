@@ -11,27 +11,27 @@ namespace SE {
 int LoadBank(const char* name) {
     if (AudioDevice::instance_->HasGroup(name) && SoundManager::instance_ != 0 &&
         SoundManager::instance_->mUnk34B8 != 0) {
-        return AudioDevice::instance_->fn_800489F4(name);
+        return AudioDevice::instance_->LoadBank(name);
     }
     return 0;
 }
 
 int IsLoadingBank(const char* name) {
-    return AudioDevice::instance_->fn_80048F8C(name);
+    return AudioDevice::instance_->IsLoadingBank(name);
 }
 
 int fn_800C3118(const char* name) {
-    return AudioDevice::instance_->fn_80049268(name);
+    return AudioDevice::instance_->IsLoadedBank(name);
 }
 
 void ReleaseBank(const char* name) {
     if (AudioDevice::instance_->HasGroup(name)) {
-        AudioDevice::instance_->fn_8004937C(name);
+        AudioDevice::instance_->ReleaseBank(name);
     }
 }
 
 void fn_800C317C() {
-    AudioDevice::instance_->fn_80049654();
+    AudioDevice::instance_->ReleaseBankAll();
 }
 
 int fn_800C3184(const char* name) {
@@ -46,7 +46,7 @@ int fn_800C31E4() {
 }
 
 void fn_800C31EC() {
-    AudioDevice::instance_->fn_800498D4();
+    AudioDevice::instance_->ReleaseOneFile();
 }
 
 SoundHandle Play(const char* name, float volume, int startOffset, int player) {
@@ -63,11 +63,11 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
         if (sound == 0) {
             return handle;
         }
-        SoundCore* core = SoundManager::instance_->fn_800D0AB0(sound);
+        SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(sound);
         if (core == 0) {
             return handle;
         }
-        core->mUnkA8 = SoundManager::instance_->fn_800CFDA0(player >= 0 ? player : 1);
+        core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
         core->fn_800C9010(sound);
         core->SetVolume(volume, 0);
@@ -93,11 +93,11 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         if (!IsNotEmpty(name)) {
             return handle;
         }
-        SoundCore* core = SoundManager::instance_->fn_800D0AB0(AudioDevice::instance_->fn_80049B74(name));
+        SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::instance_->fn_80049B74(name));
         if (core == 0) {
             return handle;
         }
-        core->mUnkA8 = SoundManager::instance_->fn_800CFDA0(player >= 0 ? player : 1);
+        core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
         if (SoundManager::instance_->mUnk34A0 != 0) {
             core->fn_800C8BA4(name, position);

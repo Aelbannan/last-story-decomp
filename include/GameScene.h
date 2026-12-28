@@ -254,7 +254,7 @@ public:
     atn::SimpleArray<gs::GimmickPoint> mUnk104;         // +0x104
     atn::SimpleArray<gs::CameraBox> mUnk10C;            // +0x10C
     atn::SimpleArray<gs::BgmBox> mUnk114;               // +0x114
-    GameMessageTable mUnk11C;                           // +0x11C, texts of the scene
+    GameMessageList mUnk11C;                            // +0x11C, texts of the scene
     GameEventScript* mEventScript;                      // +0x134
     int mUnk138;                                        // +0x138, -1
     float mUnk13C;                                      // +0x13C, 1

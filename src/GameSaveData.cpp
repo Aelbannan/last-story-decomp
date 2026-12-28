@@ -643,7 +643,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
         }
     }
 
-    if (lbl_8087DD64 < 10) {
+    if (GameLoadTask::saveDataVersion_ < 10) {
         for (int i = 0; i < OLD_ITEM_MAX + OLD_ITEM2_MAX; i++) {
             if (i < OLD_ITEM_MAX) {
                 const OldItem* items = mOldItems;
@@ -686,7 +686,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
         }
     }
 
-    if (lbl_8087DD64 >= 3) {
+    if (GameLoadTask::saveDataVersion_ >= 3) {
         for (int i = 0; i < 16; i++) {
             inventory->GetUnkD540(i) = mUnk0004[i];
         }
@@ -851,7 +851,7 @@ void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
 
 // 0x803BD79C
 void GameSaveData::Unk133A8::fn_803BD79C() {
-    if (lbl_8087DD64 >= 7) {
+    if (GameLoadTask::saveDataVersion_ >= 7) {
         Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
         Config::instance_->SetPlayerConfig(player);
@@ -863,7 +863,7 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
         SetConfig::instance_->SetBrightness(mBrightness);
     }
     // Settings of the camera that the old versions did not have
-    if (lbl_8087DD64 < 8) {
+    if (GameLoadTask::saveDataVersion_ < 8) {
         SetConfig::Unk40& camera = SetConfig::instance_->mUnk40;
         camera.mUnk00 = 1.0f;
         camera.mUnk04 = 1.0f;
@@ -872,11 +872,11 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
         camera.mUnk14 = 31.0f;
         camera.mUnk10 = SetConfig::FLAG_10;
     }
-    if (lbl_8087DD64 < 14) {
+    if (GameLoadTask::saveDataVersion_ < 14) {
         SetConfig::instance_->mUnk40.mUnk04 = 1.0f;
         SetConfig::instance_->mUnk40.mUnk14 = 1.0f;
     }
-    if (lbl_8087DD64 < 15) {
+    if (GameLoadTask::saveDataVersion_ < 15) {
         SetConfig::instance_->mUnk40.mUnk00 = 1.0f;
     }
 }
@@ -988,7 +988,7 @@ void GameSaveData::fn_803BE850() {}
 
 // 0x803BE854
 int GameSaveData::fn_803BE854() const {
-    if (lbl_8087DD64 >= 12 && mCrc != CalcCrc()) {
+    if (GameLoadTask::saveDataVersion_ >= 12 && mCrc != CalcCrc()) {
         return 1;
     }
     return 0;

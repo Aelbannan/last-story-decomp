@@ -21,9 +21,9 @@ public:
     void Set(SoundCore* core);                // 0x800CB404
     void Set(const SoundHandle& other);       // 0x800CB440, name descriptive (Copy in the RSO takes no const)
     void Release();                           // 0x800CB480, name descriptive: drops the core
-    bool fn_800CB4C4() const;                 // 0x800CB4C4: is the word at +0xA0 of the core set
-    int fn_800CB4EC();                        // 0x800CB4EC
-    void fn_800CB504();                       // 0x800CB504: starts the prepared sound
+    bool IsPaused() const;                    // 0x800CB4C4: is the word at +0xA0 of the core set
+    int IsLoading();                          // 0x800CB4EC
+    void StartPrepared();                     // 0x800CB504: starts the prepared sound
     void FadeIn(int frame);                   // 0x800CB518
     bool fn_800CB538() const;                 // 0x800CB538: is the sound fading
     bool fn_800CB58C() const;                 // 0x800CB58C: has the core a sound
@@ -33,7 +33,7 @@ public:
     void SetFxSend(float arg0, float arg1, float arg2);     // 0x800CB654
     void SetOutputLine(int line);             // 0x800CB668
     void SetPitch(float pitch, int frame);    // 0x800CB688
-    void fn_800CB69C(float value, int frame);     // 0x800CB69C: SetLpf in the RSO has these parameters too
+    void SetLpf(float value, int frame);          // 0x800CB69C
     void fn_800CB6B0(float distance, int arg1);   // 0x800CB6B0: makes it a 3D sound (0x802B9234)
     const Vector3& fn_800CB6C4() const;           // 0x800CB6C4: position, the zero vector without a core
     void SetPosition(const Vector3& position);    // 0x800CB6E4

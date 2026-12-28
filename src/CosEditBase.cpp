@@ -418,27 +418,27 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
     }
 
     if (GetUnkD4() == 0) {
-        mUnkD4 = CostumeEditChara::fn_801E7FF8(this, chara->mChara, chara->mPlayerType);
+        mUnkD4 = CostumeEditChara::SetTask(this, chara->mChara, chara->mPlayerType);
         GetUnkD4()->SetTaskPause(1);
         GetUnkD4()->fn_801E917C(lbl_807C7D00);
         GetUnkD4()->mUnk478 = 0;
         NewCampTask::Member* next = fn_801CDD9C(1);
         NewCampTask::Member* previous = fn_801CDD9C(-1);
         if (previous != chara) {
-            mUnkDC = CostumeEditChara::fn_801E7FF8(this, previous->mChara, previous->mPlayerType);
+            mUnkDC = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mUnkDC->SetTaskPause(1);
             mUnkDC->fn_801E917C(lbl_807C7CF4);
             mUnkDC->mUnk478 = 0;
         }
         if (next != chara && previous != next) {
-            mUnkD8 = CostumeEditChara::fn_801E7FF8(this, next->mChara, next->mPlayerType);
+            mUnkD8 = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mUnkD8->SetTaskPause(1);
             mUnkD8->fn_801E917C(lbl_807C7D0C);
             mUnkD8->mUnk478 = 0;
         }
     } else if (mUnkD8 != 0 && mUnkD8->GetPlayerType() == chara->mPlayerType) {
         if (mUnkDC != 0) {
-            mUnkDC->fn_801E9164();
+            mUnkDC->End();
             mUnkDC->DeleteTask();
             mUnkDC = 0;
         }
@@ -451,15 +451,15 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
         if (next->mPlayerType == mUnkDC->GetPlayerType()) {
             mUnkD8 = 0;
         } else {
-            mUnkD8 = CostumeEditChara::fn_801E7FF8(this, next->mChara, next->mPlayerType);
+            mUnkD8 = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mUnkD8->SetTaskPause(1);
             mUnkD8->SetUnk488(lbl_807C7D0C);
-            mUnkD8->fn_801E9168(lbl_807C7D0C);
+            mUnkD8->SetMoveTarget(lbl_807C7D0C);
         }
         VFunc25();
     } else if (mUnkDC != 0 && mUnkDC->GetPlayerType() == chara->mPlayerType) {
         if (mUnkD8 != 0) {
-            mUnkD8->fn_801E9164();
+            mUnkD8->End();
             mUnkD8->DeleteTask();
             mUnkD8 = 0;
         }
@@ -469,10 +469,10 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
         if (previous->mPlayerType == mUnkD8->GetPlayerType()) {
             mUnkDC = 0;
         } else {
-            mUnkDC = CostumeEditChara::fn_801E7FF8(this, previous->mChara, previous->mPlayerType);
+            mUnkDC = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mUnkDC->SetTaskPause(1);
             mUnkDC->SetUnk488(lbl_807C7CF4);
-            mUnkDC->fn_801E9168(lbl_807C7CF4);
+            mUnkDC->SetMoveTarget(lbl_807C7CF4);
         }
         VFunc25();
     }
@@ -491,17 +491,17 @@ int CosEditBase::fn_801CE4CC() {
 void CosEditBase::fn_801CE518() {
     mUnkF4 = 0;
     if (mUnkD4 != 0) {
-        mUnkD4->fn_801E9164();
+        mUnkD4->End();
         mUnkD4->DeleteTask();
         mUnkD4 = 0;
     }
     if (mUnkD8 != 0) {
-        mUnkD8->fn_801E9164();
+        mUnkD8->End();
         mUnkD8->DeleteTask();
         mUnkD8 = 0;
     }
     if (mUnkDC != 0) {
-        mUnkDC->fn_801E9164();
+        mUnkDC->End();
         mUnkDC->DeleteTask();
         mUnkDC = 0;
     }
@@ -682,10 +682,10 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
     if (giveBack != 0 && old != 0) {
         int id = fn_80206BE4(old);
         if (id > 0) {
-            Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 0, 0);
+            Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
         }
     }
-    Inventory::instance_->fn_8044D184(slot, weapon->mNumber, -1, playerType);
+    Inventory::instance_->EquipWeaponByPlayerType(slot, weapon->mNumber, -1, playerType);
     if (chara != 0) {
         if (chara->mType == 0 || chara->mType == 3) {
             int arms = chara->GetArms();
@@ -707,7 +707,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
     }
     if (take != 0) {
         if (item->mLostIndex < 0) {
-            Inventory::instance_->fn_8044441C(item->mItemId, 1);
+            Inventory::instance_->SubItem(item->mItemId, 1);
         } else {
             Inventory::instance_->fn_8044D490(item->mLostIndex);
         }

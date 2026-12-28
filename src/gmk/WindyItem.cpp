@@ -299,7 +299,7 @@ void WindyItem::LoopExecute() {
                     if (db::GetMapIdFromName(name, mapType, mapNo, subNo)) {
                         Inventory::instance_->SetMap(1, mapType, mapNo, subNo);
                     }
-                    Inventory::instance_->fn_80445130(itemId, num, 0);
+                    Inventory::instance_->CheckRandomDropItem(itemId, num, 0);
                     Inventory::instance_->SetMap(0, -1, -1, -1);
                 }
                 const db::Item* item = db::GetItem(itemId);

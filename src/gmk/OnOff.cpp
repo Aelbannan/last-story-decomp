@@ -86,7 +86,7 @@ bool OnOff::Query() {
                     mtx.fn_801495E8(atn::EulerMatrix(mRotation));
                     mtx.SetTranslation(mtx.GetTranslation() + mPosition);
                     model.fn_80316E38(mtx);
-                    model.fn_8000D430(0);
+                    model.CalcMatrixStack(0);
                     break;
                 }
                 case 4: {

@@ -409,7 +409,7 @@ public:
     bool fn_801004FC(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x801004FC
     bool fn_8010089C(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x8010089C
     void fn_80100BF0();  // 0x80100BF0
-    static void fn_80100BC0(atn::MindowsListener* listener, int** value);  // 0x80100BC0
+    static void fn_80100BC0(void* listener, void* value);  // 0x80100BC0
     int fn_80101340(const CharaTask* chara);  // 0x80101340
     void fn_801018E4(const AttackInfo& info);  // 0x801018E4
     void fn_80101CDC(const AttackInfo& info);  // 0x80101CDC

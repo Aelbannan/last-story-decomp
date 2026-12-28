@@ -495,7 +495,7 @@ void Unk8044D710::fn_80450778() {
         return;
     }
     if (mItem->mId == ITEM_MONEY || mItem->mId == ITEM_MONEY_2) {
-        Inventory::instance_->fn_8044D678(mNum);
+        Inventory::instance_->AddMoney(mNum);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_801092C8(3, 0, mNum, 0);
         }
@@ -510,7 +510,7 @@ void Unk8044D710::fn_80450778() {
             }
         }
     } else {
-        Inventory::instance_->fn_804439FC(mItem->mId, mNum, mUnkEC_40, 0, 0, 1, 1);
+        Inventory::instance_->AddItem(mItem->mId, mNum, mUnkEC_40, 0, 0, 1, 1);
         if (BattleTask::instance_ != 0) {
             if (db::IsWeaponItemId(mItem->mId) && !mUnkEC_40) {
                 BattleTask::instance_->fn_801092C8(2, 0, mItem->mId, mNum);
@@ -520,7 +520,7 @@ void Unk8044D710::fn_80450778() {
         }
     }
     if (mItem != 0 && mItem->mDoping.mUnk00 != 0 && GameUI::instance_ != 0) {
-        GameUI::instance_->fn_803E5E64(mItem->mId, mNum, 1);
+        GameUI::instance_->StartItemGet(mItem->mId, mNum, 1);
     }
 }
 
@@ -571,7 +571,7 @@ int Unk8044D710::fn_80450B84(int tableId, int itemId, int a) {
                 const TreasureItem& item = table->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->fn_80445F44(items, item.mItemId, item.mUnk04, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             list.push_back(items[j]);
                         }
@@ -601,7 +601,7 @@ int Unk8044D710::fn_804515A8(wchar_t* text) {
                     const TreasureItem& item = table->mItems[i];
                     if (item.mRate > 0.0f && item.mItemId > 0) {
                         Inventory::CandidateList items;
-                        if (Inventory::instance_->fn_80445F44(items, item.mItemId, item.mUnk04, 0)) {
+                        if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, 0)) {
                             for (unsigned int j = 0; j < items.size(); j++) {
                                 list.push_back(items[j]);
                                 list.back().mRate = MAX(item.mRate / items.size(), 1.0f);
@@ -617,7 +617,7 @@ int Unk8044D710::fn_804515A8(wchar_t* text) {
                 }
                 int value = rand() % sum;
                 for (unsigned int i = 0; i < list.size(); i++) {
-                    const Inventory::Candidate& candidate = list[i];
+                    const Inventory::IdWait& candidate = list[i];
                     if (value < candidate.mRate) {
                         Inventory::fn_80444CF8(text, candidate.mId, candidate.mNum, mUnkEC_40);
                         break;

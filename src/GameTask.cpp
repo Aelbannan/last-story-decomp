@@ -404,13 +404,13 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     BattleTask::SetTask(this);
     AIManager::SetTask(this);
     ChaseManager::SetTask(this);
-    Event::Manager::SetTask(this);
+    Event::Manager::Create(this);
     GameUI::SetTask(this);
     BattleResult::SetTask(this);
     CrossbowMenuTask::SetTask(this);
     GimmickManager::SetTask(this);
     ColliAttrManager::SetTask(this);
-    Inventory::fn_80442F10();
+    Inventory::Initialize();
     EnvSeManager::SetTask(this);
     GameBgm::SetTask(this);
     GameVoice::SetTask(this);
@@ -423,7 +423,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     atn::SoundManager::instance_->mUnk34D4 = 1;
     memset(mGlobalFlag, 0, sizeof(mGlobalFlag));
     memset(mLocalFlag, 0, sizeof(mLocalFlag));
-    mUnk54F4.fn_803B3C10("/game_message/system_xx.u16");
+    mUnk54F4.LoadRequest("/game_message/system_xx.u16");
     MenuCommonTask::fn_804A29C4(this);
     if (lbl_8087F610 == 0) {
         mCampTask = NewCampTask::SetTask(this);
@@ -443,7 +443,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     fn_800EF588(option.mMapType, option.mMapId);
     if (atn::AudioDevice::GetInstance() != 0 && lbl_8087F610 == 0) {
         const char* names[] = {"GROUP_SYSTEM", "GROUP_PC001"};
-        atn::AudioDevice::GetInstance()->fn_8004829C(names, 2);
+        atn::AudioDevice::GetInstance()->LoadBankStatic(names, 2);
     }
     GameUI::instance_->fn_803D022C();
     if (!fn_8036555C(option.mMapType, option.mMapId, option.mMapSubId)) {
@@ -518,13 +518,13 @@ GameTask::~GameTask() {
         mNextSceneInfo.mFile.Release();
     }
     fn_800EF8DC();
-    Inventory::fn_80442F68();
+    Inventory::Destroy();
     if (atn::AudioDevice::GetInstance() != 0 && lbl_8087F610 == 0) {
-        atn::AudioDevice::GetInstance()->fn_8004895C();
+        atn::AudioDevice::GetInstance()->ReleaseBankStatic();
     }
     if (atn::AudioDevice::GetInstance() != 0) {
-        atn::AudioDevice::GetInstance()->fn_80049654();
-        atn::AudioDevice::GetInstance()->fn_800498D4();
+        atn::AudioDevice::GetInstance()->ReleaseBankAll();
+        atn::AudioDevice::GetInstance()->ReleaseOneFile();
     }
     atn::SoundManager::instance_->fn_800CE368();
     atn::SoundManager::instance_->mUnk34D4 = 0;
@@ -584,7 +584,7 @@ bool GameTask::Query() {
     }
     atn::Loader::sInstance->SetNowLoading(1);
     if (mUnk10DC == 0) {
-        if (IsChildTaskAllQueried() && !Inventory::instance_->fn_8044386C() && lbl_8087F470 == 0) {
+        if (IsChildTaskAllQueried() && !Inventory::instance_->IsLoading() && lbl_8087F470 == 0) {
             mUnk10DC++;
             if (mOption.mSaveData != 0) {
                 mOption.mSaveData->fn_803BE590();
@@ -604,17 +604,18 @@ bool GameTask::Query() {
                         if (armsType == 3 || armsType == 4) {
                             kind = 1;
                         }
-                        int arms = fn_80214394(level + param->mUnk78 - 4, kind);
-                        Inventory::instance_->fn_8044D184(0, arms, 0, i);
+                        int arms = db::GetLevelWeaponIdByLevel(level + param->mUnk78 - 4, kind);
+                        Inventory::instance_->EquipWeaponByPlayerType(0, arms, 0, i);
                         if (armsType == 2) {
-                            Inventory::instance_->fn_8044D184(1, arms, 0, i);
+                            Inventory::instance_->EquipWeaponByPlayerType(1, arms, 0, i);
                         }
                         if (armsType == 1) {
-                            Inventory::instance_->fn_8044D184(1, fn_8021446C(level + param->mUnk78 - 4, kind), 0, i);
+                            Inventory::instance_->EquipWeaponByPlayerType(
+                                1, db::GetLevelCrossbowIdByLevel(level + param->mUnk78 - 4, kind), 0, i);
                         }
-                        int armor = fn_802143EC(level + param->mUnk78 - 4, kind, mOption.mMapId + i);
+                        int armor = db::GetLevelArmorIdByLevel(level + param->mUnk78 - 4, kind, mOption.mMapId + i);
                         for (int j = 0; j < 4; j++) {
-                            Inventory::instance_->fn_8044D0DC(j, armor, -1, i);
+                            Inventory::instance_->EquipProtectorByPlayerType(j, armor, -1, i);
                         }
                     }
                 }
@@ -666,7 +667,7 @@ bool GameTask::Query() {
         if (mBattleCameraFile.IsLoading()) {
             ready = false;
         }
-        if (mUnk54F4.fn_803B3CA8()) {
+        if (mUnk54F4.IsLoading()) {
             ready = false;
         }
         if (!IsChildTaskAllQueried()) {
@@ -752,7 +753,7 @@ bool GameTask::Query() {
                     }
                 }
             }
-            lbl_8087DD64 = 15;
+            GameLoadTask::saveDataVersion_ = 15;
             return true;
         }
     }
@@ -1480,7 +1481,7 @@ void GameTask::LoopExecute() {
                 }
             } else {
                 if (player->mCtrlMode == 5) {
-                    mCamera.fn_8038F52C(player);
+                    mCamera.CheckModeChange(player);
                     mCamera.Update();
                 } else {
                     fn_8036CC90();
@@ -1659,7 +1660,7 @@ void GameTask::LoopExecute() {
         position.y += 1.0f;
         atn::Vector3 rotation = mCamera.mCamera.mUnk2C;
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
-        atn::SoundManager::instance_->mListener.fn_800C7F08(position, rotation);
+        atn::SoundManager::instance_->mListener.Update(position, rotation);
     }
     if (mUnk564C > 0 && --mUnk564C <= 0 && PlayerManager::instance_ != 0 &&
         PlayerManager::instance_->GetHead() != 0) {
@@ -2032,7 +2033,7 @@ void GameTask::fn_8036CA60(int pointId) {
 // 0x8036CC90
 void GameTask::fn_8036CC90() {
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    mCamera.fn_8038F52C(player);
+    mCamera.CheckModeChange(player);
     if (mCamera.mMode != 6 && !player->IsFreezeTask() && !player->IsDeletedTask() && mUnk56D4 == 0) {
         player->fn_800E4278(this);
     }
@@ -2279,7 +2280,7 @@ void GameTask::fn_8036D2D0() {
                 player->fn_80154344();
             }
             if (player->mUnk12A7_40) {
-                player->fn_80155DAC(0);
+                player->SetCrouch(0);
             }
         }
     }
@@ -2540,7 +2541,7 @@ void GameTask::fn_8036E494() {
         mCampTask->fn_8052C10C(option);
     }
     atn::SoundManager::instance_->mUnk34B4 = 1;
-    atn::AudioDevice::GetInstance()->fn_8004A1D4(8);
+    atn::AudioDevice::GetInstance()->SetReverbPreset(8);
     EnvSeManager::instance_->SetUnk06C(4);
     atn::EffectManager::instance_->mUnkD0 = 1;
 }
@@ -2557,7 +2558,7 @@ void GameTask::CloseFieldMenu() {
         mCampTask->FreezeTask();
     }
     atn::SoundManager::instance_->mUnk34B4 = 0;
-    atn::AudioDevice::GetInstance()->fn_8004A1D4(atn::AudioDevice::GetInstance()->mLastReverbId);
+    atn::AudioDevice::GetInstance()->SetReverbPreset(atn::AudioDevice::GetInstance()->mLastReverbId);
     EnvSeManager::instance_->SetUnk06C(1);
     GameSoundControl::instance_->fn_803CE070();
     atn::EffectManager::instance_->mUnkD0 = 0;
@@ -2623,7 +2624,7 @@ void GameTask::fn_8036E89C() {
 }
 
 // 0x8036E92C
-void GameTask::fn_8036E92C(int a) {
+void GameTask::OpenSaveLoadMenu(int a) {
     fn_8036EA6C(4);
     MenuSaveTask::SetTask(this);
 }
@@ -3286,7 +3287,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
                 player->fn_80154344();
             }
             if (player->mUnk12A7_40) {
-                player->fn_80155DAC(0);
+                player->SetCrouch(0);
             }
             mGlobalFlag[index] = value;
         }
@@ -3696,7 +3697,7 @@ void GameTask::fn_80371790() {
                     matrix.fn_80372754(chara->fn_803727D4());
                     chara->mModel.fn_80316E38(matrix);
                     chara->mModel.UpdateMotion(1);
-                    chara->mModel.fn_8000D430(0);
+                    chara->mModel.CalcMatrixStack(0);
                     chara->fn_80148B38(10.0f);
                     chara->mModel.SetMotionFrame(0, 0.0f);
                     mUnkD18.fn_8037865C(chara, position, rotation, num);
@@ -3771,7 +3772,7 @@ void GameTask::fn_803727DC() {
 }
 
 // 0x803729B4
-void GameTask::fn_803729B4(CharaTask* chara) {
+void GameTask::StartMpResultCamera(CharaTask* chara) {
     if (chara == 0) {
         return;
     }
@@ -3821,7 +3822,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             member->fn_801539E0();
         }
         if (member->GetUnk12A7_40()) {
-            member->fn_80155DAC(0);
+            member->SetCrouch(0);
         }
         if (member->GetCtrlMode() == 6 && member->fn_80318F90() != 0) {
             member->fn_80318F90()->VFunc21();
@@ -3853,7 +3854,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         matrix.fn_80372754(member->fn_803727D4());
         member->GetModel()->fn_80316E38(matrix);
         member->GetModel()->UpdateMotion(1);
-        member->GetModel()->fn_8000D430(0);
+        member->GetModel()->CalcMatrixStack(0);
         member->fn_80148B38(10.0f);
         member->GetModel()->SetMotionFrame(0, 0.0f);
         member->FreezeTask();

@@ -394,7 +394,7 @@ public:
     void fn_8053F1B8();                     // 0x8053F1B8: updates the state
     void fn_8053F6F0();                     // 0x8053F6F0: begins to load the resources
     void fn_8053F81C();                     // 0x8053F81C: requests them
-    int fn_80540120();                      // 0x80540120: are all of them ready
+    int IsPrepareComplete();                // 0x80540120: are all of them ready
     void fn_80540668(int keepActors);       // 0x80540668: releases them in the next Draw
     void fn_805406A4();                     // 0x805406A4: keeps the actors
     void fn_805406C0(int deleteTasks);      // 0x805406C0: releases the resources
@@ -410,7 +410,7 @@ public:
     }
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
     Cut* fn_80541214();                     // 0x80541214: the same again
-    void SetCurrentCut(int cut);            // 0x80541248
+    void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
     void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15
     void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
@@ -432,9 +432,9 @@ public:
     void ResizePaths(int count);  // removed by the linker
 
     // In the file that runs the actions (0x8054E578).
-    void fn_8054F9E0();                     // 0x8054F9E0: plays
-    void fn_8054FAD8();                     // 0x8054FAD8: pauses
-    void fn_8054FB14(int keepActors);       // 0x8054FB14: stops
+    void Play();                            // 0x8054F9E0: plays
+    void Pause();                           // 0x8054FAD8: pauses
+    void Stop(int keepActors);              // 0x8054FB14: stops
     void fn_8054FBCC();                     // 0x8054FBCC: lets the kept actors go on
     void fn_8054FBE4(int stopActions);      // 0x8054FBE4: makes the jump of mTransition
     void fn_8054FFE4();                     // 0x8054FFE4: fades of the current cut
@@ -484,10 +484,10 @@ public:
     const char* fn_80575F70();                                  // 0x80575F70: data of the file
     void fn_80575FD0();                                         // 0x80575FD0: frees the file
     // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::fn_80480468.
-    void fn_80576034(const char* name, unsigned long direct);
+    void Import(const char* name, unsigned long direct);
     std::string GetXmlName(const char* name) const;             // removed by the linker
     void fn_8057625C();                                         // 0x8057625C: sets AutoLightFixOff of all cuts
-    void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
+    void CreateFromBinary(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.
     const char* GetTypeName() const {
@@ -605,7 +605,7 @@ public:
     atn::LH_Binary mFile;                        // +0x1C4
     unsigned int mFileSize;                      // +0x1CC: 0
     char* mFileBuffer;                           // +0x1D0: 0
-    GameMessageTable mMessages;                      // +0x1D4
+    GameMessageList mMessages;                       // +0x1D4
     GameMessageWindow* mMessageWindow;           // +0x1EC
     Text mTexts[4];                              // +0x1F0
     Dialog* mDialog;                             // +0x280

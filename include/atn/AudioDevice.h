@@ -67,20 +67,20 @@ public:
     void fn_80047DCC();                 // 0x80047DCC: update
 
     // Groups that stay loaded.
-    int fn_8004829C(const char** names, unsigned int num);  // 0x8004829C
-    void fn_8004895C();                                     // 0x8004895C
+    int LoadBankStatic(const char** names, unsigned int num);  // 0x8004829C
+    void ReleaseBankStatic();                               // 0x8004895C
 
     // Groups in the heap of SetSoundHeap.
-    int fn_800489F4(const char* name);   // 0x800489F4: loads one
-    int fn_80048F8C(const char* name);   // 0x80048F8C: 1 while the group is loading, without a name any group
-    int fn_80049268(const char* name);   // 0x80049268: 1 if the group is in the list
-    void fn_8004937C(const char* name);  // 0x8004937C: releases one
-    void fn_80049654();                  // 0x80049654: releases all
+    int LoadBank(const char* name);      // 0x800489F4: loads one
+    int IsLoadingBank(const char* name);  // 0x80048F8C: 1 while the group is loading, without a name any group
+    int IsLoadedBank(const char* name);  // 0x80049268: 1 if the group is in the list
+    void ReleaseBank(const char* name);  // 0x8004937C: releases one
+    void ReleaseBankAll();               // 0x80049654: releases all
 
     // The single extra group.
     int fn_800496C0(const char* name);  // 0x800496C0: loads it
     int fn_800498A4();                  // 0x800498A4: 1 while it is loading
-    void fn_800498D4();                 // 0x800498D4: releases it
+    void ReleaseOneFile();              // 0x800498D4: releases it
 
     unsigned int fn_800499D0();                           // 0x800499D0: output mode
     void fn_800499F4(nw4r::snd::OutputMode mode);         // 0x800499F4
@@ -98,15 +98,16 @@ public:
     // One more than the number of a sound, or 0 if there is none with this name. The name is unknown.
     unsigned int fn_80049B74(const char* name);
     int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
-    const char* fn_80049CDC(unsigned int sound);    // 0x80049CDC: name of a sound
+    const char* GetSoundName(unsigned int sound);  // 0x80049CDC: name of a sound
     unsigned int fn_80049D74(const char* name);     // 0x80049D74: like 0x80049B74 for a group
     int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
     float fn_80049E44(SoundCore* core);             // 0x80049E44
 
     void fn_80049E54(const db::ReverbPresetParam* info);  // 0x80049E54: adds settings of the reverb
     void fn_8004A03C();                             // 0x8004A03C: removes them
-    void fn_8004A1D4(int id);                       // 0x8004A1D4: uses the settings with this number, 0 for none
-    void fn_8004A2CC(int isOff, int mask, int frame);  // 0x8004A2CC: switches the reverb off and on, frame in 1/60 s
+    void SetReverbPreset(int id);                   // 0x8004A1D4: uses the settings with this number, 0 for none
+    // 0x8004A2CC: switches the reverb off and on, frame in 1/60 s
+    void SetPauseSoundFx(int isOff, unsigned int mask, int frame);
     void fn_8004A388(int isOn);                     // 0x8004A388: compressor
     void fn_8004A3FC(const char* path);             // 0x8004A3FC: reads the table of the sounds
     void fn_8004A660();                             // 0x8004A660: empty

@@ -246,10 +246,10 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
 }
 
 bool GameBgm::fn_8037D34C() const {
-    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.fn_800CB58C() != 0 && mUnk74[0]->mUnk08.fn_800CB4C4() != 0) {
+    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.fn_800CB58C() != 0 && mUnk74[0]->mUnk08.IsPaused() != 0) {
         return true;
     }
-    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.fn_800CB58C() != 0 && mUnk74[1]->mUnk08.fn_800CB4C4() != 0) {
+    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.fn_800CB58C() != 0 && mUnk74[1]->mUnk08.IsPaused() != 0) {
         return true;
     }
     return false;

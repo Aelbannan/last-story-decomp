@@ -11,10 +11,10 @@ public:
     virtual void LoopExecute();
 
     static GameLoadBackground* SetTask(atn::Task* parent);  // 0x803B33F8, name from LastWorld_tools.rso
-    void Start(const char* name, char* buffer, unsigned int size, int a);
+    void Start(const char* name, signed char* buffer, unsigned int size, int a);
 
 private:
-    char* mBuffer;  // +0x158
+    signed char* mBuffer;  // +0x158
 };
 
 #endif  // GAMELOADBACKGROUND_H

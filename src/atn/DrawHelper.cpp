@@ -496,7 +496,7 @@ void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigne
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_800610A4(float x, float y, float z, float w, float h, unsigned int color) {
+void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -1768,7 +1768,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
             part.mText[1] = 0;
             num++;
         }
-        x += Font::instance_->fn_8006F17C(mWidth, code, mFlags & 1, mFont);
+        x += Font::instance_->GetFontSizeUnicode(mWidth, code, mFlags & 1, mFont);
     }
 
     GraphicsDevice* device = GraphicsDevice::instance_;

@@ -45,7 +45,7 @@ public:
     void AddLight(Light light) { mLights.push_back(light); }
 
     void fn_800C2E30(MindowsFolder* folder);  // 0x800C2E30: adds the "Reflection" debug folder
-    static void fn_800C2EE0(MindowsListener* listener, int** value);  // 0x800C2EE0: the plane has been changed
+    static void fn_800C2EE0(void* listener, void* value);  // 0x800C2EE0: the plane has been changed
 
     // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
     void SetUnk074(Unk800C16C0* data) {

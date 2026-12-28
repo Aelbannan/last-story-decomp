@@ -613,7 +613,7 @@ int ControlStickSwordSp::VFunc01() {
                 model.SetMotion(0, 0x211, 0.0f, 0, 0, 0.1f, 1);
                 model.SetMotionSpeed(0, 1.0f);
                 BulletParam param(mUnk14->GetParam());
-                const atn::EfpFile* efp = fn_800EFBC4(param.mSkill->mId);
+                const atn::EfpFile* efp = BattleEffSe::GetApplyEfp(param.mSkill->mId);
                 if (efp != 0) {
                     atn::EffectManager::instance_->PlayEfp(*efp, &model, 1.0f);
                 }
@@ -696,7 +696,7 @@ ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : Cont
     mOwner->SetUnk560(0x6E);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80()) {
         mOwner->fn_801539E0();
@@ -731,7 +731,7 @@ ControlMatHold::ControlMatHold(CharaTask* owner, const atn::Matrix3x4* node)
     mOwner->SetUnk560(0x6E);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80()) {
         mOwner->fn_801539E0();
@@ -854,7 +854,7 @@ ControlThrown::ControlThrown(CharaTask* owner, const atn::Vector3& target, int t
     mOwner->SetUnk560(0x71);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80()) {
         mOwner->fn_801539E0();
@@ -1044,7 +1044,7 @@ ControlCaughtSkelton::ControlCaughtSkelton(CharaTask* owner, CharaTask* holder) 
         owner->fn_801539E0();
     }
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
@@ -1069,7 +1069,7 @@ ControlThrownSkelton::ControlThrownSkelton(CharaTask* owner, const atn::Vector3&
         owner->fn_801539E0();
     }
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
@@ -1140,7 +1140,7 @@ ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int
         owner->fn_801539E0();
     }
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     mUnk10 = mOwner->GetPosition() - catcher->GetPosition();
     mUnk10.y = 0.0f;
@@ -1255,7 +1255,7 @@ ControlBoundShade::ControlBoundShade(CharaTask* owner, int time, int skillId, in
         mOwner->fn_801539E0();
     }
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A7_20()) {
         mOwner->SetUnk12A7_20(0);
@@ -1408,7 +1408,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Ve
     mOwner->SetUnk560(0x85);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80()) {
         mOwner->fn_801539E0();
@@ -1512,7 +1512,7 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::
     mOwner->SetUnk560(0x87);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40()) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80()) {
         mOwner->fn_801539E0();

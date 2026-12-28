@@ -42,15 +42,15 @@ int SoundHandle::fn_800CB4A4() const {
     return mCore != 0 ? (mCore->mFlags >> 3) & 1 : 0;
 }
 
-bool SoundHandle::fn_800CB4C4() const {
+bool SoundHandle::IsPaused() const {
     return mCore != 0 ? mCore->mUnkA0 != 0 : false;
 }
 
-int SoundHandle::fn_800CB4EC() {
+int SoundHandle::IsLoading() {
     return mCore != 0 ? mCore->fn_800CA028() : 0;
 }
 
-void SoundHandle::fn_800CB504() {
+void SoundHandle::StartPrepared() {
     if (mCore != 0) {
         mCore->fn_800CA098();
     }
@@ -109,7 +109,7 @@ void SoundHandle::SetPitch(float pitch, int frame) {
     }
 }
 
-void SoundHandle::fn_800CB69C(float value, int frame) {
+void SoundHandle::SetLpf(float value, int frame) {
     if (mCore != 0) {
         mCore->fn_800CA5E8(value, frame);
     }

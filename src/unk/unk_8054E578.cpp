@@ -239,7 +239,7 @@ void fn_8054F384() {
     ClearProcessors();
 }
 
-void Sequence::fn_8054F9E0() {
+void Sequence::Play() {
     if (GetState() == STATE_LOADED) {
         mUnk98Bit21 = 1;
         mUnk98Bit20 = 1;
@@ -249,7 +249,7 @@ void Sequence::fn_8054F9E0() {
     } else if (GetState() == STATE_PREPARING) {
         mUnk98Bit20 = 1;
     } else if (GetState() == STATE_READY || GetState() == STATE_FINISHED) {
-        if (fn_80540120()) {
+        if (IsPrepareComplete()) {
             mUnk198 = 0.0f;
             mUnk19C = 0.0f;
             SetState(STATE_PLAY);
@@ -264,14 +264,14 @@ void Sequence::fn_8054F9E0() {
     Manager::GetInstance()->SetSpeed(1.0f);
 }
 
-void Sequence::fn_8054FAD8() {
+void Sequence::Pause() {
     if (GetState() == STATE_PLAYING) {
         SetState(STATE_PAUSE);
     }
     Manager::GetInstance()->SetSpeed(0.0f);
 }
 
-void Sequence::fn_8054FB14(int keepActors) {
+void Sequence::Stop(int keepActors) {
     if (GetState() == STATE_PLAYING || GetState() == STATE_PAUSED) {
         fn_80550A7C();
         mUnk198 = 0.0f;

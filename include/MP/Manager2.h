@@ -38,7 +38,6 @@ class PlayerTask;
 
 namespace atn {
 class FadeColor;
-class MindowsListener;
 }  // namespace atn
 
 class GimmickCommon;
@@ -389,9 +388,9 @@ public:
 
     explicit Manager2(atn::Task* parent);
     static void fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* param);  // EventHookList::Func
-    static void fn_804F60D8(atn::MindowsListener* listener, int** value);
-    static void fn_804F60DC(atn::MindowsListener* listener, int** value);
-    static void fn_804F60E0(atn::MindowsListener* listener, int** value);
+    static void fn_804F60D8(void* listener, void* value);
+    static void fn_804F60DC(void* listener, void* value);
+    static void fn_804F60E0(void* listener, void* value);
 
     virtual ~Manager2();
     virtual bool Query();

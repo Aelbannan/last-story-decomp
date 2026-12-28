@@ -40,9 +40,9 @@ void Sequence::fn_80575FD0() {
     }
 }
 
-void Sequence::fn_80576034(const char* name, unsigned long direct) {
+void Sequence::Import(const char* name, unsigned long direct) {
     if (strstr(name, ".event") != 0) {
-        fn_8057D5F8(name, direct);
+        CreateFromBinary(name, direct);
         if (mUnk190 == -1) {
             char text[256] = {0};
             const char* start = name;

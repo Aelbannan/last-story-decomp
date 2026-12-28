@@ -61,7 +61,7 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
         fn_80040B40(result, skill, GetEmptyStatus(), target->GetStatus(), flags, option);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
-        if (fn_800EFC64(skill->mUnkB0)) {
+        if (BattleEffSe::GetLoopEfp(skill->mUnkB0)) {
             atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
             atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
             float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
@@ -139,7 +139,7 @@ int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker,
     } else {
         fn_80040B40(result, item, GetEmptyStatus(), target->GetStatus(), flags, &lbl_807C6B90);
     }
-    if (item != 0 && result != 0 && result->IsDamage() && fn_800EFC64(item->mUnkB0)) {
+    if (item != 0 && result != 0 && result->IsDamage() && BattleEffSe::GetLoopEfp(item->mUnkB0)) {
         atn::Vector3 position = target->GetPosition();
         atn::Vector3 rotation = target->GetDirection();
         SkillEffectManager::instance_->fn_8059B670(item, attacker, target, position, rotation, 1.0f,

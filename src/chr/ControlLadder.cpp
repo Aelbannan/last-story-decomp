@@ -24,7 +24,7 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& a, const atn:
         mOwner->fn_801539E0();
     }
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -245,7 +245,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& a, const 
     : ControlBase(owner), mUnk08(a), mUnk14(b) {
     mOwner->SetUnk560(0x28);
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);

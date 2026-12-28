@@ -24,7 +24,7 @@ static VoiceLength* sTable;
 static int sTableNum;
 
 // The name is descriptive.
-static inline const VoiceLength* GetVoiceLength(const char* name) {
+static inline const VoiceLength* FindVoiceLength(const char* name) {
     if (name == 0 || name[0] == '\0') {
         return 0;
     }
@@ -73,9 +73,9 @@ void fn_8021F100() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-int fn_8021F3E8(const char* name) {
-    const VoiceLength* length = GetVoiceLength(name);
+}  // extern "C"
+
+int db::GetVoiceLength(const char* name) {
+    const VoiceLength* length = FindVoiceLength(name);
     return length != 0 ? length->mLength : -1;
 }
-
-}  // extern "C"

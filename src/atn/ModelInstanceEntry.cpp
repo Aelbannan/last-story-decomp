@@ -55,7 +55,7 @@ ModelInstanceEntry* ModelInstanceEntry::fn_8009F788(const char* name) {
     return entry;
 }
 
-void ModelInstanceEntry::fn_8009FE24() {
+void ModelInstanceEntry::UpdateInstances() {
     for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); ++it) {
         if (*it != 0 && (*it)->mRefCount == 0) {
             delete *it;

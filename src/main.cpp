@@ -195,7 +195,7 @@ void fn_8047A4C8() {
     atn::D2A_Manager::SetTask(lbl_8087F530);
     atn::NandManager::SetTask(lbl_8087F530);
     HomeButtonMenu::fn_804405F8(lbl_8087F530);
-    fn_80207F80();
+    db::Create();
     bootPack.fn_80470528();
     ErrorManager::instance_->SetLoading(0);
 }

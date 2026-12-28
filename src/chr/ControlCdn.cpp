@@ -41,7 +41,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     mOwner->fn_80164DCC(1);
     atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y - 1.5707964f);
@@ -139,7 +139,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -262,7 +262,7 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -326,7 +326,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -433,7 +433,7 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;

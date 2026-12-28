@@ -103,7 +103,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         reference.mUnk00 = chara->mUnk86;
         reference.mTranslation = chara->mReference;
     }
-    model->fn_8000D430(0);
+    model->CalcMatrixStack(0);
     for (int i = 0; i < num; i++) {
         model->mMotionSets[i].mSpeed = HalfToFloat(motions[i].mSpeed);
         model->mMotionSets[i].mBlendSpeed = ByteToFloat(motions[i].mBlendSpeed);

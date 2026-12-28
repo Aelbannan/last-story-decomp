@@ -417,13 +417,13 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
         loading.mChara = player;
         mUnk260B0.push_back(loading);
     }
-    Inventory::instance_->fn_8044D060(armor->mCategory, number, slot, charaId);
+    Inventory::instance_->EquipProtector(armor->mCategory, number, slot, charaId);
 }
 
 void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
     PlayerTask* player = PlayerManager::instance_->fn_8054A340(playerType);
-    Inventory::instance_->fn_8044D104(slot, weapon->mNumber, -1, charaId);
+    Inventory::instance_->EquipWeapon(slot, weapon->mNumber, -1, charaId);
     if (player != 0) {
         int arms = player->GetArms();
         player->fn_8014EEC4(1);
@@ -816,7 +816,7 @@ inline void ShopUpGrade::AddExtraItem(const db::Item* item, int& newId) {
     fn_8058AAC0();
     int id = fn_80211940(item, 1);
     if (id >= 0) {
-        Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 1, 1);
+        Inventory::instance_->AddItem(id, 1, 1, 0, 0, 1, 1);
         newId = id;
     }
 }
@@ -828,7 +828,7 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
         newId = item->mUnk134;
         const db::Item* next = db::GetItem(newId);
         if (next == 0) {
-            Inventory::instance_->fn_8044441C(MATERIAL_EXTRA, 1);
+            Inventory::instance_->SubItem(MATERIAL_EXTRA, 1);
             Inventory::instance_->fn_8044D6AC(entry->mPrice);
             if (addItem != 0) {
                 AddExtraItem(item, newId);
@@ -837,18 +837,18 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
             for (int i = 0; i < MATERIAL_MAX; i++) {
                 const db::Item* material = db::GetItem(item->mUnk11C[i]);
                 if (material != 0 && item->mUnk11C[i] != 0) {
-                    Inventory::instance_->fn_8044441C(material->mId, item->mUnk12C[i]);
+                    Inventory::instance_->SubItem(material->mId, item->mUnk12C[i]);
                 }
             }
             Inventory::instance_->fn_8044D6AC(entry->mPrice);
             if (addItem != 0) {
-                Inventory::instance_->fn_804439FC(next->mId, 1, 1, 0, 0, 1, 1);
+                Inventory::instance_->AddItem(next->mId, 1, 1, 0, 0, 1, 1);
             } else {
                 Inventory::instance_->fn_804438E0(next->mId);
             }
         }
         if (addItem != 0) {
-            Inventory::instance_->fn_8044441C(item->mId, 1);
+            Inventory::instance_->SubItem(item->mId, 1);
         }
     }
     return newId;
@@ -1032,7 +1032,7 @@ void ShopUpGrade::fn_8058DB14() {
 
     atn::static_vector<int, 8> members;
     members.push_back(0);
-    const db::MemberTable* party = fn_80217D9C(GameTask::instance_->mSceneNo);
+    const db::MemberTable* party = db::GetMember(GameTask::instance_->mSceneNo);
     if (party != 0) {
         for (int i = 1; i < Inventory::PARTY_MAX; i++) {
             if (party->mCampMembers[i]) {
@@ -1059,7 +1059,7 @@ void ShopUpGrade::fn_8058DB14() {
             const db::Item* item = db::GetItemByIndex(i);
             if (item != 0) {
                 int id = item->mId;
-                if (db::IsWeaponItemId(id) && inventory->fn_8044453C(i) > 0) {
+                if (db::IsWeaponItemId(id) && inventory->GetItemNumByIndex(i) > 0) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(id);
                     if (weapon != 0 && weapon->mUnkF0 == isCrossbow) {
                         fn_805969D8(id, -1, -1, 1);
@@ -1080,7 +1080,7 @@ void ShopUpGrade::fn_8058DB14() {
             if (item != 0) {
                 int id = item->mId;
                 if (db::IsArmorItemId(id) && IsShopArmor(mUnk25B68, db::GetArmorByItemId(id)) &&
-                    inventory->fn_8044453C(i) > 0) {
+                    inventory->GetItemNumByIndex(i) > 0) {
                     fn_805969D8(id, -1, -1, 1);
                 }
             }

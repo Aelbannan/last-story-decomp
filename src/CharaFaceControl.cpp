@@ -22,7 +22,7 @@
 
 CharaFaceControl::CharaFaceControl() : mModel(0), mUnk5C(0), mUnk60(-1.0f), mUnk78(0), mUnk7C(1.0f) {}
 
-void CharaFaceControl::fn_8011D424(atn::Model* model) {
+void CharaFaceControl::Initialize(atn::Model* model) {
     mModel = model;
     mModel->SetUnk370(boost::bind(&CharaFaceControl::fn_8011D844, this, _1, _2));
 }

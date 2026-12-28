@@ -14,7 +14,7 @@ public:
     Sound3dListener();           // 0x800C7DC4
     virtual ~Sound3dListener();  // 0x800C7E70
 
-    void fn_800C7F08(const Vector3& position, const Vector3& rotation);  // 0x800C7F08
+    void Update(const Vector3& position, const Vector3& rotation);       // 0x800C7F08
 
     nw4r::snd::Sound3DListener mListener;  // +0x04
     Vector3 mPosition;                     // +0x70

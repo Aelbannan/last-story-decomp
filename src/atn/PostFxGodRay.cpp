@@ -197,7 +197,7 @@ void PostFxGodRay::fn_800AEF68() {
                 float top = Clamp(screen.y - sphere.mRadius, 0.0f, height);
                 float right = Clamp(screen.x + sphere.mRadius, 0.0f, width);
                 float bottom = Clamp(screen.y + sphere.mRadius, 0.0f, height);
-                DrawHelper::instance_->fn_800610A4(left, top, 0.0f, right - left, bottom - top, 0xFFFF0000);
+                DrawHelper::instance_->DrawD2LineRect(left, top, 0.0f, right - left, bottom - top, 0xFFFF0000);
             }
         }
         break;

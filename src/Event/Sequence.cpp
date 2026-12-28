@@ -347,7 +347,7 @@ void Sequence::fn_8053F1B8() {
                 fn_8053F81C();
                 mUnk98Bit19 = 0;
             }
-        } else if (fn_80540120()) {
+        } else if (IsPrepareComplete()) {
             mUnk29C.fn_80470528();
             if (IsUnk98Bit20()) {
                 mUnk194 = STATE_PLAY;
@@ -487,7 +487,7 @@ void Sequence::fn_8053F81C() {
         } else {
             mUnk68 = atn::FileGetNameWithoutExtension(mUnk68) + "_xx.u16";
         }
-        mMessages.fn_803B3C10(mUnk68.c_str());
+        mMessages.LoadRequest(mUnk68.c_str());
     }
     if (mMessageWindow == 0) {
         mMessageWindow = GameMessageWindow::SetTask(this);
@@ -535,7 +535,7 @@ void Sequence::fn_8053F81C() {
     }
 }
 
-int Sequence::fn_80540120() {
+int Sequence::IsPrepareComplete() {
     if (mUnk98Bit30 != 1) {
         return 0;
     }
@@ -578,7 +578,7 @@ int Sequence::fn_80540120() {
     if (!mActors.Check()) {
         return 0;
     }
-    if (mMessages.fn_803B3CA8()) {
+    if (mMessages.IsLoading()) {
         return 0;
     }
     if (!mMessageWindow->IsQueriedTask()) {
@@ -637,7 +637,7 @@ void Sequence::fn_805406C0(int deleteTasks) {
     if (!mUnk98Bit16) {
         mActors.Release();
     }
-    mMessages.fn_803B3AC4();
+    mMessages.Destroy();
     if (deleteTasks) {
         if (mMessageWindow != 0) {
             mMessageWindow->DeleteTask();
@@ -736,7 +736,7 @@ Cut* Sequence::fn_80541214() {
     return mCuts[mCurrentCutIndex].get();
 }
 
-void Sequence::SetCurrentCut(int cut) {
+void Sequence::SetCurrentCutIndex(int cut) {
     mCurrentCutIndex = cut;
     mUnk1A4 = -1;
     mUnk198 = 0.0f;

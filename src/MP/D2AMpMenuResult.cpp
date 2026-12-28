@@ -135,7 +135,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
                     CharaTask* chara = lbl_8087F610->fn_804EB874()->mChara;
                     chara->fn_804D63AC(1);
                     chara->SetTaskPause(1);
-                    GameTask::instance_->fn_803729B4(chara);
+                    GameTask::instance_->StartMpResultCamera(chara);
                     mPosing = 1;
                 }
             }

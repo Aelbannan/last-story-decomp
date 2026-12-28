@@ -284,7 +284,7 @@ void Cannonball::LoopExecute() {
         mtx.Rotate(mRotation);
         mModel.fn_80316E38(mtx);
     }
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 void Cannonball::Draw() {

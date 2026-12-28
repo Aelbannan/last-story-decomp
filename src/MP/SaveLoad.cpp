@@ -41,14 +41,14 @@ void SaveLoad::LoopExecute() {
                 char name[0x100];
                 int offset;
                 GameSaveLoadCommon::fn_803B8454(name, offset);
-                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) char[(request.mSize + 31) & ~31]);
+                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 mLoad->Start(name, mTransferBuffer.get(), (request.mSize + 31) & ~31, offset);
                 mState = STATE_LOAD;
             } else if (request.mType == REQUEST_SAVE) {
                 char name[0x100];
                 int offset;
                 GameSaveLoadCommon::fn_803B8454(name, offset);
-                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) char[(request.mSize + 31) & ~31]);
+                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 memcpy(mTransferBuffer.get(), request.mBuffer, request.mSize);
                 mSave->Start(name, mTransferBuffer.get(), request.mSize, offset, 1);
                 mState = STATE_SAVE;
@@ -92,8 +92,8 @@ void SaveLoad::LoopExecute() {
 
 void SaveLoad::fn_8050270C() {
     mUnk48 = lbl_8087F460;
-    mSlot = lbl_8087DD60;
-    mVersion = lbl_8087DD64;
+    mSlot = GameLoadTask::saveDataIndex_;
+    mVersion = GameLoadTask::saveDataVersion_;
     lbl_8087F460 = 0;
 }
 
@@ -104,7 +104,7 @@ void SaveLoad::fn_80502730() {
     mUnk48->fn_803BE550();
     memcpy(mUnk54->mData, mUnk48, sizeof(GameSaveData));
     mUnk54->GetHeader()->Create(*mUnk54->GetData(), fn_8004B20C());
-    mUnk54->GetHeader()->SetMembers(lbl_807C8508);
+    mUnk54->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
     mUnk54->GetHeader()->mVersion = mVersion;
     mUnk54->GetHeader()->fn_803BEA7C();
     mRequests.push_back(Request(REQUEST_SAVE_SLOT, mUnk54.get(), mSlot));

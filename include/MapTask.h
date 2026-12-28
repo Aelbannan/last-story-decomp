@@ -94,7 +94,7 @@ public:
     void fn_804A1D2C();                                                               // 0x804A1D2C: to the flags
 
     // Listener of the debug menu entry "Enable".
-    static void fn_8049D264(atn::MindowsListener* listener, int** value);  // 0x8049D264
+    static void fn_8049D264(void* listener, void* value);  // 0x8049D264
 
     // Inlined in CreateParts; the names are descriptive.
     void AddParts(MapPartsBase* part);

@@ -43,7 +43,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);
@@ -163,7 +163,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);
@@ -599,7 +599,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A7_20()) {
         mOwner->SetUnk12A7_20(0);

@@ -64,7 +64,7 @@ int fn_801C4750(const CharaTask* chara) {
 ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c)
     : ControlBase(owner), mUnk2C(b), mUnk30(a), mUnk34(c) {
     mOwner->mUnk560 = 0x44;
-    mOwner->fn_80155DAC(0);
+    mOwner->SetCrouch(0);
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
@@ -271,7 +271,7 @@ int ControlPushedDown::fn_801C59D4() const {
 ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, int time, int motionNo)
     : ControlBase(owner), mUnk08(direction), mUnk14(time) {
     mOwner->mUnk560 = 0x61;
-    mOwner->fn_80155DAC(0);
+    mOwner->SetCrouch(0);
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
@@ -328,7 +328,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     : ControlBase(owner), mUnk30(0.0f), mUnk34(chara) {
     mUnk38 = owner->mUnk560 == 0x68;
     mOwner->mUnk560 = 0x45;
-    mOwner->fn_80155DAC(0);
+    mOwner->SetCrouch(0);
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }

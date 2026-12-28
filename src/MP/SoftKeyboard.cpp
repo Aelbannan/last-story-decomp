@@ -411,7 +411,7 @@ void SoftKeyboard::fn_80505C20(int row, int column, const Key& key, int isCursor
     text[0] = key.mCode;
     text[1] = 0;
     atn::DrawHelper::instance_->DrawD2Rect(x, y, z, width, height, color);
-    atn::DrawHelper::instance_->fn_800610A4(x, y, z, width, height, 0xFF000000);
+    atn::DrawHelper::instance_->DrawD2LineRect(x, y, z, width, height, 0xFF000000);
     float size = 40.0f * scale;
     atn::DrawHelper::instance_->DrawFontU(x + size / 4.0f, y + size / 4.0f, z, size / 2.0f, size / 2.0f, text,
                                           0xFF000000, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);

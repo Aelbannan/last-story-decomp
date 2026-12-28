@@ -539,7 +539,7 @@ void GameTextMessageWindow::Open(const GameMessage& message, int time, float pri
         }
         if (mUnk58 <= 0) {
             if (mMessage->mUnk10.size() != 0) {
-                int length = fn_8021F3E8(mMessage->mUnk10.c_str());
+                int length = db::GetVoiceLength(mMessage->mUnk10.c_str());
                 if (length > 0) {
                     mUnk58 = length;
                 } else {
@@ -606,7 +606,7 @@ void GameTextMessageWindow::fn_803B6E04(const GameMessage& message, int time, fl
     }
     if (mUnk58 <= 0) {
         if (mMessage->mUnk10.size() != 0) {
-            int length = fn_8021F3E8(mMessage->mUnk10.c_str());
+            int length = db::GetVoiceLength(mMessage->mUnk10.c_str());
             if (length > 0) {
                 mUnk58 = length;
             } else {

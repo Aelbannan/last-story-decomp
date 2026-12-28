@@ -590,7 +590,7 @@ void ModelBase::fn_8008C950() {
     mUnk090 = lod.mHandle.fn_80476130();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
     mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).fn_8000D3A4();
-    fn_800902C0(0, 0);
+    CalcMatrixStack(0, 0);
 }
 
 // Removed by the linker. Reconstructed from mUnk090, which 0x8008C950 sets and which nothing else reads, and from the weak
@@ -745,7 +745,7 @@ inline void ModelBase::RenderVisible(RenderManager* pParam) {
     fn_8008E818(pParam);
     const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
     if (pParam->mKind == 10) {
-        fn_800902C0(0, 0);
+        CalcMatrixStack(0, 0);
         fn_80091684(pParam->mCamera.mViewMtx, remap);
     }
     mUnk008.mLodNo = lodNo;
@@ -882,7 +882,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
 
 void ModelBase::VFunc05() {}
 
-void ModelBase::fn_800902C0(MotionBuffer* buffer, NodeCallback callback) {
+void ModelBase::CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callback) {
     Unk008& pose = fn_8008D784();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;
     const int* remap = mLod[pose.mLodNo].mUnk10.GetData();

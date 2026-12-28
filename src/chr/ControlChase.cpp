@@ -19,7 +19,7 @@ ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int 
     : ControlBase(owner), mUnk08(chaser), mUnk0C(a), mUnk10(b) {
     mOwner->SetUnk560(0x64);
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -110,7 +110,7 @@ boost::function<void()> ControlChaseRelease::VFunc02() const {
 ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), mUnk08(false), mUnk0C(0) {
     mOwner->SetUnk560(0x67);
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     mOwner->SetUnkF1C(0);
 }

@@ -351,11 +351,11 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
     case 2:
         if (mState == 1 && mUnk4DC == 3) {
             Inventory::instance_->fn_8044D6AC(mUnk2EC0);
-            Inventory::instance_->fn_804439FC(mUnk2EB8, mUnk2EBC, 0, 0, 0, 1, 1);
+            Inventory::instance_->AddItem(mUnk2EB8, mUnk2EBC, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->fn_801092C8(1, 0, mUnk2EB8, mUnk2EBC);
             }
-            GameUI::instance_->fn_803E5E64(mUnk2EB8, mUnk2EBC, 1);
+            GameUI::instance_->StartItemGet(mUnk2EB8, mUnk2EBC, 1);
             atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
         }
         break;

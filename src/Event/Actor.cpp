@@ -95,7 +95,7 @@ void Puppeteer<atn::Model>::LoopExecute() {
             GetObject()->fn_80316E38(*mParentMatrix * GetObject()->fn_80266154());
         }
         GetObject()->UpdateMotion(1);
-        GetObject()->fn_8000D430(0);
+        GetObject()->CalcMatrixStack(0);
         mParentMatrix = 0;
     }
 }
@@ -570,7 +570,7 @@ void Actor::fn_8000F1EC() {
             }
         }
         if (mCharaPuppeteer->GetObject()->mUnk12A7_40) {
-            mCharaPuppeteer->GetObject()->fn_80155DAC(0);
+            mCharaPuppeteer->GetObject()->SetCrouch(0);
             if (mCharaPuppeteer->GetObject()->mType == 0) {
                 mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mUnk674;
             }
@@ -679,7 +679,7 @@ void Actor::fn_8000FAE8() {
             mCharaPuppeteer->GetObject()->mPosition = mUnk24.mUnk10;
             mCharaPuppeteer->GetObject()->mRotation = mUnk24.mUnk1C;
             mCharaPuppeteer->GetObject()->fn_80144710();
-            mCharaPuppeteer->GetObject()->GetModel()->fn_8000D430(0);
+            mCharaPuppeteer->GetObject()->GetModel()->CalcMatrixStack(0);
             mCharaPuppeteer->GetObject()->fn_80148B38(0.0f);
         }
         mCharaPuppeteer->GetObject()->mUnk12A7_80 = 1;
@@ -733,7 +733,7 @@ void Actor::fn_8001011C(const atn::Vector3& position) {
         atn::Matrix3x4 matrix(mModelPuppeteer->GetObject()->fn_80266154());
         matrix.SetTranslation(position);
         mModelPuppeteer->GetObject()->fn_80316E38(matrix);
-        mModelPuppeteer->GetObject()->fn_8000D430(0);
+        mModelPuppeteer->GetObject()->CalcMatrixStack(0);
         break;
     }
     case 4:
@@ -780,7 +780,7 @@ void Actor::fn_80010490(const atn::Vector3& rotation) {
         atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
         matrix.SetTranslation(mModelPuppeteer->GetObject()->fn_80266154().GetTranslation());
         mModelPuppeteer->GetObject()->fn_80316E38(matrix);
-        mModelPuppeteer->GetObject()->fn_8000D430(0);
+        mModelPuppeteer->GetObject()->CalcMatrixStack(0);
         break;
     }
     case 4:

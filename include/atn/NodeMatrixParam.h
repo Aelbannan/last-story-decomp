@@ -65,7 +65,7 @@ void fn_8009A504(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3
 
 // Both calculate the node matrices from the matrix of the model, the second one with a motion.
 void fn_8009A584(NodeMatrixParam* param, const Matrix3x4* matrix);
-void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, MotionBuffer* buffer);
+void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer);
 // The same for a node, the nodes after it and all below them. The scale of the parent is null if it is 1.
 void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale);
 void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,

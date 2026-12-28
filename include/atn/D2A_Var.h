@@ -166,8 +166,8 @@ public:
     void fn_801FEA9C(VarString* variable);  // 0x801FEA9C
     void fn_801FEB1C(VarInt* variable);     // 0x801FEB1C
 
-    VarFloat* fn_801FEB9C(const char* name);         // 0x801FEB9C, searches mFloats
-    VarPos* fn_801FEC08(const char* name);           // 0x801FEC08, searches mPositions
+    VarFloat* GetVariableFloat(const char* name);    // 0x801FEB9C, searches mFloats
+    VarPos* GetVariablePos(const char* name);        // 0x801FEC08, searches mPositions
     VarString* GetVariableString(const char* name);  // 0x801FEC74, name descriptive
 
     // The index selects a component: x or y, or r, g, b, a. Unknown names are ignored.

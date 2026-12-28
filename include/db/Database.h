@@ -16,7 +16,10 @@
 
 extern "C" {
 void fn_8020A90C();  // reads the parameters of the chases, defined in db/ChaseParam.cpp
-void fn_80207F80();  // reads all tables, probably db::Create
 }
+
+namespace db {
+void Create();  // reads all tables
+}  // namespace db
 
 #endif  // DB_DATABASE_H

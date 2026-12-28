@@ -19,10 +19,10 @@ public:
 
     static void fn_800696C8();  // 0x800696C8: creates the instance
 
-    // Red, for 300 frames. The RSO also has AddMessage, which is not in the game; all users of 0x800697D8 report errors.
+    // Red, for 300 frames. All users report errors.
     void AddError(const char* text);      // 0x800697D8
     void AddLoadError(const char* name);  // 0x800698DC, called by LoadCore::SetState(4) with the name of the file
-    void fn_80069D48(const char* text);   // 0x80069D48: the same in cyan
+    void AddMessage(const char* text);    // 0x80069D48: the same in cyan
     void fn_80069E50(int isDraw);         // 0x80069E50, called every frame: draws the messages and removes the old ones
 
     static ErrorMessage* GetInstance() { return instance_; }

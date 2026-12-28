@@ -155,7 +155,7 @@ void MotionObject::LoopExecute() {
                 entry.mOwner == colli.mUnk00) {
                 player->mPosition = entry.mUnk04;
                 player->fn_80144710();
-                player->mModel.fn_8000D430(0);
+                player->mModel.CalcMatrixStack(0);
                 player->fn_80148B38(0.0f);
             }
         }

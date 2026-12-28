@@ -283,7 +283,7 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     chara->mSkill = skill;
     if (!chara->mStatus.fn_8013A16C(0x20)) {
         chara->mUnk12A7_20 = packet->mUnk12_80 == 1;
-        chara->fn_80155DAC(packet->mUnk12_40 == 1);
+        chara->SetCrouch(packet->mUnk12_40 == 1);
         chara->mUnk12A4_80 = packet->mUnk12_20 == 1;
         chara->mUnk12A6_04 = packet->mUnk12_10 == 1;
         chara->mUnk12AA_01 = packet->mUnk12_08 == 1;
@@ -650,7 +650,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mUnk9770 = 0;
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[3] = {"GROUP_SYSTEM", "GROUP_PC001", "GROUP_MP_EM003"};
-    atn::AudioDevice::GetInstance()->fn_8004829C(groups, 3);
+    atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 3);
     if (GameBgm::instance_ == 0) {
         GameBgm::SetTask(this);
     }
@@ -690,8 +690,8 @@ static const int lbl_80759CA0[4] = {0, 1, 2};
 static const int lbl_80759CB0[] = {3, 4, 5, 6};
 
 Manager2::~Manager2() {
-    atn::AudioDevice::GetInstance()->fn_80049654();
-    atn::AudioDevice::GetInstance()->fn_8004895C();
+    atn::AudioDevice::GetInstance()->ReleaseBankAll();
+    atn::AudioDevice::GetInstance()->ReleaseBankStatic();
     atn::SoundManager::instance_->fn_800CE368();
     SetConfig::instance_->mUnk78.mUnk04 = 1;
     while (ManagerMP::Instance()->GetNetThread()->GetIdle() == 0) {
@@ -2409,7 +2409,7 @@ void Manager2::fn_804DA694() {
     }
     if (item > 0 && num > 0) {
         atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
-        GameUI::instance_->fn_803E5E64(item, num, 1);
+        GameUI::instance_->StartItemGet(item, num, 1);
     }
     if (mMode540 == GAME_MODE_TEAM) {
         if (GetTeamNum(GetMyTeam()) < GetTeamNum(GetOtherTeam())) {
@@ -3824,8 +3824,8 @@ void Manager2::fn_804E4EB4() {
                 mGameTask->SetGlobalFlag(37, 1, 0);
                 mGameTask->SetGlobalFlag(100, 7, 0);
                 player->mChara->fn_8017C7F8(1);
-                Inventory::instance_->fn_804439FC(114, 99, 0, 0, 0, 1, 1);
-                Inventory::instance_->fn_804439FC(112, 99, 0, 0, 0, 1, 1);
+                Inventory::instance_->AddItem(114, 99, 0, 0, 0, 1, 1);
+                Inventory::instance_->AddItem(112, 99, 0, 0, 0, 1, 1);
                 if (MP::Manager2::Instance()->mUnk50C == 0) {
                     ShowHelp(447, 2);
                 }
@@ -4600,7 +4600,7 @@ void Manager2::fn_804E9C68() {
                     enemy->SetUnk12A7_20(0);
                 }
                 if (enemy->GetUnk12A7_40()) {
-                    enemy->fn_80155DAC(0);
+                    enemy->SetCrouch(0);
                 }
                 switch (enemy->mUnk146C) {
                 case SpecialEnemyBase::TYPE_NONE:
@@ -5972,7 +5972,7 @@ void fn_804EEB38() {
         return;
     }
     BulletParam param;
-    param.mEff = fn_800EFD04(skill->mUnkB0);
+    param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
     param.mSkill = skill;
     Bullet* bullet = BattleTask::instance_->fn_801010A0();
     if (bullet == 0) {
@@ -5996,7 +5996,7 @@ void fn_804EED80() {
         return;
     }
     BulletParam param;
-    param.mEff = fn_800EFD04(skill->mUnkB0);
+    param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
     param.mSkill = skill;
     HomingParam homing;
     homing.mTarget = MP::Manager2::Instance()->GetTarget(data->mTarget);
@@ -7255,11 +7255,11 @@ void Manager2::fn_804F5FD0() {
     }
 }
 
-void Manager2::fn_804F60D8(atn::MindowsListener* listener, int** value) {}
+void Manager2::fn_804F60D8(void* listener, void* value) {}
 
-void Manager2::fn_804F60DC(atn::MindowsListener* listener, int** value) {}
+void Manager2::fn_804F60DC(void* listener, void* value) {}
 
-void Manager2::fn_804F60E0(atn::MindowsListener* listener, int** value) {}
+void Manager2::fn_804F60E0(void* listener, void* value) {}
 
 struct CompareRanking {
     bool operator()(const Ranking::Entry& a, const Ranking::Entry& b) const { return a < b; }

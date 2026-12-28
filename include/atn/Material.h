@@ -260,7 +260,7 @@ public:
     void fn_8007B100();                                       // 0x8007B100: gives wrap mode and filter to the texture
     const char* fn_8007B260(const char* file, Material* material, const char* text);  // 0x8007B260: reads a text file
     void fn_8007C018(const char* name, int arg1);                                   // 0x8007C018: loads a texture
-    static void fn_8007C0D4(MindowsListener* listener, int** value);  // 0x8007C0D4: callback of the debug menu
+    static void fn_8007C0D4(void* listener, void* value);  // 0x8007C0D4: callback of the debug menu
 
     void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive
 
@@ -461,7 +461,7 @@ public:
     void fn_80081514(float x, float y);             // 0x80081514: moves all textures
     unsigned int fn_800816A8() const;               // 0x800816A8: is it transparent
     void fn_800816B4(MindowsFolder* parent, const char* name);         // 0x800816B4: adds the debug menu
-    static void fn_80081BCC(MindowsListener* listener, int** value);  // 0x80081BCC: does nothing
+    static void fn_80081BCC(void* listener, void* value);  // 0x80081BCC: does nothing
     void fn_80081BD0();                                              // 0x80081BD0: updates all textures
     static const char* fn_80081C34(int type);  // 0x80081C34: file with the texture of this type, 0 for none
     void fn_80081D00();                        // 0x80081D00: updates mPass

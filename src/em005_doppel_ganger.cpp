@@ -315,7 +315,7 @@ void Em005DoppelGanger::LoopExecute() {
                 continue;
             }
             if (effect->mPosition.z > lbl_807C830C.z) {
-                const atn::EfpFile* efp = fn_800EFC64(effect->mSkill->mUnkB0);
+                const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mUnkB0);
                 if (efp != 0) {
                     atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
                     mUnk1540 = 180;

@@ -26,7 +26,7 @@ public:
     int IsPlaying() const { return mPlaying; }  // inlined in 0x803608A8, name descriptive
     EnvSeParam* GetParam() { return mParam; }  // inlined in EnvSeLine, name descriptive
 
-    static void fn_80361100(atn::MindowsListener* listener, int** value);  // 0x80361100
+    static void fn_80361100(void* listener, void* value);  // 0x80361100
 
 protected:
     int mIndex;                     // +0x48, index into EnvSeManager::mSounds

@@ -67,20 +67,24 @@ void fn_8021414C() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-int fn_80214394(int level, int type) {
+}  // extern "C"
+
+namespace db {
+
+int GetLevelWeaponIdByLevel(int level, int type) {
     if (type < 0 || 2 <= type) {
         return 0;
     }
     return sTable[MIN(MAX(level, 0), sTableNum - 1)].mWeaponIds[type];
 }
 
-int fn_802143EC(int level, int type, int part) {
+int GetLevelArmorIdByLevel(int level, int type, int part) {
     if (type < 0 || 2 <= type) {
         return 0;
     }
     return sTable[MIN(MAX(level, 0), sTableNum - 1)].mArmorIds[type][part % 3];
 }
 
-int fn_8021446C(int level, int type) { return sTable[MIN(MAX(level, 0), sTableNum - 1)].mCrossbowId; }
+int GetLevelCrossbowIdByLevel(int level, int type) { return sTable[MIN(MAX(level, 0), sTableNum - 1)].mCrossbowId; }
 
-}  // extern "C"
+}  // namespace db

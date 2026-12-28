@@ -444,7 +444,7 @@ Manager::~Manager() {
     fn_8054F384();
 }
 
-Manager* Manager::SetTask(atn::Task* parent) {
+Manager* Manager::Create(atn::Task* parent) {
     if (s_Instance == 0) {
         s_Instance = new (MEMORY_TAG_4, "", "", 0) Manager(parent);
     }
@@ -516,12 +516,12 @@ int Manager::Request(int id) {
         sprintf(fileName, "event2/%s.event", entry->mName.c_str());
         Sequence* sequence = AddSequence();
         sequence->mUnk190 = id;
-        sequence->fn_80576034(fileName, 0);
+        sequence->Import(fileName, 0);
     }
     return 1;
 }
 
-int Manager::fn_8047E964(int id, int wait) {
+int Manager::Prepare(int id, int wait) {
     if (wait && !mUnk23B8.full()) {
         mUnk23B8.push_back(Request23B8(id));
     } else {
@@ -598,9 +598,9 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
     } else {
         AddRunningSequence(sequence);
     }
-    sequence->SetCurrentCut(sequence->GetCutIndex(sequence->FindCut(sequence->mUnk94)));
+    sequence->SetCurrentCutIndex(sequence->GetCutIndex(sequence->FindCut(sequence->mUnk94)));
     sequence->mUnk1AC = arg4;
-    sequence->fn_8054F9E0();
+    sequence->Play();
     for (atn::static_deque<Request23B8, 8>::iterator it = mUnk23B8.begin(); it != mUnk23B8.end(); ++it) {
         if (id == it->mId) {
             mUnk23B8.erase(it);
@@ -643,7 +643,7 @@ int Manager::Stop(int id, int skip) {
             mUnk2380 = id;
         }
     }
-    sequence->fn_8054FB14(skip);
+    sequence->Stop(skip);
     sequence->LoopExecute();
     sequence->fn_80540668(skip);
     return 1;
@@ -1051,10 +1051,10 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             mUnk1A60.push_back((MapTask*)MapTask::SetTask(this, type, id, sub));
         }
         if (atn::AudioDevice::GetInstance() != 0) {
-            atn::AudioDevice::GetInstance()->fn_8004895C();
-            atn::AudioDevice::GetInstance()->fn_80049654();
+            atn::AudioDevice::GetInstance()->ReleaseBankStatic();
+            atn::AudioDevice::GetInstance()->ReleaseBankAll();
             const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-            atn::AudioDevice::GetInstance()->fn_8004829C(groups, 2);
+            atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 2);
         }
         if (table != 0) {
             atn::SE::LoadBank(table->mUnk68);
@@ -1075,7 +1075,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             PlayerManager::SetTask(this);
         }
         if (Inventory::instance_ == 0) {
-            Inventory::fn_80442F10();
+            Inventory::Initialize();
         }
         PlayerManager::instance_->fn_80549F18(type);
         fn_8047FF70(0, 1, lbl_807C7030, 0.0f);
@@ -1091,7 +1091,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             FriendManager::SetTask(this);
         }
         if (Inventory::instance_ == 0) {
-            Inventory::fn_80442F10();
+            Inventory::Initialize();
         }
         GameScene* scene = mScene;
         if (scene != 0) {
@@ -1830,7 +1830,7 @@ void Manager::LoopExecute() {
             request.mUnk04 = 0;
         }
         if (request.mUnk04 > 10) {
-            fn_8047E964(request.mId, 0);
+            Prepare(request.mId, 0);
             mUnk23B8.pop_front();
         }
     }
@@ -1857,7 +1857,7 @@ void PostSequence::LoopExecute() {
             Manager::s_Instance->mCameras[i].fn_801162A4(i == Manager::s_Instance->mActiveCamera);
         }
         if (sequence->mUnk98Bit29 == 1) {
-            sequence->fn_8054FAD8();
+            sequence->Pause();
             sequence->mUnk98Bit29 = 0;
         }
     }

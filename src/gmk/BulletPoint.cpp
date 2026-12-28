@@ -106,8 +106,8 @@ void BulletPoint::LoopExecute() {
     }
     BulletParam param;
     param.mUnk00 = 0.1f;
-    param.mEff = fn_800EFD04(skill->mUnkB0);
-    param.mUnk08 = fn_800EFDA0(skill->mUnkB0);
+    param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
+    param.mUnk08 = BattleEffSe::GetExplodeEfp(skill->mUnkB0);
     param.mSkill = skill;
     bullet->fn_8010EFF0(param, mPoint->mPosition, direction, mPoint->mIntParams[3], -1, 0, speed);
 }

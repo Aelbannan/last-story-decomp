@@ -159,7 +159,7 @@ public:
     void fn_803A03C8(ExecResult& result, const gs::ScriptCommand* command);  // 23
     void fn_803A04C0(ExecResult& result, const gs::ScriptCommand* command);  // 24
     void fn_803A0520(ExecResult& result, const gs::ScriptCommand* command);  // 25
-    void fn_803A064C(ExecResult& result, const gs::ScriptCommand* command);  // 26
+    void ExecComAimGimmick(ExecResult& result, const gs::ScriptCommand* command);  // 26
     void fn_803A08D4(ExecResult& result, const gs::ScriptCommand* command);  // 27
     void fn_803A0AB8(ExecResult& result, const gs::ScriptCommand* command);  // 28
     void fn_803A0B1C(ExecResult& result, const gs::ScriptCommand* command);  // 29

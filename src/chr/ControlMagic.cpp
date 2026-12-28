@@ -73,7 +73,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     mOwner->SetUnk560(0x1D);
     atn::Model& model = mOwner->mModel;
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -280,7 +280,7 @@ int ControlChant::VFunc01() {
 
 boost::function<void()> ControlChant::VFunc02() const {
     if (mUnk44) {
-        return boost::bind(&CharaTask::fn_801603CC, mOwner, mUnk47, mUnk48);
+        return boost::bind(&CharaTask::StartMagic, mOwner, mUnk47, mUnk48);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_1, "", "", 0) ControlMagicEnd(mOwner));

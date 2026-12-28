@@ -3111,7 +3111,7 @@ void GameCamera::fn_8038EF94(const Param& param, int mode) {
 }
 
 // 0x8038F52C
-void GameCamera::fn_8038F52C(const CharaTask* player) {
+void GameCamera::CheckModeChange(const CharaTask* player) {
     int changed = 0;
     if (mMode != MODE_BIRD_VIEW && mMode != MODE_19) {
         if (player->GetUnk12A4_80()) {

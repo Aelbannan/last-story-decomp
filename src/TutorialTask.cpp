@@ -225,7 +225,7 @@ void TutorialTask::LoopExecute() {
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
             mChara->GetModel()->UpdateMotion(1);
-            mChara->GetModel()->fn_8000D430(0);
+            mChara->GetModel()->CalcMatrixStack(0);
             mChara->fn_80148B38(10.0f);
         } else if (mTimer < 15.0f) {
             mTimer = 15.0f;

@@ -144,7 +144,7 @@ void BattleResult::LoopExecute() {
             if (mHasItem) {
                 PlayWithLoop(mItem, mItemLoop, 1.0f);
                 if (mItemId >= 0 && mTime < 270) {
-                    GameUI::instance_->fn_803E5E64(mItemId, mItemNum, mItemSuccess);
+                    GameUI::instance_->StartItemGet(mItemId, mItemNum, mItemSuccess);
                     mItemId = -1;
                     mItemNum = 0;
                     mItemSuccess = 1;
@@ -310,7 +310,7 @@ void BattleResult::fn_800F0D14(int type) {
                     mItemNum = num;
                     mItemSuccess = success;
                 } else {
-                    GameUI::instance_->fn_803E5E64(id, num, success);
+                    GameUI::instance_->StartItemGet(id, num, success);
                 }
                 mHasItem = 1;
                 itemCount++;
@@ -318,7 +318,7 @@ void BattleResult::fn_800F0D14(int type) {
         }
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0 && mTreasures.size() == 1) {
-        Inventory::instance_->fn_804439FC(323, 5, 1, 0, 0, 1, 1);
+        Inventory::instance_->AddItem(323, 5, 1, 0, 0, 1, 1);
         wchar_t text[64];
         memset(text, 0, sizeof(text));
         Inventory::fn_80444CF8(text, 323, 5, 1);

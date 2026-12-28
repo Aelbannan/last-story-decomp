@@ -72,7 +72,7 @@ public:
                 const TreasureItem& item = table->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->fn_80445F44(items, item.mItemId, item.mUnk04, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             if (!result.full()) {
                                 result.push_back(items[j]);
@@ -83,7 +83,7 @@ public:
                 }
             }
             if (itemId > 0) {
-                for (Inventory::Candidate* it = entry.mList.begin(); it != entry.mList.end();) {
+                for (Inventory::IdWait* it = entry.mList.begin(); it != entry.mList.end();) {
                     if (kind != DropItem::fn_8040B394(it->mId)) {
                         entry.mList.erase(it);
                     } else {

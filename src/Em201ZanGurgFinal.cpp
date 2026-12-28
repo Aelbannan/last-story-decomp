@@ -556,7 +556,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                 PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
                 if (player != 0 && player->fn_80266FA4()[0] == mUnk1628 && mUnk1624 != 0) {
                     int itemId = fn_80206BE4(mUnk1624->fn_80266FAC());
-                    Inventory::GetInstance()->fn_804439FC(itemId, 1, 1, 0, 0, 1, 0);
+                    Inventory::GetInstance()->AddItem(itemId, 1, 1, 0, 0, 1, 0);
                 }
             }
             mUnk163C = 1;
@@ -1502,7 +1502,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
 // Gives the sword to the player and takes that of the player. Inlined twice in 0x8026DB8C, the name is descriptive.
 inline void Em201ZanGurgFinal::ExchangeSword(PlayerTask* player) {
     const ArmsParam* param = mUnk1624->mParam;
-    Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, player->mCharaId);
+    Inventory::instance_->EquipWeapon(param->mCategory, param->mNumber, 0, player->mCharaId);
     Arms* arms = player->mArms[0];
     arms->fn_80044E0C(1);
     player->mArms[0] = mUnk1624;
@@ -1693,7 +1693,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    mUnk1624->mModel.fn_800902C0(0, 0);
+    mUnk1624->mModel.CalcMatrixStack(0, 0);
 }
 
 void Em201ZanGurgFinal::fn_8026F38C(int place, atn::Vector3& position, float& rotationY) {

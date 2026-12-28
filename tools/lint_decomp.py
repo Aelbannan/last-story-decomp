@@ -315,7 +315,7 @@ _RSO_VOID_POINTER_METHODS = {
     "src/atn/Loader.cpp": re.compile(r"^void Loader::FreeFile\(void\* buffer\) \{"),
 }
 
-# One word of Inventory::Candidate holds the address of an ArmsParam (0x80446118), an EquipParam (0x804463F0) or a
+# One word of Inventory::IdWait holds the address of an ArmsParam (0x80446118), an EquipParam (0x804463F0) or a
 # db::Item (0x80446604), stored without an adjustment. They cannot have a base class with members in common: the first
 # two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
 # std::sort functions of the list do not match.
@@ -324,7 +324,7 @@ _ACTION_AREA_CALLBACK = (
 )
 _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
-        r"^\s*(?:const void\* mParam;|Candidate\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
+        r"^\s*(?:const void\* mParam;|IdWait\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
     ),
     # Owner of a sound. It is only stored and compared, never used as an object, and it has no common class: GameTask is an
     # atn::Task (0x803A47A4), but the slot of an item has neither a virtual table nor a base class and passes its own
@@ -530,6 +530,25 @@ _MATRIX_ARRAY_LINES = {
     ),
 }
 
+# Entries of the debug menu. The names of the Add functions in LastWorld_tools.rso give the types: the callback is
+# void (*)(void *, void *) and its first argument is handed on as a void* (e.g.
+# AddInt__Q23atn13MindowsFolderFPCcPiiiiPFPvPv_vPv). So the functions that are passed to them have these types, too.
+_MINDOWS_CALLBACK = re.compile(
+    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w+Param)\(void\* listener, void\* value\)(?:;| \{\}?)"
+)
+_MINDOWS_CALLBACK_LINES = {
+    "atn/MindowsCommon.h": re.compile(
+        r"^(?:typedef void \(\*MindowsCallback\)\(void\* listener, void\* valuePtr\);"
+        r"|\s*virtual void SetListener\(MindowsCallback callback, void\* listener\);|\s*void\* mListener;)"
+    ),
+    "atn/MindowsFolder.h": re.compile(r"^.*\bvoid\* listener\);"),
+    "atn/MindowsCommon.cpp": re.compile(r"^.*\bMindowsCallback callback, void\* listener\) \{\s*$"),
+}
+_MINDOWS_CALLBACK_FILES = re.compile(
+    r"/(?:atn/(?:Material|Scene|SoundManager)|BattleTask|CharaSightControl|EnvSeBase|EnvSeManager|MapTask|MP/Manager2)"
+    r"\.(?:h|cpp)$"
+)
+
 
 def _is_matrix_array(path: Path, code: str) -> bool:
     return any(path.as_posix().endswith(file) and line.match(code) for file, line in _MATRIX_ARRAY_LINES.items())
@@ -560,6 +579,11 @@ def _code_rule_text(path: Path, code: str) -> str:
     for file, line in _AREA_CALLBACK_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("void* data", "")
+    for file, line in _MINDOWS_CALLBACK_LINES.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return re.sub(r"\bvoid\*", "", code)
+    if _MINDOWS_CALLBACK_FILES.search(path.as_posix()) and _MINDOWS_CALLBACK.match(code):
+        return re.sub(r"\bvoid\*", "", code)
     for file, line in _LIBRARY_OVERRIDE_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return ""

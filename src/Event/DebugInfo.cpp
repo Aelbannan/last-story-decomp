@@ -470,7 +470,7 @@ void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFr
     DebugTable::Line line;
     line.mCells.push_back(atn::Format("%d", action->fn_802239F8()));
     line.mCells.push_back(action->fn_805381B0()->GetName());
-    line.mCells.push_back(fn_80218218(motionNo));
+    line.mCells.push_back(db::GetMotionNameFromMotionId(motionNo));
     line.mCells.push_back(atn::Format("%.2f", speed));
     line.mCells.push_back(atn::Format("%d", startFrame));
     line.mCells.push_back(isLoop ? "O" : "X");
@@ -590,7 +590,7 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
             int motionNo = model->GetMotionNo(sMotionSets[j]);
             float speed = model->GetMotionSpeed(sMotionSets[j]);
             float frame = model->GetMotionFrame(sMotionSets[j]);
-            line.mCells.push_back(motionNo < 0 ? "" : fn_80218218(motionNo));
+            line.mCells.push_back(motionNo < 0 ? "" : db::GetMotionNameFromMotionId(motionNo));
             line.mCells.push_back(motionNo < 0 ? std::string("") : atn::Format("%.2f", speed));
             line.mCells.push_back(motionNo < 0 ? std::string("") : atn::Format("%.0f", frame));
         }

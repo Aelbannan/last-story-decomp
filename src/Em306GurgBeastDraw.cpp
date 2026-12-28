@@ -820,7 +820,7 @@ void Em306GurgBeast::fn_802F1240(CharaTask* player) {
         player->fn_801539E0();
     }
     if (player->mUnk12A7_40) {
-        player->fn_80155DAC(0);
+        player->SetCrouch(0);
     }
     if (player->mUnk139C != 0) {
         player->fn_8017A33C(0, 1);

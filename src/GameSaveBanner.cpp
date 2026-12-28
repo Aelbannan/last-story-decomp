@@ -155,7 +155,7 @@ void GameSaveBanner::fn_803B9638() {
     if (isChanged) {
         char name[0x40];
         GameSaveLoadCommon::GetSaveBannerFilename(name);
-        mUnk48->Start(name, (const char*)&mUnk160, size, 0, 1);
+        mUnk48->Start(name, (const signed char*)&mUnk160, size, 0, 1);
     }
 }
 

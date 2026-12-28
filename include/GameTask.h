@@ -186,7 +186,7 @@ public:
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
     void fn_8036E6D4(int shopType, int arg2, int arg3);  // opens a shop
     void fn_8036E89C();                   // closes it
-    void fn_8036E92C(int a);              // opens the MenuSaveTask; a is not used
+    void OpenSaveLoadMenu(int a);         // opens the MenuSaveTask; a is not used
     void fn_8036E964();                   // closes it
     void fn_8036E994(int arg1, int arg2, int arg3);  // opens the SelectMember
     void fn_8036EA04();                   // opens the LibraryTask
@@ -212,7 +212,7 @@ public:
     void StartEvent();                    // 0x80371334; the name is from LastWorld_tools.rso, inferred
     void EndEvent();                      // 0x80371674; the name is from LastWorld_tools.rso, inferred
     void fn_80373118();                   // one more frame before the fades start
-    void fn_803729B4(CharaTask* chara);   // the same after a network battle, with the players of the other side
+    void StartMpResultCamera(CharaTask* chara);  // the same after a network battle, with the players of the other side
     void fn_803727DC();                   // ends the display of the members
     void fn_803731E8();                   // starts the view of the battlefield
     void fn_803737C0();                   // ends the view of the battlefield
@@ -313,7 +313,7 @@ public:
     int mUnk54E8;                           // +0x54E8, 15
     int mUnk54EC;                           // +0x54EC
     int mFadeState;                         // +0x54F0, 1 = fading out (0x80370B78), 2 = fading in (0x80370BD0)
-    GameMessageTable mUnk54F4;              // +0x54F4
+    GameMessageList mUnk54F4;               // +0x54F4
     NextSceneInfo mNextSceneInfo;           // +0x550C
     int mUnk555C;                           // +0x555C
     int mUnk5560;                           // +0x5560

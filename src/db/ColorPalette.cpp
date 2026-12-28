@@ -253,12 +253,16 @@ const char* fn_8020BD78(int no) {
     return sEffectNames[NUM_EFFECTS];
 }
 
-const char* fn_8020BDAC(int no) {
+}  // extern "C"
+
+const char* db::GetInvisibleName(int no) {
     if (0 <= no && no < NUM_INVISIBLES) {
         return sInvisibleNames[no];
     }
     return sEffectNames[NUM_EFFECTS];
 }
+
+extern "C" {
 
 int fn_8020BDE0(int position) {
     if (sColorOrder != 0 && 0 <= position && position < NUM_COLORS) {

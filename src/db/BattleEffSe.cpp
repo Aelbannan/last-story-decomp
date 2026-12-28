@@ -10,7 +10,7 @@
 // Reads /boot/battle_eff_se_table.csv (0x802078C4). The file name is descriptive.
 static const char* const sFileName = "/boot/battle_eff_se_table.csv";
 
-static BattleEffSe* sBattleEffSes;
+static db::BattleEffSe* sBattleEffSes;
 static int sBattleEffSeNum;
 
 extern "C" {
@@ -26,7 +26,7 @@ void fn_802078C4() {
             num++;
         }
     }
-    sBattleEffSes = new (MEMORY_TAG_1, "", "", 0) BattleEffSe[num];
+    sBattleEffSes = new (MEMORY_TAG_1, "", "", 0) db::BattleEffSe[num];
     sBattleEffSeNum = num;
 
     csv.SetData(data, size);
@@ -34,7 +34,7 @@ void fn_802078C4() {
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';') {
-            BattleEffSe& record = sBattleEffSes[index];
+            db::BattleEffSe& record = sBattleEffSes[index];
             record.mId = atoi(cell);
             strncpy(record.mUnk004, csv.GetNextCell(), sizeof(record.mUnk004));
             strncpy(record.mUnk024, csv.GetNextCell(), sizeof(record.mUnk024));
@@ -60,14 +60,14 @@ void fn_802078C4() {
 
 int fn_80207C00() { return sBattleEffSeNum; }
 
-const BattleEffSe* fn_80207C08(int index) {
+const db::BattleEffSe* fn_80207C08(int index) {
     if (index < 0 || index >= sBattleEffSeNum) {
         return 0;
     }
     return &sBattleEffSes[index];
 }
 
-int fn_80207C34(const BattleEffSe* record, int number) {
+int fn_80207C34(const db::BattleEffSe* record, int number) {
     int result = 1;
     for (int i = 0; i < 4; i++) {
         if (number == record->mUnk128[i]) {

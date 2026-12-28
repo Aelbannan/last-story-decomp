@@ -374,7 +374,7 @@ void RandomItem::fn_804348C4() {
                         if (db::GetMapIdFromName(name, mapType, mapNo, subNo)) {
                             Inventory::instance_->SetMap(1, mapType, mapNo, subNo);
                         }
-                        Inventory::instance_->fn_80445130(itemId, num, 0);
+                        Inventory::instance_->CheckRandomDropItem(itemId, num, 0);
                         Inventory::instance_->SetMap(0, -1, -1, -1);
                     }
                     const db::Item* item = db::GetItem(itemId);
@@ -410,7 +410,7 @@ void RandomItem::fn_804348C4() {
     if (mUnk260 != 0 && !mUnk16C.IsUnkB()) {
         mUnk16C.fn_80450778();
         if (GameUI::instance_ != 0) {
-            GameUI::GetInstance()->fn_803E5E64(mUnk16C.fn_80450A5C(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
+            GameUI::GetInstance()->StartItemGet(mUnk16C.fn_80450A5C(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
         }
         mUnk260 = 0;
         atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);

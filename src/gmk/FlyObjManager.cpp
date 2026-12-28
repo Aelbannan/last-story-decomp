@@ -52,7 +52,7 @@ void FlyObjManager::Unit::fn_80427870() {
     matrix.fn_801495E8(atn::EulerMatrix(mUnk430));
     matrix.SetTranslation(mUnk424.x, mUnk424.y, mUnk424.z);
     mModel.fn_80316E38(matrix);
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
     mModel.UpdateMotion(1);
     atn::Sphere shape;
     atn::Vector3 center = GetPosition();
@@ -218,7 +218,7 @@ int FlyObjManager::Slot15(GimmickDamageParam* param) {
         unit.mModel.SetMotion(0, 1, 0.0f, 1, 1, 0.1f, 1);
         unit.mModel.SetMotionSpeed(0, 1.0f);
         unit.mUnk44C = 60;
-        Inventory::instance_->fn_80449A18(0, 1, 0, 0, 1.0f);
+        Inventory::instance_->AddExp(0, 1, 0, 0, 1.0f);
         int bonus;
         int exp;
         exp = 0;

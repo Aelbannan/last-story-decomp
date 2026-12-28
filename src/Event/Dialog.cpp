@@ -259,7 +259,7 @@ void Dialog::fn_80228FD8() {
                 actor->GetChara()->fn_8016EB48(0, 0, 0);
             }
             if (actor->GetChara()->GetUnk12A7_40()) {
-                actor->GetChara()->fn_80155DAC(0);
+                actor->GetChara()->SetCrouch(0);
             }
             if (actor->GetChara()->mUnk1208 != 0) {
                 actor->GetChara()->fn_801750FC();

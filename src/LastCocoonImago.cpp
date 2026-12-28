@@ -815,7 +815,7 @@ inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b
     mPosition = a;
     mRotation = atn::fn_80011034(b);
     fn_80144710();
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {

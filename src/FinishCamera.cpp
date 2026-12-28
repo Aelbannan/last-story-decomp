@@ -504,7 +504,7 @@ void FinishCamera::fn_803792F0() {
             mUnk3A8->mMotionCommand.fn_8012111C();
             mUnk3A8->mModel.SetMotionSpeed(0, 1.0f);
             mUnk3A8->mModel.UpdateMotion(1);
-            mUnk3A8->mModel.fn_8000D430(0);
+            mUnk3A8->mModel.CalcMatrixStack(0);
             mUnk3A8->fn_80148B38(10.0f);
             if (!started && mUnk3A4 && GameVoice::instance_) {
                 GameVoice::instance_->fn_803EA77C(mUnk3A8, 40, 15, 1.0f, 10.0f);
@@ -590,7 +590,7 @@ void FinishCamera::fn_803792F0() {
                 chara->mMotionCommand.fn_8012111C();
                 chara->mModel.SetMotionSpeed(0, 1.0f);
                 chara->mModel.UpdateMotion(1);
-                chara->mModel.fn_8000D430(0);
+                chara->mModel.CalcMatrixStack(0);
                 chara->fn_80148B38(10.0f);
                 if (i == 0 && !started && mUnk3A4 && GameVoice::instance_) {
                     GameVoice::instance_->fn_803EA77C(chara, 40, 15, 1.0f, 10.0f);

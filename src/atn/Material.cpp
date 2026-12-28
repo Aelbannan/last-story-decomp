@@ -349,7 +349,7 @@ void MaterialTexture::fn_8007C018(const char* name, int arg1) {
     }
 }
 
-void MaterialTexture::fn_8007C0D4(MindowsListener* listener, int** value) {
+void MaterialTexture::fn_8007C0D4(void* listener, void* value) {
     ((MaterialTexture*)listener)->fn_8007B100();
 }
 
@@ -357,19 +357,19 @@ void MaterialTexture::AddMindows(MindowsFolder* parent) {
     char name[256];
     sprintf(name, "%s", TEXTURE_NAMES[mType]);
     MindowsFolder* folder = parent->AddFolder(name);
-    folder->AddFloat("ScaleX", &mMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("ScaleY", &mMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("Rot", &mMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("TranxX", &mMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("TransY", &mMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("IndScaleX", &mIndMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("IndScaleY", &mIndMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("IndRot", &mIndMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("IndTranxX", &mIndMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddFloat("IndTransY", &mIndMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, (MindowsListener*)this);
+    folder->AddFloat("ScaleX", &mMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("ScaleY", &mMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("Rot", &mMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("TranxX", &mMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("TransY", &mMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("IndScaleX", &mIndMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("IndScaleY", &mIndMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("IndRot", &mIndMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("IndTranxX", &mIndMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("IndTransY", &mIndMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
     // The game gives the address of a byte to these two, too.
-    folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, fn_8007C0D4, (MindowsListener*)this);
-    folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, fn_8007C0D4, (MindowsListener*)this);
+    folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, fn_8007C0D4, this);
+    folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, fn_8007C0D4, this);
 }
 
 MaterialAnimation::MaterialAnimation()
@@ -1041,15 +1041,14 @@ void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
     }
     title[31] = 0;
     MindowsFolder* folder = parent->AddFolder(title);
-    MindowsListener* listener = (MindowsListener*)this;
-    folder->AddUInt("Mat Color", (unsigned int*)&mUnk18, 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddUInt("Spec Color", (unsigned int*)&mUnk20, 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddUInt("Amb Color", (unsigned int*)&mUnk1C, 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddUInt("Reg0 Color", (unsigned int*)&mRegColor[0], 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddUInt("Reg1 Color", (unsigned int*)&mRegColor[1], 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddUInt("Reg2 Color", (unsigned int*)&mRegColor[2], 0, 0xFFFFFFFF, 1, fn_80081BCC, listener);
-    folder->AddInt("Brightness", &mBrightness, 0, 3, 1, fn_80081BCC, listener);
-    folder->AddInt("Reflectivity", &mReflectivity, 0, 255, 1, fn_80081BCC, listener);
+    folder->AddUInt("Mat Color", (unsigned int*)&mUnk18, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Spec Color", (unsigned int*)&mUnk20, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Amb Color", (unsigned int*)&mUnk1C, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Reg0 Color", (unsigned int*)&mRegColor[0], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Reg1 Color", (unsigned int*)&mRegColor[1], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Reg2 Color", (unsigned int*)&mRegColor[2], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddInt("Brightness", &mBrightness, 0, 3, 1, fn_80081BCC, this);
+    folder->AddInt("Reflectivity", &mReflectivity, 0, 255, 1, fn_80081BCC, this);
     for (int i = 0; i < mTextureNum; i++) {
         mTextures[i].AddMindows(folder);
     }
@@ -1067,7 +1066,7 @@ void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
     }
 }
 
-void Material::fn_80081BCC(MindowsListener* listener, int** value) {}
+void Material::fn_80081BCC(void* listener, void* value) {}
 
 void Material::fn_80081BD0() {
     for (int i = 0; i < mTextureNum; i++) {

@@ -6,7 +6,6 @@
 
 namespace atn {
 
-struct MindowsListener;
 struct MindowsDrawParam {
     float mX;        // +0x00
     float mY;        // +0x04
@@ -17,7 +16,8 @@ struct MindowsDrawParam {
     int mEditFlag;   // +0x18
 };
 
-typedef void (*MindowsCallback)(MindowsListener* listener, int** valuePtr);
+// listener is the argument of the Add functions of MindowsFolder, valuePtr the address of the pointer to the value.
+typedef void (*MindowsCallback)(void* listener, void* valuePtr);
 
 class MindowsCommon {
 public:
@@ -41,7 +41,7 @@ public:
     virtual MindowsCommon* FindByIndex(int index, int* counter);
     virtual bool RemoveChild(MindowsCommon* child);
     virtual bool IsFolder();
-    virtual void SetListener(MindowsCallback callback, MindowsListener* listener);
+    virtual void SetListener(MindowsCallback callback, void* listener);
 
     // Inlined in the Draw functions, name descriptive.
     const char* GetName() const { return mName; }
@@ -50,7 +50,7 @@ public:
     MindowsCommon* mNext;            // +0x44
     MindowsCommon* mParent;          // +0x48
     int mNotifyFlag;                 // +0x4C
-    MindowsListener* mListener;      // +0x50
+    void* mListener;                 // +0x50
     MindowsCallback mCallback;       // +0x54
 };
 

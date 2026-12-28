@@ -56,7 +56,7 @@ public:
     void fn_800CFBA0(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0
     void fn_800CFD18(const void* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
 
-    const SoundParam* fn_800CFDA0(int player) const;  // 0x800CFDA0; GetPlayerParam in the RSO has these parameters
+    const SoundParam* GetPlayerParam(int player) const;  // 0x800CFDA0
     const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
     void fn_800CFDF0(const SoundParam& param);        // 0x800CFDF0: sets the parameters of the category param.mId
     void fn_800CFFB8(const SoundParam& param);        // 0x800CFFB8: the same for a scope
@@ -67,7 +67,7 @@ public:
 
     int fn_800D089C(int category, int active) const;           // 0x800D089C: number of stream sounds
     void StopSoundStream(int category, int fadeFrames);        // 0x800D0974
-    SoundCore* fn_800D0AB0(unsigned int sound);                // 0x800D0AB0: new core for AudioDevice::fn_80049B74
+    SoundCore* GetEmptySoundBuffer(unsigned int sound);        // 0x800D0AB0: new core for AudioDevice::fn_80049B74
     int fn_800D0C1C(SoundCore* core, float volume);            // 0x800D0C1C: 0 if the sound shall not start
     void fn_800D19FC(SoundCore* core, float volume);           // 0x800D19FC: adds it to the log
 
@@ -77,22 +77,23 @@ public:
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
     static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
     // Weak at 0x80116E74.
-    void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.fn_800C7F08(position, rotation); }
+    void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.Update(position, rotation); }
 
     static SoundManager* instance_;  // 0x8087EFE8
 
 private:
-    static void OnChangePlayerParam(MindowsListener* listener, int** value);    // 0x800CB800, name descriptive
-    static void OnChangeCategoryParam(MindowsListener* listener, int** value);  // 0x800CBE8C, name descriptive
-    static void OnChangeScopeParam(MindowsListener* listener, int** value);     // 0x800CC518, name descriptive
+    static void OnChangePlayerParam(void* listener, void* value);    // 0x800CB800, name descriptive
+    static void OnChangeCategoryParam(void* listener, void* value);  // 0x800CBE8C, name descriptive
+    static void OnChangeScopeParam(void* listener, void* value);     // 0x800CC518, name descriptive
 
-    SoundParam* GetPlayerParam(int player) {
+    // The names of the next two are descriptive.
+    SoundParam* FindPlayerParam(int player) {
         if (player < 0 || PLAYER_MAX <= player) {
             return 0;
         }
         return &mPlayerParam[player];
     }
-    const SoundParam* GetPlayerParam(int player) const {
+    const SoundParam* FindPlayerParam(int player) const {
         if (player < 0 || PLAYER_MAX <= player) {
             return 0;
         }

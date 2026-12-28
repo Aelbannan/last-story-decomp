@@ -167,14 +167,14 @@ public:
     int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
     void SetStartOffset(int offset);                 // 0x800CA7D4, in ms
     void fn_800CA7E8(const Vector3& position);       // 0x800CA7E8
-    const char* fn_800CA834() const;                 // 0x800CA834: name
+    const char* GetName() const;                     // 0x800CA834: name
     float fn_800CA844() const;                       // 0x800CA844: volume
     float fn_800CA8B0() const;                       // 0x800CA8B0: pan
     float fn_800CA8E0() const;                       // 0x800CA8E0: surround pan
     int GetPlayBufferEndPositionMsec() const;        // 0x800CA910
     int GetPlayBufferPositionMsec() const;           // 0x800CAA88
 
-    void fn_800CAC48(int track, float volume, int frame);  // 0x800CAC48: volume of a track of a stream
+    void SetStreamTrackVolume(int track, float volume, int frame);  // 0x800CAC48: volume of a track of a stream
     float fn_800CACEC() const;                       // 0x800CACEC: fill level of the play buffer, 0 to 1
 
     // Inlined in SoundManager (0x800CB718, 0x800CB788, 0x800CFD18); the name is descriptive.

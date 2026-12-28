@@ -596,7 +596,7 @@ void ErrorManager::fn_80363DBC() {
                 atn::SoundManager::instance_->SetPauseAll(0, 8, 9);
             }
             if (atn::AudioDevice::instance_ != 0 && (mUnk14 & 4) == 4) {
-                atn::AudioDevice::instance_->fn_8004A2CC(0, 8, 0);
+                atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->fn_805BB570() == 5 && (mUnk14 & 8) == 8) {
                 lbl_8087F010->fn_805BB584();
@@ -625,7 +625,7 @@ void ErrorManager::fn_80363DBC() {
                 mUnk14 |= 2;
             }
             if (atn::AudioDevice::instance_ != 0) {
-                atn::AudioDevice::instance_->fn_8004A2CC(1, 8, 0);
+                atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
                 mUnk14 |= 4;
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->fn_805BB570() == 4) {

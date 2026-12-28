@@ -477,7 +477,7 @@ void ShopBuySell::fn_80586624(int itemId) {
         mUnk25B6C->MeltTask();
         int row = 0;
         fn_805866F8(itemId, 0, row++);
-        const db::MemberTable* member = fn_80217D9C(GameTask::instance_->mSceneNo);
+        const db::MemberTable* member = db::GetMember(GameTask::instance_->mSceneNo);
         if (member != 0) {
             for (unsigned int i = 1; i < db::NUM_MEMBERS; i++) {
                 if (member->mCampMembers[i] != 0) {

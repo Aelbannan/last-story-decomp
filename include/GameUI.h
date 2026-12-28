@@ -370,7 +370,7 @@ public:
     bool fn_803E5940() const;                                            // 0x803E5940, is it still there
     void fn_803E598C(int type, int time, int skillId);                   // 0x803E598C, starts a message in the middle
     void fn_803E5C60(CharaTask* chara);                                  // 0x803E5C60, starts ui_magic_3
-    void fn_803E5E64(int itemId, int num, int a);                        // 0x803E5E64, message for a found item
+    void StartItemGet(int itemId, int num, int a);                       // 0x803E5E64, message for a found item
     void fn_803E627C(int town);                                          // 0x803E627C, loads the pictures of a town
     void fn_803E63D0();                                                  // 0x803E63D0, releases them
     int fn_803E644C();                                                   // 0x803E644C, are they still loading

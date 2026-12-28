@@ -78,7 +78,7 @@ void MiniMapTask::LoopExecute() {
         }
     }
     mModel.fn_80316E38(lbl_807C7060);
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 // Fades one material of the map.

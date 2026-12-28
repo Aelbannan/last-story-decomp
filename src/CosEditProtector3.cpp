@@ -555,7 +555,7 @@ void CosEditProtector::fn_801D94D0() {
                 if (fn_801D5420(member.mPlayerType, j)) {
                     int id = fn_80206BE4(fn_801CFA5C(member.mPlayerType, j));
                     if (id > 0) {
-                        Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 0, 0);
+                        Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
                         equipment.mWeapon[j].mNumber = -1;
                     }
                 }
@@ -563,7 +563,7 @@ void CosEditProtector::fn_801D94D0() {
             for (int j = 0; j < 2; j++) {
                 int id = db::GetItemIdByArmor(fn_801CFAA8(member.mPlayerType, j));
                 if (id > 0) {
-                    Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 0, 0);
+                    Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
                     equipment.mArmor[j].mNumber = -1;
                     if (j == 0) {
                         equipment.mArmor[2].mNumber = -1;
@@ -790,25 +790,25 @@ int CosEditProtector::fn_801DC42C(int playerType, CharaTask* chara, const ArmorI
         }
         if (giveBack) {
             const EquipParam* armor = fn_801CFAA8(playerType, slot);
-            Inventory::GetInstance()->fn_804439FC(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
+            Inventory::GetInstance()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
         }
         if (!wasDress && isDress) {
             const EquipParam* armor = fn_801CFAA8(playerType, 1);
-            Inventory::GetInstance()->fn_804439FC(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
+            Inventory::GetInstance()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
         }
-        Inventory::instance_->fn_8044D0DC(slot, item->mNumber, playerType * 4 + slot, playerType);
+        Inventory::instance_->EquipProtectorByPlayerType(slot, item->mNumber, playerType * 4 + slot, playerType);
         if (slot == 0) {
-            Inventory::instance_->fn_8044D0DC(2, item->mNumber, playerType * 4 + 2, playerType);
+            Inventory::instance_->EquipProtectorByPlayerType(2, item->mNumber, playerType * 4 + 2, playerType);
         } else if (slot == 1) {
-            Inventory::instance_->fn_8044D0DC(3, item->mNumber, playerType * 4 + 3, playerType);
+            Inventory::instance_->EquipProtectorByPlayerType(3, item->mNumber, playerType * 4 + 3, playerType);
         }
         if (isDress) {
-            Inventory::instance_->fn_8044D0DC(1, item->mNumber, playerType * 4 + 1, playerType);
-            Inventory::instance_->fn_8044D0DC(3, item->mNumber, playerType * 4 + 3, playerType);
+            Inventory::instance_->EquipProtectorByPlayerType(1, item->mNumber, playerType * 4 + 1, playerType);
+            Inventory::instance_->EquipProtectorByPlayerType(3, item->mNumber, playerType * 4 + 3, playerType);
         }
         if (take) {
             const EquipParam* armor = db::GetEquipParam(slot, item->mNumber);
-            Inventory::GetInstance()->fn_8044441C(db::GetItemIdByArmor(armor), 1);
+            Inventory::GetInstance()->SubItem(db::GetItemIdByArmor(armor), 1);
         }
         CharaStatus& status = Inventory::instance_->mStatus[playerType];
         fn_801CEA98(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(slot), 14);
@@ -1297,7 +1297,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
                 mUnkB4C.push_back(mUnkB58[j]);
             }
         }
-        int num = Inventory::GetInstance()->fn_8044453C(i);
+        int num = Inventory::GetInstance()->GetItemNumByIndex(i);
         for (int j = 0; j < num; j++) {
             entry.mWeapon = weapon;
             entry.mItemId = item->mId;

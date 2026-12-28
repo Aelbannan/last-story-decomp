@@ -193,7 +193,7 @@ float D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::GetLastFrame() const {
 template <int VAR_MAX, int TEXT_MAX>
 d2a::VarFloat* D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::GetVariableFloat(const char* name) {
     Apply();
-    return mTask->mData.mVars.fn_801FEB9C(name);
+    return mTask->mData.mVars.GetVariableFloat(name);
 }
 
 template <int VAR_MAX, int TEXT_MAX>

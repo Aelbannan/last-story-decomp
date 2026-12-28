@@ -25,9 +25,9 @@
 #include <stdio.h>
 #include <string.h>
 
-void MapTask::fn_8049D264(atn::MindowsListener* listener, int** value) {
+void MapTask::fn_8049D264(void* listener, void* value) {
     MapTask* map = (MapTask*)listener;
-    map->fn_804A0E18("<all>", **value);
+    map->fn_804A0E18("<all>", **(int**)value);
 }
 
 int MapTask::fn_8049D2E4(int type, int id, int subId) {
@@ -243,7 +243,7 @@ MapTask::~MapTask() {
         MapManager::instance_->RemoveMap(this);
     }
     atn::RenderManager::instance_->fn_800BDB40(0);
-    atn::ModelInstanceEntry::fn_8009FE24();
+    atn::ModelInstanceEntry::UpdateInstances();
     mCameraFile.Release();
 }
 
@@ -254,7 +254,7 @@ bool MapTask::Query() {
         }
         mFolder = mMindows.CreateFolder(atn::FileGetLeaf(mMapFile.GetName()).c_str());
         mFolder->AddInt("Brightness", &mBrightness, 0, 3, 1, 0, 0);
-        mFolder->AddBool("Enable", &mEnabled, fn_8049D264, (atn::MindowsListener*)this);
+        mFolder->AddBool("Enable", &mEnabled, fn_8049D264, this);
         atn::MindowsFolder* folder = mFolder->AddFolder("AreaChange");
         folder->AddInt("Index", &mAreaIndex, 0, 8, 1, 0, 0);
         folder->AddFloat("Blend", &mAreaBlend, 0.0f, 1.0f, 0.01f, 0, 0);
@@ -387,7 +387,7 @@ void MapTask::LoopExecute() {
         }
     }
     if (GetUnk0F4() == 0) {
-        atn::ModelInstanceEntry::fn_8009FE24();
+        atn::ModelInstanceEntry::UpdateInstances();
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
         if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {

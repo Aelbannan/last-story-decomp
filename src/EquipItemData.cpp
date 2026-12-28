@@ -119,7 +119,7 @@ void EquipItemData::applyMatrix() {
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
         buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
     }
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 void EquipItemData::refresh() {

@@ -80,7 +80,7 @@ void Bat::LoopExecute() {
             matrix.SetTranslation(mPosition + mUnits[j].mUnk3E0);
             mUnits[j].mModel.fn_80316E38(matrix);
             mUnits[j].mModel.UpdateMotion(1);
-            mUnits[j].mModel.fn_8000D430(0);
+            mUnits[j].mModel.CalcMatrixStack(0);
         }
     }
 }
@@ -101,7 +101,7 @@ inline void Bat::UpdateModel(int index) {
     matrix.SetTranslation(mPosition + mUnits[index].mUnk3E0);
     mUnits[index].mModel.fn_80316E38(matrix);
     mUnits[index].mModel.UpdateMotion(1);
-    mUnits[index].mModel.fn_8000D430(0);
+    mUnits[index].mModel.CalcMatrixStack(0);
 }
 
 void Bat::fn_80403308() {

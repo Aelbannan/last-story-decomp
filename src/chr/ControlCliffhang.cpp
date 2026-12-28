@@ -21,7 +21,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     owner->SetUnk560(0x3A);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80() != 0) {
         mOwner->fn_801539E0();

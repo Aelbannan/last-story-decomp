@@ -171,7 +171,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;

@@ -827,7 +827,7 @@ static void ReadChunks(const char* data, int size, SequenceReader* reader) {
 
 namespace Event {
 
-void Sequence::fn_8057D5F8(const char* name, unsigned long direct) {
+void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
     mUnk98Bit31 = direct;
     if (mUnk98Bit31 == 1) {
         mFileBuffer = atn::FileReadBuffer(name, mFileSize, false);

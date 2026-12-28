@@ -37,7 +37,7 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
         mOwner->mUnk12A4_80 = 0;
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
 }
 

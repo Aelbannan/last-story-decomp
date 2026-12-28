@@ -48,7 +48,7 @@ public:
     CharaFaceControl();
     ~CharaFaceControl() {}
 
-    void fn_8011D424(atn::Model* model);                        // 0x8011D424, sets mModel and its motion callback
+    void Initialize(atn::Model* model);                         // 0x8011D424, sets mModel and its motion callback
     void fn_8011D844(atn::MotionBuffer* buffers, int count);    // 0x8011D844, motion callback
     // 0x8011E200, a rate below 0 takes the one of the motion set. The second parameter is not used.
     void fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations, float rate);

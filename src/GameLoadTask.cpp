@@ -13,9 +13,9 @@
 #include <string.h>
 
 GameSaveData* lbl_8087F460 = 0;
-GameSaveDataHeader lbl_807C8508;
-int lbl_8087DD60 = -1;
-int lbl_8087DD64 = -1;
+GameSaveDataHeader GameLoadTask::backupHeader_;
+int GameLoadTask::saveDataIndex_ = -1;
+int GameLoadTask::saveDataVersion_ = -1;
 
 static const char* sUnk8087DD68 = "(New)";
 
@@ -121,9 +121,9 @@ void GameLoadTask::LoopExecute() {
                 }
 
                 lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
-                lbl_8087DD60 = mUnk48;
-                lbl_8087DD64 = mUnk4C[mUnk48].mVersion;
-                if (lbl_8087DD64 < 4) {
+                saveDataIndex_ = mUnk48;
+                saveDataVersion_ = mUnk4C[mUnk48].mVersion;
+                if (saveDataVersion_ < 4) {
                     memcpy(lbl_8087F460, &mUnk1A00[0x38], sizeof(GameSaveData));
                 } else {
                     memcpy(lbl_8087F460, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
@@ -147,9 +147,9 @@ void GameLoadTask::fn_803B2FBC(int slot) {
     }
 
     lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
-    lbl_8087DD60 = slot;
-    lbl_8087DD64 = mUnk4C[slot].mVersion;
-    if (lbl_8087DD64 < 4) {
+    saveDataIndex_ = slot;
+    saveDataVersion_ = mUnk4C[slot].mVersion;
+    if (saveDataVersion_ < 4) {
         memcpy(lbl_8087F460, &mUnk1A00[0x38], sizeof(GameSaveData));
     } else {
         memcpy(lbl_8087F460, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
@@ -194,7 +194,7 @@ void GameLoadTask::fn_803B3270(int slot) {
     GetSaveFilename(filename, offset, slot);
     memset(mUnk1A00, 0, sizeof(mUnk1A00));
     mUnk14F60->Start(filename, mUnk1A00, sizeof(mUnk1A00), offset);
-    memcpy(&lbl_807C8508, &mUnk4C[slot], sizeof(GameSaveDataHeader));
+    memcpy(&backupHeader_, &mUnk4C[slot], sizeof(GameSaveDataHeader));
     mUnkD68 = 3;
 }
 

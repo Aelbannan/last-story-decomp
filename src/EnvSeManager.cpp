@@ -514,7 +514,7 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
 
 void EnvSeManager::fn_803601E4(int reverbParamId, float) {
     if (mCurrent.mReverbParamId != reverbParamId) {
-        atn::AudioDevice::GetInstance()->fn_8004A1D4(reverbParamId);
+        atn::AudioDevice::GetInstance()->SetReverbPreset(reverbParamId);
         mCurrent.mReverbParamId = reverbParamId;
     }
 }
@@ -561,7 +561,7 @@ int EnvSeManager::Play(int index) {
             sound = voice->fn_803E9608(slot.mParam.mName, slot.mParam.mVolume, rand() % 5 * 3000, 0);
         }
     }
-    sound.fn_800CB69C(slot.mParam.mLpf, 0);
+    sound.SetLpf(slot.mParam.mLpf, 0);
     sound.fn_800CB6B0(slot.mParam.mDistance, 1);
     if (task != 0) {
         task->SetPlaying(sound.GetCore() != 0);
@@ -589,7 +589,7 @@ void EnvSeManager::UpdateSound(int index) {
     sound.SetPosition(slot.mParam.mPosition);
     sound.fn_800CB6B0(slot.mParam.mDistance, 1);
     sound.SetVolume(slot.mParam.mVolume, 0);
-    sound.fn_800CB69C(slot.mParam.mLpf, 0);
+    sound.SetLpf(slot.mParam.mLpf, 0);
 }
 
 void EnvSeManager::fn_803605EC(float volume, int frame) {

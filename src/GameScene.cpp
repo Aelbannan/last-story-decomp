@@ -188,7 +188,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
     }
     if (GetMessageFileName(path, map, sub, point)) {
-        mUnk11C.fn_803B3C10(path);
+        mUnk11C.LoadRequest(path);
     }
 
     mMap = (MapTask*)MapTask::SetTask(this, map, sub, point);
@@ -339,12 +339,12 @@ bool GameScene::Query() {
             atn::Vector3 listenerPosition = position;
             atn::Vector3 listenerRotation = rotation;
             listenerPosition.y += 1.0f;
-            atn::SoundManager::instance_->mListener.fn_800C7F08(listenerPosition, listenerRotation);
+            atn::SoundManager::instance_->mListener.Update(listenerPosition, listenerRotation);
             if (TownTask::instance_ != 0) {
                 mUnk998[5].fn_80470528();
             }
         }
-    } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !mUnk11C.fn_803B3CA8() &&
+    } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !mUnk11C.IsLoading() &&
                GameBgm::instance_->GetState() != 2) {
         RequestEvents();
         if (ArenaTask::instance_ != 0) {
@@ -680,7 +680,7 @@ void GameScene::LoopExecute() {
             atn::Matrix3x4 matrix = atn::EulerMatrix(model.mRotation);
             PSMTXConcat(model.mMatrix->m, matrix.m, matrix.m);
             model.mModel->fn_80316E38(matrix);
-            model.mModel->fn_8000D430(0);
+            model.mModel->CalcMatrixStack(0);
         }
     }
 }

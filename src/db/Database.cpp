@@ -35,7 +35,7 @@
 
 // Reads all tables of the database. The file name is descriptive.
 
-extern "C" void fn_80207F80() {
+void db::Create() {
     fn_80208BE0();
     fn_80209960();
     fn_80204E54();

@@ -79,7 +79,7 @@ struct EnvSeArea {
 
     void Load(atn::Csv* csv);                       // 0x80362FA4, name descriptive
     void CreateMindows(atn::MindowsFolder* parent);  // 0x80363108, name descriptive: folder in the debug menu
-    static void fn_8036324C(atn::MindowsListener* listener, int** value);  // 0x8036324C
+    static void fn_8036324C(void* listener, void* value);  // 0x8036324C
 
     int mId;                          // +0x00
     int mSoundId;                     // +0x04, looked up from the name of mParam (0x8035F3D4)

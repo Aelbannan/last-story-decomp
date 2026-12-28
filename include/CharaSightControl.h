@@ -11,7 +11,6 @@ namespace atn {
 class MindowsFolder;
 class ModelBase;
 class NodeChunk;
-struct MindowsListener;
 }
 
 // sizeof 0x7C, constructor 0x8012980C. Member names are the labels of the debug
@@ -35,7 +34,7 @@ public:
     void SetEyeTargetPoint(const atn::Vector3& offset, float speed);  // 0x8012ABF4, or 0x8012ABD0 has this name
     void fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);
     void ClearEyeTarget(float speed);                                 // 0x8012AC40
-    static void fn_8012AC64(atn::MindowsListener* listener, int** value);
+    static void fn_8012AC64(void* listener, void* value);
     void fn_8012AD20(atn::MindowsFolder* folder);
 
     CharaTask* mOwner;        // +0x00

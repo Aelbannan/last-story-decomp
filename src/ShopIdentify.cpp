@@ -279,9 +279,9 @@ int ShopIdentify::fn_805892D0(int& index, int takeItem) {
     Entry* entry = &mUnk25C28[index];
     int price = fn_80584DDC(db::GetItem(entry->mItemId), 1, 1.0f, 1.0f, 1.0f);
     if (takeItem) {
-        Inventory::instance_->fn_8044441C(entry->mItemId, 1);
+        Inventory::instance_->SubItem(entry->mItemId, 1);
     }
-    Inventory::instance_->fn_8044D678(price);
+    Inventory::instance_->AddMoney(price);
     mUnk25C28.erase(mUnk25C28.begin() + index);
     if (!mUnk25C28.empty()) {
         if (mUnk25C28.size() <= ROW_MAX) {
@@ -375,7 +375,7 @@ inline void ShopIdentify::RemoveUnidentified(const Entry& entry) {
             mUnk25C28[i].mIndex--;
         }
     }
-    Inventory::instance_->fn_8044D56C(entry.mIndex);
+    Inventory::instance_->FinishAppraise(entry.mIndex);
 }
 
 void ShopIdentify::fn_805897D8() {

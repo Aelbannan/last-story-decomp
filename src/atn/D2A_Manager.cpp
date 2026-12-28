@@ -285,7 +285,7 @@ float D2A_Manager::fn_801F14FC(const wchar_t* text, float size, bool proportiona
         }
         float w = fn_801F1418(c, &p, size);
         if (w < 0.0f) {
-            w = Font::instance_->fn_8006F17C(size, c, proportional, lang);
+            w = Font::instance_->GetFontSizeUnicode(size, c, proportional, lang);
         }
         width += w;
         width += spacing;

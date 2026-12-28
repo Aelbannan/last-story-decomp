@@ -19,6 +19,10 @@ public:
         int mUnk40;                              // +0x40
     };
 
+    static GameSaveDataHeader backupHeader_;  // 0x807C8508, header of the save data that was loaded
+    static int saveDataIndex_;                // 0x8087DD60, slot of the save data for the next GameTask
+    static int saveDataVersion_;              // 0x8087DD64, and its version
+
     static GameLoadTask* SetTask(atn::Task* parent, const Option& option);  // 0x803B27F8
 
     GameLoadTask(atn::Task* parent, const Option& option);
@@ -38,14 +42,11 @@ public:
     unsigned char mUnkDB2[0x2];       // +0xDB2, unknown
     GameSaveDataHeader mUnkDB4[17];   // +0xDB4, constructed at 0x803B293C
     unsigned char mUnk19EC[0x14];     // +0x19EC, unknown
-    char mUnk1A00[0x13560];           // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
+    signed char mUnk1A00[0x13560];    // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
     GameLoadBackground* mUnk14F60;    // +0x14F60, 0x803B2958
     unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
 };
 
 extern GameSaveData* lbl_8087F460;       // save data for the next GameTask
-extern GameSaveDataHeader lbl_807C8508;  // header of the save data that was loaded
-extern int lbl_8087DD60;                 // slot of the save data for the next GameTask
-extern int lbl_8087DD64;                 // and its version
 
 #endif  // GAMELOADTASK_H

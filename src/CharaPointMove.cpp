@@ -107,7 +107,7 @@ int CharaPointMove::fn_801255C8() {
             mOwner->fn_801539E0();
         }
         if (mOwner->mUnk12A7_40) {
-            mOwner->fn_80155DAC(0);
+            mOwner->SetCrouch(0);
         }
         GameScene* scene = GetCurrentScene();
         mUnk44 = mUnk40;

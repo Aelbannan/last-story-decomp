@@ -432,7 +432,7 @@ void LastCocoonEgg::fn_80454D4C() {
         mUnk14EC.fn_80316E38(mUnk18BC);
         mUnk14EC.ResetLodNo();
         mUnk14EC.UpdateMotion(1);
-        mUnk14EC.fn_8000D430(0);
+        mUnk14EC.CalcMatrixStack(0);
     }
 }
 
@@ -462,7 +462,7 @@ void LastCocoonEgg::fn_80454F08() {
     }
     fn_80144710();
     mModel.ResetLodNo();
-    mModel.fn_8000D430(0);
+    mModel.CalcMatrixStack(0);
 }
 
 void LastCocoonEgg::fn_8045531C() {

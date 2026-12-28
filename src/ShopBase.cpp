@@ -977,7 +977,7 @@ int ShopBase::fn_805848E4(UnkFC* item) {
 void ShopBase::fn_805849EC(UnkFC* item, int num) {
     int price = item->mPrice * num;
     Inventory::instance_->mUnkDB0C = 0;
-    Inventory::instance_->fn_804439FC(item->mItemId, item->mUnk58 * num, item->mUnk54, 0, 0, 1, 1);
+    Inventory::instance_->AddItem(item->mItemId, item->mUnk58 * num, item->mUnk54, 0, 0, 1, 1);
     Inventory::instance_->mUnkDB0C = 1;
     if (item->mUnk5C != 0) {
         Unk25B30 entry;
@@ -994,11 +994,11 @@ void ShopBase::fn_805849EC(UnkFC* item, int num) {
 void ShopBase::fn_80584D7C(Unk3300* item, int num) {
     int price = item->mPrice * num;
     if (item->mUnk48 != 0) {
-        Inventory::instance_->fn_8044441C(item->mItemId, num);
+        Inventory::instance_->SubItem(item->mItemId, num);
     } else {
         Inventory::instance_->fn_8044D490(item->mUnk4C);
     }
-    Inventory::instance_->fn_8044D678(price);
+    Inventory::instance_->AddMoney(price);
 }
 
 int ShopBase::fn_80584DDC(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate) {

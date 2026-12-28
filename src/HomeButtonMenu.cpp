@@ -41,7 +41,7 @@ void HomeButtonMenu::fn_8044073C() {
             if (mIsEnabled && !atn::NandManager::instance_->IsBusy()) {
                 mState = STATE_OPEN;
                 atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
-                atn::AudioDevice::GetInstance()->fn_8004A2CC(1, 1, 8);
+                atn::AudioDevice::GetInstance()->SetPauseSoundFx(1, 1, 8);
                 fn_80441170(&mControllers);
                 atn::WiiPad::instance_->fn_800DF0F0(1);
                 atn::WiiPad::instance_->mUnk40E0[0] = 0;
@@ -71,7 +71,7 @@ void HomeButtonMenu::fn_8044073C() {
                 break;
             default:
                 atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
-                atn::AudioDevice::GetInstance()->fn_8004A2CC(0, 1, 0);
+                atn::AudioDevice::GetInstance()->SetPauseSoundFx(0, 1, 0);
                 atn::WiiPad::instance_->fn_800DF0F0(0);
                 atn::WiiPad::instance_->mUnk40E0[0] = 1;
                 mState = STATE_CLOSED;

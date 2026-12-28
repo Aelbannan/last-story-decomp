@@ -108,7 +108,8 @@ public:
 
     // Width of a text in pixels.
     float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int lang, float spacing);  // 0x8006EF48
-    float fn_8006F17C(float size, wchar_t code, bool proportional, int lang);  // 0x8006F17C: width of a character
+    // 0x8006F17C: width of a character
+    float GetFontSizeUnicode(float size, wchar_t code, bool proportional, int lang);
 
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.

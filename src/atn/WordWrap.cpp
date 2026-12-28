@@ -43,11 +43,11 @@ std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool prop
             if (callback != 0) {
                 float charWidth = callback(c, &next, size);
                 if (charWidth < 0.0f) {
-                    charWidth = atn::Font::instance_->fn_8006F17C(size, c, proportional, arg4);
+                    charWidth = atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, arg4);
                 }
                 x += charWidth;
             } else {
-                x += atn::Font::instance_->fn_8006F17C(size, c, proportional, arg4);
+                x += atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, arg4);
             }
             x += spacing;
             if (x > width) {

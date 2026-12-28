@@ -11,10 +11,12 @@ struct LevelEquip {
 
 extern "C" {
 void fn_8021414C();                                  // reads the file
-// Probably db::GetLevelWeaponIdByLevel, GetLevelArmorIdByLevel and GetLevelCrossbowIdByLevel.
-int fn_80214394(int level, int type);                // 0 if there is none
-int fn_802143EC(int level, int type, int part);      // 0 if there is none
-int fn_8021446C(int level, int type);                // the type is not used
 }
+
+namespace db {
+int GetLevelWeaponIdByLevel(int level, int type);           // 0x80214394: 0 if there is none
+int GetLevelArmorIdByLevel(int level, int type, int part);  // 0x802143EC: 0 if there is none
+int GetLevelCrossbowIdByLevel(int level, int type);         // 0x8021446C: the type is not used
+}  // namespace db
 
 #endif  // DB_LEVELEQUIP_H

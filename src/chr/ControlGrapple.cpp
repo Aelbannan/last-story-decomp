@@ -78,7 +78,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
     mOwner->SetUnk560(0x7D);
     mOwner->fn_8016DA4C();
     if (mOwner->GetUnk12A7_40() != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     if (mOwner->GetUnk12A4_80() != 0) {
         mOwner->fn_801539E0();

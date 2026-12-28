@@ -93,7 +93,7 @@ void CopyRobotTask::LoopExecute() {
             mModel.SetMotion(0, mUnk14B4->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
             memcpy(mModel.GetMotionBuffers(), mUnk14B4->mModel.GetMotionBuffers(),
                    mModel.fn_8000DD04()->mNodeCount * sizeof(atn::MotionBuffer));
-            mModel.fn_8000D430(0);
+            mModel.CalcMatrixStack(0);
             fn_80148B38((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
             UpdateCollision();
             mColliCapsule.ClearFlags(1);

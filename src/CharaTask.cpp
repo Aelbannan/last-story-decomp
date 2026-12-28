@@ -345,7 +345,7 @@ CharaTask::~CharaTask() {
 }
 
 // 0x80136544
-void CharaTask::fn_80136544(const char* name) {
+void CharaTask::LoadRequest(const char* name) {
     mUnkAC = 1;
     mUnk84.VFunc01(name);
 }
@@ -461,7 +461,7 @@ int CharaTask::IsLoading() {
                 mModel.SetHipsOffset("hips", 1.6f, "em003");
             }
             mSightControl.fn_801298EC(this);
-            mFaceControl.fn_8011D424(&mModel);
+            mFaceControl.Initialize(&mModel);
             mMotionCommand.fn_80121114(this);
             for (unsigned int i = 0; i < mProtectors.size(); i++) {
                 mProtectors[i]->fn_80363960(&mModel);
@@ -471,7 +471,7 @@ int CharaTask::IsLoading() {
                 mModel.SetMotionFrame(0, mUnk12C0 * (rand() % 1001 / 1000.0f));
             }
             mModel.UpdateMotion(1);
-            mModel.fn_8000D430(0);
+            mModel.CalcMatrixStack(0);
             mModel.fn_80097510();
             if (mModel.GetUnk20F_20()) {
                 mModel.mUnk20F_10 = 1;
@@ -3421,7 +3421,7 @@ void CharaTask::Update() {
             if (mUnk588 > 0.01f) {
                 mModel.GetMotionBuffers()[mUnk524].mTranslation.z -= mUnk588;
             }
-            mModel.fn_8000D430(0);
+            mModel.CalcMatrixStack(0);
             if (mUnk588 > 0.01f) {
                 mModel.GetMotionBuffers()[mUnk524].mTranslation.z += mUnk588;
             }
@@ -6517,7 +6517,7 @@ bool CharaTask::fn_80155D70() const {
 }
 
 // 0x80155DAC
-void CharaTask::fn_80155DAC(int enable) {
+void CharaTask::SetCrouch(int enable) {
     if (mUnk12A7_04 && mUnk12A7_40 == enable) {
         return;
     }
@@ -7091,7 +7091,7 @@ void CharaTask::fn_8015F568(const atn::Vector3& position, CharaTask* target, con
     }
     if (mUnkFBC <= 0.0f) {
         mPrevSkill = mSkill;
-        fn_801603CC(0, 1.0f);
+        StartMagic(0, 1.0f);
     } else {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
                               chr::ControlChant(this, mUnkF7C, mUnkF60.mUnk0C, mUnkF60.mUnk18, (int)mUnkFBC));
@@ -7140,7 +7140,7 @@ void CharaTask::fn_8016034C() {
 }
 
 // 0x801603CC
-void CharaTask::fn_801603CC(int a, float b) {
+void CharaTask::StartMagic(int a, float b) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mUnkF7C, mUnkF60.mUnk0C, a, b));
 }
 

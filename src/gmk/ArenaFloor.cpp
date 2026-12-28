@@ -143,7 +143,7 @@ void ArenaFloor::fn_8041E480(float rate) {
             atn::Matrix3x4 mtx = piece.GetModel()->fn_80266154();
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
             piece.GetModel()->fn_80316E38(mtx);
-            piece.GetModel()->fn_8000D430(0);
+            piece.GetModel()->CalcMatrixStack(0);
             break;
         }
         case 4: {

@@ -19,11 +19,11 @@ bool Bgm::Load(const char* name, int startTime) {
     if (!AudioDevice::GetInstance()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
-    SoundCore* core = SoundManager::instance_->fn_800D0AB0(AudioDevice::GetInstance()->fn_80049B74(name));
+    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::GetInstance()->fn_80049B74(name));
     if (core == 0) {
         return false;
     }
-    core->mUnkA8 = SoundManager::instance_->fn_800CFDA0(mUnk0C);
+    core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
     core->SetStartOffset(startTime);
     core->PrepareSound(name);
     mUnk04 = 0;
@@ -39,11 +39,11 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     if (!AudioDevice::GetInstance()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
-    SoundCore* core = SoundManager::instance_->fn_800D0AB0(AudioDevice::GetInstance()->fn_80049B74(name));
+    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::GetInstance()->fn_80049B74(name));
     if (core == 0) {
         return false;
     }
-    core->mUnkA8 = SoundManager::instance_->fn_800CFDA0(mUnk0C);
+    core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
     core->SetStartOffset(startTime);
     if (SoundManager::instance_->mUnk34A0 != 0) {
         core->fn_800C97F8(name, position);
@@ -63,7 +63,7 @@ bool Bgm::fn_8004B0E4() {
         return false;
     }
     if (mUnk04 == 1) {
-        if (mUnk08.fn_800CB4EC() != 0) {
+        if (mUnk08.IsLoading() != 0) {
             return true;
         }
         mUnk04 = 2;
@@ -73,7 +73,7 @@ bool Bgm::fn_8004B0E4() {
 }
 
 bool Bgm::Start(float volume, int frame) {
-    mUnk08.fn_800CB504();
+    mUnk08.StartPrepared();
     mUnk08.SetVolume(volume, 0);
     mUnk08.SetFxSend(0.0f, 0.0f, 0.0f);
     mUnk08.FadeIn(frame);

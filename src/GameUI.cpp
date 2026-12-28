@@ -5409,7 +5409,7 @@ void GameUI::fn_803E5C60(CharaTask* chara) {
     }
 }
 
-void GameUI::fn_803E5E64(int itemId, int num, int a) {
+void GameUI::StartItemGet(int itemId, int num, int a) {
     const db::Item* item = itemId > 0 ? db::GetItem(itemId) : 0;
     if (item == 0) {
         return;

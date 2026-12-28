@@ -175,10 +175,10 @@ void FlamingArrow::LoopExecute() {
             atn::Matrix3x4 mtx = atn::TransMatrix(mArrows[i].mUnk3D4);
             mtx.Rotate(rot);
             mArrows[i].mModel.fn_80316E38(mtx);
-            mArrows[i].mModel.fn_8000D430(0);
+            mArrows[i].mModel.CalcMatrixStack(0);
         } else if (mArrows[i].mUnk3D0 == 2) {
             mArrows[i].mModel.UpdateMotion(1);
-            mArrows[i].mModel.fn_8000D430(0);
+            mArrows[i].mModel.CalcMatrixStack(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= mArrows[i].mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 1, 1);
                 mArrows[i].mUnk3D0 = 3;
@@ -250,7 +250,7 @@ void FlamingArrow::LoopExecute() {
     atn::Matrix3x4 mtx = atn::TransMatrix(arrow->mUnk3D4);
     mtx.Rotate(rot);
     arrow->mModel.fn_80316E38(mtx);
-    arrow->mModel.fn_8000D430(0);
+    arrow->mModel.CalcMatrixStack(0);
     arrow->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     atn::EffectManager::GetInstance()->fn_800F7FA8(&arrow->mModel, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mUnk2438, &arrow->mModel, 1);

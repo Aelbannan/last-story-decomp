@@ -265,7 +265,7 @@ void Em208Queen::LoopExecute() {
     if ((mActionMode == 12 || mActionMode == 13) && mUnk14BC >= 5) {
         if (mUnk14D0 != 0) {
             mUnk14D0->fn_80144710();
-            mUnk14D0->mModel.fn_8000D430(0);
+            mUnk14D0->mModel.CalcMatrixStack(0);
             mUnk14D0->fn_80148B38(40.0f);
         }
     }

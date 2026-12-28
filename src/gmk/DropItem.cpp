@@ -398,7 +398,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         mUnk160 = 0;
         if (param->mUnk0C == 0) {
             if (!fn_8021E4E4(&mUnk158, &mUnk15C, mUnk154,
-                             Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0)) {
+                             Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0)) {
                 mUnk158 = 0;
                 mUnk15C = 0;
             }
@@ -409,7 +409,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         int itemId = mUnk158;
         if (Inventory::instance_ != 0) {
-            Inventory::instance_->fn_80445130(mUnk158, mUnk15C, 0);
+            Inventory::instance_->CheckRandomDropItem(mUnk158, mUnk15C, 0);
         }
         mUnk160 = db::GetItem(mUnk158);
         if (mUnk160 != 0) {
@@ -424,7 +424,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
                     mUnk17C = 1;
                 }
             } else if (!db::IsArmorItemId(mUnk158) && mUnk158 == ITEM_MONEY) {
-                mUnk15C = Inventory::fn_80444EFC(static_cast<const PlayerTask*>(param->mUnk10));
+                mUnk15C = Inventory::GetRandomGold(static_cast<const PlayerTask*>(param->mUnk10));
             }
             hasItem = 1;
         }

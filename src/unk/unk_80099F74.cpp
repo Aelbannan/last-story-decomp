@@ -247,7 +247,7 @@ void fn_8009A584(NodeMatrixParam* param, const Matrix3x4* matrix) {
 }
 
 // 0x8009A5A8
-void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, MotionBuffer* buffer) {
+void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer) {
     if (param->mChunk->mNodeCount > 0) {
         fn_8009ADA4(param, 0, buffer, matrix, 0);
     }

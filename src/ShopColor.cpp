@@ -311,10 +311,10 @@ int ShopColor::fn_80588008(Unk25BBC* entry) {
             return 14;
         }
     }
-    Inventory::instance_->fn_804439FC(entry->mItemId, 1, 0, 0, 0, 1, 1);
+    Inventory::instance_->AddItem(entry->mItemId, 1, 0, 0, 0, 1, 1);
     for (int i = 0; i < NEED_MAX; i++) {
         if (entry->mNeedItem[i] != 0) {
-            Inventory::instance_->fn_8044441C(entry->mNeedItem[i], entry->mNeedNum[i]);
+            Inventory::instance_->SubItem(entry->mNeedItem[i], entry->mNeedNum[i]);
         }
     }
     return 0;

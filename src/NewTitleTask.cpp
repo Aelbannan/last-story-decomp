@@ -98,7 +98,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2CC->SetUnk78(18);
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
-    atn::AudioDevice::GetInstance()->fn_8004829C(groups, 1);
+    atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 1);
     atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
@@ -152,7 +152,7 @@ NewTitleTask::~NewTitleTask() {
     atn::RenderConfig::Unk374 effect = atn::RenderConfig::GetInstance()->GetUnk374();
     effect.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(effect);
-    atn::AudioDevice::GetInstance()->fn_8004895C();
+    atn::AudioDevice::GetInstance()->ReleaseBankStatic();
     atn::SoundManager::instance_->fn_800CE368();
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();

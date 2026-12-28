@@ -432,7 +432,7 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
     return width;
 }
 
-float Font::fn_8006F17C(float size, wchar_t code, bool proportional, int lang) {
+float Font::GetFontSizeUnicode(float size, wchar_t code, bool proportional, int lang) {
     float width = 0.0f;
     if (proportional) {
         GlyphIndex index;

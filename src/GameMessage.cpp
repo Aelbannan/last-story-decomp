@@ -29,7 +29,7 @@ static const Unk8074FC40 sUnk8074FC40[] = {
 
 // Reads the table: UTF-16 text, four lines of headings, then one message in each line. A 1 in the first cell leaves
 // the line out.
-void GameMessageTable::fn_803B35FC(const wchar_t* data, unsigned int size) {
+void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
     if (data == 0) {
         return;
     }
@@ -96,13 +96,13 @@ void GameMessageTable::fn_803B35FC(const wchar_t* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void GameMessageTable::fn_803B3AC4() {
+void GameMessageList::Destroy() {
     mMessages.Destroy();
     mUnk00.Destroy();
     mFile.Release();
 }
 
-const GameMessage* GameMessageTable::Find(int id) const {
+const GameMessage* GameMessageList::Find(int id) const {
     if (GameTask::instance_ != 0) {
         for (unsigned int i = 0; i < sizeof(sUnk8074FC40) / sizeof(sUnk8074FC40[0]); i++) {
             const Unk8074FC40& entry = sUnk8074FC40[i];
@@ -120,12 +120,12 @@ const GameMessage* GameMessageTable::Find(int id) const {
     return 0;
 }
 
-void GameMessageTable::fn_803B3C10(const char* name) {
-    fn_803B3AC4();
+void GameMessageList::LoadRequest(const char* name) {
+    Destroy();
     mFile.VFunc01(name);
 }
 
-bool GameMessageTable::fn_803B3CA8() {
+bool GameMessageList::IsLoading() {
     if (mFile.IsLoading()) {
         return true;
     }

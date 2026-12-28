@@ -119,7 +119,7 @@ public:
                      unsigned int color, Texture* texture, Texture* mask);  // 0x800607C0
 
     // Outline of a rectangle.
-    void fn_800610A4(float x, float y, float z, float w, float h, unsigned int color);  // 0x800610A4
+    void DrawD2LineRect(float x, float y, float z, float w, float h, unsigned int color);  // 0x800610A4
     void fn_8006144C(float startX, float startY, float endX, float endY, float z, unsigned int color);  // 0x8006144C: line
 
     // Frame of a window: four corners of the first texture, sides of the second one. The scale is that of the corners.

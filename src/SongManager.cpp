@@ -88,8 +88,8 @@ void SongManager::LoopExecute() {
             }
         }
         if (mBgm->mUnk08.fn_803FADF4()) {
-            mBgm->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 0);
-            mBgm->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 0);
+            mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 0);
+            mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 0);
         }
         return;
     }
@@ -139,18 +139,18 @@ void SongManager::LoopExecute() {
                 float v1 = 1.0f - ratio;
                 ratio *= volume;
                 v1 *= volume;
-                mBgm->GetHandle().GetCore()->fn_800CAC48(0, ratio, 60);
-                mBgm->GetHandle().GetCore()->fn_800CAC48(1, v1, 60);
+                mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, ratio, 60);
+                mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, v1, 60);
             } else {
                 if (sUnk80763248[mUnk4C].mUnk04 != 0) {
-                    mBgm->GetHandle().GetCore()->fn_800CAC48(0, volume, 60);
+                    mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, volume, 60);
                 } else {
-                    mBgm->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 60);
+                    mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 60);
                 }
                 if (sUnk80763248[mUnk4C].mUnk08 != 0) {
-                    mBgm->GetHandle().GetCore()->fn_800CAC48(1, volume, 60);
+                    mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, volume, 60);
                 } else {
-                    mBgm->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 60);
+                    mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 60);
                 }
             }
         }

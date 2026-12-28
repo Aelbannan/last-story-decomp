@@ -539,7 +539,7 @@ void GimmickCommon::fn_803ECBD4(atn::ModelBase& model, int calcMatrix) {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     model.fn_80316E38(matrix);
     if (calcMatrix) {
-        model.fn_800902C0(static_cast<atn::MotionBuffer*>(0), 0);
+        model.CalcMatrixStack(static_cast<atn::MotionBuffer*>(0), 0);
     }
 }
 
@@ -554,7 +554,7 @@ void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     model.fn_80316E38(matrix);
     if (calcMatrix) {
-        model.fn_8000D430(0);
+        model.CalcMatrixStack(0);
     }
 }
 

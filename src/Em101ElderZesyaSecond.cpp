@@ -427,9 +427,9 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             SetControlMode(3);
             if (mUnk14CC != 0) {
                 mUnkF60.mUnk0C = mUnk14CC->mPosition;
-                fn_801603CC(1, 1.0f);
+                StartMagic(1, 1.0f);
             } else {
-                fn_801603CC(0, 1.0f);
+                StartMagic(0, 1.0f);
             }
         }
         atn::EffectManager::instance_->GroupClear(this, 0, 1);

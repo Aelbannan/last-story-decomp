@@ -24,12 +24,13 @@ public:
 
     // Both names are from LastWorld_tools.rso, matched by their parameters.
     void Start(const GameSaveWriteBuffer& buffer, int slot, int a);                         // 0x803B8E60
-    void Start(const char* name, const char* buffer, unsigned int size, int offset, int a);  // 0x803B8F50
+    // 0x803B8F50
+    void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a);
 
     void SetWriteInfo(bool write) { mWriteInfo = write; }  // inlined in 0x80502460, the name is descriptive
 
 private:
-    const char* mBuffer;   // +0x158, data to write
+    const signed char* mBuffer;   // +0x158, data to write
     int mSlot;                    // +0x15C, slot that is written, -1 for none
     bool mWriteInfo;              // +0x160, the file information follows after the slot
     unsigned char mUnk161[0x1F];  // +0x161, unknown

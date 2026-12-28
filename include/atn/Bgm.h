@@ -27,7 +27,7 @@ public:
 
     // Inlined in 0x8035ECCC; the names are descriptive.
     void SetVolume(float volume, int frame) { mUnk08.SetVolume(volume, frame); }
-    void SetLpf(float value, int frame) { mUnk08.fn_800CB69C(value, frame); }
+    void SetLpf(float value, int frame) { mUnk08.SetLpf(value, frame); }
 
     unsigned int GetSound() const { return mUnk08.fn_800CB6F8(); }  // descriptive name, inlined in 0x80488A74
 

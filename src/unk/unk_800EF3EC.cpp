@@ -119,7 +119,7 @@ Unk800EFB78* fn_800EFB78(int id) {
     return 0;
 }
 
-const atn::EfpFile* fn_800EFBC4(int id) {
+const atn::EfpFile* BattleEffSe::GetApplyEfp(int id) {
     Unk800EFB78* file = fn_800EFB78(id);
     if (file != 0 && !file->mUnk04.IsLoading() && file->mUnk04.mHandle.GetName() != 0) {
         return &file->mUnk04;
@@ -127,7 +127,7 @@ const atn::EfpFile* fn_800EFBC4(int id) {
     return 0;
 }
 
-const atn::EfpFile* fn_800EFC64(int id) {
+const atn::EfpFile* BattleEffSe::GetLoopEfp(int id) {
     Unk800EFB78* file = fn_800EFB78(id);
     if (file != 0 && !file->mUnk10.IsLoading() && file->mUnk10.mHandle.GetName() != 0) {
         return &file->mUnk10;
@@ -135,7 +135,7 @@ const atn::EfpFile* fn_800EFC64(int id) {
     return 0;
 }
 
-const atn::EffFile* fn_800EFD04(int id) {
+const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
     Unk800EFB78* file = fn_800EFB78(id);
     if (file != 0 && !file->mUnk1C.IsLoading() && file->mUnk1C.mField00 != 0) {
         return &file->mUnk1C;
@@ -143,7 +143,7 @@ const atn::EffFile* fn_800EFD04(int id) {
     return 0;
 }
 
-const atn::EfpFile* fn_800EFDA0(int id) {
+const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
     Unk800EFB78* file = fn_800EFB78(id);
     if (file != 0 && !file->mUnk28.IsLoading() && file->mUnk28.mField00 != 0) {
         return &file->mUnk28;

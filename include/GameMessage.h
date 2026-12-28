@@ -22,14 +22,14 @@ struct GameMessage {
 };
 
 // Texts of a sequence, of a scene (GameScene +0x11C) and of the game (GameTask +0x54F4, preload/game_start_dg.pk).
-// sizeof 0x18, constructor 0x8053E4B0, destructor 0x803663A4, loaded by 0x803B3C10. The name is descriptive.
-class GameMessageTable {
+// sizeof 0x18, constructor 0x8053E4B0, destructor 0x803663A4, loaded by 0x803B3C10.
+class GameMessageList {
 public:
     void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
-    void fn_803B3AC4();                                        // releases the messages and the file
+    void Destroy();                                            // releases the messages and the file
     const GameMessage* Find(int id) const;                     // 0x803B3B38: text with the number, or 0
-    void fn_803B3C10(const char* name);                        // requests the file
-    bool fn_803B3CA8();                                        // is it loading; reads the messages at the end
+    void LoadRequest(const char* name);                        // requests the file
+    bool IsLoading();                                          // is it loading; reads the messages at the end
 
     atn::SimpleArray<wchar_t> mUnk00;         // +0x00, freed with delete[] without destructors; the element type is inferred
     atn::SimpleArray<GameMessage> mMessages;  // +0x08

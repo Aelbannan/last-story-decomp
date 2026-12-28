@@ -75,13 +75,13 @@ void EnvSeBase::Load(atn::Csv* csv) {
             sprintf(name, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
             folder = mMindows.CreateFolder(folder, name);
             folder->AddVector3("Position", &mParam->mPosition, -9999.0f, 9999.0f, 1.0f, fn_80361100,
-                               (atn::MindowsListener*)this);
+                               this);
             folder->AddFloat("Distance", &mParam->mDistance, 1.0f, 9999.0f, 1.0f, fn_80361100,
-                             (atn::MindowsListener*)this);
+                             this);
             folder->AddFloat("Volume", &mParam->mVolume, 0.0f, 2.0f, 0.1f, fn_80361100,
-                             (atn::MindowsListener*)this);
+                             this);
             folder->AddFloat("LPF", &mParam->mLpf, 0.0f, 1.0f, 0.1f, fn_80361100,
-                             (atn::MindowsListener*)this);
+                             this);
         }
     }
 }
@@ -150,7 +150,7 @@ bool EnvSeBase::vfunc6() {
     return false;
 }
 
-void EnvSeBase::fn_80361100(atn::MindowsListener* listener, int** value) {
+void EnvSeBase::fn_80361100(void* listener, void* value) {
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->UpdateSound(((EnvSeBase*)listener)->mIndex);
     }
@@ -461,17 +461,17 @@ void EnvSeArea::CreateMindows(atn::MindowsFolder* parent) {
         sprintf(name, "Area[%d] %s\0", mId, mParam.mName);
         atn::MindowsFolder* folder = mMindows.CreateFolder(parent, name);
         folder->AddVector3("Position", &mParam.mPosition, -9999.0f, 9999.0f, 1.0f, fn_8036324C,
-                           (atn::MindowsListener*)this);
+                           this);
         folder->AddFloat("Volume", &mParam.mVolume, 0.0f, 2.0f, 0.1f, fn_8036324C,
-                         (atn::MindowsListener*)this);
+                         this);
         folder->AddFloat("LPF", &mParam.mLpf, 0.0f, 1.0f, 0.1f, fn_8036324C,
-                         (atn::MindowsListener*)this);
+                         this);
         folder->AddInt("ReverbParamId", &mReverbParamId, 0, 20, 1, fn_8036324C,
-                       (atn::MindowsListener*)this);
+                       this);
     }
 }
 
-void EnvSeArea::fn_8036324C(atn::MindowsListener* listener, int** value) {
+void EnvSeArea::fn_8036324C(void* listener, void* value) {
     if (EnvSeManager::instance_ != 0) {
         EnvSeArea* self = (EnvSeArea*)listener;
         if (self->mId == EnvSeManager::instance_->mAreaId) {

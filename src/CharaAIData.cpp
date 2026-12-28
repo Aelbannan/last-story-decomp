@@ -142,9 +142,9 @@ void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
             chara->fn_80154344();
         }
     } else if (!chara->mUnk12A7_40 && mUnkE2 == 6) {
-        chara->fn_80155DAC(1);
+        chara->SetCrouch(1);
     } else if (chara->mUnk12A7_40 && mUnkE4 == 6 && mUnkE2 != 6 && mUnkE2 != 0) {
-        chara->fn_80155DAC(0);
+        chara->SetCrouch(0);
     }
 }
 

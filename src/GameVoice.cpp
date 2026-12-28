@@ -34,12 +34,12 @@ static unsigned int GetSoundNumber(const char* name) {
 static atn::SoundCore* PrepareCore(const char* name, int startOffset) {
     unsigned int id = atn::AudioDevice::GetInstance()->fn_80049B74(name);
     atn::SoundManager::instance_->mUnk34C8 = 0;
-    atn::SoundCore* core = atn::SoundManager::instance_->fn_800D0AB0(id);
+    atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
     atn::SoundManager::instance_->mUnk34C8 = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->fn_800CFDA0(2);
+    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
     core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->PrepareSound(name);
@@ -49,12 +49,12 @@ static atn::SoundCore* PrepareCore(const char* name, int startOffset) {
 static atn::SoundCore* PrepareCore(const char* name, const atn::Vector3& position, int startOffset) {
     unsigned int id = atn::AudioDevice::GetInstance()->fn_80049B74(name);
     atn::SoundManager::instance_->mUnk34C8 = 0;
-    atn::SoundCore* core = atn::SoundManager::instance_->fn_800D0AB0(id);
+    atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
     atn::SoundManager::instance_->mUnk34C8 = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->fn_800CFDA0(2);
+    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
     core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->fn_800C97F8(name, position);
@@ -63,12 +63,12 @@ static atn::SoundCore* PrepareCore(const char* name, const atn::Vector3& positio
 
 static atn::SoundCore* PrepareCore(unsigned int id, int startOffset) {
     atn::SoundManager::instance_->mUnk34C8 = 0;
-    atn::SoundCore* core = atn::SoundManager::instance_->fn_800D0AB0(id);
+    atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
     atn::SoundManager::instance_->mUnk34C8 = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->fn_800CFDA0(2);
+    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
     core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->fn_800C9C64(id);
@@ -82,7 +82,7 @@ static void CheckPrepared(GameVoice::Voice* voice, unsigned int id, const char* 
             char text[256];
             sprintf(text, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
                     voice->mHandle.fn_800CB6F8(),
-                    atn::AudioDevice::GetInstance()->fn_80049CDC(voice->mHandle.fn_800CB6F8()));
+                    atn::AudioDevice::GetInstance()->GetSoundName(voice->mHandle.fn_800CB6F8()));
             atn::ErrorMessage::instance_->AddError(text);
         }
         voice->Reset();
@@ -92,11 +92,11 @@ static void CheckPrepared(GameVoice::Voice* voice, unsigned int id, const char* 
 static void CheckPrepared(GameVoice::Voice* voice, unsigned int id) {
     if (id != voice->mHandle.fn_800CB6F8()) {
         if (atn::ErrorMessage::instance_ != 0) {
-            const char* name = atn::AudioDevice::GetInstance()->fn_80049CDC(id);
+            const char* name = atn::AudioDevice::GetInstance()->GetSoundName(id);
             char text[256];
             sprintf(text, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
                     voice->mHandle.fn_800CB6F8(),
-                    atn::AudioDevice::GetInstance()->fn_80049CDC(voice->mHandle.fn_800CB6F8()));
+                    atn::AudioDevice::GetInstance()->GetSoundName(voice->mHandle.fn_800CB6F8()));
             atn::ErrorMessage::instance_->AddError(text);
         }
         voice->Reset();
@@ -175,7 +175,7 @@ void GameVoice::LoopExecute() {
     for (Command* command = mCommands.begin(); command != mCommands.end();) {
         switch (command->mState) {
             case Command::STATE_LOAD:
-                if (command->mVoice == 0 || (!command->mVoice->mHandle.fn_800CB4EC() && !command->mVoice->mBinary.IsLoading())) {
+                if (command->mVoice == 0 || (!command->mVoice->mHandle.IsLoading() && !command->mVoice->mBinary.IsLoading())) {
                     if (command->mVoice != 0) {
                         if (command->mChara != 0) {
                             for (unsigned int i = 0; i < VOICE_MAX; i++) {
@@ -186,7 +186,7 @@ void GameVoice::LoopExecute() {
                                 }
                             }
                         }
-                        command->mVoice->mHandle.fn_800CB504();
+                        command->mVoice->mHandle.StartPrepared();
                         if (command->mVoice->mHandle.GetCore() != 0) {
                             command->mVoice->mHandle.GetCore()->fn_800CA144(0);
                         }
@@ -529,7 +529,7 @@ int GameVoice::fn_803EB038(const char* name, int startOffset) {
 int GameVoice::fn_803EB234() {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
-        if (voice.mHandle.fn_800CB4EC() || voice.mBinary.IsLoading()) {
+        if (voice.mHandle.IsLoading() || voice.mBinary.IsLoading()) {
             return 1;
         }
     }
@@ -615,7 +615,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
         Voice& voice = mVoices[i];
         if (voice.mIsPrepared && voice.mHandle.GetCore() == 0) {
             if (atn::ErrorMessage::instance_ != 0) {
-                const char* name = atn::AudioDevice::GetInstance()->fn_80049CDC(voice.mHandle.fn_800CB6F8());
+                const char* name = atn::AudioDevice::GetInstance()->GetSoundName(voice.mHandle.fn_800CB6F8());
                 char text[256];
                 sprintf(text, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", voice.mHandle.fn_800CB6F8(), name);
                 atn::ErrorMessage::instance_->AddError(text);

@@ -232,7 +232,7 @@ public:
     // The movement that the AI wants: how far the stick would be moved, the rotation and a factor for the speed.
     int fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed);
     void fn_8013A258();
-    void fn_80136544(const char* name);                  // reads the character file with this name
+    void LoadRequest(const char* name);                  // reads the character file with this name
     // The steps of IsLoading: each reads some lines of the character file.
     void fn_801371AC();
     void fn_80137B78();                                  // only the MODEL_LOD lines
@@ -295,7 +295,7 @@ public:
     void fn_80157C34(const db::Skill* skill, const atn::Vector3& target, float distance);  // ControlSideWallAttack; the distance is not used
     void fn_80154654(int a, int b);                      // stores mUnkC50 and mUnkC54 and looks up mUnk68
     void fn_8015495C(int a, int b, int c, int d);        // all four go to 0x8011BEB8 of mAIData
-    void fn_80155DAC(int enable);                        // stores mUnk12A7_40
+    void SetCrouch(int enable);                          // stores mUnk12A7_40
     bool fn_80158BB4();                                  // has the current motion reached its end
     float GetControlVFunc06();
     int fn_80158CA4();                                   // slot 7 of mControl, 0 without one
@@ -432,7 +432,7 @@ public:
     void fn_8015D2A0(const atn::Vector3 a, const atn::Vector3 b);               // ControlStickZanGurgStand
     void fn_8015D8C0(const atn::Vector3& direction, CharaTask* attacker, float b);              // ControlGuard
     void fn_8015E1B8(const atn::Vector3& direction);                              // ControlAvoid
-    void fn_801603CC(int a, float b);                                             // ControlMagic with mSkill
+    void StartMagic(int a, float b);                                              // ControlMagic with mSkill
     void fn_8016125C(const SkillPack* pack, CharaTask* target, int motionNo, const char* node,
                      float frame);  // ControlUseSkill
     void fn_80161880(int motionNo, const atn::Matrix3x4* target, int a);          // ControlOneMotionTarget
@@ -983,7 +983,7 @@ public:
     unsigned int mUnk12A6_02 : 1;
     unsigned int mUnk12A6_01 : 1;
     unsigned int mUnk12A7_80 : 1;  // +0x12A7
-    unsigned int mUnk12A7_40 : 1;  // stored by fn_80155DAC, getter 0x801479D8
+    unsigned int mUnk12A7_40 : 1;  // stored by SetCrouch, getter 0x801479D8
     unsigned int mUnk12A7_20 : 1;  // cleared by chr::ControlLookAround
     unsigned int mUnk12A7_10 : 1;
     unsigned int mUnk12A7_08 : 1;  // tested by 0x801829B4

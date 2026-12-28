@@ -109,7 +109,7 @@ void ChickenManager::Unit::fn_8040B668() {
     if (calculate || mState == STATE_FLY) {
         mModel.fn_80316E38(matrix);
         mModel.UpdateMotion(1);
-        mModel.fn_8000D430(0);
+        mModel.CalcMatrixStack(0);
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
         mModel.fn_80316E38(matrix);

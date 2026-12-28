@@ -283,7 +283,7 @@ void CrossbowMenuTask::fn_801EA0B4() {
     if (itemId != 0) {
         const db::Item* item = db::GetItem(itemId);
         if (item != 0 && fn_80211734(item) == 0) {
-            Inventory::instance_->fn_8044441C(itemId, 1);
+            Inventory::instance_->SubItem(itemId, 1);
         }
     }
 }

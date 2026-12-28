@@ -150,7 +150,7 @@ void SkillEffect::fn_805991E4() {
 void SkillEffect::fn_80599458(int a) {
     if (mState == 0) {
         mState = 1;
-        const atn::EfpFile* effect = fn_800EFC64(mSkill->mUnkB0);
+        const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mUnkB0);
         float scale = fn_80599FB8(1);
         switch (mSkill->mUnk02) {
             case 0:
@@ -324,7 +324,7 @@ void SkillEffect::fn_8059A000(const atn::Vector3& position) {
     if (mSkill == 0) {
         return;
     }
-    const atn::EfpFile* effect = fn_800EFC64(mSkill->mUnkB0);
+    const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mUnkB0);
     if (effect != 0) {
         atn::eff::nbEffGroup(this, mSkill->mId);
         atn::EffectManager::instance_->PlayEfp(*effect, position, lbl_807C7030, 1.0f);

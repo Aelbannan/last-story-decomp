@@ -316,14 +316,14 @@ void CharaSightControl::ClearEyeTarget(float speed) {
 }
 
 // 0x8012AC64
-void CharaSightControl::fn_8012AC64(atn::MindowsListener* listener, int** value) {
+void CharaSightControl::fn_8012AC64(void* listener, void* value) {
     CharaSightControl* self = (CharaSightControl*)listener;
     float speed = self->mSpeed;
     float eyeSpeed = self->mEyeSpeed;
     self->mSpeed = 1.0f;
     self->mEyeSpeed = 1.0f;
     self->fn_80129A6C();
-    self->mOwner->mModel.fn_8000D430(0);
+    self->mOwner->mModel.CalcMatrixStack(0);
     self->mSpeed = speed;
     self->mEyeSpeed = eyeSpeed;
 }
@@ -331,11 +331,11 @@ void CharaSightControl::fn_8012AC64(atn::MindowsListener* listener, int** value)
 // 0x8012AD20
 void CharaSightControl::fn_8012AD20(atn::MindowsFolder* folder) {
     atn::MindowsFolder* sightFolder = folder->AddFolder("Sight");
-    sightFolder->AddInt("type", &mType, 0, 3, 1, fn_8012AC64, (atn::MindowsListener*)this);
-    sightFolder->AddVector3("offset", &mOffset, -100000.0f, 100000.0f, 1.0f, fn_8012AC64, (atn::MindowsListener*)this);
+    sightFolder->AddInt("type", &mType, 0, 3, 1, fn_8012AC64, this);
+    sightFolder->AddVector3("offset", &mOffset, -100000.0f, 100000.0f, 1.0f, fn_8012AC64, this);
     sightFolder->AddFloat("speed", &mSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
-    sightFolder->AddInt("eyeType", &mEyeType, 0, 3, 1, fn_8012AC64, (atn::MindowsListener*)this);
+    sightFolder->AddInt("eyeType", &mEyeType, 0, 3, 1, fn_8012AC64, this);
     sightFolder->AddVector3("eyeOffset", &mEyeOffset, -100000.0f, 100000.0f, 1.0f, fn_8012AC64,
-                            (atn::MindowsListener*)this);
+                            this);
     sightFolder->AddFloat("eyeSpeed", &mEyeSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
 }

@@ -121,7 +121,7 @@ public:
         int mUnk04;       // +0x04: frame in the sequence
     };
 
-    // Call of fn_8047E964 that waits for the next update.
+    // Call of Prepare that waits for the next update.
     struct Request23B8 {
         Request23B8() : mId(0), mUnk04(0) {}
         explicit Request23B8(int id) : mId(id), mUnk04(0) {}
@@ -130,7 +130,7 @@ public:
         int mUnk04;  // +0x04
     };
 
-    static Manager* SetTask(atn::Task* parent);  // 0x8047E4BC: creates the instance
+    static Manager* Create(atn::Task* parent);   // 0x8047E4BC: creates the instance
 
     Manager(atn::Task* parent);  // 0x8047CF7C
     virtual ~Manager();          // 0x8047DF70
@@ -141,7 +141,7 @@ public:
     // Names with an address are unknown; the others are in LastWorld_tools.rso.
     void fn_8047E528();                       // deletes all sequences
     int Request(int id);                      // 0x8047E5DC: loads a sequence, 0 if there is no such event
-    int fn_8047E964(int id, int wait);        // 0x8047E964: prepares a sequence, now or in the next update
+    int Prepare(int id, int wait);            // 0x8047E964: prepares a sequence, now or in the next update
     int Play(int id, atn::Vector3 position, float rotation, int arg4);  // 0x8047EA34
     int Stop(int id, int skip);               // 0x8047EFD8
     int IsPrepared(int id);                   // 0x8047F268

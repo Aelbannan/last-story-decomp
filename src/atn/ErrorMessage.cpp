@@ -42,7 +42,7 @@ void ErrorMessage::AddLoadError(const char* name) {
     AddError(message.c_str());
 }
 
-void ErrorMessage::fn_80069D48(const char* text) {
+void ErrorMessage::AddMessage(const char* text) {
     if (!mMessages.full()) {
         MessageInfo info;
         info.mTime = 300;

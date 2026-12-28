@@ -565,7 +565,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
     if (width < RenderConfig::instance_->mOcclusionModelArea && height < RenderConfig::instance_->mOcclusionModelArea &&
         area < RenderConfig::instance_->mOcclusionModelArea) {
         if (RenderConfig::instance_->mOcclusionDebug != 0) {
-            DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFFFF00);
+            DrawHelper::instance_->DrawD2LineRect(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFFFF00);
         }
         return 1;
     }
@@ -584,7 +584,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
     }
     if (fn_800B64DC(x0, y0, x1, y1, 4, screen.mMin.z)) {
         if (RenderConfig::instance_->mOcclusionDebug != 0) {
-            DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFF0000);
+            DrawHelper::instance_->DrawD2LineRect(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFF0000);
         }
         if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
             box.fn_8006FE08(0xFF00FFFF);
@@ -592,7 +592,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
         return 1;
     }
     if (RenderConfig::instance_->mOcclusionDebug != 0) {
-        DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFF7F7F7F);
+        DrawHelper::instance_->DrawD2LineRect(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFF7F7F7F);
     }
     if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
         box.fn_8006FE08(0xFF00FF00);

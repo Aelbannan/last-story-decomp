@@ -45,9 +45,9 @@ public:
         int mUnk8C;           // +0x8C, result of 0x8013354C
     };
 
-    // Something that 0x80445130 can draw, sizeof 0x0C. The names are descriptive.
-    struct Candidate {
-        Candidate(int id = 0, short num = 1, short rate = 10, const void* param = 0)
+    // Something that 0x80445130 can draw, sizeof 0x0C. The names of the members are descriptive.
+    struct IdWait {
+        IdWait(int id = 0, short num = 1, short rate = 10, const void* param = 0)
             : mId(id), mNum(num), mRate(rate), mParam(param) {}
 
         int mId;             // +0x00
@@ -55,7 +55,7 @@ public:
         short mRate;         // +0x06, share of the sum of all rates
         const void* mParam;  // +0x08, db::Item, ArmsParam or EquipParam, which have no common base class
     };
-    typedef atn::static_vector<Candidate, 384> CandidateList;
+    typedef atn::static_vector<IdWait, 384> CandidateList;
 
     // Equipment of one member: armor by EquipParam::mCategory and two weapons, sizeof 0x40.
     struct Equipment {
@@ -83,28 +83,29 @@ public:
 
     Inventory();  // 0x80442FF4
 
-    static void fn_80442F10();  // 0x80442F10: creates instance_
-    static void fn_80442F68();  // 0x80442F68: deletes it
+    static void Initialize();   // 0x80442F10: creates instance_
+    static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
     atn::static_vector<Unk6020, 8>& GetUnk601C() { return mUnk601C; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
     static Inventory* GetInstance() { return instance_; }              // 0x801D80B4
     const Unk6020& GetUnkDF30() const { return mUnkDF30; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
-    int fn_8044386C();           // 0x8044386C: is mFile still loading
+    int IsLoading();             // 0x8044386C: is mFile still loading
     void fn_804438E0(int id);    // 0x804438E0: makes the item the newest one
     // 0x804439FC: adds num items and returns the number added. force: a weapon always succeeds; upgrade: the chance of
     // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor. Names descriptive.
-    int fn_804439FC(int id, int num, int force, int upgrade, int* success, int limit, int newest);
-    int fn_8044441C(int id, int num);              // 0x8044441C: takes up to num items away, returns the number
+    int AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest);
+    int SubItem(int id, int num);                  // 0x8044441C: takes up to num items away, returns the number
     int GetItemNum(int id) const;                  // 0x804444E8, -1 if there is no such item
-    int fn_8044453C(int index) const;              // 0x8044453C: the same by index
+    int GetItemNumByIndex(int index) const;        // 0x8044453C: the same by index
     int fn_80444564(int id) const;                 // 0x80444564: the same with the equipped ones
     ItemStruct* fn_80444744(int id);               // 0x80444744
     ItemStruct* GetItemStructForIndex(int index);  // 0x80444804
     // 0x80445130: replaces the ids 10001 to 10010 by an item that is drawn from a list. Returns 0 for all other ids.
-    int fn_80445130(int& id, int& num, int a);
-    int fn_80445F44(CandidateList& list, int id, int num, int a);  // 0x80445F44: makes that list, 0 without an item
+    int CheckRandomDropItem(int& id, int& num, int a);
+    // 0x80445F44: makes that list, 0 without an item
+    int GetRandomDropItemList(CandidateList& list, int id, int num, int a);
     // 0x80448B80: is the current map between two maps ("dg001_02", "to_dg003" or "any"). The names are descriptive.
     int fn_80448B80(const char* from, const char* to);
     int fn_80448F9C(int id) const;                 // 0x80448F9C: chance in percent to get a weapon
@@ -139,8 +140,8 @@ public:
     }
 
     static int fn_80444CF8(wchar_t* text, int id, int num, int showName);  // 0x80444CF8: message for a found item
-    static int fn_80444EFC(const PlayerTask* player);                      // 0x80444EFC: money in a treasure box
-    unsigned int fn_8044909C() const;              // 0x8044909C: flags for db 0x8021E5A4
+    static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
+    unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db 0x8021E5A4
     void fn_804490E0(const db::Item* item, int no);  // 0x804490E0: uses a learned item on member no
     // 0x804491F4: calculates two rewards from a level. rate multiplies both, base is added to the first. The names
     // are descriptive.
@@ -148,16 +149,16 @@ public:
     // 0x80449448: changes them by the difference between the level of a member and another level.
     static void fn_80449448(int& first, int& second, int playerLevel, int level);
     // 0x80449A18: adds the rewards to mUnk6014 and mUnk6018
-    void fn_80449A18(const CharaTask* attacker, int level, int num, int base, float rate);
+    void AddExp(CharaTask* attacker, int level, int num, int base, float rate);
     void fn_80449ABC(const CharaTask* attacker, int level);  // 0x80449ABC: gives them to the players
 
     void fn_8044D028();                       // 0x8044D028: clears mUnk601C
     CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mUnk8450, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
-    void fn_8044D060(int slot, int number, int a, int charaId);      // 0x8044D060: sets an armor
-    void fn_8044D0DC(int slot, int number, int a, int no);           // 0x8044D0DC: the same
-    void fn_8044D104(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
-    void fn_8044D184(int slot, int number, int color, int no);       // 0x8044D184: the same
+    void EquipProtector(int slot, int number, int a, int charaId);   // 0x8044D060: sets an armor
+    void EquipProtectorByPlayerType(int slot, int number, int a, int no);  // 0x8044D0DC: the same
+    void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
+    void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
     int fn_8044D1A4(int slot, int charaId) const;  // 0x8044D1A4: Slot::mUnk04 of an armor, -1 for another character
     int fn_8044D208(int slot, int charaId);        // 0x8044D208: number of an armor
     int fn_8044D3A0(int slot, int charaId) const;  // 0x8044D3A0: number of a weapon
@@ -168,8 +169,8 @@ public:
     int fn_8044D500(int index) const;       // 0x8044D500: id of one, -1 if there is none
     int fn_8044D530(int index) const;       // 0x8044D530: the same
     int fn_8044D560() const;                // 0x8044D560: their number
-    void fn_8044D56C(int index);            // 0x8044D56C: gets one back
-    void fn_8044D678(int money);            // 0x8044D678: adds money
+    void FinishAppraise(int index);         // 0x8044D56C: gets one back
+    void AddMoney(int money);               // 0x8044D678: adds money
     void fn_8044D6AC(int money);            // 0x8044D6AC: takes money
     void fn_8044D6E0(int money);            // 0x8044D6E0: sets the money
 

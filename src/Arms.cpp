@@ -128,7 +128,7 @@ void Arms::VFunc02() {
     matrix.fn_80372754(mScale);
     mModel.fn_80316E38(matrix);
     if (mModel.mLod[0].mChunk != 0) {
-        mModel.fn_800902C0(0, 0);
+        mModel.CalcMatrixStack(0, 0);
     }
 }
 

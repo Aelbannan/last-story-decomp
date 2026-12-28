@@ -27,10 +27,10 @@ public:
     virtual void Draw();          // slot 3, 0x801E8F9C
 
     // The character with the number of the player at a place of the page; parent 0: none.
-    static CostumeEditChara* fn_801E7FF8(atn::Task* parent, CharaTask* chara, int playerType);  // 0x801E7FF8
+    static CostumeEditChara* SetTask(atn::Task* parent, CharaTask* chara, int playerType);      // 0x801E7FF8
 
-    void fn_801E9164();                                              // 0x801E9164: empty, before it is deleted
-    void fn_801E9168(atn::Vector3 position);                         // 0x801E9168: sets mUnk47C
+    void End();                                                      // 0x801E9164: empty, before it is deleted
+    void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mUnk47C
     void fn_801E917C(atn::Vector3 position);                         // 0x801E917C: sets mUnk47C and mUnk488
     void fn_801E91A0(atn::Vector3 rotation);                         // 0x801E91A0: sets mUnk8C
     bool fn_801E91B4();                                              // 0x801E91B4: is it at mUnk488

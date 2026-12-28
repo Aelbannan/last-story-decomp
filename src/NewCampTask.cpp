@@ -327,7 +327,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk1224.push_back(member);
     mUnk1268.push_back(member);
 
-    const db::MemberTable* party = fn_80217D9C(GameTask::GetInstance()->GetSceneNo());
+    const db::MemberTable* party = db::GetMember(GameTask::GetInstance()->GetSceneNo());
     if (party != 0) {
         for (unsigned int i = 1; i < Inventory::PARTY_MAX; i++) {
             int isAway = 0;

@@ -62,7 +62,7 @@ Sound3dListener::~Sound3dListener() {
     AudioDevice::GetInstance()->m3dManager.RemoveListener(&mListener);
 }
 
-void Sound3dListener::fn_800C7F08(const Vector3& position, const Vector3& rotation) {
+void Sound3dListener::Update(const Vector3& position, const Vector3& rotation) {
     mPosition = position;
     mRotation = rotation;
     Vector3 forward(0.0f, 0.0f, 1.0f);
@@ -150,7 +150,7 @@ void SoundCore::fn_800C8780(const char* name) {
         AudioDevice::GetInstance()->fn_80049E3C(sound);
         mUnk90 = AudioDevice::GetInstance()->fn_80049AE4(&mHandle, sound, &info);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -178,7 +178,7 @@ void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
         mActor.mStartOffset = mStartOffset;
         mUnk90 = mActor.StartSound(&mHandle, sound);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -211,7 +211,7 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     AudioDevice::GetInstance()->fn_80049E3C(sound);
     mUnk90 = AudioDevice::GetInstance()->fn_80049AE4(&mHandle, sound, &info);
     if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+        AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -242,7 +242,7 @@ void SoundCore::PrepareSound(const char* name) {
         AudioDevice::GetInstance()->fn_80049E3C(sound);
         mUnk90 = AudioDevice::GetInstance()->fn_80049B08(&mHandle, sound, &info);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -270,7 +270,7 @@ void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
         mActor.mStartOffset = mStartOffset;
         mUnk90 = mActor.PrepareSound(&mHandle, sound);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -303,7 +303,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     AudioDevice::GetInstance()->fn_80049E3C(sound);
     mUnk90 = AudioDevice::GetInstance()->fn_80049B08(&mHandle, sound, &info);
     if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::GetInstance()->fn_80049CDC(sound));
+        AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -452,8 +452,8 @@ void SoundCore::fn_800CA7E8(const Vector3& position) {
     }
 }
 
-const char* SoundCore::fn_800CA834() const {
-    return AudioDevice::GetInstance()->fn_80049CDC(mSoundId);
+const char* SoundCore::GetName() const {
+    return AudioDevice::GetInstance()->GetSoundName(mSoundId);
 }
 
 float SoundCore::fn_800CA844() const {
@@ -516,7 +516,7 @@ int SoundCore::GetPlayBufferPositionMsec() const {
     return -1;
 }
 
-void SoundCore::fn_800CAC48(int track, float volume, int frame) {
+void SoundCore::SetStreamTrackVolume(int track, float volume, int frame) {
     nw4r::snd::StrmSoundHandle strm(&mHandle);
     nw4r::snd::StrmDataInfo info;
     if (strm.ReadStrmDataInfo(&info)) {

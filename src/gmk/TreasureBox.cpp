@@ -194,14 +194,15 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             table = db::GetTreasureTable(mParam->mUnk08);
         }
         if (table != 0) {
-            mUnk55C = fn_8021E5A4(table, (Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0) | 1);
+            mUnk55C = fn_8021E5A4(
+                table, (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
             if (mUnk55C >= 0) {
                 const TreasureItem& entry = table->mItems[mUnk55C];
                 itemId = entry.mItemId;
                 num = entry.mUnk04;
                 mUnk654 = Unk8044D710::fn_80450B84(mParam->mUnk08, 0, 1);
                 if (Inventory::instance_ != 0) {
-                    Inventory::instance_->fn_80445130(itemId, num, 1);
+                    Inventory::instance_->CheckRandomDropItem(itemId, num, 1);
                 }
                 item = db::GetItem(itemId);
             }

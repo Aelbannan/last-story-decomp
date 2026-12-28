@@ -275,7 +275,7 @@ bool SavePoint::Slot16(const atn::Vector3& position, const atn::Vector3& directi
 
 void SavePoint::Slot17(atn::Task* chara) {
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->fn_8036E92C(1);
+        GameTask::instance_->OpenSaveLoadMenu(1);
         atn::SE::Play("SE_UICOM_049", 1.0f, 0, -1);
     }
 }

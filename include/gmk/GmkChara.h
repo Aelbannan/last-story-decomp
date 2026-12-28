@@ -17,8 +17,8 @@ public:
     }
 
     GmkChara(atn::Task* parent, const std::string& name) : CharaTask(parent, 5, 0) {
-        fn_80136544(name.c_str());
-        mFaceControl.fn_8011D424(&mModel);
+        LoadRequest(name.c_str());
+        mFaceControl.Initialize(&mModel);
     }
 
     virtual bool Query();

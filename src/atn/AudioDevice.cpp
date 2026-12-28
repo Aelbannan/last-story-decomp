@@ -163,7 +163,7 @@ static inline void FreeBuffer(unsigned char*& buffer) {
 
 // 0x80047628
 void AudioDevice::fn_80047628() {
-    fn_80049654();
+    ReleaseBankAll();
     SetSoundHeap(0);
     mPlayer.Shutdown();
     mArchive.Close();
@@ -226,7 +226,7 @@ void AudioDevice::fn_80047D20() {
         return;
     }
     if (mUnk408 != 0) {
-        fn_8004A1D4(0);
+        SetReverbPreset(0);
         mReverb.ReleaseWorkBuffer();
     }
     FreeBuffer(mReverbBuffer);
@@ -371,7 +371,7 @@ void AudioDevice::fn_80047DCC() {
 }
 
 // 0x8004829C
-int AudioDevice::fn_8004829C(const char** names, unsigned int num) {
+int AudioDevice::LoadBankStatic(const char** names, unsigned int num) {
     if (mCommonHeapBuffer == 0) {
         mCommonHeapSize = 0;
         for (unsigned int i = 0; i < num; i++) {
@@ -409,7 +409,7 @@ int AudioDevice::fn_8004829C(const char** names, unsigned int num) {
 }
 
 // 0x8004895C
-void AudioDevice::fn_8004895C() {
+void AudioDevice::ReleaseBankStatic() {
     if (mIsOpen == 0) {
         return;
     }
@@ -424,7 +424,7 @@ void AudioDevice::fn_8004895C() {
 }
 
 // 0x800489F4
-int AudioDevice::fn_800489F4(const char* name) {
+int AudioDevice::LoadBank(const char* name) {
     if (mIsOpen == 0) {
         return 1;
     }
@@ -451,7 +451,7 @@ int AudioDevice::fn_800489F4(const char* name) {
 }
 
 // 0x80048F8C
-int AudioDevice::fn_80048F8C(const char* name) {
+int AudioDevice::IsLoadingBank(const char* name) {
     if (mIsOpen == 0) {
         return 0;
     }
@@ -481,7 +481,7 @@ int AudioDevice::fn_80048F8C(const char* name) {
 }
 
 // 0x80049268
-int AudioDevice::fn_80049268(const char* name) {
+int AudioDevice::IsLoadedBank(const char* name) {
     if (mIsOpen == 0) {
         return 1;
     }
@@ -495,7 +495,7 @@ int AudioDevice::fn_80049268(const char* name) {
 }
 
 // 0x8004937C
-void AudioDevice::fn_8004937C(const char* name) {
+void AudioDevice::ReleaseBank(const char* name) {
     if (mIsOpen == 0 || !mHeap.IsValid()) {
         return;
     }
@@ -527,7 +527,7 @@ void AudioDevice::fn_8004937C(const char* name) {
 }
 
 // 0x80049654
-void AudioDevice::fn_80049654() {
+void AudioDevice::ReleaseBankAll() {
     if (mIsOpen != 0) {
         mGroups.clear();
         mHeap.LoadState(0);
@@ -566,7 +566,7 @@ int AudioDevice::fn_800498A4() {
 }
 
 // 0x800498D4
-void AudioDevice::fn_800498D4() {
+void AudioDevice::ReleaseOneFile() {
     if (mIsOpen == 0) {
         return;
     }
@@ -653,7 +653,7 @@ int AudioDevice::fn_80049C3C(const char* name) {
 }
 
 // 0x80049CDC
-const char* AudioDevice::fn_80049CDC(unsigned int sound) {
+const char* AudioDevice::GetSoundName(unsigned int sound) {
     if (mHasSoundRows != 0) {
         NameMap::iterator it = mSoundNames.find(sound - 1);
         if (it != mSoundNames.end()) {
@@ -716,7 +716,7 @@ void AudioDevice::fn_80049E54(const db::ReverbPresetParam* info) {
 
 // 0x8004A03C
 void AudioDevice::fn_8004A03C() {
-    fn_8004A1D4(0);
+    SetReverbPreset(0);
     mReverbParams.clear();
     mReverbBufferSize = 0;
     mReverbId = 0;
@@ -724,7 +724,7 @@ void AudioDevice::fn_8004A03C() {
 }
 
 // 0x8004A1D4
-void AudioDevice::fn_8004A1D4(int id) {
+void AudioDevice::SetReverbPreset(int id) {
     if (mUnk408 == 0) {
         return;
     }
@@ -748,7 +748,7 @@ void AudioDevice::fn_8004A1D4(int id) {
 }
 
 // 0x8004A2CC
-void AudioDevice::fn_8004A2CC(int isOff, int mask, int frame) {
+void AudioDevice::SetPauseSoundFx(int isOff, unsigned int mask, int frame) {
     if (isOff != 0) {
         if (mUnk40C == 0) {
             nw4r::snd::detail::AxManager::GetInstance().ClearEffect(nw4r::snd::AUX_A, frame * 1000 / 30);

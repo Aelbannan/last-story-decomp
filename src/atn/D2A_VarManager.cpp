@@ -78,7 +78,7 @@ void VarManager::fn_801FEB1C(VarInt* variable) {
     }
 }
 
-VarFloat* VarManager::fn_801FEB9C(const char* name) {
+VarFloat* VarManager::GetVariableFloat(const char* name) {
     unsigned int crc = crc32(name);
     for (VarFloat** it = mFloats.begin(); it != mFloats.end(); ++it) {
         if (crc == (*it)->mCrc) {
@@ -88,7 +88,7 @@ VarFloat* VarManager::fn_801FEB9C(const char* name) {
     return 0;
 }
 
-VarPos* VarManager::fn_801FEC08(const char* name) {
+VarPos* VarManager::GetVariablePos(const char* name) {
     unsigned int crc = crc32(name);
     for (VarPos** it = mPositions.begin(); it != mPositions.end(); ++it) {
         if (crc == (*it)->mCrc) {

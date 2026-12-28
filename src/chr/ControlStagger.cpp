@@ -24,7 +24,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
 
     atn::ColliEntry entry;
@@ -132,7 +132,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     mOwner->fn_8016DA4C();
     mOwner->SetUnk12A7_20(0);

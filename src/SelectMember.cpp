@@ -278,7 +278,7 @@ void SelectMember::fn_80572294() {
         flag = GameTask::instance_->GetGlobalFlag(99);
     }
 
-    db::MemberTable* member = fn_80217D9C(sceneNo);
+    db::MemberTable* member = db::GetMember(sceneNo);
     if (member != 0) {
         mUnk6C.push_back(Unk70(0, true, true));
         for (int i = 1; i < db::NUM_MEMBERS; i++) {

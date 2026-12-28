@@ -18,7 +18,7 @@ ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(o
         mOwner->fn_801539E0();
     }
     if (mOwner->mUnk12A7_40 != 0) {
-        mOwner->fn_80155DAC(0);
+        mOwner->SetCrouch(0);
     }
     mOwner->fn_8016DA4C();
     mOwner->mUnk12A7_20 = 0;

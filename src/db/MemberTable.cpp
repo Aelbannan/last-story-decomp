@@ -57,7 +57,7 @@ void fn_802179FC() {
     csv.SetData(data, size);
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] == '\0') {
-            db::MemberTable* table = fn_80217D9C(atoi(csv.GetNextCell()));
+            db::MemberTable* table = db::GetMember(atoi(csv.GetNextCell()));
             if (table != 0) {
                 csv.GetNextCell();
                 csv.GetNextCell();
@@ -76,7 +76,9 @@ void fn_802179FC() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-db::MemberTable* fn_80217D9C(int chapter) {
+}  // extern "C"
+
+db::MemberTable* db::GetMember(int chapter) {
     const db::MemberTable* last = &sMembers[sMemberTableNum - 1];
     int firstChapter = sMembers->mChapter;
     int lastChapter = last->mChapter;
@@ -93,5 +95,3 @@ db::MemberTable* fn_80217D9C(int chapter) {
     }
     return sMembers;
 }
-
-}  // extern "C"

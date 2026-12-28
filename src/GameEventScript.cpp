@@ -796,7 +796,7 @@ static const GameEventScript::ExecFunc sExecFuncs[] = {
     &GameEventScript::fn_803A03C8,
     &GameEventScript::fn_803A04C0,
     &GameEventScript::fn_803A0520,
-    &GameEventScript::fn_803A064C,
+    &GameEventScript::ExecComAimGimmick,
     &GameEventScript::fn_803A08D4,
     &GameEventScript::fn_803A0AB8,
     &GameEventScript::fn_803A0B1C,
@@ -1207,10 +1207,10 @@ static inline void SetLog(GameEventScript* script, int log) {
         script->mUnk37C = log;
         if (atn::ErrorMessage::instance_ != 0) {
             if (script->mUnk37C != 0) {
-                atn::ErrorMessage::instance_->fn_80069D48("EventScript Log START");
+                atn::ErrorMessage::instance_->AddMessage("EventScript Log START");
                 script->CreateLogStates();
             } else {
-                atn::ErrorMessage::instance_->fn_80069D48("EventScript Log END");
+                atn::ErrorMessage::instance_->AddMessage("EventScript Log END");
             }
         }
     }
@@ -2763,7 +2763,7 @@ void GameEventScript::fn_8039E9C4(ExecResult& result, const gs::ScriptCommand* c
 // 0x8039E9D4: command 13, 視点操作開始
 void GameEventScript::fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* command) {
     PlayerManager::instance_->GetHead()->mUnk12AB_04 = 1;
-    PlayerManager::instance_->GetHead()->fn_80155DAC(1);
+    PlayerManager::instance_->GetHead()->SetCrouch(1);
     result.mNext = fn_8039CCB4(command);
     result.mWait = 0;
 }
@@ -2771,7 +2771,7 @@ void GameEventScript::fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* c
 // 0x8039EA50: command 14, 視点操作終了
 void GameEventScript::fn_8039EA50(ExecResult& result, const gs::ScriptCommand* command) {
     PlayerManager::instance_->GetHead()->mUnk12AB_04 = 0;
-    PlayerManager::instance_->GetHead()->fn_80155DAC(0);
+    PlayerManager::instance_->GetHead()->SetCrouch(0);
     result.mNext = fn_8039CCB4(command);
     result.mWait = 0;
 }
@@ -3183,7 +3183,7 @@ void GameEventScript::fn_803A0520(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x803A064C: command 26, ギミック狙う
-void GameEventScript::fn_803A064C(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptCommand* command) {
     const Com026* com = static_cast<const Com026*>(command);
     CharaTask* chara = 0;
     if (com->mCharaType != 3 || com->mCharaId > 0) {
@@ -3524,7 +3524,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
     }
     if (mUnkB4 != -1) {
         if ((com->mFlags & 2) == 2) {
-            Event::Manager::s_Instance->fn_8047E964(com->mEventId, 1);
+            Event::Manager::s_Instance->Prepare(com->mEventId, 1);
         } else if ((com->mFlags & 0x40000000) != 0x40000000) {
             if (info != 0) {
                 wait = fn_803A11D8(com->mEventId, com->mUnk18, com->mPointId, info);
@@ -4206,16 +4206,16 @@ void GameEventScript::fn_803A3FFC(ExecResult& result, const gs::ScriptCommand* c
     }
     Inventory::instance_->mUnkDB0C = 0;
     if ((com->mFlags & 1) == 1) {
-        Inventory::instance_->fn_8044441C(id, GetValue(com->mValueType, com->mValue));
+        Inventory::instance_->SubItem(id, GetValue(com->mValueType, com->mValue));
     } else {
         int success = 1;
-        Inventory::instance_->fn_804439FC(id, GetValue(com->mValueType, com->mValue), 0, 1, &success, 1, 1);
+        Inventory::instance_->AddItem(id, GetValue(com->mValueType, com->mValue), 0, 1, &success, 1, 1);
         if (db::IsWeaponItemId(com->mItemId) && success == 0) {
             BattleTask::instance_->fn_801092C8(2, 0, com->mItemId, GetValue(com->mValueType, com->mValue));
-            GameUI::instance_->fn_803E5E64(id, GetValue(com->mValueType, com->mValue), 0);
+            GameUI::instance_->StartItemGet(id, GetValue(com->mValueType, com->mValue), 0);
         } else {
             BattleTask::instance_->fn_801092C8(1, 0, id, GetValue(com->mValueType, com->mValue));
-            GameUI::instance_->fn_803E5E64(id, GetValue(com->mValueType, com->mValue), 1);
+            GameUI::instance_->StartItemGet(id, GetValue(com->mValueType, com->mValue), 1);
         }
         atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
     }
@@ -4390,9 +4390,9 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
             }
             break;
         default: {
-            const atn::EfpFile* efp1 = fn_800EFBC4(com->mSkillId);
-            const atn::EfpFile* efp2 = fn_800EFC64(com->mSkillId);
-            const atn::EfpFile* efp3 = fn_800EFDA0(com->mSkillId);
+            const atn::EfpFile* efp1 = BattleEffSe::GetApplyEfp(com->mSkillId);
+            const atn::EfpFile* efp2 = BattleEffSe::GetLoopEfp(com->mSkillId);
+            const atn::EfpFile* efp3 = BattleEffSe::GetExplodeEfp(com->mSkillId);
             if (efp1 != 0 || efp2 != 0 || efp3 != 0) {
                 CharaTask** members = team->mUnk250;
                 for (int i = 0; i < team->mUnk24C; i++) {
@@ -4421,7 +4421,7 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
     } else if (com->mType == 2 && com->mUnk10 == 1) {
         CharaTask* chara = fn_803AD05C(com->mUnk10, com->mTeamId);
         if (chara != 0) {
-            const atn::EfpFile* efp = fn_800EFBC4(com->mSkillId);
+            const atn::EfpFile* efp = BattleEffSe::GetApplyEfp(com->mSkillId);
             if (efp != 0) {
                 atn::eff::nbEffGroup(chara, 999);
                 atn::EffectManager::instance_->PlayEfp(*efp, &chara->mModel, 1.0f);
@@ -5007,7 +5007,7 @@ void GameEventScript::fn_803A6B9C(ExecResult& result, const gs::ScriptCommand* c
         int num;
         int success;
         if (Inventory::instance_->fn_80444020(com->mTreasureId, 1, -1, 0, 0, &itemId, &num, &success)) {
-            GameUI::instance_->fn_803E5E64(itemId, num, success);
+            GameUI::instance_->StartItemGet(itemId, num, success);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
     } else if (BattleResult::instance_ != 0) {
@@ -5320,7 +5320,7 @@ void GameEventScript::fn_803A8284(ExecResult& result, const gs::ScriptCommand* c
             } else {
                 BattleTask::instance_->fn_801092C8(4, 0, -money, 0);
             }
-            GameUI::instance_->fn_803E5E64(10004, money, 1);
+            GameUI::instance_->StartItemGet(10004, money, 1);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
         Inventory::instance_->fn_8044D6E0(value);
@@ -5907,7 +5907,7 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
             int success;
             found = Inventory::instance_->fn_80444020(com->mTreasureId, 1, -1, 0, 0, &itemId, &num, &success);
             if (found) {
-                GameUI::instance_->fn_803E5E64(itemId, num, success);
+                GameUI::instance_->StartItemGet(itemId, num, success);
             }
         } else if (treasure != 0) {
             found = 1;
@@ -6030,7 +6030,7 @@ void GameEventScript::fn_803AAAE4(ExecResult& result, const gs::ScriptCommand* c
             if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
                 exp = param->mUnk7C + GameTask::instance_->fn_80375D0C();
             }
-            Inventory::instance_->fn_80449A18(0, exp + bonus, money, 0, 1.0f);
+            Inventory::instance_->AddExp(0, exp + bonus, money, 0, 1.0f);
         }
     }
     result.mNext = fn_8039CCB4(com);
@@ -6133,7 +6133,7 @@ void GameEventScript::fn_803AB1B0(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803AB1F4(ExecResult& result, const gs::ScriptCommand* command) {
     const Com109* com = static_cast<const Com109*>(command);
     GameTask::instance_->SetGlobalFlag(0x391, com->mUnk14, 0);
-    GameTask::instance_->fn_8036E92C(1);
+    GameTask::instance_->OpenSaveLoadMenu(1);
     result.mWait = 1;
     result.mNext = fn_8039CCB4(com);
 }

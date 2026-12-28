@@ -223,7 +223,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
         return 0;
     }
     unsigned int fileCrc = model->mMotionSets[mUnk08].mMotion->mHandle.GetNameCrc();
-    unsigned int motionCrc = atn::crc32(fn_80218218(mUnk04));
+    unsigned int motionCrc = atn::crc32(db::GetMotionNameFromMotionId(mUnk04));
     float frame = model->GetMotionFrame(mUnk08);
     float endFrame = model->GetMotionEndFrame(mUnk08);
     float step = model->GetMotionSpeed(mUnk08) * atn::RenderConfig::instance_->GetFrameStep();

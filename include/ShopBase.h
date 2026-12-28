@@ -56,7 +56,7 @@ public:
         float mUnk48;  // +0x48, factor of the price
         int mUnk4C;    // +0x4C
         int mUnk50;    // +0x50, 100
-        int mUnk54;    // +0x54, 1: a weapon always succeeds (Inventory::fn_804439FC)
+        int mUnk54;    // +0x54, 1: a weapon always succeeds (Inventory::AddItem)
         int mUnk58;    // +0x58, how many are sold together
         int mUnk5C;    // +0x5C
         int mUnk60;    // +0x60, 0: message 5 instead of the sale

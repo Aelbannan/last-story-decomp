@@ -159,14 +159,14 @@ int db::GetMotionIdFromMotionName(const char* name) {
     return -1;
 }
 
-extern "C" {
-
-const char* fn_80218218(int no) {
+const char* db::GetMotionNameFromMotionId(int no) {
     if (no < 0 || no >= NUM_MOTIONS) {
         return 0;
     }
     return sMotionNames[no];
 }
+
+extern "C" {
 
 const char* fn_8021823C(int no) {
     if (no < 0 || no >= NUM_GIMMICK_MOTIONS) {

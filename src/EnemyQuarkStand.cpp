@@ -369,7 +369,7 @@ void EnemyQuarkStand::LoopExecute() {
     fn_80352C3C(100, 45.0f, 2 * (float)M_PI, isLook);
     if (mActionMode == 12 && mUnk14B4 == 1 && mUnk17E4 != 0 && !mUnk17EC) {
         mUnk17E4->fn_80144710();
-        mUnk17E4->GetModel()->fn_8000D430(0);
+        mUnk17E4->GetModel()->CalcMatrixStack(0);
         mUnk17E4->fn_80148B38(10.0f);
     }
     if (mDebugDisp) {
@@ -643,8 +643,8 @@ void EnemyQuarkStand::fn_80348FF4() {
             if (bullet != 0) {
                 BulletParam param;
                 param.mUnk00 = BattleTask::GetInstance()->fn_8010B250(mLaserSkill->mEffect.mUnk28, 0);
-                param.mEff = fn_800EFD04(mLaserSkill->mUnkB0);
-                param.mUnk08 = fn_800EFDA0(mLaserSkill->mUnkB0);
+                param.mEff = BattleEffSe::GetBulletEff(mLaserSkill->mUnkB0);
+                param.mUnk08 = BattleEffSe::GetExplodeEfp(mLaserSkill->mUnkB0);
                 param.mSkill = mLaserSkill;
                 param.mUnk10 = 0;
                 param.mUnk14 = 0.0f;
@@ -1470,13 +1470,13 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
     for (int i = 0; i < 2; i++) {
         const ArmsParam* weapon = fn_80206B14(0, equip->mWeapon[i].mNumber);
         if (weapon != 0) {
-            Inventory::instance_->fn_804439FC(fn_80206BE4(weapon), 1, 1, 0, 0, 1, 0);
+            Inventory::instance_->AddItem(fn_80206BE4(weapon), 1, 1, 0, 0, 1, 0);
         }
     }
     for (int i = 0; i < 2; i++) {
         const EquipParam* armor = db::GetEquipParam(i, equip->mArmor[i].mNumber);
         if (armor != 0) {
-            Inventory::instance_->fn_804439FC(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 1, 0);
+            Inventory::instance_->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 1, 0);
         }
     }
 }

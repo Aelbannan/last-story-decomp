@@ -49,13 +49,13 @@ static const float sMoneyRate[7] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f};
 
 Inventory* Inventory::instance_;
 
-void Inventory::fn_80442F10() {
+void Inventory::Initialize() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_3, "", "", 0) Inventory;
     }
 }
 
-void Inventory::fn_80442F68() {
+void Inventory::Destroy() {
     if (instance_ != 0) {
         delete instance_;
         instance_ = 0;
@@ -92,17 +92,17 @@ Inventory::Inventory()
     if (param != 0) {
         for (int i = 0; i < 32; i++) {
             if (param->mItems[i].mId > 0) {
-                fn_804439FC(param->mItems[i].mId, param->mItems[i].mNum, 1, 0, 0, 1, 1);
+                AddItem(param->mItems[i].mId, param->mItems[i].mNum, 1, 0, 0, 1, 1);
             }
         }
         if (Config::instance_->mUnk194 != 0) {
-            fn_804439FC(100313, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(100320, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(100665, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(200061, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(201061, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(450, 1, 1, 0, 0, 1, 1);
-            fn_804439FC(451, 1, 1, 0, 0, 1, 1);
+            AddItem(100313, 1, 1, 0, 0, 1, 1);
+            AddItem(100320, 1, 1, 0, 0, 1, 1);
+            AddItem(100665, 1, 1, 0, 0, 1, 1);
+            AddItem(200061, 1, 1, 0, 0, 1, 1);
+            AddItem(201061, 1, 1, 0, 0, 1, 1);
+            AddItem(450, 1, 1, 0, 0, 1, 1);
+            AddItem(451, 1, 1, 0, 0, 1, 1);
         }
     }
 
@@ -143,7 +143,7 @@ Inventory::Inventory()
     }
 }
 
-int Inventory::fn_8044386C() {
+int Inventory::IsLoading() {
     if (mUnkDB08) {
         return 0;
     }
@@ -165,8 +165,8 @@ void Inventory::fn_804438E0(int id) {
     }
 }
 
-int Inventory::fn_804439FC(int id, int num, int force, int upgrade, int* success, int limit, int newest) {
-    fn_80445130(id, num, 0);
+int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest) {
+    CheckRandomDropItem(id, num, 0);
     int index = fn_8021150C(id);
     if (index < 0 || ITEM_MAX <= index) {
         return 0;
@@ -266,7 +266,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
     int no;
     if (index < 0) {
         const Inventory* inventory = instance_;
-        no = fn_8021E5A4(table, inventory != 0 ? inventory->fn_8044909C() : 0);
+        no = fn_8021E5A4(table, inventory != 0 ? inventory->GetTreasureBoxItemPatternFlag() : 0);
     } else {
         no = index;
     }
@@ -275,7 +275,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {
-                fn_804439FC(1, 1, 1, 0, 0, 1, 1);
+                AddItem(1, 1, 1, 0, 0, 1, 1);
             } else {
                 int id = treasure.mItemId;
                 int itemNum = treasure.mUnk04;
@@ -302,10 +302,10 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                         *success = 1;
                     }
                 } else {
-                    fn_80445130(id, itemNum, 0);
+                    CheckRandomDropItem(id, itemNum, 0);
                     if (id != ITEM_MONEY && id != ITEM_MONEY_2) {
                         int added = 1;
-                        instance_->fn_804439FC(id, itemNum, force, 1, &added, 1, 1);
+                        instance_->AddItem(id, itemNum, force, 1, &added, 1, 1);
                         if (showMessage) {
                             if (db::IsWeaponItemId(id) && !added) {
                                 BattleTask::instance_->fn_801092C8(2, 0, id, itemNum);
@@ -325,9 +325,9 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                     } else {
                         int money = itemNum;
                         if (id == ITEM_MONEY) {
-                            money = fn_80444EFC(player);
+                            money = GetRandomGold(player);
                         }
-                        instance_->fn_8044D678(money);
+                        instance_->AddMoney(money);
                         if (showMessage) {
                             BattleTask::instance_->fn_801092C8(3, 0, money, 0);
                         }
@@ -349,7 +349,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
     return 0;
 }
 
-int Inventory::fn_8044441C(int id, int num) {
+int Inventory::SubItem(int id, int num) {
     int index = fn_8021150C(id);
     if (index < 0 || ITEM_MAX <= index) {
         return 0;
@@ -376,7 +376,7 @@ int Inventory::GetItemNum(int id) const {
     return mItems[index].mNum;
 }
 
-int Inventory::fn_8044453C(int index) const {
+int Inventory::GetItemNumByIndex(int index) const {
     if (index < 0 || ITEM_MAX <= index) {
         return -1;
     }
@@ -465,7 +465,7 @@ int Inventory::fn_8044493C(int no) const {
 }
 
 int Inventory::fn_80444A50(int no) const {
-    atn::static_string<8, char> name(fn_8020BDAC(no));
+    atn::static_string<8, char> name(db::GetInvisibleName(no));
     return FindItemId(name);
 }
 
@@ -529,7 +529,7 @@ int Inventory::fn_80444CF8(wchar_t* text, int id, int num, int showName) {
     return 1;
 }
 
-int Inventory::fn_80444EFC(const PlayerTask* player) {
+int Inventory::GetRandomGold(const CharaTask* player) {
     int level = 0;
     int chapter = 0;
     if (player == 0) {
@@ -584,7 +584,7 @@ static inline float RandomPercent() {
     return 100.0f * (rand() % 1001 / 1000.0f);
 }
 
-int Inventory::fn_80445130(int& id, int& num, int a) {
+int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
     CandidateList list;
     int sum = 0;
     const db::InitSetting* param = fn_80210AC4();
@@ -596,7 +596,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
         case 10005:
         case 10008:
         case 10010: {
-            if (!fn_80445F44(list, id, num, a)) {
+            if (!GetRandomDropItemList(list, id, num, a)) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
@@ -613,7 +613,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
             }
             if (isUnk) {
                 if (unkNum > 0) {
-                    for (Candidate* it = list.begin(); it != list.end();) {
+                    for (IdWait* it = list.begin(); it != list.end();) {
                         if (!IsUnkItem(it->mId)) {
                             list.erase(it);
                         } else {
@@ -622,7 +622,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                     }
                 }
             } else {
-                for (Candidate* it = list.begin(); it != list.end();) {
+                for (IdWait* it = list.begin(); it != list.end();) {
                     if (IsUnkItem(it->mId)) {
                         list.erase(it);
                     } else {
@@ -637,7 +637,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
         }
         case 10002:
         case 10006:
-            if (fn_80445F44(list, id, num, a)) {
+            if (GetRandomDropItemList(list, id, num, a)) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     sum += list[i].mRate;
                 }
@@ -645,7 +645,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
             break;
         case 10003:
         case 10007: {
-            if (!fn_80445F44(list, id, num, a)) {
+            if (!GetRandomDropItemList(list, id, num, a)) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
@@ -662,7 +662,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
             }
             if (isUnk) {
                 if (unkNum > 0) {
-                    for (Candidate* it = list.begin(); it != list.end();) {
+                    for (IdWait* it = list.begin(); it != list.end();) {
                         if (!IsUnkItem(it->mId)) {
                             list.erase(it);
                         } else {
@@ -671,7 +671,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                     }
                 }
             } else {
-                for (Candidate* it = list.begin(); it != list.end();) {
+                for (IdWait* it = list.begin(); it != list.end();) {
                     if (IsUnkItem(it->mId)) {
                         list.erase(it);
                     } else {
@@ -704,14 +704,14 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                 }
             }
             for (unsigned int i = 0; i < list.size(); i++) {
-                Candidate& candidate = list[i];
+                IdWait& candidate = list[i];
                 candidate.mRate = kindRate[db::GetItem(candidate.mId)->mUnkBC];
                 sum += candidate.mRate;
             }
             break;
         }
         case ITEM_MONEY:
-            if (fn_80445F44(list, id, num, a)) {
+            if (GetRandomDropItemList(list, id, num, a)) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     sum += list[i].mRate;
                 }
@@ -726,7 +726,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
         if (sum > 0) {
             int value = rand() % sum;
             for (unsigned int i = 0; i < list.size(); i++) {
-                const Candidate& candidate = list[i];
+                const IdWait& candidate = list[i];
                 if (value < candidate.mRate) {
                     id = candidate.mId;
                     num = candidate.mNum;
@@ -736,7 +736,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
             }
         } else {
             id = ITEM_MONEY;
-            num = fn_80444EFC(0);
+            num = GetRandomGold(0);
         }
     }
     if (mUnkDB0C != 0 &&
@@ -751,7 +751,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
 // The names are descriptive.
 static inline void AddCandidate(Inventory::CandidateList& list, int id, short num, const void* param) {
     if (!list.full()) {
-        list.push_back(Inventory::Candidate(id, num, 10, param));
+        list.push_back(Inventory::IdWait(id, num, 10, param));
     }
 }
 
@@ -781,7 +781,7 @@ static inline int IsBodyArmor(const EquipParam* armor) {
 
 // Orders of the candidates, the best one first. The names are descriptive.
 struct CompareWeapon {
-    bool operator()(const Inventory::Candidate& a, const Inventory::Candidate& b) const {
+    bool operator()(const Inventory::IdWait& a, const Inventory::IdWait& b) const {
         const ArmsParam* weaponA = static_cast<const ArmsParam*>(a.mParam);
         const ArmsParam* weaponB = static_cast<const ArmsParam*>(b.mParam);
         if (weaponA->mUnkEC != weaponB->mUnkEC) {
@@ -795,7 +795,7 @@ struct CompareWeapon {
 };
 
 struct CompareArmor {
-    bool operator()(const Inventory::Candidate& a, const Inventory::Candidate& b) const {
+    bool operator()(const Inventory::IdWait& a, const Inventory::IdWait& b) const {
         const EquipParam* armorA = static_cast<const EquipParam*>(a.mParam);
         const EquipParam* armorB = static_cast<const EquipParam*>(b.mParam);
         if (armorA->mUnkBC != armorB->mUnkBC) {
@@ -808,7 +808,7 @@ struct CompareArmor {
     }
 };
 
-int Inventory::fn_80445F44(CandidateList& list, int id, int num, int a) {
+int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a) {
     switch (id) {
         case 10001:
         case 10005:
@@ -842,7 +842,7 @@ int Inventory::fn_80445F44(CandidateList& list, int id, int num, int a) {
                     }
                 }
                 if (upgradeNum > 0) {
-                    for (Candidate* it = list.begin(); it != list.end();) {
+                    for (IdWait* it = list.begin(); it != list.end();) {
                         if (static_cast<const ArmsParam*>(it->mParam)->mUnk128 <= 0) {
                             list.erase(it);
                         } else {
@@ -915,7 +915,7 @@ int Inventory::fn_80445F44(CandidateList& list, int id, int num, int a) {
         case ITEM_MONEY:
             if (db::GetItem(id) != 0) {
                 for (int i = 0; i < 5; i++) {
-                    AddItemCandidate(list, id, fn_80444EFC(0));
+                    AddItemCandidate(list, id, GetRandomGold(0));
                 }
             } else {
                 return 0;
@@ -1070,7 +1070,7 @@ int Inventory::fn_80448F9C(int id) const {
     return rate;
 }
 
-unsigned int Inventory::fn_8044909C() const {
+unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     unsigned int flags = 0;
     if ((GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) || (mUnkDB14 != 0 && mUnkDB24 != 0)) {
         flags |= 6;
@@ -1151,7 +1151,7 @@ void Inventory::fn_80449448(int& first, int& second, int playerLevel, int level)
     second = MAX(0, MIN(second, REWARD_MAX - first));
 }
 
-void Inventory::fn_80449A18(const CharaTask* attacker, int level, int num, int base, float rate) {
+void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float rate) {
     if (lbl_8087F610 == 0) {
         int first = 0;
         int second = 0;
@@ -1261,7 +1261,7 @@ CostumeEditParam* Inventory::GetProtectorEditParam(int index) {
     return &mUnk8450[index].mParam;
 }
 
-void Inventory::fn_8044D060(int slot, int number, int a, int charaId) {
+void Inventory::EquipProtector(int slot, int number, int a, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
         mEquipment[no].mArmor[slot].mNumber = number;
@@ -1269,12 +1269,12 @@ void Inventory::fn_8044D060(int slot, int number, int a, int charaId) {
     }
 }
 
-void Inventory::fn_8044D0DC(int slot, int number, int a, int no) {
+void Inventory::EquipProtectorByPlayerType(int slot, int number, int a, int no) {
     mEquipment[no].mArmor[slot].mNumber = number;
     mEquipment[no].mArmor[slot].mUnk04 = no * 4 + slot;
 }
 
-void Inventory::fn_8044D104(int slot, int number, int color, int charaId) {
+void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
         mEquipment[no].mWeapon[slot].mNumber = number;
@@ -1282,7 +1282,7 @@ void Inventory::fn_8044D104(int slot, int number, int color, int charaId) {
     }
 }
 
-void Inventory::fn_8044D184(int slot, int number, int color, int no) {
+void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int no) {
     mEquipment[no].mWeapon[slot].mNumber = number;
     mEquipment[no].mWeapon[slot].mUnk04 = color;
 }
@@ -1373,7 +1373,7 @@ int Inventory::fn_8044D560() const {
     return mUnkDB2C.size();
 }
 
-void Inventory::fn_8044D56C(int index) {
+void Inventory::FinishAppraise(int index) {
     if (index < 0 || index >= (int)mUnkDB2C.size()) {
         return;
     }
@@ -1381,7 +1381,7 @@ void Inventory::fn_8044D56C(int index) {
     if (itemIndex < 0 || ITEM_MAX <= itemIndex) {
         return;
     }
-    fn_804439FC(mUnkDB2C[index], 1, 1, 0, 0, 1, 1);
+    AddItem(mUnkDB2C[index], 1, 1, 0, 0, 1, 1);
     itemIndex = fn_8021150C(mUnkDB2C[index]);
     if (0 <= itemIndex && itemIndex < ITEM_MAX) {
         mItems[itemIndex].mFlags = 1;
@@ -1389,7 +1389,7 @@ void Inventory::fn_8044D56C(int index) {
     mUnkDB2C.erase(mUnkDB2C.begin() + index);
 }
 
-void Inventory::fn_8044D678(int money) {
+void Inventory::AddMoney(int money) {
     mMoney += money;
     if (mMoney < 0) {
         mMoney = 0;

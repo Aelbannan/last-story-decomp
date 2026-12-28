@@ -199,12 +199,12 @@ void Scene::fn_800C2D88() {
 
 void Scene::fn_800C2E30(MindowsFolder* folder) {
     folder->AddBool("Reflect Chara", &mReflect, 0, 0);
-    folder->AddVector3("Reflect Plane", &mUnk154.mNormal, -1.0f, 1.0f, 0.1f, fn_800C2EE0, (MindowsListener*)this);
+    folder->AddVector3("Reflect Plane", &mUnk154.mNormal, -1.0f, 1.0f, 0.1f, fn_800C2EE0, this);
     folder->AddFloat("Reflect Y", &mUnk154.mDistance, -10000.0f, 100000.0f, 0.01f, fn_800C2EE0,
-                     (MindowsListener*)this);
+                     this);
 }
 
-void Scene::fn_800C2EE0(MindowsListener* listener, int** value) {
+void Scene::fn_800C2EE0(void* listener, void* value) {
     Scene* scene = (Scene*)listener;
     scene->mUnk154.mNormal.fn_800F7FF0();
     scene->fn_800C2C20(scene->mUnk154);

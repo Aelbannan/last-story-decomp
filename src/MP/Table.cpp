@@ -285,7 +285,7 @@ void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
         }
         voice.mInfo.mUnk00 = atn::atoi(csv.GetNextCell());
         voice.mCharaId = fn_80209184(csv.GetNextCell());
-        voice.mTime = fn_8021F3E8(name);
+        voice.mTime = db::GetVoiceLength(name);
         mMessages[category].push_back(voice);
     }
 }

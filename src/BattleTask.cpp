@@ -990,7 +990,7 @@ void BattleTask::LoopExecute() {
         }
         if (mBetoModel[i].mUnk000 != 0 && mBetoModel[i].mChara != 0) {
             mBetoModel[i].mModel.fn_80316E38(mBetoModel[i].mChara->mModel.fn_80266154());
-            mBetoModel[i].mModel.fn_800902C0(0, atn::ModelBase::NodeCallback());
+            mBetoModel[i].mModel.CalcMatrixStack(0, atn::ModelBase::NodeCallback());
         }
     }
 }
@@ -1532,8 +1532,8 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         velocity.fn_80011410(matrix);
         BulletParam param;
         param.mUnk00 = fn_8010B250(skill->mEffect.mUnk28, 0);
-        param.mEff = fn_800EFD04(skill->mUnkB0);
-        param.mUnk08 = fn_800EFDA0(skill->mUnkB0);
+        param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
+        param.mUnk08 = BattleEffSe::GetExplodeEfp(skill->mUnkB0);
         param.mSkill = skill;
         param.mUnk10 = arg7;
         param.mUnk14 = arg8;
@@ -1845,7 +1845,7 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
     if (skill == 0) {
         return;
     }
-    const atn::EfpFile* efp = fn_800EFDA0(skill->mUnkB0);
+    const atn::EfpFile* efp = BattleEffSe::GetExplodeEfp(skill->mUnkB0);
     if (efp != 0) {
         atn::Sphere sphere;
         sphere.mCenter = position;
@@ -2444,7 +2444,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                                 }
                                 atn::SE::Play(SE_NAME[21], 1.0f, 0, -1);
                                 if (GameUI::instance_ != 0) {
-                                    GameUI::instance_->fn_803E5E64(itemId, num, upgrade);
+                                    GameUI::instance_->StartItemGet(itemId, num, upgrade);
                                 }
                                 info.mUnk0C |= 0x2000000 | 0x200;
                                 info.mUnk94 |= 0x2000000 | 0x200;
@@ -3085,7 +3085,7 @@ int BattleTask::fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const at
 }
 
 // 0x80100BC0
-void BattleTask::fn_80100BC0(atn::MindowsListener* listener, int** value) {
+void BattleTask::fn_80100BC0(void* listener, void* value) {
     ((BattleTask*)listener)->fn_801055A8(0);
     atn::EffectManager::instance_->fn_8023A614(5);
 }
@@ -3093,7 +3093,7 @@ void BattleTask::fn_80100BC0(atn::MindowsListener* listener, int** value) {
 // 0x80100BF0
 void BattleTask::fn_80100BF0() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("Battle");
-    folder->AddInt("DrawHateArrow", &mUnk367B0, 0, 3, 1, fn_80100BC0, (atn::MindowsListener*)this);
+    folder->AddInt("DrawHateArrow", &mUnk367B0, 0, 3, 1, fn_80100BC0, this);
     folder->AddBool("DrawHateNumber", &mUnk367B4, 0, 0);
     folder->AddFloat("ReticleBlur", &mUnk3E3A0, 1.0f, 300.0f, 1.0f, 0, 0);
     folder->AddFloat("ReticleCenterLerp", &mUnk3E3A4, 0.0f, 1.0f, 1.0f, 0, 0);
@@ -4429,7 +4429,7 @@ void BattleTask::fn_80106878(CharaTask* chara) {
 // 0x801070C8
 void BattleTask::fn_801070C8(int id, const CharaTask* key, int group, const atn::ModelBase* model,
                              const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color) {
-    const atn::EfpFile* efp = fn_800EFBC4(id);
+    const atn::EfpFile* efp = BattleEffSe::GetApplyEfp(id);
     if (efp != 0) {
         atn::eff::nbEffGroup(key, group);
         atn::EffectManager::instance_->PlayEfp(*efp, model, 0, position, rotation, scale, color, -1, -1, 1);
@@ -4439,7 +4439,7 @@ void BattleTask::fn_801070C8(int id, const CharaTask* key, int group, const atn:
 // 0x80107168
 void BattleTask::fn_80107168(int id, const CharaTask* key, int group, const atn::ModelBase* model,
                              const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color) {
-    const atn::EfpFile* efp = fn_800EFDA0(id);
+    const atn::EfpFile* efp = BattleEffSe::GetExplodeEfp(id);
     if (efp != 0) {
         atn::eff::nbEffGroup(key, group);
         atn::EffectManager::instance_->PlayEfp(*efp, model, 0, position, rotation, scale, color, -1, -1, 1);
@@ -6044,7 +6044,7 @@ void BattleTask::fn_8010CF28(int condition, CharaTask* chara, CharaTask* target)
                         }
                         atn::SE::Play(SE_NAME[21], 1.0f, 0, -1);
                         if (GameUI::instance_ != 0) {
-                            GameUI::instance_->fn_803E5E64(itemId, num, 1);
+                            GameUI::instance_->StartItemGet(itemId, num, 1);
                         }
                     }
                 }

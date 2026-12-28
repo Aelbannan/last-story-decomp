@@ -10,7 +10,7 @@
 #include "atn/MatrixUtil.h"
 #include "atn/RenderManager.h"
 
-CostumeEditChara* CostumeEditChara::fn_801E7FF8(atn::Task* parent, CharaTask* chara, int playerType) {
+CostumeEditChara* CostumeEditChara::SetTask(atn::Task* parent, CharaTask* chara, int playerType) {
     if (parent != 0) {
         return new (MEMORY_TAG_1, "", "", 0) CostumeEditChara(parent, chara, playerType);
     }
@@ -52,7 +52,7 @@ bool CostumeEditChara::Query() {
             mUnk48->fn_80148B38(
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mUnk50))
                     .GetSquareLength());
-            mUnk48->mModel.fn_8000D430(0);
+            mUnk48->mModel.CalcMatrixStack(0);
             mUnk48->fn_80147A18(0);
             mUnk48->ClearUnk12BC();
             mUnk48->ClearUnk580();
@@ -82,12 +82,12 @@ void CostumeEditChara::LoopExecute() {
         mUnk48->mModel.fn_80316E38(mUnk50);
         mUnk48->mModel.ResetLodNo();
         mUnk48->mModel.UpdateMotion(1);
-        mUnk48->mModel.fn_8000D430(0);
+        mUnk48->mModel.CalcMatrixStack(0);
         mUnk48->fn_80148B38(
             (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mUnk50)).GetSquareLength());
         if (!mUnkA4.IsLoading()) {
             mUnkA4.fn_80316E38(mUnk50);
-            mUnkA4.fn_8000D430(0);
+            mUnkA4.CalcMatrixStack(0);
         }
         if (!fn_801E91B4() || mUnk478 == 0) {
             mUnk48->fn_8016E800(0);
@@ -113,7 +113,7 @@ void CostumeEditChara::LoopExecute() {
             mtx.SetIdentity();
             mtx.SetTranslation(mUnk47C);
             mUnkA4.fn_80316E38(mtx);
-            mUnkA4.fn_8000D430(0);
+            mUnkA4.CalcMatrixStack(0);
         }
     }
 }
@@ -156,9 +156,9 @@ void CostumeEditChara::Draw() {
     }
 }
 
-void CostumeEditChara::fn_801E9164() {}
+void CostumeEditChara::End() {}
 
-void CostumeEditChara::fn_801E9168(atn::Vector3 position) {
+void CostumeEditChara::SetMoveTarget(atn::Vector3 position) {
     mUnk47C = position;
 }
 
@@ -191,7 +191,7 @@ void CostumeEditChara::fn_801E92D4(atn::Vector3 target, atn::Vector3 position) {
     SetTaskPause(0);
     MeltTask();
     SetUnk488(target);
-    fn_801E9168(position);
+    SetMoveTarget(position);
     if (mUnk48 != 0) {
         mUnk48->mModel.SetMotionSpeed(0, 1.0f);
         mUnk48->mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);

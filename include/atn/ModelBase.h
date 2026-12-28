@@ -166,7 +166,7 @@ public:
     unsigned int fn_8008B138() const;    // 0x8008B138: the CRC of this name
     // Calculates the node matrices from the motion buffer, which may be null. The callback is called
     // for every node when its matrix is written.
-    void fn_800902C0(MotionBuffer* buffer, NodeCallback callback);  // 0x800902C0
+    void CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void LoadTextures();  // inlined in 0x8008B978, the name is descriptive

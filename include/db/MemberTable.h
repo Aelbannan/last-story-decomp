@@ -23,7 +23,10 @@ struct MemberTable {
 
 extern "C" {
 void fn_802179FC();                              // reads the two files
-db::MemberTable* fn_80217D9C(int chapter);       // probably db::GetMember
 }
+
+namespace db {
+MemberTable* GetMember(int chapter);  // 0x80217D9C
+}  // namespace db
 
 #endif  // DB_MEMBERTABLE_H
