@@ -1,4 +1,10 @@
-// boost::shared_ptr, as in Boost 1.34 without exceptions. Only the parts that the game uses.
+// boost::shared_ptr, as in Boost 1.34.1 without exceptions. Only the parts that the game uses.
+//
+//  (C) Copyright Greg Colvin and Beman Dawes 1998, 1999.
+//  Copyright (c) 2001-2006 Peter Dimov
+//
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
 #pragma once
 #ifndef BOOST_SHARED_PTR_H
 #define BOOST_SHARED_PTR_H
@@ -6,7 +12,8 @@
 #include "boost/detail/sp_counted_base.h"
 #include <new>
 
-#include <boost/scoped_ptr.hpp>  // checked_delete
+#include <boost/assert.hpp>
+#include <boost/checked_delete.hpp>
 
 namespace boost {
 
@@ -68,7 +75,10 @@ public:
     }
 
     T* get() const { return px; }
-    T* operator->() const { return px; }
+    T* operator->() const {
+        BOOST_ASSERT(px != 0);
+        return px;
+    }
 
 private:
     T* px;                    // +0x00

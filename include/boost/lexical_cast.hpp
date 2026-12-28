@@ -1,4 +1,9 @@
-// boost::lexical_cast, as in Boost 1.34 without exceptions. Only the parts that the game uses.
+// boost::lexical_cast, as in Boost 1.34.1 without exceptions (1.35.0 converts an int without a stream). Only the parts
+// that the game uses.
+//
+//  Copyright Kevlin Henney, 2000-2005.
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
 #ifndef BOOST_LEXICAL_CAST_INCLUDED
 #define BOOST_LEXICAL_CAST_INCLUDED
 
@@ -46,6 +51,7 @@ public:
             stream.precision(std::numeric_limits<Source>::digits10 + 1);
         }
     }
+    ~lexical_stream() {}
     bool operator<<(const Source& input) { return !(stream << input).fail(); }
     bool operator>>(std::string& output) {
         output = stream.str();

@@ -1,11 +1,16 @@
-// boost::detail::sp_counted_base and sp_counted_impl_p, as in Boost 1.34 without exceptions.
+// boost::detail::sp_counted_base and sp_counted_impl_p, as in Boost 1.34.1 without exceptions.
+//
+//  Copyright (c) 2001-2005 Peter Dimov and Multi Media Ltd.
+//
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
 #pragma once
 #ifndef BOOST_DETAIL_SP_COUNTED_BASE_H
 #define BOOST_DETAIL_SP_COUNTED_BASE_H
 
 #include <typeinfo>
 
-#include <boost/scoped_ptr.hpp>  // checked_delete
+#include <boost/checked_delete.hpp>
 
 namespace boost {
 

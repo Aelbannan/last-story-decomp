@@ -1,51 +1,69 @@
 #ifndef BOOST_SCOPED_ARRAY_HPP
 #define BOOST_SCOPED_ARRAY_HPP
 
+//  (C) Copyright Greg Colvin and Beman Dawes 1998, 1999.
+//  Copyright (c) 2001, 2002 Peter Dimov
+//
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
+//
+//  Text of Boost 1.34.1 without the debug hooks.
+
 #include <boost/assert.hpp>
+#include <boost/checked_delete.hpp>
 #include <stddef.h>
 
 namespace boost {
 
-template <typename T>
-inline void checked_array_delete(T* x) {
-    delete[] x;
-}
-
-// The boost class, written out for the members the game uses. sizeof 0x4.
-template <typename T>
+// sizeof 0x4
+template <class T>
 class scoped_array {
+private:
+    T* ptr;  // +0x00
+
+    scoped_array(scoped_array const&);
+    scoped_array& operator=(scoped_array const&);
+
+    typedef scoped_array<T> this_type;
+
 public:
-    explicit scoped_array(T* p = 0) : px(p) {}
-    ~scoped_array() { boost::checked_array_delete(px); }
+    typedef T element_type;
+
+    explicit scoped_array(T* p = 0) : ptr(p) {}
+
+    ~scoped_array() { boost::checked_array_delete(ptr); }
 
     void reset(T* p = 0) {
-        BOOST_ASSERT(p == 0 || p != px);
-        scoped_array<T>(p).swap(*this);
+        BOOST_ASSERT(p == 0 || p != ptr);  // catch self-reset errors
+        this_type(p).swap(*this);
     }
-    // The assertions are those of the published header. They leave no code, but gmk/Chain 0x8043B9E0 needs them.
+
+    // The assertions leave no code, but gmk/Chain 0x8043B9E0 needs them.
     T& operator[](ptrdiff_t i) const {
-        BOOST_ASSERT(px != 0);
+        BOOST_ASSERT(ptr != 0);
         BOOST_ASSERT(i >= 0);
-        return px[i];
-    }
-    T* get() const { return px; }
-
-    typedef T* (scoped_array<T>::*unspecified_bool_type)() const;
-    operator unspecified_bool_type() const { return px == 0 ? 0 : &scoped_array<T>::get; }
-    bool operator!() const { return px == 0; }
-
-    void swap(scoped_array<T>& b) {
-        T* tmp = b.px;
-        b.px = px;
-        px = tmp;
+        return ptr[i];
     }
 
-private:
-    scoped_array(const scoped_array<T>&);
-    scoped_array<T>& operator=(const scoped_array<T>&);
+    T* get() const { return ptr; }
 
-    T* px;  // +0x00
+    // Implicit conversion to "bool", the form for this compiler.
+    typedef T* (this_type::*unspecified_bool_type)() const;
+    operator unspecified_bool_type() const { return ptr == 0 ? 0 : &this_type::get; }
+
+    bool operator!() const { return ptr == 0; }
+
+    void swap(scoped_array& b) {
+        T* tmp = b.ptr;
+        b.ptr = ptr;
+        ptr = tmp;
+    }
 };
+
+template <class T>
+inline void swap(scoped_array<T>& a, scoped_array<T>& b) {
+    a.swap(b);
+}
 
 }  // namespace boost
 

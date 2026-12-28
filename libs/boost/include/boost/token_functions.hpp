@@ -1,6 +1,12 @@
 #ifndef BOOST_TOKEN_FUNCTIONS_HPP
 #define BOOST_TOKEN_FUNCTIONS_HPP
 
+//  Copyright 2001, John R. Bandela.
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
+//
+//  Subset of Boost 1.34.1.
+
 #include "Event/CommonData.h"
 
 #include <cctype>
@@ -29,9 +35,9 @@ struct assign_or_plus_equal {
 enum empty_token_policy { drop_empty_tokens, keep_empty_tokens };
 
 // The boost class for the case that the game uses (iterators of std::string), sizeof 0x24 for char.
-template <typename Char>
+template <typename Char, typename Traits = std::char_traits<Char> >
 class char_separator {
-    typedef std::string string_type;
+    typedef std::basic_string<Char, Traits, std::allocator<Char> > string_type;
 
 public:
     explicit char_separator(const Char* dropped_delims, const Char* kept_delims = 0,

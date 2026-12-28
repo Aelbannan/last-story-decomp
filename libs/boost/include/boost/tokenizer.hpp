@@ -1,6 +1,12 @@
 #ifndef BOOST_TOKENIZER_HPP
 #define BOOST_TOKENIZER_HPP
 
+//  (c) Copyright Jeremy Siek and John R. Bandela 2001.
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
+//
+//  Subset of Boost 1.34.1.
+
 #include "Event/CommonData.h"
 
 #include <boost/token_functions.hpp>

@@ -9,9 +9,10 @@
 //  Use, modification and distribution is subject to the Boost Software License, Version 1.0.
 //  (See http://www.boost.org/LICENSE_1_0.txt)
 //
-//  Subset of Boost.Function as used by the game. The game's functor managers have four
-//  operations (no move) and std::allocator is a template argument of boost::function,
-//  which is the state of the library in Boost 1.35.
+//  Subset of Boost.Function 1.34.1 as used by the game, with the macros for the number of arguments
+//  written out. The static tables of the functors are filled at run time behind a guard, so it is
+//  older than 1.35.0, where they are constants. The try blocks of the assignments are left out: this
+//  compiler refuses them without exceptions (1.35.0 has them under #ifndef BOOST_NO_EXCEPTIONS).
 
 #include <memory>
 #include <new>
@@ -191,11 +192,11 @@ struct vtable_base {
 
 inline bool has_empty_target(...) { return false; }
 
-template <typename FunctionObj, typename R, bool Small>
+template <typename FunctionObj, typename R>
 struct void_function_obj_invoker0 {
     static void invoke(function_buffer& function_obj_ptr) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -230,8 +231,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef void_function_obj_invoker0<FunctionObj, R, function_allows_small_object_optimization<FunctionObj>::value>
-            invoker_type;
+        typedef void_function_obj_invoker0<FunctionObj, R> invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -260,8 +260,8 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:
@@ -276,11 +276,29 @@ struct function_invoker1 {
     }
 };
 
-template <typename FunctionObj, typename R, typename T0, bool Small>
+template <typename FunctionPtr, typename R, typename T0>
+struct void_function_invoker1 {
+    static void invoke(function_buffer& function_ptr, T0 a0) {
+        FunctionPtr f = reinterpret_cast<FunctionPtr>(function_ptr.func_ptr);
+        f(a0);
+    }
+};
+
+template <typename FunctionPtr, typename R, typename T0>
+struct get_function_invoker1 {
+    typedef function_invoker1<FunctionPtr, R, T0> type;
+};
+
+template <typename FunctionPtr, typename T0>
+struct get_function_invoker1<FunctionPtr, void, T0> {
+    typedef void_function_invoker1<FunctionPtr, void, T0> type;
+};
+
+template <typename FunctionObj, typename R, typename T0>
 struct function_obj_invoker1 {
     static R invoke(function_buffer& function_obj_ptr, T0 a0) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -288,11 +306,11 @@ struct function_obj_invoker1 {
     }
 };
 
-template <typename FunctionObj, typename R, typename T0, bool Small>
+template <typename FunctionObj, typename R, typename T0>
 struct void_function_obj_invoker1 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -300,14 +318,14 @@ struct void_function_obj_invoker1 {
     }
 };
 
-template <typename FunctionObj, typename R, typename T0, bool Small>
+template <typename FunctionObj, typename R, typename T0>
 struct get_function_obj_invoker1 {
-    typedef function_obj_invoker1<FunctionObj, R, T0, Small> type;
+    typedef function_obj_invoker1<FunctionObj, R, T0> type;
 };
 
-template <typename FunctionObj, typename T0, bool Small>
-struct get_function_obj_invoker1<FunctionObj, void, T0, Small> {
-    typedef void_function_obj_invoker1<FunctionObj, void, T0, Small> type;
+template <typename FunctionObj, typename T0>
+struct get_function_obj_invoker1<FunctionObj, void, T0> {
+    typedef void_function_obj_invoker1<FunctionObj, void, T0> type;
 };
 
 template <typename R, typename T0, typename Allocator>
@@ -337,7 +355,7 @@ private:
 
     template <typename FunctionPtr>
     void init(FunctionPtr, function_ptr_tag) {
-        invoker = &function_invoker1<FunctionPtr, R, T0>::invoke;
+        invoker = &get_function_invoker1<FunctionPtr, R, T0>::type::invoke;
         manager = &functor_manager<FunctionPtr, Allocator>::manage;
     }
 
@@ -354,8 +372,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef typename get_function_obj_invoker1<
-            FunctionObj, R, T0, function_allows_small_object_optimization<FunctionObj>::value>::type invoker_type;
+        typedef typename get_function_obj_invoker1<FunctionObj, R, T0>::type invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -384,8 +401,8 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:
@@ -400,11 +417,29 @@ struct function_invoker2 {
     }
 };
 
-template <typename FunctionObj, typename R, typename T0, typename T1, bool Small>
+template <typename FunctionPtr, typename R, typename T0, typename T1>
+struct void_function_invoker2 {
+    static void invoke(function_buffer& function_ptr, T0 a0, T1 a1) {
+        FunctionPtr f = reinterpret_cast<FunctionPtr>(function_ptr.func_ptr);
+        f(a0, a1);
+    }
+};
+
+template <typename FunctionPtr, typename R, typename T0, typename T1>
+struct get_function_invoker2 {
+    typedef function_invoker2<FunctionPtr, R, T0, T1> type;
+};
+
+template <typename FunctionPtr, typename T0, typename T1>
+struct get_function_invoker2<FunctionPtr, void, T0, T1> {
+    typedef void_function_invoker2<FunctionPtr, void, T0, T1> type;
+};
+
+template <typename FunctionObj, typename R, typename T0, typename T1>
 struct void_function_obj_invoker2 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0, T1 a1) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -439,7 +474,7 @@ private:
 
     template <typename FunctionPtr>
     void init(FunctionPtr, function_ptr_tag) {
-        invoker = &function_invoker2<FunctionPtr, R, T0, T1>::invoke;
+        invoker = &get_function_invoker2<FunctionPtr, R, T0, T1>::type::invoke;
         manager = &functor_manager<FunctionPtr, Allocator>::manage;
     }
 
@@ -456,9 +491,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef void_function_obj_invoker2<FunctionObj, R, T0, T1,
-                                           function_allows_small_object_optimization<FunctionObj>::value>
-            invoker_type;
+        typedef void_function_obj_invoker2<FunctionObj, R, T0, T1> invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -487,8 +520,8 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:
@@ -503,11 +536,29 @@ struct function_invoker3 {
     }
 };
 
-template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, bool Small>
+template <typename FunctionPtr, typename R, typename T0, typename T1, typename T2>
+struct void_function_invoker3 {
+    static void invoke(function_buffer& function_ptr, T0 a0, T1 a1, T2 a2) {
+        FunctionPtr f = reinterpret_cast<FunctionPtr>(function_ptr.func_ptr);
+        f(a0, a1, a2);
+    }
+};
+
+template <typename FunctionPtr, typename R, typename T0, typename T1, typename T2>
+struct get_function_invoker3 {
+    typedef function_invoker3<FunctionPtr, R, T0, T1, T2> type;
+};
+
+template <typename FunctionPtr, typename T0, typename T1, typename T2>
+struct get_function_invoker3<FunctionPtr, void, T0, T1, T2> {
+    typedef void_function_invoker3<FunctionPtr, void, T0, T1, T2> type;
+};
+
+template <typename FunctionObj, typename R, typename T0, typename T1, typename T2>
 struct void_function_obj_invoker3 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0, T1 a1, T2 a2) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -542,7 +593,7 @@ private:
 
     template <typename FunctionPtr>
     void init(FunctionPtr, function_ptr_tag) {
-        invoker = &function_invoker3<FunctionPtr, R, T0, T1, T2>::invoke;
+        invoker = &get_function_invoker3<FunctionPtr, R, T0, T1, T2>::type::invoke;
         manager = &functor_manager<FunctionPtr, Allocator>::manage;
     }
 
@@ -559,9 +610,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef void_function_obj_invoker3<FunctionObj, R, T0, T1, T2,
-                                           function_allows_small_object_optimization<FunctionObj>::value>
-            invoker_type;
+        typedef void_function_obj_invoker3<FunctionObj, R, T0, T1, T2> invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -590,8 +639,8 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:
@@ -1068,11 +1117,11 @@ public:
 namespace detail {
 namespace function {
 
-template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, typename T3, bool Small>
+template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, typename T3>
 struct void_function_obj_invoker4 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0, T1 a1, T2 a2, T3 a3) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -1107,9 +1156,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef void_function_obj_invoker4<FunctionObj, R, T0, T1, T2, T3,
-                                           function_allows_small_object_optimization<FunctionObj>::value>
-            invoker_type;
+        typedef void_function_obj_invoker4<FunctionObj, R, T0, T1, T2, T3> invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -1138,19 +1185,19 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:
     invoker_type invoker;
 };
 
-template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, typename T3, typename T4, typename T5, bool Small>
+template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, typename T3, typename T4, typename T5>
 struct void_function_obj_invoker6 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0, T1 a1, T2 a2, T3 a3, T4 a4, T5 a5) {
         FunctionObj* f;
-        if (Small)
+        if (function_allows_small_object_optimization<FunctionObj>::value)
             f = reinterpret_cast<FunctionObj*>(&function_obj_ptr.data);
         else
             f = reinterpret_cast<FunctionObj*>(function_obj_ptr.obj_ptr);
@@ -1185,9 +1232,7 @@ private:
 
     template <typename FunctionObj>
     void init(FunctionObj, function_obj_tag) {
-        typedef void_function_obj_invoker6<FunctionObj, R, T0, T1, T2, T3, T4, T5,
-                                           function_allows_small_object_optimization<FunctionObj>::value>
-            invoker_type;
+        typedef void_function_obj_invoker6<FunctionObj, R, T0, T1, T2, T3, T4, T5> invoker_type;
         invoker = &invoker_type::invoke;
         manager = &functor_manager<FunctionObj, Allocator>::manage;
     }
@@ -1216,8 +1261,8 @@ private:
         pointer_type copy = allocator.allocate(1);
         allocator.construct(copy, f);
 
-        FunctionObj* new_f = static_cast<FunctionObj*>(copy);
-        functor.obj_ptr = new_f;
+        // Get back to the original pointer type
+        functor.obj_ptr = static_cast<FunctionObj*>(copy);
     }
 
 public:

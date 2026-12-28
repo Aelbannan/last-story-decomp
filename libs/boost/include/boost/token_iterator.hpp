@@ -1,6 +1,13 @@
 #ifndef BOOST_TOKEN_ITERATOR_HPP
 #define BOOST_TOKEN_ITERATOR_HPP
 
+//  (c) Copyright John R. Bandela 2001.
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
+//
+//  Subset of Boost 1.34.1.
+
+#include <boost/assert.hpp>
 #include <boost/iterator/iterator_facade.hpp>
 
 namespace boost {
@@ -16,8 +23,14 @@ class token_iterator : public iterator_facade<token_iterator<TokenizerFunc, Iter
     bool valid_;       // +0x2C
     Type tok_;         // +0x30
 
-    void increment() { valid_ = f_(begin_, end_, tok_); }
-    const Type& dereference() const { return tok_; }
+    void increment() {
+        BOOST_ASSERT(valid_);
+        valid_ = f_(begin_, end_, tok_);
+    }
+    const Type& dereference() const {
+        BOOST_ASSERT(valid_);
+        return tok_;
+    }
     template <class Other>
     bool equal(const Other& a) const {
         return (a.valid_ && valid_) ? ((a.begin_ == begin_) && (a.end_ == end_)) : (a.valid_ == valid_);

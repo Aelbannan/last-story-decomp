@@ -4,7 +4,13 @@
 
 #include "std/ios_base/Init.h"
 
-// Boost.Random: only the parts the game uses (mt19937, uniform_real, variate_generator).
+#include <boost/assert.hpp>
+
+// Boost.Random 1.34.1: only the parts the game uses (mt19937, uniform_real, variate_generator).
+//
+//  Copyright Jens Maurer 2000-2001
+//  Distributed under the Boost Software License, Version 1.0.
+//  (See http://www.boost.org/LICENSE_1_0.txt)
 
 namespace boost {
 namespace random {
@@ -152,7 +158,9 @@ public:
     typedef RealType result_type;
 
     explicit uniform_real(RealType min_arg = RealType(0), RealType max_arg = RealType(1))
-        : _min(min_arg), _max(max_arg) {}
+        : _min(min_arg), _max(max_arg) {
+        BOOST_ASSERT(min_arg < max_arg);  // assert in the published header
+    }
 
     RealType min() const { return _min; }
     RealType max() const { return _max; }

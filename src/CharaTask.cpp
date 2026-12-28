@@ -9172,8 +9172,10 @@ atn::Vector3 CharaTask::fn_801781B0() const {
 
 // 0x80178208
 void CharaTask::SetProgramControl(chr::ControlBase* control) {
-    if (mCtrlMode == 6 && mControl) {
-        mControl->VFunc05();
+    if (mCtrlMode == 6) {
+        if (mControl) {
+            mControl->VFunc05();
+        }
     }
     SetControlMode(6);
     mControl.reset(control);
