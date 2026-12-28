@@ -23,6 +23,7 @@
 #include "atn/Pad.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "db/ColliAttrTable.h"
 #include "db/Skill.h"
 #include "Event/CommonData.h"
 #include "gs/NpcSetPoint.h"
@@ -384,7 +385,8 @@ bool Em308InvertCrab::IsOverWater() {
     if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0) &&
         entry.mAttribute != 0) {
         unsigned int attribute = entry.mAttribute->mId;
-        if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
+        if (attribute == COLLI_ATTR_WATER || attribute == COLLI_ATTR_MUDDY_WATER ||
+            (attribute >= COLLI_ATTR_UNDERWATER && attribute <= COLLI_ATTR_WATER_WAIST)) {
             result = true;
         }
     }

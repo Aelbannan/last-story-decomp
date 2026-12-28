@@ -78,7 +78,7 @@ void CrossbowMenuTask::MakeItemList() {
                 mIsSingle = 0;
             }
         }
-        mItemIds.push_back(412);
+        mItemIds.push_back(ITEM_LOTTA_RING);
     } else {
         int found = 0;
         for (unsigned int i = 0; i < arrowSet->mItemIds.size(); i++) {

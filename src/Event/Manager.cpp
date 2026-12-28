@@ -2289,36 +2289,36 @@ void Manager::MoveCurve::SetType(int type) {
         mPoints = 0;
     }
     switch (type) {
-    case 0:
+    case TYPE_LINEAR:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
-    case 1:
+    case TYPE_EASE_IN_OUT:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, 0.0f);
         break;
-    case 2:
+    case TYPE_EASE_IN_OUT_SOFT:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, 0.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(0.5f);
         break;
-    case 3:
+    case TYPE_SLOW_MIDDLE:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, (float)M_PI);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.5f);
         break;
-    case 6:
+    case TYPE_EASE_IN:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI / 2.0f, 0.0f);
         break;
-    case 5:
+    case TYPE_EASE_OUT:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI / 2.0f, (float)M_PI / 2.0f);
         break;
-    case 4:
+    case TYPE_EASE_IN_SMOOTH:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, -(float)M_PI / 2.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
-    case 7:
+    case TYPE_EASE_OUT_SMOOTH:
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, (float)M_PI / 2.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
     default:
-        if (type >= 8) {
+        if (type >= TYPE_SEQUENCE) {
             mPoints = new (MEMORY_TAG_1, "", "", 0) atn::BezierCubicCurve;
         }
         break;
@@ -2335,7 +2335,7 @@ void Manager::MoveCurve::SetType(int type) {
     } else if (mPoints != 0) {
         Sequence* sequence;
         if (Manager::GetInstance() != 0 && (sequence = Manager::GetInstance()->GetCurrentSequence()) != 0) {
-            atn::BezierCubicCurve* source = sequence->FindCurve(type - 8);
+            atn::BezierCubicCurve* source = sequence->FindCurve(type - TYPE_SEQUENCE);
             if (source != 0) {
                 std::vector<atn::Vector3> points;
                 for (int i = 0; i < source->GetCount(); i++) {

@@ -279,9 +279,9 @@ void Em101LittleZesyaSecond::Execute() {
                 break;
         }
         if (mStatus.IsDefenseDown()) {
-            SetBaseMotion(25, mBaseMotions[0]);
+            SetBaseMotion(BASE_MOTION_GUARD, mBaseMotions[BASE_MOTION_WAIT]);
         } else {
-            SetBaseMotion(25, MOTION_ID::CH_GDT00);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDT00);
         }
         if (mActionMode != ACTION_MODE_CHARGE_SLASH) {
             GameTask* game = GameTask::instance_;

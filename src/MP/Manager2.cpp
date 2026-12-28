@@ -6405,7 +6405,8 @@ void OnHit(PlayerInfo* player, unsigned char type) {
             }
             if (skill->mCondition.Check(CharaStatus::COND_DIZZY) &&
                 target->GetStatus()->CheckCondition(CharaStatus::COND_DIZZY)) {
-                target->StartPiyo(-target->GetDirection(), 0, (skill->mFlags >> 9) & 1);
+                target->StartPiyo(-target->GetDirection(), 0,
+                                  (skill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) != 0);
             }
             if (damage) {
                 BattleTask* battle = BattleTask::instance_;

@@ -507,7 +507,8 @@ void GameActionCamera::Update() {
             atn::Model* model = mMotionChara->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 if (gManager2) {
-                    mMotionChara->GetModel()->SetMotion(0, mMotionChara->GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, mMotionChara->GetBaseMotions(CharaTask::BASE_MOTION_WAIT),
+                                                        0.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                     mMotionChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTT00, 1.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->GetCharaId() == db::CHARA_ID_ELZA) {
@@ -601,7 +602,8 @@ void GameActionCamera::Update() {
             for (unsigned int i = 0; i < mCharaInfos.size(); i++) {
                 CharaTask* chara = mCharaInfos[i].mChara;
                 if (chara->GetModel()->GetMotionFrame(0) >= chara->GetModel()->GetMotionEndFrame(0)) {
-                    chara->GetModel()->SetMotion(0, chara->GetBaseMotions(0), 0.0f, 1, 0, 0.05f, 1);
+                    chara->GetModel()->SetMotion(0, chara->GetBaseMotions(CharaTask::BASE_MOTION_WAIT),
+                                                 0.0f, 1, 0, 0.05f, 1);
                 }
                 chara->mMotionCommand.Update();
                 chara->GetModel()->SetMotionSpeed(0, 1.0f);

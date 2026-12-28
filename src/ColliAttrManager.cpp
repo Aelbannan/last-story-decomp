@@ -135,16 +135,16 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     if (attrId < 0) {
         return;
     }
-    if (attrId == 28 || attrId == 29) {
+    if (attrId == COLLI_ATTR_WATER_KNEE || attrId == COLLI_ATTR_WATER_WAIST) {
         return;
     }
     position = result.mPosition + offset;
-    if (attrId == 20 || attrId == 21) {
+    if (attrId == COLLI_ATTR_WATER || attrId == COLLI_ATTR_MUDDY_WATER) {
         position.y = -chara->GetModel()->GetScene()->mReflectPlane.mDistance *
                          chara->GetModel()->GetScene()->mReflectPlane.mNormal.y +
                      0.01f;
     }
-    if (attrId == 31) {
+    if (attrId == COLLI_ATTR_HEALING_SPRING) {
         position.y += 1.0f;
     }
     if (mLoading == 0) {

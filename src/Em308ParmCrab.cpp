@@ -21,6 +21,7 @@
 #include "atn/Material.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "db/ColliAttrTable.h"
 #include "db/Skill.h"
 #include "Event/CommonData.h"
 #include "gs/NpcSetPoint.h"
@@ -314,7 +315,8 @@ void Em308ParmCrab::Execute() {
         if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
             entry.mAttribute != 0) {
             unsigned int attribute = entry.mAttribute->mId;
-            if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
+            if (attribute == COLLI_ATTR_WATER || attribute == COLLI_ATTR_MUDDY_WATER ||
+                (attribute >= COLLI_ATTR_UNDERWATER && attribute <= COLLI_ATTR_WATER_WAIST)) {
                 isOverWater = true;
             }
         }

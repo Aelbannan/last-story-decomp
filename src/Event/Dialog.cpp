@@ -270,7 +270,7 @@ void Dialog::Start() {
             if (actor->GetChara()->HasCannonball()) {
                 actor->GetChara()->ReleaseCannonball();
             }
-            actor->SetStandardMotion(0, 1, 20, 1.0f, 0.0f);
+            actor->SetStandardMotion(CharaTask::BASE_MOTION_WAIT, 1, 20, 1.0f, 0.0f);
         }
     }
     if (GameTask::instance_ != 0) {

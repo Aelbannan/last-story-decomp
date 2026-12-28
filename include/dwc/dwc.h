@@ -12,6 +12,18 @@ extern "C" {
 #endif
 
 // Friends
+// Status of a player that friends see (DWC_GetFriendStatus)
+enum {
+    DWC_STATUS_OFFLINE = 0,
+    DWC_STATUS_ONLINE = 1,
+    DWC_STATUS_PLAYING = 2,
+    DWC_STATUS_MATCH_ANYBODY = 3,
+    DWC_STATUS_MATCH_FRIEND = 4,
+    DWC_STATUS_MATCH_SC_CL = 5,
+    DWC_STATUS_MATCH_SC_SV = 6,
+    DWC_STATUS_NUM = 7
+};
+
 typedef void (*DWCUpdateServersCallback)(int error, BOOL changed, void* param);
 typedef void (*DWCFriendStatusCallback)(int index, u8 status, const char* statusString, void* param);
 typedef void (*DWCDeleteFriendListCallback)(int deletedIndex, int sourceIndex, void* param);

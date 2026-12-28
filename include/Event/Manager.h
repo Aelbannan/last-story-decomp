@@ -103,9 +103,21 @@ public:
     };
     // Curve for the movement of an actor or a camera, sizeof 0x10. The name is in LastWorld_tools.rso.
     struct MoveCurve {
+        // Values for SetType, also of the curves in the event files. Names descriptive: the speed over the time.
+        enum {
+            TYPE_LINEAR = 0,
+            TYPE_EASE_IN_OUT = 1,       // slow at both ends
+            TYPE_EASE_IN_OUT_SOFT = 2,  // the same, but never quite still
+            TYPE_SLOW_MIDDLE = 3,
+            TYPE_EASE_IN_SMOOTH = 4,    // 1 - cos over half a circle
+            TYPE_EASE_OUT = 5,          // cos over a quarter of a circle
+            TYPE_EASE_IN = 6,           // sin over a quarter of a circle
+            TYPE_EASE_OUT_SMOOTH = 7,   // 1 + cos over half a circle
+            TYPE_SEQUENCE = 8           // this and more: curve type - 8 of the sequence
+        };
         MoveCurve(int id) : mId(id), mCurve(0), mCurve2(0), mPoints(0) {}
 
-        // 0x80489D08, name descriptive: 0 to 7 are fixed curves, the others those of the sequence
+        // 0x80489D08, name descriptive
         void SetType(int type);
 
         int mId;               // +0x00

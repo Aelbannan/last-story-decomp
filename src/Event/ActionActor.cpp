@@ -17,6 +17,7 @@
 #include "atn/NodeChunk.h"
 #include "atn/PBoneInterface.h"
 #include "atn/RenderManager.h"
+#include "db/EquipParam.h"
 #include "std/ios_base/Init.h"
 
 // Distance of two points, weak at 0x805523E0; the name is descriptive.
@@ -1207,9 +1208,9 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
-                    chara->mVisibleParts |= 0x10;
+                    chara->mVisibleParts |= 1 << EquipParam::CATEGORY_SHIELD;
                 } else {
-                    chara->mVisibleParts &= ~0x10;
+                    chara->mVisibleParts &= ~(1 << EquipParam::CATEGORY_SHIELD);
                 }
             }
             break;

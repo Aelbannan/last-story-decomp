@@ -128,10 +128,10 @@ void ChaserNpc::UpdateState() {
 
 void ChaserNpc::Start() {
     SetState(STATE_WAIT);
-    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, MOTION_ID::CH_RNM00);
-    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, MOTION_ID::CH_RSM00);
-    SetBaseMotion(3, MOTION_ID::CH_RNM00);
-    SetBaseMotion(2, MOTION_ID::CH_RSM00);
+    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSM00);
+    SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+    SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSM00);
 }
 
 void ChaserNpc::Move() {
@@ -215,10 +215,10 @@ void ChaserNpc::SetState(int state) {
     switch (state) {
     case STATE_RUN:
         atn::SE::Play("SE_UI001_020", 1.0f, 0, -1);
-        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, MOTION_ID::CH_RNM00);
-        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, MOTION_ID::CH_RSM00);
-        SetBaseMotion(3, MOTION_ID::CH_RNM00);
-        SetBaseMotion(2, MOTION_ID::CH_RSM00);
+        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSM00);
+        SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+        SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSM00);
         if (mState == STATE_WALK || mState == STATE_NONE) {
             ChooseNextPoint();
         }

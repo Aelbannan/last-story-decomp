@@ -299,7 +299,7 @@ void Em314Ivy::SetActionMode(int mode) {
         break;
     case ACTION_MODE_WAIT:
         mAction.mEnableControlMotion = 1;
-        mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WAIT], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * RANDOM_RATE());
         mModel.UpdateMotion(1);
         break;

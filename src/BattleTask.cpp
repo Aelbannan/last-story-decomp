@@ -59,6 +59,7 @@
 #include "atn/StringUtil.h"
 #include "chr/ControlBase.h"
 #include "db/CharaParam.h"
+#include "db/ColliAttrTable.h"
 #include "db/ColorPalette.h"
 #include "db/Database.h"
 #include "db/EquipParam.h"
@@ -5480,7 +5481,7 @@ void BattleTask::UpdateEnemyNotice() {
 void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius) {
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) && entry.mAttribute != 0 &&
-        entry.mAttribute->mId == 27) {
+        entry.mAttribute->mId == COLLI_ATTR_WATER_SURFACE) {
         enum { SMALL, LARGE, TOWN } type;
         if (radius < 6.0f) {
             type = SMALL;

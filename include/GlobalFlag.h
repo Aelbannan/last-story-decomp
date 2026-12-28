@@ -25,6 +25,7 @@ enum {
     GLOBAL_FLAG_CROSSBOW_ANYWHERE = 37,            // 「どこでもボウガン」, 2: only with an arrow that can be used
     GLOBAL_FLAG_SHOOT_AREA = 38,                   // 「上下でダメージを受けないHATEも飛ばない」
     GLOBAL_FLAG_STRONG_WIND = 39,                  // the objects that swing take the second line of their file
+    GLOBAL_FLAG_COUNTERS_OFF = 40,                 // nobody makes a guard counter
     GLOBAL_FLAG_LOW_HP_EFFECT = 43,
     GLOBAL_FLAG_TENSION = 44,                      // the tension rises
     GLOBAL_FLAG_MAP_LINK_OFF = 98,                 // 「MAP LINK選択不可能」
@@ -106,6 +107,7 @@ enum {
     GLOBAL_FLAG_DG010_PROGRESS = 1090,
     GLOBAL_FLAG_DG017_PROGRESS = 1210,             // 「進行管理はG1210」
     GLOBAL_FLAG_DG017_REVISIT_PROGRESS = 1218,
+    GLOBAL_FLAG_ALWAYS_COUNTERED = 1352,           // 1: a guard counter against every hit on anybody but a player
     GLOBAL_FLAG_KANAN_JOINED = 1892,               // Kanan is in the menu before chapter 109000
     GLOBAL_FLAG_NO_LOOK_TARGETS = 2590,
     GLOBAL_FLAG_PLAY_MINUTES = 3280,

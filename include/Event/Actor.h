@@ -153,6 +153,7 @@ public:
     // 0x80011E98, name descriptive: motion of the face
     void SetFacialMotion(int motionNo, Sequence* sequence, int eyes, int neck, int hair, float maxBlend);
     // Plays one of the standard motions of the character.
+    // index is a CharaTask::BASE_MOTION_
     void SetStandardMotion(int index, int loop, int blend, float speed, float frame);  // 0x80012054, name descriptive
     // 0x800121F0, name descriptive: fits the speed of a motion to that of the way
     void FitMotionSpeed(float speed, int motionNo);

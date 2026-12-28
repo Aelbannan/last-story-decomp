@@ -182,21 +182,20 @@ const wchar_t* UserData::GetFriendStatusName(const DWCAccount* account, char* st
     if (state != 0) {
         *state = result;
     }
-    // 0 to 6 are DWC_STATUS_OFFLINE to DWC_STATUS_MATCH_SC_SV; their header needs the one of the GameSpy library.
     switch (result) {
-        case 0:
+        case DWC_STATUS_OFFLINE:
             return L"OFFLINE";
-        case 1:
+        case DWC_STATUS_ONLINE:
             return L"ONLINE";
-        case 2:
+        case DWC_STATUS_PLAYING:
             return L"PLAYING";
-        case 3:
+        case DWC_STATUS_MATCH_ANYBODY:
             return L"MATCH ANYBODY";
-        case 4:
+        case DWC_STATUS_MATCH_FRIEND:
             return L"MATCH FRIEND";
-        case 6:
+        case DWC_STATUS_MATCH_SC_SV:
             return L"MATCH SERVER";
-        case 5:
+        case DWC_STATUS_MATCH_SC_CL:
             return L"MATCH CLIENT";
         default:
             return 0;
@@ -276,18 +275,17 @@ u64 UserData::GetFriendKey(int no) const {
 }
 
 int UserData::GetFriendState(int no) const {
-    // 0 to 6 are DWC_STATUS_OFFLINE to DWC_STATUS_MATCH_SC_SV; their header needs the one of the GameSpy library.
     switch (DWC_GetFriendStatus(&mFriends[no], 0)) {
-        case 0:
+        case DWC_STATUS_OFFLINE:
             return FRIEND_STATE_OFFLINE;
-        case 1:
+        case DWC_STATUS_ONLINE:
             return FRIEND_STATE_ONLINE;
-        case 2:
-        case 3:
-        case 4:
-        case 5:
+        case DWC_STATUS_PLAYING:
+        case DWC_STATUS_MATCH_ANYBODY:
+        case DWC_STATUS_MATCH_FRIEND:
+        case DWC_STATUS_MATCH_SC_CL:
             return FRIEND_STATE_PLAYING;
-        case 6:
+        case DWC_STATUS_MATCH_SC_SV:
             return FRIEND_STATE_SERVER;
         default:
             return -1;

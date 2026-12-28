@@ -243,11 +243,11 @@ void Em201ZanGurgFinal::Execute() {
         UpdateSword();
     }
     if (mShieldBroken != 0 && mSwordOut == 0) {
-        SetBaseMotion(25, MOTION_ID::CH_GDS00_01);
-        SetBaseMotion(26, MOTION_ID::CH_GDS01_01);
+        SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDS00_01);
+        SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDS01_01);
     } else {
-        SetBaseMotion(25, MOTION_ID::CH_GDS00);
-        SetBaseMotion(26, MOTION_ID::CH_GDS01);
+        SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDS00);
+        SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDS01);
     }
     mStatus.mBaseParam.ClearFlag(4);
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
@@ -809,7 +809,7 @@ void Em201ZanGurgFinal::UpdateDefaultAction() {
             ResetAction();
             StoreActionMode(ACTION_MODE_GUARD);
             SetControlMode(CONTROL_MODE_MOTION);
-            StartMotion(mBaseMotions[25], 1);
+            StartMotion(mBaseMotions[BASE_MOTION_GUARD], 1);
             mGuard = 1;
             mGuardTime = 300;
         }
@@ -819,9 +819,9 @@ void Em201ZanGurgFinal::UpdateDefaultAction() {
 void Em201ZanGurgFinal::UpdateGuard() {
     SetControlMode(CONTROL_MODE_MOTION);
     UpdateMove();
-    if (mModel.GetMotionNo(0) == GetBaseMotions(26)) {
+    if (mModel.GetMotionNo(0) == GetBaseMotions(BASE_MOTION_GUARD_DAMAGE)) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            StartMotion(mBaseMotions[25], 1);
+            StartMotion(mBaseMotions[BASE_MOTION_GUARD], 1);
         }
     } else if (mSequence == 0) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM) {

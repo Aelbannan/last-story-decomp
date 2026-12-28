@@ -181,9 +181,9 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, GetMotionSpeed());
-    int motion = mOwner->GetBaseMotions(19);
+    int motion = mOwner->GetBaseMotions(CharaTask::BASE_MOTION_ATTACK);
     if (mOwner->GetHide() != 0) {
-        motion = mOwner->GetBaseMotions(24);
+        motion = mOwner->GetBaseMotions(CharaTask::BASE_MOTION_HIDE_ATTACK);
         mDirection = mOwner->GetDirection();
     } else {
         atn::Vector3 rotation(mOwner->GetRotation());
@@ -194,9 +194,9 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
         if (model->GetMotion(MOTION_ID::CH_ATS00L) != 0) {
             if (dot > front) {
                 int random = rand() % 2;
-                int index = 20;
+                int index = CharaTask::BASE_MOTION_ATTACK_2;
                 if (random == 0) {
-                    index = 19;
+                    index = CharaTask::BASE_MOTION_ATTACK;
                 }
                 bool isManual = false;
                 if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0) {
@@ -300,9 +300,9 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, GetMotionSpeed());
-    int motion = mOwner->mBaseMotions[19];
+    int motion = mOwner->mBaseMotions[CharaTask::BASE_MOTION_ATTACK];
     if (mOwner->GetHide() != 0) {
-        motion = mOwner->mBaseMotions[24];
+        motion = mOwner->mBaseMotions[CharaTask::BASE_MOTION_HIDE_ATTACK];
     } else {
         atn::Vector3 rotation(mOwner->GetRotation());
         atn::Vector3 ownerFront(mOwner->GetDirection());
@@ -316,18 +316,19 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         if (model.GetMotion(MOTION_ID::CH_ATS00L) != 0) {
             if (dot > front) {
                 int motionNo = model.GetMotionNo(0);
-                if (motionNo == mOwner->mBaseMotions[19] || motionNo == MOTION_ID::CH_ATS08_00) {
+                if (motionNo == mOwner->mBaseMotions[CharaTask::BASE_MOTION_ATTACK] ||
+                    motionNo == MOTION_ID::CH_ATS08_00) {
                     bool isManualMotion = isManual && mOwner->mSubArms == 0;
                     if (isManualMotion) {
                         motion = MOTION_ID::CH_ATS08_01;
                     } else {
-                        motion = mOwner->mBaseMotions[20];
+                        motion = mOwner->mBaseMotions[CharaTask::BASE_MOTION_ATTACK_2];
                     }
                 } else {
                     bool isManualMotion = isManual && mOwner->mSubArms == 0;
                     motion = MOTION_ID::CH_ATS08_00;
                     if (!isManualMotion) {
-                        motion = mOwner->mBaseMotions[19];
+                        motion = mOwner->mBaseMotions[CharaTask::BASE_MOTION_ATTACK];
                     }
                 }
             } else if (dot < -back) {
@@ -446,7 +447,7 @@ ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& targe
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, mOwner->GetBaseMotions(21), 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_DASH_ATTACK), 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
     mDirection = (mTargetPosition - mStartPosition).GetNormalize();
     SetHitTimes();
@@ -479,7 +480,7 @@ ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& targe
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, mOwner->GetBaseMotions(23), 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_VAULT_ATTACK), 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
     mDirection = (target - mStartPosition).GetNormalize();
     SetHitTimes();

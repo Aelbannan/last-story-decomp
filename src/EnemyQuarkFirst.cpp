@@ -202,8 +202,8 @@ void EnemyQuarkFirst::Execute() {
     } else {
         mPhase = 0;
     }
-    SetBaseMotion(0, MOTION_ID::CH_SK03B);
-    SetBaseMotion(1, MOTION_ID::CH_SK03C);
+    SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_SK03B);
+    SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_SK03C);
     mStatus.SetTensionRate(2.0f);
     if (mManamia != 0) {
         mManamia->GetStatus()->SetTensionRate(1.5f);

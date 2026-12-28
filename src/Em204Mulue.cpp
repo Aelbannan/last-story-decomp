@@ -322,10 +322,10 @@ bool Em204Mulue::Query() {
 }
 
 void Em204Mulue::Execute() {
-    SetBaseMotion(27, MOTION_ID::CH_WKN00);
-    SetBaseMotion(28, MOTION_ID::CH_GMS01);
-    SetBaseMotion(29, MOTION_ID::CH_GMS01);
-    SetBaseMotion(30, MOTION_ID::CH_GMS01);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_WKN00);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMS01);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMS01);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMS01);
     mGuardMotionSpeed = 0.7f;
     switch (mActionMode) {
         case ACTION_MODE_BITE:

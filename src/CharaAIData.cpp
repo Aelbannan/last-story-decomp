@@ -56,7 +56,7 @@ CharaAIData::CharaAIData()
 
 // 0x8011BE54
 void CharaAIData::ClearScriptData() {
-    mActionFlag &= ~6;
+    mActionFlag &= ~(ACTION_FLAG_BASE_AREA | ACTION_FLAG_NEAR_HIDE);
     memset(mVar, 0, sizeof(mVar));
     memset(mChara, 0, sizeof(mChara));
     memset(mComment, 0, sizeof(mComment));
@@ -71,7 +71,7 @@ void CharaAIData::ClearAction(int clearGimmick) {
     mTime = 0;
     SetAction(ACT_WAIT);
     mPointMove.Reset();
-    mActionFlag |= 4;
+    mActionFlag |= ACTION_FLAG_NEAR_HIDE;
 }
 
 // 0x8011BF3C
@@ -162,8 +162,8 @@ void CharaAIData::StartMoveToMovePoint(CharaTask* chara, int no) {
 // 0x8011C378
 void CharaAIData::StartMoveToHidePoint(CharaTask* chara, int no) {
     StartAction(chara, ACT_MOVE_TO_HIDE);
-    if ((mActionFlag & 4) == 4) {
-        mActionFlag &= ~4;
+    if ((mActionFlag & ACTION_FLAG_NEAR_HIDE) == ACTION_FLAG_NEAR_HIDE) {
+        mActionFlag &= ~ACTION_FLAG_NEAR_HIDE;
     }
     mPointMove.SetHidePoint(no, chara->GetPosition(), 0);
     mPointMove.Start();

@@ -173,9 +173,11 @@ void ChaseManager::Execute() {
     if (mState != STATE_STOPPED && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetCameraTarget(0);
-        if (PlayerManager::instance_->GetCharaTop()->GetBaseMotions(3) != MOTION_ID::CH_RNM00) {
-            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, MOTION_ID::CH_RNM00);
-            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, MOTION_ID::CH_RSM00);
+        if (PlayerManager::instance_->GetCharaTop()->GetBaseMotions(CharaTask::BASE_MOTION_RUN) !=
+            MOTION_ID::CH_RNM00) {
+            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(CharaTask::BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(CharaTask::BASE_MOTION_SLOW_RUN,
+                                                                   MOTION_ID::CH_RSM00);
         }
         mLostGuardNum = mChaseGuardNum = mCaughtGuardNum = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {

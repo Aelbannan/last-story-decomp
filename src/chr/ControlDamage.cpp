@@ -14,6 +14,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "chr/ControlExtern.h"
+#include "db/ColliAttrTable.h"
 #include "gmk/ScriptParam.h"
 #include "revolution/mtx.h"
 
@@ -99,7 +100,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, mOwner->GetBaseMotions(26), 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_GUARD_DAMAGE), 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mTimer = 2.0f * model->GetMotionEndFrame(0);
 }
@@ -338,8 +339,9 @@ int ControlKnockdown::Execute() {
                                                           mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) &&
                 entry.mAttribute != 0) {
-                if ((entry.mAttribute->mId >= 20 && entry.mAttribute->mId <= 21) ||
-                    (entry.mAttribute->mId >= 28 && entry.mAttribute->mId <= 29)) {
+                if ((entry.mAttribute->mId >= COLLI_ATTR_WATER && entry.mAttribute->mId <= COLLI_ATTR_MUDDY_WATER) ||
+                    (entry.mAttribute->mId >= COLLI_ATTR_WATER_KNEE &&
+                     entry.mAttribute->mId <= COLLI_ATTR_WATER_WAIST)) {
                     atn::Vector3 position(entry.mPosition);
                     if (mOwner->GetModel()->GetScene() != 0) {
                         position.y = -mOwner->GetModel()->GetScene()->mReflectPlane.mDistance *
@@ -507,7 +509,7 @@ int ControlFallDead::Execute() {
                                                           mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) &&
             mOwner->CheckFlag(CharaTask::CHARA_FLAG_SURVIVE_WATER) &&
-            entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A) {
+            entry.mAttribute != 0 && entry.mAttribute->mId == COLLI_ATTR_UNDERWATER) {
             mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }

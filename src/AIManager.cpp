@@ -1393,7 +1393,9 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
             if (length > 0.0f) {
                 pointDirection.Normalize();
             }
-            if ((chara->mAIData.mActionFlag & 4) != 4 && length < 100.0f) {
+            if ((chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_NEAR_HIDE) !=
+                    CharaAIData::ACTION_FLAG_NEAR_HIDE &&
+                length < 100.0f) {
                 continue;
             }
             if (length > 400.0f && pointDirection.Dot(direction) < minDot) {

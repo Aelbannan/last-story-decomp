@@ -106,6 +106,7 @@
 #include "chr/ControlWall.h"
 #include "db/ArrowSet.h"
 #include "db/CharaParam.h"
+#include "db/ColliAttrTable.h"
 #include "db/EquipParam.h"
 #include "db/MapTable.h"
 #include "db/MotionTable.h"
@@ -475,7 +476,7 @@ int CharaTask::IsLoading() {
             for (unsigned int i = 0; i < mProtectors.size(); i++) {
                 mProtectors[i]->SetParent(&mModel);
             }
-            mModel.SetMotion(0, GetBaseMotions(0), 1.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WAIT), 1.0f, 1, 0, 0.1f, 1);
             if (mWaitOffset > 0) {
                 mModel.SetMotionFrame(0, mWaitOffset * RANDOM_RATE());
             }
@@ -902,8 +903,8 @@ void CharaTask::ControlAction() {
         if (AIManager::Instance() != 0) {
             if (!GetAiNo() && IsNpc() && !HasPath()) {
                 mModel.SetActiveSetNum(1);
-                if (mModel.GetMotionNo(0) != GetBaseMotions(0)) {
-                    mModel.SetMotion(0, GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+                if (mModel.GetMotionNo(0) != GetBaseMotions(BASE_MOTION_WAIT)) {
+                    mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WAIT), 0.0f, 1, 0, 0.1f, 1);
                     mModel.SetMotionSpeed(0, 1.0f);
                 }
                 StartRandomWaitMotion(0);
@@ -1068,7 +1069,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     *rotation = atn::GetRotationFromDirection(direction);
                 }
             }
-            if (IsNpc() && mModel.GetMotionNo(0) == GetBaseMotions(0) &&
+            if (IsNpc() && mModel.GetMotionNo(0) == GetBaseMotions(BASE_MOTION_WAIT) &&
                 (mModel.GetActiveSetNum() == 1 || mModel.GetMotionWeight(0) > 0.99f)) {
                 if (StartRandomWaitMotion(0)) {
                     mAIData.mTime = MAX(1, mAIData.mTime - (int)mModel.GetMotionEndFrame(0));
@@ -1953,7 +1954,7 @@ void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, fl
                 mExplosionPosition = entry.mSurfacePoint;
             }
         }
-        mInWater = entry.IsAttribute(0x1A) && !CheckFlag(CHARA_FLAG_NO_WATER);
+        mInWater = entry.IsAttribute(COLLI_ATTR_UNDERWATER) && !CheckFlag(CHARA_FLAG_NO_WATER);
         if ((mCharaFlags & CHARA_FLAG_SWIM) == CHARA_FLAG_SWIM) {
             mInWater = 1;
         }
@@ -2180,7 +2181,7 @@ void CharaTask::CheckFloor() {
     end.y -= 5.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-        mInWater = entry.IsAttribute(0x1A) && !CheckFlag(CHARA_FLAG_NO_WATER);
+        mInWater = entry.IsAttribute(COLLI_ATTR_UNDERWATER) && !CheckFlag(CHARA_FLAG_NO_WATER);
         if (mInWater) {
             EndHide();
         }
@@ -2275,7 +2276,7 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& targetRotation, floa
                 mExplosionPosition = entry.mSurfacePoint;
             }
         }
-        mInWater = entry.IsAttribute(0x1A) && !CheckFlag(CHARA_FLAG_NO_WATER);
+        mInWater = entry.IsAttribute(COLLI_ATTR_UNDERWATER) && !CheckFlag(CHARA_FLAG_NO_WATER);
         if ((mCharaFlags & CHARA_FLAG_SWIM) == CHARA_FLAG_SWIM) {
             mInWater = 1;
         }
@@ -2433,22 +2434,26 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& targetRotatio
     mModel.SetMotionSpeed(0, 1.0f);
     if (length > 0.0f) {
         if (mHideLow) {
-            int motionNo = mHideForward ? mBaseMotions[9] : mBaseMotions[10];
+            int motionNo = mHideForward ? mBaseMotions[BASE_MOTION_HIDE_LOW_MOVE_FORWARD]
+                                        : mBaseMotions[BASE_MOTION_HIDE_LOW_MOVE_BACK];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         } else if (GetGuard()) {
             mModel.SetMotion(0, mHideForward ? MOTION_ID::CH_HSS08 : MOTION_ID::CH_HSS09, 0.0f, 1, 0, 0.1f, 1);
         } else {
-            int motionNo = mHideForward ? mBaseMotions[11] : mBaseMotions[12];
+            int motionNo = mHideForward ? mBaseMotions[BASE_MOTION_HIDE_HIGH_MOVE_FORWARD]
+                                        : mBaseMotions[BASE_MOTION_HIDE_HIGH_MOVE_BACK];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         }
     } else {
         if (mHideLow) {
-            int motionNo = mHideForward ? mBaseMotions[5] : mBaseMotions[6];
+            int motionNo = mHideForward ? mBaseMotions[BASE_MOTION_HIDE_LOW_FORWARD]
+                                        : mBaseMotions[BASE_MOTION_HIDE_LOW_BACK];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         } else if (GetGuard()) {
             mModel.SetMotion(0, MOTION_ID::CH_HSS10, 0.0f, 1, 0, 0.1f, 1);
         } else {
-            int motionNo = mHideForward ? mBaseMotions[7] : mBaseMotions[8];
+            int motionNo = mHideForward ? mBaseMotions[BASE_MOTION_HIDE_HIGH_FORWARD]
+                                        : mBaseMotions[BASE_MOTION_HIDE_HIGH_BACK];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         }
     }
@@ -2525,7 +2530,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& targetRotatio
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, top, bottom,
                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mPosition.y = entry.mContact.y;
-        mInWater = entry.IsAttribute(0x1A) && !CheckFlag(CHARA_FLAG_NO_WATER);
+        mInWater = entry.IsAttribute(COLLI_ATTR_UNDERWATER) && !CheckFlag(CHARA_FLAG_NO_WATER);
         if (mInWater) {
             EndHide();
         }
@@ -2655,7 +2660,7 @@ void CharaTask::MoveWithoutTurn(float speed, const atn::Vector3& targetRotation,
                 mExplosionPosition = entry.mSurfacePoint;
             }
         }
-        mInWater = entry.IsAttribute(0x1A) && !CheckFlag(CHARA_FLAG_NO_WATER);
+        mInWater = entry.IsAttribute(COLLI_ATTR_UNDERWATER) && !CheckFlag(CHARA_FLAG_NO_WATER);
         if ((mCharaFlags & CHARA_FLAG_SWIM) == CHARA_FLAG_SWIM) {
             mInWater = 1;
         }
@@ -2749,7 +2754,7 @@ void CharaTask::ControlMotion() {
         mModel.SetMotionWeight(0, 1.0f);
         float speed = mVelocity.GetLength();
         if (mInertia <= 0.01f || !(speed > 0.01f)) {
-            mModel.SetMotion(0, GetBaseMotions(25), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_GUARD), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
             return;
         }
@@ -2758,16 +2763,16 @@ void CharaTask::ControlMotion() {
         move.Normalize();
         float dot = direction.Dot(move);
         if (dot > (float)cos((float)M_PI / 4.0f)) {
-            mModel.SetMotion(0, GetBaseMotions(27), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_GUARD_WALK_FORWARD), 0.0f, 1, 0, 0.1f, 1);
         } else if (dot > (float)cos((float)M_PI * 3.0f / 4.0f)) {
             float angle = atn::GetRotationFromDirection(move).y;
             if (atn::NormalizeAngle(angle - mRotation.y) > 0.0f) {
-                mModel.SetMotion(0, GetBaseMotions(29), 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_GUARD_WALK_LEFT), 0.0f, 1, 0, 0.1f, 1);
             } else {
-                mModel.SetMotion(0, GetBaseMotions(30), 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_GUARD_WALK_RIGHT), 0.0f, 1, 0, 0.1f, 1);
             }
         } else {
-            mModel.SetMotion(0, GetBaseMotions(28), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_GUARD_WALK_BACK), 0.0f, 1, 0, 0.1f, 1);
         }
         float limit = mSubArms != 0 ? 2.0f : 2.5f;
         float rate = speed / mGuardMotionSpeed;
@@ -2845,7 +2850,7 @@ void CharaTask::ControlMotion() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (!(speed > 0.001f)) {
-            mModel.SetMotion(0, GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WAIT), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
             mModel.SetMotion(0, MOTION_ID::CH_IMA12_00, 0.0f, 1, 0, 0.1f, 1);
@@ -2855,17 +2860,17 @@ void CharaTask::ControlMotion() {
     }
 
     // Mixes standing, walking, running and dashing by the speed.
-    const atn::Motion* walkMotion = mModel.GetMotion(GetBaseMotions(1));
+    const atn::Motion* walkMotion = mModel.GetMotion(GetBaseMotions(BASE_MOTION_WALK));
     float walkLength = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkLength) {
         walkLength = 1.0f;
     }
-    const atn::Motion* runMotion = mModel.GetMotion(GetBaseMotions(2));
+    const atn::Motion* runMotion = mModel.GetMotion(GetBaseMotions(BASE_MOTION_SLOW_RUN));
     float runLength = runMotion != 0 ? runMotion->GetLastFrame() : 30.0f;
     if (0.0f == runLength) {
         runLength = 1.0f;
     }
-    const atn::Motion* dashMotion = mModel.GetMotion(GetBaseMotions(3));
+    const atn::Motion* dashMotion = mModel.GetMotion(GetBaseMotions(BASE_MOTION_RUN));
     float dashLength = dashMotion != 0 ? dashMotion->GetLastFrame() : 30.0f;
     if (0.0f == dashLength) {
         dashLength = 1.0f;
@@ -2934,16 +2939,16 @@ void CharaTask::ControlMotion() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (blend < 0.5f) {
-            mModel.SetMotion(0, GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WAIT), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else if (blend < 1.5f) {
-            mModel.SetMotion(0, GetBaseMotions(1), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WALK), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, walkSpeed);
         } else if (blend < 2.5f) {
-            mModel.SetMotion(0, GetBaseMotions(2), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_SLOW_RUN), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, runSpeed);
         } else {
-            mModel.SetMotion(0, GetBaseMotions(3), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_RUN), 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, dashSpeed);
         }
         return;
@@ -2957,7 +2962,8 @@ void CharaTask::ControlMotion() {
         standWeight = 1.0f;
     }
     int set = 0;
-    mModel.SetMotion(set, mCarriedChara != 0 ? MOTION_ID::CH_WTS00 : GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(set, mCarriedChara != 0 ? MOTION_ID::CH_WTS00 : GetBaseMotions(BASE_MOTION_WAIT),
+                     0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(set, 1.0f);
     mModel.SetMotionWeight(set, standWeight);
     set++;
@@ -2968,8 +2974,8 @@ void CharaTask::ControlMotion() {
         } else if (walkWeight > 1.0f) {
             walkWeight = 1.0f;
         }
-        bool change = mModel.GetMotionNo(set) != GetBaseMotions(1);
-        mModel.SetMotion(set, GetBaseMotions(1), 0.0f, 1, 0, 0.1f, 1);
+        bool change = mModel.GetMotionNo(set) != GetBaseMotions(BASE_MOTION_WALK);
+        mModel.SetMotion(set, GetBaseMotions(BASE_MOTION_WALK), 0.0f, 1, 0, 0.1f, 1);
         if (change) {
             mModel.SetMotionFrame(set, walkRate * mModel.GetMotionFrame(set + 1));
         }
@@ -2983,8 +2989,8 @@ void CharaTask::ControlMotion() {
     } else if (runWeight > 1.0f) {
         runWeight = 1.0f;
     }
-    bool change = set == 1 && mModel.GetMotionNo(set) != GetBaseMotions(2);
-    mModel.SetMotion(set, GetBaseMotions(2), 0.0f, 1, 0, 0.1f, 1);
+    bool change = set == 1 && mModel.GetMotionNo(set) != GetBaseMotions(BASE_MOTION_SLOW_RUN);
+    mModel.SetMotion(set, GetBaseMotions(BASE_MOTION_SLOW_RUN), 0.0f, 1, 0, 0.1f, 1);
     if (change) {
         mModel.SetMotionFrame(set, mModel.GetMotionFrame(set + 1));
     }
@@ -3002,7 +3008,7 @@ void CharaTask::ControlMotion() {
         } else if (dashWeight > 1.0f) {
             dashWeight = 1.0f;
         }
-        mModel.SetMotion(set + 1, GetBaseMotions(3), 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(set + 1, GetBaseMotions(BASE_MOTION_RUN), 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(set + 1, dashSpeed);
         mModel.SetMotionWeight(set + 1, dashWeight);
         if (set + 1 == 2) {
@@ -3249,8 +3255,8 @@ void CharaTask::Update() {
                 mWallPushBack -= MIN(mWallPushBack, mCrouch ? 0.4f : 0.2f);
             }
             if (mCrouch && mCtrlMode == CONTROL_MODE_PLAYER && mModel.GetMotionNo(0) == MOTION_ID::CH_CRG00 &&
-                mModel.GetMotionNo(0) != GetBaseMotions(4)) {
-                mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 1, 0, 0.1f, 1);
+                mModel.GetMotionNo(0) != GetBaseMotions(BASE_MOTION_CROUCH)) {
+                mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_CROUCH), 0.0f, 1, 0, 0.1f, 1);
             }
         } else if (mCrouch && mCtrlMode == CONTROL_MODE_PLAYER && mModel.GetMotionNo(0) == MOTION_ID::CH_CRG01) {
             mModel.SetMotion(0, MOTION_ID::CH_CRG00, 0.0f, 1, 0, 0.1f, 1);
@@ -4628,25 +4634,25 @@ void CharaTask::SetMindows(atn::MindowsFolder* folder) {
 void CharaTask::SetBaseMotion(int index, int motionNo) {
     mBaseMotions[index] = motionNo;
     switch (index) {
-        case 1: {
+        case BASE_MOTION_WALK: {
             const db::MotionSpeed* record = GetMotionSpeed(motionNo);
             float speed = record != 0 ? record->mSpeed : 0.2f;
             mMotionSpeeds.x = speed * mPresetMotionSpeedRatio;
             break;
         }
-        case 2: {
+        case BASE_MOTION_SLOW_RUN: {
             const db::MotionSpeed* record = GetMotionSpeed(motionNo);
             float speed = record != 0 ? record->mSpeed : 0.8f;
             mMotionSpeeds.y = speed * mPresetMotionSpeedRatio;
             break;
         }
-        case 3: {
+        case BASE_MOTION_RUN: {
             const db::MotionSpeed* record = GetMotionSpeed(motionNo);
             float speed = record != 0 ? record->mSpeed : 1.0f;
             mMotionSpeeds.z = speed * mPresetMotionSpeedRatio;
             break;
         }
-        case 27: {
+        case BASE_MOTION_GUARD_WALK_FORWARD: {
             const db::MotionSpeed* record = GetMotionSpeed(motionNo);
             float speed = record != 0 ? record->mSpeed : 0.25f;
             mGuardMotionSpeed = speed * mPresetMotionSpeedRatio;
@@ -4657,65 +4663,65 @@ void CharaTask::SetBaseMotion(int index, int motionNo) {
 
 // 0x8014C228
 void CharaTask::SetCommonMotions() {
-    SetBaseMotion(0, mWaitMotionNo);
-    SetBaseMotion(1, MOTION_ID::CH_WKN00);
-    SetBaseMotion(2, MOTION_ID::CH_RSN00);
+    SetBaseMotion(BASE_MOTION_WAIT, mWaitMotionNo);
+    SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKN00);
+    SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSN00);
     if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
-        SetBaseMotion(3, MOTION_ID::CH_RNN01);
+        SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNN01);
     } else {
-        SetBaseMotion(3, MOTION_ID::CH_RNN00);
+        SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNN00);
     }
-    SetBaseMotion(4, MOTION_ID::CH_CRN00);
-    SetBaseMotion(5, MOTION_ID::CH_HCS00);
-    SetBaseMotion(6, MOTION_ID::CH_HCS01);
-    SetBaseMotion(7, MOTION_ID::CH_HSS00);
-    SetBaseMotion(8, MOTION_ID::CH_HSS01);
-    SetBaseMotion(9, MOTION_ID::CH_HCS02);
-    SetBaseMotion(10, MOTION_ID::CH_HCS03);
-    SetBaseMotion(11, MOTION_ID::CH_HSS02);
-    SetBaseMotion(12, MOTION_ID::CH_HSS03);
-    SetBaseMotion(13, MOTION_ID::CH_HCS04);
-    SetBaseMotion(14, MOTION_ID::CH_HCS05);
-    SetBaseMotion(15, MOTION_ID::CH_HSS04);
-    SetBaseMotion(16, MOTION_ID::CH_HSS05);
-    SetBaseMotion(17, MOTION_ID::CH_HCS06);
-    SetBaseMotion(18, MOTION_ID::CH_HCS07);
-    SetBaseMotion(19, MOTION_ID::CH_ATS00);
-    SetBaseMotion(20, MOTION_ID::CH_ATS00);
-    SetBaseMotion(22, MOTION_ID::CH_ATS01);
-    SetBaseMotion(21, MOTION_ID::CH_ATS02);
-    SetBaseMotion(23, MOTION_ID::CH_ATS03);
-    SetBaseMotion(24, MOTION_ID::CH_ATS04);
-    SetBaseMotion(25, MOTION_ID::CH_GDS00);
-    SetBaseMotion(26, MOTION_ID::CH_GDS01);
-    SetBaseMotion(27, MOTION_ID::CH_GMS00);
-    SetBaseMotion(28, MOTION_ID::CH_GMS01);
-    SetBaseMotion(29, MOTION_ID::CH_GMS02);
-    SetBaseMotion(30, MOTION_ID::CH_GMS03);
+    SetBaseMotion(BASE_MOTION_CROUCH, MOTION_ID::CH_CRN00);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_FORWARD, MOTION_ID::CH_HCS00);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_BACK, MOTION_ID::CH_HCS01);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_FORWARD, MOTION_ID::CH_HSS00);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_BACK, MOTION_ID::CH_HSS01);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_FORWARD, MOTION_ID::CH_HCS02);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_BACK, MOTION_ID::CH_HCS03);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_FORWARD, MOTION_ID::CH_HSS02);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_BACK, MOTION_ID::CH_HSS03);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_FORWARD, MOTION_ID::CH_HCS04);
+    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_BACK, MOTION_ID::CH_HCS05);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD, MOTION_ID::CH_HSS04);
+    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_BACK, MOTION_ID::CH_HSS05);
+    SetBaseMotion(BASE_MOTION_HIDE_OVER_FORWARD, MOTION_ID::CH_HCS06);
+    SetBaseMotion(BASE_MOTION_HIDE_OVER_BACK, MOTION_ID::CH_HCS07);
+    SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATS00);
+    SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATS00);
+    SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATS01);
+    SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATS02);
+    SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATS03);
+    SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATS04);
+    SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDS00);
+    SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDS01);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_GMS00);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMS01);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMS02);
+    SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMS03);
     UpdateCoat();
 }
 
 // 0x8014C468
 void CharaTask::SetWeaponWaitMotion() {
     if (mMainArms == 0) {
-        SetBaseMotion(0, mWaitMotionNo);
+        SetBaseMotion(BASE_MOTION_WAIT, mWaitMotionNo);
         return;
     }
     switch (mMainArms->GetCategory()) {
         case ArmsParam::CATEGORY_SWORD:
             if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                SetBaseMotion(0, MOTION_ID::CH_WTT00);
+                SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTT00);
             } else if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
-                SetBaseMotion(0, MOTION_ID::CH_WTS00_02);
+                SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTS00_02);
             } else {
-                SetBaseMotion(0, MOTION_ID::CH_WTS00);
+                SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTS00);
             }
             break;
         case ArmsParam::CATEGORY_CROSSBOW:
-            SetBaseMotion(0, MOTION_ID::CH_WTG00);
+            SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTG00);
             break;
         case ArmsParam::CATEGORY_MAGIC:
-            SetBaseMotion(0, MOTION_ID::CH_WTM00);
+            SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTM00);
             break;
     }
 }
@@ -4791,9 +4797,10 @@ void CharaTask::UpdateStatus() {
         }
     }
 
-    // The effect of water around the character: attributes 28 and 29.
+    // The effect of water around the character.
     bool water = false;
-    if (ColliAttrManager::instance_ != 0 && mFloorAttribute >= 28 && mFloorAttribute <= 29 &&
+    if (ColliAttrManager::instance_ != 0 && mFloorAttribute >= COLLI_ATTR_WATER_KNEE &&
+        mFloorAttribute <= COLLI_ATTR_WATER_WAIST &&
         !mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_WATER_EFFECT)) {
         water = true;
     }
@@ -4949,172 +4956,173 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
         switch (mMainArms->GetCategory()) {
             case ArmsParam::CATEGORY_SWORD:
                 if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                    SetBaseMotion(0, MOTION_ID::CH_WTT00);
-                    SetBaseMotion(1, MOTION_ID::CH_WKT00);
-                    SetBaseMotion(2, MOTION_ID::CH_RST00);
-                    SetBaseMotion(3, MOTION_ID::CH_RNT00);
-                    SetBaseMotion(4, MOTION_ID::CH_CRT00);
-                    SetBaseMotion(5, MOTION_ID::CH_HCT00);
-                    SetBaseMotion(6, MOTION_ID::CH_HCT01);
-                    SetBaseMotion(7, MOTION_ID::CH_HST00);
-                    SetBaseMotion(8, MOTION_ID::CH_HST01);
-                    SetBaseMotion(9, MOTION_ID::CH_HCT02);
-                    SetBaseMotion(10, MOTION_ID::CH_HCT03);
-                    SetBaseMotion(11, MOTION_ID::CH_HST02);
-                    SetBaseMotion(12, MOTION_ID::CH_HST03);
-                    SetBaseMotion(13, MOTION_ID::CH_HCT04);
-                    SetBaseMotion(14, MOTION_ID::CH_HCT05);
-                    SetBaseMotion(15, MOTION_ID::CH_HST04);
-                    SetBaseMotion(16, MOTION_ID::CH_HST05);
-                    SetBaseMotion(17, MOTION_ID::CH_HCT06);
-                    SetBaseMotion(18, MOTION_ID::CH_HCT07);
-                    SetBaseMotion(19, MOTION_ID::CH_ATT00);
-                    SetBaseMotion(20, MOTION_ID::CH_ATT00);
-                    SetBaseMotion(22, MOTION_ID::CH_ATS01);
-                    SetBaseMotion(21, MOTION_ID::CH_ATS02);
-                    SetBaseMotion(23, MOTION_ID::CH_ATS03);
-                    SetBaseMotion(24, MOTION_ID::CH_ATS04);
+                    SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTT00);
+                    SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKT00);
+                    SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RST00);
+                    SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNT00);
+                    SetBaseMotion(BASE_MOTION_CROUCH, MOTION_ID::CH_CRT00);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_FORWARD, MOTION_ID::CH_HCT00);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_BACK, MOTION_ID::CH_HCT01);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_FORWARD, MOTION_ID::CH_HST00);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_BACK, MOTION_ID::CH_HST01);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_FORWARD, MOTION_ID::CH_HCT02);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_BACK, MOTION_ID::CH_HCT03);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_FORWARD, MOTION_ID::CH_HST02);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_BACK, MOTION_ID::CH_HST03);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_FORWARD, MOTION_ID::CH_HCT04);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_BACK, MOTION_ID::CH_HCT05);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD, MOTION_ID::CH_HST04);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_BACK, MOTION_ID::CH_HST05);
+                    SetBaseMotion(BASE_MOTION_HIDE_OVER_FORWARD, MOTION_ID::CH_HCT06);
+                    SetBaseMotion(BASE_MOTION_HIDE_OVER_BACK, MOTION_ID::CH_HCT07);
+                    SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATT00);
+                    SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATT00);
+                    SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATS01);
+                    SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATS02);
+                    SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATS03);
+                    SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATS04);
                 } else {
                     if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
-                        SetBaseMotion(0, MOTION_ID::CH_WTS00_02);
+                        SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTS00_02);
                     } else {
-                        SetBaseMotion(0, MOTION_ID::CH_WTS00);
+                        SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTS00);
                     }
-                    SetBaseMotion(1, MOTION_ID::CH_WKS00);
-                    SetBaseMotion(2, MOTION_ID::CH_RSS00);
-                    SetBaseMotion(3, MOTION_ID::CH_RNS00);
-                    SetBaseMotion(4, MOTION_ID::CH_CRS00);
-                    SetBaseMotion(5, MOTION_ID::CH_HCS00);
-                    SetBaseMotion(6, MOTION_ID::CH_HCS01);
-                    SetBaseMotion(7, MOTION_ID::CH_HSS00);
-                    SetBaseMotion(8, MOTION_ID::CH_HSS01);
-                    SetBaseMotion(9, MOTION_ID::CH_HCS02);
-                    SetBaseMotion(10, MOTION_ID::CH_HCS03);
-                    SetBaseMotion(11, MOTION_ID::CH_HSS02);
-                    SetBaseMotion(12, MOTION_ID::CH_HSS03);
-                    SetBaseMotion(13, MOTION_ID::CH_HCS04);
-                    SetBaseMotion(14, MOTION_ID::CH_HCS05);
-                    SetBaseMotion(15, MOTION_ID::CH_HSS04);
-                    SetBaseMotion(16, MOTION_ID::CH_HSS05);
-                    SetBaseMotion(17, MOTION_ID::CH_HCS06);
-                    SetBaseMotion(18, MOTION_ID::CH_HCS07);
+                    SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKS00);
+                    SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSS00);
+                    SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNS00);
+                    SetBaseMotion(BASE_MOTION_CROUCH, MOTION_ID::CH_CRS00);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_FORWARD, MOTION_ID::CH_HCS00);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_BACK, MOTION_ID::CH_HCS01);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_FORWARD, MOTION_ID::CH_HSS00);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_BACK, MOTION_ID::CH_HSS01);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_FORWARD, MOTION_ID::CH_HCS02);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_BACK, MOTION_ID::CH_HCS03);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_FORWARD, MOTION_ID::CH_HSS02);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_BACK, MOTION_ID::CH_HSS03);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_FORWARD, MOTION_ID::CH_HCS04);
+                    SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_BACK, MOTION_ID::CH_HCS05);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD, MOTION_ID::CH_HSS04);
+                    SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_BACK, MOTION_ID::CH_HSS05);
+                    SetBaseMotion(BASE_MOTION_HIDE_OVER_FORWARD, MOTION_ID::CH_HCS06);
+                    SetBaseMotion(BASE_MOTION_HIDE_OVER_BACK, MOTION_ID::CH_HCS07);
                     if (mMainArms->GetParam()->mSubType == 1) {
-                        SetBaseMotion(19, MOTION_ID::CH_ATD00);
-                        SetBaseMotion(20, MOTION_ID::CH_ATD00);
-                        SetBaseMotion(22, MOTION_ID::CH_ATD01);
-                        SetBaseMotion(21, MOTION_ID::CH_ATD02);
-                        SetBaseMotion(23, MOTION_ID::CH_ATD03);
-                        SetBaseMotion(24, MOTION_ID::CH_ATD04);
+                        SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATD00);
+                        SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATD00);
+                        SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATD01);
+                        SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATD02);
+                        SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATD03);
+                        SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATD04);
                     } else {
-                        SetBaseMotion(19, MOTION_ID::CH_ATS00);
+                        SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATS00);
                         if (mModel.GetMotion(MOTION_ID::CH_ATS00_02) != 0) {
-                            SetBaseMotion(20, MOTION_ID::CH_ATS00_02);
+                            SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATS00_02);
                         } else {
-                            SetBaseMotion(20, MOTION_ID::CH_ATS00);
+                            SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATS00);
                         }
-                        SetBaseMotion(22, MOTION_ID::CH_ATS01);
-                        SetBaseMotion(21, MOTION_ID::CH_ATS02);
-                        SetBaseMotion(23, MOTION_ID::CH_ATS03);
-                        SetBaseMotion(24, MOTION_ID::CH_ATS04);
+                        SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATS01);
+                        SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATS02);
+                        SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATS03);
+                        SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATS04);
                     }
                 }
                 break;
             case ArmsParam::CATEGORY_CROSSBOW: {
-                SetBaseMotion(0, MOTION_ID::CH_WTG00);
-                SetBaseMotion(1, MOTION_ID::CH_WKG00);
-                SetBaseMotion(2, MOTION_ID::CH_RSG00);
-                SetBaseMotion(3, MOTION_ID::CH_RNG00);
+                SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTG00);
+                SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKG00);
+                SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSG00);
+                SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNG00);
                 int type = db::GetPlayerTypeFromCharaId(mCharaId);
                 int motion = MOTION_ID::CH_CRG00;
                 if (type == 0) {
                     motion = MOTION_ID::CH_CRG01;
                 }
-                SetBaseMotion(4, motion);
-                SetBaseMotion(5, MOTION_ID::CH_HCG00);
-                SetBaseMotion(6, MOTION_ID::CH_HCG01);
-                SetBaseMotion(7, MOTION_ID::CH_HSG00);
-                SetBaseMotion(8, MOTION_ID::CH_HSG01);
-                SetBaseMotion(9, MOTION_ID::CH_HCG02);
-                SetBaseMotion(10, MOTION_ID::CH_HCG03);
-                SetBaseMotion(11, MOTION_ID::CH_HSG02);
-                SetBaseMotion(12, MOTION_ID::CH_HSG03);
-                SetBaseMotion(13, MOTION_ID::CH_HCG04);
-                SetBaseMotion(14, MOTION_ID::CH_HCG05);
-                SetBaseMotion(15, MOTION_ID::CH_HSG04);
-                SetBaseMotion(16, MOTION_ID::CH_HSG05);
-                SetBaseMotion(17, MOTION_ID::CH_HCG06);
-                SetBaseMotion(18, MOTION_ID::CH_HCG07);
-                SetBaseMotion(19, MOTION_ID::CH_ATS00);
-                SetBaseMotion(20, MOTION_ID::CH_ATS00);
-                SetBaseMotion(22, MOTION_ID::CH_ATS01);
-                SetBaseMotion(21, MOTION_ID::CH_ATS02);
-                SetBaseMotion(23, MOTION_ID::CH_ATS03);
-                SetBaseMotion(24, MOTION_ID::CH_ATS04);
+                SetBaseMotion(BASE_MOTION_CROUCH, motion);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_FORWARD, MOTION_ID::CH_HCG00);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_BACK, MOTION_ID::CH_HCG01);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_FORWARD, MOTION_ID::CH_HSG00);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_BACK, MOTION_ID::CH_HSG01);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_FORWARD, MOTION_ID::CH_HCG02);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_BACK, MOTION_ID::CH_HCG03);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_FORWARD, MOTION_ID::CH_HSG02);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_BACK, MOTION_ID::CH_HSG03);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_FORWARD, MOTION_ID::CH_HCG04);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_BACK, MOTION_ID::CH_HCG05);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD, MOTION_ID::CH_HSG04);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_BACK, MOTION_ID::CH_HSG05);
+                SetBaseMotion(BASE_MOTION_HIDE_OVER_FORWARD, MOTION_ID::CH_HCG06);
+                SetBaseMotion(BASE_MOTION_HIDE_OVER_BACK, MOTION_ID::CH_HCG07);
+                SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATS00);
+                SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATS00);
+                SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATS01);
+                SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATS02);
+                SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATS03);
+                SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATS04);
                 break;
             }
             case ArmsParam::CATEGORY_MAGIC:
-                SetBaseMotion(0, MOTION_ID::CH_WTM00);
-                SetBaseMotion(1, MOTION_ID::CH_WKM00);
-                SetBaseMotion(2, MOTION_ID::CH_RSM00);
-                SetBaseMotion(3, MOTION_ID::CH_RNM00);
-                SetBaseMotion(4, MOTION_ID::CH_CRM00);
-                SetBaseMotion(5, MOTION_ID::CH_HCM00);
-                SetBaseMotion(6, MOTION_ID::CH_HCM01);
-                SetBaseMotion(7, MOTION_ID::CH_HSM00);
-                SetBaseMotion(8, MOTION_ID::CH_HSM01);
-                SetBaseMotion(9, MOTION_ID::CH_HCM02);
-                SetBaseMotion(10, MOTION_ID::CH_HCM03);
-                SetBaseMotion(11, MOTION_ID::CH_HSM02);
-                SetBaseMotion(12, MOTION_ID::CH_HSM03);
-                SetBaseMotion(13, MOTION_ID::CH_HCM04);
-                SetBaseMotion(14, MOTION_ID::CH_HCM05);
-                SetBaseMotion(15, MOTION_ID::CH_HSM04);
-                SetBaseMotion(16, MOTION_ID::CH_HSM05);
-                SetBaseMotion(17, MOTION_ID::CH_HCM06);
-                SetBaseMotion(18, MOTION_ID::CH_HCM07);
-                SetBaseMotion(19, MOTION_ID::CH_ATS00);
-                SetBaseMotion(20, MOTION_ID::CH_ATS00);
-                SetBaseMotion(22, MOTION_ID::CH_ATS01);
-                SetBaseMotion(21, MOTION_ID::CH_ATS02);
-                SetBaseMotion(23, MOTION_ID::CH_ATS03);
-                SetBaseMotion(24, MOTION_ID::CH_ATS04);
+                SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTM00);
+                SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKM00);
+                SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSM00);
+                SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNM00);
+                SetBaseMotion(BASE_MOTION_CROUCH, MOTION_ID::CH_CRM00);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_FORWARD, MOTION_ID::CH_HCM00);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_BACK, MOTION_ID::CH_HCM01);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_FORWARD, MOTION_ID::CH_HSM00);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_BACK, MOTION_ID::CH_HSM01);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_FORWARD, MOTION_ID::CH_HCM02);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_MOVE_BACK, MOTION_ID::CH_HCM03);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_FORWARD, MOTION_ID::CH_HSM02);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_MOVE_BACK, MOTION_ID::CH_HSM03);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_FORWARD, MOTION_ID::CH_HCM04);
+                SetBaseMotion(BASE_MOTION_HIDE_LOW_SIDE_BACK, MOTION_ID::CH_HCM05);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD, MOTION_ID::CH_HSM04);
+                SetBaseMotion(BASE_MOTION_HIDE_HIGH_SIDE_BACK, MOTION_ID::CH_HSM05);
+                SetBaseMotion(BASE_MOTION_HIDE_OVER_FORWARD, MOTION_ID::CH_HCM06);
+                SetBaseMotion(BASE_MOTION_HIDE_OVER_BACK, MOTION_ID::CH_HCM07);
+                SetBaseMotion(BASE_MOTION_ATTACK, MOTION_ID::CH_ATS00);
+                SetBaseMotion(BASE_MOTION_ATTACK_2, MOTION_ID::CH_ATS00);
+                SetBaseMotion(BASE_MOTION_JUMP_ATTACK, MOTION_ID::CH_ATS01);
+                SetBaseMotion(BASE_MOTION_DASH_ATTACK, MOTION_ID::CH_ATS02);
+                SetBaseMotion(BASE_MOTION_VAULT_ATTACK, MOTION_ID::CH_ATS03);
+                SetBaseMotion(BASE_MOTION_HIDE_ATTACK, MOTION_ID::CH_ATS04);
                 break;
         }
         if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-            SetBaseMotion(25, MOTION_ID::CH_GDT00);
-            SetBaseMotion(26, MOTION_ID::CH_GDT01);
-            SetBaseMotion(27, MOTION_ID::CH_GMT00);
-            SetBaseMotion(28, MOTION_ID::CH_GMT01);
-            SetBaseMotion(29, MOTION_ID::CH_GMT02);
-            SetBaseMotion(30, MOTION_ID::CH_GMT03);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDT00);
+            SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDT01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_GMT00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMT01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMT02);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMT03);
         } else if (mProtectorParts[EquipParam::CATEGORY_SHIELD] != 0) {
-            SetBaseMotion(25, MOTION_ID::CH_GDS00_01);
-            SetBaseMotion(26, MOTION_ID::CH_GDS01_01);
-            SetBaseMotion(27, MOTION_ID::CH_GMS00_01);
-            SetBaseMotion(28, MOTION_ID::CH_GMS01_01);
-            SetBaseMotion(29, MOTION_ID::CH_GMS02_01);
-            SetBaseMotion(30, MOTION_ID::CH_GMS03_01);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDS00_01);
+            SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDS01_01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_GMS00_01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMS01_01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMS02_01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMS03_01);
         } else if (mMainArms->GetParam()->mSubType == 1) {
-            SetBaseMotion(25, MOTION_ID::CH_GDT00);
-            SetBaseMotion(26, MOTION_ID::CH_GDT01);
-            SetBaseMotion(27, MOTION_ID::CH_GMT00);
-            SetBaseMotion(28, MOTION_ID::CH_GMS01_01);
-            SetBaseMotion(29, MOTION_ID::CH_GMT02);
-            SetBaseMotion(30, MOTION_ID::CH_GMT03);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDT00);
+            SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDT01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_GMT00);
+            // BUG: the walk with a shield among the motions for two swords; JOB_TYPE_DOUBLE_SWORD above has CH_GMT01.
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMS01_01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMT02);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMT03);
         } else if (mCharaId == db::CHARA_ID_KANAN_BALL_DRESS) {
-            SetBaseMotion(25, MOTION_ID::CH_WTN00);
-            SetBaseMotion(26, MOTION_ID::CH_DMA00);
-            SetBaseMotion(27, MOTION_ID::CH_WKN00);
-            SetBaseMotion(28, MOTION_ID::CH_WKN00);
-            SetBaseMotion(29, MOTION_ID::CH_WKN00);
-            SetBaseMotion(30, MOTION_ID::CH_WKN00);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_WTN00);
+            SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_DMA00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_WKN00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_WKN00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_WKN00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_WKN00);
         } else {
-            SetBaseMotion(25, MOTION_ID::CH_GDS00);
-            SetBaseMotion(26, MOTION_ID::CH_GDS01);
-            SetBaseMotion(27, MOTION_ID::CH_GMS00);
-            SetBaseMotion(28, MOTION_ID::CH_GMS01);
-            SetBaseMotion(29, MOTION_ID::CH_GMS02);
-            SetBaseMotion(30, MOTION_ID::CH_GMS03);
+            SetBaseMotion(BASE_MOTION_GUARD, MOTION_ID::CH_GDS00);
+            SetBaseMotion(BASE_MOTION_GUARD_DAMAGE, MOTION_ID::CH_GDS01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_FORWARD, MOTION_ID::CH_GMS00);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_BACK, MOTION_ID::CH_GMS01);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_LEFT, MOTION_ID::CH_GMS02);
+            SetBaseMotion(BASE_MOTION_GUARD_WALK_RIGHT, MOTION_ID::CH_GMS03);
         }
         UpdateCoat();
     }
@@ -5347,34 +5355,34 @@ void CharaTask::UpdateCoat() {
                                 atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                 atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        if (mBaseMotions[0] == MOTION_ID::CH_WTN00) {
-            SetBaseMotion(0, MOTION_ID::CH_WTN00_02);
+        if (mBaseMotions[BASE_MOTION_WAIT] == MOTION_ID::CH_WTN00) {
+            SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTN00_02);
         }
-        if (mBaseMotions[1] == MOTION_ID::CH_WKN00) {
-            SetBaseMotion(1, MOTION_ID::CH_WKN00_02);
+        if (mBaseMotions[BASE_MOTION_WALK] == MOTION_ID::CH_WKN00) {
+            SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKN00_02);
         }
-        if (mBaseMotions[2] == MOTION_ID::CH_RSN00) {
-            SetBaseMotion(2, MOTION_ID::CH_RSN00_02);
+        if (mBaseMotions[BASE_MOTION_SLOW_RUN] == MOTION_ID::CH_RSN00) {
+            SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSN00_02);
         }
-        if (mBaseMotions[3] == MOTION_ID::CH_RNN00) {
-            SetBaseMotion(3, MOTION_ID::CH_RNN00_02);
+        if (mBaseMotions[BASE_MOTION_RUN] == MOTION_ID::CH_RNN00) {
+            SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNN00_02);
         }
     } else {
         mModel.ClearNodeVariation("leftcoat1");
         mModel.ClearNodeVariation("leftcoat2");
         mModel.ClearNodeVariation("rightcoat1");
         mModel.ClearNodeVariation("rightcoat2");
-        if (mBaseMotions[0] == MOTION_ID::CH_WTN00_02) {
-            SetBaseMotion(0, MOTION_ID::CH_WTN00);
+        if (mBaseMotions[BASE_MOTION_WAIT] == MOTION_ID::CH_WTN00_02) {
+            SetBaseMotion(BASE_MOTION_WAIT, MOTION_ID::CH_WTN00);
         }
-        if (mBaseMotions[1] == MOTION_ID::CH_WKN00_02) {
-            SetBaseMotion(1, MOTION_ID::CH_WKN00);
+        if (mBaseMotions[BASE_MOTION_WALK] == MOTION_ID::CH_WKN00_02) {
+            SetBaseMotion(BASE_MOTION_WALK, MOTION_ID::CH_WKN00);
         }
-        if (mBaseMotions[2] == MOTION_ID::CH_RSN00_02) {
-            SetBaseMotion(2, MOTION_ID::CH_RSN00);
+        if (mBaseMotions[BASE_MOTION_SLOW_RUN] == MOTION_ID::CH_RSN00_02) {
+            SetBaseMotion(BASE_MOTION_SLOW_RUN, MOTION_ID::CH_RSN00);
         }
-        if (mBaseMotions[3] == MOTION_ID::CH_RNN00_02) {
-            SetBaseMotion(3, MOTION_ID::CH_RNN00);
+        if (mBaseMotions[BASE_MOTION_RUN] == MOTION_ID::CH_RNN00_02) {
+            SetBaseMotion(BASE_MOTION_RUN, MOTION_ID::CH_RNN00);
         }
     }
 }
@@ -5585,7 +5593,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
             StartFallDead(rotation);
         } else if (info != 0 && info->mSkill->mCondition.Check(CharaStatus::COND_DIZZY) &&
                    mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
-            StartPiyo(direction, 0, (info->mSkill->mFlags >> 9) & 1);
+            StartPiyo(direction, 0, (info->mSkill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) != 0);
         } else if (info != 0 && info->mAttacker != 0 &&
                    info->mAttacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_FURAFURA) != 0 &&
                    mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
@@ -5613,7 +5621,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
                 }
             } else if (info != 0 && info->mSkill->mCondition.Check(CharaStatus::COND_PSYCHO) &&
                        mStatus.CheckCondition(CharaStatus::COND_PSYCHO)) {
-                StartPsycho((info->mSkill->mFlags >> 9) & 1);
+                StartPsycho((info->mSkill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) != 0);
             } else if (power > limit * limit || (flags & AttackInfo::FLAG_FORCE) == AttackInfo::FLAG_FORCE) {
                 ClearChant();
                 if (!(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
@@ -5903,11 +5911,11 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         } else {
             info.mResult.mComboCount = 0;
         }
-        if (GameTask::instance_->GetGlobalFlag(1352) == 1 && mType != TYPE_PLAYER &&
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ALWAYS_COUNTERED) == 1 && mType != TYPE_PLAYER &&
             info.mSkill->mId != db::SKILL_ID_GUARD_COUNTER) {
             flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_GUARD_COUNTER;
             info.mAttacker->StartGuarded(1);
-        } else if (GameTask::instance_->GetGlobalFlag(40) == 0 && info.mAttacker != 0 &&
+        } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_COUNTERS_OFF) == 0 && info.mAttacker != 0 &&
                    !info.mAttacker->mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_COUNTER)) {
             bool guard = false;
             if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED && mGuard && !mHide &&
@@ -6313,9 +6321,15 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int keepMotion) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (mHideLow) {
-            mModel.SetMotion(0, mHideForward ? GetBaseMotions(5) : GetBaseMotions(6), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0,
+                             mHideForward ? GetBaseMotions(BASE_MOTION_HIDE_LOW_FORWARD)
+                                          : GetBaseMotions(BASE_MOTION_HIDE_LOW_BACK),
+                             0.0f, 1, 0, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, mHideForward ? GetBaseMotions(7) : GetBaseMotions(8), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0,
+                             mHideForward ? GetBaseMotions(BASE_MOTION_HIDE_HIGH_FORWARD)
+                                          : GetBaseMotions(BASE_MOTION_HIDE_HIGH_BACK),
+                             0.0f, 1, 0, 0.1f, 1);
         }
         atn::SE::Play(sSoundNames[3], mPosition, 1.0f, 0, -1);
         if (Config::instance_->mAttractHate.mHideReset != 0) {
@@ -6450,11 +6464,20 @@ bool CharaTask::SetHideSide(int side) {
                     mHideForward = !mHideForward;
                 }
             }
-            mModel.SetMotion(0, mHideForward ? GetBaseMotions(17) : GetBaseMotions(18), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0,
+                             mHideForward ? GetBaseMotions(BASE_MOTION_HIDE_OVER_FORWARD)
+                                          : GetBaseMotions(BASE_MOTION_HIDE_OVER_BACK),
+                             0.0f, 1, 0, 0.1f, 1);
         } else if (mHideLow) {
-            mModel.SetMotion(0, mHideForward ? GetBaseMotions(13) : GetBaseMotions(14), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0,
+                             mHideForward ? GetBaseMotions(BASE_MOTION_HIDE_LOW_SIDE_FORWARD)
+                                          : GetBaseMotions(BASE_MOTION_HIDE_LOW_SIDE_BACK),
+                             0.0f, 1, 0, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, mHideForward ? GetBaseMotions(15) : GetBaseMotions(16), 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0,
+                             mHideForward ? GetBaseMotions(BASE_MOTION_HIDE_HIGH_SIDE_FORWARD)
+                                          : GetBaseMotions(BASE_MOTION_HIDE_HIGH_SIDE_BACK),
+                             0.0f, 1, 0, 0.1f, 1);
         }
         atn::SE::Play(sSoundNames[4], mPosition, 1.0f, 0, -1);
         atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::NB_EMIT::FLAG_FADE_NEAR);
@@ -6683,13 +6706,13 @@ void CharaTask::SetCrouch(int enable) {
         if (mCharaId == db::CHARA_ID_MP_ZANGURG) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
-            mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_CROUCH), 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.0f);
             mModel.SetMotionFrame(0, 50.0f);
         } else if (mCharaId == db::CHARA_ID_MP_BERITH) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
-            mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_CROUCH), 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.0f);
             mModel.SetMotionFrame(0, 34.0f);
         } else {
@@ -6703,12 +6726,12 @@ void CharaTask::SetCrouch(int enable) {
             if (mArmsNo >= 0) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
-                mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_CROUCH), 0.0f, 1, 0, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 1.0f);
             } else {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
-                mModel.SetMotion(0, GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, GetBaseMotions(BASE_MOTION_WAIT), 0.0f, 1, 0, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 1.0f);
             }
         }
@@ -8632,7 +8655,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
         if (chara->GetHide() || chara->GetInWater()) {
             return false;
         }
-        if (chara->mModel.GetMotion(mBaseMotions[4]) == 0) {
+        if (chara->mModel.GetMotion(mBaseMotions[BASE_MOTION_CROUCH]) == 0) {
             return false;
         }
         // BUG: y of the velocity stands in the place of z.

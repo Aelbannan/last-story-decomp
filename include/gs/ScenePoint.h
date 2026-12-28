@@ -85,6 +85,10 @@ struct HidePoint : public BaseLocation {
 
 // Two points of the list of HidePoint that are connected. sizeof 0xC.
 struct HidePointConnect {
+    // Bits of the column "Connection" of the section "HideVsHideConnection". Names descriptive, from the lists that
+    // GameScene makes of them; the files only have 1 and 4.
+    enum { CONNECTION_WALL = 1, CONNECTION_WAY = 4 };
+
     int mFrom;    // +0x00, index
     int mTo;      // +0x04
     int mEnable;  // +0x08, 0 if the connection cannot be used

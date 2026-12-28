@@ -143,7 +143,7 @@ int ControlChaseAssist::Execute() {
             atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
             model->SetActiveSetNum(1);
             model->SetMotionWeight(0, 1.0f);
-            model->SetMotion(0, mOwner->GetBaseMotions(3), 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_RUN), 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mOwner->ControlActionSub(1.0f, rotation, 1.5f, 1);
         }

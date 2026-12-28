@@ -23,6 +23,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "chr/ControlBase.h"
+#include "db/ColliAttrTable.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
@@ -496,7 +497,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     if (hit && prevPosition.y - position.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == COLLI_ATTR_UNDERWATER;
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
@@ -532,11 +533,11 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();
-    float walkLength = mModel.GetMotionLength(mBaseMotions[1]);
+    float walkLength = mModel.GetMotionLength(mBaseMotions[BASE_MOTION_WALK]);
     if (0.0f == walkLength) {
         walkLength = 1.0f;
     }
-    float runLength = mModel.GetMotionLength(mBaseMotions[3]);
+    float runLength = mModel.GetMotionLength(mBaseMotions[BASE_MOTION_RUN]);
     if (0.0f == runLength) {
         runLength = 1.0f;
     }
@@ -563,13 +564,13 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (blend < 0.5f) {
-            mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WAIT], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else if (blend < 1.5f) {
-            mModel.SetMotion(0, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WALK], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, walkSpeed);
         } else {
-            mModel.SetMotion(0, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_RUN], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
@@ -580,7 +581,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         } else if (idleWeight > 1.0f) {
             idleWeight = 1.0f;
         }
-        mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WAIT], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionWeight(0, idleWeight);
         mModel.SetMotionSpeed(0, 1.0f);
         float walkWeight = 1.0f - fabsf(1.0f - blend);
@@ -589,7 +590,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         } else if (walkWeight > 1.0f) {
             walkWeight = 1.0f;
         }
-        mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(1, mBaseMotions[BASE_MOTION_WALK], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
         mModel.SetMotionWeight(1, walkWeight);
         float runWeight = blend - 1.0f;
@@ -598,7 +599,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         } else if (runWeight > 1.0f) {
             runWeight = 1.0f;
         }
-        mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(2, mBaseMotions[BASE_MOTION_RUN], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
         mModel.SetMotionWeight(2, runWeight);
     }

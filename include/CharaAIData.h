@@ -78,10 +78,11 @@ struct PickData {
 // The names of the members are descriptive, unless a comment says something else.
 class CharaAIData {
 public:
-    // Bits of mActionFlag. Names descriptive; the scripts also set bits by their number. Bit 4 is not clear.
+    // Bits of mActionFlag. Names descriptive; the scripts also set bits by their number.
     enum {
         ACTION_FLAG_NO_TARGET = 1,  // enemies do not choose it as a target
-        ACTION_FLAG_BASE_AREA = 2   // stays in the area mBaseAreaID
+        ACTION_FLAG_BASE_AREA = 2,  // stays in the area mBaseAreaID
+        ACTION_FLAG_NEAR_HIDE = 4   // may choose the hide point where it stands, until it moves to one
     };
     // Values of mState. Names from the texts of the debug window (sStateName in AIManager.cpp, in this order).
     enum {

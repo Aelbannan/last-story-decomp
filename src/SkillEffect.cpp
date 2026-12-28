@@ -13,6 +13,7 @@
 #include "atn/MatrixUtil.h"
 #include "atn/SE.h"
 #include "atn/Sphere.h"
+#include "db/ColliAttrTable.h"
 
 #include <math.h>
 #include <string.h>
@@ -93,7 +94,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mLaunchKind = s->mLaunchKind;
                 mChangedSkill.mCondition.mFlags = s->mCondition.mFlags;
                 mChangedSkill.mCondition.mTime = s->mCondition.mTime;
-                mChangedSkill.mFlags = s->mFlags & ~0x20;
+                mChangedSkill.mFlags = s->mFlags & ~db::Skill::FLAG_POWERFUL;
                 memcpy(mChangedSkill.mAttributes, s->mAttributes, sizeof(mChangedSkill.mAttributes));
             }
         } else if (mChangedSkill.mType == db::Skill::TYPE_MAGIC_CIRCLE) {
@@ -405,7 +406,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
                     entry.mPosition.y += 2.0f;
                 }
             }
-            int isAttr20 = entry.IsAttribute(20);
+            int isWater = entry.IsAttribute(COLLI_ATTR_WATER);
             position = entry.mPosition;
             rotation = atn::GetRotationFromDirection(entry.mNormal);
             rotation.x += (float)(M_PI / 2);
@@ -431,7 +432,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
                             if (entry.mPosition.y < minY) {
                                 minY = entry.mPosition.y;
                                 if (entry.mPosition.y < position.y) {
-                                    isAttr20 = entry.IsAttribute(20);
+                                    isWater = entry.IsAttribute(COLLI_ATTR_WATER);
                                 }
                             }
                         }
@@ -444,7 +445,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
             } else {
                 position.y += 2.0f;
             }
-            if (isAttr20) {
+            if (isWater) {
                 MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
                 if (map != 0 && map->mType == MapTask::MAP_TYPE_DUNGEON &&
                     ((map->mId == db::DUNGEON_CASTLE_BALL && map->mSubId == 3) ||

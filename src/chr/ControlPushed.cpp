@@ -339,7 +339,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model* model = mOwner->GetModel();
-    model->SetMotion(0, mOwner->GetBaseMotions(1), 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_WALK), 0.0f, 0, 0, 0.1f, 1);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, -2.0f);
@@ -364,7 +364,7 @@ int ControlPushedAvoid::Execute() {
     switch (mStep) {
     case STEP_STEPS_ASIDE:
         if (mTime >= 0.6f * (model->GetMotionEndFrame(0) / fabsf(model->GetMotionSpeed(0)))) {
-            model->SetMotion(0, mOwner->GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_WAIT), 0.0f, 1, 0, 0.1f, 1);
             model->SetActiveSetNum(1);
             model->SetMotionSpeed(0, 1.0f);
             mStep = STEP_WAITS;
@@ -394,7 +394,7 @@ int ControlPushedAvoid::Execute() {
             segment.mStart.y += 5.0f;
             segment.mEnd.y += 5.0f;
             if (!atn::HitSegmentCapsule(0, segment, mPassingChara->GetColliCapsule()->GetShape())) {
-                model->SetMotion(0, mOwner->GetBaseMotions(1), 0.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_WALK), 0.0f, 1, 0, 0.1f, 1);
                 model->SetActiveSetNum(1);
                 model->SetMotionSpeed(0, 2.0f);
                 mStep = STEP_GOES_BACK;

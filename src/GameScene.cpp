@@ -1704,7 +1704,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                         int from = atoi(csv.GetNextCell());
                         int to = atoi(csv.GetNextCell());
                         int flags = atoi(csv.GetNextCell());
-                        if ((flags & 1) == 1) {
+                        if ((flags & gs::HidePointConnect::CONNECTION_WALL) == gs::HidePointConnect::CONNECTION_WALL) {
                             gs::HidePointConnectCenter wall;
                             wall.mFrom = from;
                             wall.mTo = to;
@@ -1712,7 +1712,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                             wall.mCenter = (mHidePointList[from].mPosition + mHidePointList[to].mPosition) * 0.5f;
                             walls.push_back(wall);
                         }
-                        if ((flags & 4) == 4) {
+                        if ((flags & gs::HidePointConnect::CONNECTION_WAY) == gs::HidePointConnect::CONNECTION_WAY) {
                             gs::HidePointConnect way;
                             way.mFrom = from;
                             way.mTo = to;

@@ -92,11 +92,48 @@ public:
     // Values of mLoadState. Names descriptive.
     enum { LOAD_STATE_NONE = 0, LOAD_STATE_MODEL = 1, LOAD_STATE_MOTIONS = 2, LOAD_STATE_READY = 3 };
     // Values of GetAttackedSpecialType: how the last enemy is finished off, also mKind of chr::ControlAttackLastOne and
-    // chr::ControlDamageLastOne. Names descriptive. The others only differ in the motions: 9 uses 0x16E and 0x171, 10
-    // and 12 use 0x16F, 0x171 and 0x1DD.
+    // chr::ControlDamageLastOne. Names descriptive. The others only differ in the motions: 9 uses CH_ATS09_00
+    // and CH_DDS09_00, 10 and 12 use CH_ATS09_01, CH_DDS09_00 and CH_DMA12.
     enum {
         ATTACKED_SPECIAL_ZAN_GURG = 8,
-        ATTACKED_SPECIAL_THROWN_AWAY = 11  // motions 0x170 and 0x172
+        ATTACKED_SPECIAL_THROWN_AWAY = 11  // motions CH_ATS09_02 and CH_DDS09_02
+    };
+    // Places in mBaseMotions, for SetBaseMotion and GetBaseMotions. Names descriptive, from the motions that
+    // SetCommonMotions and ChangeArms put there and from the code that plays them.
+    enum {
+        BASE_MOTION_WAIT = 0,
+        BASE_MOTION_WALK = 1,      // 1 to 3 also set mMotionSpeeds
+        BASE_MOTION_SLOW_RUN = 2,  // 「小走り」
+        BASE_MOTION_RUN = 3,
+        BASE_MOTION_CROUCH = 4,
+        // At a wall: LOW behind a low one, FORWARD if the character looks along mHideDirection (mHideForward).
+        BASE_MOTION_HIDE_LOW_FORWARD = 5,
+        BASE_MOTION_HIDE_LOW_BACK = 6,
+        BASE_MOTION_HIDE_HIGH_FORWARD = 7,
+        BASE_MOTION_HIDE_HIGH_BACK = 8,
+        BASE_MOTION_HIDE_LOW_MOVE_FORWARD = 9,
+        BASE_MOTION_HIDE_LOW_MOVE_BACK = 10,
+        BASE_MOTION_HIDE_HIGH_MOVE_FORWARD = 11,
+        BASE_MOTION_HIDE_HIGH_MOVE_BACK = 12,
+        BASE_MOTION_HIDE_LOW_SIDE_FORWARD = 13,  // looks around the end of the wall (SetHideSide)
+        BASE_MOTION_HIDE_LOW_SIDE_BACK = 14,
+        BASE_MOTION_HIDE_HIGH_SIDE_FORWARD = 15,
+        BASE_MOTION_HIDE_HIGH_SIDE_BACK = 16,
+        BASE_MOTION_HIDE_OVER_FORWARD = 17,  // looks over the wall, CharaPointMove::HIDE_SIDE_OVER
+        BASE_MOTION_HIDE_OVER_BACK = 18,
+        BASE_MOTION_ATTACK = 19,
+        BASE_MOTION_ATTACK_2 = 20,      // the other one of the two that alternate
+        BASE_MOTION_DASH_ATTACK = 21,   // chr::ControlDashAttack
+        BASE_MOTION_JUMP_ATTACK = 22,   // 「飛び攻撃」, never read
+        BASE_MOTION_VAULT_ATTACK = 23,  // 「乗り越え斬り」, chr::ControlJumpAttack
+        BASE_MOTION_HIDE_ATTACK = 24,   // 「壁張り付き攻撃」, attack out of a hiding place
+        BASE_MOTION_GUARD = 25,
+        BASE_MOTION_GUARD_DAMAGE = 26,        // a hit against the guard, chr::ControlGuard
+        BASE_MOTION_GUARD_WALK_FORWARD = 27,  // sets mGuardMotionSpeed
+        BASE_MOTION_GUARD_WALK_BACK = 28,
+        BASE_MOTION_GUARD_WALK_LEFT = 29,
+        BASE_MOTION_GUARD_WALK_RIGHT = 30,
+        BASE_MOTION_NUM = 31
     };
     // Bits of mSkillEffectFlags, BufferedSkill::mFlags and the result of GetSkillBuffFlags: what the skills do that
     // work on the character. Names descriptive. SkillEffectManager has one group of effects for each.
@@ -1323,7 +1360,7 @@ public:
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
     atn::Model mModel;                      // +0xB0
     atn::ModelMaterialSet* mMaterialSet;    // +0x480, owned, never created
-    int mBaseMotions[31];                        // +0x484, motion ids
+    int mBaseMotions[BASE_MOTION_NUM];           // +0x484, motion ids
     atn::Vector3 mMotionSpeeds;                   // +0x500, scaled as a vector at 0x8026FF60
     float mGuardMotionSpeed;                          // +0x50C
     int mWaitMotionNo;                            // +0x510

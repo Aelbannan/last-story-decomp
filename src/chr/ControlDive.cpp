@@ -134,7 +134,7 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     atn::Model* model = chara->GetModel();
     chara->GetModel()->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, mOwner->GetBaseMotions(4), 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mOwner->GetBaseMotions(CharaTask::BASE_MOTION_CROUCH), 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 

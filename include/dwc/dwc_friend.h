@@ -45,18 +45,6 @@ enum {
     DWC_BUDDY_UPDATE_STATE_NUM = 4
 };
 
-// Status of a player that friends see
-enum {
-    DWC_STATUS_OFFLINE = 0,
-    DWC_STATUS_ONLINE = 1,
-    DWC_STATUS_PLAYING = 2,
-    DWC_STATUS_MATCH_ANYBODY = 3,
-    DWC_STATUS_MATCH_FRIEND = 4,
-    DWC_STATUS_MATCH_SC_CL = 5,
-    DWC_STATUS_MATCH_SC_SV = 6,
-    DWC_STATUS_NUM = 7
-};
-
 typedef void (*DWCStorageLoginCallback)(int error, void* param);
 typedef void (*DWCSaveToServerCallback)(BOOL success, BOOL isPublic, void* param);
 typedef void (*DWCLoadFromServerCallback)(BOOL success, int index, char* data, int length, void* param);

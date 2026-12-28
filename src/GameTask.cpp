@@ -2999,23 +2999,23 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     mGlobalFlag[GLOBAL_FLAG_LOW_HP_EFFECT] = 0;
     mGlobalFlag[GLOBAL_FLAG_ARROW_SET] = 0;
     mGlobalFlag[GLOBAL_FLAG_NO_GAME_OVER] = 0;
-    mGlobalFlag[104] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WALL_SLASH_FAR] = 0;
     mGlobalFlag[GLOBAL_FLAG_PLAYER_INFO_MODE] = 0;
     mGlobalFlag[GLOBAL_FLAG_DEFAULT_ARROW] = 0;
     mGlobalFlag[137] = 0;
     mGlobalFlag[GLOBAL_FLAG_SEEK_COLLISION_OFF] = 0;
     mGlobalFlag[GLOBAL_FLAG_WALL_CLING_OFF] = 0;
     mGlobalFlag[GLOBAL_FLAG_FRIENDS_HOLD_BACK] = 0;
-    mGlobalFlag[906] = 0;
+    mGlobalFlag[GLOBAL_FLAG_DOPPEL_GANGER_OUTSIDE] = 0;
     mGlobalFlag[GLOBAL_FLAG_CROUCH_OFF] = 0;
     mGlobalFlag[GLOBAL_FLAG_RETRY] = 0;
-    mGlobalFlag[1352] = 0;
-    mGlobalFlag[103] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ALWAYS_COUNTERED] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ZANGURG_CLIFFHANG] = 0;
     mGlobalFlag[GLOBAL_FLAG_WATER_REFLECTION] = 0;
     mGlobalFlag[GLOBAL_FLAG_UPGRADE_DISCOUNT] = 0;
     mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] = 0;
     mGlobalFlag[GLOBAL_FLAG_RETRY_NUM] = 0;
-    mGlobalFlag[101] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WALL_SLASH_LOW] = 0;
     mGlobalFlag[GLOBAL_FLAG_YURIS_BIG_BANG] = 0;
     mGlobalFlag[GLOBAL_FLAG_KANAN_SUMMON] = 0;
     mGlobalFlag[GLOBAL_FLAG_KANAN_SUMMON_DONE] = 0;
@@ -3917,7 +3917,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
         if (i == 0) {
             member->GetModel()->SetMotion(0, MOTION_ID::CH_ASS18, 1.0f, 0, 1, 0.1f, 1);
         } else {
-            member->GetModel()->SetMotion(0, member->GetBaseMotions(0), 1.0f, 0, 1, 0.1f, 1);
+            member->GetModel()->SetMotion(0, member->GetBaseMotions(CharaTask::BASE_MOTION_WAIT), 1.0f, 0, 1, 0.1f, 1);
         }
         member->GetModel()->SetActiveSetNum(1);
         member->GetModel()->SetMotionWeight(0, 1.0f);

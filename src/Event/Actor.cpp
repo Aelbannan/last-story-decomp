@@ -660,7 +660,8 @@ void Actor::RestoreState() {
         atn::Model* model = mData.mCharaPuppeteer->GetObject()->GetModel();
         for (int i = 0; i < 6; i++) {
             if (model->GetMotionNo(i) >= MOTION_EVENT_FIRST && model->GetMotionNo(i) <= MOTION_EVENT_LAST) {
-                model->SetMotion(i, mData.mCharaPuppeteer->GetObject()->GetBaseMotions(0), 1.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(i, mData.mCharaPuppeteer->GetObject()->GetBaseMotions(CharaTask::BASE_MOTION_WAIT),
+                                 1.0f, 1, 0, 0.1f, 1);
             }
             model->mMotionSets[i].mBlendSpeed = 0.1f;
         }

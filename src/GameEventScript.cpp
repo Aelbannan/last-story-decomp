@@ -4175,7 +4175,7 @@ void GameEventScript::ExecComSetMotionSet(ExecResult& result, const gs::Command*
         if (com->mMotion == 0) {
             chara->SetWeaponWaitMotion();
         } else {
-            chara->SetBaseMotion(0, MOTION_ID::CH_SWAP01 - 1 + com->mMotion);
+            chara->SetBaseMotion(CharaTask::BASE_MOTION_WAIT, MOTION_ID::CH_SWAP01 - 1 + com->mMotion);
         }
     }
     result.mNext = GetNextCommand(com);

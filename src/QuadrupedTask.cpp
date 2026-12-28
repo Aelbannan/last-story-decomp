@@ -23,6 +23,7 @@
 #include "atn/RenderManager.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlMountle.h"
+#include "db/ColliAttrTable.h"
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId),
@@ -447,7 +448,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     if (hit && oldPosition.y - position.y < 0.95f * -velocity.y) {
         velocity.y = 0.0f;
     }
-    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == COLLI_ATTR_UNDERWATER;
 
     atn::Vector3 move = velocity + (position - oldPosition);
     float turn = 0.0f;
@@ -484,12 +485,12 @@ void QuadrupedTask::ControlMotion() {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();
-    const atn::Motion* walkMotion = mModel.GetMotion(mBaseMotions[1]);
+    const atn::Motion* walkMotion = mModel.GetMotion(mBaseMotions[BASE_MOTION_WALK]);
     float walkEnd = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkEnd) {
         walkEnd = 30.0f;
     }
-    const atn::Motion* runMotion = mModel.GetMotion(mBaseMotions[3]);
+    const atn::Motion* runMotion = mModel.GetMotion(mBaseMotions[BASE_MOTION_RUN]);
     float runEnd = runMotion != 0 ? runMotion->GetLastFrame() : 30.0f;
     if (0.0f == runEnd) {
         runEnd = 30.0f;
@@ -517,13 +518,13 @@ void QuadrupedTask::ControlMotion() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (rate < 0.5f) {
-            mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WAIT], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else if (rate < 1.5f) {
-            mModel.SetMotion(0, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WALK], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, walkSpeed);
         } else {
-            mModel.SetMotion(0, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mBaseMotions[BASE_MOTION_RUN], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
@@ -534,7 +535,7 @@ void QuadrupedTask::ControlMotion() {
         } else if (idleBlend > 1.0f) {
             idleBlend = 1.0f;
         }
-        mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, mBaseMotions[BASE_MOTION_WAIT], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionWeight(0, idleBlend);
 
@@ -544,7 +545,7 @@ void QuadrupedTask::ControlMotion() {
         } else if (walkBlend > 1.0f) {
             walkBlend = 1.0f;
         }
-        mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(1, mBaseMotions[BASE_MOTION_WALK], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
         mModel.SetMotionWeight(1, walkBlend);
 
@@ -554,7 +555,7 @@ void QuadrupedTask::ControlMotion() {
         } else if (runBlend > 1.0f) {
             runBlend = 1.0f;
         }
-        mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(2, mBaseMotions[BASE_MOTION_RUN], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
         mModel.SetMotionWeight(2, runBlend);
     }
