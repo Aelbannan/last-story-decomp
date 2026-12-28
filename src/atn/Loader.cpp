@@ -288,7 +288,7 @@ void Loader::Draw() {
             if (mLoadingTask->IsFreezeTask() &&
                 (NandManager::instance_ == 0 || !NandManager::instance_->IsActive())) {
                 mLoadingTask->MeltTask();
-                mLoadingTask->SetField108(0x13);
+                mLoadingTask->SetLayer(0x13);
                 if (GraphicsDevice::instance_ != 0) {
                     if (GraphicsDevice::instance_->mIsWide) {
                         mLoadingTask->GetVars().SetVariableFloat("ofsX", 0.0f);

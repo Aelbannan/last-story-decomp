@@ -180,7 +180,7 @@ bool EnemyQuarkSecond::Query() {
                     mBurstSkill = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "ThirdScriptId") == 0) {
                     mThird = static_cast<EnemyQuarkStand*>(
-                        EnemyManager::Order()->FindByField58(atoi(csv.GetNextCell())));
+                        EnemyManager::Order()->FindByScriptId(atoi(csv.GetNextCell())));
                 } else if (strcmp(cell, "RainSkill") == 0) {
                     int i = 0;
                     while (int id = atn::atoi(csv.GetNextCell())) {

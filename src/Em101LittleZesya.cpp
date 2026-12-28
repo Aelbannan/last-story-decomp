@@ -295,7 +295,7 @@ void Em101LittleZesya::UpdateAction() {
     if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == CONTROL_MODE_ACTION) {
         switch (mReservation.mAction) {
             case 0:
-                StartAction8();
+                StartWarpToGoal();
                 break;
             case 1:
                 StartHighJump();
@@ -324,7 +324,7 @@ void Em101LittleZesya::UpdateAction() {
             UpdateRecover();
             break;
         case ACTION_MODE_WARP_TO_GOAL:
-            UpdateAction8();
+            UpdateWarpToGoal();
             break;
         case ACTION_MODE_HIGH_JUMP_ATTACK:
             UpdateHighJumpAttack();
@@ -481,7 +481,7 @@ void Em101LittleZesya::ShootLightSwords() {
     }
 }
 
-void Em101LittleZesya::StartAction8() {
+void Em101LittleZesya::StartWarpToGoal() {
     mActionMode = ACTION_MODE_WARP_TO_GOAL;
     mActionTimer = 0;
     mActionState = 0;
@@ -494,7 +494,7 @@ void Em101LittleZesya::StartAction8() {
     SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mHighJumpAttackGoal, rotation));
 }
 
-void Em101LittleZesya::UpdateAction8() {
+void Em101LittleZesya::UpdateWarpToGoal() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub != CTRL_SUB_DIVE) {

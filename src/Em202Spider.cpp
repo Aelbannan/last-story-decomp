@@ -558,7 +558,7 @@ void Em202Spider::SelectAction() {
             if (mMustJump == 0) {
                 if (mAttackCount < 2) {
                     if (distance < 50.0f) {
-                        StartAction1(mTarget);
+                        StartCrow(mTarget);
                         mAttackCount++;
                     }
                 } else {
@@ -577,11 +577,11 @@ void Em202Spider::SelectAction() {
                 if (mActionTimer > 60) {
                     if (mAttackCount < 2) {
                         if (distance < 50.0f) {
-                            StartAction1(mTarget);
+                            StartCrow(mTarget);
                             mAttackCount++;
                         }
                     } else if (distance < 50.0f) {
-                        StartAction3(mTarget);
+                        StartTackle(mTarget);
                         mAttackCount = 0;
                         mAction3Count++;
                     }
@@ -707,7 +707,7 @@ void Em202Spider::UpdateRun() {
     mStepTimer++;
     if (mRunPointId <= 0) {
         if ((mTarget->mPosition - mPosition).GetSquareLength() < 2500.0f) {
-            StartAction3(mTarget);
+            StartTackle(mTarget);
             mIsRunning = 0;
             return;
         }
@@ -732,13 +732,13 @@ void Em202Spider::UpdateTurn() {
                 StartWait();
                 break;
             case 1:
-                StartAction1(mTurnTarget);
+                StartCrow(mTurnTarget);
                 break;
             case 2:
-                StartAction3(mTurnTarget);
+                StartTackle(mTurnTarget);
                 break;
             case 3:
-                StartAction3(mTurnTarget);
+                StartTackle(mTurnTarget);
                 break;
             case 5:
                 StartNeedle(mTurnTarget);
@@ -774,7 +774,7 @@ void Em202Spider::ControlDead() {
     }
 }
 
-void Em202Spider::StartAction1(CharaTask* target) {
+void Em202Spider::StartCrow(CharaTask* target) {
     if (!StartTurn(target, 1)) {
         ResetAction();
         mActionMode = ACTION_MODE_CROW;
@@ -789,7 +789,7 @@ void Em202Spider::StartAction1(CharaTask* target) {
     }
 }
 
-void Em202Spider::StartAction3(CharaTask* target) {
+void Em202Spider::StartTackle(CharaTask* target) {
     if (!StartTurn(target, 3)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;

@@ -201,7 +201,7 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
             if (mCommands.back().mLastSkillTarget != 0 || mCommands.back().mLastSkill != 0) {
                 chara->ChangeChantSkill(mCommands.back().mLastSkill, mCommands.back().mLastSkillTarget);
             }
-            chara->SetAiTargetParam(mCommands.back().mLastMotion);
+            chara->SetAiTargetTable(mCommands.back().mLastMotion);
             if (mCommands.back().mLastAiTarget.mType != 4) {
                 AIManager::Instance()->AddTarget(mCommands.back().mLastAiTarget);
             }
@@ -537,7 +537,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         mCommand.mLastSkillTarget = chara->mSkillTarget;
         mCommand.mLastSkill = chara->mSkill;
     }
-    mCommand.mLastMotion = chara->GetAiTargetParamNo();
+    mCommand.mLastMotion = chara->GetAiTargetTableNo();
     if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(chara, 0) != 0) {
         mCommand.mLastAiTarget = *AIManager::Instance()->FindTarget(chara, 0);
     } else {
@@ -713,72 +713,72 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
         case 9:
         case 10:
             if (kind == 3 || kind == 4 || kind == 5) {
-                chara->SetAiTargetParam(9104);
+                chara->SetAiTargetTable(9104);
             } else if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
-                chara->SetAiTargetParam(10217);
+                chara->SetAiTargetTable(10217);
             } else {
-                chara->SetAiTargetParam(9103);
+                chara->SetAiTargetTable(9103);
             }
             break;
         case 2:
         case 3:
             if (kind == 4) {
-                chara->SetAiTargetParam(9106);
+                chara->SetAiTargetTable(9106);
             } else if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else {
-                chara->SetAiTargetParam(9101);
+                chara->SetAiTargetTable(9101);
             }
             break;
         case 4:
             if (kind == 3 || kind == 4) {
-                chara->SetAiTargetParam(9104);
+                chara->SetAiTargetTable(9104);
             } else if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
-                chara->SetAiTargetParam(10217);
+                chara->SetAiTargetTable(10217);
             } else {
-                chara->SetAiTargetParam(9103);
+                chara->SetAiTargetTable(9103);
             }
             break;
         case 6:
             if (kind == 4) {
-                chara->SetAiTargetParam(9001);
+                chara->SetAiTargetTable(9001);
             } else if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
-                chara->SetAiTargetParam(10217);
+                chara->SetAiTargetTable(10217);
             } else {
-                chara->SetAiTargetParam(9103);
+                chara->SetAiTargetTable(9103);
             }
             break;
         case 11:
             if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else {
-                chara->SetAiTargetParam(9101);
+                chara->SetAiTargetTable(9101);
             }
             break;
         case 14:
             if (kind == 9) {
-                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (kind == 11) {
-                chara->SetAiTargetParam(9102);
+                chara->SetAiTargetTable(9102);
                 chara->ChangeArms(0, 0, 0);
             } else if (kind == 10) {
-                chara->SetAiTargetParam(9101);
+                chara->SetAiTargetTable(9101);
                 chara->ChangeArms(1, 0, 0);
             }
             break;
         default:
             if (chara->mParam->mJob == 4) {
                 if (kind == 11) {
-                    chara->SetAiTargetParam(9102);
+                    chara->SetAiTargetTable(9102);
                     chara->ChangeArms(0, 0, 0);
                 } else if (kind == 10) {
-                    chara->SetAiTargetParam(9101);
+                    chara->SetAiTargetTable(9101);
                     chara->ChangeArms(1, 0, 0);
                 }
             }
@@ -788,7 +788,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
 }
 
 int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
-    int motion = chara->GetAiTargetParamNo();
+    int motion = chara->GetAiTargetTableNo();
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 1:
         case 5:

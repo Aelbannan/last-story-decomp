@@ -109,14 +109,14 @@ Inventory::Inventory()
     const int(*equipment)[4] = Config::instance_->mIsDemo != 0 ? sStartEquipmentDebug : sStartEquipment;
     for (int i = 0; i < PARTY_MAX; i++) {
         for (int j = 0; j < 4; j++) {
-            mEquipment[i].mArmor[j].mNumber = equipment[i][j % 2];
-            mEquipment[i].mArmor[j].mColorNo = i * 4 + j;
+            mEquipInfos[i].mArmor[j].mNumber = equipment[i][j % 2];
+            mEquipInfos[i].mArmor[j].mColorNo = i * 4 + j;
             if (j < 2) {
-                mEquipment[i].mWeapon[j].mNumber = equipment[i][j + 2];
-                mEquipment[i].mWeapon[j].mColorNo = -1;
+                mEquipInfos[i].mWeapon[j].mNumber = equipment[i][j + 2];
+                mEquipInfos[i].mWeapon[j].mColorNo = -1;
             } else {
-                mEquipment[i].mWeapon[j].mNumber = -1;
-                mEquipment[i].mWeapon[j].mColorNo = -1;
+                mEquipInfos[i].mWeapon[j].mNumber = -1;
+                mEquipInfos[i].mWeapon[j].mColorNo = -1;
             }
         }
     }
@@ -389,7 +389,7 @@ int Inventory::GetTotalItemNum(int id) const {
     int num = GetItemNum(id);
     if (db::IsWeaponItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const PlayerEquipInfo& equipment = instance_->GetEquipment(i);
+            const PlayerEquipInfo& equipment = instance_->GetEquipInfo(i);
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
@@ -403,7 +403,7 @@ int Inventory::GetTotalItemNum(int id) const {
     }
     if (db::IsArmorItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const PlayerEquipInfo& equipment = instance_->GetEquipment(i);
+            const PlayerEquipInfo& equipment = instance_->GetEquipInfo(i);
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
                 if (armor != 0 && id == db::GetItemIdByArmor(armor)) {
@@ -1266,27 +1266,27 @@ CostumeEditParam* Inventory::GetProtectorEditParam(int index) {
 void Inventory::EquipProtector(int slot, int number, int colorNo, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
-        mEquipment[no].mArmor[slot].mNumber = number;
-        mEquipment[no].mArmor[slot].mColorNo = no * 4 + slot;
+        mEquipInfos[no].mArmor[slot].mNumber = number;
+        mEquipInfos[no].mArmor[slot].mColorNo = no * 4 + slot;
     }
 }
 
 void Inventory::EquipProtectorByPlayerType(int slot, int number, int colorNo, int no) {
-    mEquipment[no].mArmor[slot].mNumber = number;
-    mEquipment[no].mArmor[slot].mColorNo = no * 4 + slot;
+    mEquipInfos[no].mArmor[slot].mNumber = number;
+    mEquipInfos[no].mArmor[slot].mColorNo = no * 4 + slot;
 }
 
 void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
-        mEquipment[no].mWeapon[slot].mNumber = number;
-        mEquipment[no].mWeapon[slot].mColorNo = color;
+        mEquipInfos[no].mWeapon[slot].mNumber = number;
+        mEquipInfos[no].mWeapon[slot].mColorNo = color;
     }
 }
 
 void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int no) {
-    mEquipment[no].mWeapon[slot].mNumber = number;
-    mEquipment[no].mWeapon[slot].mColorNo = color;
+    mEquipInfos[no].mWeapon[slot].mNumber = number;
+    mEquipInfos[no].mWeapon[slot].mColorNo = color;
 }
 
 int Inventory::GetEquipProtectorColor(int slot, int charaId) const {
@@ -1294,7 +1294,7 @@ int Inventory::GetEquipProtectorColor(int slot, int charaId) const {
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
     }
-    return mEquipment[no].mArmor[slot].mColorNo;
+    return mEquipInfos[no].mArmor[slot].mColorNo;
 }
 
 int Inventory::GetEquipProtector(int slot, int charaId) {
@@ -1323,12 +1323,12 @@ int Inventory::GetEquipProtector(int slot, int charaId) {
         // Random armor.
         int upper = rand() % 8 * 20 + rand() % 10;
         int lower = rand() % 8 * 20 + rand() % 10;
-        mEquipment[no].mArmor[0].mNumber = upper;
-        mEquipment[no].mArmor[1].mNumber = lower;
-        mEquipment[no].mArmor[2].mNumber = upper;
-        mEquipment[no].mArmor[3].mNumber = upper;
+        mEquipInfos[no].mArmor[0].mNumber = upper;
+        mEquipInfos[no].mArmor[1].mNumber = lower;
+        mEquipInfos[no].mArmor[2].mNumber = upper;
+        mEquipInfos[no].mArmor[3].mNumber = upper;
     }
-    return mEquipment[no].mArmor[slot].mNumber;
+    return mEquipInfos[no].mArmor[slot].mNumber;
 }
 
 int Inventory::GetEquipWeapon(int slot, int charaId) const {
@@ -1336,7 +1336,7 @@ int Inventory::GetEquipWeapon(int slot, int charaId) const {
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
     }
-    return mEquipment[no].mWeapon[slot].mNumber;
+    return mEquipInfos[no].mWeapon[slot].mNumber;
 }
 
 void Inventory::AddLostWeapon(const int& id) {

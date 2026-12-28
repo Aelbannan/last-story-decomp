@@ -407,7 +407,7 @@ void Em204MulueMp::UpdateActionMode() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     switch (mAfterSpinAction) {
                         case 0:
-                            StartAction10(2);
+                            StartSpin(2);
                             break;
                         case 2:
                             StartColorSpin(13, 1);
@@ -905,7 +905,7 @@ void Em204MulueMp::StartBeforeSpin(int next) {
     mAfterSpinAction = next;
 }
 
-void Em204MulueMp::StartAction10(int arg) {
+void Em204MulueMp::StartSpin(int arg) {
     mActionTimer = 0;
     mActionMode = ACTION_MODE_SPIN;
     SetControlMode(CONTROL_MODE_PROGRAM);

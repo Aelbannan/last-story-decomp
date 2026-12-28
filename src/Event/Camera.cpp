@@ -204,14 +204,14 @@ void Camera::SetTargetMode(const Localisation& position, const Localisation& tar
     StartTransition(reset);
     mPathCurve = Manager::GetInstance()->AddMoveCurve(curve);
     mMode = 1;
-    mPositionPlace = position;
-    mTargetPlace = target;
-    AddPathPoint(mPositionPlace.GetPosition(0.0f), mPositionPath, keep);
-    AddPathPoint(mTargetPlace.GetPosition(0.0f), mTargetPath, keep);
+    mPositionLocalisation = position;
+    mTargetLocalisation = target;
+    AddPathPoint(mPositionLocalisation.GetPosition(0.0f), mPositionPath, keep);
+    AddPathPoint(mTargetLocalisation.GetPosition(0.0f), mTargetPath, keep);
     mPathRate = 0.0f;
     float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
-    mNewPosition = mPositionPlace.GetPosition(rate);
-    mNewTarget = mTargetPlace.GetPosition(rate);
+    mNewPosition = mPositionLocalisation.GetPosition(rate);
+    mNewTarget = mTargetLocalisation.GetPosition(rate);
     mNewRoll = roll;
     mLastTarget = GetTarget();
     if (Manager::GetInstance()->IsSkipping()) {
@@ -223,8 +223,8 @@ void Camera::SetTargetMode(const Localisation& position, const Localisation& tar
 void Camera::SetFirstPersonMode(const Localisation& position, int reset, float limitX, float limitY, float speed) {
     StartTransition(reset);
     mMode = 2;
-    mPositionPlace = position;
-    mNewPosition = mPositionPlace.GetPosition(0.0f);
+    mPositionLocalisation = position;
+    mNewPosition = mPositionLocalisation.GetPosition(0.0f);
     if (limitX > atn::math::DegreeToRadian(89.0f)) {
         limitX = atn::math::DegreeToRadian(89.0f);
     }
@@ -239,8 +239,8 @@ void Camera::SetFirstPersonMode(const Localisation& position, int reset, float l
 void Camera::SetZoomMode(const Localisation& target, int reset, float distance, float roll) {
     StartTransition(reset);
     mMode = 3;
-    mTargetPlace = target;
-    mNewTarget = mTargetPlace.GetPosition(0.0f);
+    mTargetLocalisation = target;
+    mNewTarget = mTargetLocalisation.GetPosition(0.0f);
     mNewPosition = mNewTarget + (GetPosition() - mNewTarget).GetNormalize() * distance;
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
@@ -255,10 +255,10 @@ void Camera::SetPathMode(const Localisation& position, const Localisation& targe
     mMode = 4;
     mPathRate = 0.0f;
     float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
-    mPositionPlace = position;
-    mNewPosition = mPositionPlace.GetPosition(rate);
-    mTargetPlace = target;
-    mNewTarget = mTargetPlace.GetPosition(rate);
+    mPositionLocalisation = position;
+    mNewPosition = mPositionLocalisation.GetPosition(rate);
+    mTargetLocalisation = target;
+    mNewTarget = mTargetLocalisation.GetPosition(rate);
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
         Update(0);
@@ -274,10 +274,10 @@ void Camera::SetMovableMode(Path* path, const Localisation& target, int curve, i
     mPathSpeed = speed;
     mPathRate = start;
     float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
-    mPositionPlace.mPath = path;
-    mNewPosition = mPositionPlace.GetPosition(rate);
-    mTargetPlace = target;
-    mNewTarget = mTargetPlace.GetPosition(rate);
+    mPositionLocalisation.mPath = path;
+    mNewPosition = mPositionLocalisation.GetPosition(rate);
+    mTargetLocalisation = target;
+    mNewTarget = mTargetLocalisation.GetPosition(rate);
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
         Update(0);
@@ -623,13 +623,13 @@ void Camera::Update(int active) {
         return;
     case 1: {
         float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
-        mNewPosition = mPositionPlace.GetPosition(rate);
-        mNewTarget = mTargetPlace.GetPosition(rate);
+        mNewPosition = mPositionLocalisation.GetPosition(rate);
+        mNewTarget = mTargetLocalisation.GetPosition(rate);
         UpdatePosition();
         break;
     }
     case 3:
-        mNewTarget = mTargetPlace.GetPosition(0.0f);
+        mNewTarget = mTargetLocalisation.GetPosition(0.0f);
         UpdatePosition();
         break;
     case 2:
@@ -637,7 +637,7 @@ void Camera::Update(int active) {
             mBaseDirection.z = 1.0f;
         }
     case 6:
-        mNewPosition = mPositionPlace.GetPosition(0.0f);
+        mNewPosition = mPositionLocalisation.GetPosition(0.0f);
         UpdateFirstPerson();
         UpdatePosition();
         isFree = 0;
@@ -647,8 +647,8 @@ void Camera::Update(int active) {
         isFree = 0;
     case 4: {
         float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
-        mNewPosition = mPositionPlace.GetPosition(rate);
-        mNewTarget = mTargetPlace.GetPosition(rate);
+        mNewPosition = mPositionLocalisation.GetPosition(rate);
+        mNewTarget = mTargetLocalisation.GetPosition(rate);
         UpdatePosition();
         break;
     }

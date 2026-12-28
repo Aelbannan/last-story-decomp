@@ -32,7 +32,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     mDbFile.LoadRequest(path);
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
-    mCoffinAiParam = *FindAiParam(mType, 1);
+    mCoffinAITable = *FindAITable(mType, 1);
     mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
     mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
     mBs023dEfp.LoadRequest("/effect/ef_bs023d.efp");
@@ -64,7 +64,7 @@ bool Em315Coffin::Query() {
     if (mCm007Efp.IsLoading()) {
         return false;
     }
-    mCoffinAiParam.mBattleMoveRange = 5.0f * mCollisionRadius;
+    mCoffinAITable.mBattleMoveRange = 5.0f * mCollisionRadius;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
     ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
@@ -97,7 +97,7 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
         } else if (strcmp(cell, "ShadeRayFrame") == 0) {
             mFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "BattleMoveRange") == 0) {
-            mCoffinAiParam.mBattleMoveRange = atn::atof(csv.GetNextCell());
+            mCoffinAITable.mBattleMoveRange = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "CatchNotifyFlag") == 0) {
             ReadEventFlag(mCatchNotifyFlag, csv);
         } else if (strcmp(cell, "StableStart") == 0) {
@@ -115,7 +115,7 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
 }
 
 void Em315Coffin::LoopExecute() {
-    mAiParam = &mCoffinAiParam;
+    mAITable = &mCoffinAITable;
     if (!(mRemote && IsLiving())) {
         UpdateActionMode();
         mDrainAttack.Update();
@@ -182,7 +182,7 @@ void Em315Coffin::SetActionMode(int mode) {
         break;
     case 7:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
-        mAIData.mPointMove.mGoalDistance = mAiParam->mBattleMoveRange;
+        mAIData.mPointMove.mGoalDistance = mAITable->mBattleMoveRange;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
@@ -265,7 +265,7 @@ void Em315Coffin::UpdateActionMode() {
         break;
     case 7:
         if (mAction.mIsEnd) {
-            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
+            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
                 SetActionMode(8);
             } else {
                 SetActionMode(7);
@@ -274,7 +274,7 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case 8:
-        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
+        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
             SetActionMode(7);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(9);
@@ -363,10 +363,10 @@ void Em315Coffin::UpdateAction() {
                     rotation = mRotation;
                 } else {
                     difference.Normalize();
-                    if (speed < 0.8f * mAiParam->mBattleMoveRange) {
+                    if (speed < 0.8f * mAITable->mBattleMoveRange) {
                         speed = speed < 20.0f ? 1.0f : 0.5f;
                         rotation = atn::GetRotationFromDirection(-difference);
-                    } else if (speed > 1.2f * mAiParam->mBattleMoveRange) {
+                    } else if (speed > 1.2f * mAITable->mBattleMoveRange) {
                         speed = 1.0f;
                         rotation = atn::GetRotationFromDirection(difference);
                     } else if (Config::Order()->GetSurround().mEnabled) {

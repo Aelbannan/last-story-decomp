@@ -71,7 +71,7 @@ public:
     // instance to the shared model, EndRender takes them back. The names are descriptive.
     void BeginRender(ModelBase* pModel);
     void EndRender(ModelBase* pModel);
-    void RenderModel(ModelBase* pModel, RenderManager* pParam);
+    void RenderModel(ModelBase* pModel, RenderManager* render);
     // The callbacks of the SwapParamPack that BeginRender gives to the shared model.
     static void OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F444, name descriptive: calls 0x8009F4AC
     static void OnEndSwap(ModelInstance* pInstance, ModelBase* pModel);    // 0x8009F448, name descriptive: restores the node matrices
@@ -99,9 +99,9 @@ public:
 
     virtual ~ModelInstance();
     virtual int GetRenderType();
-    virtual void Render(RenderManager* pParam);
+    virtual void Render(RenderManager* render);
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
-    virtual void Prerender(RenderManager* pParam);
+    virtual void Prerender(RenderManager* render);
     virtual void VFunc05();
 
     ModelInstanceEntry* mEntry;  // +0x04

@@ -356,7 +356,7 @@ public:
             mIndMatrix = 0;
         }
     }
-    Texture* GetTexture() const { return mTexture; }  // inlined in 0x8009D1A4, descriptive name
+    Texture* GetTexture() const { return mTexture; }  // inlined in 0x8009D1A4, name in LastWorld_tools.rso
     void DeleteTexture() {
         if (mOwnsTexture != 0 && mTexture != 0) {
             delete mTexture;
@@ -475,8 +475,8 @@ public:
     bool HasTexture(int type) const { return GetTextureByType(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
-    ColorSwapParams GetChannel() const { return mChannel; }
-    void SetChannel(ColorSwapParams channel) { mChannel = channel; }
+    ColorSwapParams GetColorSwap() const { return mColorSwap; }
+    void SetColorSwap(ColorSwapParams colorSwap) { mColorSwap = colorSwap; }
 
     const char* ReadText(const char* file, const char* text, int size);  // 0x8007C46C, name descriptive: reads a text file
     void SetPixelMode(int mode);                                           // 0x8007FAF0, name descriptive: sets the pixel engine mode
@@ -537,7 +537,7 @@ public:
     GXColor mRegColor[3];            // +0x24
     float mSpecPower;                // +0x30
     int mBrightness;                 // +0x34: 0 to 3
-    ColorSwapParams mChannel;        // +0x38
+    ColorSwapParams mColorSwap;      // +0x38
     int mReflectivity;               // +0x3C
     int mUnk40;                      // +0x40
     int mSortPriority;               // +0x44, highest bits of the sort key (0x800BC438)

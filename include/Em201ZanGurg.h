@@ -38,7 +38,7 @@ public:
     void ReadParameter(const char* data, unsigned int size);  // 0x80262E6C, name descriptive: reads the parameter file
     void UpdateMove();                                      // 0x80263CF0, name descriptive: moves
     void UpdateDefaultAction();                             // 0x80264024, name descriptive: default action: waits for the next attack
-    void UpdateAction7();                                   // 0x802640FC, name descriptive: action 7
+    void UpdateWait();                                      // 0x802640FC, name descriptive: action 7: waits between the attacks
     void UpdateAttack();                                    // 0x8026442C, name descriptive: action 8: attack
     void UpdateChant();                                     // 0x8026474C, name descriptive: action 9: chant
     void UpdateMagicShot();                                 // 0x802648CC, name descriptive: action 10: magic shot

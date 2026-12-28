@@ -297,7 +297,7 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
                 if (weapon->mCategory != 1) {
                     result = 1;
                 }
-                GetArmsParam(0, Inventory::instance_->mEquipment[0].mWeapon[slot].mNumber);  // the result is not used
+                GetArmsParam(0, Inventory::instance_->mEquipInfos[0].mWeapon[slot].mNumber);  // the result is not used
                 if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) &&
                     GameTask::instance_->GetGlobalFlag(918)) {
                     result = 0;

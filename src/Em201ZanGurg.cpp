@@ -172,7 +172,7 @@ void Em201ZanGurg::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
         case ACTION_MODE_WAIT:
-            UpdateAction7();
+            UpdateWait();
             break;
         case ACTION_MODE_NORMAL_ATTACK:
             UpdateAttack();
@@ -312,7 +312,7 @@ void Em201ZanGurg::UpdateDefaultAction() {
     UpdateMove();
 }
 
-void Em201ZanGurg::UpdateAction7() {
+void Em201ZanGurg::UpdateWait() {
     if (mAttackTimer < 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;

@@ -296,10 +296,10 @@ bool Em203GreaterDaemonRedMp::Query() {
                 } else if (strcmp(cell, "OwnerDaemon") == 0) {
                     mHasOwnerDaemon = 1;
                     mOwnerDaemon = static_cast<Em203GreaterDaemonRedMp*>(
-                        EnemyManager::Order()->FindByField58(::atoi(csv.GetNextCell())));
+                        EnemyManager::Order()->FindByScriptId(::atoi(csv.GetNextCell())));
                 } else if (strcmp(cell, "SubDaemon") == 0) {
                     mSubDaemon = static_cast<Em203GreaterDaemonRedMp*>(
-                        EnemyManager::Order()->FindByField58(::atoi(csv.GetNextCell())));
+                        EnemyManager::Order()->FindByScriptId(::atoi(csv.GetNextCell())));
                 }
             } while (csv.NextLine());
         }

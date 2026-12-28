@@ -64,7 +64,7 @@ struct MapArea {
     atn::Scene mScene;              // +0x04C
     AreaEffConfig* mEffConfig;      // +0x300
     MapPartsRain* mRain;            // +0x304
-    std::vector<MatColorInfo> mModelColors;  // +0x308
+    std::vector<MatColorInfo> mMatColors;    // +0x308
 };
 
 #endif  // MAPPARTSAREA_H

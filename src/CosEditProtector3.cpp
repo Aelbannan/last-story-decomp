@@ -191,7 +191,7 @@ struct WeaponNameLess {
 // Is the player wearing a dress, which covers the legs too. Inlined in both places; the name is descriptive. The weak
 // functions of Inventory at 0x801D80A0 show a function at this place that the linker removed.
 static int IsWearingDress(int playerType) {
-    return db::IsArmorDress(db::GetEquipParam(0, Inventory::Order()->GetEquipment(playerType).mArmor[0].mNumber));
+    return db::IsArmorDress(db::GetEquipParam(0, Inventory::Order()->GetEquipInfo(playerType).mArmor[0].mNumber));
 }
 
 // 0x801D80BC
@@ -261,7 +261,7 @@ void CosEditProtector::ExecEquipSelect() {
             }
         } else {
             CostumeEditChara* chara = GetEditChara();
-            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(chara->GetPlayerType());
+            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(chara->GetPlayerType());
             if (mSelectCursor == 3 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
                 PlaySystemSe(11);
             } else {
@@ -313,7 +313,7 @@ void CosEditProtector::ExecArmorSelect() {
                 PlaySystemSe(11);
                 return;
             }
-            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
             if (mSlot == 1 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
                 MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(442));
                 PlaySystemSe(11);
@@ -332,7 +332,7 @@ void CosEditProtector::ExecArmorSelect() {
                     return;
                 }
                 int otherType = db::GetPlayerTypeFromCharaId(item->mCharaId);
-                PlayerEquipInfo& current = Inventory::Order()->GetEquipment(playerType);
+                PlayerEquipInfo& current = Inventory::Order()->GetEquipInfo(playerType);
                 CharaTask* other = mCampTask->GetMemberByType(otherType).mChara;
                 ArmorItem old;
                 old.mArmor = armor;
@@ -546,7 +546,7 @@ void CosEditProtector::ExecBestEquipAll() {
         int memberNum = mCampTask->GetMemberNum();
         for (int i = 0; i < memberNum; i++) {
             const NewCampTask::MemberParam& member = mCampTask->GetMember(i);
-            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(member.mPlayerType);
+            PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(member.mPlayerType);
             for (int j = 0; j < 2; j++) {
                 if (j == 1 && member.mPlayerType != 3) {
                     continue;
@@ -767,7 +767,7 @@ void CosEditProtector::ExecBestEquipAll() {
 // 0x801DC42C
 int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take) {
     if (item != 0 && item->mNumber >= 0) {
-        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         int slot = 0;
         if (item->mArmor->mCategory == 1 || item->mArmor->mCategory == 3) {
             slot = 1;
@@ -831,7 +831,7 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
 
 // 0x801DC8C8
 void CosEditProtector::SetEquipArmor(int playerType, int category, int number) {
-    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
     int oldNumber = equipment.mArmor[category].mNumber;
     const EquipParam* oldArmor = db::GetEquipParam(category, oldNumber);
     const EquipParam* newArmor = db::GetEquipParam(category, number);
@@ -1075,7 +1075,7 @@ void CosEditProtector::EquipBestWeapon(int playerType, CharaTask* chara, int slo
     if (item != 0) {
         EquipWeapon(playerType, chara, item, slot, useCurrent, 1);
     }
-    if (Inventory::Order()->GetEquipment(playerType).mWeapon[slot].mNumber < 0 && !mDoneMembers.empty()) {
+    if (Inventory::Order()->GetEquipInfo(playerType).mWeapon[slot].mNumber < 0 && !mDoneMembers.empty()) {
         for (int i = mDoneMembers.size() - 1; i >= 0; i--) {
             const NewCampTask::MemberParam* member = mDoneMembers[i];
             for (int j = 0; j < 2; j++) {
@@ -1143,13 +1143,13 @@ void CosEditProtector::ListArmors(int playerType) {
     for (int i = 0; i < 2; i++) {
         mArmorItems[i].clear();
     }
-    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
     if (Inventory::Order() != 0) {
         for (int category = 0; category < 2; category++) {
             const EquipParam* current = GetEquippedArmor(playerType, category);
             for (int i = 0; i < mCampTask->GetMemberNum(); i++) {
                 const NewCampTask::MemberParam& member = mCampTask->GetMember(i);
-                PlayerEquipInfo& other = Inventory::Order()->GetEquipment(member.mPlayerType);
+                PlayerEquipInfo& other = Inventory::Order()->GetEquipInfo(member.mPlayerType);
                 int charaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
                 const EquipParam* armor = db::GetEquipParam(category, other.mArmor[category].mNumber);
                 ArmorItem entry;
@@ -1253,7 +1253,7 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
     const ArmsParam* current = GetEquippedWeapon(playerType, slot);
     for (int i = 0; i < mCampTask->GetMemberNum(); i++) {
         const NewCampTask::MemberParam& member = mCampTask->GetMember(i);
-        Inventory::Order()->GetEquipment(member.mPlayerType);  // the result is not used
+        Inventory::Order()->GetEquipInfo(member.mPlayerType);  // the result is not used
         for (int j = 0; j < 4; j++) {
             const ArmsParam* weapon = GetEquippedWeapon(member.mPlayerType, j);
             int id = GetItemIdByWeapon(weapon);
@@ -1333,7 +1333,7 @@ void CosEditProtector::UpdateArmorList() {
         mTop = mItemNum - mRowNum;
     }
     int playerType = GetEditChara()->mPlayerType;
-    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
     if (mBoards[0].mBase != 0) {
         atn::D2A_Task* task = mBoards[0].mBase->GetModel();
         SetEquipItem(GetEditChara()->mPlayerType, task, mSelectCursor);
@@ -1535,7 +1535,7 @@ void CosEditProtector::SetCursorToWeapon(const WeaponItem& item, int slot, int& 
 // 0x801E714C
 void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
     if (task != 0) {
-        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         int cell;
         atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
         const ArmsParam* weapon = GetEquippedWeapon(playerType, 0);
@@ -1603,7 +1603,7 @@ void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int,
         return;
     }
     atn::D2A_Task* task = part->mAnime->GetModel();
-    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+    PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
     CharaParamBase param = status->CalcEquipParam(playerType, 0, 0, 0, 0, 0, 0);
     int values[5];
     values[0] = (int)param.mAtk;

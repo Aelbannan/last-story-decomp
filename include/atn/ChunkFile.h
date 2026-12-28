@@ -72,7 +72,7 @@ private:
     void FixLocatorFile(const ChunkHeader* header, LocatorFile* file);   // 0x80470A54, name descriptive: 'loct' and 'locs'
     void FixOccluderTree(const ChunkHeader* header, OccluderTree* tree);  // 0x80470C20, name descriptive: 'occt'
     void FixModel(const ChunkHeader* header, ModelChunk* model);         // 0x80470CC0, name descriptive: 'modl'
-    void FixMatrices(const ChunkHeader* header, MatrixChunk* palette);  // 0x80470FA4, name descriptive: 'mtrx'
+    void FixMatrices(const ChunkHeader* header, MatrixChunk* matrices);  // 0x80470FA4, name descriptive: 'mtrx'
     void FixMesh(const ChunkHeader* header, MeshChunk* mesh);            // 0x80471078, name descriptive: 'mesh'
     void FixUserData(const ChunkHeader* header, UserDataChunk* data);    // 0x804711B0, name descriptive: 'data'
     void FixMaterial(const ChunkHeader* header, MaterialChunk* material);  // 0x8047123C, name descriptive: 'matr'

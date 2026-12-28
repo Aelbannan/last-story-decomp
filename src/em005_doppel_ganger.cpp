@@ -174,11 +174,11 @@ bool Em005DoppelGanger::Query() {
                     if (mSrcCopyCharaId < 0) {
                         mCopySource = PlayerManager::instance_->GetCharaTop();
                     } else {
-                        mCopySource = PlayerManager::instance_->FindByField58(mSrcCopyCharaId);
+                        mCopySource = PlayerManager::instance_->FindByScriptId(mSrcCopyCharaId);
                     }
                 } else if (strcmp(cell, "DstCopyRobotId") == 0) {
                     mDstCopyRobotId = ::atoi(csv.GetNextCell());
-                    mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByField58(mDstCopyRobotId));
+                    mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByScriptId(mDstCopyRobotId));
                 }
             } while (csv.NextLine());
         }
@@ -226,17 +226,17 @@ void Em005DoppelGanger::LoopExecute() {
         case 0:
         case 2:
         case 3:
-            SetAiParam(mAiType, 9101);
+            SetAITable(mAiType, 9101);
             mSwapHitMax = 4;
             break;
         case 1:
         case 5:
-            SetAiParam(mAiType, 9104);
+            SetAITable(mAiType, 9104);
             mSwapHitMax = 2;
             break;
         case 4:
         case 6:
-            SetAiParam(mAiType, 9103);
+            SetAITable(mAiType, 9103);
             mSwapHitMax = 3;
             break;
         }

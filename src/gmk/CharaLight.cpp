@@ -71,14 +71,14 @@ void CharaLight::Start() {
         mChara = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
-        mChara = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
+        mChara = NpcManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
         break;
     case 2:
-        mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+        mChara = EnemyManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
         break;
     case 3:
         int id = mPoint->mIntParams[1];
-        mChara = PlayerManager::instance_->FindByField58(id);
+        mChara = PlayerManager::instance_->FindByScriptId(id);
         break;
     }
     mPosition = mPoint->mPosition;

@@ -17,9 +17,9 @@ static const char* const sFileName = "/boot/treasure_box_table.csv";
 enum { NUM_TREASURE_ITEMS = 16 };
 
 static db::TreasureBoxParam* sTreasureBoxParams;
-static db::TBItem* sTreasureItems;
+static db::TBItem* sTBItems;
 static int sTreasureBoxParamNum;
-static int sTreasureItemNum;
+static int sTBItemNum;
 
 void LoadTreasureBoxParam() {
     atn::Csv csv;
@@ -29,7 +29,7 @@ void LoadTreasureBoxParam() {
     int size;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     sTreasureBoxParamNum = 0;
-    sTreasureItemNum = 0;
+    sTBItemNum = 0;
     csv.SetData(data, size);
     csv.NextLine();
     csv.NextLine();
@@ -46,7 +46,7 @@ void LoadTreasureBoxParam() {
                 if (strcmp(cell, "end") == 0) {
                     break;
                 }
-                sTreasureItemNum++;
+                sTBItemNum++;
                 count++;
                 if (count >= NUM_TREASURE_ITEMS) {
                     break;
@@ -56,7 +56,7 @@ void LoadTreasureBoxParam() {
     } while (csv.NextLine());
 
     sTreasureBoxParams = new (MEMORY_TAG_3, "", "", 0) db::TreasureBoxParam[sTreasureBoxParamNum];
-    sTreasureItems = new (MEMORY_TAG_3, "", "", 0) db::TBItem[sTreasureItemNum];
+    sTBItems = new (MEMORY_TAG_3, "", "", 0) db::TBItem[sTBItemNum];
 
     csv.SetData(data, size);
     csv.NextLine();
@@ -69,7 +69,7 @@ void LoadTreasureBoxParam() {
             db::TreasureBoxParam& boxParam = sTreasureBoxParams[paramIndex];
             boxParam.mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
-            boxParam.mItems = &sTreasureItems[itemIndex];
+            boxParam.mItems = &sTBItems[itemIndex];
             boxParam.mItemNum = 0;
             int count = 0;
             while (csv.NextLine()) {
@@ -80,7 +80,7 @@ void LoadTreasureBoxParam() {
                 if (strcmp(cell, "end") == 0) {
                     break;
                 }
-                db::TBItem& item = sTreasureItems[itemIndex];
+                db::TBItem& item = sTBItems[itemIndex];
                 boxParam.mItemNum++;
                 item.mRate = atn::atof(cell);
                 csv.GetNextCell();

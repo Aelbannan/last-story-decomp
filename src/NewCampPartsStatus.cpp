@@ -331,7 +331,7 @@ void NewCampPartsStatus::SetMemberTexts() {
         CharaStatus* status =
             chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetStatus(member->mPlayerType);
         const db::CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
-        Inventory::Order()->GetEquipment(member->mPlayerType);  // the result is not used
+        Inventory::Order()->GetEquipInfo(member->mPlayerType);  // the result is not used
         GameUI::SetJobAttrIcons(task, db::GetCharaParam(id->mParamName));
         task->SetVariableString("name", id->mShortName);
         task->SetVariableString("nameSub", id->mShortName);

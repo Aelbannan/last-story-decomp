@@ -155,7 +155,7 @@ void EnemyQuarkFirst::ReadParameter(const char* text, unsigned int size) {
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "Manamia") == 0) {
-            mManamia = PlayerManager::Order()->FindByField58(atn::atoi(csv.GetNextCell()));
+            mManamia = PlayerManager::Order()->FindByScriptId(atn::atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "NormalAttack") == 0) {
             mNormalAttack = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "CounterAttack") == 0) {
@@ -169,7 +169,7 @@ void EnemyQuarkFirst::ReadParameter(const char* text, unsigned int size) {
             mStanceSkill[1] = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "SecondScriptId") == 0) {
             mSecond = static_cast<EnemyQuarkSecond*>(
-                EnemyManager::Order()->FindByField58(atoi(csv.GetNextCell())));
+                EnemyManager::Order()->FindByScriptId(atoi(csv.GetNextCell())));
         } else if (strcmp(cell, "WaitFrame") == 0) {
             mWaitFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "CounterWaitFrame") == 0) {

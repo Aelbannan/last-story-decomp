@@ -139,7 +139,7 @@ bool EnemyQuarkStand::Query() {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "Manamia") == 0) {
                     int id = atn::atoi(csv.GetNextCell());
-                    mManamia = PlayerManager::Order()->FindByField58(id);
+                    mManamia = PlayerManager::Order()->FindByScriptId(id);
                 } else if (strcmp(cell, "ShockExpandSnicWave") == 0) {
                     mShockExpandSonicWave = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackWaitTime") == 0) {
@@ -1466,7 +1466,7 @@ void EnemyQuarkStand::StartPairMotion(CharaTask* chara, int kind) {
         atn::DirectionToRotation(mPairRotation);
     }
     mPosition.y = 0.0f;
-    const PlayerEquipInfo* equip = &Inventory::instance_->GetEquipment(2);
+    const PlayerEquipInfo* equip = &Inventory::instance_->GetEquipInfo(2);
     for (int i = 0; i < 2; i++) {
         const ArmsParam* weapon = GetArmsParam(0, equip->mWeapon[i].mNumber);
         if (weapon != 0) {

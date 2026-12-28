@@ -215,7 +215,7 @@ int ControlCdnBetray::Execute() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         if (mOwner->mCharaId == 1) {
-            mOwner->SetAiParam(mOwner->mAiType, 0x238D);
+            mOwner->SetAITable(mOwner->mAiType, 0x238D);
         }
         mOwner->ClearAiAction(0, 1, 1, 1);
         mOwner->mAIData.mTarget = 0;

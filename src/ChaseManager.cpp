@@ -266,7 +266,7 @@ void ChaseManager::AddPlayer(int id) {
     if (id == 0) {
         mPlayers.push_back(PlayerManager::instance_->GetCharaTop());
     } else {
-        PlayerTask* player = PlayerManager::instance_->FindByField58(id);
+        PlayerTask* player = PlayerManager::instance_->FindByScriptId(id);
         mPlayers.push_back(player);
         player->StartChaseFollow();
     }

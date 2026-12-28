@@ -189,7 +189,7 @@ bool NandManager::Query() {
         mLayout->SetTaskPause(0);
         mLayout->FreezeTask();
         mLayout->SetLoop(1);
-        mLayout->SetField108(0x13);
+        mLayout->SetLayer(0x13);
         return true;
     }
     return false;

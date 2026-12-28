@@ -149,15 +149,15 @@ inline void ModelInstance::EndRender(ModelBase* pModel) {
     pModel->ClearAttribute((ModelBase::ATTRIBUTE_FLAG)mAttributes);
 }
 
-inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* pParam) {
+inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* render) {
     BeginRender(pModel);
-    pModel->Render(pParam);
+    pModel->Render(render);
     EndRender(pModel);
 }
 
-void ModelInstance::Render(RenderManager* pParam) {
+void ModelInstance::Render(RenderManager* render) {
     ModelBase* pModel = &mEntry->mModel;
-    switch (pParam->GetKind()) {
+    switch (render->GetKind()) {
     case 0:
         if (mFlag.mBit6 == 0) {
             return;
@@ -178,7 +178,7 @@ void ModelInstance::Render(RenderManager* pParam) {
         break;
     }
 
-    RenderModel(pModel, pParam);
+    RenderModel(pModel, render);
 }
 
 void ModelInstance::SetMatrix(const Matrix3x4& matrix) {
@@ -241,11 +241,11 @@ int ModelInstance::IsShadowVisible(const Matrix3x4* matrix, const Vector3* posit
 
 void ModelInstance::VFunc05() {}
 
-void ModelInstance::Prerender(RenderManager* pParam) {
+void ModelInstance::Prerender(RenderManager* render) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
             if (atn::RenderConfig::instance_->mOcclusionEnabled != 0) {
-                mFlag.mBit7 = pParam->IsBoxVisible(mAABB) & 1;
+                mFlag.mBit7 = render->IsBoxVisible(mAABB) & 1;
             }
         }
     }

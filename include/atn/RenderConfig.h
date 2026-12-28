@@ -277,8 +277,8 @@ public:
     void SetShadowParams(const ShadowParam& param) { mShadow = param; }
     void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
     void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }  // 0x80366D40
-    const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, the name is descriptive
-    // Inlined in 0x80532ABC, where the order of the instructions shows them; the names are descriptive.
+    const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, name in LastWorld_tools.rso
+    // Inlined in 0x80532ABC, where the order of the instructions shows them; the names are in LastWorld_tools.rso.
     const Color& GetClearColor() const { return mClearColor; }
     const Dof& GetDof() const { return mDof; }
     // Weak functions of NewCampTask.cpp; the names are descriptive.
@@ -295,7 +295,7 @@ public:
         SetColorMatrix(ColorMatrix());
     }
     void ResetShadow() { SetShadowParams(ShadowParam()); }
-    // Inlined in atn/Layer2DBlur.cpp (0x800B2EA0), the names of the next two are descriptive.
+    // Inlined in atn/Layer2DBlur.cpp (0x800B2EA0), the names of the last two are descriptive.
     GodRay& GetGodRay() { return mGodRay; }  // not const: symbol in LastWorld_tools.rso
     float Get2DBlurWidth() const { return m2DBlurWidth; }
     float Get2DBlurHeight() const { return m2DBlurHeight; }
@@ -307,7 +307,7 @@ public:
     void SetDamage(DamageEffect param) { mDamage = param; }              // 0x80366DAC
     void SetMotionBlurEnabled(int enable) { mMotionBlur.mEnabled = enable; }  // 0x80366DF8, name descriptive
     void SetFrameStep(float frameStep) { mFrameSpeed = frameStep; }  // 0x80366E00, name descriptive
-    ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
+    ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, name in LastWorld_tools.rso
     MBlur& GetMotionBlur() { return mMotionBlur; }
     void SetMotionBlur(const MBlur& param) { mMotionBlur = param; }
 

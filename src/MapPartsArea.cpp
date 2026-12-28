@@ -359,7 +359,7 @@ void MapPartsArea::ParseFile() {
                 color.mNameCrc =
                     atn::crc32(atn::FileGetNameWithoutExtension(atn::FileGetLeaf(csv.GetNextCell())).c_str());
                 ReadColor(color.mColor, csv);
-                area->mModelColors.push_back(color);
+                area->mMatColors.push_back(color);
             }
         }
     } while (csv.NextLine());

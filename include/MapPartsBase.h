@@ -15,7 +15,7 @@ class MindowsFolder;
 // Part of a map, created from one line of the map file (0x80496B3C) and owned by MapTask. sizeof 0x50.
 class MapPartsBase : public atn::Task {
 public:
-    MapPartsBase(atn::Task* parent, int field48);
+    MapPartsBase(atn::Task* parent, int type);
     virtual ~MapPartsBase() {}
 
     // Adds the entries of the part to the debug menu.
@@ -37,14 +37,14 @@ public:
     virtual int Slot10();                                   // 0x8049638C
 
     void LinkTail(MapPartsBase* tail);
-    void SetField4C(MapPartsBase* value);
+    void SetNext(MapPartsBase* value);
 
-    int GetType() const { return mField48; }           // inlined in MapTask, name descriptive
-    MapPartsBase* GetNext() const { return mField4C; }  // inlined in MapTask, name descriptive
+    int GetType() const { return mType; }              // inlined in MapTask, name descriptive
+    MapPartsBase* GetNext() const { return mNext; }     // inlined in MapTask, name descriptive
 
 protected:
-    int mField48;           // +0x48, part type
-    MapPartsBase* mField4C; // +0x4C, next part of the map
+    int mType;              // +0x48, part type
+    MapPartsBase* mNext; // +0x4C, next part of the map
 };
 
 #endif  // MAPPARTSBASE_H

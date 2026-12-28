@@ -11,17 +11,17 @@
 // its own constant pool, and ColliObject calls the small tests here instead of inlining them.
 namespace atn {
 
-int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segment& b,
-                const Line& rayB, float radius);
+int fn_80051684(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
+                const Line& lineB, float radius);
 bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
                        const Vector3& vertex2, const Vector3& normal, float radius, float distance);  // 0x80052760, name descriptive
 int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& end, const Vector3& move,
                        const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                        const Vector3& normal, const Vector3& center, float radius);  // 0x80055C40, name descriptive
 
-float GetSquareDistance(const Vector3& point, const Line& ray, Vector3* nearest) {
-    Vector3 diff = point - ray.mOrigin;
-    diff -= ray.mDirection * ray.mDirection.Dot(diff);
+float GetSquareDistance(const Vector3& point, const Line& line, Vector3* nearest) {
+    Vector3 diff = point - line.mOrigin;
+    diff -= line.mDirection * line.mDirection.Dot(diff);
     float distance = diff.GetSquareLength();
     if (nearest != 0) {
         *nearest = point - diff;
@@ -203,10 +203,10 @@ Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const 
 
 // Moves the nearest point of a back until the distance is the radius. -1: parallel or never that near, otherwise bits
 // that tell on which side of the two segments the points are.
-int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segment& b,
-                const Line& rayB, float radius) {
-    Vector3 directionA = rayA.mDirection;
-    Vector3 directionB = rayB.mDirection;
+int fn_80051684(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
+                const Line& lineB, float radius) {
+    Vector3 directionA = lineA.mDirection;
+    Vector3 directionB = lineB.mDirection;
     float cosine = directionA.Dot(directionB);
     if (cosine < 0.0f) {
         directionB = -directionB;
@@ -215,8 +215,8 @@ int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segm
     if ((cosine > 0.0f && fabsf(cosine - 1.0f) < 1e-5f) || (cosine < 0.0f && fabsf(1.0f + cosine) < 1e-5f)) {
         return -1;
     }
-    Vector3 originA = rayA.mOrigin;
-    Vector3 originB = rayB.mOrigin;
+    Vector3 originA = lineA.mOrigin;
+    Vector3 originB = lineB.mOrigin;
     float distance = GetSquareDistance(a, b, &nearest, 0);
     float square = radius * radius;
     if (distance > square) {
@@ -224,7 +224,7 @@ int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segm
     }
     float length = (float)sqrt(square - distance);
     Vector3& start = nearest.mStart;
-    Vector3 back = rayA.mDirection * length;
+    Vector3 back = lineA.mDirection * length;
     start -= back;
     int result = 0;
 
@@ -740,20 +740,20 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
     }
     if (entry != 0) {
         entry->mHitType = 1;
-        Line ray;
-        Line capsuleRay;
-        ray.mDirection = (segment.mEnd - segment.mStart).GetNormalize();
-        capsuleRay.mDirection = (capsule.mEnd - capsule.mStart).GetNormalize();
-        ray.mOrigin = segment.mStart;
-        capsuleRay.mOrigin = capsule.mStart;
-        if (fn_80051684(segmentNearest, segment, ray, capsule, capsuleRay, radius) != -1) {
+        Line line;
+        Line capsuleLine;
+        line.mDirection = (segment.mEnd - segment.mStart).GetNormalize();
+        capsuleLine.mDirection = (capsule.mEnd - capsule.mStart).GetNormalize();
+        line.mOrigin = segment.mStart;
+        capsuleLine.mOrigin = capsule.mStart;
+        if (fn_80051684(segmentNearest, segment, line, capsule, capsuleLine, radius) != -1) {
             entry->mContact = segmentNearest.mStart;
             entry->mPosition = segmentNearest.mStart;
             entry->mContactNormal = (segmentNearest.mStart - segmentNearest.mEnd).GetNormalize();
             return 1;
         }
         Sphere end;
-        if (ray.mDirection.Dot(capsuleRay.mDirection) > 0.0f) {
+        if (line.mDirection.Dot(capsuleLine.mDirection) > 0.0f) {
             end.mRadius = capsule.mRadius;
             end.mCenter = capsule.mStart;
             if (HitSegmentSphere(entry, segment, end)) {
@@ -860,15 +860,15 @@ inline bool IsSegmentInAABB(const Segment& segment, const AABB& bounds) {
     return true;
 }
 
-inline float IntersectAxisPlane(const Line& ray, int axis, float pos, float sign, Vector3* hit) {
+inline float IntersectAxisPlane(const Line& line, int axis, float pos, float sign, Vector3* hit) {
     Vector3 normal(axis == 0 ? sign : 0.0f, axis == 1 ? sign : 0.0f, axis == 2 ? sign : 0.0f);
-    float dot = -ray.mDirection.Dot(normal);
+    float dot = -line.mDirection.Dot(normal);
     if (dot <= 0.0f) {
         return -1.0f;
     }
-    float dist = fabsf(ray.mOrigin[axis] - pos);
+    float dist = fabsf(line.mOrigin[axis] - pos);
     if (hit != 0) {
-        *hit = ray.mDirection * (dist / dot) + ray.mOrigin;
+        *hit = line.mDirection * (dist / dot) + line.mOrigin;
     }
     return dist;
 }
@@ -889,12 +889,12 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
     }
     Vector3 direction = local.mEnd - local.mStart;
     direction.Normalize();
-    Line ray;
-    ray.mOrigin = local.mStart;
-    ray.mDirection = direction;
+    Line line;
+    line.mOrigin = local.mStart;
+    line.mDirection = direction;
     Vector3 hit;
     if (direction.x > 0.0f && local.mStart.x < bounds.mMin.x && local.mEnd.x > bounds.mMin.x) {
-        IntersectAxisPlane(ray, 0, bounds.mMin.x, -1.0f, &hit);
+        IntersectAxisPlane(line, 0, bounds.mMin.x, -1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -908,7 +908,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         }
     }
     if (direction.x < 0.0f && local.mStart.x > bounds.mMax.x && local.mEnd.x < bounds.mMax.x) {
-        IntersectAxisPlane(ray, 0, bounds.mMax.x, 1.0f, &hit);
+        IntersectAxisPlane(line, 0, bounds.mMax.x, 1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -922,7 +922,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         }
     }
     if (direction.y > 0.0f && local.mStart.y < bounds.mMin.y && local.mEnd.y > bounds.mMin.y) {
-        IntersectAxisPlane(ray, 1, bounds.mMin.y, -1.0f, &hit);
+        IntersectAxisPlane(line, 1, bounds.mMin.y, -1.0f, &hit);
         if (hit.x > bounds.mMin.x && hit.x < bounds.mMax.x && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -936,7 +936,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         }
     }
     if (direction.y < 0.0f && local.mStart.y > bounds.mMax.y && local.mEnd.y < bounds.mMax.y) {
-        IntersectAxisPlane(ray, 1, bounds.mMax.y, 1.0f, &hit);
+        IntersectAxisPlane(line, 1, bounds.mMax.y, 1.0f, &hit);
         if (hit.x > bounds.mMin.x && hit.x < bounds.mMax.x && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -950,7 +950,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         }
     }
     if (direction.z > 0.0f && local.mStart.z < bounds.mMin.z && local.mEnd.z > bounds.mMin.z) {
-        IntersectAxisPlane(ray, 2, bounds.mMin.z, -1.0f, &hit);
+        IntersectAxisPlane(line, 2, bounds.mMin.z, -1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.x > bounds.mMin.x && hit.x < bounds.mMax.x) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -964,7 +964,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         }
     }
     if (direction.z < 0.0f && local.mStart.z > bounds.mMax.z && local.mEnd.z < bounds.mMax.z) {
-        IntersectAxisPlane(ray, 2, bounds.mMax.z, 1.0f, &hit);
+        IntersectAxisPlane(line, 2, bounds.mMax.z, 1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.x > bounds.mMin.x && hit.x < bounds.mMax.x) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
@@ -1053,14 +1053,14 @@ bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
             entry->mPosition = nearest + entry->mContactNormal * radius;
             return true;
         }
-        Line rayA;
-        Line rayB;
-        rayA.mDirection = (a.mStart - a.mEnd).GetNormalize();
-        rayB.mDirection = (b.mStart - b.mEnd).GetNormalize();
-        rayA.mOrigin = lineNearest.mStart;
-        rayB.mOrigin = lineNearest.mEnd;
+        Line lineA;
+        Line lineB;
+        lineA.mDirection = (a.mStart - a.mEnd).GetNormalize();
+        lineB.mDirection = (b.mStart - b.mEnd).GetNormalize();
+        lineA.mOrigin = lineNearest.mStart;
+        lineB.mOrigin = lineNearest.mEnd;
         Segment hit;
-        if (fn_80051684(hit, a, rayA, b, rayB, radius) != -1) {
+        if (fn_80051684(hit, a, lineA, b, lineB, radius) != -1) {
             entry->mHitType = 1;
             entry->mPosition = hit.mStart;
             entry->mContactNormal = (hit.mStart - hit.mEnd).GetNormalize();
@@ -1153,8 +1153,8 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
     capsuleSeg.mStart = start;
     capsuleSeg.mEnd = end;
     Segment lineNearest;
-    Line rayA;
-    Line rayB;
+    Line lineA;
+    Line lineB;
     Segment bestHit;
     float cornerDist[3][2];
     int edgeResult[3] = { -1, -1, -1 };
@@ -1179,11 +1179,11 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
         // BUG: compares the square of the distance with the radius.
         if (GetSquareDistance(capsuleSeg, edges[i], 0, &lineNearest) <= radius) {
             hitAny = 1;
-            rayA.mOrigin = lineNearest.mStart;
-            rayB.mOrigin = lineNearest.mEnd;
-            rayA.mDirection = backDir;
-            rayB.mDirection = edgeDir.GetNormalize();
-            edgeResult[i] = fn_80051684(hits[i], capsuleSeg, rayA, edges[i], rayB, radius);
+            lineA.mOrigin = lineNearest.mStart;
+            lineB.mOrigin = lineNearest.mEnd;
+            lineA.mDirection = backDir;
+            lineB.mDirection = edgeDir.GetNormalize();
+            edgeResult[i] = fn_80051684(hits[i], capsuleSeg, lineA, edges[i], lineB, radius);
         }
     }
     if (!hitAny) {

@@ -94,8 +94,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
     for (int i = 0; i < chunk->mMeshNum; i++) {
         GXVtxAttrFmtList formats[GX_VA_MAX_ATTR + 1];
         for (int j = 0; j < GX_VA_MAX_ATTR + 1; j++) {
-            GXVtxAttrFmtList fmt = { GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0 };
-            formats[j] = fmt;
+            GXVtxAttrFmtList attribute = { GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0 };
+            formats[j] = attribute;
         }
 
         GXVtxDescList types[GX_VA_MAX_ATTR + 1];
@@ -108,72 +108,72 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
         if (mesh->mType >= 2) {
             int idx = 0;
             if (mesh->mPositionNo != -1) {
-                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mPositionNo]->mPositions;
+                mesh->mArrays[idx].mData = chunk->mStreams[mesh->mPositionNo]->mPositions;
                 idx++;
             }
             if (mesh->mNormalNo != -1) {
-                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mNormalNo]->mPositions;
+                mesh->mArrays[idx].mData = chunk->mStreams[mesh->mNormalNo]->mPositions;
                 idx++;
             }
             for (int j = 0; j < 2; j++) {
                 if (mesh->mColorNos[j] != -1) {
-                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mColorNos[j]]->mPositions;
+                    mesh->mArrays[idx].mData = chunk->mStreams[mesh->mColorNos[j]]->mPositions;
                     idx++;
                 }
             }
             for (int j = 0; j < 8; j++) {
                 if (mesh->mTexCoordNos[j] != -1) {
-                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mTexCoordNos[j]]->mPositions;
+                    mesh->mArrays[idx].mData = chunk->mStreams[mesh->mTexCoordNos[j]]->mPositions;
                     idx++;
                 }
             }
         } else {
             if (i == 0) {
-                mVertexArrays.Create(chunk->mMeshNum, MEMORY_TAG_6);
+                mStreamArrays.Create(chunk->mMeshNum, MEMORY_TAG_6);
             }
-            StreamArrayDesc* arrays = mVertexArrays[i].mArrays;
+            StreamArrayDesc* arrays = mStreamArrays[i].mArrays;
             for (int j = 0; j < GX_VA_MAX_ATTR + 1; j++) {
                 StreamArrayDesc empty = { GX_VA_NULL, 0, 0 };
                 arrays[j] = empty;
             }
             int idx = 0;
             if (mesh->mPositionNo != -1) {
-                StreamChunk* vtx = chunk->mVertices[mesh->mPositionNo];
-                const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-                GXCompType compType = sCompTypes[fmt->mFormat];
-                int stride = sCompSizes[fmt->mFormat] * 3;
-                formats[idx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, compType, fmt->mFraction };
-                arrays[idx] = (StreamArrayDesc){ GX_VA_POS, vtx->mPositions, stride };
+                StreamChunk* stream = chunk->mStreams[mesh->mPositionNo];
+                const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+                GXCompType compType = sCompTypes[attribute->mFormat];
+                int stride = sCompSizes[attribute->mFormat] * 3;
+                formats[idx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, compType, attribute->mFraction };
+                arrays[idx] = (StreamArrayDesc){ GX_VA_POS, stream->mPositions, stride };
                 idx++;
             }
             if (mesh->mNormalNo != -1) {
-                StreamChunk* vtx = chunk->mVertices[mesh->mNormalNo];
-                const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-                GXCompType compType = sCompTypes[fmt->mFormat];
-                int stride = sCompSizes[fmt->mFormat] * 3;
-                formats[idx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, compType, fmt->mFraction };
-                arrays[idx] = (StreamArrayDesc){ GX_VA_NRM, vtx->mPositions, stride };
+                StreamChunk* stream = chunk->mStreams[mesh->mNormalNo];
+                const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+                GXCompType compType = sCompTypes[attribute->mFormat];
+                int stride = sCompSizes[attribute->mFormat] * 3;
+                formats[idx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, compType, attribute->mFraction };
+                arrays[idx] = (StreamArrayDesc){ GX_VA_NRM, stream->mPositions, stride };
                 idx++;
             }
             for (int j = 0; j < 2; j++) {
                 if (mesh->mColorNos[j] != -1) {
-                    StreamChunk* vtx = chunk->mVertices[mesh->mColorNos[j]];
-                    const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-                    int format = fmt->mFormat;
+                    StreamChunk* stream = chunk->mStreams[mesh->mColorNos[j]];
+                    const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+                    int format = attribute->mFormat;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
-                                                       sCompTypes[format], fmt->mFraction };
-                    arrays[idx] = (StreamArrayDesc){ (GXAttr)(GX_VA_CLR0 + j), vtx->mPositions, sCompSizes[format] };
+                                                       sCompTypes[format], attribute->mFraction };
+                    arrays[idx] = (StreamArrayDesc){ (GXAttr)(GX_VA_CLR0 + j), stream->mPositions, sCompSizes[format] };
                     idx++;
                 }
             }
             for (int j = 0; j < 8; j++) {
                 if (mesh->mTexCoordNos[j] != -1) {
-                    StreamChunk* vtx = chunk->mVertices[mesh->mTexCoordNos[j]];
-                    const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-                    int format = fmt->mFormat;
+                    StreamChunk* stream = chunk->mStreams[mesh->mTexCoordNos[j]];
+                    const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+                    int format = attribute->mFormat;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
-                                                       sCompTypes[format], fmt->mFraction };
-                    arrays[idx] = (StreamArrayDesc){ (GXAttr)(GX_VA_TEX0 + j), vtx->mPositions, sCompSizes[format] * 2 };
+                                                       sCompTypes[format], attribute->mFraction };
+                    arrays[idx] = (StreamArrayDesc){ (GXAttr)(GX_VA_TEX0 + j), stream->mPositions, sCompSizes[format] * 2 };
                     idx++;
                 }
             }
@@ -181,7 +181,7 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
             arrays[idx] = endArr;
         }
 
-        StreamDescriptorChunk* desc = mesh->mLayout;
+        StreamDescriptorChunk* desc = mesh->mDescriptor;
         for (int j = 0; j < desc->mAttributeNum; j++) {
             GXAttrType attrType = desc->mAttributes[j].mFormat == STREAM_FORMAT_U8 ? GX_INDEX8 : GX_INDEX16;
             switch (desc->mAttributes[j].mType) {
@@ -214,32 +214,32 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
 
         int fmtIdx = 0;
         if (mesh->mPositionNo != -1) {
-            StreamChunk* vtx = chunk->mVertices[mesh->mPositionNo];
-            const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sCompTypes[fmt->mFormat], fmt->mFraction };
+            StreamChunk* stream = chunk->mStreams[mesh->mPositionNo];
+            const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sCompTypes[attribute->mFormat], attribute->mFraction };
             fmtIdx++;
         }
         if (mesh->mNormalNo != -1) {
-            StreamChunk* vtx = chunk->mVertices[mesh->mNormalNo];
-            const StreamAttribute* fmt = vtx->mLayout->mAttributes;
-            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sCompTypes[fmt->mFormat], fmt->mFraction };
+            StreamChunk* stream = chunk->mStreams[mesh->mNormalNo];
+            const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sCompTypes[attribute->mFormat], attribute->mFraction };
             fmtIdx++;
         }
         for (int j = 0; j < 2; j++) {
             if (mesh->mColorNos[j] != -1) {
-                StreamChunk* vtx = chunk->mVertices[mesh->mColorNos[j]];
-                const StreamAttribute* fmt = vtx->mLayout->mAttributes;
+                StreamChunk* stream = chunk->mStreams[mesh->mColorNos[j]];
+                const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
-                                                      sCompTypes[fmt->mFormat], fmt->mFraction };
+                                                      sCompTypes[attribute->mFormat], attribute->mFraction };
                 fmtIdx++;
             }
         }
         for (int j = 0; j < 8; j++) {
             if (mesh->mTexCoordNos[j] != -1) {
-                StreamChunk* vtx = chunk->mVertices[mesh->mTexCoordNos[j]];
-                const StreamAttribute* fmt = vtx->mLayout->mAttributes;
+                StreamChunk* stream = chunk->mStreams[mesh->mTexCoordNos[j]];
+                const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
-                                                      sCompTypes[fmt->mFormat], fmt->mFraction };
+                                                      sCompTypes[attribute->mFormat], attribute->mFraction };
                 fmtIdx++;
             }
         }
@@ -281,8 +281,8 @@ Matrix3x4* LH_Model::GetInverseBind() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mInverseBind.GetData() : 0;
 }
 
-const StreamArrayDesc* LH_Model::GetVertexArrays(int meshNo) const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mVertexArrays[meshNo].mArrays : 0;
+const StreamArrayDesc* LH_Model::GetStreamArrays(int meshNo) const {
+    return mCore != 0 ? ((LoadModel*)mCore)->mStreamArrays[meshNo].mArrays : 0;
 }
 
 const VertexDescriptor* LH_Model::GetVertexDescriptor(int meshNo) const {

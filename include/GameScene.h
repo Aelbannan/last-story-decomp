@@ -262,7 +262,7 @@ public:
     int mUnk138;                                        // +0x138, -1, only set by the constructor
     float mUnk13C;                                      // +0x13C, 1, only set by the constructor
     const gs::BgmBox* mBgmBox;                          // +0x140, box that has set the music
-    const db::MapIDTable* mMapConfig;                   // +0x144
+    const db::MapIDTable* mMapIdTable;                  // +0x144
     atn::SimpleArray<gs::CharaTeam> mFriendTeamList;    // +0x148, teams of the friends
     atn::SimpleArray<gs::CharaTeam> mEnemyTeamList;     // +0x150, teams of the enemies
     atn::SimpleArray<gs::PointGroup<gs::MovePoint> > mMovePointGroupList;  // +0x158

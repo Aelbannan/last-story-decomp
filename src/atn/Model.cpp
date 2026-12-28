@@ -253,7 +253,7 @@ int ModelBase::IsLoading() {
             }
             CreateNodeBuffers();
             if (IsOccluderOrInverted()) {
-                if (mLod[0].mChunk != 0 && mLod[0].mChunk->mPalette->mMatrixCount != 1) {
+                if (mLod[0].mChunk != 0 && mLod[0].mChunk->mMatrixChunk->mMatrixCount != 1) {
                     char text[256];
                     sprintf(text, "WARNING Occlusion '%s' was build with motion\n", GetName());
                     text[255] = 0;
@@ -580,7 +580,7 @@ void ModelBase::CreateNodeBuffers() {
         sprintf(text, "Model %s: too many nodes (%d, max %d)", GetName(), lod.mChunk->mNodeCount, 128);
         ErrorMessage::instance_->AddError(text);
     }
-    unsigned int drawMtxSize = (lod.mChunk->mPalette->mMatrixCount * sizeof(Matrix3x4) + 31) & ~31;
+    unsigned int drawMtxSize = (lod.mChunk->mMatrixChunk->mMatrixCount * sizeof(Matrix3x4) + 31) & ~31;
     mDrawMtx = (Matrix3x4*)MemoryManager::Instance()->Alloc(drawMtxSize, 32, MEMORY_TAG_9, "", "", 0);
     mNodeVariationNo.Create(lod.mChunk->mNodeCount, MEMORY_TAG_6);
     mNodeVisible.Create(lod.mChunk->mNodeCount, MEMORY_TAG_6);
@@ -661,11 +661,11 @@ void ModelBase::DrawRegister() {
     }
 }
 
-void ModelBase::Prerender(RenderManager* pParam) {
+void ModelBase::Prerender(RenderManager* render) {
     if (mLoadStep == 8) {
-        UpdateVisible(pParam);
+        UpdateVisible(render);
         if (mIsVisible) {
-            CalcDrawMatrices(pParam->mCamera.mViewMtx, mLod[GetPose().mLodNo].mNodeRemap.GetData());
+            CalcDrawMatrices(render->mCamera.mViewMtx, mLod[GetPose().mLodNo].mNodeRemap.GetData());
         }
         if (mHasMaterialAnimation) {
             UpdateMaterialAnimations();
@@ -673,20 +673,20 @@ void ModelBase::Prerender(RenderManager* pParam) {
     }
 }
 
-void ModelBase::UpdateVisible(RenderManager* pParam) {
+void ModelBase::UpdateVisible(RenderManager* render) {
     Sphere sphere = GetBoundSphere();
     mIsVisible = mTreeHandle.mTree != 0 && mTreeHandle.mNode != 0 ? mTreeHandle.mTree->IsVisible(mTreeHandle.mNode) : 1;
-    if (mIsVisible && !pParam->mCamera.mFrustum.IsInside(sphere)) {
+    if (mIsVisible && !render->mCamera.mFrustum.IsInside(sphere)) {
         mIsVisible = 0;
         if (mHasShadowLod && mUseShadowLod) {
             Sphere shadowSphere = GetShadowSphere();
-            if (pParam->mCamera.mFrustum.IsInside(shadowSphere)) {
+            if (render->mCamera.mFrustum.IsInside(shadowSphere)) {
                 mIsVisible = 1;
             }
         }
     }
     if (mIsVisible && !IsOccluderOrInverted()) {
-        if (RenderConfig::instance_->mOcclusionEnabled != 0 && pParam->GetKind() != 0 &&
+        if (RenderConfig::instance_->mOcclusionEnabled != 0 && render->GetKind() != 0 &&
             (mAttributes & ATTRIBUTE_2000000) != ATTRIBUTE_2000000) {
             AABB box;
             if (IsNotUnk1()) {
@@ -698,7 +698,7 @@ void ModelBase::UpdateVisible(RenderManager* pParam) {
             mIsVisible = RenderManager::instance_->IsBoxVisible(box);
         }
     } else if (mIsVisible && IsOccluderOrInverted()) {
-        if (pParam->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mOcclusionCullDist) {
+        if (render->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mOcclusionCullDist) {
             mIsVisible = 0;
         } else {
             AABB screen = GetBoundBox().ProjectWorldToScreen();
@@ -714,58 +714,58 @@ void ModelBase::UpdateVisible(RenderManager* pParam) {
         Sphere reflected;
         reflected.mCenter = sphere.mCenter * GetScene()->mReflectMatrix;
         reflected.mRadius = sphere.mRadius;
-        if (pParam->mCamera.mFrustum.IsInside(reflected)) {
+        if (render->mCamera.mFrustum.IsInside(reflected)) {
             mIsVisible = 1;
         }
     }
     if (mIsVisible && TestAttribute(ATTRIBUTE_40000)) {
-        pParam->mReflectionEnabled = 1;
+        render->mReflectionEnabled = 1;
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
         mIsVisible = 1;
     }
 }
 
-inline void ModelBase::RenderVisible(RenderManager* pParam) {
+inline void ModelBase::RenderVisible(RenderManager* render) {
     int lodNo = mPose.mLodNo;
     Sphere sphere = GetBoundSphere();
-    if (pParam->GetKind() == 3 || pParam->GetKind() == 4) {
+    if (render->GetKind() == 3 || render->GetKind() == 4) {
         int lodBias = RenderConfig::instance_->mLodBias;
         mPose.mLodNo += lodBias;
         if (mPose.mLodNo >= mLodNum) {
             mPose.mLodNo = mLodNum - 1;
         }
     }
-    Matrix3x4 view = pParam->mCamera.mViewMtx;
-    if (TestAttribute(ATTRIBUTE_REFLECT) && pParam->mKind == 4) {
+    Matrix3x4 view = render->mCamera.mViewMtx;
+    if (TestAttribute(ATTRIBUTE_REFLECT) && render->mKind == 4) {
         view = view * GetScene()->GetReflectMatrix();
     }
-    if (pParam->mKind != 10) {
+    if (render->mKind != 10) {
         UpdateDrawMatrices(view);
     }
-    DrawMeshes(pParam);
+    DrawMeshes(render);
     const int* remap = mLod[mPose.mLodNo].mNodeRemap.GetData();
-    if (pParam->mKind == 10) {
+    if (render->mKind == 10) {
         CalcMatrixStack(0, 0);
-        CalcDrawMatrices(pParam->mCamera.mViewMtx, remap);
+        CalcDrawMatrices(render->mCamera.mViewMtx, remap);
     }
     mPose.mLodNo = lodNo;
 }
 
-void ModelBase::Render(RenderManager* pParam) {
+void ModelBase::Render(RenderManager* render) {
     if (mLoadStep == 8 && mIsVisible) {
-        RenderVisible(pParam);
+        RenderVisible(render);
     }
 }
 
-void ModelBase::DrawMeshes(RenderManager* pParam) {
+void ModelBase::DrawMeshes(RenderManager* render) {
     Pose& pose = GetPose();
     Lod* lod = &mLod[pose.mLodNo];
     if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
         lod = &mShadowLod;
     }
     const int* remap = lod->mNodeRemap.GetData();
-    if (pParam->mKind == 10) {
+    if (render->mKind == 10) {
         static float sColorStep = 0.01f;
         static float sColorDirection = 1.0f;
         static float sColorRate;
@@ -783,10 +783,10 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
         materialSet = current;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
-    if (pParam->mKind == 5) {
+    if (render->mKind == 5) {
         materialSet = mOutlineColorMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
-    } else if (pParam->mKind == 10) {
+    } else if (render->mKind == 10) {
         materialSet = mOutlineMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
@@ -986,53 +986,53 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
         lod = &mShadowLod;
     }
     bool fits = pose.mNodeMtx.size() * sizeof(Matrix3x4) <= 0x1800;
-    const MatrixChunk* palette = lod->mChunk->mPalette;
+    const MatrixChunk* matrixChunk = lod->mChunk->mMatrixChunk;
     const Matrix3x4* nodeMtx = pose.mNodeMtx.GetData();
     const Matrix3x4* inverseBind = lod->mHandle.GetInverseBind();
     Matrix3x4* out = mDrawMtx;
-    DCZeroRange(out, palette->mMatrixCount * sizeof(Matrix3x4));
+    DCZeroRange(out, matrixChunk->mMatrixCount * sizeof(Matrix3x4));
     Matrix3x4* work = (Matrix3x4*)OS_CACHE_BASE;
     if (fits) {
         if (remap != 0) {
             CalcPaletteMatrices(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, &mCacheView);
-            for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].GetPreMultiplied(mCacheView);
+            for (int i = 0; i < matrixChunk->mWeight1Count; i++) {
+                *out = nodeMtx[remap[matrixChunk->mWeight1s[i].mNodeNo]].GetPreMultiplied(mCacheView);
                 out++;
             }
         } else {
             CalcPaletteMatrices(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), &mCacheView);
-            for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[palette->mRigids[i].mNodeNo].GetPreMultiplied(mCacheView);
+            for (int i = 0; i < matrixChunk->mWeight1Count; i++) {
+                *out = nodeMtx[matrixChunk->mWeight1s[i].mNodeNo].GetPreMultiplied(mCacheView);
                 out++;
             }
         }
-        if (palette->mBlend2Count != 0 || palette->mBlend3Count != 0 || palette->mBlend4Count != 0) {
-            CalcBlendPalette(out, work, palette->mBlend2s, palette->mBlend2Count);
-            out += palette->mBlend2Count;
-            CalcBlendPalette(&out, work, palette->mBlend3s, palette->mBlend3Count);
-            out += palette->mBlend3Count;
-            BlendMatrices(out, work, palette->mBlend4s, palette->mBlend4Count);
+        if (matrixChunk->mWeight2Count != 0 || matrixChunk->mWeight3Count != 0 || matrixChunk->mWeight4Count != 0) {
+            CalcBlendPalette(out, work, matrixChunk->mWeight2s, matrixChunk->mWeight2Count);
+            out += matrixChunk->mWeight2Count;
+            CalcBlendPalette(&out, work, matrixChunk->mWeight3s, matrixChunk->mWeight3Count);
+            out += matrixChunk->mWeight3Count;
+            BlendMatrices(out, work, matrixChunk->mWeight4s, matrixChunk->mWeight4Count);
         }
     } else {
         if (remap != 0) {
             CalcPaletteRemapped(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, mCacheView);
-            for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].GetPreMultiplied(mCacheView);
+            for (int i = 0; i < matrixChunk->mWeight1Count; i++) {
+                *out = nodeMtx[remap[matrixChunk->mWeight1s[i].mNodeNo]].GetPreMultiplied(mCacheView);
                 out++;
             }
         } else {
             CalcPalette(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), mCacheView);
-            for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[palette->mRigids[i].mNodeNo].GetPreMultiplied(mCacheView);
+            for (int i = 0; i < matrixChunk->mWeight1Count; i++) {
+                *out = nodeMtx[matrixChunk->mWeight1s[i].mNodeNo].GetPreMultiplied(mCacheView);
                 out++;
             }
         }
-        if (palette->mBlend2Count != 0 || palette->mBlend3Count != 0 || palette->mBlend4Count != 0) {
-            BlendMatrices(out, work, palette->mBlend2s, palette->mBlend2Count);
-            out += palette->mBlend2Count;
-            BlendMatrices(out, work, palette->mBlend3s, palette->mBlend3Count);
-            out += palette->mBlend3Count;
-            BlendMatrices(out, work, palette->mBlend4s, palette->mBlend4Count);
+        if (matrixChunk->mWeight2Count != 0 || matrixChunk->mWeight3Count != 0 || matrixChunk->mWeight4Count != 0) {
+            BlendMatrices(out, work, matrixChunk->mWeight2s, matrixChunk->mWeight2Count);
+            out += matrixChunk->mWeight2Count;
+            BlendMatrices(out, work, matrixChunk->mWeight3s, matrixChunk->mWeight3Count);
+            out += matrixChunk->mWeight3Count;
+            BlendMatrices(out, work, matrixChunk->mWeight4s, matrixChunk->mWeight4Count);
         }
     }
 }
@@ -1047,8 +1047,8 @@ void ModelBase::UpdateDrawMatrices(const Matrix3x4& view) {
         PSMTXConcat(view.m, change.m, change.m);
         mCacheView = view;
         Matrix3x4* drawMtx = mDrawMtx;
-        if (mLod[0].mChunk->mPalette->mMatrixCount > 1) {
-            PSMTXConcatArray(change.m, drawMtx->m, drawMtx->m, mLod[0].mChunk->mPalette->mMatrixCount);
+        if (mLod[0].mChunk->mMatrixChunk->mMatrixCount > 1) {
+            PSMTXConcatArray(change.m, drawMtx->m, drawMtx->m, mLod[0].mChunk->mMatrixChunk->mMatrixCount);
         } else {
             PSMTXConcat(change.m, drawMtx->m, drawMtx->m);
         }

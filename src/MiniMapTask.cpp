@@ -396,34 +396,34 @@ void MiniMapTask::RemoveCharaIcon(CharaTask* chara) {
     }
 }
 
-void MiniMapTask::Prerender(atn::RenderManager* pParam) {
-    atn::Camera camera(pParam->GetCamera());
-    pParam->SetCamera(mCamera);
-    mModel.Prerender(pParam);
-    pParam->SetCamera(camera);
+void MiniMapTask::Prerender(atn::RenderManager* render) {
+    atn::Camera camera(render->GetCamera());
+    render->SetCamera(mCamera);
+    mModel.Prerender(render);
+    render->SetCamera(camera);
 }
 
 // Draws the map in the middle of the frame buffer, copies it and draws it again through the mask.
-void MiniMapTask::Render(atn::RenderManager* pParam) {
+void MiniMapTask::Render(atn::RenderManager* render) {
     if (GetDrawAll()) {
-        RenderWholeMap(pParam);
+        RenderWholeMap(render);
         return;
     }
 
-    atn::Camera camera(pParam->GetCamera());
-    pParam->SetCamera(mCamera);
+    atn::Camera camera(render->GetCamera());
+    render->SetCamera(mCamera);
     atn::GraphicsDevice::Order()->SetProjectionMatrixOrtho(mCamera.GetProjectionMtx());
     int width = atn::GraphicsDevice::Order()->GetWidth();
     int height = atn::GraphicsDevice::Order()->GetHeight();
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetPassMask();
-    pParam->CopyFrameBuffer(1);
+    render->CopyFrameBuffer(1);
     atn::GraphicsDevice::Order()->SetScissor((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetPassMask(flags & ~2);
-    mModel.Render(pParam);
+    mModel.Render(render);
     if (mModel.IsUnk004_10()) {
         layer->SetPassMask(flags & ~1);
-        mModel.Render(pParam);
+        mModel.Render(render);
     }
     atn::GraphicsDevice::Order()->ResetViewport();
     atn::GraphicsDevice::Order()->ResetScissor();
@@ -447,8 +447,8 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    atn::GraphicsDevice::Order()->LoadTexObj(pParam->GetFrameBuffer().GetTexObj(), 0);
-    pParam->DrawFullScreen();
+    atn::GraphicsDevice::Order()->LoadTexObj(render->GetFrameBuffer().GetTexObj(), 0);
+    render->DrawFullScreen();
 
     atn::DrawHelper::TextureVertex vertices[4];
     float min = 0.0f;
@@ -468,12 +468,12 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     command.mMask = mBaseMask.GetTexObj();
     command.mZWrite = false;
     command.mBlendMode = 0;
-    command.Render(pParam);
+    command.Render(render);
 
     atn::PostFxManager::GetInstance()->FreeBuffers();
     atn::GraphicsDevice::Order()->SetDefaultState();
     layer->SetPassMask(flags);
-    pParam->SetCamera(camera);
+    render->SetCamera(camera);
     atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 

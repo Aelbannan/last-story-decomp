@@ -275,7 +275,7 @@ int ControlChant::Execute() {
         result = 1;
     }
     if (result != 0 && mMagicNext && UsesTension(mOwner->mSkill) &&
-        !GameTask::instance_->RequestFinishCamera(mOwner)) {
+        !GameTask::instance_->RequestActionCamera(mOwner)) {
         result = 0;
     }
     return result;

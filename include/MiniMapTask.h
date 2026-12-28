@@ -28,8 +28,8 @@ public:
     virtual void Draw();                               // 0x804A894C
     virtual int GetRenderType();                       // 0x804AC3E8, calls the same method of mModel
     virtual void VFunc05();                            // 0x804AC3F8, calls the same method of mModel
-    virtual void Prerender(atn::RenderManager* pParam);  // 0x804AB060
-    virtual void Render(atn::RenderManager* pParam);   // 0x804ABA2C
+    virtual void Prerender(atn::RenderManager* render);  // 0x804AB060
+    virtual void Render(atn::RenderManager* render);   // 0x804ABA2C
 
     static MiniMapTask* SetTask(atn::Task* parent, const char* name);  // 0x804A7EA4, name descriptive: creates the task, 0 without a parent
 

@@ -184,10 +184,10 @@ void Em202_01_BSpider::LoopExecute() {
                         switch (rand() % 8 + 1) {
                             case 6:
                             case 7:
-                                StartAction6(mTarget);
+                                StartCrow(mTarget);
                                 break;
                             case 8:
-                                StartAction8(mTarget);
+                                StartTackle(mTarget);
                                 break;
                         }
                     }
@@ -378,11 +378,11 @@ void Em202_01_BSpider::UpdateTurn() {
                 mActionMode = ACTION_MODE_NORMAL;
                 break;
             case 6:
-                StartAction6(mTurnTarget);
+                StartCrow(mTurnTarget);
                 break;
             case 7:
             case 8:
-                StartAction8(mTurnTarget);
+                StartTackle(mTurnTarget);
                 break;
             case 10:
                 StartNeedle(mTurnTarget);
@@ -419,7 +419,7 @@ void Em202_01_BSpider::ControlDead() {
     }
 }
 
-void Em202_01_BSpider::StartAction6(CharaTask* target) {
+void Em202_01_BSpider::StartCrow(CharaTask* target) {
     if (!StartTurn(target, 6)) {
         ResetAction();
         mActionMode = ACTION_MODE_CROW;
@@ -438,7 +438,7 @@ void Em202_01_BSpider::StartAction6(CharaTask* target) {
     }
 }
 
-void Em202_01_BSpider::StartAction8(CharaTask* target) {
+void Em202_01_BSpider::StartTackle(CharaTask* target) {
     if (!StartTurn(target, 8)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;

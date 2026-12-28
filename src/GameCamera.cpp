@@ -1485,11 +1485,11 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     atn::Vector3 horizontal(direction.x, 0.0f, direction.z);
     if (horizontal.GetSquareLength() > 0.00001f) {
         horizontal.Normalize();
-        atn::Line ray;
-        ray.mOrigin = position;
-        ray.mDirection = horizontal;
+        atn::Line line;
+        line.mOrigin = position;
+        line.mDirection = horizontal;
         atn::Vector3 nearest;
-        atn::GetSquareDistance(center, ray, &nearest);
+        atn::GetSquareDistance(center, line, &nearest);
         start = nearest;
         end = position;
         if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
@@ -1698,11 +1698,11 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     atn::Vector3 horizontal(direction.x, 0.0f, direction.z);
     if (horizontal.GetSquareLength() > 0.00001f) {
         horizontal.Normalize();
-        atn::Line ray;
-        ray.mOrigin = position;
-        ray.mDirection = horizontal;
+        atn::Line line;
+        line.mOrigin = position;
+        line.mDirection = horizontal;
         atn::Vector3 nearest;
-        atn::GetSquareDistance(center, ray, &nearest);
+        atn::GetSquareDistance(center, line, &nearest);
         start = nearest;
         end = position;
         if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {

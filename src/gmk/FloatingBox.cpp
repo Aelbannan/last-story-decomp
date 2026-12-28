@@ -119,7 +119,7 @@ void FloatingBox::LoopExecute() {
         if (diff.GetSquareLength() < 1.5f * (halfSize.z * halfSize.z)) {
             atn::Sphere sphere = player->GetColliSphere(player->GetPosition());
             sphere.mCenter.y -= 5.0f;
-            if (atn::IsOverlap(sphere, mColli.GetBound())) {
+            if (atn::IsOverlap(sphere, mColli.GetBox())) {
                 hit = true;
             }
         }

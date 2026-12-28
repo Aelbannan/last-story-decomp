@@ -66,7 +66,7 @@ AudioDevice::AudioDevice()
     : mIsOpen(0), mHeader(0), mLabelData(0), mPlayerBuffer(0), mStreamBuffer(0), mCommonHeapBuffer(0),
       mCommonHeapSize(0), mHeapBuffer(0), mExtraHeapBuffer(0), mExtraHeapSize(0x1E000), m3dManagerBuffer(0), mIsLoadingExtra(0), mReverbEnabled(0),
       mReverbOffMask(0), mReverbId(0), mLastReverbId(0), mReverbBuffer(0), mReverbBufferSize(0), mIsCompressorOn(1),
-      mHasSoundRows(0), mUnk8E4(0) {
+      mHasSoundInfos(0), mUnk8E4(0) {
     gStreamDirFlags = new (MEMORY_TAG_10, "", "", 0) unsigned int[0x200];
     memset(gStreamDirFlags, 0, 0x800);
     gStreamDirectory = new (MEMORY_TAG_10, "", "", 0) char[0x100];
@@ -88,8 +88,8 @@ int AudioDevice::Open(const char* name) {
     if (mIsOpen != 0) {
         Close();
     }
-    mSource.mLang = GetSubLanguage();
-    mSource.mPath = name;
+    mInitData.mLang = GetSubLanguage();
+    mInitData.mPath = name;
     AIInit(0);
     AXInit();
     nw4r::snd::SoundSystem::InitSoundSystem(4, 3);
@@ -117,7 +117,7 @@ int AudioDevice::Open(const char* name) {
     mHeader = MemoryManager::Instance()->AllocFromMem2(headerSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
     mArchive.LoadHeader(mHeader, headerSize);
     mFileInfo = mArchive.GetFileInfo();
-    if (mHasSoundRows == 0) {
+    if (mHasSoundInfos == 0) {
         unsigned int labelSize = mArchive.GetLabelStringDataSize();
         mLabelData = MemoryManager::Instance()->AllocFromMem2(labelSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
         mArchive.LoadLabelStringData(mLabelData, labelSize);
@@ -169,8 +169,8 @@ void AudioDevice::Close() {
     FreeBuffer(mPlayerBuffer);
     FreeBuffer(mStreamBuffer);
     FreeBuffer(m3dManagerBuffer);
-    mSoundRows.clear();
-    mHasSoundRows = 0;
+    mSoundInfos.clear();
+    mHasSoundInfos = 0;
     mSoundNames.clear();
     mUnk8F4.clear();
     if (mUnk8E4 != 0) {
@@ -625,9 +625,9 @@ bool AudioDevice::IsStreamSound(unsigned int sound) {
 
 // 0x80049B74
 unsigned int AudioDevice::GetSoundId(const char* name) {
-    if (mHasSoundRows != 0) {
-        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
-        if (it != mSoundRows.end()) {
+    if (mHasSoundInfos != 0) {
+        SoundInfoMap::iterator it = mSoundInfos.find(crc32(name));
+        if (it != mSoundInfos.end()) {
             return it->second.mId + 1;
         }
         return 0;
@@ -640,9 +640,9 @@ unsigned int AudioDevice::GetSoundId(const char* name) {
 
 // 0x80049C3C
 int AudioDevice::IsFxSendOff(const char* name) {
-    if (mHasSoundRows != 0) {
-        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
-        if (it != mSoundRows.end()) {
+    if (mHasSoundInfos != 0) {
+        SoundInfoMap::iterator it = mSoundInfos.find(crc32(name));
+        if (it != mSoundInfos.end()) {
             return it->second.mIsFxSendOff;
         }
     }
@@ -651,7 +651,7 @@ int AudioDevice::IsFxSendOff(const char* name) {
 
 // 0x80049CDC
 const char* AudioDevice::GetSoundName(unsigned int sound) const {
-    if (mHasSoundRows != 0) {
+    if (mHasSoundInfos != 0) {
         NameMap::const_iterator it = mSoundNames.find(sound - 1);
         if (it != mSoundNames.end()) {
             return it->second;
@@ -666,9 +666,9 @@ const char* AudioDevice::GetSoundName(unsigned int sound) const {
 
 // 0x80049D74
 unsigned int AudioDevice::GetBankId(const char* name) {
-    if (mHasSoundRows != 0) {
-        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
-        if (it != mSoundRows.end()) {
+    if (mHasSoundInfos != 0) {
+        SoundInfoMap::iterator it = mSoundInfos.find(crc32(name));
+        if (it != mSoundInfos.end()) {
             return it->second.mId + 1;
         }
         return 0;
@@ -771,7 +771,7 @@ void AudioDevice::SetCompressor(int isOn) {
 
 // 0x8004A3FC
 void AudioDevice::ReadSoundTable(const char* path) {
-    if (mHasSoundRows != 0) {
+    if (mHasSoundInfos != 0) {
         return;
     }
     int size = 0;
@@ -787,12 +787,12 @@ void AudioDevice::ReadSoundTable(const char* path) {
             gStreamDirFlags[number / 32] |= 1 << (number % 32);
         }
         int last = atoi(csv.GetNextCell());
-        SoundInfo& row = mSoundRows[crc32(name)];
-        row.mId = id;
-        row.mIsFxSendOff = last;
+        SoundInfo& info = mSoundInfos[crc32(name)];
+        info.mId = id;
+        info.mIsFxSendOff = last;
     } while (csv.NextLine());
     Loader::sInstance->FreeFile(buffer);
-    mHasSoundRows = 1;
+    mHasSoundInfos = 1;
 }
 
 // 0x8004A660

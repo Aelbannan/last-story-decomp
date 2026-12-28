@@ -15,12 +15,12 @@ public:
     VideoTHP(const char* name);  // 0x800DCA70
     virtual ~VideoTHP();         // 0x800DCC54
 
-    virtual void Render(RenderManager* pParam);  // 0x800DCE20
+    virtual void Render(RenderManager* render);  // 0x800DCE20
     // 0x800DD1E4
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
         return 1;
     }
-    virtual void Prerender(RenderManager* pParam);  // 0x800DD178
+    virtual void Prerender(RenderManager* render);  // 0x800DD178
     virtual void Open();                            // 0x800DCCE0
     virtual void Close();                           // 0x800DCDA0
     virtual void DrawRegister();                    // 0x800DCE0C

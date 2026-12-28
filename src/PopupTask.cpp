@@ -259,7 +259,7 @@ void PopupTask::Draw() {
             size *= 0.75f;
         }
         float scale = 1.0f;
-        if (GameTask::instance_->mFinishCamera.mIsRunning != 0 && (text->mType == 0 || text->mType == 4)) {
+        if (GameTask::instance_->mActionCamera.mIsRunning != 0 && (text->mType == 0 || text->mType == 4)) {
             scale *= 2.0f;
         }
         size *= scale;

@@ -241,7 +241,7 @@ void Em101ElderZesya::ReadParameter() {
                 }
             } else if (strcmp(cell, "LittleID") == 0) {
                 EnemyManager* manager = EnemyManager::instance_;
-                mLittle = static_cast<Em101LittleZesya*>(manager->FindByField58(::atoi(csv.GetNextCell())));
+                mLittle = static_cast<Em101LittleZesya*>(manager->FindByScriptId(::atoi(csv.GetNextCell())));
                 mLittle->mElder = this;
             } else if (strcmp(cell, "NormalAttackID") == 0) {
                 mNormalAttack = db::GetSkill(::atoi(csv.GetNextCell()));

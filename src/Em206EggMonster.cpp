@@ -33,7 +33,7 @@
 
 // Argument of 0x805B40F8, an order for one team. The names are descriptive.
 struct TeamOrder : gs::Command {
-    int mSide;      // +0x08, compared with TeamAIManager::Team::mSide
+    int mSide;      // +0x08, compared with TeamAI::mSide
     int mTeamId;    // +0x0C
     int mUnk10;     // +0x10, never read
     int mUnk14;     // +0x14, only cleared
@@ -167,7 +167,7 @@ void Em206EggMonster::LoopExecute() {
     if (mQueryStep == 0) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                EnemyTask* enemy = EnemyManager::instance_->FindByField58(sEnemyGroups[i].mEnemyId[j]);
+                EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(sEnemyGroups[i].mEnemyId[j]);
                 if (enemy != 0) {
                     enemy->Deactivate();
                 }
@@ -1044,17 +1044,17 @@ void Em206EggMonster::CallEnemies() {
     const gs::WarpPoint* point = GameTask::instance_->FindPoint(sEnemyGroups[mEnemyGroupIndex].mEnemyId[0]);
     if (point != 0) {
         position = point->mPosition + offset;
-        ReviveEnemy(EnemyManager::instance_->FindByField58(sEnemyGroups[mEnemyGroupIndex].mEnemyId[0]), position);
+        ReviveEnemy(EnemyManager::instance_->FindByScriptId(sEnemyGroups[mEnemyGroupIndex].mEnemyId[0]), position);
     }
     point = GameTask::instance_->FindPoint(sEnemyGroups[mEnemyGroupIndex].mEnemyId[1]);
     if (point != 0) {
         position = point->mPosition + offset;
-        ReviveEnemy(EnemyManager::instance_->FindByField58(sEnemyGroups[mEnemyGroupIndex].mEnemyId[1]), position);
+        ReviveEnemy(EnemyManager::instance_->FindByScriptId(sEnemyGroups[mEnemyGroupIndex].mEnemyId[1]), position);
     }
     point = GameTask::instance_->FindPoint(sEnemyGroups[mEnemyGroupIndex].mEnemyId[2]);
     if (point != 0) {
         position = point->mPosition + offset;
-        ReviveEnemy(EnemyManager::instance_->FindByField58(sEnemyGroups[mEnemyGroupIndex].mEnemyId[2]), position);
+        ReviveEnemy(EnemyManager::instance_->FindByScriptId(sEnemyGroups[mEnemyGroupIndex].mEnemyId[2]), position);
     }
     TeamOrder order;
     order.mSide = 2;

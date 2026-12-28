@@ -1706,7 +1706,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     param.mMDef += mGrowth.mMDef;
     param.mAgi += mGrowth.mAgi;
     param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
-    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipment[playerType];
+    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
     if (playerType == 3) {
         int weapon0 = equipment.mWeapon[0].mNumber;
         if (kind0 == 1 && slot0 == 0) {

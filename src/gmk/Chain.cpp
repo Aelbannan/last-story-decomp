@@ -117,11 +117,11 @@ void Chain::LoopExecute() {
         if (mPoint->mIntParams[0] == 0) {
             mChara = PlayerManager::instance_->GetCharaTop();
         } else if (mPoint->mIntParams[0] == 1) {
-            mChara = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = NpcManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
         } else if (mPoint->mIntParams[0] == 2) {
-            mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = EnemyManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
         } else if (mPoint->mIntParams[0] == 3) {
-            mChara = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = PlayerManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
         }
 
         if (mChara == 0 || !mChara->IsQueriedTask() || mChara->IsFreezeTask()) {

@@ -25,8 +25,8 @@ public:
     void RemoveChara(T* task);
     void DeleteAll();
     T* GetCharaBottom();
-    T* FindByField50(int value);
-    T* FindByField58(int value);
+    T* FindByCharaId(int value);
+    T* FindByScriptId(int value);
     T* GetIndexChara(int index);
     T* FindByKey(int key);
 

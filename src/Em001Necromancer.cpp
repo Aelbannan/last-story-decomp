@@ -173,7 +173,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            CharaTask* chara = EnemyManager::Order()->FindByField58(id);
+                            CharaTask* chara = EnemyManager::Order()->FindByScriptId(id);
                             if (chara != 0) {
                                 mReinforceChara.push_back(chara);
                             }
@@ -190,7 +190,7 @@ bool Em001Necromancer::Query() {
                         do {
                             id = atn::atoi(csv.GetNextCell());
                             Em001Necromancer* chara =
-                                static_cast<Em001Necromancer*>(EnemyManager::Order()->FindByField58(id));
+                                static_cast<Em001Necromancer*>(EnemyManager::Order()->FindByScriptId(id));
                             if (chara != 0) {
                                 mAlter.push_back(chara);
                             }

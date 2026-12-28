@@ -283,8 +283,8 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
                                              info->mSize, text, 0xFFFFFFFF, true);
     std::string type = sequence->GetTypeName();
     char mapName[256];
-    MapTask::GetMapNameFromId(mapName, sequence->GetMapNo().mType, sequence->GetMapNo().mId,
-                              sequence->GetMapNo().mSub);
+    MapTask::GetMapNameFromId(mapName, sequence->GetMapInfo().mType, sequence->GetMapInfo().mId,
+                              sequence->GetMapInfo().mSub);
     int waitMode = sequence->mWaitMode;
     sprintf(text, " name=%s, type=%s, waitMode=%d, map=%s ", sequence->GetName(), type.c_str(), waitMode,
             mapName);

@@ -49,8 +49,8 @@ public:
     void UpdateNeedle();                   // 0x8027FA7C, name descriptive: action 5: needle attack
     void UpdateRun();                      // 0x80280184, name descriptive: action 6: runs
     void UpdateTurn();                     // 0x802805C8, name descriptive: action 9: turns
-    void StartAction1(CharaTask* target);  // 0x80281054, name descriptive: starts action 1
-    void StartAction3(CharaTask* target);  // 0x80281344, name descriptive: starts action 3
+    void StartCrow(CharaTask* target);     // 0x80281054, name descriptive: starts action 1
+    void StartTackle(CharaTask* target);   // 0x80281344, name descriptive: starts action 3
     void StartJump(CharaTask* target, int next);  // 0x80281634, name descriptive: starts action 4
     void StartNeedle(CharaTask* target);   // 0x80281924, name descriptive: starts action 5
     void StartRunToNeedlePoint();          // 0x80281ED8, name descriptive: starts action 7: runs to the first needle point

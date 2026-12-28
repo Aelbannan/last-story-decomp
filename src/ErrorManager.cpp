@@ -444,7 +444,7 @@ void ErrorManager::Update() {
         if (!mIsLayoutLocked) {
             mErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mErrorLayout->SetTaskPause(1);
-            mErrorLayout->SetField108(0x13);
+            mErrorLayout->SetLayer(0x13);
             mSaveErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mSaveErrorLayout->SetTaskPause(1);
             mChoiceLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info7.d2a", 0);

@@ -295,26 +295,26 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                 case 14: {
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
-                    Material::ColorSwapParams channel;
-                    channel = material->GetChannel();
+                    Material::ColorSwapParams colorSwap;
+                    colorSwap = material->GetColorSwap();
                     if (length == 1) {
                         int no = GetChannelNo(text[0]);
                         if (mType == 3) {
-                            channel.a = no;
+                            colorSwap.a = no;
                         } else {
-                            channel.r = channel.g = channel.b = no;
+                            colorSwap.r = colorSwap.g = colorSwap.b = no;
                         }
                     } else if (length == 3) {
-                        channel.r = GetChannelNo(text[0]);
-                        channel.g = GetChannelNo(text[1]);
-                        channel.b = GetChannelNo(text[2]);
+                        colorSwap.r = GetChannelNo(text[0]);
+                        colorSwap.g = GetChannelNo(text[1]);
+                        colorSwap.b = GetChannelNo(text[2]);
                     } else if (length == 4) {
-                        channel.r = GetChannelNo(text[0]);
-                        channel.g = GetChannelNo(text[1]);
-                        channel.b = GetChannelNo(text[2]);
-                        channel.a = GetChannelNo(text[3]);
+                        colorSwap.r = GetChannelNo(text[0]);
+                        colorSwap.g = GetChannelNo(text[1]);
+                        colorSwap.b = GetChannelNo(text[2]);
+                        colorSwap.a = GetChannelNo(text[3]);
                     }
-                    material->SetChannel(channel);
+                    material->SetColorSwap(colorSwap);
                     break;
                 }
             }
@@ -941,7 +941,7 @@ void Material::CopyParams(const Material* other) {
         mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
     }
     mReflectivity = other->mReflectivity;
-    mChannel = other->mChannel;
+    mColorSwap = other->mColorSwap;
     mState = other->mState;
     mFlags = other->mFlags;
     mPass = other->mPass;

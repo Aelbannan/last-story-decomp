@@ -41,7 +41,7 @@ void db::Create() {
     LoadArmsParam();
     LoadWeaponEffect();
     LoadEquipParam();
-    LoadAiParam();
+    LoadAITable();
     LoadHateParam();
     LoadMotionTable();
     LoadSkillParam();

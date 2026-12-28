@@ -37,8 +37,8 @@ public:
     void UpdateNeedle();                           // 0x80271104, name descriptive: mode 10, needle
     static void GetPartyCenter(atn::Vector3& position);
     void UpdateTurn();                             // 0x802714B0, name descriptive: mode 11, turn
-    void StartAction6(CharaTask* target);          // 0x8027179C, name descriptive: starts mode 6
-    void StartAction8(CharaTask* target);          // 0x80271AA4, name descriptive: starts mode 8
+    void StartCrow(CharaTask* target);             // 0x8027179C, name descriptive: starts mode 6
+    void StartTackle(CharaTask* target);           // 0x80271AA4, name descriptive: starts mode 8
     void StartNeedle(CharaTask* target);           // 0x80271DAC, name descriptive: starts mode 10
     void StartMoveToPoint();                       // 0x802721A0, name descriptive: starts mode 12, moves to a point
     int StartTurn(CharaTask* target, int mode);    // 0x8027232C, name descriptive: starts mode 11 unless the target is in front; returns whether

@@ -442,7 +442,7 @@ void Dialog::Update() {
             dof.mNearStart = atn::Lerp(mDof.mNearStart, 30.0f, rate);
             dof.mNearEnd = atn::Lerp(mDof.mNearEnd, 10.0f, rate);
             dof.mBlurWidth = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
-            // The game reads mUnk28 here too (0x80229974).
+            // The game reads mBlurWidth here too (0x80229974).
             dof.mBlurHeight = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 

@@ -291,7 +291,7 @@ void AIManager::Draw() {
             char text[0x100];
             const CharaAIData* data = chara->GetAIData();
             const CharaParam* param = chara->GetParam();
-            const db::AITable* aiParam = chara->GetAiParam();
+            const db::AITable* aiTable = chara->GetAITable();
 
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "CharaID", nameColor, true, 1, 0.0f, false);
             // The formats end with a second zero in the original data (0x8072FDF5 and following).
@@ -310,8 +310,8 @@ void AIManager::Draw() {
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "AI", nameColor, true, 1, 0.0f, false);
-            if (aiParam != 0) {
-                sprintf(text, "%04d_%02d (%s)\0", aiParam->mNumber / 100, aiParam->mNumber % 100, aiParam->mName);
+            if (aiTable != 0) {
+                sprintf(text, "%04d_%02d (%s)\0", aiTable->mNumber / 100, aiTable->mNumber % 100, aiTable->mName);
                 helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             }
             textY += lineHeight;
@@ -461,12 +461,12 @@ void AIManager::Draw() {
             head.y += offsetY;
             helper->DrawArrow(head + atn::Vector3(0.0f, 15.0f, 0.0f), head, 0.0f, 7.0f, 0xFF00FFFF);
 
-            if (param != 0 && aiParam != 0) {
+            if (param != 0 && aiTable != 0) {
                 atn::Vector3 position = chara->mPosition;
                 atn::Vector3 rotation = chara->mRotation;
-                helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mSightRange,
-                                atn::math::DegreeToRadian(aiParam->mSightAngle), 12, 0xFFFFFF00);
-                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiParam->mAttackRange, 12, 0xFFFF9900);
+                helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiTable->mSightRange,
+                                atn::math::DegreeToRadian(aiTable->mSightAngle), 12, 0xFFFFFF00);
+                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiTable->mAttackRange, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mHide > 0) {
                 const atn::Vector3& target = data->mPointMove.mHidePosition;
@@ -673,10 +673,10 @@ int AIManager::ExecuteScript(CharaTask* chara) {
 }
 
 int AIManager::RunBattleScript(CharaTask* chara) {
-    const db::AITable* aiParam = chara->GetAiParam();
+    const db::AITable* aiTable = chara->GetAITable();
     CharaAIData* data = chara->GetAIData();
     GameScene* scene = GameTask::instance_->GetScene();
-    if (scene == 0 || aiParam == 0) {
+    if (scene == 0 || aiTable == 0) {
         return 0;
     }
 
@@ -716,23 +716,23 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mGuardTargetDistance = distance;
     input->mGuardTarget = data->mGuardTarget;
     input->mHasTargetGimmick = data->mTargetGimmick != 0;
-    input->mAttackRange = aiParam->mAttackRange;
-    input->mUnk34 = aiParam->mUnk5C;
-    input->mUnk38 = aiParam->mUnk60;
-    input->mBattleMoveRange = aiParam->mBattleMoveRange;
-    input->mBattleMoveRange1 = aiParam->mBattleMoveRange1;
-    input->mBattleMoveRange2 = aiParam->mBattleMoveRange2;
+    input->mAttackRange = aiTable->mAttackRange;
+    input->mUnk34 = aiTable->mUnk5C;
+    input->mUnk38 = aiTable->mUnk60;
+    input->mBattleMoveRange = aiTable->mBattleMoveRange;
+    input->mBattleMoveRange1 = aiTable->mBattleMoveRange1;
+    input->mBattleMoveRange2 = aiTable->mBattleMoveRange2;
     if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
         GameTask::instance_->GetGlobalFlag(10) > 0) {
         input->mBattleMoveRange1 *= 3;
         input->mBattleMoveRange2 *= 3;
     }
-    input->mWaitTimeMean = aiParam->mWaitTimeMean;
-    input->mWaitTimeWidth = aiParam->mWaitTimeWidth;
-    input->mAttackTimeMean = aiParam->mAttackTimeMean;
-    input->mAttackTimeWidth = aiParam->mAttackTimeWidth;
+    input->mWaitTimeMean = aiTable->mWaitTimeMean;
+    input->mWaitTimeWidth = aiTable->mWaitTimeWidth;
+    input->mAttackTimeMean = aiTable->mAttackTimeMean;
+    input->mAttackTimeWidth = aiTable->mAttackTimeWidth;
     for (int i = 0; i < 9; i++) {
-        input->mParam[i + 1] = aiParam->mParams[i];
+        input->mParam[i + 1] = aiTable->mParams[i];
     }
     input->mHpPercent = hp;
     input->mMpPercent = mp;
@@ -754,7 +754,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
 
     SetScriptChara(chara);
     SetScriptTeam(data->mTeamAI);
-    RunScript(aiParam->mName);
+    RunScript(aiTable->mName);
     SetScriptChara(0);
     SetScriptTeam(0);
 
@@ -799,10 +799,10 @@ int AIManager::RunTownScript(CharaTask* chara) {
         return 0;
     }
 
-    const db::AITable* aiParam = chara->GetAiParam();
+    const db::AITable* aiTable = chara->GetAITable();
     CharaAIData* data = chara->GetAIData();
     GameScene* scene = GameTask::instance_->GetScene();
-    if (scene == 0 || aiParam == 0) {
+    if (scene == 0 || aiTable == 0) {
         return 0;
     }
     int oldState = data->mState;
@@ -818,11 +818,11 @@ int AIManager::RunTownScript(CharaTask* chara) {
     input->mOrderDone = data->mActEndFlg;
     input->mStateTime = data->mStateTimer;
     input->mPosition = chara->mPosition;
-    input->mAttackRange = aiParam->mAttackRange;
-    input->mUnk34 = aiParam->mUnk5C;
-    input->mUnk38 = aiParam->mUnk60;
+    input->mAttackRange = aiTable->mAttackRange;
+    input->mUnk34 = aiTable->mUnk5C;
+    input->mUnk38 = aiTable->mUnk60;
     for (int i = 0; i < 9; i++) {
-        input->mParam[i + 1] = aiParam->mParams[i];
+        input->mParam[i + 1] = aiTable->mParams[i];
     }
     input->mStartMovePoint = data->mStartMovePoint;
     for (int i = 0; i < 24 && i < 25; i++) {
@@ -834,7 +834,7 @@ int AIManager::RunTownScript(CharaTask* chara) {
 
     SetScriptChara(chara);
     SetScriptTeam(data->mTeamAI);
-    RunScript(aiParam->mName);
+    RunScript(aiTable->mName);
     SetScriptChara(0);
     SetScriptTeam(0);
 

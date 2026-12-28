@@ -86,9 +86,9 @@ void ChunkFile::FixOccluderTree(const ChunkHeader* header, OccluderTree* tree) {
 }
 
 void ChunkFile::FixModel(const ChunkHeader* header, ModelChunk* model) {
-    model->mVertices = FixPointer(model->mVertices);
+    model->mStreams = FixPointer(model->mStreams);
     for (int i = 0; i < model->mVertexCount; i++) {
-        model->mVertices[i] = FixPointer(model->mVertices[i]);
+        model->mStreams[i] = FixPointer(model->mStreams[i]);
     }
     model->mMaterials = FixPointer(model->mMaterials);
     if (model->mMaterials != 0) {
@@ -99,28 +99,28 @@ void ChunkFile::FixModel(const ChunkHeader* header, ModelChunk* model) {
     for (int i = 0; i < model->mMaterialCount; i++) {
         model->mMaterialNames[i] = FixUnaligned(model->mMaterialNames[i]);
     }
-    model->mPalette = FixPointer(model->mPalette);
+    model->mMatrixChunk = FixPointer(model->mMatrixChunk);
     model->mMeshes = FixPointer(model->mMeshes);
     for (int i = 0; i < model->mMeshNum; i++) {
         model->mMeshes[i] = FixPointer(model->mMeshes[i]);
     }
     model->mNodes = FixPointer(model->mNodes);
-    model->mNodeNames = FixPointer(model->mNodeNames);
+    model->mNodeCRCTable = FixPointer(model->mNodeCRCTable);
     for (int i = 0; i < model->mNodeCount; i++) {
         model->mNodes[i] = FixPointer(model->mNodes[i]);
     }
 }
 
-void ChunkFile::FixMatrices(const ChunkHeader* header, MatrixChunk* palette) {
-    palette->mRigids = FixPointer(palette->mRigids);
-    palette->mBlend2s = FixPointer(palette->mBlend2s);
-    palette->mBlend3s = FixPointer(palette->mBlend3s);
-    palette->mBlend4s = FixPointer(palette->mBlend4s);
+void ChunkFile::FixMatrices(const ChunkHeader* header, MatrixChunk* matrices) {
+    matrices->mWeight1s = FixPointer(matrices->mWeight1s);
+    matrices->mWeight2s = FixPointer(matrices->mWeight2s);
+    matrices->mWeight3s = FixPointer(matrices->mWeight3s);
+    matrices->mWeight4s = FixPointer(matrices->mWeight4s);
 }
 
 void ChunkFile::FixMesh(const ChunkHeader* header, MeshChunk* mesh) {
     mesh->mName = FixPointer(mesh->mName);
-    mesh->mLayout = FixPointer(mesh->mLayout);
+    mesh->mDescriptor = FixPointer(mesh->mDescriptor);
     mesh->mSubMeshes = FixPointer(mesh->mSubMeshes);
     for (int i = 0; i < mesh->mSubMeshNum; i++) {
         mesh->mSubMeshes[i] = FixPointer(mesh->mSubMeshes[i]);

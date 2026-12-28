@@ -62,7 +62,7 @@ struct GameSceneSaveData {
     unsigned short mEventNum;               // +0x4504
     CharaLoadInfo mCharas[CHARA_MAX];       // +0x4508
     unsigned short mCharaNum;               // +0x4D08
-    MapInfo mMapNo;                         // +0x4D0C
+    MapInfo mMapInfo;                       // +0x4D0C
     unsigned int mPlayerId;                 // +0x4D14, CharaTask::mScriptID of the first player, -1 for none
     MapPartsInfo mMapParts[PARTS_NUM];      // +0x4D18
     unsigned char mUnk4F18[0x40];           // +0x4F18, never used
@@ -251,7 +251,7 @@ struct InventorySaveData {
         Inventory::ItemStruct16 mItems[ITEM_MAX];  // +0x60F4
         Inventory::ItemStruct16_old mOldItems[OLD_ITEM_MAX];  // before version 10
     };
-    PlayerEquipInfo mEquipment[7];          // +0x90F4
+    PlayerEquipInfo mEquipInfos[7];         // +0x90F4
     unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
     signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
     int mPlayTime;                          // +0x94C8, GameTask::mPlayTime

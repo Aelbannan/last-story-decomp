@@ -67,7 +67,7 @@ public:
     void StartBite();                        // 0x802B6928, name descriptive: starts action mode 7, bite
     void StartPress();                       // 0x802B69C0, name descriptive: starts action mode 8
     void StartBeforeSpin(int next);          // 0x802B6A5C, name descriptive: starts action mode 9, before a spin
-    void StartAction10(int arg);             // 0x802B6AF8, name descriptive: starts action mode 10
+    void StartSpin(int arg);                 // 0x802B6AF8, name descriptive: starts action mode 10
     void StartTurn();                        // 0x802B6C64, name descriptive: starts action mode 16, turn
     void StartSelectedAction();              // 0x802B6F80, name descriptive: starts the attack of mAttackType
 

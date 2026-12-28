@@ -305,7 +305,7 @@ public:
     std::vector<atn::Color> mStartColors;   // +0x170, "reset_start", same contents as mOriginalColors at first
     std::vector<int> mStartVisibles;        // +0x17C, same contents as mOriginalVisibles at first
     unsigned char mResetMaterials;          // +0x188
-    EyesBlurParam mEyeMotion;               // +0x18C
+    EyesBlurParam mEyesBlur;                // +0x18C
 };
 
 }  // namespace Event

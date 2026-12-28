@@ -963,8 +963,8 @@ MapTask* Manager::GetMap() {
 }
 
 void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
-    if (mLoadedMapNo[0] == sequence->GetMapNo().mType && mLoadedMapNo[1] == sequence->GetMapNo().mId &&
-        mLoadedMapNo[2] == sequence->GetMapNo().mSub) {
+    if (mLoadedMapNo[0] == sequence->GetMapInfo().mType && mLoadedMapNo[1] == sequence->GetMapInfo().mId &&
+        mLoadedMapNo[2] == sequence->GetMapInfo().mSub) {
         if (mLoadedMapNo[0] != 1) {
             flags |= 0x10000000;
         }
@@ -1001,9 +1001,9 @@ static std::string GetTownBlockName(int id, int x, int y) {
 }
 
 void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
-    int type = sequence->GetMapNo().mType;
-    int id = sequence->GetMapNo().mId;
-    int sub = sequence->GetMapNo().mSub;
+    int type = sequence->GetMapInfo().mType;
+    int id = sequence->GetMapInfo().mId;
+    int sub = sequence->GetMapInfo().mSub;
     const db::MapIDTable* table = db::GetMapIdTableFromId(type, id, sub);
     if ((flags & 0x10) && (flags & 0x10000000) == 0 && table != 0) {
         char fileName[0x100];
@@ -1742,9 +1742,9 @@ void Manager::LoopExecute() {
     }
     if (mMapSequence != 0 && mMapRequestFrames >= 0) {
         if (mMapRequestFrames == 0) {
-            mLoadedMapNo[0] = mMapSequence->GetMapNo().mType;
-            mLoadedMapNo[1] = mMapSequence->GetMapNo().mId;
-            mLoadedMapNo[2] = mMapSequence->GetMapNo().mSub;
+            mLoadedMapNo[0] = mMapSequence->GetMapInfo().mType;
+            mLoadedMapNo[1] = mMapSequence->GetMapInfo().mId;
+            mLoadedMapNo[2] = mMapSequence->GetMapInfo().mSub;
             CreateMap(mMapSequence, mMapFlags);
         }
         mMapRequestFrames--;
@@ -2645,24 +2645,24 @@ static void TurnAreaLight(MapArea* area, void* data) {
 
 // Data of ScaleAreaLight, constructor 0x8048FC4C.
 struct AreaLightScale {
-    AreaLightScale(Manager::BackupData* backups, float light, float ambient, Cut::LightCommandInfo off)
-        : mBackups(backups), mLight(light), mAmbient(ambient), mOff(off) {}
+    AreaLightScale(Manager::BackupData* backups, float light, float ambient, Cut::LightCommandInfo info)
+        : mBackups(backups), mLight(light), mAmbient(ambient), mInfo(info) {}
 
     Manager::BackupData* mBackups;     // +0x00
     float mLight;                      // +0x04
     float mAmbient;                    // +0x08
-    Cut::LightCommandInfo mOff;         // +0x0C
+    Cut::LightCommandInfo mInfo;        // +0x0C
 };
 
 static void ScaleAreaLight(MapArea* area, void* data) {
     AreaLightScale* scale = (AreaLightScale*)data;
     for (unsigned int i = 0; i < scale->mBackups->mAreas.size(); i++) {
         if (area->mNameCrc == scale->mBackups->mAreas[i].mArea) {
-            if (scale->mOff.mSun == 0 && scale->mOff.mPoint == 0 && scale->mOff.mSpot == 0) {
+            if (scale->mInfo.mSun == 0 && scale->mInfo.mPoint == 0 && scale->mInfo.mSpot == 0) {
                 atn::Color color = scale->mBackups->mAreas[i].mLight.GetColor() * scale->mLight;
                 area->mScene.GetLight(0)->SetColor(color);
             }
-            if (scale->mOff.mAmbient == 0) {
+            if (scale->mInfo.mAmbient == 0) {
                 area->mScene.mAmbient = scale->mBackups->mAreas[i].mAmbient * scale->mAmbient;
             }
             break;
@@ -2671,8 +2671,8 @@ static void ScaleAreaLight(MapArea* area, void* data) {
 }
 
 void Manager::ApplyAutoLightFix(const Cut* cut) {
-    Cut::LightCommandInfo off = cut->GetAutoLightFixOff();
-    if (off.mSun == 0 && off.mPoint == 0 && off.mSpot == 0) {
+    Cut::LightCommandInfo info = cut->GetLightCommandInfo();
+    if (info.mSun == 0 && info.mPoint == 0 && info.mSpot == 0) {
         switch (mAutoLightFix.mType) {
         case 1: {
             Camera* camera = Manager::GetInstance()->GetActiveCamera();
@@ -2691,15 +2691,15 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
         }
     }
     if (mAutoLightFix.mKeyIntensity != 1.0f || mAutoLightFix.mAmbientIntensity != 1.0f) {
-        if (off.mSun == 0 && off.mPoint == 0 && off.mSpot == 0) {
+        if (info.mSun == 0 && info.mPoint == 0 && info.mSpot == 0) {
             atn::RenderManager::Order()->GetFirstLight()->SetColor(mBackup.mMainScene.mLight.GetColor() *
                                                                        mAutoLightFix.mKeyIntensity);
         }
-        if (off.mAmbient == 0) {
+        if (info.mAmbient == 0) {
             atn::RenderManager::Order()->GetMainScene()->GetAmbientLight() =
                 mBackup.mMainScene.mAmbient * mAutoLightFix.mAmbientIntensity;
         }
-        AreaLightScale scale(&mBackup, mAutoLightFix.mKeyIntensity, mAutoLightFix.mAmbientIntensity, off);
+        AreaLightScale scale(&mBackup, mAutoLightFix.mKeyIntensity, mAutoLightFix.mAmbientIntensity, info);
         MapManager::GetInstance()->ForEachArea(ScaleAreaLight, &scale);
     }
 }

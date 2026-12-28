@@ -188,7 +188,7 @@ public:
     // Vertices without a texture: lines and filled shapes, sizeof 0x1C. The member names are descriptive.
     class ComDrawLine : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80065060
+        virtual void Render(RenderManager* render);  // 0x80065060
 
         LineVertex* mVertices;   // +0x08
         GXPrimitive mPrimitive;  // +0x0C
@@ -200,7 +200,7 @@ public:
     // Textured rectangle, sizeof 0x14. The member names are descriptive.
     class ComDrawTexture : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x8006533C
+        virtual void Render(RenderManager* render);  // 0x8006533C
 
         Vertex* mVertices;    // +0x08: four
         GXTexObj* mTexture;   // +0x0C
@@ -211,7 +211,7 @@ public:
     // The same with a blend mode, sizeof 0x18. The member names are descriptive.
     class ComDrawTextureAdd : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x800656C8
+        virtual void Render(RenderManager* render);  // 0x800656C8
 
         Vertex* mVertices;    // +0x08: four
         GXTexObj* mTexture;   // +0x0C
@@ -223,7 +223,7 @@ public:
     // Textured rectangle, a second texture is its alpha, sizeof 0x1C. The member names are descriptive.
     class ComDrawTextureMask : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80065B34
+        virtual void Render(RenderManager* render);  // 0x80065B34
 
         TextureVertex* mVertices;  // +0x08: four
         GXTexObj* mTexture;        // +0x0C
@@ -235,19 +235,19 @@ public:
     // The same in shades of gray, sizeof 0x14.
     class ComDrawTextureMono : public ComDrawTexture {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80066098
+        virtual void Render(RenderManager* render);  // 0x80066098
     };
 
     // The same in shades of gray without a blend mode, sizeof 0x1C.
     class ComDrawTextureMaskMono : public ComDrawTextureMask {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80066A74
+        virtual void Render(RenderManager* render);  // 0x80066A74
     };
 
     // Text, sizeof 0x70. The member names are descriptive.
     class ComDrawFont : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80067480
+        virtual void Render(RenderManager* render);  // 0x80067480
 
         int mLang;                  // +0x08: language of the font (Font::DrawText)
         unsigned int mFlags;        // +0x0C: argument of Font. 1: proportional, 4: 3D, 2, 8 and 0x10: the values of mShadowKind
@@ -269,7 +269,7 @@ public:
     // Text that fades at the left and the right side, sizeof 0x7C. The member names are descriptive.
     class ComDrawFontSideFade : public ComDrawFont {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x800678BC
+        virtual void Render(RenderManager* render);  // 0x800678BC
 
         float mLeft;       // +0x70: visible area
         float mAreaWidth;  // +0x74
@@ -279,7 +279,7 @@ public:
     // Collision shapes, sizeof 0x18. The member names are descriptive.
     class ComDrawColliObject : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80067EB8
+        virtual void Render(RenderManager* render);  // 0x80067EB8
 
         int mUnk08;    // +0x08: never read
         int mColor;    // +0x0C
@@ -290,7 +290,7 @@ public:
     // Collision mesh, sizeof 0x18. The member names are descriptive.
     class ComDrawColliTree : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80067FFC
+        virtual void Render(RenderManager* render);  // 0x80067FFC
 
         int mUnk08;    // +0x08: never read
         int mColor;    // +0x0C
@@ -301,7 +301,7 @@ public:
     // Textured shape in 3D, a second texture is its alpha, sizeof 0x24. The member names are descriptive.
     class ComDrawD3TextureMask : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x80068164
+        virtual void Render(RenderManager* render);  // 0x80068164
 
         Vertex* mVertices;       // +0x08
         GXPrimitive mPrimitive;  // +0x0C
@@ -315,7 +315,7 @@ public:
     // Frame of a window, first the four corners, then the four sides, sizeof 0x38. The member names are descriptive.
     class ComDrawWindow : public DrawCommand {
     public:
-        virtual void Render(RenderManager* pParam);  // 0x800685E4
+        virtual void Render(RenderManager* render);  // 0x800685E4
 
         TextureVertex* mVertices[8];  // +0x08
         GXTexObj* mCornerTexture;     // +0x28

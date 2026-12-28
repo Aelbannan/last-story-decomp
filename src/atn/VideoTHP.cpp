@@ -58,7 +58,7 @@ void VideoTHP::DrawRegister() {
     RenderManager::instance_->AddRender(this, 18, mDepth);
 }
 
-void VideoTHP::Render(RenderManager* pParam) {
+void VideoTHP::Render(RenderManager* render) {
     switch (mState) {
         case STATE_START:
             THPSimplePreLoad(1);
@@ -140,7 +140,7 @@ void VideoTHP::Render(RenderManager* pParam) {
     RenderManager::instance_->GetLayer(18)->Begin();
 }
 
-void VideoTHP::Prerender(RenderManager* pParam) {}
+void VideoTHP::Prerender(RenderManager* render) {}
 
 void VideoTHP::SetVolume(int frame, float volume) {
     THPSimpleSetVolume((int)(127.0f * volume), frame * 1000 / 30);

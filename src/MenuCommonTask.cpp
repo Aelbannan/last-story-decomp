@@ -778,11 +778,11 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
         if (no == 6 || no == 7) {
-            mReactionOpcl[mButtonHintNum]->SetField108(19);
-            mReactionLoop[mButtonHintNum]->SetField108(19);
+            mReactionOpcl[mButtonHintNum]->SetLayer(19);
+            mReactionLoop[mButtonHintNum]->SetLayer(19);
         } else {
-            mReactionOpcl[mButtonHintNum]->SetField108(18);
-            mReactionLoop[mButtonHintNum]->SetField108(18);
+            mReactionOpcl[mButtonHintNum]->SetLayer(18);
+            mReactionLoop[mButtonHintNum]->SetLayer(18);
         }
         mButtonHintNum++;
     }

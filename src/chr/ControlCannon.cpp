@@ -161,7 +161,7 @@ int ControlCannonThrow::Execute() {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
@@ -190,7 +190,7 @@ int ControlCannonThrow::Execute() {
     if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
         GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
         GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
-        Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
+        Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
         if (queen != 0 && queen->IsEating()) {
             atn::Vector3 pos =
                 queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
@@ -224,7 +224,7 @@ int ControlCannonTarget::Execute() {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
                 param.mPosition = queen->GetPosition();
                 param.mRadius = mRadius;
@@ -240,7 +240,7 @@ int ControlCannonTarget::Execute() {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));

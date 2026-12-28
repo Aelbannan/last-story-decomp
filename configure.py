@@ -784,7 +784,7 @@ config.libs.append({
         Object(Matching, "db/PlayerParam.cpp"),
         Object(Matching, "db/SkillGrowth.cpp"),
         Object(Matching, "db/HateParam.cpp"),
-        Object(Matching, "db/AiParam.cpp"),
+        Object(Matching, "db/AITable.cpp"),
         Object(Matching, "db/ArrowSet.cpp"),
         Object(Matching, "db/MotionTable.cpp"),
         Object(Matching, "db/ItemRare.cpp"),

@@ -189,7 +189,7 @@ public:
     void StartScene(int pointId);         // 0x8036CA60, name descriptive: starts the scene that was loaded
     void UpdateCamera();                  // 0x8036CC90, name descriptive: per-frame update of the camera
     void UpdateCeiling();                 // 0x8036CFA4, name descriptive: updates the camera, then hides or shows the ceiling of the map
-    void StartFinishCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
+    void StartActionCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void UpdateSpecialAttackCamera();  // 0x8036D2D0, name descriptive: starts and ends the camera of a special attack
     int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo);  // 0x8036DAF4, name descriptive
@@ -263,12 +263,12 @@ public:
     void EndTutorial();                   // 0x80376568, name descriptive: ends the tutorial
     void StartAutoSave();                 // 0x80376730, name descriptive: starts the automatic save
     bool IsTownMap() const;               // 0x8036823C, name descriptive: area 1, or area 2 with map 0x44 and sub number 1
-    void SetFinishCameraHit(CharaTask* chara, const atn::Vector3& position, int hit);  // 0x80373164, name descriptive: passes a hit to mFinishCamera
+    void SetActionCameraHit(CharaTask* chara, const atn::Vector3& position, int hit);  // 0x80373164, name descriptive: passes a hit to mActionCamera
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;                // mBattleState == 0; 28 callers
     void SetGamePausePlayer(PlayerTask* player);  // 0x80371320, name descriptive: passes the value to the GamePauseTask
-    bool RequestFinishCamera(CharaTask* chara);  // 0x8036DAA8, name descriptive: sets mFinishCameraRequest if nothing else is running
+    bool RequestActionCamera(CharaTask* chara);  // 0x8036DAA8, name descriptive: sets mActionCameraRequest if nothing else is running
     void ClearEventTime();                // 0x8037177C, name descriptive: clears mEventTimeStarted and mEventTime
     bool IsOpenCampMenu() const;          // 0x803754C4, name descriptive: the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
@@ -320,7 +320,7 @@ public:
 
     Option mOption;                         // +0x0048
     GameCamera mCamera;                     // +0x006C
-    GameActionCamera mFinishCamera;         // +0x0D18
+    GameActionCamera mActionCamera;         // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
     const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mScene;                        // +0x10D8, current scene
@@ -394,8 +394,8 @@ public:
     atn::RenderConfig::MBlur mSavedMotionBlur;  // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
     float mSavedBlurFrameStep;              // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
     int mSpecialAttackCameraWait;           // +0x56D0
-    CharaTask* mFinishCameraChara;          // +0x56D4 (0x80373164)
-    CharaTask* mFinishCameraRequest;  // +0x56D8, set by RequestFinishCamera
+    CharaTask* mActionCameraChara;          // +0x56D4 (0x80373164)
+    CharaTask* mActionCameraRequest;  // +0x56D8, set by RequestActionCamera
     atn::LH_Xsca mBattleCameraFile;         // +0x56DC, /camera/battle/cm000_lv000_00.xsca
     int mWarpFrame;                         // +0x56E4
     int mWarpPointId;                       // +0x56E8, -1

@@ -55,7 +55,7 @@ private:
     void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int ignoreChara);  // 0x80462038, name descriptive: turns and moves
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x80462CCC, name descriptive: callback for the nodes of the model
     void SelectAction();                            // 0x80463174, name descriptive: starts the next action
-    void UpdateAction0();                           // 0x804635B4, name descriptive: action 0
+    void UpdateNormal();                            // 0x804635B4, name descriptive: action 0
     void UpdateDeath();                             // 0x80463610, name descriptive: action 6, dies
     void ControlThrust();                           // removed by the linker, the name is descriptive
     void UpdateAction7();                           // 0x804638A4, name descriptive: action 7
@@ -71,7 +71,7 @@ private:
     void UpdateAction17();                          // 0x80466370, name descriptive: action 17
     void UpdateAction18();                          // 0x804666D8, name descriptive: action 18
     void UpdateAction19();                          // 0x80466868, name descriptive: action 19
-    void StartAction0();                            // 0x80466974, name descriptive: starts action 0
+    void StartNormal();                             // 0x80466974, name descriptive: starts action 0
     void StartDeath();                              // 0x80466A04, name descriptive: starts action 6
     void StartAction7();                            // 0x80466AE4, name descriptive: starts action 7
     void StartAction8();                            // 0x80466B8C, name descriptive: starts action 8

@@ -59,12 +59,12 @@ private:
 void FindCurveNos(short* curveNos, const Model* model, const Motion& motion) {  // 0x800A09D0, name descriptive
     const ModelChunk* chunk = model->mLod[0].mChunk;
     int nodeCount = chunk->mNodeCount;
-    const NodeCRCTableEntry* names = chunk->mNodeNames;
+    const NodeCRCTableEntry* table = chunk->mNodeCRCTable;
     int firstNo = 0;
     for (int i = 0; i < nodeCount; i++) {
-        int nodeNo = names[i].mNodeNo;
+        int nodeNo = table[i].mNodeNo;
         if (motion.IsLoaded()) {
-            int curveNo = motion.FindNode(names[i].mCrc, firstNo);
+            int curveNo = motion.FindNode(table[i].mCrc, firstNo);
             curveNos[nodeNo] = curveNo;
             if (curveNo != -1) {
                 firstNo = curveNo;

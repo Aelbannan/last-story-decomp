@@ -50,7 +50,7 @@ public:
     Vector3 mMin;                // +0x58: bounding box (0x8008EEDC)
     Vector3 mMax;                // +0x64
     int mMeshNum;                // +0x70: number of meshes, 0 if there is nothing to draw (0x8008EEDC)
-    NodeDisplayList* mMeshes;    // +0x74 (0x8009E448)
+    NodeDisplayList* mDisplayLists;  // +0x74 (0x8009E448)
     UserDataChunk* mUserData;    // +0x78 (0x80471A68); the type is not proven
 };
 

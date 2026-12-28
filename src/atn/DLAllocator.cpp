@@ -2,7 +2,7 @@
 
 namespace atn {
 
-DLAllocator::DLAllocator() : mBegin(0), mSize(0), mField0C(0), mField10(0), mHeap(0) {}
+DLAllocator::DLAllocator() : mBegin(0), mSize(0), mField0C(0), mUsedSize(0), mHeap(0) {}
 
 DLAllocator::~DLAllocator() {
     if (mHeap != 0) {
@@ -37,9 +37,9 @@ unsigned char* DLAllocator::GetBegin() const {
     return mBegin;
 }
 
-unsigned int DLAllocator::GetField10() {
+unsigned int DLAllocator::GetUsedSize() {
     if (mBegin != 0) {
-        return mField10;
+        return mUsedSize;
     }
     return 0;
 }

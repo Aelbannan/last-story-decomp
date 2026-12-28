@@ -191,22 +191,22 @@ void DialogHead::Draw() {
 }
 
 // 0x80226320
-void DialogHead::Prerender(atn::RenderManager* pParam) {
-    atn::Camera camera = pParam->GetCamera();
-    pParam->SetCamera(mCamera);
-    GetModel()->Prerender(pParam);
+void DialogHead::Prerender(atn::RenderManager* render) {
+    atn::Camera camera = render->GetCamera();
+    render->SetCamera(mCamera);
+    GetModel()->Prerender(render);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
-            part->GetModel()->Prerender(pParam);
+            part->GetModel()->Prerender(render);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->IsVisible()) {
-            mProtectors[i]->GetModel()->Prerender(pParam);
+            mProtectors[i]->GetModel()->Prerender(render);
         }
     }
-    pParam->SetCamera(camera);
+    render->SetCamera(camera);
 }
 
 // 0x80226B28
@@ -215,28 +215,28 @@ void DialogHead::SetScene(int scene, int side) {
 }
 
 // 0x80226B48
-void DialogHead::Render(atn::RenderManager* pParam) {
+void DialogHead::Render(atn::RenderManager* render) {
     mCamera.CalcMatrix();
     atn::GraphicsDevice::instance_->SetLight(0, 0);
-    atn::Camera camera = pParam->GetCamera();
-    pParam->SetCamera(mCamera);
+    atn::Camera camera = render->GetCamera();
+    render->SetCamera(mCamera);
     atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(mCamera.GetProjectionMtx());
     atn::GraphicsDevice::instance_->SetScissor(GetSettings().mViewPos.x, GetSettings().mViewPos.y,
                                                GetSettings().mViewSize.x, GetSettings().mViewSize.y);
-    GetModel()->Render(pParam);
+    GetModel()->Render(render);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
-            part->GetModel()->Render(pParam);
+            part->GetModel()->Render(render);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->IsVisible()) {
-            mProtectors[i]->GetModel()->Render(pParam);
+            mProtectors[i]->GetModel()->Render(render);
         }
     }
     atn::GraphicsDevice::instance_->ResetScissor();
-    pParam->SetCamera(camera);
+    render->SetCamera(camera);
     atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 

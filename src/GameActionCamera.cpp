@@ -25,7 +25,7 @@
 GameActionCamera::GameActionCamera()
     : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0), mGameCamera(0), mIsBirdView(0),
       mMotionChara(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
-    mMemberIndex = 0;
+    mCharaInfoIndex = 0;
     mIsMessageStarted = 0;
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mAngleOfView = 50.0f * (float)M_PI / 180.0f;
@@ -50,20 +50,20 @@ void GameActionCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3&
 }
 
 // 0x8037865C
-void GameActionCamera::AddMember(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum) {
-    CharaInfo member;
-    member.mChara = chara;
-    member.mPosition = position;
-    member.mRotation = rotation;
-    member.mSkillNum = skillNum;
-    if (!mMembers.full()) {
-        mMembers.push_back(member);
+void GameActionCamera::AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum) {
+    CharaInfo info;
+    info.mChara = chara;
+    info.mPosition = position;
+    info.mRotation = rotation;
+    info.mSkillNum = skillNum;
+    if (!mCharaInfos.full()) {
+        mCharaInfos.push_back(info);
     }
 }
 
 // 0x803786F0
-void GameActionCamera::ClearMembers() {
-    mMembers.clear();
+void GameActionCamera::ClearCharas() {
+    mCharaInfos.clear();
 }
 
 // 0x803786FC
@@ -137,7 +137,7 @@ void GameActionCamera::Start(int frame) {
     }
     mIsBirdViewRotationSet = 0;
     mRewindRate = 1.0f;
-    mMemberIndex = 0;
+    mCharaInfoIndex = 0;
     mIsMessageStarted = 0;
     mMotionChara = 0;
 }
@@ -452,12 +452,12 @@ void GameActionCamera::Update() {
         case TYPE_RESULT: {
             int started = mIsMessageStarted;
             atn::Vector3 lastPosition = mCamera.GetPosition();
-            int endFrame = mMembers[mMemberIndex].mSkillNum * 30 + 120;
-            atn::Vector3 charaPosition = mMembers[mMemberIndex].mPosition;
-            atn::Vector3 charaRotation = mMembers[mMemberIndex].mRotation;
+            int endFrame = mCharaInfos[mCharaInfoIndex].mSkillNum * 30 + 120;
+            atn::Vector3 charaPosition = mCharaInfos[mCharaInfoIndex].mPosition;
+            atn::Vector3 charaRotation = mCharaInfos[mCharaInfoIndex].mRotation;
             const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
             float frame = anim->GetEndFrame();
-            float time = mMembers[mMemberIndex].mSkillNum > 0 ? 0.7f * mFrame : mFrame;
+            float time = mCharaInfos[mCharaInfoIndex].mSkillNum > 0 ? 0.7f * mFrame : mFrame;
             frame = time > frame ? frame : time;
             target = charaPosition;
             target += anim->GetTarget(frame) * atn::RotMatrixY(charaRotation.y);
@@ -511,17 +511,17 @@ void GameActionCamera::Update() {
                 GameVoice::instance_->PlayBattleVoice(mMotionChara, 40, 15, 1.0f, 10.0f);
             }
             if (mFrame > endFrame) {
-                mMemberIndex++;
-                if (mMemberIndex >= (int)mMembers.size()) {
+                mCharaInfoIndex++;
+                if (mCharaInfoIndex >= (int)mCharaInfos.size()) {
                     Stop();
                 } else {
                     mFrame = 0;
-                    mChara = mMembers[mMemberIndex].mChara;
+                    mChara = mCharaInfos[mCharaInfoIndex].mChara;
                     mIsMessageStarted = 0;
                 }
             } else {
                 mFrame++;
-                if (mFrame >= 3 && mFrame < endFrame - 5 && mMembers[mMemberIndex].mSkillNum <= 0 &&
+                if (mFrame >= 3 && mFrame < endFrame - 5 && mCharaInfos[mCharaInfoIndex].mSkillNum <= 0 &&
                     Config::instance_->mKeyInput.Press(0) && !gManager2) {
                     mFrame = endFrame - 5;
                 }
@@ -545,8 +545,8 @@ void GameActionCamera::Update() {
         }
         case TYPE_RESULT_GROUP: {
             int started = mIsMessageStarted;
-            atn::Vector3 charaPosition = mMembers[mMemberIndex].mPosition;
-            atn::Vector3 charaRotation = mMembers[mMemberIndex].mRotation;
+            atn::Vector3 charaPosition = mCharaInfos[mCharaInfoIndex].mPosition;
+            atn::Vector3 charaRotation = mCharaInfos[mCharaInfoIndex].mRotation;
             const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
             float frame = 0.6f * mFrame;
             frame = frame > anim->GetEndFrame() ? anim->GetEndFrame() : frame;
@@ -583,8 +583,8 @@ void GameActionCamera::Update() {
                     GameUI::Order()->StartLevelUp(mChara);
                 }
             }
-            for (unsigned int i = 0; i < mMembers.size(); i++) {
-                CharaTask* chara = mMembers[i].mChara;
+            for (unsigned int i = 0; i < mCharaInfos.size(); i++) {
+                CharaTask* chara = mCharaInfos[i].mChara;
                 if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
                     chara->mModel.SetMotion(0, chara->mBaseMotions[0], 0.0f, 1, 0, 0.05f, 1);
                 }
@@ -628,8 +628,8 @@ void GameActionCamera::Draw() {
         mMotionChara->DrawRegister();
     }
     if (mType == TYPE_RESULT_GROUP) {
-        for (unsigned int i = 0; i < mMembers.size(); i++) {
-            mMembers[i].mChara->DrawRegister();
+        for (unsigned int i = 0; i < mCharaInfos.size(); i++) {
+            mCharaInfos[i].mChara->DrawRegister();
         }
     }
 }

@@ -181,8 +181,8 @@ RenderManager::RenderManager()
 
 RenderManager::FrameCallbackEntry::FrameCallbackEntry(Function function, void* arg) : mFunction(function), mArg(arg) {}
 
-void RenderManager::Create(int nodeSize, const std::string&) {
-    mNodes.Create(nodeSize);
+void RenderManager::Create(int commandSize, const std::string&) {
+    mCommands.Create(commandSize);
     ShaderManager::CreateInstance();
     LightList::CreateInstance();
     int width = GraphicsDevice::instance_->mWidth;
@@ -208,13 +208,13 @@ void RenderManager::AddRender(IRender* render, int layer, float depth) {
     if (mLayers[layer] == 0) {
         return;
     }
-    RenderCommand* node = (RenderCommand*)mNodes.Alloc(sizeof(RenderCommand));
-    if (node != 0) {
-        node->mRender = render;
-        node->mDepth = depth;
-        node->mNext = 0;
-        node->mNext = mLists[layer];
-        mLists[layer] = node;
+    RenderCommand* command = (RenderCommand*)mCommands.Alloc(sizeof(RenderCommand));
+    if (command != 0) {
+        command->mRender = render;
+        command->mDepth = depth;
+        command->mNext = 0;
+        command->mNext = mLists[layer];
+        mLists[layer] = command;
         mListSizes[layer]++;
     }
 }
@@ -301,23 +301,23 @@ void RenderManager::Render() {
     GraphicsDevice* device = GraphicsDevice::Order();
 
     {
-        SimpleVector<RenderCommand*> nodes;
+        SimpleVector<RenderCommand*> commands;
         for (int i = 0; i < 20; i++) {
-            nodes.reserve(mListSizes[i]);
+            commands.reserve(mListSizes[i]);
             if (mLists[i] != 0) {
-                nodes.erase_all();
-                for (RenderCommand* node = mLists[i]; node != 0; node = node->mNext) {
-                    nodes.push_back(node);
+                commands.erase_all();
+                for (RenderCommand* command = mLists[i]; command != 0; command = command->mNext) {
+                    commands.push_back(command);
                 }
-                std::sort(nodes.begin(), nodes.end(), CompareDepth());
-                for (unsigned int j = 0; j < nodes.size(); j++) {
-                    if (j == nodes.size() - 1) {
-                        nodes[j]->mNext = 0;
+                std::sort(commands.begin(), commands.end(), CompareDepth());
+                for (unsigned int j = 0; j < commands.size(); j++) {
+                    if (j == commands.size() - 1) {
+                        commands[j]->mNext = 0;
                     } else {
-                        nodes[j]->mNext = nodes[j + 1];
+                        commands[j]->mNext = commands[j + 1];
                     }
                 }
-                mLists[i] = nodes[0];
+                mLists[i] = commands[0];
             }
         }
     }
@@ -377,22 +377,22 @@ void RenderManager::Render() {
         }
         mKind = i;
         if (mLayers[i] != 0 && mLayers[i]->IsEnabled() && mLists[i] != 0) {
-            mKeys.clear();
-            mElements.clear();
+            mMeshIndices.clear();
+            mMeshCommands.clear();
             mLayers[i]->Begin();
             mLayers[i]->Render(mLists[i]);
-            if (RenderConfig::instance_->mDeferredSort != 0 && !mElements.empty()) {
-                RadixSort(mKeys.begin(), mKeys.size());
+            if (RenderConfig::instance_->mDeferredSort != 0 && !mMeshCommands.empty()) {
+                RadixSort(mMeshIndices.begin(), mMeshIndices.size());
             }
-            for (unsigned int j = 0; j < mElements.size(); j++) {
-                DrawElement(&mElements[mKeys[j].mIndex], 0.0f);
+            for (unsigned int j = 0; j < mMeshCommands.size(); j++) {
+                DrawMeshCommand(&mMeshCommands[mMeshIndices[j].mIndex], 0.0f);
             }
             mLayers[i]->RenderDeferred(mLists[i]);
             mLayers[i]->End();
         }
-        for (unsigned int j = 0; j < mResolveTextures.size(); j++) {
-            if (i == mResolveTextures[j].mLayer) {
-                device->CopyFrameBuffer(mResolveTextures[j].mTexture);
+        for (unsigned int j = 0; j < mResolveCommands.size(); j++) {
+            if (i == mResolveCommands[j].mLayer) {
+                device->CopyFrameBuffer(mResolveCommands[j].mTexture);
             }
         }
     }
@@ -401,9 +401,9 @@ void RenderManager::Render() {
     mLayersEndCallback();
     memset(mLists, 0, sizeof(mLists));
     memset(mListSizes, 0, sizeof(mListSizes));
-    mNodes.Clear();
+    mCommands.Clear();
     DrawHelper::instance_->mCommands.Clear();
-    mResolveTextures.clear();
+    mResolveCommands.clear();
     mReflectionEnabled = 0;
     mBeforeShowCallback();
     device->EndFrame();
@@ -759,8 +759,8 @@ Scene* RenderManager::FindCameraScene() const {
 }
 
 void RenderManager::AddResolveTexture(Texture* texture, int layer) {
-    ResolveCommand resolve = {texture, layer};
-    mResolveTextures.push_back(resolve);
+    ResolveCommand command = {texture, layer};
+    mResolveCommands.push_back(command);
 }
 
 float RenderManager::GetHiddenRate(const AABB& box) const {

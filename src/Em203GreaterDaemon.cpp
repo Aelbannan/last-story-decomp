@@ -195,7 +195,7 @@ bool Em203GreaterDaemon::Query() {
                     mGrandBreathTime = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "Arganan") == 0) {
                     int id = atn::atoi(csv.GetNextCell());
-                    mArganan = PlayerManager::Order()->FindByField58(id);
+                    mArganan = PlayerManager::Order()->FindByScriptId(id);
                 } else if (strcmp(cell, "FlyPoint") == 0) {
                     int id;
                     do {

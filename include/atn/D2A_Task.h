@@ -97,7 +97,7 @@ public:
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
     void SetPlaying(int playing) { mPlaying = playing; }  // inlined in 0x802C85B0, name descriptive
-    void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
+    void SetLayer(int value) { mLayer = value; }        // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
     void SetTimerEnd() { mTimer = GetLastFrame(); }  // 0x803D213C, name descriptive, goes to the end
     void SetVisible(int visible) { mVisible = visible; }  // inlined in 0x803D022C, the name is descriptive
@@ -120,7 +120,7 @@ private:
     int mRequested : 1;          // bit 26
     float mTimer;                // +0x100
     float mTimerStep;            // +0x104
-    int mField108;               // +0x108
+    int mLayer;                  // +0x108
     int mField10C;               // +0x10C, not set by the constructor
 };
 

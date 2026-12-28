@@ -160,7 +160,7 @@ MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 }
 
 MapTask::MapTask(atn::Task* parent, const char* fileName)
-    : atn::Task(parent), mType(0), mId(0), mSubId(0), mConfig(0), mParts(0), mIsLoaded(0),
+    : atn::Task(parent), mType(0), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
       mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0), mDefaultCameraLevel(0),
       mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mLastAreaIndex(0),
       mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
@@ -187,7 +187,7 @@ static int GetMapFileName(char* fileName, int type, int id, int subId) {
 }
 
 MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
-    : atn::Task(parent), mType(type), mId(id), mSubId(subId), mConfig(0), mParts(0), mIsLoaded(0),
+    : atn::Task(parent), mType(type), mId(id), mSubId(subId), mMapIdTable(0), mParts(0), mIsLoaded(0),
       mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0), mDefaultCameraLevel(0),
       mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mLastAreaIndex(0),
       mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
@@ -200,22 +200,22 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     if (GetMapFileName(fileName, type, id, subId)) {
         mMapFile.LoadRequest(fileName);
     }
-    mConfig = db::GetMapIdTableFromId(type, id, subId);
-    if (mConfig != 0) {
+    mMapIdTable = db::GetMapIdTableFromId(type, id, subId);
+    if (mMapIdTable != 0) {
         char path[256];
-        if (mConfig->mCameraFile[0] != '\0') {
-            sprintf(path, "/database/camera/%s.csv", mConfig->mCameraFile);
+        if (mMapIdTable->mCameraFile[0] != '\0') {
+            sprintf(path, "/database/camera/%s.csv", mMapIdTable->mCameraFile);
             mCameraFile.LoadRequest(path);
         }
-        if (mConfig->mAmbientCameraFile[0] != '\0') {
-            sprintf(path, "/camera/ambient/%s.xsca", mConfig->mAmbientCameraFile);
+        if (mMapIdTable->mAmbientCameraFile[0] != '\0') {
+            sprintf(path, "/camera/ambient/%s.xsca", mMapIdTable->mAmbientCameraFile);
             mAmbientCamera.LoadRequest(path);
         }
         int width = atn::GraphicsDevice::instance_->mWidth / 2;
         int height = atn::GraphicsDevice::instance_->mHeight / 2;
-        if (mConfig->mReflectScale > 0) {
-            width *= mConfig->mReflectScale;
-            height *= mConfig->mReflectScale;
+        if (mMapIdTable->mReflectScale > 0) {
+            width *= mMapIdTable->mReflectScale;
+            height *= mMapIdTable->mReflectScale;
         }
         if (type == 1) {
             width = atn::GraphicsDevice::instance_->mWidth / 4;
@@ -272,7 +272,7 @@ bool MapTask::Query() {
             mType != 6) {
             GameTask::instance_->GetCamera().InitParams();
             SetCameraLevel(0, 0, -1, 0);
-            float rate = mConfig != 0 ? mConfig->mAmbientCameraRate : 1.0f;
+            float rate = mMapIdTable != 0 ? mMapIdTable->mAmbientCameraRate : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
             camera.mAmbientCamera = xsca;
@@ -379,10 +379,10 @@ void MapTask::LoopExecute() {
     if (areas != 0) {
         for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
             MapArea* area = areas->mAreas[i];
-            for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
-                MapPartsModel* model = static_cast<MapPartsModel*>(FindParts(0, area->mModelColors[j].mNameCrc));
+            for (unsigned int j = 0; j < area->mMatColors.size(); j++) {
+                MapPartsModel* model = static_cast<MapPartsModel*>(FindParts(0, area->mMatColors[j].mNameCrc));
                 if (model != 0) {
-                    model->GetModel().mPose.mColor = area->mModelColors[j].mColor;
+                    model->GetModel().mPose.mColor = area->mMatColors[j].mColor;
                 }
             }
         }
@@ -462,8 +462,8 @@ void MapTask::DeleteParts(MapPartsBase* part) {
     }
     for (MapPartsBase* p = mParts; p != 0; p = p->GetNext()) {
         if (p->GetNext() == part) {
-            p->SetField4C(part->GetNext());
-            part->SetField4C(0);
+            p->SetNext(part->GetNext());
+            part->SetNext(0);
             part->DeleteTask();
             return;
         }
@@ -844,9 +844,9 @@ void MapTask::UpdateArea() {
                 area->mScene.GetHaze().mFade =
                     atn::Lerp(from->mScene.GetHaze().mFade, to->mScene.GetHaze().mFade, mAreaBlend);
 
-                for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
-                    area->mModelColors[j].mColor =
-                        atn::Lerp(from->mModelColors[j].mColor, to->mModelColors[j].mColor, mAreaBlend);
+                for (unsigned int j = 0; j < area->mMatColors.size(); j++) {
+                    area->mMatColors[j].mColor =
+                        atn::Lerp(from->mMatColors[j].mColor, to->mMatColors[j].mColor, mAreaBlend);
                 }
             }
             mAreaBlend += mAreaBlendSpeed;

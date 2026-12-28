@@ -50,7 +50,7 @@ public:
     FileList();           // 0x8006BBCC
     virtual ~FileList();  // slot 0 0x8006BC64
 
-    // Inlined in the constructor and the destructor, the name is descriptive.
+    // Inlined in the constructor and the destructor, name in LastWorld_tools.rso.
     void Clear() {
         mCount = 0;
         mStrings.clear();

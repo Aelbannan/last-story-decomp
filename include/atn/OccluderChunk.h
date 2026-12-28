@@ -53,12 +53,12 @@ struct StreamDescriptorChunk {
     StreamAttribute* mAttributes;  // +0x1C
 };
 
-// One list of vertex data, element of ModelChunk::mVertices.
+// One list of vertex data, element of ModelChunk::mStreams.
 class StreamChunk {
 public:
     unsigned char mUnk00[0x10];            // +0x00, never used
     const char* mName;                     // +0x10
-    const StreamDescriptorChunk* mLayout;  // +0x14
+    const StreamDescriptorChunk* mDescriptor;  // +0x14
     unsigned char mUnk18[4];               // +0x18, never used
     const unsigned char* mPositions;       // +0x1C
 };

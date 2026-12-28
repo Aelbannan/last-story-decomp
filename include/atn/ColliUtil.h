@@ -8,7 +8,7 @@
 namespace atn {
 
 // Squared distances. The nearest points are stored if the pointer is not null.
-float GetSquareDistance(const Vector3& point, const Line& ray, Vector3* nearest);          // 0x80050900, name descriptive
+float GetSquareDistance(const Vector3& point, const Line& line, Vector3* nearest);         // 0x80050900, name descriptive
 float GetSquareDistance(const Vector3& point, const Segment& segment, Vector3* nearest);  // 0x80050A1C, name descriptive
 float GetSquareDistance(const Line& a, const Line& b, Segment* nearest);                   // 0x80050C38, name descriptive
 // The last pointer gets the nearest points of the two endless lines.

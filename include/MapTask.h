@@ -112,11 +112,11 @@ public:
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050
-    const db::MapIDTable* mConfig;                   // +0x054: 0 if there is none
+    const db::MapIDTable* mMapIdTable;               // +0x054: 0 if there is none
     atn::LH_Binary mMapFile;                         // +0x058: /database/map/%s.map or .twn
     atn::LH_Binary mCameraFile;                      // +0x060: /database/camera/%s.csv
     atn::LH_Xsca mAmbientCamera;                     // +0x068: /camera/ambient/%s.xsca
-    MapPartsBase* mParts;                            // +0x070: head of the list linked by MapPartsBase::mField4C
+    MapPartsBase* mParts;                            // +0x070: head of the list linked by MapPartsBase::mNext
     int mIsLoaded;                                   // +0x074: 1 once the map file is parsed
     atn::Color mClearColor;                          // +0x078: option CLEAR_COLOR
     atn::AABB mBox;                                  // +0x088: union of the boxes of the parts

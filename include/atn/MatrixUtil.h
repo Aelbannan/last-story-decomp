@@ -597,7 +597,7 @@ inline Vector3 CatmullRom(const Vector3& a, const Vector3& b, const Vector3& c, 
            2.0f;
 }
 
-// Inlined in 0x80482B54 and Event::ActionColorMatrix::vfunc0 (0x80561BD4), the name is descriptive.
+// Inlined in 0x80482B54 and Event::ActionColorMatrix::Update (0x80561BD4), the name is descriptive.
 inline float Blend(float a, float b, float rateA) {
     return a * rateA + b * (1.0f - rateA);
 }

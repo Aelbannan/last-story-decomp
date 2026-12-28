@@ -25,7 +25,7 @@ public:
         int mCells[9];  // +0x00
     };
 
-    // One loaded block, sizeof 0x14. The name is descriptive.
+    // One loaded block, sizeof 0x14. The name is in LastWorld_tools.rso.
     struct Block {
         Block() : mX(-1), mY(-1), mMap(0), mLoader(0) {}
 

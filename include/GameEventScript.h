@@ -337,7 +337,7 @@ public:
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
-        return mIsScriptIdSwapped != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByField50(1);
+        return mIsScriptIdSwapped != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByCharaId(1);
     }
     int GetFlag(int type, int index) const {
         if (GameTask::instance_ == 0) {
@@ -477,7 +477,7 @@ public:
     std::map<int, bool> mStartedPages;                 // +0x138, numbers of the pages that were run
     atn::SimpleArray<atn::SimpleVector<int> > mLinkedBoxes;    // +0x144, for each box the boxes that belong to it
     atn::SimpleArray<atn::SimpleVector<int> > mLinkedSpheres;  // +0x14C, the same for the spheres
-    MapPartsInfo mMapPartsStates[64];                  // +0x154, cleared by the constructor
+    MapPartsInfo mMapPartsInfos[64];                   // +0x154, cleared by the constructor
     atn::SimpleArray<EventScriptState> mBoxStates;     // +0x354
     atn::SimpleArray<EventScriptState> mSphereStates;  // +0x35C
     atn::SimpleArray<EventScriptState> mNpcStates;     // +0x364, for mNpcs

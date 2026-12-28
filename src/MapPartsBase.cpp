@@ -12,21 +12,21 @@ bool MapPartsBase::IsHideBirdView(const atn::Vector3& pos) {
     return false;
 }
 
-MapPartsBase::MapPartsBase(atn::Task* parent, int field48) : atn::Task(parent) {
-    mField48 = field48;
-    mField4C = 0;
+MapPartsBase::MapPartsBase(atn::Task* parent, int type) : atn::Task(parent) {
+    mType = type;
+    mNext = 0;
 }
 
 void MapPartsBase::LinkTail(MapPartsBase* tail) {
     MapPartsBase* node = this;
-    while (node->mField4C != 0) {
-        node = node->mField4C;
+    while (node->mNext != 0) {
+        node = node->mNext;
     }
-    node->mField4C = tail;
+    node->mNext = tail;
 }
 
-void MapPartsBase::SetField4C(MapPartsBase* value) {
-    mField4C = value;
+void MapPartsBase::SetNext(MapPartsBase* value) {
+    mNext = value;
 }
 
 void MapPartsBase::SetMindows(atn::MindowsFolder* folder) {}

@@ -93,7 +93,7 @@ public:
 
         atn::Vector3 mStart;  // +0x00, own position when it starts
         atn::Vector3 mTarget;  // +0x0C, target
-        float mRadius;        // +0x18, radius (mEffect.mUnk44 of the skill)
+        float mRadius;        // +0x18, radius (mEffect.mRadius of the skill)
     };
 
     struct DamageSphere {
@@ -455,7 +455,7 @@ public:
     void StartAttackNext(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x80157444, name descriptive: ControlAttackNext; the distance is not used
     void StartMultiAttack(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x8015783C, name descriptive: ControlMultiAttack; the distance is not used
     void StartSideWallAttack(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x80157C34, name descriptive: ControlSideWallAttack; the distance is not used
-    void SetAiParam(int aiType, int aiNo);               // 0x80154654, name descriptive: stores mAiType and mAiNo and looks up mAiParams
+    void SetAITable(int aiType, int aiNo);               // 0x80154654, name descriptive: stores mAiType and mAiNo and looks up mAITables
     void ClearAiAction(int clearGimmick, int endHide, int endGuard, int endChant);  // 0x8015495C, name descriptive: all four go to 0x8011BEB8 of mAIData
     void SetCrouch(int enable);                          // stores mCrouch
     bool IsAttackEnd();                                  // 0x80158BB4, name descriptive: has the current motion reached its end
@@ -670,7 +670,7 @@ public:
     bool HasCrossbow() const;  // 0x8014FCE8, name descriptive
     bool fn_8014FD0C() const;  // weapon of category 2
     int GetAiKind() const;  // 0x8015487C, name descriptive: kind of the character for its AI, 0 to 5
-    void UpdateAiParam();  // 0x80154C08, name descriptive
+    void UpdateAITable();  // 0x80154C08, name descriptive
     int IsComboFromTeam(const CharaTask* chara) const;  // 0x8015061C, name descriptive: would an attack of that character continue the combo
     bool CanHitFriend(const CharaTask* other) const;  // 0x80154E38, name descriptive
     bool IsEarlyDive() const;                            // 0x80155D70, name descriptive: is it in the first 30 frames of mode 6, 2
@@ -728,8 +728,8 @@ public:
     int GetHitEffectNo();                                // 0x8017A160, name descriptive: slot 11 of mControl in mode 6, 0 without one
     int GetDamageMotionNo(int isKnockdown);              // 0x8017A228, name descriptive: slot 12 of mControl in mode 6, -1 without one
     int GetHitIndex();                                   // 0x8017A450, name descriptive: slot 10 of mControl, 0 without one
-    void SetAiTargetParam(int number);                   // 0x8017ABD4, name descriptive: looks up mAiParams[1]
-    int GetAiTargetParamNo() const;                      // 0x8017AC08, name descriptive: number of mAiParams[1]
+    void SetAiTargetTable(int number);                   // 0x8017ABD4, name descriptive: looks up mAITables[1]
+    int GetAiTargetTableNo() const;                      // 0x8017AC08, name descriptive: number of mAITables[1]
     float GetSkillScale() const;  // 0x8017AC24, name descriptive
     void LeaveSeat(int clear);  // 0x8017AC44, name descriptive: stops moving; clear also clears mSeatChara
     // 0x8017B16C, a second function with the code of ChangesArmsInHide, called when a chanting character is hit; own name unknown
@@ -893,7 +893,7 @@ public:
         }
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
-    const db::AITable* GetAiParam() const { return mAiParam; }             // inlined in 0x8001794C and 0x80014A5C
+    const db::AITable* GetAITable() const { return mAITable; }             // inlined in 0x8001794C and 0x80014A5C
     // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
     int GetUpdateCount() const { return mUpdateCount + mUnique; }
     int GetUnique() const { return mUnique; }                            // inlined in 0x8001794C
@@ -963,7 +963,7 @@ public:
     int IsFrozenOrDeleted() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8, name descriptive
     bool IsUntargetable() const { return (mCharaFlags & 0x2000) == 0x2000; }  // name descriptive: set when the HP is used up (0x803112F8)
     int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }  // name descriptive
-    // Inlined in 0x803A4568, the name is descriptive. The version that is not const uses the operator[] at 0x80339F24:
+    // Inlined in 0x803A4568, name in LastWorld_tools.rso. The version that is not const uses the operator[] at 0x80339F24:
     // it stands in front of SetUntargetable behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
     const EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
     EquipItemData* GetProtector(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
@@ -1004,8 +1004,8 @@ public:
     int mScriptID;                          // +0x58, debug label "ScriptID"; number shown after the name ("%s [%d]")
     CharaParam* mParam;                     // +0x5C, looked up by name (0x8020A81C)
     const db::CharaIdTable* mIdTable;         // +0x60, record for mCharaId (0x8020924C)
-    const db::AITable* mAiParam;              // +0x64, one of mAiParams (0x80154C08)
-    const db::AITable* mAiParams[5];           // +0x68, results of 0x80204E04
+    const db::AITable* mAITable;              // +0x64, one of mAITables (0x80154C08)
+    const db::AITable* mAITables[5];           // +0x68, results of 0x80204E04
     const db::VoiceTable* mVoiceTable;           // +0x7C, result of 0x8021FC00, sizeof 0x17C
     int mUnique;                             // +0x80
     atn::LH_Binary mModelFile;              // +0x84, text of the model, read by ParseModelFile

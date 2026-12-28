@@ -224,7 +224,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        CharaTask* chara = EnemyManager::Order()->FindByField58(id);
+                        CharaTask* chara = EnemyManager::Order()->FindByScriptId(id);
                         if (chara != 0) {
                             mReinforceChara.push_back(chara);
                         }

@@ -774,7 +774,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
 
 // 0x801CFA5C
 const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
-    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipment[playerType];
+    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
     if (playerType == 0 && slot == 1) {
         return GetArmsParam(1, equipment.mWeapon[slot].mNumber);
     }
@@ -783,7 +783,7 @@ const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
 
 // 0x801CFAA8
 const EquipParam* CosEditBase::GetEquippedArmor(int playerType, int category) {
-    return db::GetEquipParam(category, Inventory::instance_->mEquipment[playerType].mArmor[category].mNumber);
+    return db::GetEquipParam(category, Inventory::instance_->mEquipInfos[playerType].mArmor[category].mNumber);
 }
 
 // 0x801CFACC

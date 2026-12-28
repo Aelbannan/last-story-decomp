@@ -39,10 +39,10 @@ void ReinforcePoint::Start() {
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
         case 2:
-            mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = EnemyManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
             break;
         case 3:
-            mChara = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = PlayerManager::instance_->FindByScriptId(mPoint->mIntParams[1]);
             break;
     }
     if (mChara != 0) {
@@ -147,7 +147,7 @@ void ReinforcePoint::LoopExecute() {
             if (mPoint->mIntParams[6] <= 0) {
                 target = PlayerManager::instance_->GetCharaTop();
             } else {
-                target = PlayerManager::instance_->FindByField58(mPoint->mIntParams[6]);
+                target = PlayerManager::instance_->FindByScriptId(mPoint->mIntParams[6]);
             }
             if (target != 0) {
                 mChara->StartJumpAt(mPosition, target);

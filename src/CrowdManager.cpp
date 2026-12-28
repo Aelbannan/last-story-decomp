@@ -211,7 +211,7 @@ void CrowdManager::AddNpc() {
         int typeNo = person->mTypeNo;
         NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mId);
         npc->SetTaskPause(1);
-        npc->SetAiParam(npc->mAiType, (*mTypes)[typeNo].mAiNo);
+        npc->SetAITable(npc->mAiType, (*mTypes)[typeNo].mAiNo);
         npc->mMoveSpeed = (*mTypes)[typeNo].mMoveSpeed;
         npc->mAIData.mAreaID = (*mTypes)[typeNo].mCharaId;
         npc->mCrowdTypeNo = typeNo;

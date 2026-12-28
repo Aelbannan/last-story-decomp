@@ -97,7 +97,7 @@ struct AttackInfo {
         KIND_NONE = 4
     };
 
-    // Values of mEffectKind, names descriptive from CharaTask::ExecDamage and the effects of a hit in BattleTask.
+    // Values of mEffectKind, names descriptive from CharaTask::ApplyDamage and the effects of a hit in BattleTask.
     enum {
         EFFECT_KIND_HIT = 0,
         EFFECT_KIND_GUARDED = 1,

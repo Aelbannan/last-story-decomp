@@ -137,7 +137,7 @@ static const char* const sSoundNames[10] = {
     "SE_BTCOM_015", "SE_MB004_002", "SE_BTCOM_095", "SE_UI001_111", "SE_UI001_112",
 };
 
-static const int sAiParamIds[] = {9101, 9101, 9101, 9101, 9101, 9101, -1};  // by GetAiKind
+static const int sAITableNumbers[] = {9101, 9101, 9101, 9101, 9101, 9101, -1};  // by GetAiKind
 
 // 0x807375C0
 static const char* const sConditionNames[34] = {
@@ -226,7 +226,7 @@ static int GetMotionNum(atn::Task* parent, int charaId) {
 }
 
 CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
-    : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0), mAiParam(0),
+    : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0), mAITable(0),
       mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName), mMotionSetEx(db::GetMotionIdFromMotionName),
       mLoadState(0),
       mModel(0x800504, GetMotionNum(parent, charaId)), mUnk480(0), mWaitMotionNo(2), mPresetMotionSpeedRatio(1.0f),
@@ -281,7 +281,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     } else {
         mParam = db::GetCharaParam(0);
     }
-    mAiParams[0] = FindAiParam(mAiType, mAiNo);
+    mAITables[0] = FindAITable(mAiType, mAiNo);
     if (mIdTable != 0) {
         mVoiceTable = GetVoiceTable(mIdTable->mVoiceName);
     }
@@ -315,7 +315,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     }
     memset(mAttackers, 0, sizeof(mAttackers));
     memset(mAppliedEffects, 0, sizeof(mAppliedEffects));
-    memset(mAiParams, 0, sizeof(mAiParams));
+    memset(mAITables, 0, sizeof(mAITables));
     mLipSyncControl.mGetMotionId = GetMouthMotionNo;
     mShowStatus = 1;
     mStatus.mOwner = this;
@@ -1127,14 +1127,14 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     break;
                 }
                 direction.Normalize();
-                if (*length < 0.8f * mAiParam->mBattleMoveRange) {
+                if (*length < 0.8f * mAITable->mBattleMoveRange) {
                     if (*length < 20.0f) {
                         *length = 1.0f;
                     } else {
                         *length = 0.75f;
                     }
                     *rotation = atn::GetRotationFromDirection(-direction);
-                } else if (*length > 1.2f * mAiParam->mBattleMoveRange) {
+                } else if (*length > 1.2f * mAITable->mBattleMoveRange) {
                     *length = 1.0f;
                     *rotation = atn::GetRotationFromDirection(direction);
                 } else if (Config::Order()->GetSurround().mEnabled) {
@@ -1238,7 +1238,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                 if (mAIData.mActModeSub == 0) {
                     mAIData.mActModeSub = 1;
                 } else if (mAIData.mActModeSub == 1) {
-                    if (mAIData.mActFrame < (int)(mAiParam != 0 ? mAiParam->mActWaitFrame : 0.0f)) {
+                    if (mAIData.mActFrame < (int)(mAITable != 0 ? mAITable->mActWaitFrame : 0.0f)) {
                         mAIData.mActFrame++;
                     } else if (IsShootWaitEnd()) {
                         mAIData.mActModeSub = 2;
@@ -3329,7 +3329,7 @@ void CharaTask::Update() {
     int calculate = 1;
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
     int cull = !mNoCull && (IsNpc() || (GetType() != TYPE_PLAYER && mMainArms == 0) || IsModelResidentMap());
-    if (GameTask::instance_ != 0 && GameTask::instance_->mFinishCameraChara == this) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mActionCameraChara == this) {
         cull = 0;
     }
     if (cull && (mAiNo == 0 || distance > 1600.0f) && !changed && mCtrlMode != CONTROL_MODE_EVENT) {
@@ -3538,7 +3538,7 @@ void CharaTask::Update() {
             StopModelEfp(0);
         }
     }
-    UpdateAiParam();
+    UpdateAITable();
     if (!IsNpc()) {
         UpdateAttractHate();
         UpdateSurrounded();
@@ -4642,7 +4642,7 @@ void CharaTask::SetWeaponWaitMotion() {
 }
 
 void CharaTask::UpdateStatus() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mFinishCameraChara == 0 &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->mActionCameraChara == 0 &&
         GameTask::instance_->mState != GameTask::STATE_EVENT) {
         mStatus.Update();
     }
@@ -4670,7 +4670,7 @@ void CharaTask::UpdateStatus() {
         mReloadTime = -60;
         mShootCount = 0;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mFinishCameraChara == 0 && mStoneTime > 0 && !mEventStone) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mActionCameraChara == 0 && mStoneTime > 0 && !mEventStone) {
         mStoneTime--;
         if (mStoneTime == 0) {
             StartStone(0);
@@ -6072,7 +6072,7 @@ void CharaTask::ClearConditionEffect() {
         BattleTask::instance_->StopParalyzedEfp(&mModel, 1);
         BattleTask::instance_->StopPiyoEfp(&mModel);
         BattleTask::instance_->StopBetrayEfp2(&mModel);
-        BattleTask::instance_->StopDefenseDownEfp(&mModel);
+        BattleTask::instance_->StopGuardBreakEfp(&mModel);
         BattleTask::instance_->StopSlipEfp(&mModel);
         BattleTask::instance_->StopSleepEfp(&mModel);
     }
@@ -6398,17 +6398,17 @@ void CharaTask::UpdateAiHideSide() {
 }
 
 // 0x80154654
-void CharaTask::SetAiParam(int aiType, int aiNo) {
+void CharaTask::SetAITable(int aiType, int aiNo) {
     mAiType = aiType;
     mAiNo = aiNo;
-    mAiParams[0] = FindAiParam(aiType, aiNo);
-    int number = sAiParamIds[GetAiKind()];
+    mAITables[0] = FindAITable(aiType, aiNo);
+    int number = sAITableNumbers[GetAiKind()];
     if (number > 0) {
-        mAiParams[2] = FindAiParam(aiType, number);
+        mAITables[2] = FindAITable(aiType, number);
     }
-    mAiParams[3] = FindAiParam(aiType, 9501);
-    mAiParams[4] = FindAiParam(aiType, 9601);
-    UpdateAiParam();
+    mAITables[3] = FindAITable(aiType, 9501);
+    mAITables[4] = FindAITable(aiType, 9601);
+    UpdateAITable();
 }
 
 // 0x801546F4
@@ -6425,7 +6425,7 @@ void CharaTask::ResetStrategyAi(int strategyNo, atn::Vector3 position, float unu
         }
         const StrategyAi* numbers = GameTask::instance_->GetStrategyAi();
         if (numbers != 0) {
-            SetAiParam(mAiType, numbers->mAiNumbers[kind]);
+            SetAITable(mAiType, numbers->mAiNumbers[kind]);
         }
     }
 }
@@ -6476,38 +6476,38 @@ void CharaTask::ClearAiAction(int clearGimmick, int endHide, int endGuard, int e
 
 // 0x80154C08
 bool CharaTask::HasAiTarget() const {
-    if (mType != TYPE_FRIEND || mAiParams[1] == 0) {
+    if (mType != TYPE_FRIEND || mAITables[1] == 0) {
         return false;
     }
     return (gAIManager != 0 ? gAIManager->FindTarget(this, 0) : 0) != 0;
 }
 
-void CharaTask::UpdateAiParam() {
-    const db::AITable* previous = mAiParam;
-    mAiParam = mAiParams[0];
+void CharaTask::UpdateAITable() {
+    const db::AITable* previous = mAITable;
+    mAITable = mAITables[0];
     if ((mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE && UsesAttractAi()) {
-        mAiParam = mAiParams[2];
+        mAITable = mAITables[2];
     }
     if (HasAiTarget()) {
-        mAiParam = mAiParams[1];
+        mAITable = mAITables[1];
     }
     if (!mStatus.IsJobFighter() && (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.IsJobHealSecond()) &&
         (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
-        mAiParam = mAiParams[3];
+        mAITable = mAITables[3];
     }
     if (mAIData.mTargetEffectTime > 0) {
-        mAiParam = mAiParams[4];
+        mAITable = mAITables[4];
         mAIData.mTargetEffectTime--;
     }
-    if (mAiParam != previous) {
+    if (mAITable != previous) {
         mAIData.ClearScriptData();
         mAIData.ClearAction(0);
         if (mAIData.mTarget != 0 && mAIData.mTarget->HasAttacker(this)) {
             mAIData.mTarget->RemoveAttacker(this);
         }
-        if (mAiParam != 0) {
-            mAIData.mUnk114 = mAiParam->mUnk88;
-            mAIData.mUnk118 = mAiParam->mUnk8C;
+        if (mAITable != 0) {
+            mAIData.mUnk114 = mAITable->mUnk88;
+            mAIData.mUnk118 = mAITable->mUnk8C;
         } else {
             mAIData.mUnk114 = 1;
             mAIData.mUnk118 = 0;
@@ -7574,7 +7574,7 @@ void CharaTask::StartRestoreSleep() {
 // 0x80167F1C
 void CharaTask::StartPoison() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->PlayDoomEfp(&mModel, &mModel);
+        BattleTask::instance_->PlayPoisonEfp(&mModel, &mModel);
     }
     if (mType == TYPE_PLAYER) {
         mScreenColored = 1;
@@ -7590,7 +7590,7 @@ void CharaTask::StartPoison() {
 // 0x80168048
 void CharaTask::EndPoison() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->StopDoomEfp(&mModel);
+        BattleTask::instance_->StopPoisonEfp(&mModel);
     }
     if (mScreenColored && mType == TYPE_PLAYER) {
         mScreenColored = 0;
@@ -7605,14 +7605,14 @@ void CharaTask::EndPoison() {
 // 0x80168170
 void CharaTask::StartWeakPoison() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->PlayPoisonEfp(&mModel, &mModel);
+        BattleTask::instance_->PlayWeakPoisonEfp(&mModel, &mModel);
     }
 }
 
 // 0x80168190
 void CharaTask::EndWeakPoison() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->StopPoisonEfp(&mModel);
+        BattleTask::instance_->StopWeakPoisonEfp(&mModel);
     }
 }
 
@@ -7686,14 +7686,14 @@ void CharaTask::StartGuardBreak() {
     BattleTask* battle = BattleTask::instance_;
     if (battle != 0) {
         atn::Vector3 offset = GetConditionEffOffset();
-        battle->PlayDefenseDownEfp(&mModel, &mModel, offset, GetConditionEffScale());
+        battle->PlayGuardBreakEfp(&mModel, &mModel, offset, GetConditionEffScale());
     }
 }
 
 // 0x80168F3C
 void CharaTask::EndGuardBreak() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->StopDefenseDownEfp(&mModel);
+        BattleTask::instance_->StopGuardBreakEfp(&mModel);
     }
 }
 
@@ -9149,13 +9149,13 @@ void CharaTask::UpdateSurrounded() {
         atn::Vector3 nextDirection = next->mPosition - mPosition;
         float distance = direction.GetSquareLength();
         float nextDistance = nextDirection.GetSquareLength();
-        float range = rangeScale * (1.2f * chara->mAiParam->mBattleMoveRange);
+        float range = rangeScale * (1.2f * chara->mAITable->mBattleMoveRange);
         float width = angleScale * chara->GetSurroundZocAngle();
         if (chara->mType != TYPE_ENEMY) {
             range *= 1.75f;
             width *= 1.2f;
         }
-        float nextRange = rangeScale * (1.2f * next->mAiParam->mBattleMoveRange);
+        float nextRange = rangeScale * (1.2f * next->mAITable->mBattleMoveRange);
         float nextWidth = angleScale * next->GetSurroundZocAngle();
         if (chara->mType != TYPE_ENEMY) {
             nextRange *= 1.75f;
@@ -9851,7 +9851,7 @@ void CharaTask::SetAttractState(int enable) {
 bool CharaTask::UsesAttractAi() const {
     const Config* config = Config::instance_;
     int kind = GetAiKind();
-    if (mAiParams[2] != 0 && sAiParamIds[kind] > 0) {
+    if (mAITables[2] != 0 && sAITableNumbers[kind] > 0) {
         bool change = false;
         switch (kind) {
             case 0:
@@ -9905,14 +9905,14 @@ bool CharaTask::UsesAttractAi() const {
 }
 
 // 0x8017ABD4
-void CharaTask::SetAiTargetParam(int number) {
-    mAiParams[1] = FindAiParam(mType, number);
+void CharaTask::SetAiTargetTable(int number) {
+    mAITables[1] = FindAITable(mType, number);
 }
 
 // 0x8017AC08
-int CharaTask::GetAiTargetParamNo() const {
-    if (mAiParams[1] != 0) {
-        return mAiParams[1]->mNumber;
+int CharaTask::GetAiTargetTableNo() const {
+    if (mAITables[1] != 0) {
+        return mAITables[1]->mNumber;
     }
     return 0;
 }

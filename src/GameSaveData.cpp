@@ -68,9 +68,9 @@ void GameSceneSaveData::Save() {
     }
 
     MapTask* map = task->GetCurrentMap();
-    mMapNo.mType = map->mType;
-    mMapNo.mId = map->mId;
-    mMapNo.mSubId = map->mSubId;
+    mMapInfo.mType = map->mType;
+    mMapInfo.mId = map->mId;
+    mMapInfo.mSubId = map->mSubId;
 
     GameScene* scene = task->GetScene();
     GameEventScript* script = scene->GetEventScript();
@@ -131,7 +131,7 @@ void GameSceneSaveData::Save() {
         if (num >= CHARA_MAX) {
             break;
         }
-        NpcTask* npc = NpcManager::instance_->FindByField58(scene->mNpcSetPointList[i].mId);
+        NpcTask* npc = NpcManager::instance_->FindByScriptId(scene->mNpcSetPointList[i].mId);
         if (npc != 0) {
             mCharas[num].mId = scene->mNpcSetPointList[i].mId;
             mCharas[num].mType = 1;
@@ -143,7 +143,7 @@ void GameSceneSaveData::Save() {
         if (num >= CHARA_MAX) {
             break;
         }
-        EnemyTask* enemy = EnemyManager::instance_->FindByField58(scene->mEnemySetPointList[i].mId);
+        EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(scene->mEnemySetPointList[i].mId);
         if (enemy != 0) {
             mCharas[num].mId = scene->mEnemySetPointList[i].mId;
             mCharas[num].mType = 2;
@@ -155,7 +155,7 @@ void GameSceneSaveData::Save() {
         if (num >= CHARA_MAX) {
             break;
         }
-        PlayerTask* player = PlayerManager::instance_->FindByField58(scene->mFriendSetPointList[i].mId);
+        PlayerTask* player = PlayerManager::instance_->FindByScriptId(scene->mFriendSetPointList[i].mId);
         if (player != 0) {
             mCharas[num].mId = scene->mFriendSetPointList[i].mId;
             mCharas[num].mType = 3;
@@ -166,7 +166,7 @@ void GameSceneSaveData::Save() {
     mCharaNum = num;
 
     mPlayerId = PlayerManager::instance_->GetCharaTop()->mScriptID;
-    memcpy(mMapParts, script->mMapPartsStates, sizeof(mMapParts));
+    memcpy(mMapParts, script->mMapPartsInfos, sizeof(mMapParts));
 }
 
 // 0x803B9C98
@@ -204,9 +204,9 @@ void GameSceneSaveData::LoadMap() {
         script->GetPages()[mEvents[i]] = true;
     }
 
-    if (mPlayerId != -1 && PlayerManager::instance_->FindByField58(mPlayerId) != 0) {
+    if (mPlayerId != -1 && PlayerManager::instance_->FindByScriptId(mPlayerId) != 0) {
         PlayerManager* players = PlayerManager::instance_;
-        players->SetLeader(players->FindByField58(mPlayerId), 0);
+        players->SetLeader(players->FindByScriptId(mPlayerId), 0);
     }
 
     if (ChaseManager::GetInstance() != 0) {
@@ -214,7 +214,7 @@ void GameSceneSaveData::LoadMap() {
         ChaseManager::GetInstance()->SetDirectionDraw(task->GetGlobalFlag(920));
     }
 
-    memcpy(script->mMapPartsStates, mMapParts, sizeof(mMapParts));
+    memcpy(script->mMapPartsInfos, mMapParts, sizeof(mMapParts));
     for (int i = 0; i < PARTS_NUM; i++) {
         if (mMapParts[i].mName == 0) {
             break;
@@ -278,9 +278,9 @@ void GameSceneSaveData::InitNewGame(int type) {
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
         memset(mEvents, 0, sizeof(mEvents));
         mEventNum = 0;
-        mMapNo.mType = 2;
-        mMapNo.mId = 4;
-        mMapNo.mSubId = 1;
+        mMapInfo.mType = 2;
+        mMapInfo.mId = 4;
+        mMapInfo.mSubId = 1;
         for (int i = 0; i < CHARA_MAX; i++) {
             mCharas[i].mId = 0;
         }
@@ -408,7 +408,7 @@ void PlayerSaveData::Load() {
                 player->MoveToWarpPoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 6:
-                player->MoveToCharaDistance(PlayerManager::instance_->FindByField58(mPlayers[index].mMoveId),
+                player->MoveToCharaDistance(PlayerManager::instance_->FindByScriptId(mPlayers[index].mMoveId),
                                             mPlayers[index].mMoveFlags, mPlayers[index].mMoveDistance);
                 break;
             }
@@ -615,7 +615,7 @@ void InventorySaveData::Save() {
         mCostumeEditParams[i] = inventory->GetCostumeEditParams(i);
     }
     for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-        mEquipment[i] = inventory->GetEquipment(i);
+        mEquipInfos[i] = inventory->GetEquipInfo(i);
     }
     for (int i = 0; i < 0x100; i++) {
         mOverflowItems[i] = inventory->GetOverflowItemId(i) - 100000;
@@ -708,21 +708,21 @@ void InventorySaveData::Load() {
 
     for (int i = 0; i < Inventory::PARTY_MAX; i++) {
         for (int j = 0; j < 4; j++) {
-            mEquipment[i].mArmor[j].mColorNo = i * 4 + j;
+            mEquipInfos[i].mArmor[j].mColorNo = i * 4 + j;
         }
-        inventory->GetEquipment(i) = mEquipment[i];
+        inventory->GetEquipInfo(i) = mEquipInfos[i];
         for (int j = 0; j < 4; j++) {
             // Upgraded weapons and armor need their record
-            if (mEquipment[i].mArmor[j].mNumber >= 1000 &&
-                db::GetEquipParam(j, mEquipment[i].mArmor[j].mNumber) == 0) {
-                const EquipParam* armor = db::GetEquipParam(j, mEquipment[i].mArmor[j].mNumber % 1000);
+            if (mEquipInfos[i].mArmor[j].mNumber >= 1000 &&
+                db::GetEquipParam(j, mEquipInfos[i].mArmor[j].mNumber) == 0) {
+                const EquipParam* armor = db::GetEquipParam(j, mEquipInfos[i].mArmor[j].mNumber % 1000);
                 const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
-                CreateUpgradeItem(item, mEquipment[i].mArmor[j].mNumber / 1000);
+                CreateUpgradeItem(item, mEquipInfos[i].mArmor[j].mNumber / 1000);
             }
-            if (mEquipment[i].mWeapon[j].mNumber >= 1000 && GetArmsParam(0, mEquipment[i].mWeapon[j].mNumber) == 0) {
-                const ArmsParam* weapon = GetArmsParam(0, mEquipment[i].mWeapon[j].mNumber % 1000);
+            if (mEquipInfos[i].mWeapon[j].mNumber >= 1000 && GetArmsParam(0, mEquipInfos[i].mWeapon[j].mNumber) == 0) {
+                const ArmsParam* weapon = GetArmsParam(0, mEquipInfos[i].mWeapon[j].mNumber % 1000);
                 const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
-                CreateUpgradeItem(item, mEquipment[i].mWeapon[j].mNumber / 1000);
+                CreateUpgradeItem(item, mEquipInfos[i].mWeapon[j].mNumber / 1000);
             }
         }
     }
@@ -743,7 +743,7 @@ void InventorySaveData::Load() {
 bool InventorySaveData::GetEquipData(MP::EquipData& data, int charaId, int slot) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < Inventory::PARTY_MAX) {
-        const PlayerEquipInfo& equipment = mEquipment[no];
+        const PlayerEquipInfo& equipment = mEquipInfos[no];
         data.mSlot = slot;
         data.mBase.mNumber = equipment.mArmor[slot].mNumber;
         data.mBase.mHasColors = 0;
@@ -762,7 +762,7 @@ bool InventorySaveData::GetWeaponData(MP::WeaponData& data, int charaId, int slo
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < Inventory::PARTY_MAX) {
         data.mSlot = slot;
-        data.mWeapon = mEquipment[no].mWeapon[slot].mNumber;
+        data.mWeapon = mEquipInfos[no].mWeapon[slot].mNumber;
         return true;
     }
     return false;
@@ -807,7 +807,7 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
     }
     if (db::IsWeaponItemId(itemId)) {
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-            const PlayerEquipInfo& equipment = mEquipment[i];
+            const PlayerEquipInfo& equipment = mEquipInfos[i];
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
@@ -821,7 +821,7 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
     }
     if (db::IsArmorItemId(itemId)) {
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-            const PlayerEquipInfo& equipment = mEquipment[i];
+            const PlayerEquipInfo& equipment = mEquipInfos[i];
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
                 if (armor != 0 && itemId == db::GetItemIdByArmor(armor)) {
@@ -837,9 +837,9 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
 void InventorySaveData::InitNewGame(int type) {
     if (type == 2) {
         for (int i = 0; i < 4; i++) {
-            mEquipment[2].mArmor[i].mNumber = 29;
+            mEquipInfos[2].mArmor[i].mNumber = 29;
         }
-        mEquipment[2].mWeapon[0].mNumber = 504;
+        mEquipInfos[2].mWeapon[0].mNumber = 504;
         for (int i = 0; i < ITEM_MAX; i++) {
             const db::Item* item = db::GetItemByIndex(i);
             if (item != 0 && item->mItemType == 0 && item->mId != 450 && item->mId != 451 && item->mId != 330 &&
@@ -1006,7 +1006,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mIsValid = 1;
     mVersion = VERSION;
     mTime = time;
-    mMapNo = data.mMap.mMapNo;
+    mMapInfo = data.mMap.mMapInfo;
     mPlayTime = data.mInventoryInfo.mPlayTime;
     mSceneNo = data.mMap.mSceneNo;
     mIsClear = data.mMap.mGlobalFlag[283];

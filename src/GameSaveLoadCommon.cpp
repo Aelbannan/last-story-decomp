@@ -294,7 +294,7 @@ void GameSaveLoadCommon::DrawSlotList(const GameSaveDataHeader* headers) {
             sprintf(text, "%02d  セーブされていません", i);
         } else {
             char mapName[0x100];
-            MapTask::GetMapNameFromId(mapName, header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
+            MapTask::GetMapNameFromId(mapName, header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
             sprintf(text, "%02d  %d/%d/%d %d:%d:%d  Map %s", i, header.mTime.year, header.mTime.month + 1,
                     header.mTime.mday, header.mTime.hour, header.mTime.min, header.mTime.sec, mapName);
         }

@@ -96,7 +96,7 @@ static GameScene* GetGameScene() {
 }
 
 static int GetFreeMemory() {
-    return atn::MemoryManager::Instance()->mMem1.GetField10() + atn::MemoryManager::Instance()->mMem2.GetField10();
+    return atn::MemoryManager::Instance()->mMem1.GetUsedSize() + atn::MemoryManager::Instance()->mMem2.GetUsedSize();
 }
 
 Sequence::Sequence(atn::Task* parent)
@@ -329,7 +329,7 @@ void Sequence::UpdateState() {
             FreeFile();
             MarkUnusedActors();
             mState = STATE_LOADED;
-            SetAutoLightFixOff();
+            SetLightCommandInfos();
         }
         break;
     case STATE_LOADED:

@@ -107,7 +107,7 @@ public:
     atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
     static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
-    PlayerEquipInfo& GetEquipment(int no) { return mEquipment[no]; }   // 0x801D80A0
+    PlayerEquipInfo& GetEquipInfo(int no) { return mEquipInfos[no]; }  // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
     void SetNewestItem(int id);  // 0x804438E0, name descriptive: makes the item the newest one
@@ -224,7 +224,7 @@ public:
     atn::static_vector<CharaExpData, 8> mMemberExps;  // +0x601C
     int mPlayerTypes[19];                         // +0x64A0, 0 to 18 at the start
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
-    PlayerEquipInfo mEquipment[PARTY_MAX];        // +0x8290
+    PlayerEquipInfo mEquipInfos[PARTY_MAX];       // +0x8290
     CostumeEditParamSet mCostumeEditParams[28];   // +0x8450
     ColorSet mColors[PARTY_MAX];                  // +0xD380
     ColorSet mSavedColors[16];                    // +0xD540

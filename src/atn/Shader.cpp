@@ -70,10 +70,10 @@ Material* Shader::CreateMaterial() {
     material->mSpecSrc = mChunk->mChannels[1].mMatSrc;
     material->mAmbSrc = mChunk->mChannels[0].mAmbSrc;
     material->mSpecAmbSrc = mChunk->mChannels[1].mAmbSrc;
-    material->mChannel.r = mChunk->mSwapTables[3].r;
-    material->mChannel.g = mChunk->mSwapTables[3].g;
-    material->mChannel.b = mChunk->mSwapTables[3].b;
-    material->mChannel.a = mChunk->mSwapTables[3].a;
+    material->mColorSwap.r = mChunk->mSwapTables[3].r;
+    material->mColorSwap.g = mChunk->mSwapTables[3].g;
+    material->mColorSwap.b = mChunk->mSwapTables[3].b;
+    material->mColorSwap.a = mChunk->mSwapTables[3].a;
     material->mReflectivity = mChunk->mKonstColor0.r / 255.0f;
     material->mState.mBlend = mChunk->mBlendMode == 1;
     material->mState.mAlphaTest = ToGXCompare(mChunk->mAlphaFunc) != GX_ALWAYS;

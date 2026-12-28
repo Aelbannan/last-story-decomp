@@ -49,7 +49,7 @@ void ModelDraw::DrawNodes(const NodeChunk* node) {
             continue;
         }
         for (int j = 0; j < child->mMeshNum; j++) {
-            DrawMesh(child, &child->mMeshes[j], hasShadow);
+            DrawMesh(child, &child->mDisplayLists[j], hasShadow);
         }
     }
 }

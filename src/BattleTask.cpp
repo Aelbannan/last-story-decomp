@@ -488,12 +488,12 @@ void BattleTask::LoadBattleResource() {
     mBetrayEfp.LoadRequest(EFP_SC004A);
     mBetrayEfp2.LoadRequest(EFP_SC004A);
     mStoneEfp.LoadRequest(EFP_SC005A);
-    mDoomEfp.LoadRequest(EFP_SC035A);
-    mPoisonEfp.LoadRequest(EFP_SC010A);
+    mPoisonEfp.LoadRequest(EFP_SC035A);
+    mWeakPoisonEfp.LoadRequest(EFP_SC010A);
     mPiyoEfp.LoadRequest(EFP_SC012);
     mBetoEfp.LoadRequest(EFP_SC015);
     mSilenceEfp.LoadRequest(EFP_SC030);
-    mDefenseDownEfp.LoadRequest(EFP_SC031);
+    mGuardBreakEfp.LoadRequest(EFP_SC031);
     mSlipEfp.LoadRequest(EFP_SC038A);
     mSleepEfp.LoadRequest(EFP_SC039);
     mAimEff.LoadRequest(EFF_UI001);
@@ -555,15 +555,15 @@ void BattleTask::ReleaseBattleResource() {
         mExplosionLevelEfp2[i].Destroy();
     }
     mParalyzedEfp.Destroy();
-    mDoomEfp.Destroy();
     mPoisonEfp.Destroy();
+    mWeakPoisonEfp.Destroy();
     mPiyoEfp.Destroy();
     mBetrayEfp.Destroy();
     mBetrayEfp2.Destroy();
     mStoneEfp.Destroy();
     mBetoEfp.Destroy();
     mSilenceEfp.Destroy();
-    mDefenseDownEfp.Destroy();
+    mGuardBreakEfp.Destroy();
     mSlipEfp.Destroy();
     mSleepEfp.Destroy();
     mAimEff.Destroy();
@@ -653,8 +653,8 @@ bool BattleTask::IsLoadingBattleResource() {
         }
     }
     if (mParalyzedEfp.IsLoading() || mBetrayEfp.IsLoading() || mBetrayEfp2.IsLoading() || mStoneEfp.IsLoading() ||
-        mDoomEfp.IsLoading() || mPoisonEfp.IsLoading() || mPiyoEfp.IsLoading() || mBetoEfp.IsLoading() ||
-        mSilenceEfp.IsLoading() || mDefenseDownEfp.IsLoading() || mSlipEfp.IsLoading() || mSleepEfp.IsLoading()) {
+        mPoisonEfp.IsLoading() || mWeakPoisonEfp.IsLoading() || mPiyoEfp.IsLoading() || mBetoEfp.IsLoading() ||
+        mSilenceEfp.IsLoading() || mGuardBreakEfp.IsLoading() || mSlipEfp.IsLoading() || mSleepEfp.IsLoading()) {
         result = true;
     }
     if (mAimEff.IsLoading()) {
@@ -4607,13 +4607,13 @@ void BattleTask::PlayStoneEfp(const atn::ModelBase* key, const atn::ModelBase* m
 }
 
 // 0x80107908
-void BattleTask::PlayDoomEfp(const atn::ModelBase* key, const atn::ModelBase* model) {
+void BattleTask::PlayPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(key, 23);
-    atn::EffectManager::instance_->PlayEfp(mDoomEfp, model, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mPoisonEfp, model, 1.0f);
 }
 
 // 0x801079B0
-void BattleTask::StopDoomEfp(const atn::ModelBase* model) {
+void BattleTask::StopPoisonEfp(const atn::ModelBase* model) {
     atn::EffectManager::instance_->GroupClear(model, 23, 1);
 }
 
@@ -4677,25 +4677,25 @@ void BattleTask::StopSilenceEfp(const atn::ModelBase* model) {
 }
 
 // 0x80107DA4
-void BattleTask::PlayDefenseDownEfp(const atn::ModelBase* key, const atn::ModelBase* model,
+void BattleTask::PlayGuardBreakEfp(const atn::ModelBase* key, const atn::ModelBase* model,
                                     const atn::Vector3& position, float scale) {
     atn::eff::nbEffGroup(key, 29);
-    atn::EffectManager::instance_->PlayEfp(mDefenseDownEfp, model, position, atn::constant::VEC3_ZERO, scale);
+    atn::EffectManager::instance_->PlayEfp(mGuardBreakEfp, model, position, atn::constant::VEC3_ZERO, scale);
 }
 
 // 0x80107E58
-void BattleTask::StopDefenseDownEfp(const atn::ModelBase* model) {
+void BattleTask::StopGuardBreakEfp(const atn::ModelBase* model) {
     atn::EffectManager::instance_->GroupClear(model, 29, 1);
 }
 
 // 0x80107E68
-void BattleTask::PlayPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model) {
+void BattleTask::PlayWeakPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(key, 30);
-    atn::EffectManager::instance_->PlayEfp(mPoisonEfp, model, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mWeakPoisonEfp, model, 1.0f);
 }
 
 // 0x80107F10
-void BattleTask::StopPoisonEfp(const atn::ModelBase* model) {
+void BattleTask::StopWeakPoisonEfp(const atn::ModelBase* model) {
     atn::EffectManager::instance_->GroupClear(model, 30, 1);
 }
 
@@ -5300,7 +5300,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         index--;
     }
     if (reached) {
-        atn::Vector3 position(0.0f, 0.0f, chara->mAiParam->mBattleMoveRange);
+        atn::Vector3 position(0.0f, 0.0f, chara->mAITable->mBattleMoveRange);
         position.Transform(atn::RotMatrix('y', atn::NormalizeAngle(rotation + angle - offset)));
         atn::Vector3 result = target->mPosition + position;
         result.y = chara->mPosition.y;
@@ -5331,7 +5331,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         index++;
     }
     if (reachedNext) {
-        atn::Vector3 position(0.0f, 0.0f, chara->mAiParam->mBattleMoveRange);
+        atn::Vector3 position(0.0f, 0.0f, chara->mAITable->mBattleMoveRange);
         position.Transform(atn::RotMatrix('y', atn::NormalizeAngle(rotation + angle + offsetNext)));
         atn::Vector3 result = target->mPosition + position;
         result.y = chara->mPosition.y;
@@ -5352,7 +5352,7 @@ void BattleTask::UpdateEnemyNotice() {
     }
     for (int i = 0; i < mCharaNum; i++) {
         BattleCharaTask* chara = mHate[i].mChara;
-        const db::AITable* param = chara->GetAiParam();
+        const db::AITable* param = chara->GetAITable();
         if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode > 0 || param == 0 ||
             chara->mAIData.mPick.HasState()) {
             continue;

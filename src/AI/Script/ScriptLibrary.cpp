@@ -202,7 +202,7 @@ float GetPointDistance(int point, const CharaTask* chara) {
 CharaTask* GetNpcByNo(int no) {
     CharaTask* chara = 0;
     if (NpcManager::instance_ != 0) {
-        chara = NpcManager::instance_->FindByField58(no);
+        chara = NpcManager::instance_->FindByScriptId(no);
     }
     return chara;
 }
@@ -462,17 +462,17 @@ int HasSkillInSlot(const CharaTask* chara, int slot) {
 float GetWeaponRange(const CharaTask* chara) {
     float result = 0.0f;
     if (chara != 0 && chara->mMainArms != 0) {
-        const db::AITable* aiParam = chara->mAiParam;
-        if (aiParam != 0) {
+        const db::AITable* aiTable = chara->mAITable;
+        if (aiTable != 0) {
             switch (chara->mMainArms->mParam->mCategory) {
                 case 0:
-                    result = aiParam->mBattleMoveRange;
+                    result = aiTable->mBattleMoveRange;
                     break;
                 case 1:
-                    result = aiParam->mBattleMoveRange1;
+                    result = aiTable->mBattleMoveRange1;
                     break;
                 case 2:
-                    result = aiParam->mBattleMoveRange2;
+                    result = aiTable->mBattleMoveRange2;
                     break;
             }
             if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&

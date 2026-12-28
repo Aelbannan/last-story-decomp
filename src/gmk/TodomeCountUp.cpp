@@ -79,13 +79,13 @@ void TodomeCountUp::Start() {
         break;
     case 1:
         mScriptID = mPoint->mIntParams[1];
-        mChara = NpcManager::instance_->FindByField58(mScriptID);
+        mChara = NpcManager::instance_->FindByScriptId(mScriptID);
         break;
     case 2:
-        mChara = EnemyManager::instance_->FindByField58(mScriptID);
+        mChara = EnemyManager::instance_->FindByScriptId(mScriptID);
         break;
     case 3:
-        mChara = PlayerManager::instance_->FindByField58(mScriptID);
+        mChara = PlayerManager::instance_->FindByScriptId(mScriptID);
         break;
     }
     mCountFlag = mPoint->mIntParams[2];

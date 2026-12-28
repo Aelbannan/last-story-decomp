@@ -41,7 +41,7 @@ public:
     Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
     const Vector3& GetRotation() const { return mRotation; }  // 0x80116E6C, name descriptive, weak
     const Vector3& GetUpVector() const { return mUpVector; }
-    // From the position to the target. The name is descriptive.
+    // From the position to the target.
     float GetAngleOfView() const { return mAngleOfView; }
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }

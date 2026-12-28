@@ -90,12 +90,12 @@ void RandomItem::Start() {
             sphere.mRadius = 0.5f * point.mRadius;
             for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
                 const LocBox& box = area.mBoxes[j];
-                atn::Box bound;
-                bound.mMatrix.SetIdentity();
-                bound.mMatrix.RotateY(box.mRotation);
-                bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
-                bound.mHalfSize = box.mHalfSize;
-                if (atn::IsOverlap(sphere, bound)) {
+                atn::Box colliBox;
+                colliBox.mMatrix.SetIdentity();
+                colliBox.mMatrix.RotateY(box.mRotation);
+                colliBox.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
+                colliBox.mHalfSize = box.mHalfSize;
+                if (atn::IsOverlap(sphere, colliBox)) {
                     area.mMovePoints.push_back(&point);
                     break;
                 }
@@ -224,12 +224,12 @@ void RandomItem::FindPlayerArea() {
         ItemArea& area = mAreas[i];
         for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
             const LocBox& box = area.mBoxes[j];
-            atn::Box bound;
-            bound.mMatrix.SetIdentity();
-            bound.mMatrix.RotateY(box.mRotation);
-            bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
-            bound.mHalfSize = box.mHalfSize;
-            if (atn::IsOverlap(sphere, bound)) {
+            atn::Box colliBox;
+            colliBox.mMatrix.SetIdentity();
+            colliBox.mMatrix.RotateY(box.mRotation);
+            colliBox.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
+            colliBox.mHalfSize = box.mHalfSize;
+            if (atn::IsOverlap(sphere, colliBox)) {
                 mArea = &area;
                 break;
             }

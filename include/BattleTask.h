@@ -322,13 +322,13 @@ public:
     void StopAttractHateEfp(const CharaTask* chara);  // 0x8010607C, name descriptive
     void StopExplosionLevelEfp(const CharaTask* chara);  // 0x8010652C, name descriptive
     void StopBetrayEfp(const atn::ModelBase* model);  // 0x80107850, name descriptive
-    void StopDoomEfp(const atn::ModelBase* model);  // 0x801079B0, name descriptive
+    void StopPoisonEfp(const atn::ModelBase* model);  // 0x801079B0, name descriptive
     void StopBetrayEfp2(const atn::ModelBase* model);  // 0x80107B20, name descriptive
     void StopBetoEfp(const atn::ModelBase* model);  // 0x80107BD8, name descriptive
     void StopCurseEffect(const CharaTask* chara, unsigned int stop);  // 0x80107CA8, name descriptive
     void StopSilenceEfp(const atn::ModelBase* model);  // 0x80107D94, name descriptive
-    void StopDefenseDownEfp(const atn::ModelBase* model);  // 0x80107E58, name descriptive
-    void StopPoisonEfp(const atn::ModelBase* model);  // 0x80107F10, name descriptive
+    void StopGuardBreakEfp(const atn::ModelBase* model);   // 0x80107E58, name descriptive
+    void StopWeakPoisonEfp(const atn::ModelBase* model);  // 0x80107F10, name descriptive
     void StopSlipEfp(const atn::ModelBase* model);  // 0x80107FC8, name descriptive
 
     // Start one effect on the model; the key and the number of the group are for the GroupClear function that ends it.
@@ -358,15 +358,15 @@ public:
     void StopParalyzedEfp(const atn::ModelBase* key, unsigned int stop);  // 0x80107798, name descriptive
     void PlayBetrayEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x801077A8, name descriptive
     void PlayStoneEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107860, name descriptive
-    void PlayDoomEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107908, name descriptive
+    void PlayPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107908, name descriptive
     void PlayPiyoEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x801079C0, name descriptive
     void StopPiyoEfp(const atn::ModelBase* key);  // 0x80107A68, name descriptive
     void PlayBetrayEfp2(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107A78, name descriptive
     void PlayBetoEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107B30, name descriptive
     void PlayCurseEffect(const CharaTask* chara, const atn::ModelBase* model);  // 0x80107BE8, name descriptive
     void PlaySilenceEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);  // 0x80107CEC, name descriptive
-    void PlayDefenseDownEfp(const atn::ModelBase* key, const atn::ModelBase* model, const atn::Vector3& position, float scale);  // 0x80107DA4, name descriptive
-    void PlayPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107E68, name descriptive
+    void PlayGuardBreakEfp(const atn::ModelBase* key, const atn::ModelBase* model, const atn::Vector3& position, float scale);   // 0x80107DA4, name descriptive
+    void PlayWeakPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107E68, name descriptive
     void PlaySlipEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);  // 0x80107F20, name descriptive
     void PlaySleepEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107FD8, name descriptive
     void StopSleepEfp(const atn::ModelBase* key);  // 0x80108080, name descriptive
@@ -547,13 +547,13 @@ public:
     atn::EfpFile mBetrayEfp;                               // +0x38BC0, ef_sc004a
     atn::EfpFile mBetrayEfp2;                              // +0x38BCC, ef_sc004a
     atn::EfpFile mStoneEfp;                                // +0x38BD8, ef_sc005a
-    atn::EfpFile mDoomEfp;                                 // +0x38BE4, ef_sc035a
-    atn::EfpFile mPoisonEfp;                               // +0x38BF0, ef_sc010a
+    atn::EfpFile mPoisonEfp;                               // +0x38BE4, ef_sc035a
+    atn::EfpFile mWeakPoisonEfp;                           // +0x38BF0, ef_sc010a
     atn::EfpFile mPiyoEfp;                                 // +0x38BFC, ef_sc012
     atn::EfpFile mBetoEfp;                                 // +0x38C08, ef_sc015
     atn::EfpFile mCurseEfp;                                // +0x38C14, ef_sc024
     atn::EfpFile mSilenceEfp;                              // +0x38C20, ef_sc030
-    atn::EfpFile mDefenseDownEfp;                          // +0x38C2C, ef_sc031
+    atn::EfpFile mGuardBreakEfp;                           // +0x38C2C, ef_sc031
     atn::EfpFile mSlipEfp;                                 // +0x38C38, ef_sc038a
     atn::EfpFile mSleepEfp;                                // +0x38C44, ef_sc039
     atn::EfpFile mWarpEfp;                                 // +0x38C50, ef_bs007a

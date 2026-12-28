@@ -29,7 +29,7 @@ D2A_Task::D2A_Task(Task* parent, const char* name, int noWait)
       mRequested(0),
       mTimer(0.0f),
       mTimerStep(1.0f),
-      mField108(18) {
+      mLayer(18) {
     std::string path = name;
     FileChangeExtension(path, "d2b");
     mRequested = 1;
@@ -138,7 +138,7 @@ void D2A_Task::Draw() {
         return;
     }
     int saved = DrawHelper::instance_->mLayer;
-    DrawHelper::instance_->mLayer = mField108;
+    DrawHelper::instance_->mLayer = mLayer;
     if (mLoaded != 0) {
         if (D2A_Manager::instance_ != 0) {
             D2A_Manager::instance_->mDrawTask = this;

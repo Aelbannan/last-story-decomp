@@ -278,7 +278,7 @@ bool Em302KrakenMp::Query() {
                         do {
                             id = atn::atoi(csv.GetNextCell());
                             Em303KrakenFootMp* foot =
-                                static_cast<Em303KrakenFootMp*>(EnemyManager::Order()->FindByField58(id));
+                                static_cast<Em303KrakenFootMp*>(EnemyManager::Order()->FindByScriptId(id));
                             if (id != 0 && foot != 0) {
                                 mFootChara.push_back(foot);
                             }
@@ -287,7 +287,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            CharaTask* chara = EnemyManager::Order()->FindByField58(id);
+                            CharaTask* chara = EnemyManager::Order()->FindByScriptId(id);
                             if (id != 0 && chara != 0) {
                                 mReinforceChara.push_back(chara);
                             }

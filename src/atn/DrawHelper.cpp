@@ -1221,7 +1221,7 @@ void DrawHelper::DrawD3Vertices(const Vertex* vertices, int num, GXPrimitive pri
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawLine::Render(RenderManager* render) {
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -1250,7 +1250,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1264,7 +1264,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
     }
 }
 
-void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawTexture::Render(RenderManager* render) {
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -1280,7 +1280,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
@@ -1312,7 +1312,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
     }
 }
 
-void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawTextureAdd::Render(RenderManager* render) {
     GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -1329,7 +1329,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
@@ -1377,7 +1377,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
     GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawTextureMask::Render(RenderManager* render) {
     GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
@@ -1405,7 +1405,7 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
@@ -1460,7 +1460,7 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawTextureMono::Render(RenderManager* render) {
     // Every texture stage adds one row of the matrix.
     Matrix4x4 matrix;
     SetLuminanceMatrix(matrix, 1.0f);
@@ -1521,7 +1521,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GXClearVtxDesc();
@@ -1559,7 +1559,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
     GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* render) {
     GraphicsDevice::instance_->ApplyRenderStates();
     // Every texture stage adds one row of the matrix.
     Matrix4x4 matrix;
@@ -1620,7 +1620,7 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
@@ -1665,7 +1665,7 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
     GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawFont::Render(RenderManager* render) {
     GraphicsDevice* device = GraphicsDevice::instance_;
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -1687,7 +1687,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
@@ -1718,7 +1718,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     } else if (mShadowKind == 3) {
         mFlags |= 0x10;
     }
-    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mLang, mSpacing, mShadowColor,
+    Font::instance_->DrawText(render, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mLang, mSpacing, mShadowColor,
                               mShadowOffset.x, mShadowOffset.y);
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -1728,7 +1728,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     }
 }
 
-void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawFontSideFade::Render(RenderManager* render) {
     int length = wcslen(mText);
     float x = mX - mLeft;
     float fade = mAreaWidth * mFade;
@@ -1776,7 +1776,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
@@ -1809,7 +1809,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     }
     for (int i = 0; i < num; i++) {
         const Font::FontParts& part = parts[i];
-        Font::instance_->DrawText(pParam, part.mX, mY, mWidth, mHeight, part.mText,
+        Font::instance_->DrawText(render, part.mX, mY, mWidth, mHeight, part.mText,
                                   (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mLang, mSpacing,
                                   (mShadowColor & 0xFFFFFF) | part.mAlpha, mShadowOffset.x, mShadowOffset.y);
     }
@@ -1821,7 +1821,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     }
 }
 
-void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawColliObject::Render(RenderManager* render) {
     GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
@@ -1831,7 +1831,7 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1839,7 +1839,7 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     mObject->DrawEdges(mColor, mAttrColor, -1);
 }
 
-void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawColliTree::Render(RenderManager* render) {
     GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
@@ -1849,7 +1849,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1859,12 +1859,12 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     mTree->DrawEdges(mColor, mAttrColor, -1);
 }
 
-void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* render) {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetBlendMode(0);
     device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
     device->SetZMode(mZTest, 2, false);
-    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -1922,7 +1922,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-void DrawHelper::ComDrawWindow::Render(RenderManager* pParam) {
+void DrawHelper::ComDrawWindow::Render(RenderManager* render) {
     GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
@@ -1950,7 +1950,7 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* pParam) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     switch (mBlendMode) {

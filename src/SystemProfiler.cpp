@@ -12,9 +12,9 @@ void SystemProfiler::CalcTimes() {
     mTaskTime = mTask.GetMicroSeconds();
     mDrawTime = mDraw.GetMicroSeconds();
     mSoundTime = mSound.GetMicroSeconds();
-    mMem1Used = atn::MemoryManager::Instance()->mMem1.GetField10();
-    mMem2Used = atn::MemoryManager::Instance()->mMem2.GetField10();
-    mOverflowUsed = atn::MemoryManager::Instance()->mOverflow.GetField10();
+    mMem1Used = atn::MemoryManager::Instance()->mMem1.GetUsedSize();
+    mMem2Used = atn::MemoryManager::Instance()->mMem2.GetUsedSize();
+    mOverflowUsed = atn::MemoryManager::Instance()->mOverflow.GetUsedSize();
 }
 
 float SystemProfiler::GetFps() const {

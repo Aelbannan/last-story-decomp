@@ -148,10 +148,10 @@ public:
     float mFov;                          // +0x1FC, "fov": set together with mAngleOfView
     float mControlSpeed;                 // +0x200: speed of the controller
     atn::Vector3 mNewPosition;           // +0x204: the place to go to
-    Localisation mPositionPlace;         // +0x210
+    Localisation mPositionLocalisation;  // +0x210
     atn::Vector3 mNewTarget;             // +0x228
     atn::Vector3 mLastTarget;            // +0x234: target before the change
-    Localisation mTargetPlace;           // +0x240
+    Localisation mTargetLocalisation;    // +0x240
     float mNewRoll;                      // +0x258
     atn::Vector3 mRotation;              // +0x25C: x and y from the controller, z is the roll
     atn::Vector3 mRotationLimit;         // +0x268

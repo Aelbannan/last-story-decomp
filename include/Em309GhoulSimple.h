@@ -23,7 +23,7 @@ public:
     struct SummonEnemy {
         SummonEnemy() : mEnemyId(0), mSummonWarpPoint(0) {}
 
-        int mEnemyId;  // +0x00, argument of CharaManager<EnemyTask>::FindByField58
+        int mEnemyId;  // +0x00, argument of CharaManager<EnemyTask>::FindByScriptId
         int mSummonWarpPoint;  // +0x04, id of the point where the enemy appears
     };
 

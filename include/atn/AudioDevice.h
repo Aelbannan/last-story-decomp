@@ -186,13 +186,13 @@ public:
     unsigned char* mReverbBuffer;                 // +0x8C4
     unsigned int mReverbBufferSize;               // +0x8C8
     int mIsCompressorOn;                          // +0x8CC
-    SoundInfoMap mSoundRows;                      // +0x8D0
-    int mHasSoundRows;                            // +0x8E0
+    SoundInfoMap mSoundInfos;                     // +0x8D0
+    int mHasSoundInfos;                           // +0x8E0
     char* mUnk8E4;                                // +0x8E4
     NameMap mSoundNames;                          // +0x8E8: name of a sound
     NameMap mUnk8F4;                              // +0x8F4, never read
     Sound3dEngine mEngine;                        // +0x900
-    InitData mSource;                             // +0x91C
+    InitData mInitData;                           // +0x91C
 
     static AudioDevice* instance_;  // 0x8087EE90
 };

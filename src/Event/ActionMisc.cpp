@@ -1171,8 +1171,8 @@ int ActionCameraChange::Update(Action* action) {
                 }
                 Camera* camera = &Manager::s_Instance->mCameras[number - 1];
                 const atn::ColliBase* ignored = 0;
-                if (camera->mTargetPlace.mActor != 0) {
-                    ignored = camera->mTargetPlace.mActor->GetColli();
+                if (camera->mTargetLocalisation.mActor != 0) {
+                    ignored = camera->mTargetLocalisation.mActor->GetColli();
                 }
                 atn::Vector3 hit;
                 int hitFront = gColliList->FindSegmentHitPosition(&hit, camera->mPosition, camera->mTarget, 0,

@@ -90,7 +90,7 @@ Em310Gargoyle::~Em310Gargoyle() {}
 bool Em310Gargoyle::Query() {
     if (!IsLoading() && !mUc037Efp.IsLoading() && !mCm008Efp.IsLoading()) {
         for (int i = 0; i < 3; i++) {
-            mRiders[i] = EnemyManager::instance_->FindByField58(mRide[i]);
+            mRiders[i] = EnemyManager::instance_->FindByScriptId(mRide[i]);
         }
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;

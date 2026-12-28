@@ -56,9 +56,9 @@ bool LastCocoonChrysalis::Query() {
         mPlayerId = 2;
         mEnemyId = 5;
         mCopyRobotId = 6;
-        mPlayerChara = PlayerManager::Order()->FindByField58(mPlayerId);
-        mEnemy = EnemyManager::Order()->FindByField58(mEnemyId);
-        mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::Order()->FindByField58(mCopyRobotId));
+        mPlayerChara = PlayerManager::Order()->FindByScriptId(mPlayerId);
+        mEnemy = EnemyManager::Order()->FindByScriptId(mEnemyId);
+        mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::Order()->FindByScriptId(mCopyRobotId));
         SetShowHateLine(0);
         return true;
     }
@@ -79,7 +79,7 @@ void LastCocoonChrysalis::LoopExecute() {
     if (GameTask::Order()->GetLocalFlag(230) == 1) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->SetType(0);
-        player->SetAiParam(player->mAiType, 1);
+        player->SetAITable(player->mAiType, 1);
         player->ClearAiAction(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
         player->SetType(3);

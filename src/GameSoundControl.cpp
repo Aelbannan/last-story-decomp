@@ -208,9 +208,9 @@ int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
         } else if (Event::Manager::s_Instance != 0) {
             Event::Sequence* seq = Event::Manager::s_Instance->mSequence;
             if (seq != 0) {
-                mapType = seq->GetMapNo().mType;
-                mapId = seq->GetMapNo().mId;
-                mapSubId = seq->GetMapNo().mSub;
+                mapType = seq->GetMapInfo().mType;
+                mapId = seq->GetMapInfo().mId;
+                mapSubId = seq->GetMapInfo().mSub;
             } else {
                 return 0;
             }
@@ -239,9 +239,9 @@ int fn_803CE278(int mapType, int mapId, int mapSubId) {
         } else if (Event::Manager::s_Instance != 0) {
             Event::Sequence* seq = Event::Manager::s_Instance->mSequence;
             if (seq != 0) {
-                mapType = seq->GetMapNo().mType;
-                mapId = seq->GetMapNo().mId;
-                mapSubId = seq->GetMapNo().mSub;
+                mapType = seq->GetMapInfo().mType;
+                mapId = seq->GetMapInfo().mId;
+                mapSubId = seq->GetMapInfo().mSub;
             } else {
                 return 1;
             }

@@ -301,7 +301,7 @@ bool Em003LesserDaemon::Query() {
                 } else if (strcmp(cell, "Children") == 0) {
                     for (unsigned int i = 0; i < 2; i++) {
                         Em003LesserDaemon* child =
-                            static_cast<Em003LesserDaemon*>(EnemyManager::instance_->FindByField58(atoi(csv.GetNextCell())));
+                            static_cast<Em003LesserDaemon*>(EnemyManager::instance_->FindByScriptId(atoi(csv.GetNextCell())));
                         if (child != 0) {
                             child->mIsChild = 1;
                             mChildren.push_back(child);

@@ -31,7 +31,7 @@ public:
     SimpleArray<short> mMeshNodes;        // +0x70: numbers of the nodes with a mesh
     int mHasColors;                      // +0x78, a mesh has vertex colors
     SimpleArray<int> mDescriptorNos;      // +0x7C: for each mesh, released in the GraphicsDevice (0x80076F88)
-    SimpleArray<MeshArrays> mVertexArrays;  // +0x84: for each mesh
+    SimpleArray<MeshArrays> mStreamArrays;  // +0x84: for each mesh
 };
 
 } // namespace atn

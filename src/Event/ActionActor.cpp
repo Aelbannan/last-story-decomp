@@ -596,18 +596,18 @@ int ActionActorEyes::Update(Action* action) {
         isRandom = 0;
     }
     if (isRandom) {
-        if (actor->mEyeMotion.mFrame <= 0) {
+        if (actor->mEyesBlur.mFrame <= 0) {
             target = sequence->GetActors().Find(action->GetParamInt(0));
             float rangeX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
             float rangeY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
-            actor->mEyeMotion.mGoal.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
-            actor->mEyeMotion.mFrame = (int)interval;
+            actor->mEyesBlur.mGoal.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
+            actor->mEyesBlur.mFrame = (int)interval;
         } else {
-            UpdateEyesBlur(action, &actor->mEyeMotion.mCurrent, &actor->mEyeMotion.mGoal, isAngle, interval);
-            actor->mEyeMotion.mFrame--;
+            UpdateEyesBlur(action, &actor->mEyesBlur.mCurrent, &actor->mEyesBlur.mGoal, isAngle, interval);
+            actor->mEyesBlur.mFrame--;
         }
     } else {
-        UpdateEyes(action, length, &actor->mEyeMotion.mUnk1C, isAngle,
+        UpdateEyes(action, length, &actor->mEyesBlur.mUnk1C, isAngle,
                     CalcFadeInRest(action->GetSequence()->GetFrame(), start, action->GetFadeIn()), frame);
         return 0;
     }
@@ -651,9 +651,9 @@ int ActionActorEyes::Notify(Action* action, int mode) {
             position += actor->GetDirection() * 10.0f;
             actor->mEyesPosition = position;
             actor->mResetEyes = 0;
-            actor->mEyeMotion.mUnk28 = position;
+            actor->mEyesBlur.mUnk28 = position;
         }
-        actor->mEyeMotion.mFrame = 0;
+        actor->mEyesBlur.mFrame = 0;
         break;
     }
     case MODE_FADE_OUT: {
@@ -676,13 +676,13 @@ int ActionActorEyes::Notify(Action* action, int mode) {
         Actor* actor = sequence->GetActors().Find(section->GetId());
         if (action->GetParamInt(5) == 0) {
             actor->EndEyes(1.0f);
-            actor->mEyeMotion.mUnk1C = atn::constant::VEC3_ZERO;
+            actor->mEyesBlur.mUnk1C = atn::constant::VEC3_ZERO;
         } else {
             atn::Vector3 angle;
             angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
             angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
             angle.z = atn::math::DegreeToRadian(action->GetParamFloat(8));
-            actor->mEyeMotion.mUnk1C = angle;
+            actor->mEyesBlur.mUnk1C = angle;
         }
     }
     case MODE_IMPORT: {

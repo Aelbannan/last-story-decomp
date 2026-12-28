@@ -303,15 +303,15 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
         if (packet->mCondition80000 && !chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK)) {
             chara->mStatus.SetConditionWithTime(CharaStatus::COND_GUARD_BREAK, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopDefenseDownEfp(chara->GetModel());
+                BattleTask::Order()->StopGuardBreakEfp(chara->GetModel());
                 BattleTask* battle = BattleTask::Order();
                 atn::Vector3 offset = chara->GetConditionEffOffset();
-                battle->PlayDefenseDownEfp(chara->GetModel(), chara->GetModel(), offset, chara->GetConditionEffScale());
+                battle->PlayGuardBreakEfp(chara->GetModel(), chara->GetModel(), offset, chara->GetConditionEffScale());
             }
         } else if (!packet->mCondition80000 && chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK)) {
             chara->mStatus.ClearCondition(CharaStatus::COND_GUARD_BREAK);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopDefenseDownEfp(chara->GetModel());
+                BattleTask::Order()->StopGuardBreakEfp(chara->GetModel());
             }
         }
         if (packet->mCondition4 && !chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
@@ -342,25 +342,25 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
         if (packet->mCondition400000 && !chara->mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
             chara->mStatus.SetConditionWithTime(CharaStatus::COND_WEAK_POISON, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopPoisonEfp(chara->GetModel());
-                BattleTask::Order()->PlayPoisonEfp(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->StopWeakPoisonEfp(chara->GetModel());
+                BattleTask::Order()->PlayWeakPoisonEfp(chara->GetModel(), chara->GetModel());
             }
         } else if (!packet->mCondition400000 && chara->mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
             chara->mStatus.ClearCondition(CharaStatus::COND_WEAK_POISON);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopPoisonEfp(chara->GetModel());
+                BattleTask::Order()->StopWeakPoisonEfp(chara->GetModel());
             }
         }
         if (packet->mCondition1 && !chara->mStatus.CheckCondition(CharaStatus::COND_POISON)) {
             chara->mStatus.SetConditionWithTime(CharaStatus::COND_POISON, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopDoomEfp(chara->GetModel());
-                BattleTask::Order()->PlayDoomEfp(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->StopPoisonEfp(chara->GetModel());
+                BattleTask::Order()->PlayPoisonEfp(chara->GetModel(), chara->GetModel());
             }
         } else if (!packet->mCondition1 && chara->mStatus.CheckCondition(CharaStatus::COND_POISON)) {
             chara->mStatus.ClearCondition(CharaStatus::COND_POISON);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->StopDoomEfp(chara->GetModel());
+                BattleTask::Order()->StopPoisonEfp(chara->GetModel());
             }
         }
         if (packet->mCondition8000 && !chara->mStatus.CheckCondition(CharaStatus::COND_BETOBETO)) {
@@ -2373,10 +2373,10 @@ void Manager2::fn_804DA4A4(int enableAiTarget) {
             CharaTask* chara = player->mChara;
             if (chara != GetHealerComPlayer()) {
                 if (enableAiTarget != 0) {
-                    player->mChara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
+                    player->mChara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
                     AIManager::Instance()->AddTarget(player->mChara, player->mChara, 0, 0);
                 } else {
-                    chara->SetAiTargetParam(0);
+                    chara->SetAiTargetTable(0);
                     AIManager::Instance()->RemoveTarget(player->mChara, 0);
                 }
             }

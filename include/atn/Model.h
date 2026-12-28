@@ -16,7 +16,7 @@
 
 namespace atn {
 
-// Model with motions, sizeof 0x3D0 (allocated in Event::ModelData::Load and at 0x803C3894).
+// Model with motions, sizeof 0x3D0 (allocated in Event::ModelData::load and at 0x803C3894).
 // Vtable 0x80778888, constructor 0x80096E94, destructor 0x800971D4.
 // Member names without a source in their comment are descriptive.
 class Model : public ModelBase {

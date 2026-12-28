@@ -993,15 +993,15 @@ struct CharaOf<FriendManager> {
 };
 
 static inline NpcTask* FindCharaById(NpcManager* manager, int id) {
-    NpcTask* chara = manager->FindByField58(id);
+    NpcTask* chara = manager->FindByScriptId(id);
     return chara;
 }
 static inline EnemyTask* FindCharaById(EnemyManager* manager, int id) {
-    EnemyTask* chara = manager->FindByField58(id);
+    EnemyTask* chara = manager->FindByScriptId(id);
     return chara;
 }
 static inline PlayerTask* FindCharaById(FriendManager* manager, int id) {
-    return PlayerManager::instance_->FindByField58(id);
+    return PlayerManager::instance_->FindByScriptId(id);
 }
 
 
@@ -1090,16 +1090,16 @@ CharaTask* GameEventScript::FindCharaOfType(int type, int id) const {
         chara = GetLeader();
         break;
     case TRIGGER_NPC:
-        chara = NpcManager::instance_->FindByField58(id);
+        chara = NpcManager::instance_->FindByScriptId(id);
         if (TownTask::instance_ != 0 && chara != 0 && chara->IsDeletedTask()) {
             chara = 0;
         }
         break;
     case TRIGGER_ENEMY:
-        chara = EnemyManager::instance_->FindByField58(id);
+        chara = EnemyManager::instance_->FindByScriptId(id);
         break;
     case TRIGGER_FRIEND:
-        chara = PlayerManager::instance_->FindByField58(id);
+        chara = PlayerManager::instance_->FindByScriptId(id);
         break;
     }
     return chara;
@@ -1203,7 +1203,7 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
             }
         }
     }
-    memset(mMapPartsStates, 0, sizeof(mMapPartsStates));
+    memset(mMapPartsInfos, 0, sizeof(mMapPartsInfos));
 }
 
 // Always inlined, in the destructor (0x80394320). Its strings are in the string pool of the file, so it is
@@ -1376,7 +1376,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                             chara->SetPosition(start->mPosition);
                             chara->SetRotation(atn::Vector3(0.0f, start->mRotationY, 0.0f));
                         }
-                        chara->SetAiParam(chara->mAiType, point.mPageAiNo);
+                        chara->SetAITable(chara->mAiType, point.mPageAiNo);
                         chara->Activate();
                         infos[i].mFlags |= EventPageInfo::FLAG_UNK2;
                     }
@@ -1386,7 +1386,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
             } else if (no != infos[i].mPage && (chara != 0 || player == 0 || point.mId != player->mScriptID)) {
                 if (no >= 0) {
                     if ((chara->mAiType != chara->GetType() || point.mPageAiNo != chara->mAiNo) && point.mPageAiNo != 0) {
-                        chara->SetAiParam(chara->GetType(), point.mPageAiNo);
+                        chara->SetAITable(chara->GetType(), point.mPageAiNo);
                     }
                     if (chara->IsFreezeTask()) {
                         const gs::WarpPoint* start = mScene->FindPoint(page->mWarpPointId);
@@ -2061,13 +2061,13 @@ void GameEventScript::ShowBoxMarks() {
         int no = box.mParent >= 0 ? box.mParent : i;
         EventPageInfo& info = mBoxes[no];
         if (info.mPage >= 0) {
-            atn::Box bound;
-            bound.mHalfSize = box.mSize;
-            bound.mMatrix = atn::TransMatrix(box.mPosition);
-            bound.mMatrix.RotateY(box.mRotationY);
+            atn::Box colliBox;
+            colliBox.mHalfSize = box.mSize;
+            colliBox.mMatrix = atn::TransMatrix(box.mPosition);
+            colliBox.mMatrix.RotateY(box.mRotationY);
             gs::EventScript* page = FindPage(boxes[no].mPages[info.mPage]);
             if (page != 0 && (mIsRunning == 0 || page->mTrigger != gs::EventScript::TRIGGER_KEY) &&
-                atn::IsOverlap(farSphere, bound) && !IsKeyDisabled() &&
+                atn::IsOverlap(farSphere, colliBox) && !IsKeyDisabled() &&
                 (CanAct(player) || page->mTrigger != gs::EventScript::TRIGGER_KEY)) {
                 GameUI::AccessPoint mark;
                 if (page->mMarkType <= 0) {
@@ -2080,7 +2080,7 @@ void GameEventScript::ShowBoxMarks() {
                 }
                 mark.mPosition = box.mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
                 mark.mIsSelected = mKeyPageInfo == &info;
-                mark.mIsFar = !atn::IsOverlap(nearSphere, bound);
+                mark.mIsFar = !atn::IsOverlap(nearSphere, colliBox);
                 mark.mAlpha = (player->mPosition.GetDistance(mark.mPosition) - 30.0f) / 120.0f;
                 mark.mAlpha = 1.0f - CLAMP_RATE(mark.mAlpha);
                 mark.mChara = 0;
@@ -2875,7 +2875,7 @@ void GameEventScript::ExecComChangeAI(ExecResult& result, const gs::Command* com
             mIsAIChanged = 1;
         }
         RemovePointMove(chara);
-        chara->SetAiParam(chara->mAiType, com->mAiNo);
+        chara->SetAITable(chara->mAiType, com->mAiNo);
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -3426,7 +3426,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
             atn::RenderManager::instance_->mLayers[4]->SetEnabled(0);
         }
         if (id == 9201) {
-            EnemyTask* enemy = EnemyManager::instance_->FindByField58(400004);
+            EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(400004);
             if (enemy != 0) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 atn::Vector3 direction = enemy->mPosition - player->mPosition;
@@ -4951,20 +4951,20 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
         memcpy(name, com->mName, sizeof(name));
         // Entry of the map parts with this checksum, a free one if there is none yet; 0 if all are used.
         int free = -1;
-        MapPartsInfo* state = 0;
+        MapPartsInfo* info = 0;
         unsigned int crc = atn::crc32(name);
         for (int i = 0; i < 64; i++) {
-            if (crc == mMapPartsStates[i].mName) {
-                state = &mMapPartsStates[i];
+            if (crc == mMapPartsInfos[i].mName) {
+                info = &mMapPartsInfos[i];
                 break;
             }
-            if (mMapPartsStates[i].mName == 0 && free == -1) {
+            if (mMapPartsInfos[i].mName == 0 && free == -1) {
                 free = i;
             }
         }
-        if (state == 0 && free >= 0) {
-            state = &mMapPartsStates[free];
-            state->mName = crc;
+        if (info == 0 && free >= 0) {
+            info = &mMapPartsInfos[free];
+            info->mName = crc;
         }
         const atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->GetMaps();
         for (unsigned int i = 0; i < maps.size(); i++) {
@@ -4972,13 +4972,13 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
             switch (com->mType) {
             case 0:
                 map->SetPartsVisible(name, value);
-                if (state != 0) {
+                if (info != 0) {
                     if (value != 0) {
-                        state->mFlags |= MapPartsInfo::FLAG_VALUE0;
+                        info->mFlags |= MapPartsInfo::FLAG_VALUE0;
                     } else {
-                        state->mFlags &= ~MapPartsInfo::FLAG_VALUE0;
+                        info->mFlags &= ~MapPartsInfo::FLAG_VALUE0;
                     }
-                    state->mFlags |= MapPartsInfo::FLAG_SET0;
+                    info->mFlags |= MapPartsInfo::FLAG_SET0;
                 }
                 break;
             case 1: {
@@ -4987,13 +4987,13 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
                     int flags = parts->GetModelFlags();
                     parts->SetModelFlags(value != 0 ? flags | 0x400 : flags & ~0x400);
                 }
-                if (state != 0) {
+                if (info != 0) {
                     if (value != 0) {
-                        state->mFlags |= MapPartsInfo::FLAG_VALUE1;
+                        info->mFlags |= MapPartsInfo::FLAG_VALUE1;
                     } else {
-                        state->mFlags &= ~MapPartsInfo::FLAG_VALUE1;
+                        info->mFlags &= ~MapPartsInfo::FLAG_VALUE1;
                     }
-                    state->mFlags |= MapPartsInfo::FLAG_SET1;
+                    info->mFlags |= MapPartsInfo::FLAG_SET1;
                 }
                 break;
             }
@@ -5108,7 +5108,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
                 break;
             }
             case 1: {
-                chara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(com->mTargetId) : 0;
+                chara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByScriptId(com->mTargetId) : 0;
                 if (chara != 0) {
                     camera.SetTarget(chara);
                     camera.StartAttention(GetAttentionPosition(chara), (com->mFlags & 2) == 2,
@@ -5118,7 +5118,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
                 break;
             }
             case 2: {
-                chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->FindByField58(com->mTargetId) : 0;
+                chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->FindByScriptId(com->mTargetId) : 0;
                 if (chara != 0) {
                     camera.SetTarget(chara);
                     camera.StartAttention(GetAttentionPosition(chara), (com->mFlags & 2) == 2,
@@ -6437,11 +6437,11 @@ bool GameEventScript::IsTouchingBox(int index, const atn::Sphere& sphere, int li
             result = IsTouchingBox(mLinkedBoxes[no][i], sphere, 0);
         }
     } else {
-        atn::Box bound;
-        bound.mHalfSize = box.mSize;
-        bound.mMatrix = atn::TransMatrix(box.mPosition);
-        bound.mMatrix.RotateY(box.mRotationY);
-        result = atn::IsOverlap(sphere, bound);
+        atn::Box colliBox;
+        colliBox.mHalfSize = box.mSize;
+        colliBox.mMatrix = atn::TransMatrix(box.mPosition);
+        colliBox.mMatrix.RotateY(box.mRotationY);
+        result = atn::IsOverlap(sphere, colliBox);
     }
     return result;
 }
@@ -6472,16 +6472,16 @@ CharaTask* GameEventScript::GetChara(int type, int id) {
         chara = GetLeader();
         break;
     case 1:
-        chara = NpcManager::instance_->FindByField58(id);
+        chara = NpcManager::instance_->FindByScriptId(id);
         if (TownTask::instance_ != 0 && chara != 0 && chara->IsDeletedTask()) {
             chara = 0;
         }
         break;
     case 2:
-        chara = EnemyManager::instance_->FindByField58(id);
+        chara = EnemyManager::instance_->FindByScriptId(id);
         break;
     case 3:
-        chara = PlayerManager::instance_->FindByField58(id);
+        chara = PlayerManager::instance_->FindByScriptId(id);
         break;
     }
     return chara;

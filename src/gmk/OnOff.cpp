@@ -185,10 +185,10 @@ void OnOff::UpdateCollision() {
         pos += mColliBoxOffset * mtx;
         mtx.PreMultiply(atn::EulerMatrix(mColliBoxRotation));
         mtx.SetTranslation(pos.x, pos.y, pos.z);
-        atn::Box bound;
-        bound.mMatrix = mtx;
-        bound.mHalfSize = mColliBoxHalfSize;
-        mColliBox.SetBound(bound);
+        atn::Box colliBox;
+        colliBox.mMatrix = mtx;
+        colliBox.mHalfSize = mColliBoxHalfSize;
+        mColliBox.SetBox(colliBox);
     }
     if (mHasColliSphere != 0) {
         mColliSphere.Set(mMatrix.GetTranslation(), mColliSphereRadius);

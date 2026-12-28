@@ -69,7 +69,7 @@ void CosEditProtector::ExecColorMenu() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         CostumeEditChara* chara = GetEditChara();
-        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(chara->mPlayerType);
+        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(chara->mPlayerType);
         switch (mColorSelectCursor) {
             case 0:
             case 1:
@@ -210,7 +210,7 @@ void CosEditProtector::ExecColorSetLoad() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = GetEditChara()->mPlayerType;
-        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
             PlaySystemSe(11);
@@ -288,7 +288,7 @@ void CosEditProtector::ExecColorSetSave() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = GetEditChara()->mPlayerType;
-        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipment(playerType);
+        PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
             PlaySystemSe(11);

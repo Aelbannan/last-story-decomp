@@ -12,8 +12,8 @@
 // Reads /boot/ai_table.csv (0x80204958). The file name is descriptive.
 static const char* const sFileName = "/boot/ai_table.csv";
 
-static db::AITable* sAiParams;
-static unsigned int sAiParamNum;
+static db::AITable* sAITables;
+static unsigned int sAITableNum;
 
 // Value of db::AITable::mCategory, inlined in 0x80204958. The name is descriptive.
 int GetCategory(const char* name) {
@@ -45,7 +45,7 @@ int GetNumber(const char* name) {
     return atoi(text.c_str());
 }
 
-void LoadAiParam() {
+void LoadAITable() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);
@@ -55,8 +55,8 @@ void LoadAiParam() {
             num++;
         }
     }
-    sAiParams = new (MEMORY_TAG_3, "", "", 0) db::AITable[num];
-    sAiParamNum = num;
+    sAITables = new (MEMORY_TAG_3, "", "", 0) db::AITable[num];
+    sAITableNum = num;
 
     csv.SetData(data, size);
     int index = 0;
@@ -68,48 +68,48 @@ void LoadAiParam() {
         if (strlen(name) < 3) {
             continue;
         }
-        db::AITable& param = sAiParams[index];
-        param.mCategory = GetCategory(name);
-        if (param.mCategory >= 0) {
-            param.mNumber = GetNumber(name);
-            strncpy(param.mName, csv.GetNextCell(), sizeof(param.mName));
+        db::AITable& table = sAITables[index];
+        table.mCategory = GetCategory(name);
+        if (table.mCategory >= 0) {
+            table.mNumber = GetNumber(name);
+            strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));
             csv.GetNextCell();
-            param.mNoticeBattleRange = atn::atof(csv.GetNextCell());
-            param.mNoticePlayerRange = atn::atof(csv.GetNextCell());
-            param.mBattleMoveRange = atn::atof(csv.GetNextCell());
-            param.mBattleMoveRange1 = atn::atof(csv.GetNextCell());
-            param.mBattleMoveRange2 = atn::atof(csv.GetNextCell());
-            param.mAttackTimeMean = atoi(csv.GetNextCell());
-            param.mAttackTimeWidth = atoi(csv.GetNextCell());
-            param.mWaitTimeMean = atoi(csv.GetNextCell());
-            param.mWaitTimeWidth = atoi(csv.GetNextCell());
-            param.mSightRange = atn::atof(csv.GetNextCell());
-            param.mSightAngle = atn::atof(csv.GetNextCell());
-            param.mActWaitFrame = atn::atof(csv.GetNextCell());
-            param.mAttackRange = atn::atof(csv.GetNextCell());
-            param.mUnk5C = atn::atof(csv.GetNextCell());
-            param.mUnk60 = atn::atof(csv.GetNextCell());
+            table.mNoticeBattleRange = atn::atof(csv.GetNextCell());
+            table.mNoticePlayerRange = atn::atof(csv.GetNextCell());
+            table.mBattleMoveRange = atn::atof(csv.GetNextCell());
+            table.mBattleMoveRange1 = atn::atof(csv.GetNextCell());
+            table.mBattleMoveRange2 = atn::atof(csv.GetNextCell());
+            table.mAttackTimeMean = atoi(csv.GetNextCell());
+            table.mAttackTimeWidth = atoi(csv.GetNextCell());
+            table.mWaitTimeMean = atoi(csv.GetNextCell());
+            table.mWaitTimeWidth = atoi(csv.GetNextCell());
+            table.mSightRange = atn::atof(csv.GetNextCell());
+            table.mSightAngle = atn::atof(csv.GetNextCell());
+            table.mActWaitFrame = atn::atof(csv.GetNextCell());
+            table.mAttackRange = atn::atof(csv.GetNextCell());
+            table.mUnk5C = atn::atof(csv.GetNextCell());
+            table.mUnk60 = atn::atof(csv.GetNextCell());
             for (int i = 0; i < 9; i++) {
-                param.mParams[i] = atn::atof(csv.GetNextCell());
+                table.mParams[i] = atn::atof(csv.GetNextCell());
             }
-            param.mUnk88 = atoi(csv.GetNextCell());
-            param.mUnk8C = atoi(csv.GetNextCell());
+            table.mUnk88 = atoi(csv.GetNextCell());
+            table.mUnk8C = atoi(csv.GetNextCell());
         } else {
-            strncpy(param.mName, name, sizeof(param.mName));
+            strncpy(table.mName, name, sizeof(table.mName));
         }
         index++;
     }
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const db::AITable* FindAiParam(int category, int number) {
+const db::AITable* FindAITable(int category, int number) {
     if (category == 0) {
         category = 3;
     }
-    for (unsigned int i = 0; i < sAiParamNum; i++) {
-        const db::AITable* param = &sAiParams[i];
-        if (param->mCategory == category && param->mNumber == number) {
-            return param;
+    for (unsigned int i = 0; i < sAITableNum; i++) {
+        const db::AITable* table = &sAITables[i];
+        if (table->mCategory == category && table->mNumber == number) {
+            return table;
         }
     }
     return 0;

@@ -373,7 +373,7 @@ void Coffin::FindChara() {
     int charaId = GameTask::instance_->GetLocalFlag(flagNo);
     int playerType = db::GetPlayerTypeFromCharaId(charaId);
     if (playerType < 0) {
-        mChara = EnemyManager::instance_->FindByField58(charaId);
+        mChara = EnemyManager::instance_->FindByScriptId(charaId);
         if (mChara == 0) {
             mCharaKind = 0;
         } else {
@@ -381,7 +381,7 @@ void Coffin::FindChara() {
             GameTask::instance_->SetLocalFlag(111, 1);
         }
     } else {
-        mChara = PlayerManager::instance_->FindByField50(charaId);
+        mChara = PlayerManager::instance_->FindByCharaId(charaId);
         if (mChara != 0) {
             mCharaKind = 2;
             switch (playerType) {

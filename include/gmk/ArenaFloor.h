@@ -26,7 +26,7 @@ public:
         Piece() : mType(0), mPosition(0.0f, 0.0f, 0.0f) {}
         atn::Model* GetModel() const { return mModel; }  // inlined in 0x8041E480, name is descriptive
 
-        int mType;  // +0x00, MapPartsBase::mField48 (0, 4, or 5)
+        int mType;  // +0x00, MapPartsBase::mType (0, 4, or 5)
         union {
             atn::Model* mModel;
             atn::ModelInstance* mInstance;

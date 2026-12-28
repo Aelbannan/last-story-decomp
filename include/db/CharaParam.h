@@ -136,7 +136,7 @@ struct AITable {
     int mWaitTimeWidth;        // +0x48
     float mSightRange;         // +0x4C
     float mSightAngle;         // +0x50
-    float mActWaitFrame;       // +0x54, frames of AIData::mActModeSub 1
+    float mActWaitFrame;       // +0x54, frames of CharaAIData::mActModeSub 1
     float mAttackRange;        // +0x58, drawn as a circle around the character
     float mUnk5C;              // +0x5C
     float mUnk60;              // +0x60
@@ -175,7 +175,7 @@ int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if 
 
 // Copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
 int ReadTextCell(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);  // 0x802089C4, name descriptive
-void LoadAiParam();                                              // 0x80204958, name descriptive: reads /boot/ai_table.csv
+void LoadAITable();                                              // 0x80204958, name descriptive: reads /boot/ai_table.csv
 void LoadCharaMotionParam();                                     // 0x80209300, name descriptive: reads /boot/chara_motion_param.csv
 const db::MotionAttack* FindMotionAttack(const char* motionName);  // 0x802097C4, name descriptive: 0 if there is none
 const db::MotionSpeed* FindMotionSpeed(const char* motionName);  // 0x802096A8, name descriptive: 0 if there is none
@@ -192,7 +192,7 @@ const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType);  // 0x802
 void LoadCharaParam();                                           // 0x80209960, name descriptive: reads /boot/chara_param.csv
 CharaParam* GetCharaParamFromPlayerType(int playerType);         // 0x8020A888, name descriptive: 0 if there is none
 const HateParam* GetHateParam(int number);                       // 0x80210220, name descriptive: the first record if there is none
-const db::AITable* FindAiParam(int category, int number);        // 0x80204E04, name descriptive: 0 if there is none
+const db::AITable* FindAITable(int category, int number);        // 0x80204E04, name descriptive: 0 if there is none
 const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level);  // 0x80219160, name descriptive: 0 if there is none
 const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara);  // 0x80219074, name descriptive: the same for the type and level of the character
 int GetPlayerSkillId(const CharaTask* chara, int index);         // 0x8021921C, name descriptive: id of PlayerSkillParam::mSkills at its level, or 0

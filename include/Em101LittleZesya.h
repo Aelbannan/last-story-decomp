@@ -29,7 +29,7 @@ public:
 
     // Action that starts after a number of frames, sizeof 0x14 (copied as a whole at 0x8025FD54).
     struct Reservation {
-        int mAction;             // +0x00, 0: StartAction8, 1: StartHighJump, 2: StartWarpToPoint
+        int mAction;             // +0x00, 0: StartWarpToGoal, 1: StartHighJump, 2: StartWarpToPoint
         int mFrame;              // +0x04, frames left
         atn::Vector3 mPosition;  // +0x08
     };
@@ -50,15 +50,15 @@ public:
     void SelectAction();  // 0x8025D90C, name descriptive: selects the next action
     void UpdateWait();   // 0x8025DE54, name descriptive: waiting
     void UpdateAttack();  // 0x8025DE7C, name descriptive: action mode 1: attack
-    void StartWarpToPoint();  // 0x8025E008, name descriptive: starts the warp to mUnk14BC
+    void StartWarpToPoint();  // 0x8025E008, name descriptive: starts the warp to mWaitPoint
     void UpdateWarp();   // 0x8025E100, name descriptive: action mode 11: warp, appears for the next action
     void UpdateWarpSlash();  // 0x8025E748, name descriptive: action mode 9: slash after the warp
-    void UpdateAppear();  // 0x8025E834, name descriptive: action mode 12: appears at mUnk14BC
+    void UpdateAppear();  // 0x8025E834, name descriptive: action mode 12: appears at mWaitPoint
     void UpdateRecover();  // 0x8025E930, name descriptive: action mode 13: recovers
     void UpdateLightSword();  // 0x8025E9E4, name descriptive: action mode 14: light swords
     void ShootLightSwords();  // 0x8025EAE4, name descriptive: throws a light sword for every player
-    void StartAction8();  // 0x8025F07C, name descriptive: starts action mode 8: warp to mHighJumpAttackGoal
-    void UpdateAction8();  // 0x8025F35C, name descriptive: action mode 8
+    void StartWarpToGoal();  // 0x8025F07C, name descriptive: starts action mode 8: warp to mHighJumpAttackGoal
+    void UpdateWarpToGoal();  // 0x8025F35C, name descriptive: action mode 8: warp to mHighJumpAttackGoal
     void StartHighJump();  // 0x8025F45C, name descriptive: starts action mode 10: high jump attack
     void UpdateHighJumpAttack();  // 0x8025F754, name descriptive: action mode 10
     void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later

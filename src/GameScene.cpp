@@ -124,7 +124,7 @@ static int GetMessageFileName(char* path, int map, int sub, int point) {
 
 GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     : Task(parent), mQueryState(0), mNpcNum(0), mEnemyNum(0), mPlayerStartPoint(0), mMovePointNum(0), mHidePointNum(0), mUnk138(-1),
-      mUnk13C(1.0f), mBgmBox(0), mMapConfig(0), mSaveData(0) {
+      mUnk13C(1.0f), mBgmBox(0), mMapIdTable(0), mSaveData(0) {
     char mapName[0x20];
     if (MapTask::GetMapNameFromId(mapName, map, sub, point)) {
         if (ErrorManager::instance_ != 0) {
@@ -210,9 +210,9 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             atn::SE::LoadBank("GROUP_TWBGM003");
         }
     }
-    mMapConfig = db::GetMapIdTableFromId(map, sub, point);
-    if (mMapConfig != 0 && !atn::SE::IsLoadedBank(mMapConfig->mSoundBank)) {
-        atn::SE::LoadBank(mMapConfig->mSoundBank);
+    mMapIdTable = db::GetMapIdTableFromId(map, sub, point);
+    if (mMapIdTable != 0 && !atn::SE::IsLoadedBank(mMapIdTable->mSoundBank)) {
+        atn::SE::LoadBank(mMapIdTable->mSoundBank);
     }
     if (GameVoice::instance_ != 0 && gManager2 == 0) {
         if (map == 1) {
@@ -238,15 +238,15 @@ GameScene::~GameScene() {
         EnvSeManager::instance_->FadeOutAll();
     }
     int release = 1;
-    if (IsQueriedTask() && mMapConfig != 0 && GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mStep != 0) {
+    if (IsQueriedTask() && mMapIdTable != 0 && GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mStep != 0) {
         const db::MapIDTable* next = db::GetMapIdTableFromId(GameTask::instance_->mNextSceneInfo.mMapType,
                                                          GameTask::instance_->mNextSceneInfo.mMapId,
                                                          GameTask::instance_->mNextSceneInfo.mMapSubId);
-        if (next != 0 && next->mMapType != 1 && strcmp(mMapConfig->mSoundBank, next->mSoundBank) == 0) {
+        if (next != 0 && next->mMapType != 1 && strcmp(mMapIdTable->mSoundBank, next->mSoundBank) == 0) {
             release = 0;
         }
     }
-    if (mMapConfig != 0 && release) {
+    if (mMapIdTable != 0 && release) {
         atn::SE::ReleaseBankAll();
     }
     atn::SE::ReleaseExtraBank();
@@ -489,7 +489,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
         chara->mRotation = atn::Vector3(0.0f, mEnemySetPointList[index].mRotationY, 0.0f);
         chara->mScriptID = mEnemySetPointList[index].mId;
         if (mEnemySetPointList[index].mPages.size() == 0) {
-            chara->SetAiParam(chara->mAiType, mEnemySetPointList[index].mAiNo);
+            chara->SetAITable(chara->mAiType, mEnemySetPointList[index].mAiNo);
         }
         chara->mAIData.mIsAssigned = 1;
         if (BattleTask::instance_ != 0) {
@@ -748,17 +748,17 @@ const gs::CameraBox* GameScene::FindCameraBox(const atn::SimpleArray<gs::CameraB
     for (unsigned int i = 0; i < list.size(); i++) {
         const gs::CameraBox& box = list[i];
         if (box.mEnable != 0) {
-            atn::Box bound;
-            bound.mMatrix = atn::RotMatrix('y', box.mRotationY);
+            atn::Box colliBox;
+            colliBox.mMatrix = atn::RotMatrix('y', box.mRotationY);
             atn::Vector3 center = box.mPosition;
             center.y += box.mSize.y;
-            bound.mMatrix.SetTranslation(center);
-            bound.mHalfSize = box.mSize;
+            colliBox.mMatrix.SetTranslation(center);
+            colliBox.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
             sphere.mCenter.y += chara->GetCollisionRadius();
             sphere.mRadius = 0.0f;
-            if (atn::IsOverlap(sphere, bound)) {
+            if (atn::IsOverlap(sphere, colliBox)) {
                 float size = box.mSize.GetSquareLength();
                 if (size < min) {
                     min = size;
@@ -1827,10 +1827,10 @@ void GameScene::CreateTeams() {
             memset(team.mMembers, 0, sizeof(team.mMembers));
             unsigned int j = 0;
             for (; group.mPoints[j] != 0; j++) {
-                team.mMembers[j] = PlayerManager::instance_->FindByField58(group.mPoints[j]->mId);
+                team.mMembers[j] = PlayerManager::instance_->FindByScriptId(group.mPoints[j]->mId);
             }
             if (group.mLeader != 0) {
-                team.mLeader = PlayerManager::instance_->FindByField58(group.mLeader->mId);
+                team.mLeader = PlayerManager::instance_->FindByScriptId(group.mLeader->mId);
             } else if (group.mLeaderId == -1) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 if (j < 32) {
@@ -1872,10 +1872,10 @@ void GameScene::CreateTeams() {
             team.mId = group.mId;
             memset(team.mMembers, 0, sizeof(team.mMembers));
             for (unsigned int j = 0; group.mPoints[j] != 0; j++) {
-                team.mMembers[j] = EnemyManager::instance_->FindByField58(group.mPoints[j]->mId);
+                team.mMembers[j] = EnemyManager::instance_->FindByScriptId(group.mPoints[j]->mId);
             }
             if (group.mLeader != 0) {
-                team.mLeader = EnemyManager::instance_->FindByField58(group.mLeader->mId);
+                team.mLeader = EnemyManager::instance_->FindByScriptId(group.mLeader->mId);
             } else {
                 team.mLeader = 0;
             }
@@ -2569,16 +2569,16 @@ void GameScene::ApplyFreezeParams() {
         CharaTask* chara = 0;
         switch (mComEvFreezeParams[i].mType) {
             case 0:
-                chara = PlayerManager::instance_->FindByField58(mComEvFreezeParams[i].mId);
+                chara = PlayerManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
             case 1:
-                chara = NpcManager::instance_->FindByField58(mComEvFreezeParams[i].mId);
+                chara = NpcManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
             case 2:
-                chara = EnemyManager::instance_->FindByField58(mComEvFreezeParams[i].mId);
+                chara = EnemyManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
             case 3:
-                chara = PlayerManager::instance_->FindByField58(mComEvFreezeParams[i].mId);
+                chara = PlayerManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
         }
         if (chara != 0) {
@@ -2603,17 +2603,17 @@ const gs::BgmBox* GameScene::FindBgmBox(const atn::SimpleArray<gs::BgmBox>& list
     for (unsigned int i = 0; i < list.size(); i++) {
         const gs::BgmBox& box = list[i];
         if (box.mEnable != 0) {
-            atn::Box bound;
-            bound.mMatrix = atn::RotMatrix('y', box.mRotationY);
+            atn::Box colliBox;
+            colliBox.mMatrix = atn::RotMatrix('y', box.mRotationY);
             atn::Vector3 center = box.mPosition;
             center.y += box.mSize.y;
-            bound.mMatrix.SetTranslation(center);
-            bound.mHalfSize = box.mSize;
+            colliBox.mMatrix.SetTranslation(center);
+            colliBox.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
             sphere.mCenter.y += chara->GetCollisionRadius();
             sphere.mRadius = 0.0f;
-            if (atn::IsOverlap(sphere, bound)) {
+            if (atn::IsOverlap(sphere, colliBox)) {
                 float size = box.mSize.GetSquareLength();
                 if (size < min) {
                     min = size;

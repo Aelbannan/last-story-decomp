@@ -111,7 +111,7 @@ void Puppeteer<atn::Model>::Draw() {
 }
 
 Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mState(0), mReturnMotionNo(-1) {
-    memset(&mEyeMotion, 0, sizeof(mEyeMotion));
+    memset(&mEyesBlur, 0, sizeof(mEyesBlur));
     mCharaPuppeteer = 0;
     mFlags = 0;
     for (int i = 0; i < 3; i++) {

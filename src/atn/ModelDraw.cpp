@@ -299,9 +299,9 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
     SetIndirectMatrices(material);
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetRenderStates(material->mState);
-    GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetChannel().r,
-                          (GXTevColorChan)material->GetChannel().g, (GXTevColorChan)material->GetChannel().b,
-                          (GXTevColorChan)material->GetChannel().a);
+    GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetColorSwap().r,
+                          (GXTevColorChan)material->GetColorSwap().g, (GXTevColorChan)material->GetColorSwap().b,
+                          (GXTevColorChan)material->GetColorSwap().a);
     // The reflection turns the triangles around.
     if (RenderManager::instance_->mKind == 4 && material->IsCullBack() == 1) {
         device->SetRenderState(STATE_TYPE_CULL_BACK, 2);
@@ -494,9 +494,9 @@ void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Sh
         bool hasMatrices = mesh->mMatrixNo == -1;
         GXSetNumTevStages(1);
         GXSetNumTexGens(1);
-        GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetChannel().r,
-                              (GXTevColorChan)material->GetChannel().g, (GXTevColorChan)material->GetChannel().b,
-                              (GXTevColorChan)material->GetChannel().a);
+        GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetColorSwap().r,
+                              (GXTevColorChan)material->GetColorSwap().g, (GXTevColorChan)material->GetColorSwap().b,
+                              (GXTevColorChan)material->GetColorSwap().a);
         GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP3);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
@@ -584,9 +584,9 @@ void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descript
     GraphicsDevice::instance_->SetTexture(0, texture);
 }
 
-void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* nodeMesh, int hasShadow) {
-    int materialNo = mMaterialNo->size() != 0 ? (*mMaterialNo)[nodeMesh->mMaterialNo] : nodeMesh->mMaterialNo;
-    const MeshChunk* mesh = mChunk->mMeshes[nodeMesh->mMeshNo];
+void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayList, int hasShadow) {
+    int materialNo = mMaterialNo->size() != 0 ? (*mMaterialNo)[displayList->mMaterialNo] : displayList->mMaterialNo;
+    const MeshChunk* mesh = mChunk->mMeshes[displayList->mMeshNo];
     const Material* material;
     if (materialNo >= 0) {
         if (mMaterialVisible != 0 && !mMaterialVisible[materialNo]) {
@@ -658,27 +658,27 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* nodeMesh,
         flags |= 0x40;
     }
 
-    const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetVertexArrays(nodeMesh->mMeshNo);
+    const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetStreamArrays(displayList->mMeshNo);
     int priority = !gIsDepthOnly ? material->mSortPriority : 0;
-    DeferredMeshCommand element(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(nodeMesh->mMeshNo),
+    DeferredMeshCommand command(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(displayList->mMeshNo),
                           arrays, 0, *mColor, mProjection,
                           mSwapParamPack);
-    element.mName = mChunk->mMaterialNames[nodeMesh->mMaterialNo];
+    command.mName = mChunk->mMaterialNames[displayList->mMaterialNo];
     float distance = 0.0f;
     if (gIsDepthOnly) {
         const LayerShadow* shadow = static_cast<const LayerShadow*>(RenderManager::instance_->mLayers[3]);
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
     if (flags & 4) {
-        element.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
+        command.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
         (RenderConfig::instance_->mDeferred || RenderManager::instance_->mKind == 8)) {
-        RenderManager::instance_->AddElement(element);
+        RenderManager::instance_->AddMeshCommand(command);
     } else if (priority > 0) {
-        RenderManager::instance_->AddElement(element);
+        RenderManager::instance_->AddMeshCommand(command);
     } else {
-        DrawElement(&element, distance);
+        DrawMeshCommand(&command, distance);
     }
 }
 
@@ -710,40 +710,40 @@ void SetLightMap(const Material* material) {
     }
 }
 
-void DrawElement(const DeferredMeshCommand* element, float distance) {
-    int flags = element->mFlags;
-    const Material* material = element->mMaterial;
-    const MeshChunk* mesh = element->mMesh;
-    const VertexDescriptor* descriptor = element->mDescriptor;
-    const StreamArrayDesc* arrays = element->mArrays;
-    Scene* scene = element->mScene;
-    const Matrix3x4* matrices = element->mMatrices;
+void DrawMeshCommand(const DeferredMeshCommand* command, float distance) {
+    int flags = command->mFlags;
+    const Material* material = command->mMaterial;
+    const MeshChunk* mesh = command->mMesh;
+    const VertexDescriptor* descriptor = command->mDescriptor;
+    const StreamArrayDesc* arrays = command->mArrays;
+    Scene* scene = command->mScene;
+    const Matrix3x4* matrices = command->mMatrices;
     const Shader* shader = material->GetShader();
     RenderManager::instance_->SetScene(scene);
-    if (element->mSwapParamPack.mFunc0 != 0) {
-        element->mSwapParamPack.mFunc0(element->mSwapParamPack.mInstance, element->mSwapParamPack.mModel);
+    if (command->mSwapParamPack.mFunc0 != 0) {
+        command->mSwapParamPack.mFunc0(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
     }
     if (gIsDepthOnly) {
         SetShadowMaterial(mesh, material, shader, (flags & 0x40) != 0, distance);
     } else if (RenderConfig::instance_->mShowMips) {
         SetMipmapMaterial(material);
     } else {
-        SetMaterial(mesh, material, scene, element->mColor);
-        if ((flags & 0x20) == 0x20 && (element->mProjection->mFlags & 2)) {
+        SetMaterial(mesh, material, scene, command->mColor);
+        if ((flags & 0x20) == 0x20 && (command->mProjection->mFlags & 2)) {
             GraphicsDevice* device = GraphicsDevice::instance_;
             device->SetRenderState(STATE_TYPE_ALPHA_TEST, 1);
             device->SetRenderState(STATE_TYPE_ALPHA_FUNC, GX_GREATER);
             device->SetRenderState(STATE_TYPE_ALPHA_REF, 0xC0);
             device->ApplyRenderStates();
         }
-        CoverageMap* light = element->mLight;
+        CoverageMap* light = command->mLight;
         if (mesh->mNormalNo != -1) {
             RenderConfig::instance_->mSimpleProject = 0;
         } else {
             RenderConfig::instance_->mSimpleProject = 1;
         }
         GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, light, scene->GetCloudMap(),
-                                                     element->mProjection);
+                                                     command->mProjection);
         const MaterialChunk* chunk = shader->mChunk;
         int stage = chunk->mStageNum - 1;
         const TEVStageColor& last = chunk->mStages[stage].mColor;
@@ -782,8 +782,8 @@ void DrawElement(const DeferredMeshCommand* element, float distance) {
             GXCallDisplayList(subMesh->mDisplayList->mData, subMesh->mDisplayList->mSize);
         }
     }
-    if (element->mSwapParamPack.mFunc1 != 0) {
-        element->mSwapParamPack.mFunc1(element->mSwapParamPack.mInstance, element->mSwapParamPack.mModel);
+    if (command->mSwapParamPack.mFunc1 != 0) {
+        command->mSwapParamPack.mFunc1(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
     }
     sShadowAlphaTest = 0;
 }

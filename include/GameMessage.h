@@ -7,7 +7,7 @@
 #include "atn/static_string.h"
 #include "std/basic_string.h"
 
-// Text of a message table, sizeof 0x38. The name is descriptive.
+// Text of a message table, sizeof 0x38. The name is in LastWorld_tools.rso (argument of GameTextMessageWindow::Open).
 // The names of the members are descriptive, unless a comment says something else.
 struct GameMessage {
     GameMessage() : mId(0), mUnk04(0), mText(0), mCharaId(0), mWaitFrame(0), mTime(0) {}

@@ -11,7 +11,7 @@ class GameCamera;
 class GameTask;
 class PlayerTask;
 
-// sizeof 0x78. Constructor 0x803658B8, destructor 0x80376A0C, vtable 0x8078A394.
+// sizeof 0x78. Destructor 0x80376A0C, constructor inlined in that of GameTask (0x803658B8), vtable 0x8078A394.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 // The names of the members are descriptive, unless a comment says something else.
 class GamePauseTask : public atn::Task {

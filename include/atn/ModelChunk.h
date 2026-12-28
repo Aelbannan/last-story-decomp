@@ -37,14 +37,14 @@ struct MatrixWeight1 {
 struct MatrixChunk {
     unsigned char mUnk00[0x10];  // +0x00, never used
     int mMatrixCount;            // +0x10
-    int mRigidCount;             // +0x14
-    MatrixWeight1* mRigids;      // +0x18
-    int mBlend2Count;            // +0x1C
-    MatrixWeightT<2>* mBlend2s;  // +0x20
-    int mBlend3Count;            // +0x24
-    MatrixWeightT<3>* mBlend3s;  // +0x28
-    int mBlend4Count;            // +0x2C
-    MatrixWeightT<4>* mBlend4s;  // +0x30
+    int mWeight1Count;           // +0x14
+    MatrixWeight1* mWeight1s;    // +0x18
+    int mWeight2Count;           // +0x1C
+    MatrixWeightT<2>* mWeight2s;  // +0x20
+    int mWeight3Count;           // +0x24
+    MatrixWeightT<3>* mWeight3s;  // +0x28
+    int mWeight4Count;           // +0x2C
+    MatrixWeightT<4>* mWeight4s;  // +0x30
 };
 
 // Vertex array for GX, sizeof 0xC. The last one of a list is 0xFF. The name is in LastWorld_tools.rso, assigned by
@@ -76,7 +76,7 @@ struct MeshChunk {
     unsigned char mUnk08[8];         // +0x08, never used
     const char* mName;               // +0x10
     int mMatrixNo;                   // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
-    StreamDescriptorChunk* mLayout;  // +0x18
+    StreamDescriptorChunk* mDescriptor;  // +0x18
     int mPositionNo;                 // +0x1C: -1 for none (0x80474F0C)
     int mNormalNo;                   // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
     int mColorNos[2];                // +0x24: -1 for none (0x804749C8, 0x80474F0C)
@@ -105,15 +105,15 @@ public:
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
     int mVertexCount;               // +0x28 (0x80470D40)
-    StreamChunk** mVertices;        // +0x2C (0x800B4694)
+    StreamChunk** mStreams;         // +0x2C (0x800B4694)
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
-    MatrixChunk* mPalette;          // +0x38
+    MatrixChunk* mMatrixChunk;      // +0x38
     int mMeshNum;                   // +0x3C
     MeshChunk** mMeshes;            // +0x40 (0x8009D58C)
     int mNodeCount;                 // +0x44 (0x80091CEC)
     NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)
-    NodeCRCTableEntry* mNodeNames;  // +0x4C: one per node, in the order of the CRCs (0x800A09D0)
+    NodeCRCTableEntry* mNodeCRCTable;  // +0x4C: one per node, in the order of the CRCs (0x800A09D0)
     const char* mMaterialNames[1];  // +0x50: mMaterialCount entries
 };
 

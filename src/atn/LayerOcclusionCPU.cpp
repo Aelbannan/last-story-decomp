@@ -74,11 +74,11 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
 }
 
 void LayerOcclusionCPU::Render(RenderCommand* list) {
-    for (RenderCommand* node = list; node != 0; node = node->mNext) {
-        if (node->mRender->GetRenderType() == 0) {
+    for (RenderCommand* command = list; command != 0; command = command->mNext) {
+        if (command->mRender->GetRenderType() == 0) {
             const OccluderChunk* chunk;
             const OccluderTree* tree;
-            ModelBase* model = static_cast<ModelBase*>(node->mRender);
+            ModelBase* model = static_cast<ModelBase*>(command->mRender);
             chunk = model->mLod[0].mHandle.GetOccluder();
             tree = model->mLod[0].mHandle.GetOccluderTree();
             if (chunk != 0) {
@@ -254,11 +254,11 @@ void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* c
         bool isIdentity = matrix == MTX34_IDENTITY;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
-        const StreamChunk* mesh = model->mLod[0].mChunk->mVertices[part->mMeshNo];
-        const StreamAttribute* format = mesh->mLayout->mAttributes;
-        const unsigned char* positions = mesh->mPositions;
-        int type = format->mFormat;
-        int fraction = format->mFraction;
+        const StreamChunk* stream = model->mLod[0].mChunk->mStreams[part->mMeshNo];
+        const StreamAttribute* attribute = stream->mDescriptor->mAttributes;
+        const unsigned char* positions = stream->mPositions;
+        int type = attribute->mFormat;
+        int fraction = attribute->mFraction;
         DrawTriangles(indices, count, type, fraction, positions, 1, isIdentity ? 0 : &matrix);
     }
 }

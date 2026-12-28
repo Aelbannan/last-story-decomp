@@ -229,7 +229,7 @@ void BattleCharaTask::LoopExecuteChara() {
                 }
                 break;
             case 10:
-                if (GameTask::instance_->RequestFinishCamera(this)) {
+                if (GameTask::instance_->RequestActionCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
@@ -239,7 +239,7 @@ void BattleCharaTask::LoopExecuteChara() {
                 }
                 break;
             case 11:
-                if (GameTask::instance_->RequestFinishCamera(this)) {
+                if (GameTask::instance_->RequestActionCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
@@ -1428,7 +1428,7 @@ void BattleCharaTask::CheckAutoTensionSkill() {
         switch (skillId) {
         case 6004:
         case 6005:
-            if (GameTask::instance_ != 0 && GameTask::instance_->RequestFinishCamera(this)) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->RequestActionCamera(this)) {
                 SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlOverdrive(this, skillId));
             }
             break;

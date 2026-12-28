@@ -95,7 +95,7 @@ bool Em202MothersSpider::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        CharaTask* chara = EnemyManager::instance_->FindByField58(id);
+                        CharaTask* chara = EnemyManager::instance_->FindByScriptId(id);
                         if (chara != 0) {
                             mReinforceChara.push_back(chara);
                         }

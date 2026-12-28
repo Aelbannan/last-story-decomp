@@ -26,7 +26,7 @@ public:
         STATE_ON = 2,
     };
 
-    // Bits of mOnOffFlags. Names from the words of the line FLAG that ReadOptions reads (0x80752441 to 0x807524DC).
+    // Bits of mOnOffFlags. Names from the words of the line FLAG that ReadFlags reads (0x80752441 to 0x807524DC).
     enum {
         FLAG_FORCE_MODEL_ENABLE = 0x1,
         FLAG_NO_MOTION_LOOP = 0x2,

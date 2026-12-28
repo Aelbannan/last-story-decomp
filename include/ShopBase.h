@@ -42,7 +42,7 @@ public:
     // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known. The type name is descriptive.
     struct BoughtItem {
         int mItemId;  // +0x00, id of the item that was bought
-        int mUnk04;  // +0x04, ShopItem::mUnk5C, never read
+        int mUnk04;  // +0x04, ShopItem::mNewMarkNo, never read
     };
 
     // What the lines of the lists begin with, sizeof 0x48. A type of its own is inferred from the copies in the sort of

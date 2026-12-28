@@ -195,7 +195,7 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
         hit = BattleTask::Order()->Explode(mOwner, mParam.mSkill, mHitId, position, rotation, mParam.mForce, 0, 30,
                                                  -1, -1, mParam.mExplodeScale);
     }
-    GameTask::instance_->SetFinishCameraHit(mOwner, position, hit);
+    GameTask::instance_->SetActionCameraHit(mOwner, position, hit);
 }
 
 void Bullet::Execute() {
@@ -542,7 +542,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             SkillEffectManager::instance_->Play(skill, mOwner, mHitChara, position, rotation, 1.0f,
                                                 0);
         }
-        GameTask::instance_->SetFinishCameraHit(mOwner, entry.mContact, hit);
+        GameTask::instance_->SetActionCameraHit(mOwner, entry.mContact, hit);
     }
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mLaunchKind != 9) {
         if ((mFlags & 4) == 4) {

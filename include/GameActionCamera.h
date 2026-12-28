@@ -40,8 +40,8 @@ public:
     GameActionCamera();  // 0x80378474
 
     void SetTarget(int type, CharaTask* chara, const atn::Vector3& position);  // 0x80378610, name descriptive
-    void AddMember(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);  // 0x8037865C, name descriptive
-    void ClearMembers();          // 0x803786F0, name descriptive: removes the characters
+    void AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);   // 0x8037865C, name descriptive
+    void ClearCharas();           // 0x803786F0, name descriptive: removes the characters
     void Start(int frame);        // 0x803786FC, name descriptive: starts; the other camera is left within this number of frames
     void SaveCameraMode();        // 0x80378CAC, name descriptive: saves the mode of the GameCamera
     void Stop();                  // 0x80378CCC, name descriptive: stops
@@ -58,8 +58,8 @@ public:
     float mTargetRatio;                         // +0x208, 0.5
     float mOffsetY;                             // +0x20C, 12
     CharaTask* mChara;                          // +0x210 (0x8037328C): character that is shown
-    atn::static_vector<CharaInfo, 7> mMembers;  // +0x214
-    int mMemberIndex;                           // +0x2F8, index in mMembers
+    atn::static_vector<CharaInfo, 7> mCharaInfos;  // +0x214
+    int mCharaInfoIndex;                        // +0x2F8, index in mCharaInfos
     void SetTargetPosition(const atn::Vector3& position) { mTargetPosition = position; }
     // Inlined in 0x803792F0; the name is descriptive.
     const atn::Vector3& GetPosition() const;

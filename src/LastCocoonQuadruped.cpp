@@ -296,7 +296,7 @@ void LastCocoonQuadruped::LoopExecute() {
                         SelectAction();
                     }
                     if (mActionMode == ACTION_MODE_NORMAL) {
-                        UpdateAction0();
+                        UpdateNormal();
                     }
                     break;
             }
@@ -839,9 +839,9 @@ void LastCocoonQuadruped::SelectAction() {
     } else if (mMoveState == 4) {
         if (mVictim == 0 || !mVictim->IsLiving()) {
             mMoveState = 0;
-            StartAction0();
+            StartNormal();
         }
-        // BUG: goes on after StartAction0, also when mVictim is 0.
+        // BUG: goes on after StartNormal, also when mVictim is 0.
         atn::Vector3 direction = mVictim->GetPosition() - mPosition;
         float length = difference.GetLength();  // to mTarget, not to mVictim
         float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
@@ -866,7 +866,7 @@ void LastCocoonQuadruped::SelectAction() {
     }
 }
 
-void LastCocoonQuadruped::UpdateAction0() {
+void LastCocoonQuadruped::UpdateNormal() {
     if (mMoveState == 4 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         MoveToChara(mVictim, -1.0f, 0);
     }
@@ -917,7 +917,7 @@ void LastCocoonQuadruped::ControlThrust() {
 
 void LastCocoonQuadruped::UpdateAction7() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartAction0();
+        StartNormal();
         return;
     }
     if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -954,7 +954,7 @@ void LastCocoonQuadruped::UpdateAction8() {
 void LastCocoonQuadruped::UpdateAction9() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mMoveState == 1 || mMoveState == 7) {
-            StartAction0();
+            StartNormal();
         } else {
             StartAction7();
         }
@@ -963,7 +963,7 @@ void LastCocoonQuadruped::UpdateAction9() {
 
 void LastCocoonQuadruped::UpdateAction10() {
     if (mActionTimer >= 45) {
-        StartAction0();
+        StartNormal();
         return;
     }
     mPosition = mJumpCurve.GetPosition(1.0f / 45.0f * mActionTimer);
@@ -979,7 +979,7 @@ void LastCocoonQuadruped::UpdateAction10() {
 
 void LastCocoonQuadruped::UpdateAction11() {
     if (mActionTimer >= 33) {
-        StartAction0();
+        StartNormal();
         return;
     }
     mPosition = mJumpCurve.GetPosition(1.0f / 45.0f * mActionTimer);
@@ -998,7 +998,7 @@ void LastCocoonQuadruped::UpdateAction12() {
         if (mHoldChara != 0) {
             StartAction13();
         } else {
-            StartAction0();
+            StartNormal();
         }
         return;
     }
@@ -1056,7 +1056,7 @@ void LastCocoonQuadruped::UpdateAction13() {
 
 void LastCocoonQuadruped::UpdateAction14() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartAction0();
+        StartNormal();
     }
 }
 
@@ -1139,7 +1139,7 @@ void LastCocoonQuadruped::UpdateAction16() {
 
 void LastCocoonQuadruped::UpdateAction17() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartAction0();
+        StartNormal();
         return;
     }
     if (mModel.GetMotionFrame(0) <= 20.0f) {
@@ -1158,7 +1158,7 @@ void LastCocoonQuadruped::UpdateAction17() {
 
 void LastCocoonQuadruped::UpdateAction18() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartAction0();
+        StartNormal();
         return;
     }
     if (mModel.GetMotionFrame(0) > 80.0f) {
@@ -1185,11 +1185,11 @@ void LastCocoonQuadruped::UpdateAction19() {
         GameTask::instance_->SetShake(60, 0.3f, 0.3f);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartAction0();
+        StartNormal();
     }
 }
 
-void LastCocoonQuadruped::StartAction0() {
+void LastCocoonQuadruped::StartNormal() {
     ResetAction(0);
     if (mBattleEffectOn != 0) {
         BattleTask::instance_->StopPiyoEfp(&mModel);

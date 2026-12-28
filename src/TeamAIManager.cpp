@@ -302,13 +302,13 @@ void TeamAIManager::AddAimCharaCommand(const gs::Command* command) {
         cmd.mData.mAimChara.mTarget = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
-        cmd.mData.mAimChara.mTarget = NpcManager::instance_->FindByField58(com->mTargetId);
+        cmd.mData.mAimChara.mTarget = NpcManager::instance_->FindByScriptId(com->mTargetId);
         break;
     case 2:
-        cmd.mData.mAimChara.mTarget = EnemyManager::instance_->FindByField58(com->mTargetId);
+        cmd.mData.mAimChara.mTarget = EnemyManager::instance_->FindByScriptId(com->mTargetId);
         break;
     case 3:
-        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->FindByField58(com->mTargetId);
+        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->FindByScriptId(com->mTargetId);
         break;
     }
     cmd.mData.mAimChara.mType = com->mType;

@@ -62,7 +62,7 @@ void Sequence::Import(const char* name, unsigned long direct) {
         return;
     }
     if (mState == STATE_LOADED) {
-        SetAutoLightFixOff();
+        SetLightCommandInfos();
     }
     if (Manager::s_Instance != 0) {
         Manager::s_Instance->RequestMap(this, direct);
@@ -78,7 +78,7 @@ std::string Sequence::GetXmlName(const char* name) const {
     return atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".xml";
 }
 
-void Sequence::SetAutoLightFixOff() {
+void Sequence::SetLightCommandInfos() {
     for (unsigned int i = 0; i < mCuts.size(); i++) {
         Cut* cut = mCuts[i].get();
         for (int j = 0; j < cut->GetSectionCount(); j++) {
@@ -90,13 +90,13 @@ void Sequence::SetAutoLightFixOff() {
                         for (int l = 0; l < channel->GetActionCount(); l++) {
                             Action* action = channel->GetAction(l);
                             if (action->mType == 0x10) {
-                                cut->mAutoLightFixOff.mSun = 1;
+                                cut->mLightCommandInfo.mSun = 1;
                             } else if (action->mType == 0x2F) {
-                                cut->mAutoLightFixOff.mPoint = 1;
+                                cut->mLightCommandInfo.mPoint = 1;
                             } else if (action->mType == 0x11) {
-                                cut->mAutoLightFixOff.mSpot = 1;
+                                cut->mLightCommandInfo.mSpot = 1;
                             } else if (action->mType == 0x12) {
-                                cut->mAutoLightFixOff.mAmbient = 1;
+                                cut->mLightCommandInfo.mAmbient = 1;
                             }
                         }
                     }

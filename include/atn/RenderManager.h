@@ -35,8 +35,8 @@ struct MeshChunk;
 struct RenderCommand;
 struct StreamArrayDesc;
 
-// Two functions that are called before and after an element is drawn (0x8009DE60). ModelInstance uses them to change the
-// matrices. sizeof 0x10, the name is descriptive.
+// Two functions that are called before and after a command is drawn (0x8009DE60). ModelInstance uses them to change the
+// matrices. sizeof 0x10. LastWorld_tools.rso has the name inside ModelBase and ModelInstance.
 class SwapParamPack {
 public:
     typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
@@ -82,10 +82,10 @@ struct DeferredMeshCommand {
     SwapParamPack mSwapParamPack;        // +0x3C
 };
 
-// Entry of the list that is sorted instead of the elements. The name is in LastWorld_tools.rso (static_vector<, 4096>).
+// Entry of the list that is sorted instead of the commands. The name is in LastWorld_tools.rso (static_vector<, 4096>).
 struct DeferredMeshIndex {
     unsigned int mKey;    // +0x00: DeferredMeshCommand::mKey
-    unsigned int mIndex;  // +0x04: number of the element
+    unsigned int mIndex;  // +0x04: number of the command
 };
 
 // Lights, layers and queues of the renderer, sizeof 0x54968 (allocated at 0x800BC798). Also the argument of
@@ -124,9 +124,9 @@ public:
 
     static void CreateInstance();  // 0x800BC798, name descriptive: creates the RenderConfig and this class
     RenderManager();               // 0x800BC874
-    // 0x800BD9C0, name descriptive: allocates the memory for the nodes of the lists and the textures of the screen size. The second
+    // 0x800BD9C0, name descriptive: allocates the memory for the commands of the lists and the textures of the screen size. The second
     // argument is not used; main (0x8047AB98) gives an empty string.
-    void Create(int nodeSize, const std::string& unused);
+    void Create(int commandSize, const std::string& unused);
 
     void SetFrameBeginCallback(FrameCallbackEntry::Function function, void* arg) { mFrameBeginCallback = FrameCallbackEntry(function, arg); }  // 0x80479EA0, name descriptive
     void SetLayersEndCallback(FrameCallbackEntry::Function function, void* arg) { mLayersEndCallback = FrameCallbackEntry(function, arg); }  // 0x8047A158, name descriptive
@@ -183,18 +183,18 @@ public:
     void SetQueueEnabled(int value) { mQueueEnabled = value; }
 
     // Inlined twice in 0x8009D58C, the name is descriptive.
-    void AddElement(const DeferredMeshCommand& element) {
-        DeferredMeshIndex key = {element.mKey, mElements.size()};
-        mKeys.push_back(key);
-        mElements.push_back(element);
+    void AddMeshCommand(const DeferredMeshCommand& command) {
+        DeferredMeshIndex index = {command.mKey, mMeshCommands.size()};
+        mMeshIndices.push_back(index);
+        mMeshCommands.push_back(command);
     }
 
     // Inlined in 0x8009D58C, the name is descriptive.
-    bool IsFull() const { return mElements.full() ? true : false; }
+    bool IsFull() const { return mMeshCommands.full() ? true : false; }
     bool HasQueue() const { return mQueueEnabled && !IsFull(); }
 
     static RenderManager* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    Scene* GetScene() { return mScene; }  // 0x804923AC, name descriptive, weak in MapPartsArea.cpp
+    Scene* GetScene() { return mScene; }  // 0x804923AC, name in LastWorld_tools.rso, weak in MapPartsArea.cpp
     int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
 
 private:
@@ -217,7 +217,7 @@ public:
     IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
     RenderCommand* mLists[20];     // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
-    FrameAllocator mNodes;         // +0x0F0: memory for the nodes of one frame
+    FrameAllocator mCommands;      // +0x0F0: memory for the commands of one frame
     Vector2 mUnk0FC;               // +0x0FC, never read
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
@@ -246,10 +246,10 @@ public:
     FrameCallbackEntry mLayersEndCallback;  // +0x8C8: called after the last layer
     FrameCallbackEntry mBeforeShowCallback;  // +0x8E0: called before the frame is shown
     FrameCallbackEntry mAfterShowCallback;  // +0x8F8: called after that
-    static_vector<ResolveCommand, 8> mResolveTextures;  // +0x910
+    static_vector<ResolveCommand, 8> mResolveCommands;  // +0x910
     int mQueueEnabled;                         // +0x954: cleared after the 3D and the depth layer
-    static_vector<DeferredMeshIndex, 4096> mKeys;  // +0x00958
-    static_vector<DeferredMeshCommand, 4096> mElements;  // +0x0895C
+    static_vector<DeferredMeshIndex, 4096> mMeshIndices;  // +0x00958
+    static_vector<DeferredMeshCommand, 4096> mMeshCommands;  // +0x0895C
     int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
     int mUseCameraPosition;                        // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
 };

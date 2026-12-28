@@ -29,7 +29,7 @@ struct CharaPadData {
     float GetStick(atn::Vector3* rotation) const;
     int Press(int id) const;        // 0x801231D0, name in LastWorld_tools.rso: button pressed since this frame
     int On(int id) const;           // 0x801240B4, name in LastWorld_tools.rso: button held down
-    void ResetCameraRotation();  // 0x80124BE4, name descriptive: takes over a float of the RenderManager and clears mUnk10
+    void ResetCameraRotation();  // 0x80124BE4, name descriptive: takes over the rotation of the camera and clears mKeepDirectionFrame
     atn::Vector4 GetButtonUv(int id) const;  // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
 
     int mGatheringButtonFrame;    // +0x00, frames that the button of the action 0x11 is held
@@ -358,7 +358,7 @@ public:
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive
     int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
-    // Both inlined in 0x803BD79C, which copies the values twice; the names are descriptive. With GetPlayer (a reference)
+    // Both inlined in 0x803BD79C, which copies the values twice; the names are in LastWorld_tools.rso. With GetPlayer (a reference)
     // one copy would be missing.
     PlayerConfig GetPlayerConfig() const { return mPlayer; }
     void SetPlayerConfig(const PlayerConfig& player) { mPlayer = player; }

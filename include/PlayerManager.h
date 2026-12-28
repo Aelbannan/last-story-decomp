@@ -24,7 +24,7 @@ public:
 
     PlayerTask* GetFirstPlayer() const { return mFirstPlayer; }  // 0x8000D9F0, name descriptive; inlined in 0x80370320
     // Inlined in 0x80366E54; the name is descriptive.
-    void SetMindows(int id) { FindByField50(id)->SetMindows(mMindowsFolder); }
+    void SetMindows(int id) { FindByCharaId(id)->SetMindows(mMindowsFolder); }
     PlayerTask* GetPlayerByType(int no);  // 0x8054A340, name descriptive: player by number of the member, 0 if there is none
 
     atn::MindowsFolder* GetFolder() { return mMindowsFolder; }  // inlined at 0x803C0B48; the name is descriptive

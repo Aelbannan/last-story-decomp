@@ -589,7 +589,7 @@ void Em309GhoulSimple::UpdateAction() {
                         for (unsigned int i = 0; i < mSummonEnemy.size(); i++) {
                             const SummonEnemy& summon = mSummonEnemy[i];
                             EnemyTask* enemy = EnemyManager::instance_ != 0
-                                                   ? EnemyManager::instance_->FindByField58(summon.mEnemyId)
+                                                   ? EnemyManager::instance_->FindByScriptId(summon.mEnemyId)
                                                    : 0;
                             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
                             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mSummonWarpPoint) : 0;

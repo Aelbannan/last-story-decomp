@@ -109,7 +109,7 @@ public:
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
     void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
     bool IsCameraStopped() const { return mIsCameraMove != 1; }  // 0x8052DED8, name descriptive
-    MapBackup GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
+    MapBackup GetMenuBackup() { return mMenuBackup; }      // 0x805134F8, name descriptive, weak
     // Weak functions, the names are descriptive.
     int GetMemberNum() const { return mMembers.size(); }           // 0x801DA2F0
     MemberParam& GetMember(int index) { return mMembers[index]; }  // 0x801DA2F8
@@ -129,8 +129,8 @@ public:
     int IsCameraMove() const { return mIsCameraMove; }  // inlined in 0x80526D98
     int GetPage() const { return mPage; }  // inlined in 0x80516E0C, the name is descriptive
     int mPage;                        // +0x464, number of the current page
-    MapBackup mMenuSettings;          // +0x468, constructed at 0x8052A96C, settings of the menu
-    MapBackup mGameSettings;          // +0xB1C, constructed at 0x8052A974, settings from before the menu
+    MapBackup mMenuBackup;            // +0x468, constructed at 0x8052A96C, settings of the menu
+    MapBackup mGameBackup;            // +0xB1C, constructed at 0x8052A974, settings from before the menu
     NewCampPartsTop* mPartsTop;       // +0x11D0, 0x8052ABB4: class NewCampPartsTop (RTTI)
     NewCampPartsStatus* mPartsStatus;  // +0x11D4, 0x8052ABC8: class NewCampPartsStatus (RTTI)
     NewCampPartsMapSelect* mPartsMapSelect;  // +0x11D8, 0x8052ABDC: class NewCampPartsMapSelect (RTTI)

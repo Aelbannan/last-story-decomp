@@ -220,7 +220,7 @@ int ControlCharge::Execute() {
         const db::Skill* skill = mOwner->mSkill;
         if ((skill->mId == 6024 || skill->mId == 6033) &&
             (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION &&
-            !GameTask::instance_->RequestFinishCamera(mOwner)) {
+            !GameTask::instance_->RequestActionCamera(mOwner)) {
             result = 0;
         }
     }

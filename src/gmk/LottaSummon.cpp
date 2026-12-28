@@ -225,7 +225,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         if (mPoint != 0) {
-            mChara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(mPoint->mIntParams[0]) : 0;
+            mChara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByScriptId(mPoint->mIntParams[0]) : 0;
             if (mChara != 0) {
                 mChara->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
                 mChara->mRotation = mRotation;

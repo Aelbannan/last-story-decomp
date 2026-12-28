@@ -28,7 +28,7 @@ struct TextureMapChunk {
 
 inline void ChunkFile::FixStream(StreamChunk* stream) {
     stream->mName = FixPointer(stream->mName);
-    stream->mLayout = FixPointer(stream->mLayout);
+    stream->mDescriptor = FixPointer(stream->mDescriptor);
     stream->mPositions = FixPointer(stream->mPositions);
 }
 
@@ -46,7 +46,7 @@ inline void ChunkFile::FixPrimitive(PrimitiveChunk* primitive) {
 
 inline void ChunkFile::FixNode(NodeChunk* node) {
     node->mName = FixPointer(node->mName);
-    node->mMeshes = FixPointer(node->mMeshes);
+    node->mDisplayLists = FixPointer(node->mDisplayLists);
     node->mUserData = FixPointer(node->mUserData);
 }
 

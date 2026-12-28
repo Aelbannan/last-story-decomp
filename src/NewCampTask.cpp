@@ -175,7 +175,7 @@ bool NewCampTask::Query() {
             mPartsHint->SetTaskPause(0);
             ChangePage(0);
             atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
-            mMenuSettings.Save();
+            mMenuBackup.Save();
             atn::RenderConfig::Order()->ResetEffects();
             ParseCampConfig();
             ParseCampFontConf();
@@ -398,8 +398,8 @@ void NewCampTask::Open(const OpenOption& option) {
     mPartsGmk->Open();
     mPartsHint->Open();
     mStickWaitFrame = 0;
-    mGameSettings.Save();
-    mMenuSettings.Apply();
+    mGameBackup.Save();
+    mMenuBackup.Apply();
 
     atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     atn::XSCameraAnimation* anim = mPartsStatus->GetXsca()->GetInstance(0);
@@ -447,7 +447,7 @@ void NewCampTask::Close() {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->CloseFieldMenu();
     }
-    mGameSettings.Apply();
+    mGameBackup.Apply();
     mPartsTop->Close();
     mPartsStatus->Close();
     mPartsMapSelect->Close();

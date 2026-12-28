@@ -16,12 +16,12 @@ namespace atn {
 
 void Layer3D::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderCommand* node = list; node != 0; node = node->mNext) {
-        if (node->mRender != 0) {
-            if (node->mDepth <= -1e7f) {
-                mDeferred.push_back(node);
+    for (RenderCommand* command = list; command != 0; command = command->mNext) {
+        if (command->mRender != 0) {
+            if (command->mDepth <= -1e7f) {
+                mDeferred.push_back(command);
             } else {
-                node->mRender->Render(manager);
+                command->mRender->Render(manager);
             }
         }
     }
@@ -53,8 +53,8 @@ void Layer3D::End() {
 
 void Layer2D::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderCommand* node = list; node != 0; node = node->mNext) {
-        node->mRender->Render(manager);
+    for (RenderCommand* command = list; command != 0; command = command->mNext) {
+        command->mRender->Render(manager);
     }
 }
 
@@ -77,8 +77,8 @@ void Layer2D::End() {}
 
 void LayerPrerender::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderCommand* node = list; node != 0; node = node->mNext) {
-        node->mRender->Prerender(manager);
+    for (RenderCommand* command = list; command != 0; command = command->mNext) {
+        command->mRender->Prerender(manager);
     }
 }
 

@@ -60,7 +60,7 @@ public:
         unsigned char mSpot;     // +0x02, "light.spot"
         unsigned char mAmbient;  // +0x03, "light.ambient": ambient light
     };
-    const LightCommandInfo& GetAutoLightFixOff() const { return mAutoLightFixOff; }  // 0x8048FC30, name descriptive
+    const LightCommandInfo& GetLightCommandInfo() const { return mLightCommandInfo; }  // 0x8048FC30, name descriptive
 
     Sequence* mSequence;     // +0x08
     int mId;                 // +0x0C, "id"
@@ -74,7 +74,7 @@ public:
     int mLength;             // +0x2C, "length": length in frames
     std::vector<boost::shared_ptr<Label> > mLabels;      // +0x30
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
-    LightCommandInfo mAutoLightFixOff;                   // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
+    LightCommandInfo mLightCommandInfo;                  // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
     int GetLength() const { return mLength; }
     // Inlined twice in 0x8022354C, the name is descriptive.
@@ -451,7 +451,7 @@ public:
     // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
     bool IsPassed(float frame) const { return frame >= mLastFrame - 0.00001f && frame < mFrame; }
 
-    MapInfo GetMapNo() const { return mMapNo; }
+    MapInfo GetMapInfo() const { return mMapInfo; }
     int GetState() const { return mState; }  // inlined; the name is descriptive
     int GetId() const { return mId; }  // 0x8047E5D4, name descriptive
     // 0x8047F400, name descriptive: has it ended
@@ -491,7 +491,7 @@ public:
     // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::RequestMap.
     void Import(const char* name, unsigned long direct);
     std::string GetXmlName(const char* name) const;             // removed by the linker
-    void SetAutoLightFixOff();  // 0x8057625C, name descriptive: sets AutoLightFixOff of all cuts
+    void SetLightCommandInfos();  // 0x8057625C, name descriptive: sets the LightCommandInfo of all cuts
     void CreateFromBinary(const char* name, unsigned long direct);  // reads the file of the sequence
     bool CreateFromFileData();                                 // name descriptive: makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.
@@ -550,7 +550,7 @@ public:
 
     int mType;                                   // +0x050, "type"
     int mWaitMode;                               // +0x054, "wait_mode": 0
-    MapInfo mMapNo;                              // +0x058: 0
+    MapInfo mMapInfo;                            // +0x058: 0
     std::vector<int> mTownBlocks;                // +0x05C: pairs of numbers of town blocks (0x804805F0)
     std::string mMessageFile;                    // +0x068, "messageFile"
     char mSoundBank[0x20];                       // +0x074: a name, the constructor copies the string 0x8075E148

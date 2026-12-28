@@ -120,7 +120,7 @@ bool Em306GurgBeast::Query() {
                                     CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
                                     CharaStatus::COND_BETOBETO | CharaStatus::COND_CHARM;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        mRider = EnemyManager::instance_->FindByField58(mRide);
+        mRider = EnemyManager::instance_->FindByScriptId(mRide);
         if (mRider != 0) {
             atn::Matrix3x4* seat = mModel.GetNodeMatrix("seatpoint");
             if (seat != 0) {

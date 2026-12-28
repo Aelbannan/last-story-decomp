@@ -5,7 +5,7 @@
 #include "atn/Matrix3x4.h"
 
 namespace atn {
-// Box around the twelve triangles, sizeof 0x3C.
+// Box with any position and rotation, sizeof 0x3C. The twelve triangles of ColliBox are its sides.
 struct Box {
     Vector3 mHalfSize;  // +0x00
     Matrix3x4 mMatrix;  // +0x0C
@@ -38,15 +38,15 @@ public:
                      const Vector3& vertex2);  // 0x80057A78, name descriptive
 
     // Inlined in 0x803F8324; the name is descriptive.
-    void SetBound(const Box& bound) {
-        mBound = bound;
+    void SetBox(const Box& box) {
+        mBox = box;
         CreateTriangles();
     }
     // Inlined in 0x8042C780; the name is descriptive.
-    const Box& GetBound() const { return mBound; }
+    const Box& GetBox() const { return mBox; }
 
 private:
-    Box mBound;           // +0x3C
+    Box mBox;             // +0x3C
     Triangle mParts[12];  // +0x78
 };
 }  // namespace atn

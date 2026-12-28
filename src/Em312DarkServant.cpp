@@ -95,7 +95,7 @@ bool Em312DarkServant::Query() {
     if (master != 0) {
         EnemyManager* manager = EnemyManager::instance_;
         if (manager != 0) {
-            EnemyTask* enemy = manager->FindByField58(atoi(master + 7));
+            EnemyTask* enemy = manager->FindByScriptId(atoi(master + 7));
             if (enemy->mSpecialType == 6) {
                 mMaster = static_cast<Em006DarkMaster*>(enemy);
             }

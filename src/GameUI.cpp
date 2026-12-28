@@ -3402,7 +3402,7 @@ void GameUI::UpdateEnemyNames() {
         GameTask::Order()->mState != GameTask::STATE_LEARN_RESULT &&
         GameTask::Order()->mState != GameTask::STATE_TUTORIAL &&
         GameTask::Order()->mState != GameTask::STATE_BATTLE_VIEW &&
-        GameTask::Order()->mFinishCameraChara == 0) {
+        GameTask::Order()->mActionCameraChara == 0) {
         if (mIsWeakpointTextShown != 0) {
             mWeakpointTextFrame++;
             mWeakpointText->MeltTask();
@@ -5517,21 +5517,21 @@ void GameUI::LoadTownPictures(int town) {
         mTownOpen = atn::D2A_Task::SetTask(this, name, 0);
         mTownOpen->SetTaskPause(1);
         mTownOpen->SetLoop(0);
-        mTownOpen->SetField108(18);
+        mTownOpen->SetLayer(18);
     }
     if (mTownOpen2 == 0) {
         sprintf(name, "/data/d2anime/ui_shop_town%02d_op.d2a\0", town - 1);
         mTownOpen2 = atn::D2A_Task::SetTask(this, name, 0);
         mTownOpen2->SetTaskPause(1);
         mTownOpen2->SetLoop(0);
-        mTownOpen2->SetField108(15);
+        mTownOpen2->SetLayer(15);
     }
     if (mTownLoop == 0) {
         sprintf(name, "/data/d2anime/ui_shop_town%02d_loop.d2a\0", town - 1);
         mTownLoop = atn::D2A_Task::SetTask(this, name, 0);
         mTownLoop->SetTaskPause(1);
         mTownLoop->SetLoop(1);
-        mTownLoop->SetField108(15);
+        mTownLoop->SetLayer(15);
     }
 }
 

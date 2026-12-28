@@ -89,7 +89,7 @@ PlayerTask* CharaManager<PlayerTask>::GetCharaBottom() {
 }
 
 template <>
-PlayerTask* CharaManager<PlayerTask>::FindByField50(int value) {
+PlayerTask* CharaManager<PlayerTask>::FindByCharaId(int value) {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (value == task->mCharaId) {
@@ -101,7 +101,7 @@ PlayerTask* CharaManager<PlayerTask>::FindByField50(int value) {
 }
 
 template <>
-PlayerTask* CharaManager<PlayerTask>::FindByField58(int value) {
+PlayerTask* CharaManager<PlayerTask>::FindByScriptId(int value) {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (value == task->mScriptID) {
@@ -227,7 +227,7 @@ EnemyTask* CharaManager<EnemyTask>::GetCharaBottom() {
 }
 
 template <>
-EnemyTask* CharaManager<EnemyTask>::FindByField58(int value) {
+EnemyTask* CharaManager<EnemyTask>::FindByScriptId(int value) {
     EnemyTask* task = mHead;
     while (task != 0) {
         if (value == task->mScriptID) {
@@ -317,7 +317,7 @@ NpcTask* CharaManager<NpcTask>::GetCharaBottom() {
 }
 
 template <>
-NpcTask* CharaManager<NpcTask>::FindByField58(int value) {
+NpcTask* CharaManager<NpcTask>::FindByScriptId(int value) {
     NpcTask* task = mHead;
     while (task != 0) {
         if (value == task->mScriptID) {

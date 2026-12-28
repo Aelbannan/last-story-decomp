@@ -112,7 +112,7 @@ bool Em316LaserSphere::Query() {
         if (mTarget <= 0) {
             mTargetPlayer = PlayerManager::instance_->GetCharaTop();
         } else {
-            mTargetPlayer = PlayerManager::instance_->FindByField58(mTarget);
+            mTargetPlayer = PlayerManager::instance_->FindByScriptId(mTarget);
         }
         mCharaFlags |= 0x200;
         for (int i = 0; i < 3; i++) {

@@ -44,7 +44,7 @@ void GameSaveBackground::LoopExecute() {
 
         mWriteInfo = false;
         GameSaveLoadCommon::GetSaveFilename(name, offset, -1);
-        Start(name, (const signed char*)&mInfo, sizeof(mInfo), offset, 0);
+        Start(name, (const signed char*)&mSystemSaveData, sizeof(mSystemSaveData), offset, 0);
     }
 
     if (mSlot >= 0) {
@@ -69,8 +69,8 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     GameSaveLoadCommon::GetSaveFilename(name, offset, slot);
     mWriteInfo = true;
     mSlot = slot;
-    mInfo.Save();
-    mInfo.fn_803CE448();
+    mSystemSaveData.Save();
+    mSystemSaveData.fn_803CE448();
     Start(name, (const signed char*)&buffer, sizeof(buffer), offset, hideLoading);
 }
 

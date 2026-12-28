@@ -143,10 +143,10 @@ public:
     ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
     virtual int GetRenderType() { return 0; }      // slot 1, 0x80099F68
-    virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304
+    virtual void Render(RenderManager* render);      // slot 2, 0x8008E304
     // slot 3, 0x8008FA24
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
-    virtual void Prerender(RenderManager* pParam);   // slot 4, 0x8008D6C0
+    virtual void Prerender(RenderManager* render);   // slot 4, 0x8008D6C0
     virtual void VFunc05();                        // slot 5, 0x800902BC
     // slot 6, 0x8008B96C: returns 0; Model: is a motion loading, name descriptive
     virtual int IsLoadingMotion();
@@ -228,8 +228,8 @@ public:
     void SetCurrentMaterialSet(ModelMaterialSet* set);         // 0x8008C828, name descriptive: sets mCurrentMaterialSet
     void SetMaterialAttributes(const ModelMaterialSet* set);   // 0x8008C850, name descriptive: sets the attributes for the materials
     void CreateNodeBuffers();                                  // 0x8008C950, name descriptive: creates the buffers for the nodes
-    void UpdateVisible(RenderManager* pParam);                 // 0x8008D78C, name descriptive: is it visible for the camera
-    void DrawMeshes(RenderManager* pParam);                    // 0x8008E818, name descriptive: draws it
+    void UpdateVisible(RenderManager* render);                 // 0x8008D78C, name descriptive: is it visible for the camera
+    void DrawMeshes(RenderManager* render);                    // 0x8008E818, name descriptive: draws it
     // 0x8008EEDC, name descriptive: adds the visible nodes to the box
     void AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, const Frustum* frustum, AABB* box);
     void MoveNodeMatrices(const Matrix3x4& matrix);  // 0x8009076C, name descriptive: moves all node matrices
@@ -281,7 +281,7 @@ public:
     const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.GetOccluderTree(); }
     bool IsOccluder() const { return (mAttributes & ATTRIBUTE_OCCLUDER) == ATTRIBUTE_OCCLUDER || GetOccluder(); }
     bool IsOccluderOrInverted() const { return IsOccluder() || GetOccluderTree(); }
-    void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
+    void RenderVisible(RenderManager* render);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
     Sphere GetShadowSphere() const {
         Sphere sphere;
