@@ -640,12 +640,12 @@ void Em101ElderZesya::UpdateLightSword() {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool isThrow = false;
-            if (!control->IsUnk1D() && mModel.GetMotionFrame(0) >= 24.0f) {
+            if (!control->IsMagicStarted() && mModel.GetMotionFrame(0) >= 24.0f) {
                 isThrow = true;
             }
             if (isThrow) {
                 fn_8016DA4C();
-                control->SetUnk1D(true);
+                control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
                 atn::Vector3 forward = GetFront();
@@ -658,7 +658,7 @@ void Em101ElderZesya::UpdateLightSword() {
                     atn::Vector3 axis = GetFront();
                     direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
-                    param.mTarget = control->GetUnk14();
+                    param.mTarget = control->GetTarget();
                     if (i > 0) {
                         atn::static_vector<CharaTask*, 16> targets;
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;

@@ -570,7 +570,7 @@ bool Em205Ogre::GetWallSlashTarget(atn::Vector3& target) const {
 boost::function<void()> Em205Ogre::GetSpecialWallSlashFunc(CharaTask* chara) {
     atn::Vector3 target;
     GetWallSlashTarget(target);
-    atn::Vector3 direction = static_cast<chr::ControlMoveCursor*>(chara->mControl.get())->GetUnk14();
+    atn::Vector3 direction = static_cast<chr::ControlMoveCursor*>(chara->mControl.get())->GetBasePosition();
     return boost::bind(&CharaTask::SetProgramControl, chara,
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlWallSlash(chara, target, &direction));
 }

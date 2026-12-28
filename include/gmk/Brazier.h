@@ -11,6 +11,8 @@
 namespace gmk {
 
 // sizeof 0x970 (allocation in 0x80406754). Vtable 0x8078D328.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class Brazier : public GimmickCommon {
 public:
     Brazier(atn::Task* parent, int id, int no);  // 0x804068B8
@@ -31,8 +33,8 @@ public:
 
 private:
     bool CheckCrush();  // inlined in LoopExecute, descriptive name
-    void fn_80407D24();
-    bool fn_80407E8C();
+    void UpdateRoll();
+    bool CanReset();
 
     atn::Model mModel;               // +0xF4
     atn::Model mModelCrush;          // +0x4C4
@@ -40,15 +42,15 @@ private:
     atn::EfpFile mEfp;               // +0x91C
     atn::EfpFile mEfpRoll;           // +0x928
     atn::EfpFile mEfpCrush;          // +0x934
-    atn::SoundHandle mUnk940;        // +0x940
-    atn::Vector3 mUnk944;            // +0x944
-    float mUnk950;                   // +0x950
-    float mUnk954;                   // +0x954
-    int mUnk958;                     // +0x958
-    int mUnk95C;                     // +0x95C
-    int mUnk960;                     // +0x960
+    atn::SoundHandle mRollSound;     // +0x940
+    atn::Vector3 mRollDirection;     // +0x944
+    float mRollSpeed;                // +0x950, csv PARAM
+    float mRadius;                   // +0x954, csv PARAM
+    int mExplodeSkill;               // +0x958, csv PARAM
+    int mResetTime;                  // +0x95C, csv PARAM
+    int mResetTimer;                 // +0x960
     const gs::GimmickPoint* mPoint;  // +0x964, only set by the SetTask that takes a point
-    int mUnk968;                     // +0x968
+    int mIsEnabled;                  // +0x968
     unsigned char mUnk96C[4];        // +0x96C, unknown
 };
 

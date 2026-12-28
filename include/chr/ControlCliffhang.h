@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077FB68.
 class ControlCliffhang : public ControlBase {
 public:
@@ -15,31 +17,31 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801AC2FC
 
 private:
-    void fn_801AB6B8(int pointId, int useAngle, float angle);  // 0x801AB6B8
-    int fn_801AB9E4(int pointId);                              // 0x801AB9E4
-    int fn_801AC14C();                                         // 0x801AC14C
+    void StartPoint(int pointId, int useAngle, float angle);  // 0x801AB6B8, starts to move along the point
+    int LoadPoint(int pointId);                               // 0x801AB9E4, reads the way of the point, 0 if there is none
+    int GetInputDirection();                                  // 0x801AC14C, 1 to 4 as in mDirection, -1 without input
 
-    int mUnk08;           // +0x08
-    int mUnk0C;           // +0x0C
-    int mUnk10;           // +0x10
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
-    int mUnk2C;           // +0x2C
-    int mUnk30;           // +0x30
-    atn::Vector3 mUnk34;  // +0x34
-    int mUnk40;           // +0x40
-    int mUnk44[5];        // +0x44
-    float mUnk58[5];      // +0x58
-    float mUnk6C;         // +0x6C
-    int mUnk70;           // +0x70
-    float mUnk74;         // +0x74
-    int mUnk78;           // +0x78
-    int mUnk7C;           // +0x7C
-    unsigned int mUnk80;  // +0x80, constructor argument flags
-    atn::Vector3 mUnk84;  // +0x84
-    float mUnk90;         // +0x90
-    int mUnk94;           // +0x94
-    int mUnk98;           // +0x98
+    int mMoving;                  // +0x08
+    int mFinished;                // +0x0C
+    int mDirection;               // +0x10, 1 up, 2 down, 3 left, 4 right
+    atn::Vector3 mFromPosition;   // +0x14
+    atn::Vector3 mToPosition;     // +0x20
+    int mPointId;                 // +0x2C
+    int mNextPointId;             // +0x30
+    atn::Vector3 mPointRotation;  // +0x34
+    int mUsePointRotation;        // +0x40
+    int mMotionNos[5];            // +0x44
+    float mMotionLengths[5];      // +0x58
+    float mMoveLength;            // +0x6C
+    int mMoveForward;             // +0x70
+    float mRate;                  // +0x74, place between mFromPosition and mToPosition, 0 to 1
+    int mAutoMove;                // +0x78
+    int mStep;                    // +0x7C
+    unsigned int mFlags;          // +0x80, constructor argument flags
+    atn::Vector3 mStartPosition;  // +0x84
+    float mTurnStep;              // +0x90
+    int mDropDown;                // +0x94
+    int mUnk98;                   // +0x98
 };
 
 }  // namespace chr

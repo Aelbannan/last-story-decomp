@@ -24,7 +24,7 @@ static const float PIYO_TIME = 150;
 static const float PIYO_TIME_LONG = 450;
 
 ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
-    : ControlBase(owner), mUnk08(0.0f, 0.0f, 0.0f), mUnk24(a) {
+    : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mUnk24(a) {
     mOwner->mActionMode = 3;
     mOwner->mCtrlModeSub = 0x30;
     mOwner->mStatus.SetCondition(0x40, 0);
@@ -45,10 +45,10 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     atn::Vector3 direction;
     direction = atn::Vector3(0.0f, 0.0f, 0.25f);
     direction.Transform(matrix);
-    mUnk14 = direction;
-    mUnk14.y = 0.0f;
+    mShake = direction;
+    mShake.y = 0.0f;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
-    mUnk20 = 450;
+    mTimer = 450;
     if (a == 0) {
         atn::SE::Play("SE_BTCOM_071", mOwner->mPosition, 1.0f, 0, -1);
     }
@@ -58,29 +58,29 @@ int ControlCdnStone::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == 0) {
         if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
-            mUnk20 -= 14;
-            if (mUnk14.y <= 0.0f) {
+            mTimer -= 14;
+            if (mShake.y <= 0.0f) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', (float)M_PI);
-                mUnk14.Transform(matrix);
-                mUnk14.y = 6.0f;
+                mShake.Transform(matrix);
+                mShake.y = 6.0f;
                 BattleTask::instance_->PlayStoneEfp(&model, &model);
             }
         }
-        if (mUnk14.y > 0.0f) {
-            mUnk14.y -= 1.0f;
+        if (mShake.y > 0.0f) {
+            mShake.y -= 1.0f;
             float rate;
-            if (mUnk14.y > 3.0f) {
-                rate = (3.0f - mUnk14.y) / 3.0f;
+            if (mShake.y > 3.0f) {
+                rate = (3.0f - mShake.y) / 3.0f;
             } else {
-                rate = mUnk14.y / 3.0f;
+                rate = mShake.y / 3.0f;
             }
-            mUnk08.x = mUnk14.x * rate;
-            mUnk08.y = 0.0f;
-            mUnk08.z = mUnk14.z * rate;
+            mOffset.x = mShake.x * rate;
+            mOffset.y = 0.0f;
+            mOffset.z = mShake.z * rate;
         } else {
-            mUnk08 = atn::Vector3(0.0f, 0.0f, 0.0f);
+            mOffset = atn::Vector3(0.0f, 0.0f, 0.0f);
         }
-        mOwner->mStoneOffset = mUnk08;
+        mOwner->mStoneOffset = mOffset;
     }
     if (mOwner->mType != 2 || (mOwner->mUnk54C & 0x2000) != 0x2000) {
         mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
@@ -89,9 +89,9 @@ int ControlCdnStone::VFunc01() {
         }
     }
     if (mUnk24 == 0) {
-        mUnk20--;
+        mTimer--;
     }
-    if (mUnk20 <= 0) {
+    if (mTimer <= 0) {
         return 1;
     }
     return 0;
@@ -170,7 +170,7 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 
 int ControlCdnRestoreParalyzed::VFunc01() { return 1; }
 
-ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mUnk08(team), mUnk0C(b) {
+ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mTeam(team), mUnk0C(b) {
     mOwner->mActionMode = 0;
     if (mUnk0C != 0) {
         mOwner->mCtrlModeSub = 0x35;
@@ -222,7 +222,7 @@ int ControlCdnBetray::VFunc01() {
         if (mOwner->mType == 0) {
             mOwner->mBetrayTime = Config::instance_->mUnk068;
         }
-        mOwner->SetTeam(mUnk08);
+        mOwner->SetTeam(mTeam);
         return 1;
     }
     return 0;
@@ -242,7 +242,7 @@ void ControlCdnBetray::VFunc05() {
             ((mUnk0C != 0 && mOwner->GetStatus()->CheckCondition(0x10000)) ||
              (mUnk0C == 0 && mOwner->GetStatus()->CheckCondition(0x100)))) {
             mOwner->mAIData.mTarget = 0;
-            mOwner->SetTeam(mUnk08);
+            mOwner->SetTeam(mTeam);
         }
     }
 }
@@ -312,8 +312,8 @@ boost::function<void()> ControlCdnRestoreSleep::VFunc02() const {
 }
 
 ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b)
-    : ControlBase(owner), mUnk0C(time), mUnk10(b) {
-    mUnk08 = 0;
+    : ControlBase(owner), mTimer(time), mLong(b) {
+    mStep = 0;
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x36;
     mOwner->mStatus.SetCondition(0x4000, 0);
@@ -330,16 +330,16 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, b != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mUnk14 = direction;
+    mPushDirection = direction;
     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
-        mUnk20 = atn::GetRotationFromDirection(-direction);
-        mUnk14.Normalize();
+        mRotation = atn::GetRotationFromDirection(-direction);
+        mPushDirection.Normalize();
     } else {
-        mUnk20 = mOwner->mRotation;
-        mUnk14 = -mOwner->GetFront();
+        mRotation = mOwner->mRotation;
+        mPushDirection = -mOwner->GetFront();
     }
-    if (mUnk0C <= 0.0f) {
-        mUnk0C = mUnk10 != 0 ? PIYO_TIME_LONG : PIYO_TIME;
+    if (mTimer <= 0.0f) {
+        mTimer = mLong != 0 ? PIYO_TIME_LONG : PIYO_TIME;
     }
     mOwner->fn_801446F0();
     if (BattleTask::instance_ != 0) {
@@ -358,22 +358,22 @@ ControlCdnPiyo::~ControlCdnPiyo() {
 
 int ControlCdnPiyo::VFunc01() {
     int result = 0;
-    mUnk0C -= atn::RenderConfig::instance_->GetFrameStep();
+    mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == 0) {
         if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
-            mUnk0C -= 14.0f * atn::RenderConfig::instance_->GetFrameStep();
+            mTimer -= 14.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }
-    switch (mUnk08) {
+    switch (mStep) {
     case 0:
-        if (mUnk10 != 0) {
-            mOwner->mPushVelocity = mUnk14 * (13.0f / 45.0f);
+        if (mLong != 0) {
+            mOwner->mPushVelocity = mPushDirection * (13.0f / 45.0f);
         } else {
-            mOwner->mPushVelocity = mUnk14;
+            mOwner->mPushVelocity = mPushDirection;
         }
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            mUnk08 = 1;
+            mStep = 1;
             model.mActiveSetNum = 1;
             model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
@@ -382,12 +382,12 @@ int ControlCdnPiyo::VFunc01() {
         break;
     case 1:
         mOwner->mPushVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (mUnk0C < 0.0f || (mOwner->mStatus.mCondition & 0x4000) != 0x4000) {
+        if (mTimer < 0.0f || (mOwner->mStatus.mCondition & 0x4000) != 0x4000) {
             result = 1;
         }
         break;
     }
-    mOwner->ControlActionSub(0.0f, mUnk20, 1.0f, 0);
+    mOwner->ControlActionSub(0.0f, mRotation, 1.0f, 0);
     return result;
 }
 
@@ -421,7 +421,7 @@ boost::function<void()> ControlCdnRestorePiyo::VFunc02() const {
 }
 
 ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
-    : ControlBase(owner), mUnk08(0), mUnk0C(210.0f), mUnk10(a) {
+    : ControlBase(owner), mStep(0), mTimer(210.0f), mUnk10(a) {
     mOwner->mCtrlModeSub = 0x38;
     mOwner->mStatus.SetCondition(0x20000, 0);
     mOwner->mGuard = 0;
@@ -435,7 +435,7 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    mUnk08 = 1;
+    mStep = 1;
     model.SetMotion(0, 0x1E4, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->fn_801446F0();
@@ -446,16 +446,16 @@ ControlCdnPsycho::~ControlCdnPsycho() { mOwner->mStatus.ClearCondition(0x20000);
 int ControlCdnPsycho::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    mUnk0C -= atn::RenderConfig::instance_->GetFrameStep();
+    mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mOwner->mType == 0) {
         if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
-            mUnk0C -= 9.0f * atn::RenderConfig::instance_->GetFrameStep();
+            mTimer -= 9.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }
-    switch (mUnk08) {
+    switch (mStep) {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            mUnk08 = 1;
+            mStep = 1;
             model.mActiveSetNum = 1;
             model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
@@ -464,7 +464,7 @@ int ControlCdnPsycho::VFunc01() {
         break;
     case 1:
         mOwner->mPushVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (mUnk0C < 0.0f) {
+        if (mTimer < 0.0f) {
             result = 1;
         }
         break;

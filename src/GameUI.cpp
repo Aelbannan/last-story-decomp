@@ -1600,7 +1600,7 @@ void GameUI::UpdateScreen() {
             }
             if (player->GetCtrlMode() == 6 && player->GetCtrlModeSub() == 15) {
                 chr::ControlWallUp* control = static_cast<chr::ControlWallUp*>(player->fn_80318F90());
-                control->SetUnk50(0);
+                control->SetSlashTarget(0);
                 atn::Vector3 from = player->GetSkillPlace().mTarget;
                 atn::static_vector<std::pair<atn::Vector3, EnemyTask*>, 5> targets;
                 for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
@@ -1632,7 +1632,7 @@ void GameUI::UpdateScreen() {
                         atn::RenderManager::Order()->GetScreenPosition(targets[index].first);
                     mPointWallSlash->SetVariablePos("base_point", screenPosition.x, 0);
                     mPointWallSlash->SetVariablePos("base_point", screenPosition.y, 1);
-                    control->SetUnk50(targets[index].second);
+                    control->SetSlashTarget(targets[index].second);
                 }
                 int count = 0;
                 for (unsigned int i = 0; i < targets.size(); i++) {

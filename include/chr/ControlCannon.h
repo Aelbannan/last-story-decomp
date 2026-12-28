@@ -10,6 +10,8 @@ class Cannonball;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077F0D0.
 class ControlCannonLift : public ControlBase {
 public:
@@ -19,10 +21,10 @@ public:
     virtual void VFunc05();  // slot 5, 0x801A1548
 
 private:
-    gmk::Cannonball* mUnk08;  // +0x08
-    bool mUnk0C;              // +0x0C
-    bool mUnk0D;              // +0x0D
-    bool mUnk0E;              // +0x0E
+    gmk::Cannonball* mBall;  // +0x08
+    bool mAimNext;           // +0x0C, the aiming follows
+    bool mRequested;         // +0x0D, the ball has been requested from the network
+    bool mPending;           // +0x0E, the request has not been released yet
 };
 
 // Vtable 0x8077F058.
@@ -32,8 +34,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801A1854
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    float mUnk14;         // +0x14
+    atn::Vector3 mTargetPosition;  // +0x08
+    float mRadius;                 // +0x14
 };
 
 // Vtable 0x8077EFD8.
@@ -44,8 +46,8 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A2058
 
 private:
-    float mUnk28;  // +0x28
-    int mUnk2C;    // +0x2C
+    float mRadius;   // +0x28
+    int mThrowNext;  // +0x2C, the throw follows
 };
 
 }  // namespace chr

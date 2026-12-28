@@ -1888,7 +1888,7 @@ void GameScene::CreateTeams() {
 void GameScene::CreateGimmicks() {
     if (mMap != 0) {
         for (unsigned int i = 0; i < mGimmickList.size(); i++) {
-            GimmickCommon::fn_803EC374(this, &mGimmickList[i]);
+            GimmickCommon::SetTask(this, &mGimmickList[i]);
         }
         if (mMap->GetMapType() == 1 && GameTask::instance_ != 0) {
             if (mMap->GetMapId() != 3) {

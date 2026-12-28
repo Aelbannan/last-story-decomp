@@ -16,14 +16,16 @@ struct SkillEffect;
 namespace gmk {
 
 // sizeof 0x568 (allocation in 0x8040EC30). Vtable 0x8078D650.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class HealPoint : public GimmickCommon {
 public:
     HealPoint(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mModel(8, 0x20), mSkill(0), mUnk55C(0) {
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mSkill(0), mSkillEffect(0) {
         mState = 0;
     }
     HealPoint(atn::Task* parent, const gs::GimmickPoint* point)
-        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mSkill(0), mUnk55C(0), mUnk560(0) {
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mSkill(0), mSkillEffect(0), mRestartTimer(0) {
         mState = 0;
         mPosition = point->mPosition;
         mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
@@ -48,13 +50,13 @@ private:
     void StopSkillEffect();
     void OnEndSkillEffect(SkillEffect* effect);  // 0x8040FAA4, name descriptive
 
-    atn::Model mModel;         // +0xF4
-    atn::ColliObject mColli;   // +0x4C4
-    atn::EfpFile mEfp;         // +0x54C
-    const db::Skill* mSkill;   // +0x558
-    SkillEffect* mUnk55C;      // +0x55C
-    int mUnk560;               // +0x560
-    unsigned char mUnk564[4];  // +0x564, unknown
+    atn::Model mModel;          // +0xF4
+    atn::ColliObject mColli;    // +0x4C4
+    atn::EfpFile mEfp;          // +0x54C
+    const db::Skill* mSkill;    // +0x558
+    SkillEffect* mSkillEffect;  // +0x55C
+    int mRestartTimer;          // +0x560
+    unsigned char mUnk564[4];   // +0x564, unknown
 };
 
 }  // namespace gmk

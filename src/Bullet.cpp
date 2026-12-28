@@ -397,11 +397,11 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             int power = mParam.mSkill->mEffect.mPower;
             GimmickDamageParam param;
             memset(&param, 0, sizeof(param));
-            param.mUnk00 = damage;
-            param.mUnk1C = direction;
-            param.mUnk10 = entry.mPosition;
-            param.mUnk2C = mParam.mSkill;
-            param.mUnk28 = mOwner;
+            param.mDamage = damage;
+            param.mDirection = direction;
+            param.mPosition = entry.mPosition;
+            param.mSkill = mParam.mSkill;
+            param.mAttacker = mOwner;
             GimmickCommon* gimmick = (GimmickCommon*)entry.mOwner->GetOwner();
             switch (gimmick->GetKind()) {
             case 1:

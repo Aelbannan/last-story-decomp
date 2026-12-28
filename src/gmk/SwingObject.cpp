@@ -73,24 +73,24 @@ atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
 
 // The compiler inlines it by itself: it has no more than 14 statements.
 void SwingObject::Work::Update(const Swing& swing) {
-    float degree = (swing.mDegreeMax - swing.mDegreeMin) / mUnk0C * (swing.mWindPower + mUnk10);
-    if (swing.mWindPower + mUnk10 > mUnk0C) {
+    float degree = (swing.mDegreeMax - swing.mDegreeMin) / mWindPowerMax * (swing.mWindPower + mWindPowerAdd);
+    if (swing.mWindPower + mWindPowerAdd > mWindPowerMax) {
         degree = swing.mDegreeMax - swing.mDegreeMin;
     }
-    mUnk18 = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
+    mBaseAngle = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
              sinf(mTime + swing.mNodeTimeLag);
-    mUnk1C = atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime));
-    mUnk20 = swing.mTwistPower * atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mUnk14));
-    mUnk30 = (swing.mWindPower + mUnk10) * atn::math::DegreeToRadian(swing.mDegreeMax / 20.0f);
-    if (mUnk30 >= atn::math::DegreeToRadian(90.0f)) {
-        mUnk30 = mUnk0C * atn::math::DegreeToRadian(2.0f);
+    mSwingAngle = atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime));
+    mTwistAngle = swing.mTwistPower * atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mTwistTimeLag));
+    mWindAngle = (swing.mWindPower + mWindPowerAdd) * atn::math::DegreeToRadian(swing.mDegreeMax / 20.0f);
+    if (mWindAngle >= atn::math::DegreeToRadian(90.0f)) {
+        mWindAngle = mWindPowerMax * atn::math::DegreeToRadian(2.0f);
     }
     if (swing.mWindPower > 0.0f) {
-        mUnk10 = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
+        mWindPowerAdd = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
     } else {
-        mUnk10 = 0.0f;
+        mWindPowerAdd = 0.0f;
     }
-    mTime += swing.mTimeSpeed + (swing.mWindPower + mUnk10) / (300.0f - 2.0f * swing.mWindPower);
+    mTime += swing.mTimeSpeed + (swing.mWindPower + mWindPowerAdd) / (300.0f - 2.0f * swing.mWindPower);
 }
 
 // Number of an axis like "X" or "-Z", see SwingObject::Work::mAxis1. Inlined in 0x803FDFC0, the name is descriptive.
@@ -148,7 +148,7 @@ void fn_803FDFC0(const char* buffer, unsigned int size, SwingObject::Swing* swin
 }
 
 inline SwingObject::SwingObject(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mModel(1), mUnk394(false) {
+    : GimmickCommon(parent, id, no), mModel(1), mIsFarCalculated(false) {
     mState = 0;
 }
 
@@ -193,7 +193,7 @@ bool SwingObject::Query() {
         mState = 1;
         mSwing = &mSwings[0];
         ApplyLightMap(&mModel);
-        fn_803ECBD4(mModel, 1);
+        UpdateModelBase(mModel, 1);
         return true;
     }
     return false;
@@ -203,9 +203,9 @@ void SwingObject::LoopExecute() {
     if (mId != 10042 &&
         (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
         mModel.SetLodNo(MAX(0, mModel.GetLodNum() - 1));
-        if (!mUnk394) {
-            fn_803ECBD4(mModel, 1);
-            mUnk394 = true;
+        if (!mIsFarCalculated) {
+            UpdateModelBase(mModel, 1);
+            mIsFarCalculated = true;
         }
         return;
     }
@@ -214,10 +214,10 @@ void SwingObject::LoopExecute() {
     if (mNodeMatrices[0] == 0 || mNodeMatrices[1] == 0 || mNodeMatrices[2] == 0) {
         return;
     }
-    fn_803ECBD4(mModel, 0);
+    UpdateModelBase(mModel, 0);
     if (mModel.mIsVisible) {
         mModel.CalcMatrixStack(0, 0);
-        mUnk394 = true;
+        mIsFarCalculated = true;
     }
 }
 
@@ -232,20 +232,20 @@ inline atn::Matrix3x4 MultiplyMatrix(const Mtx a, const Mtx b) {
 void SwingObject::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
     if (node.mNameCrc == mWork.mNodes[0]) {
         if (mSwing->mWindVec > 0.0f) {
-            RotateAxis(*matrix, mWork.mAxis1, -mWork.mUnk30);
+            RotateAxis(*matrix, mWork.mAxis1, -mWork.mWindAngle);
         } else if (mSwing->mWindVec < 0.0f) {
-            RotateAxis(*matrix, mWork.mAxis1, mWork.mUnk30);
+            RotateAxis(*matrix, mWork.mAxis1, mWork.mWindAngle);
         }
-        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mUnk18).m);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mBaseAngle).m);
     } else {
-        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mUnk1C).m);
-        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis2, -mWork.mUnk20).m);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mSwingAngle).m);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis2, -mWork.mTwistAngle).m);
     }
 }
 
 void SwingObject::Draw() {
     if (Config::instance_->mDrawMap != 0) {
-        fn_803ED610(&mModel);
+        DrawModelBase(&mModel);
     }
 }
 
@@ -313,37 +313,37 @@ void SwingObject::SelectSwing() {
 
 SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags)
     : mInstance(atn::ModelInstanceEntry::GetEntry(GetFileName(id))),
-      mUnk90(0),
+      mLoadStep(0),
       mLocator(locator),
-      mUnk9C(0),
-      mUnkA0(0),
-      mUnkA4(0),
+      mNodeMatrix0(0),
+      mNodeMatrix1(0),
+      mNodeMatrix2(0),
       mFlags(flags) {
     mFile.VFunc01(GetFileName(id));
 }
 
 int SwingObjectInstance::QuerySwing() {
-    switch (mUnk90) {
+    switch (mLoadStep) {
     case 0:
         if (mInstance.mEntry->fn_8009FFCC() || mFile.IsLoading()) {
             return 0;
         }
         fn_803FDFC0(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
         mFile.Release();
-        mUnk90 = 1;
+        mLoadStep = 1;
         // fall through
     case 1:
         if (mEffect.IsLoading()) {
             return 0;
         }
-        mUnk90 = 2;
+        mLoadStep = 2;
         mInstance.SetMatrix(mInstance.mMtx);
         if ((mFlags & 1) != 1 || (mFlags & 2) != 2) {
             int nodeNum = mInstance.mEntry->mModel.GetChunk()->mNodeCount;
             mMatrices.reset(new (MEMORY_TAG_6, "", "", 0) atn::Matrix3x4[nodeNum]);
-            mUnk9C = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[0], 0);
-            mUnkA0 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[1], 0);
-            mUnkA4 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[2], 0);
+            mNodeMatrix0 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[0], 0);
+            mNodeMatrix1 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[1], 0);
+            mNodeMatrix2 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[2], 0);
             mInstance.mNodeMtx = mMatrices.get();
         }
         if ((mFlags & 2) != 2) {
@@ -369,7 +369,7 @@ void SwingObjectInstance::UpdateSwing() {
         return;
     }
     mWork.Update(*mSwing);
-    if (mUnk9C == 0 || mUnkA0 == 0 || mUnkA4 == 0) {
+    if (mNodeMatrix0 == 0 || mNodeMatrix1 == 0 || mNodeMatrix2 == 0) {
         return;
     }
     mInstance.UpdateLod();

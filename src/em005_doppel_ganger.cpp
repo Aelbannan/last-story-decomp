@@ -529,7 +529,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
                 if (info.mSkill->mId == 200) {
                     ResetAction(1);
                     StartGuardCounter(info.mUnk10);
-                    static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
+                    static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     info.mAttacker->StartGuarded(1);
                     info.mUnk90 = 0;
                     info.mUnk84 = 2;

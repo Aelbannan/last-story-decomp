@@ -29,10 +29,10 @@ MotionObject* MotionObject::SetTask(atn::Task* parent, int id, int no) {
 }
 
 MotionObject::MotionObject(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkF8(0), mUnk215C(0), mInitState(-1) {
+    : GimmickCommon(parent, id, no), mPrevState(0), mStateFrame(0), mIsStateEnd(0), mInitState(-1) {
     mState = 0;
-    memset(mUnk1F7C, 0, sizeof(mUnk1F7C));
-    memset(mUnk22A4, 0, sizeof(mUnk22A4));
+    memset(mHasModel, 0, sizeof(mHasModel));
+    memset(mMovePlayer, 0, sizeof(mMovePlayer));
 }
 
 MotionObject::~MotionObject() {}
@@ -40,7 +40,7 @@ MotionObject::~MotionObject() {}
 bool MotionObject::Query() {
     if (CheckCommonState() == 0) {
         for (int i = 0; i < 8; i++) {
-            if (mUnk1F7C[i] != 0) {
+            if (mHasModel[i] != 0) {
                 ApplyLightMap(&mModels[i]);
                 if (mBoundCenterNode.size() != 0 && mModels[i].mBoundNodeNo < 0) {
                     mModels[i].SetBoundNodes(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
@@ -64,50 +64,50 @@ void MotionObject::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    fn_804137F4();
+    UpdateCollision();
 }
 
 void MotionObject::LoopExecute() {
-    if (mUnk215C != 0) {
-        mUnk215C = 0;
-        ScriptParam param(mStateSetting[mState].mUnk00);
+    if (mIsStateEnd != 0) {
+        mIsStateEnd = 0;
+        ScriptParam param(mStateSetting[mState].mNextState);
         ScriptTrigger(&param);
     }
     atn::Model* model = GetCurrentModel();
     MotionParam& motion = mMotion[mState];
-    ColliParam& colli = mUnk203C[mState];
+    ColliParam& colli = mCollisions[mState];
     EfpParam& efp = mEfp[mState];
     StateSetting& setting = mStateSetting[mState];
-    if (mState != mUnkF4) {
-        EfpParam& prevEfp = mEfp[mUnkF4];
-        ColliParam& prevColli = mUnk203C[mUnkF4];
-        if (mUnk1F7C[mState] != 0) {
-            mModels[mState].SetMotion(0, motion.mUnk00, motion.mUnk04, motion.mUnk08, motion.mUnk09, 0.1f, 1);
-            mModels[mState].SetMotionFrame(0, motion.mUnk0C);
+    if (mState != mPrevState) {
+        EfpParam& prevEfp = mEfp[mPrevState];
+        ColliParam& prevColli = mCollisions[mPrevState];
+        if (mHasModel[mState] != 0) {
+            mModels[mState].SetMotion(0, motion.mMotionNo, motion.mFrame, motion.mLoop, motion.mForce, 0.1f, 1);
+            mModels[mState].SetMotionFrame(0, motion.mStartFrame);
         } else {
             mMotionCommand.fn_803F10AC(0);
         }
-        if (prevColli.mUnk00 != 0) {
-            prevColli.mUnk00->ClearFlags(1);
+        if (prevColli.mObject != 0) {
+            prevColli.mObject->ClearFlags(1);
         }
-        if (colli.mUnk00 != 0) {
-            colli.mUnk00->SetFlags(1);
+        if (colli.mObject != 0) {
+            colli.mObject->SetFlags(1);
         }
-        atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mUnk0C & 1) == 0);
-        if (efp.mUnk00.mField00 != 0) {
-            if (efp.mUnk00.GetEndFrame() <= 0) {
+        atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & 1) == 0);
+        if (efp.mEfp.mField00 != 0) {
+            if (efp.mEfp.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mKind = 1;
             }
             atn::eff::nbEffGroup(this, 0);
-            if (mUnk1F7C[mState] != 0) {
-                atn::EffectManager::instance_->PlayEfp(efp.mUnk00, &mModels[mState], 1.0f);
+            if (mHasModel[mState] != 0) {
+                atn::EffectManager::instance_->PlayEfp(efp.mEfp, &mModels[mState], 1.0f);
             } else {
-                atn::EffectManager::instance_->PlayEfp(efp.mUnk00, mPosition, mRotation, mScale.x);
+                atn::EffectManager::instance_->PlayEfp(efp.mEfp, mPosition, mRotation, mScale.x);
             }
-            if ((efp.mUnk0C & 2) == 2) {
+            if ((efp.mFlags & 2) == 2) {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
             }
-            if (efp.mUnk00.GetEndFrame() <= 0) {
+            if (efp.mEfp.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
@@ -117,8 +117,8 @@ void MotionObject::LoopExecute() {
         if (colli.mColli != 0) {
             colli.mColli->mColli.SetFlags(1);
         }
-        mUnkF4 = mState;
-        mUnkF8 = 0;
+        mPrevState = mState;
+        mStateFrame = 0;
     }
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());
@@ -126,22 +126,22 @@ void MotionObject::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    fn_804137F4();
-    fn_804139D8();
-    if (model != 0 && setting.mUnk00 >= 0 && colli.mColli == 0) {
-        if (setting.mUnk04 > 0) {
-            if (model->GetMotionEndFrame(0) >= setting.mUnk04) {
-                if (model->GetMotionFrame(0) >= setting.mUnk04) {
-                    mUnk215C = 1;
+    UpdateCollision();
+    UpdateAnime();
+    if (model != 0 && setting.mNextState >= 0 && colli.mColli == 0) {
+        if (setting.mChangeFrame > 0) {
+            if (model->GetMotionEndFrame(0) >= setting.mChangeFrame) {
+                if (model->GetMotionFrame(0) >= setting.mChangeFrame) {
+                    mIsStateEnd = 1;
                 }
-            } else if (mUnkF8 >= setting.mUnk04) {
-                mUnk215C = 1;
+            } else if (mStateFrame >= setting.mChangeFrame) {
+                mIsStateEnd = 1;
             }
         } else if (model->GetMotionEndFrame(0) > 0.0f && model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            mUnk215C = 1;
+            mIsStateEnd = 1;
         }
     }
-    if (model != 0 && PlayerManager::instance_ != 0 && colli.mUnk00 != 0 && mUnk22A4[mState] != 0 &&
+    if (model != 0 && PlayerManager::instance_ != 0 && colli.mObject != 0 && mMovePlayer[mState] != 0 &&
         model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
         atn::ColliSegment line;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -152,7 +152,7 @@ void MotionObject::LoopExecute() {
             line.mEnd.y -= 10.0f;
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
-                entry.mOwner == colli.mUnk00) {
+                entry.mOwner == colli.mObject) {
                 player->mPosition = entry.mContact;
                 player->CalcBaseMatrix();
                 player->mModel.CalcMatrixStack(0);
@@ -160,24 +160,24 @@ void MotionObject::LoopExecute() {
             }
         }
     }
-    mUnkF8++;
+    mStateFrame++;
 }
 
 atn::Model* MotionObject::GetCurrentModel() {
-    if (mUnk1F7C[mState] != 0) {
+    if (mHasModel[mState] != 0) {
         return &mModels[mState];
     }
     return 0;
 }
 
-void MotionObject::fn_804137F4() {
+void MotionObject::UpdateCollision() {
     atn::Model* model = GetCurrentModel();
-    ColliParam& colli = mUnk203C[mState];
-    if (model != 0 && colli.mUnk00 != 0) {
-        if (colli.mUnk04 != 0) {
-            colli.mUnk00->SetMatrix(*colli.mUnk04);
+    ColliParam& colli = mCollisions[mState];
+    if (model != 0 && colli.mObject != 0) {
+        if (colli.mNodeMatrix != 0) {
+            colli.mObject->SetMatrix(*colli.mNodeMatrix);
         } else {
-            colli.mUnk00->SetMatrix(model->mPose.mMtx);
+            colli.mObject->SetMatrix(model->mPose.mMtx);
         }
     }
     ColliParam::TargetColli* target = colli.mColli;
@@ -190,7 +190,7 @@ void MotionObject::fn_804137F4() {
     }
 }
 
-void MotionObject::fn_804139D8() {
+void MotionObject::UpdateAnime() {
     atn::Model* model = GetCurrentModel();
     if (model == 0) {
         return;
@@ -218,10 +218,10 @@ bool MotionObject::Slot5() {
         if (mModels[i].IsLoading()) {
             return true;
         }
-        if (mUnk203C[i].mUnk00 != 0 && mUnk203C[i].mUnk00->IsLoading()) {
+        if (mCollisions[i].mObject != 0 && mCollisions[i].mObject->IsLoading()) {
             return true;
         }
-        if (mEfp[i].mUnk00.IsLoading()) {
+        if (mEfp[i].mEfp.IsLoading()) {
             return true;
         }
     }
@@ -251,24 +251,24 @@ void MotionObject::Slot6() {
             state++;
             mModels[state].LoadRequest(csv.GetNextCell(), 0);
             ReadModelAttributes(&mModels[state], &csv);
-            mUnk1F7C[state] = 1;
+            mHasModel[state] = 1;
         } else if (strcmp(token, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
             mModels[state].AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
-            mMotion[state].mUnk00 = db::GetMotionIdFromMotionName(csv.GetNextCell());
-            mModels[state].LoadMotion(mMotion[state].mUnk00, name);
-            mMotion[state].mUnk04 = atn::atof(csv.GetNextCell());
-            mMotion[state].mUnk08 = atoi(csv.GetNextCell()) == 1;
-            mMotion[state].mUnk09 = atoi(csv.GetNextCell()) == 1;
-            mMotion[state].mUnk0C = atn::atof(csv.GetNextCell());
+            mMotion[state].mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            mModels[state].LoadMotion(mMotion[state].mMotionNo, name);
+            mMotion[state].mFrame = atn::atof(csv.GetNextCell());
+            mMotion[state].mLoop = atoi(csv.GetNextCell()) == 1;
+            mMotion[state].mForce = atoi(csv.GetNextCell()) == 1;
+            mMotion[state].mStartFrame = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
-            ColliParam& colli = mUnk203C[state];
-            colli.mUnk00 = new (MEMORY_TAG_12, "", "", 0) atn::ColliObject;
-            colli.mUnk00->LoadRequest(csv.GetNextCell());
+            ColliParam& colli = mCollisions[state];
+            colli.mObject = new (MEMORY_TAG_12, "", "", 0) atn::ColliObject;
+            colli.mObject->LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "TARGET_COLLI") == 0) {
-            ColliParam& row = mUnk203C[state];
+            ColliParam& row = mCollisions[state];
             ColliParam::TargetColli* colli = new (MEMORY_TAG_12, "", "", 0) ColliParam::TargetColli;
             row.mColli = colli;
             colli->mBase.mCenter.x = atn::atof(csv.GetNextCell());
@@ -285,27 +285,27 @@ void MotionObject::Slot6() {
             colli->mColli.SetOwner(this);
         } else if (strcmp(token, "EFP") == 0) {
             EfpParam& efp = mEfp[state];
-            efp.mUnk00.LoadRequest(csv.GetNextCell());
+            efp.mEfp.LoadRequest(csv.GetNextCell());
             for (const char* opt = csv.GetNextCell(); opt[0] != 0; opt = csv.GetNextCell()) {
                 if (strcmp(opt, "EFF_CLEAR_IMMEDIATE") == 0) {
-                    efp.mUnk0C |= 1;
+                    efp.mFlags |= 1;
                 }
                 if (strcmp(opt, "EFF_REFLECT") == 0) {
-                    efp.mUnk0C |= 2;
+                    efp.mFlags |= 2;
                 }
             }
         } else if (strcmp(token, "PLAYER_ACTION") == 0) {
-            mPlayerAction[state].mUnk00 = 1;
+            mPlayerAction[state].mIsValid = 1;
             mPlayerAction[state].mUnk04 = atn::atof(csv.GetNextCell());
             mPlayerAction[state].mUnk08 = atn::atof(csv.GetNextCell());
             mPlayerAction[state].mUnk0C = atn::atof(csv.GetNextCell());
             mPlayerAction[state].mUnk10 = atn::atof(csv.GetNextCell());
-            mPlayerAction[state].mUnk14.x = atn::atof(csv.GetNextCell());
-            mPlayerAction[state].mUnk14.y = atn::atof(csv.GetNextCell());
-            mPlayerAction[state].mUnk14.z = atn::atof(csv.GetNextCell());
-            mPlayerAction[state].mUnk20 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
-            mUnkE8 = 6;
-            mUnkEC = 0;
+            mPlayerAction[state].mOffset.x = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mOffset.y = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mOffset.z = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mRotationY = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mHelpAction = 6;
+            mHelpGimmickAction = 0;
         } else if (strcmp(token, "MATALPHA") == 0) {
             alphaNum++;
         } else if (strcmp(token, "NODEVIS") == 0) {
@@ -338,12 +338,12 @@ void MotionObject::Slot7() {
             visibleIdx = 0;
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             csv.GetNextCell();
-            mUnk203C[state].mUnk04 = mModels[state].GetNodeMatrix(csv.GetNextCell());
-            mUnk22A4[state] = atoi(csv.GetNextCell());
+            mCollisions[state].mNodeMatrix = mModels[state].GetNodeMatrix(csv.GetNextCell());
+            mMovePlayer[state] = atoi(csv.GetNextCell());
         } else if (strcmp(token, "STATE_SETTING") == 0) {
             int s = atoi(csv.GetNextCell());
-            mStateSetting[s].mUnk00 = atoi(csv.GetNextCell());
-            mStateSetting[s].mUnk04 = atoi(csv.GetNextCell());
+            mStateSetting[s].mNextState = atoi(csv.GetNextCell());
+            mStateSetting[s].mChangeFrame = atoi(csv.GetNextCell());
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
             mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {
@@ -371,23 +371,23 @@ int MotionObject::Slot15(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (mUnk203C[mState].mColli == 0) {
+    if (mCollisions[mState].mColli == 0) {
         return 0;
     }
     if (mId == 28120) {
-        CharaTask* attacker = param->mUnk28;
+        CharaTask* attacker = param->mAttacker;
         if (attacker == 0 || !attacker->IsPlayer()) {
             return 0;
         }
-        if (param->mUnk2C == 0) {
+        if (param->mSkill == 0) {
             return 0;
         }
-        if (param->mUnk2C->mId != 205 && param->mUnk2C->mId != 2000) {
+        if (param->mSkill->mId != 205 && param->mSkill->mId != 2000) {
             return 0;
         }
     }
-    if (mStateSetting[mState].mUnk00 >= 0) {
-        ScriptParam scriptParam(mStateSetting[mState].mUnk00);
+    if (mStateSetting[mState].mNextState >= 0) {
+        ScriptParam scriptParam(mStateSetting[mState].mNextState);
         ScriptTrigger(&scriptParam);
     }
     return 0;
@@ -416,11 +416,11 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
 }
 
 void MotionObject::Slot17(CharaTask* chara) {
-    if (mPlayerAction[mState].mUnk00 != 0) {
-        atn::Vector3 pos = mPlayerAction[mState].mUnk14;
+    if (mPlayerAction[mState].mIsValid != 0) {
+        atn::Vector3 pos = mPlayerAction[mState].mOffset;
         pos.Transform(mModels[mState].mPose.mMtx);
         atn::Vector3 rot = mRotation;
-        rot.y = atn::NormalizeAngle(rot.y + mPlayerAction[mState].mUnk20);
+        rot.y = atn::NormalizeAngle(rot.y + mPlayerAction[mState].mRotationY);
         chara->mPosition = pos;
         chara->mRotation = rot;
         chara->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(chara, this));
@@ -428,23 +428,23 @@ void MotionObject::Slot17(CharaTask* chara) {
 }
 
 int MotionObject::Slot21() const {
-    return mUnk203C[mState].mColli != 0;
+    return mCollisions[mState].mColli != 0;
 }
 
 float MotionObject::Slot20() const {
     if (Slot21()) {
-        return mUnk203C[mState].mColli->mColli.GetRadius();
+        return mCollisions[mState].mColli->mColli.GetRadius();
     }
     return 0.0f;
 }
 
 atn::Vector3 MotionObject::Slot19() const {
-    return Slot21() ? mUnk203C[mState].mColli->mColli.GetCenter() : mPosition;
+    return Slot21() ? mCollisions[mState].mColli->mColli.GetCenter() : mPosition;
 }
 
 const atn::ColliBase* MotionObject::Slot18() const {
     if (Slot21()) {
-        return &mUnk203C[mState].mColli->mColli;
+        return &mCollisions[mState].mColli->mColli;
     }
     return 0;
 }

@@ -17,6 +17,8 @@ namespace gmk {
 
 // sizeof 0x118 (allocation in 0x8041DDE4). Vtable 0x8078DEF0.
 // Floor of the arena; its pieces are models, buildings, and gimmicks that move together.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class ArenaFloor : public GimmickCommon {
 public:
     // sizeof 0x14. Constructor 0x8041E23C.
@@ -37,8 +39,8 @@ public:
         : GimmickCommon(parent, id, no),
           mMapTask(0),
           mOffset(0.0f, 0.0f, 0.0f),
-          mUnk104(0.0f),
-          mUnk108(0.0f) {
+          mMoveTime(0.0f),
+          mMoveFrame(0.0f) {
         mState = 0;
     }
     virtual ~ArenaFloor();
@@ -59,8 +61,8 @@ public:
 private:
     MapTask* mMapTask;                // +0xF4, returned by 0x8049D68C
     atn::Vector3 mOffset;             // +0xF8
-    float mUnk104;                    // +0x104
-    float mUnk108;                    // +0x108
+    float mMoveTime;                  // +0x104, csv OFFSET
+    float mMoveFrame;                 // +0x108
     atn::SimpleArray<Piece> mPieces;  // +0x10C
     unsigned char mUnk114[4];         // +0x114, unknown
 };

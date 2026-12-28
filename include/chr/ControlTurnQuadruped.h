@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80782170.
 class ControlTurnQuadruped : public ControlBase {
 public:
@@ -13,9 +15,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C900C
 
 private:
-    float mUnk08;         // +0x08
-    int mUnk0C;           // +0x0C
-    atn::Vector3 mUnk10;  // +0x10
+    float mAngle;                 // +0x08
+    int mTurnRight;               // +0x0C
+    atn::Vector3 mStartRotation;  // +0x10
 };
 
 }  // namespace chr

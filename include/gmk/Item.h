@@ -19,7 +19,7 @@ public:
         mDropItem->SetPosition(mPoint->mPosition);
         mDropItem->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
         mDropItem->Slot24(mPoint->mIntParams[0], 0);
-        mDropItem->mUnk180 = 0;
+        mDropItem->mFallToGround = 0;
     }
     virtual bool Query();
     virtual void LoopExecute();
@@ -32,8 +32,8 @@ public:
 
     static Item* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FBFA8
 
-    void fn_803FC65C();
-    void fn_803FC870();
+    void SetupDropItem();
+    void SetTargeted();
     DropItem* GetDropItem() { return mDropItem; }  // inlined in 0x804E9364, name descriptive
 
 private:

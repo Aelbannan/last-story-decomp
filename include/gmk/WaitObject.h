@@ -18,6 +18,8 @@ class CharaManager;
 namespace gmk {
 
 // sizeof 0x818 (allocation in 0x80418EAC). Vtable 0x8078DC88.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class WaitObject : public GimmickCommon {
 public:
     // What the object does in one state, "STATE" of the CSV file. sizeof 0x28. The name is descriptive.
@@ -94,7 +96,7 @@ public:
 
     // Inlined at 0x80176070, the names are descriptive.
     bool IsStateIndex(int state) const { return 0 <= state && state < 7; }
-    int fn_80176070() const { return IsStateIndex(mState) ? (mUnk51C[mState].mFlags >> 6) & 1 : 0; }
+    int IsAttention() const { return IsStateIndex(mState) ? (mStateParam[mState].mFlags >> 6) & 1 : 0; }
 
 private:
     // Weak, one instance for each of the three managers: 0x8041B28C, 0x8041B4D8 and 0x8041B724. Is a character in front
@@ -108,12 +110,12 @@ private:
 
     atn::Model mModel;                             // +0xF4
     boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4
-    atn::EfpFile mUnk4C8[7];                       // +0x4C8, one per state
-    State mUnk51C[7];                              // +0x51C, one per state
+    atn::EfpFile mEfp[7];                          // +0x4C8, one per state, csv EFP
+    State mStateParam[7];                          // +0x51C, one per state, csv STATE
     atn::static_vector<Trigger, 16> mTrigger;      // +0x634
-    int mUnk7F8;                                   // +0x7F8, frames since the start of the state
-    atn::Vector3 mUnk7FC;                          // +0x7FC, position at the start
-    atn::Vector3 mUnk808;                          // +0x808, rotation at the start
+    int mStateFrame;                               // +0x7F8, frames since the start of the state
+    atn::Vector3 mStartPosition;                   // +0x7FC, position at the start
+    atn::Vector3 mStartRotation;                   // +0x808, rotation at the start
     const gs::GimmickPoint* mPoint;                // +0x814, only set by the SetTask that takes a point
 };
 

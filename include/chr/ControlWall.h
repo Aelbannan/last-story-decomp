@@ -9,6 +9,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80782408.
 class ControlWallUp : public ControlMoveCursor {
 public:
@@ -18,28 +20,28 @@ public:
     virtual void VFunc05();  // slot 5, 0x801CB2BC
     virtual void VFunc14();  // slot 14, 0x801CB24C
 
-    void SetUnk4E(bool a) { mUnk4E = a; }  // inlined in 0x80374CE0, name unknown
-    void SetUnk50(CharaTask* target) { mUnk50 = target; }  // 0x803D6FD4, weak
+    void SetCanceled(bool a) { mCanceled = a; }  // inlined in 0x80374CE0, the name is descriptive
+    void SetSlashTarget(CharaTask* target) { mSlashTarget = target; }  // 0x803D6FD4, weak
 
 private:
-    atn::Vector3 mUnk28;  // +0x28
-    atn::Vector3 mUnk34;  // +0x34
-    float mUnk40;         // +0x40
-    float mUnk44;         // +0x44
-    float mUnk48;         // +0x48
-    bool mUnk4C;          // +0x4C
-    bool mUnk4D;          // +0x4D
-    bool mUnk4E;          // +0x4E
-    CharaTask* mUnk50;    // +0x50, the enemy that the wall slash hits
+    atn::Vector3 mWallPosition;  // +0x28
+    atn::Vector3 mDirection;     // +0x34
+    float mMoveTimer;            // +0x40
+    float mTimer;                // +0x44
+    float mStartHeight;          // +0x48
+    bool mSlashNext;             // +0x4C
+    bool mUnk4D;                 // +0x4D
+    bool mCanceled;              // +0x4E
+    CharaTask* mSlashTarget;     // +0x50, the enemy that the wall slash hits
 };
 
 // Vtable 0x80782390.
 class ControlWallDown : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlWallDown(CharaTask* owner, const atn::Vector3& goal) : ControlBase(owner), mUnk14(goal) {
+    ControlWallDown(CharaTask* owner, const atn::Vector3& goal) : ControlBase(owner), mGoalPosition(goal) {
         mOwner->SetCtrlModeSub(0x10);
-        mUnk08 = mOwner->GetPosition();
+        mStartPosition = mOwner->GetPosition();
         atn::Model* model = mOwner->GetModel();
         atn::Vector3 rotation(mOwner->GetDirection());
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
@@ -53,8 +55,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x801CB41C
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, position of the owner at the start
-    atn::Vector3 mUnk14;  // +0x14, goal
+    atn::Vector3 mStartPosition;  // +0x08, position of the owner at the start
+    atn::Vector3 mGoalPosition;   // +0x14, goal
 };
 
 // Vtable 0x80782318.
@@ -72,13 +74,13 @@ public:
 private:
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
 
-    atn::Vector3 mUnk08;  // +0x08, not set by the constructor
-    atn::Vector3 mUnk14;  // +0x14, target
-    atn::Vector3 mUnk20;  // +0x20, position of the owner at the start
-    float mUnk2C;         // +0x2C
-    int mUnk30;           // +0x30
-    int mUnk34;           // +0x34, 1 if mUnk38 is set
-    atn::Vector3 mUnk38;  // +0x38
+    atn::Vector3 mUnk08;           // +0x08, not set by the constructor
+    atn::Vector3 mTargetPosition;  // +0x14, target
+    atn::Vector3 mStartPosition;   // +0x20, position of the owner at the start
+    float mTimer;                  // +0x2C
+    int mHitDone;                  // +0x30
+    int mHasReturnPosition;        // +0x34, 1 if mReturnPosition is set
+    atn::Vector3 mReturnPosition;  // +0x38
 };
 
 }  // namespace chr

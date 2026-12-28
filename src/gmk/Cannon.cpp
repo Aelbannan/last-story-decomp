@@ -26,7 +26,7 @@ Cannon::Cannon(atn::Task* parent, int id, int no)
       mModelCrush(8, 0x20),
       mShootWait(-1),
       mShootWaitRand(0),
-      mUnk8B4(0),
+      mShootTimer(0),
       mUnk918(30),
       mUnk91C(0.5f),
       mUnk920(100.0f),
@@ -72,9 +72,9 @@ void Cannon::LoopExecute() {
         }
         break;
     case 4:
-        if (mUnk8B4 > 0) {
-            mUnk8B4--;
-            if (mUnk8B4 <= 0) {
+        if (mShootTimer > 0) {
+            mShootTimer--;
+            if (mShootTimer <= 0) {
                 ScriptParam param(5);
                 ScriptTrigger(&param);
             }
@@ -143,9 +143,9 @@ void Cannon::Slot6() {
             mShootWait = atoi(csv.GetNextCell());
             mShootWaitRand = atoi(csv.GetNextCell());
         } else if (strcmp(token, "SE_PARAM") == 0) {
-            mUnk8B8 = csv.GetNextCell();
-            mUnk8D8 = csv.GetNextCell();
-            mUnk8F8 = csv.GetNextCell();
+            mSeStart = csv.GetNextCell();
+            mSeShoot = csv.GetNextCell();
+            mSeCrush = csv.GetNextCell();
         }
     } while (csv.NextLine());
 }
@@ -175,12 +175,12 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
-        atn::SE::Play(mUnk8B8.c_str(), mPosition, 1.0f, 0, -1);
+        atn::SE::Play(mSeStart.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 4:
-        mUnk8B4 = mShootWait;
+        mShootTimer = mShootWait;
         if (mShootWaitRand > 0) {
-            mUnk8B4 += rand() % mShootWaitRand - mShootWaitRand / 2;
+            mShootTimer += rand() % mShootWaitRand - mShootWaitRand / 2;
         }
         break;
     case 5:
@@ -193,7 +193,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpShoot, &mModel, 1.0f);
         atn::EffectManager::instance_->GroupSetSpeed(this, 1, &mWindDirection);
-        atn::SE::Play(mUnk8D8.c_str(), mPosition, 1.0f, 0, -1);
+        atn::SE::Play(mSeShoot.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 6:
         atn::EffectManager::instance_->SetUnkB8(1);
@@ -201,7 +201,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
-        atn::SE::Play(mUnk8F8.c_str(), mPosition, 1.0f, 0, -1);
+        atn::SE::Play(mSeCrush.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 7:
         if (mState != 6) {

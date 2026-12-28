@@ -855,7 +855,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             if (!(mStickChara->mCtrlMode == 6 && mStickChara->mCtrlModeSub == 0x53)) {
                 mStickChara->StartStickByQuark(this);
             }
-            static_cast<chr::ControlStickByQuark*>(mStickChara->mControl.get())->fn_80192FB4();
+            static_cast<chr::ControlStickByQuark*>(mStickChara->mControl.get())->StartStrike();
             mActionState++;
         }
     } else if (mActionState == 1) {
@@ -1611,13 +1611,13 @@ void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int i
             if ((float)acos(difference.Dot(direction)) <= 0.5f * angle && isBreak) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
-                param.mUnk00 = damage;
-                param.mUnk28 = this;
+                param.mDamage = damage;
+                param.mAttacker = this;
                 gimmick->Slot15(&param);
             }
         }
         if (distance <= 2.0f * range && gimmick->mState == 3) {
-            static_cast<gmk::SparkCube*>(gimmick)->mUnk920 = 0.0f;
+            static_cast<gmk::SparkCube*>(gimmick)->mStateFrame = 0.0f;
         }
     }
 }
@@ -1699,7 +1699,7 @@ void EnemyQuarkStand::fn_8035359C() {
         }
         if (mStickChara != 0 && mStickChara->mControl.get() != 0) {
             static_cast<chr::ControlKnockdown*>(mStickChara->mControl.get())
-                ->SetUnk24(boost::bind(&CharaTask::StartStickByQuark, mStickChara, this));
+                ->SetNextFunction(boost::bind(&CharaTask::StartStickByQuark, mStickChara, this));
         }
     } else if (!(mStickChara->IsUnkD() && mStickChara->mCtrlMode == 6 &&
                  (mStickChara->mCtrlModeSub == 0x53 || mStickChara->mCtrlModeSub == 0x17))) {

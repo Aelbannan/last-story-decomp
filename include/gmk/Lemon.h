@@ -13,6 +13,8 @@ struct ColliEntry;
 namespace gmk {
 
 // sizeof 0x1A0 (allocation in 0x8041524C). Vtable 0x8078D9E0.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class Lemon : public GimmickCommon {
 public:
     Lemon(atn::Task* parent, int id, int no);  // inlined in SetTask
@@ -30,17 +32,17 @@ public:
     static Lemon* SetTask(atn::Task* parent, int id, int no);  // 0x8041524C
     static Lemon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041537C
 
-    void SetUnk17C(const atn::Vector3& value) { mUnk17C = value; }
+    void SetVelocity(const atn::Vector3& value) { mVelocity = value; }
 
 private:
-    void fn_80415F6C();
-    int fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius);
+    void Move();
+    int CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius);
 
     atn::ModelInstance mModel;  // +0xF4
-    atn::Vector3 mUnk17C;       // +0x17C, set by gmk::LemonBucket
-    float mUnk188;              // +0x188
-    float mUnk18C;              // +0x18C
-    float mUnk190;              // +0x190
+    atn::Vector3 mVelocity;     // +0x17C, set by gmk::LemonBucket
+    float mRadius;              // +0x188, csv PARAM
+    float mBounceRate;          // +0x18C, csv PARAM
+    float mSlideRate;           // +0x190, csv PARAM
     int mUnk194;                // +0x194
     int mUnk198;                // +0x198, -1
     unsigned char mUnk19C[4];   // +0x19C, unknown

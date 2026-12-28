@@ -32,7 +32,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
-    mUnk08 = model.GetMotionEndFrame(0);
+    mTimer = model.GetMotionEndFrame(0);
     atn::SE::Play(sUnk8073B1B0[0], mOwner->mPosition, 1.0f, 0, -1);
     mOwner->fn_801446F0();
     BattleTask::instance_->PlayAttractHateChargeEfp(mOwner, &model);
@@ -41,8 +41,8 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
 
 int ControlAttractHateCharge::VFunc01() {
     int result = 0;
-    mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
-    if (mUnk08 <= 0.0f) {
+    mTimer -= atn::RenderConfig::instance_->GetFrameStep();
+    if (mTimer <= 0.0f) {
         if (mOwner->CanAct()) {
             Config* config = Config::instance_;
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
@@ -62,16 +62,16 @@ int ControlAttractHateCharge::VFunc01() {
                 switch (gimmick->GetKind()) {
                 case 0x2B: {
                     gmk::ScriptParam scriptParam(3);
-                    scriptParam.mUnk10 = mOwner;
-                    scriptParam.mUnk14 = mOwner->mPosition;
+                    scriptParam.mChara = mOwner;
+                    scriptParam.mPosition = mOwner->mPosition;
                     gimmick->ScriptTrigger(&scriptParam);
                     break;
                 }
                 case 0x41: {
                     if (gimmick->Slot22()) {
                         gmk::ScriptParam scriptParam(3);
-                        scriptParam.mUnk10 = mOwner;
-                        scriptParam.mUnk14 = mOwner->mPosition;
+                        scriptParam.mChara = mOwner;
+                        scriptParam.mPosition = mOwner->mPosition;
                         gimmick->ScriptTrigger(&scriptParam);
                     }
                     break;
@@ -92,7 +92,7 @@ void ControlAttractHateCharge::VFunc05() {
 }
 
 ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
-    : ControlBase(owner), mSkillId(skillId), mUnk0C(false), mUnk0D(false) {
+    : ControlBase(owner), mSkillId(skillId), mApplied(false), mEfpPlayed(false) {
     mOwner->mCtrlModeSub = 0x84;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -103,8 +103,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     mOwner->fn_8015495C(0, 1, 1, 1);
     mOwner->mGuard = 0;
     mOwner->mLookTarget = 0;
-    if (!mUnk0D) {
-        mUnk0D = true;
+    if (!mEfpPlayed) {
+        mEfpPlayed = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
@@ -132,8 +132,8 @@ int ControlOverdrive::VFunc01() {
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.1f);
         }
     }
-    if (model.GetMotionFrame(0) >= 50.0f && !mUnk0C) {
-        mUnk0C = true;
+    if (model.GetMotionFrame(0) >= 50.0f && !mApplied) {
+        mApplied = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         mOwner->SetSkill(skill);
         float rate = 1.0f;

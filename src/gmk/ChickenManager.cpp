@@ -26,26 +26,26 @@ ChickenManager::Unit::Unit()
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
       mDirection(0.0f, 0.0f, 0.0f),
-      mUnk3F8(0.0f, 0.0f, 0.0f),
+      mPrevPosition(0.0f, 0.0f, 0.0f),
       mArea(0.0f, 0.0f, 0.0f, 0.0f),
       mSpeed(0.0f),
-      mUnk418(0),
+      mFrameCount(0),
       mTimer(0),
       mTurn(0),
       mState(0),
       mTryNum(3),
-      mUnk42C(0),
-      mUnk430(false),
-      mUnk431(false) {}
+      mNearTime(0),
+      mMotionStarted(false),
+      mIsPlaced(false) {}
 
 ChickenManager::Unit::~Unit() {}
 
 ChickenManager::Unit* ChickenManager::FindNear(const Unit* unit) {
     atn::Vector3 position = unit->mPosition;
     for (int i = 0; i < mUnitNum; i++) {
-        mUnk614 = mUnits[i].GetPosition();
-        if (!(position == mUnk614)) {
-            if ((mUnk614 - position).GetLength() < 6.0f) {
+        mNearPosition = mUnits[i].GetPosition();
+        if (!(position == mNearPosition)) {
+            if ((mNearPosition - position).GetLength() < 6.0f) {
                 return &mUnits[i];
             }
         }
@@ -78,7 +78,7 @@ void ChickenManager::Unit::Update() {
     case STATE_WALK:
         mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.2f);
-        mUnk42C = 0;
+        mNearTime = 0;
         UpdateWalk();
         break;
     case STATE_RUN:
@@ -102,7 +102,7 @@ void ChickenManager::Unit::Update() {
     if (distance > config->mHalfMotion * config->mHalfMotion) {
         if (distance > config->mNoMotion * config->mNoMotion) {
             calculate = 0;
-        } else if (mUnk418 % (config->mHalfRate * 2) != 0) {
+        } else if (mFrameCount % (config->mHalfRate * 2) != 0) {
             calculate = 0;
         }
     }
@@ -135,24 +135,24 @@ void ChickenManager::Unit::PlaceRandom() {
     mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_8);
     mSpeed = 0.0f;
     StartTimer();
-    mUnk430 = false;
+    mMotionStarted = false;
     if (rand() % 2 == 0) {
         mTurn = 0;
     } else {
         mTurn = 1;
     }
-    mUnk418 = 0;
+    mFrameCount = 0;
 }
 
 void ChickenManager::Unit::UpdateWait() {
-    if (!mUnk430) {
+    if (!mMotionStarted) {
         mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 0.6f);
-        mUnk430 = true;
+        mMotionStarted = true;
     }
     RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
-        mUnk430 = false;
+        mMotionStarted = false;
         if (rand() % 2 == 0) {
             mSpeed = 0.1f;
             StartTimer();
@@ -173,7 +173,7 @@ void ChickenManager::Unit::UpdateWait() {
 
 void ChickenManager::Unit::UpdateWalk() {
     atn::Vector3 position = mPosition;
-    mUnk3F8 = mPosition;
+    mPrevPosition = mPosition;
     position.x += mDirection.x * mSpeed;
     position.z += mDirection.z * mSpeed;
     if (GetDistance(position) > mArea.mRadius) {
@@ -191,12 +191,12 @@ void ChickenManager::Unit::UpdateWalk() {
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
-            mPosition = mUnk3F8;
+            mPosition = mPrevPosition;
         }
     }
     RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
-        mUnk430 = false;
+        mMotionStarted = false;
         if (rand() % 2 == 0) {
             StartTimer();
             mState = STATE_WAIT;
@@ -216,7 +216,7 @@ void ChickenManager::Unit::UpdateWalk() {
 
 void ChickenManager::Unit::UpdateFly() {
     atn::Vector3 position = mPosition;
-    mUnk3F8 = mPosition;
+    mPrevPosition = mPosition;
     position.x += mDirection.x * mSpeed;
     position.z += mDirection.z * mSpeed;
     if (GetDistance(position) > mArea.mRadius) {
@@ -234,7 +234,7 @@ void ChickenManager::Unit::UpdateFly() {
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
-            mPosition = mUnk3F8;
+            mPosition = mPrevPosition;
         }
     }
     const PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -245,11 +245,11 @@ void ChickenManager::Unit::UpdateFly() {
     float dot = mDirection.x * direction.x + mDirection.z * direction.z;
     if (dot > cosf((float)M_PI / 4.0f)) {
         Turn(10);
-        mPosition = mUnk3F8;
+        mPosition = mPrevPosition;
     }
     if (mTimer == 0) {
-        mUnk42C = 0;
-        mUnk430 = false;
+        mNearTime = 0;
+        mMotionStarted = false;
         if (rand() % 2 == 0) {
             StartTimer();
             mState = STATE_WAIT;
@@ -275,7 +275,7 @@ void ChickenManager::Unit::UpdateFly() {
 
 void ChickenManager::Unit::RunAway(const CharaTask* chara) {
     atn::Vector3 difference = mPosition - chara->mPosition;
-    if (mUnk42C > 150 || difference.GetSquareLength() < 5.0f * 5.0f) {
+    if (mNearTime > 150 || difference.GetSquareLength() < 5.0f * 5.0f) {
         if (mState != STATE_FLY) {
             mTimer = 33;
         }
@@ -286,7 +286,7 @@ void ChickenManager::Unit::RunAway(const CharaTask* chara) {
     } else if (difference.GetSquareLength() < 15.0f * 15.0f && mState != STATE_FLY) {
         mSpeed = 0.5f;
         mState = STATE_RUN;
-        mUnk42C++;
+        mNearTime++;
     } else if (difference.GetSquareLength() < 20.0f * 20.0f && mState != STATE_FLY) {
         mSpeed = 0.3f;
         mState = STATE_RUN;
@@ -305,7 +305,7 @@ void ChickenManager::Unit::RunAway(const CharaTask* chara) {
         }
         mDirection.Transform(atn::RotMatrixY(angle));
         mRotation.y = atan2f(mDirection.x, mDirection.z);
-        mUnk42C++;
+        mNearTime++;
     }
 }
 
@@ -317,7 +317,7 @@ ChickenManager* ChickenManager::SetTask(atn::Task* parent, const gs::GimmickPoin
 }
 
 ChickenManager::ChickenManager(atn::Task* parent, const gs::GimmickPoint* point)
-    : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mState2(STATE_ACTIVE), mSoundDistance(0.0f), mUnk640(0), mUnk644(0) {
+    : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mState2(STATE_ACTIVE), mSoundDistance(0.0f), mRunSoundOn(0), mRunSoundTimer(0) {
     mUnitNum = mPoint->mIntParams[0];
     mUnits.Create(mUnitNum);
     mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
@@ -325,20 +325,20 @@ ChickenManager::ChickenManager(atn::Task* parent, const gs::GimmickPoint* point)
     mArea.mCenter = mPosition;
     mArea.mRadius = mPoint->mFloatParams[0];
     mSoundDistance = 50.0f + mArea.mRadius;
-    mUnkF4 = false;
+    mModelRequested = false;
 }
 
 ChickenManager::~ChickenManager() {}
 
 inline bool ChickenManager::Unit::Place() {
-    if (!mUnk431) {
+    if (!mIsPlaced) {
         if (!mModel.IsLoading()) {
             PlaceRandom();
             if (mManager->FindNear(this) != 0 && mTryNum > 0) {
                 mTryNum--;
                 return false;
             }
-            mUnk431 = true;
+            mIsPlaced = true;
             return true;
         }
         return false;
@@ -348,7 +348,7 @@ inline bool ChickenManager::Unit::Place() {
 
 bool ChickenManager::Query() {
     if (CheckCommonState() == 0) {
-        if (!mUnkF4) {
+        if (!mModelRequested) {
             for (int i = 0; i < mUnitNum; i++) {
                 mUnits[i].mManager = this;
                 mUnits[i].mModel.LoadRequest(mModelName, 0);
@@ -357,9 +357,9 @@ bool ChickenManager::Query() {
                 }
                 mUnits[i].SetArea(mArea.mCenter, mArea.mRadius);
             }
-            mUnkF4 = true;
+            mModelRequested = true;
         }
-        if (mUnkF4) {
+        if (mModelRequested) {
             int isDone = 1;
             for (int i = 0; i < mUnitNum; i++) {
                 if (!mUnits[i].Place()) {
@@ -396,20 +396,20 @@ void ChickenManager::LoopExecute() {
             }
         }
         if (runNum > mUnitNum / 2) {
-            mUnk644 = 30;
-            if (mUnk640 == 0) {
+            mRunSoundTimer = 30;
+            if (mRunSoundOn == 0) {
                 mSound.Stop(15, 0);
                 PlaySE(SE_NAMES[1]);
-                mUnk640 = 1;
+                mRunSoundOn = 1;
             }
         } else {
-            if (mUnk644 > 0) {
-                mUnk644--;
+            if (mRunSoundTimer > 0) {
+                mRunSoundTimer--;
             }
-            if (mUnk644 == 0 && mUnk640 != 0) {
+            if (mRunSoundTimer == 0 && mRunSoundOn != 0) {
                 mSound.Stop(15, 0);
                 PlaySE(SE_NAMES[0]);
-                mUnk640 = 0;
+                mRunSoundOn = 0;
             }
         }
         if (mSound.GetCore() == 0) {

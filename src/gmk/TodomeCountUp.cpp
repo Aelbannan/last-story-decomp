@@ -25,18 +25,18 @@ TodomeCountUp::TodomeCountUp(atn::Task* parent, const gs::GimmickPoint* point)
     mState = 0;
     switch (mPoint->mIntParams[0]) {
     case 0:
-        mUnkFC = -1;
-        mUnk108.VFunc01("/database/chara/special/db_pc_todome.csv");
+        mScriptID = -1;
+        mSeFile.VFunc01("/database/chara/special/db_pc_todome.csv");
         break;
     case 1:
-        mUnkFC = mPoint->mIntParams[1];
+        mScriptID = mPoint->mIntParams[1];
         break;
     case 2:
-        mUnkFC = mPoint->mIntParams[1];
+        mScriptID = mPoint->mIntParams[1];
         break;
     case 3:
-        mUnkFC = mPoint->mIntParams[1];
-        mUnk108.VFunc01("/database/chara/special/db_fr_todome.csv");
+        mScriptID = mPoint->mIntParams[1];
+        mSeFile.VFunc01("/database/chara/special/db_fr_todome.csv");
         break;
     }
 }
@@ -44,20 +44,20 @@ TodomeCountUp::TodomeCountUp(atn::Task* parent, const gs::GimmickPoint* point)
 TodomeCountUp::~TodomeCountUp() {}
 
 bool TodomeCountUp::Slot5() {
-    return mUnk108.IsLoading();
+    return mSeFile.IsLoading();
 }
 
 void TodomeCountUp::Slot7() {
-    if (mUnk108.GetBuffer() == 0) {
+    if (mSeFile.GetBuffer() == 0) {
         return;
     }
-    atn::Csv csv(mUnk108.GetBuffer(), mUnk108.GetSize());
+    atn::Csv csv(mSeFile.GetBuffer(), mSeFile.GetSize());
     do {
         char* token = csv.GetNextCell();
         if (token[0] != ';' && token[0] != '\0') {
             SeName name;
             strcpy(name.mName, token);
-            mUnk110.push_back(name);
+            mSeNames.push_back(name);
         }
     } while (csv.NextLine());
 }
@@ -75,21 +75,21 @@ void TodomeCountUp::Slot8() {
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
     case 0:
-        mUnkF8 = PlayerManager::instance_->GetCharaTop();
+        mChara = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
-        mUnkFC = mPoint->mIntParams[1];
-        mUnkF8 = NpcManager::instance_->FindByField58(mUnkFC);
+        mScriptID = mPoint->mIntParams[1];
+        mChara = NpcManager::instance_->FindByField58(mScriptID);
         break;
     case 2:
-        mUnkF8 = EnemyManager::instance_->FindByField58(mUnkFC);
+        mChara = EnemyManager::instance_->FindByField58(mScriptID);
         break;
     case 3:
-        mUnkF8 = PlayerManager::instance_->FindByField58(mUnkFC);
+        mChara = PlayerManager::instance_->FindByField58(mScriptID);
         break;
     }
-    mUnk104 = mPoint->mIntParams[2];
-    mUnk100 = 0;
+    mCountFlag = mPoint->mIntParams[2];
+    mCount = 0;
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -111,19 +111,19 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case 1:
-        mUnk100 = 0;
+        mCount = 0;
         mState = param->mState;
         break;
     case 2:
-        mUnk100 = 0;
+        mCount = 0;
         mState = param->mState;
         break;
     case 3:
-        if (param->mUnk10 == mUnkF8 && mState == 2) {
-            atn::SE::Play(mUnk110[mUnk100].mName, param->mUnk10->mPosition, 1.0f, 0, -1);
-            mUnk100++;
-            if (GameTask::instance_ != 0 && mUnk104 > 0) {
-                GameTask::instance_->SetLocalFlag(mUnk104, mUnk100);
+        if (param->mChara == mChara && mState == 2) {
+            atn::SE::Play(mSeNames[mCount].mName, param->mChara->mPosition, 1.0f, 0, -1);
+            mCount++;
+            if (GameTask::instance_ != 0 && mCountFlag > 0) {
+                GameTask::instance_->SetLocalFlag(mCountFlag, mCount);
             }
         }
         break;

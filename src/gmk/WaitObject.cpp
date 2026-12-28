@@ -51,19 +51,19 @@ WaitObject* WaitObject::SetTask(atn::Task* parent, const gs::GimmickPoint* point
 WaitObject::WaitObject(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mUnk7F8(0),
-      mUnk7FC(0.0f, 0.0f, 0.0f),
-      mUnk808(0.0f, 0.0f, 0.0f),
+      mStateFrame(0),
+      mStartPosition(0.0f, 0.0f, 0.0f),
+      mStartRotation(0.0f, 0.0f, 0.0f),
       mPoint(0) {
     mState = 0;
-    mUnkE8 = 6;
-    mUnkEC = 0;
+    mHelpAction = 6;
+    mHelpGimmickAction = 0;
 }
 
 WaitObject::~WaitObject() {
     for (unsigned int i = 0; i < 7; i++) {
-        if (mUnk51C[i].mColli != 0) {
-            delete mUnk51C[i].mColli;
+        if (mStateParam[i].mColli != 0) {
+            delete mStateParam[i].mColli;
         }
     }
 }
@@ -72,14 +72,14 @@ bool WaitObject::Query() {
     if (CheckCommonState() == 0) {
         ApplyLightMap(&mModel);
         for (int i = 0; i < 7; i++) {
-            if (mUnk51C[i].mColli != 0) {
-                mUnk51C[i].mColli->SetFlags(8);
-                mUnk51C[i].mColli->SetOwner(this);
-                mUnk51C[i].mColli->SetAttribute(0x808F8);
+            if (mStateParam[i].mColli != 0) {
+                mStateParam[i].mColli->SetFlags(8);
+                mStateParam[i].mColli->SetOwner(this);
+                mStateParam[i].mColli->SetAttribute(0x808F8);
             }
         }
-        mUnk7FC = mPosition;
-        mUnk808 = mRotation;
+        mStartPosition = mPosition;
+        mStartRotation = mRotation;
         return true;
     }
     return false;
@@ -116,19 +116,19 @@ void WaitObject::LoopExecute() {
     if (mState == 0) {
         return;
     }
-    if ((mUnk51C[mState].mFlags & State::FLAG_TRANS) == State::FLAG_TRANS) {
-        float rate = MIN(MAX(mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
-        mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
-    } else if ((mUnk51C[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
-        float rate = MIN(MAX(1.0f - mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
-        mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
+    if ((mStateParam[mState].mFlags & State::FLAG_TRANS) == State::FLAG_TRANS) {
+        float rate = MIN(MAX(mStateFrame / mStateParam[mState].mMoveTime, 0.0f), 1.0f);
+        mPosition = mStartPosition + mStateParam[mState].mMove * rate;
+    } else if ((mStateParam[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
+        float rate = MIN(MAX(1.0f - mStateFrame / mStateParam[mState].mMoveTime, 0.0f), 1.0f);
+        mPosition = mStartPosition + mStateParam[mState].mMove * rate;
     } else {
-        mPosition = mUnk7FC;
+        mPosition = mStartPosition;
     }
-    if ((mUnk51C[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
-        mRotation = mUnk808 + atn::Vector3(0.0f, M_PI, 0.0f);
+    if ((mStateParam[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
+        mRotation = mStartRotation + atn::Vector3(0.0f, M_PI, 0.0f);
     } else {
-        mRotation = mUnk808;
+        mRotation = mStartRotation;
     }
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());
@@ -137,7 +137,7 @@ void WaitObject::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     UpdateCollision();
-    mUnk7F8++;
+    mStateFrame++;
     int row = FindActiveRow();
     if (row >= 0) {
         ScriptParam param(mTrigger[row].mNextState);
@@ -149,7 +149,7 @@ void WaitObject::Draw() {
     if ((mPoint != 0 && mPoint->mUnk7C == 0) || mState == 0) {
         return;
     }
-    if (Config::instance_->mDrawMap != 0 && (mUnk51C[mState].mFlags & State::FLAG_DRAWOFF) != State::FLAG_DRAWOFF) {
+    if (Config::instance_->mDrawMap != 0 && (mStateParam[mState].mFlags & State::FLAG_DRAWOFF) != State::FLAG_DRAWOFF) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -164,7 +164,7 @@ bool WaitObject::Slot5() {
         return true;
     }
     for (int i = 0; i < 7; i++) {
-        if (mUnk4C8[i].IsLoading()) {
+        if (mEfp[i].IsLoading()) {
             return true;
         }
     }
@@ -194,7 +194,7 @@ void WaitObject::Slot6() {
         } else if (strcmp(token, "EFP") == 0) {
             strcpy(name, csv.GetNextCell());
             int state = atoi(csv.GetNextCell());
-            mUnk4C8[state].LoadRequest(name);
+            mEfp[state].LoadRequest(name);
         } else if (strcmp(token, "STATE") == 0) {
             State row;
             int state = atoi(csv.GetNextCell());
@@ -247,7 +247,7 @@ void WaitObject::Slot6() {
                     row.mFlags |= State::FLAG_ATTENTION;
                 }
             }
-            mUnk51C[state] = row;
+            mStateParam[state] = row;
         } else if (strcmp(token, "TRIGGER") == 0) {
             Trigger row;
             row.mState = atoi(csv.GetNextCell());
@@ -285,13 +285,13 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
         }
         atn::eff::nbEffGroup(this, mState);
         atn::EffectManager::instance_->SetUnkB8(1);
-        atn::EffectManager::instance_->PlayEfp(mUnk4C8[mState], &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
-        mUnk7F8 = 0;
+        mStateFrame = 0;
         if (mColli) {
             mColli->SetFlags(1);
         }
-        const State& state = mUnk51C[mState];
+        const State& state = mStateParam[mState];
         mModel.SetMotion(0, state.mMotionNo, state.mFrame, state.mLoop, state.mForce, 0.1f, 1);
         mModel.SetMotionFrame(0, state.mSpeedFrame);
         if ((state.mFlags & State::FLAG_NOMOTION) == State::FLAG_NOMOTION) {
@@ -300,8 +300,8 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             mModel.SetMotionSpeed(0, 1.0f);
         }
         for (int i = 0; i < 7; i++) {
-            if (mUnk51C[i].mColli != 0) {
-                mUnk51C[i].mColli->ClearFlags(1);
+            if (mStateParam[i].mColli != 0) {
+                mStateParam[i].mColli->ClearFlags(1);
             }
         }
         if (Slot21() && state.mColli != 0) {
@@ -339,14 +339,14 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
         if (row.mState != mState || row.mType != Trigger::TYPE_DAMAGE) {
             continue;
         }
-        const State& state = mUnk51C[mState];
-        if (state.mColli == 0 || param->mUnk2C == 0 || param->mUnk2C->mEffect.mPower < row.mValues[0]) {
+        const State& state = mStateParam[mState];
+        if (state.mColli == 0 || param->mSkill == 0 || param->mSkill->mEffect.mPower < row.mValues[0]) {
             continue;
         }
         BattleTask* battle = BattleTask::instance_;
         int skillId = row.mValues[1];
-        if (battle != 0 && skillId > 0 && param->mUnk2C->mId != skillId) {
-            atn::Vector3 position = mUnk51C[mState].mColli->GetCenter();
+        if (battle != 0 && skillId > 0 && param->mSkill->mId != skillId) {
+            atn::Vector3 position = mStateParam[mState].mColli->GetCenter();
             battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, 0,
                             30, -1, -1, 1.0f);
         }
@@ -366,7 +366,7 @@ int WaitObject::FindActiveRow() {
         }
         switch (row.mType) {
         case Trigger::TYPE_TIME:
-            if (mUnk7F8 > row.mValues[2]) {
+            if (mStateFrame > row.mValues[2]) {
                 result = i;
             }
             break;
@@ -378,11 +378,11 @@ int WaitObject::FindActiveRow() {
                 isNear = IsCharaNear(PlayerManager::instance_, row);
             }
             if (!isNear && EnemyManager::instance_ != 0 &&
-                (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
+                (mStateParam[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
                 isNear = IsCharaNear(EnemyManager::instance_, row);
             }
             if (!isNear && NpcManager::instance_ != 0 &&
-                (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
+                (mStateParam[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
                 isNear = IsCharaNear(NpcManager::instance_, row);
             }
             if ((isNear && row.mType != Trigger::TYPE_FAR) || (!isNear && row.mType == Trigger::TYPE_FAR)) {
@@ -479,7 +479,7 @@ const atn::ColliBase* WaitObject::Slot18() const {
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
         const Trigger& row = mTrigger[i];
         if (row.mState == mState && row.mType == Trigger::TYPE_DAMAGE) {
-            const State& state = mUnk51C[mState];
+            const State& state = mStateParam[mState];
             if (state.mColli != 0) {
                 return state.mColli;
             }
@@ -520,12 +520,12 @@ void WaitObject::Slot25(atn::MindowsFolder* folder) {
     child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(child);
     for (int i = 0; i < 7; i++) {
-        if (mUnk51C[i].mColli != 0) {
+        if (mStateParam[i].mColli != 0) {
             char key[64];
             sprintf(key, "targetCollision%d", i);
             atn::MindowsFolder* target = child->AddFolder(key);
-            target->AddVector3("pos", &mUnk51C[i].mColli->GetShape().mCenter, -9999.0f, 9999.0f, 0.25f, 0, 0);
-            target->AddFloat("radius", &mUnk51C[i].mColli->GetShape().mRadius, -9999.0f, 9999.0f, 0.25f, 0, 0);
+            target->AddVector3("pos", &mStateParam[i].mColli->GetShape().mCenter, -9999.0f, 9999.0f, 0.25f, 0, 0);
+            target->AddFloat("radius", &mStateParam[i].mColli->GetShape().mRadius, -9999.0f, 9999.0f, 0.25f, 0, 0);
         }
     }
 }

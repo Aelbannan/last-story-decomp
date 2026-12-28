@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x807815A8.
 class ControlLadder : public ControlBase {
 public:
@@ -15,14 +17,14 @@ public:
     virtual void VFunc14();  // slot 14, 0x801BB138
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20, direction from the start to the end
-    int mUnk2C;           // +0x2C, state: 0 start, 1 climbs, 2 end
-    atn::Vector3 mUnk30;  // +0x30, start of the last motion
-    atn::Vector3 mUnk3C;  // +0x3C, goal of the last motion
-    int mUnk48;           // +0x48, the owner climbs up
-    float mUnk4C;         // +0x4C, how far it leans aside for another player on the ladder
+    atn::Vector3 mStartPosition;        // +0x08
+    atn::Vector3 mGoalPosition;         // +0x14
+    atn::Vector3 mDirection;            // +0x20, direction from the start to the end
+    int mStep;                          // +0x2C, state: 0 start, 1 climbs, 2 end
+    atn::Vector3 mMotionStartPosition;  // +0x30, start of the last motion
+    atn::Vector3 mMotionGoalPosition;   // +0x3C, goal of the last motion
+    int mUnk48;                         // +0x48, the owner climbs up
+    float mLeanOffset;                  // +0x4C, how far it leans aside for another player on the ladder
 };
 
 // Vtable 0x80781530.
@@ -32,10 +34,10 @@ public:
     virtual int VFunc01();  // slot 1, 0x801BB514
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
-    int mUnk2C;           // +0x2C
+    atn::Vector3 mStartPosition;  // +0x08
+    atn::Vector3 mGoalPosition;   // +0x14
+    atn::Vector3 mDirection;      // +0x20
+    int mUnk2C;                   // +0x2C
 };
 
 // Vtable 0x807814B8.
@@ -45,9 +47,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x801BBBDC
 
 private:
-    int mUnk08;           // +0x08, counter
-    atn::Vector3 mUnk0C;  // +0x0C, not used
-    atn::Vector3 mUnk18;  // +0x18, goal
+    int mUnk08;                  // +0x08, counter
+    atn::Vector3 mUnk0C;         // +0x0C, not used
+    atn::Vector3 mGoalPosition;  // +0x18, goal
 };
 
 // Vtable 0x80781440.
@@ -57,11 +59,11 @@ public:
     virtual int VFunc01();  // slot 1, 0x801BBF84
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
-    int mUnk2C;           // +0x2C
-    int mUnk30;           // +0x30
+    atn::Vector3 mUnk08;         // +0x08
+    atn::Vector3 mGoalPosition;  // +0x14
+    atn::Vector3 mDirection;     // +0x20
+    int mUnk2C;                  // +0x2C
+    int mStep;                   // +0x30
 };
 
 }  // namespace chr

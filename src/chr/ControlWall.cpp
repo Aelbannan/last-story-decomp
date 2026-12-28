@@ -23,46 +23,46 @@
 namespace chr {
 
 ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
-    : ControlMoveCursor(owner), mUnk40(15.0f), mUnk44(300.0f), mUnk4C(false), mUnk4D(false), mUnk4E(false), mUnk50(0) {
+    : ControlMoveCursor(owner), mMoveTimer(15.0f), mTimer(300.0f), mSlashNext(false), mUnk4D(false), mCanceled(false), mSlashTarget(0) {
     mOwner->SetCtrlModeSub(0xF);
     atn::Model* model = mOwner->GetModel();
-    mUnk34 = direction;
-    mUnk34.y = 0.0f;
-    if (mUnk34.GetSquareLength() < 0.00001f) {
-        mUnk34 = mOwner->GetFront();
+    mDirection = direction;
+    mDirection.y = 0.0f;
+    if (mDirection.GetSquareLength() < 0.00001f) {
+        mDirection = mOwner->GetFront();
     } else {
-        mUnk34.Normalize();
+        mDirection.Normalize();
     }
-    mUnk28 = position - mUnk34 * 5.0f;
-    mUnk08 = mOwner->GetPosition() - mUnk34 * 30.0f;
-    if (GameTask::Order()->GetGlobalFlag(0x65) && mUnk08.y > 55.0f) {
-        mUnk08.y = 55.0f;
+    mWallPosition = position - mDirection * 5.0f;
+    mCursorPosition = mOwner->GetPosition() - mDirection * 30.0f;
+    if (GameTask::Order()->GetGlobalFlag(0x65) && mCursorPosition.y > 55.0f) {
+        mCursorPosition.y = 55.0f;
     }
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(205));
-    mOwner->mSkillPlace.mTarget = mUnk08;
+    mOwner->mSkillPlace.mTarget = mCursorPosition;
     mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
-    mUnk48 = mUnk14.y;
+    mStartHeight = mBasePosition.y;
 }
 
 int ControlWallUp::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
-    mOwner->SetPosition(atn::Lerp(mUnk28, mUnk14, mUnk40 / 15.0f));
-    mOwner->SetRotation(atn::GetRotationFromDirection(mUnk34));
+    mOwner->SetPosition(atn::Lerp(mWallPosition, mBasePosition, mMoveTimer / 15.0f));
+    mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     mOwner->SetSkill(db::GetSkill(205));
-    if (mUnk40 > 0.0f) {
-        mUnk40 -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
+    if (mMoveTimer > 0.0f) {
+        mMoveTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
     } else {
-        mUnk44 -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
+        mTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 7.0f) {
         model->SetMotionSpeed(0, 0.1f);
     }
-    if (mUnk44 <= 0.0f) {
+    if (mTimer <= 0.0f) {
         result = 1;
     }
     if (mOwner->IsPlayer()) {
@@ -72,27 +72,27 @@ int ControlWallUp::VFunc01() {
             length *= 3.0f;
             angle = -(float)M_PI * 0.9f;
         }
-        if (mUnk40 <= 0.0f) {
-            if (GameTask::Order()->GetGlobalFlag(0x65) && mUnk14.y > 55.0f) {
-                mUnk14.y = 55.0f;
+        if (mMoveTimer <= 0.0f) {
+            if (GameTask::Order()->GetGlobalFlag(0x65) && mBasePosition.y > 55.0f) {
+                mBasePosition.y = 55.0f;
             }
-            fn_801C3458(0, 5.0f, length, angle);
+            MoveCursor(0, 5.0f, length, angle);
         }
-        mOwner->SetRotation(atn::GetRotationFromDirection(mUnk34));
+        mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
             if (Config::Order()->GetKeyInput().On(0)) {
-                mUnk4C = true;
+                mSlashNext = true;
                 result = 1;
             }
             if (Config::Order()->GetKeyInput().Press(1)) {
                 result = 1;
             }
         }
-        mOwner->mSkillPlace.mTarget = mUnk08;
+        mOwner->mSkillPlace.mTarget = mCursorPosition;
         mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
-        start.y = 10.0f + mUnk14.y;
-        atn::Vector3 end(mUnk08);
+        start.y = 10.0f + mBasePosition.y;
+        atn::Vector3 end(mCursorPosition);
         end.y += 10.0f;
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0) != 0) {
@@ -102,9 +102,9 @@ int ControlWallUp::VFunc01() {
         }
     } else {
         const CharaAIData& data = mOwner->mAIData;
-        mUnk08 = data.GetTargetPosition(mOwner->mMainArms->mCategory);
+        mCursorPosition = data.GetTargetPosition(mOwner->mMainArms->mCategory);
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 4.0f) {
-            mUnk4C = true;
+            mSlashNext = true;
             result = 1;
         }
         if (mUnk4D) {
@@ -113,64 +113,64 @@ int ControlWallUp::VFunc01() {
             }
         }
     }
-    if (result != 0 && mUnk4C && mUnk50 == 0) {
+    if (result != 0 && mSlashNext && mSlashTarget == 0) {
         if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
-            mUnk14.y = mUnk08.y = mUnk48;
+            mBasePosition.y = mCursorPosition.y = mStartHeight;
         }
-        atn::Vector3 start(mUnk14);
-        start.y = mUnk14.y;
-        fn_801A4E08(mOwner, start, mUnk08);
+        atn::Vector3 start(mBasePosition);
+        start.y = mBasePosition.y;
+        AdjustGoalPosition(mOwner, start, mCursorPosition);
         if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             atn::ColliEntry entry;
-            atn::Vector3 top(mUnk08);
-            atn::Vector3 bottom(mUnk08);
+            atn::Vector3 top(mCursorPosition);
+            atn::Vector3 bottom(mCursorPosition);
             top.y += 3.0f;
             bottom.y -= 100.0f;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, top, bottom, mask, 0, 0) != 0) {
-                mUnk08.y = entry.mContact.y;
+                mCursorPosition.y = entry.mContact.y;
             }
         }
     }
-    if (mUnk4E) {
-        mUnk4C = false;
+    if (mCanceled) {
+        mSlashNext = false;
         result = 1;
     }
-    if (result != 0 && !mUnk4C && GameTask::Order()->GetGlobalFlag(0x65)) {
-        mUnk14.y = mUnk08.y = mUnk48;
+    if (result != 0 && !mSlashNext && GameTask::Order()->GetGlobalFlag(0x65)) {
+        mBasePosition.y = mCursorPosition.y = mStartHeight;
     }
     return result;
 }
 
 boost::function<void()> ControlWallUp::VFunc02() const {
-    if (mUnk4C) {
-        if (mUnk50 != 0) {
-            return mUnk50->GetSpecialWallSlashFunc(mOwner);
+    if (mSlashNext) {
+        if (mSlashTarget != 0) {
+            return mSlashTarget->GetSpecialWallSlashFunc(mOwner);
         }
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                           new (MEMORY_TAG_0, "", "", 0) ControlWallSlash(mOwner, mUnk08, 0));
+                           new (MEMORY_TAG_0, "", "", 0) ControlWallSlash(mOwner, mCursorPosition, 0));
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                       new (MEMORY_TAG_0, "", "", 0) ControlWallDown(mOwner, mUnk14));
+                       new (MEMORY_TAG_0, "", "", 0) ControlWallDown(mOwner, mBasePosition));
 }
 
 void ControlWallUp::VFunc14() {
-    float rate = 1.0f - mUnk40 / 15.0f;
+    float rate = 1.0f - mMoveTimer / 15.0f;
     atn::Vector3 offset(0.0f, 0.0f, 5.0f * rate);
     mOwner->GetModel()->mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation += offset;
 }
 
 void ControlWallUp::VFunc05() {
-    mOwner->SetPosition(mUnk14);
+    mOwner->SetPosition(mBasePosition);
 }
 
 int ControlWallDown::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     float rate = MIN(1.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0));
-    mOwner->SetPosition(atn::Lerp(mUnk08, mUnk14, rate));
+    mOwner->SetPosition(atn::Lerp(mStartPosition, mGoalPosition, rate));
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         if (mOwner->mPrevCtrlMode == 2) {
             mOwner->fn_8015495C(0, 1, 1, 1);
@@ -181,25 +181,25 @@ int ControlWallDown::VFunc01() {
 }
 
 void ControlWallDown::VFunc05() {
-    mOwner->SetPosition(mUnk14);
+    mOwner->SetPosition(mGoalPosition);
 }
 
 ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal)
-    : ControlBase(owner), mUnk2C(26.0f), mUnk30(0), mUnk34(goal != 0) {
+    : ControlBase(owner), mTimer(26.0f), mHitDone(0), mHasReturnPosition(goal != 0) {
     mOwner->SetCtrlModeSub(0xB);
     atn::Model* model = mOwner->GetModel();
-    mUnk20 = mOwner->GetPosition();
-    mUnk14 = target;
+    mStartPosition = mOwner->GetPosition();
+    mTargetPosition = target;
     if (goal != 0) {
-        mUnk38 = *goal;
+        mReturnPosition = *goal;
     }
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x16C, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    atn::Vector3 direction(mUnk14.x - mUnk20.x, 0.0f, mUnk14.z - mUnk20.z);
+    atn::Vector3 direction(mTargetPosition.x - mStartPosition.x, 0.0f, mTargetPosition.z - mStartPosition.z);
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
-    mUnk08 = mUnk20;
+    mUnk08 = mStartPosition;
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
     }
@@ -214,16 +214,16 @@ inline void ControlWallSlash::Hit(const db::Skill* skill, const atn::Vector3& po
 int ControlWallSlash::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     if (mOwner->IsPlayer()) {
-        mUnk2C -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
-        float rate = MAX(0.0f, mUnk2C / 26.0f);
-        atn::Vector3 position(atn::Lerp(mUnk14, mUnk20, rate));
+        mTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
+        float rate = MAX(0.0f, mTimer / 26.0f);
+        atn::Vector3 position(atn::Lerp(mTargetPosition, mStartPosition, rate));
         mUnk08 = position;
         float height = MAX(0.0f, MIN(1.0f, (5.0f * 0.16f - 5.0f * (rate - 0.4f) * (rate - 0.4f)) / 0.64f));
         position.y += 30.0f * height;
         mUnk08.y += 15.0f * height;
         mOwner->SetPosition(position);
-        if (mUnk30 == 0 && mUnk2C <= 0.0f) {
-            mUnk30 = 1;
+        if (mHitDone == 0 && mTimer <= 0.0f) {
+            mHitDone = 1;
             mOwner->fn_8016DA4C();
             Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
             if (mOwner->mStatus.HasTensionTime()) {
@@ -239,7 +239,7 @@ int ControlWallSlash::VFunc01() {
             }
         }
         if (lbl_8087F610 == 0) {
-            if (mUnk2C > 7.0f) {
+            if (mTimer > 7.0f) {
                 atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
             } else {
                 atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
@@ -253,11 +253,11 @@ int ControlWallSlash::VFunc01() {
 }
 
 atn::Vector3 ControlWallSlash::VFunc04() const {
-    return mUnk14;
+    return mTargetPosition;
 }
 
 int ControlWallSlash::VFunc08() const {
-    return mUnk2C < 10.0f;
+    return mTimer < 10.0f;
 }
 
 atn::Vector3 ControlWallSlash::VFunc03() const {
@@ -266,22 +266,22 @@ atn::Vector3 ControlWallSlash::VFunc03() const {
 
 void ControlWallSlash::VFunc05() {
     atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
-    if (mUnk34 != 0) {
-        mOwner->SetPosition(mUnk38);
+    if (mHasReturnPosition != 0) {
+        mOwner->SetPosition(mReturnPosition);
     } else {
-        mOwner->SetPosition(mUnk14);
+        mOwner->SetPosition(mTargetPosition);
     }
 }
 
 boost::function<void()> ControlWallSlash::VFunc02() const {
-    if (mUnk34 != 0) {
-        return boost::bind(&CharaTask::StartBackStep, mOwner, mUnk38, false);
+    if (mHasReturnPosition != 0) {
+        return boost::bind(&CharaTask::StartBackStep, mOwner, mReturnPosition, false);
     }
     return ControlBase::VFunc02();
 }
 
 int ControlWallSlash::VFunc19() {
-    return mUnk30;
+    return mHitDone;
 }
 
 }  // namespace chr

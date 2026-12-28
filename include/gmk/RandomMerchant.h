@@ -11,23 +11,25 @@ class RandomMerchantChara;
 
 namespace gmk {
 
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class RandomMerchant : public GimmickCommon {
 public:
     // A merchant, a line CHARA_SET of the file. sizeof 0x29C. The name is descriptive.
     struct CharaSet {
         CharaSet()
-            : mUnk280(-1), mUnk284(0), mUnk288(0), mUnk28C(0), mUnk290(0), mUnk294(-1), mUnk298(-1) {}
+            : mMotionNo(-1), mGimmickId(0), mChara(0), mGimmick(0), mMessageNo(0), mTalkFlag(-1), mTimeOverFlag(-1) {}
 
-        atn::static_string<128, char> mUnk00;      // +0x000
-        atn::static_string<128, char> mUnk80;      // +0x080
-        atn::static_string<128, char> mUnk100[3];  // +0x100
-        int mUnk280;                               // +0x280
-        int mUnk284;                               // +0x284
-        RandomMerchantChara* mUnk288;              // +0x288
-        GimmickCommon* mUnk28C;                    // +0x28C
-        int mUnk290;                               // +0x290
-        int mUnk294;                               // +0x294
-        int mUnk298;                               // +0x298
+        atn::static_string<128, char> mCharaFile;      // +0x000, csv CHARA_SET
+        atn::static_string<128, char> mUnk80;          // +0x080
+        atn::static_string<128, char> mMotionFile[3];  // +0x100
+        int mMotionNo;                                 // +0x280
+        int mGimmickId;                                // +0x284, csv CHARA_SET
+        RandomMerchantChara* mChara;                   // +0x288
+        GimmickCommon* mGimmick;                       // +0x28C
+        int mMessageNo;                                // +0x290, csv CHARA_SET
+        int mTalkFlag;                                 // +0x294, csv CHARA_SET
+        int mTimeOverFlag;                             // +0x298, csv CHARA_SET
     };
 
     // A line APPEAR_POS of the file. sizeof 0x18. The name is descriptive.
@@ -60,24 +62,24 @@ protected:
     atn::Model mModel;         // +0x00F4
     atn::EfpFile mEfp;         // +0x04C4
     atn::Vector3 mUnk4D0;      // +0x04D0
-    int mUnk4DC;               // +0x04DC
-    atn::Vector3 mUnk4E0;      // +0x04E0
-    int mUnk4EC;               // +0x04EC
-    int mUnk4F0;               // +0x04F0
-    int mUnk4F4;               // +0x04F4
+    int mMerchantState;        // +0x04DC
+    atn::Vector3 mDirection;   // +0x04E0
+    int mIsLoadRequested;      // +0x04EC
+    int mCharaIndex;           // +0x04F0
+    int mCharaNum;             // +0x04F4
     CharaSet mCharaSet[16];    // +0x04F8
     int mItem;                 // +0x2EB8
-    int mUnk2EBC;              // +0x2EBC
-    int mUnk2EC0;              // +0x2EC0
+    int mItemNum;              // +0x2EBC
+    int mPrice;                // +0x2EC0
     AppearPos mAppearPos[16];  // +0x2EC4
-    int mUnk3044;              // +0x3044
-    int mUnk3048;              // +0x3048
+    int mAppearPosNum;         // +0x3044
+    int mAppearTimer;          // +0x3048
     int mAppearBrank;          // +0x304C
     int mFirstAppearTime;      // +0x3050
-    int mUnk3054;              // +0x3054
+    int mTimeLimitTimer;       // +0x3054
     int mTimeLimit;            // +0x3058
-    float mUnk305C;            // +0x305C
-    float mUnk3060;            // +0x3060
+    float mAppearLengthMax;    // +0x305C, csv APPEAR_LENGTH
+    float mAppearLengthMin;    // +0x3060, csv APPEAR_LENGTH
     int mUnk3064;              // +0x3064
     GameMessage mMessage;      // +0x3068
     atn::SoundHandle mSound;   // +0x30A0

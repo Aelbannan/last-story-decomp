@@ -13,6 +13,8 @@ namespace gmk {
 
 // Map that turns around its centre, sizeof 0x2B0 (allocation in 0x80423F64). Vtable 0x8078E3D8. The states 1 to 24 are
 // the 24 ways to put down a cube.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class RotaryRoom : public GimmickCommon {
 public:
     enum { STATE_NUM = 24 };
@@ -65,8 +67,8 @@ private:
     void UpdateColli();  // inlined in Query and LoopExecute, the name is descriptive
 
     MapTask* mMap;                 // +0xF4
-    atn::Vector3 mUnkF8;           // +0xF8, rotation of the state
-    atn::Vector3 mUnk104;          // +0x104, rotation of the turn
+    atn::Vector3 mStateRotation;   // +0xF8, rotation of the state
+    atn::Vector3 mTurnRotation;    // +0x104, rotation of the turn
     int mRotOffsetFrame;           // +0x110, debug label "rotOffsetFrame_", 180
     int mFrame;                    // +0x114
     atn::SimpleArray<Unit> mUnits;  // +0x118

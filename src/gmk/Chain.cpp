@@ -38,10 +38,10 @@ Chain::Chain(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mPoint(point),
       mModel(1),
-      mUnk30C(0),
+      mChara(0),
       mNodes(0),
-      mUnk330(0),
-      mUnk340(0.97999996f) {  // not 0.98f, the expression is unknown
+      mModelNodes(0),
+      mGravity(0.97999996f) {  // not 0.98f, the expression is unknown
     mState = 0;
     mLoadState = 1;
     mPosition = point->mPosition;
@@ -61,7 +61,7 @@ bool Chain::Query() {
     return false;
 }
 
-void Chain::fn_8043B9E0() {
+void Chain::InitNodes() {
     mModel.SetMatrix(atn::TransMatrix(mPosition.x, mPosition.y - 1.4f, mPosition.z));
     mModel.CalcMatrixStack(0, 0);
 
@@ -72,8 +72,8 @@ void Chain::fn_8043B9E0() {
         sprintf(name, "joint%d", i + 1);
         int nodeNo = mModel.GetNodeNoByName(name, 0);
         if (nodeNo >= 0) {
-            node.mUnk00 = nodeNo;
-            node.mUnk1C = *mModel.GetNodeMatrix(nodeNo);
+            node.mNodeNo = nodeNo;
+            node.mMatrix = *mModel.GetNodeMatrix(nodeNo);
             nodes.push_back(node);
         }
     }
@@ -82,30 +82,30 @@ void Chain::fn_8043B9E0() {
     if (mNodeNum > 0) {
         mNodes.reset(new (MEMORY_TAG_3, "", "", 0) Node[mNodeNum]);
         for (int i = 0; i < mNodeNum; i++) {
-            mNodes[i].mUnk00 = nodes[i].mUnk00;
-            mNodes[i].mUnk1C = nodes[i].mUnk1C;
-            mNodes[i].mUnk04 = mNodes[i].mUnk1C.GetTranslation();
+            mNodes[i].mNodeNo = nodes[i].mNodeNo;
+            mNodes[i].mMatrix = nodes[i].mMatrix;
+            mNodes[i].mPosition = mNodes[i].mMatrix.GetTranslation();
             if (i < mNodeNum - 1) {
-                atn::Vector3 diff = nodes[i + 1].mUnk1C.GetTranslation() - nodes[i].mUnk1C.GetTranslation();
-                mNodes[i].mUnk58 = diff.GetLength();
+                atn::Vector3 diff = nodes[i + 1].mMatrix.GetTranslation() - nodes[i].mMatrix.GetTranslation();
+                mNodes[i].mLength = diff.GetLength();
             } else {
-                mNodes[i].mUnk58 = 0.0f;
+                mNodes[i].mLength = 0.0f;
             }
-            mNodes[i].mUnk10 = mNodes[i].mUnk04;
-            mUnk338 += mNodes[i].mUnk58;
+            mNodes[i].mPrevPosition = mNodes[i].mPosition;
+            mTotalLength += mNodes[i].mLength;
         }
-        mUnk330.reset(new (MEMORY_TAG_3, "", "", 0) Node[mNodeNum]);
+        mModelNodes.reset(new (MEMORY_TAG_3, "", "", 0) Node[mNodeNum]);
         for (int i = 0; i < mNodeNum; i++) {
-            mUnk330[i] = mNodes[i];
+            mModelNodes[i] = mNodes[i];
         }
     }
 }
 
 Chain::Node::Node() {
-    mUnk00 = 0;
-    mUnk04.Set(0.0f, 0.0f, 0.0f);
-    mUnk10.Set(0.0f, 0.0f, 0.0f);
-    mUnk4C.Set(0.0f, 0.0f, 0.0f);
+    mNodeNo = 0;
+    mPosition.Set(0.0f, 0.0f, 0.0f);
+    mPrevPosition.Set(0.0f, 0.0f, 0.0f);
+    mVelocity.Set(0.0f, 0.0f, 0.0f);
 }
 
 void Chain::LoopExecute() {
@@ -113,45 +113,45 @@ void Chain::LoopExecute() {
         return;
     }
 
-    if (mUnk30C == 0) {
+    if (mChara == 0) {
         if (mPoint->mIntParams[0] == 0) {
-            mUnk30C = PlayerManager::instance_->GetCharaTop();
+            mChara = PlayerManager::instance_->GetCharaTop();
         } else if (mPoint->mIntParams[0] == 1) {
-            mUnk30C = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
         } else if (mPoint->mIntParams[0] == 2) {
-            mUnk30C = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
         } else if (mPoint->mIntParams[0] == 3) {
-            mUnk30C = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
         }
 
-        if (mUnk30C == 0 || !mUnk30C->IsQueriedTask() || mUnk30C->IsFreezeTask()) {
-            mUnk30C = 0;
+        if (mChara == 0 || !mChara->IsQueriedTask() || mChara->IsFreezeTask()) {
+            mChara = 0;
             return;
         }
 
-        mUnk310 = mUnk30C->GetModel()->GetNodeNoByName(sNodeNames[mPoint->mIntParams[2]], 0);
-        fn_8043B9E0();
+        mCharaNode = mChara->GetModel()->GetNodeNoByName(sNodeNames[mPoint->mIntParams[2]], 0);
+        InitNodes();
     } else {
-        if (mUnk30C->IsFreezeTask()) {
-            mUnk30C = 0;
+        if (mChara->IsFreezeTask()) {
+            mChara = 0;
             return;
         }
     }
 
-    fn_8043C508();
+    UpdateNodes();
 }
 
 void Chain::Draw() {
-    if (mUnk30C != 0 && Config::instance_->mDrawMap != 0) {
-        fn_803ED610(&mModel);
+    if (mChara != 0 && Config::instance_->mDrawMap != 0) {
+        DrawModelBase(&mModel);
     }
 }
 
-void Chain::fn_8043C508() {
-    mUnk314 = mPosition;
-    atn::Matrix3x4 mtx = *mUnk30C->GetModel()->GetNodeMatrix(mUnk310);
+void Chain::UpdateNodes() {
+    mStartPosition = mPosition;
+    atn::Matrix3x4 mtx = *mChara->GetModel()->GetNodeMatrix(mCharaNode);
     mtx.Translate(0.75f, 0.0f, -0.85f);
-    mUnk320 = mtx.GetTranslation();
+    mEndPosition = mtx.GetTranslation();
     mUnk33C = 1.0f;
 
     atn::Vector3 pos0;
@@ -171,15 +171,15 @@ void Chain::fn_8043C508() {
         mModel.SetMatrix(modelMtx);
         mModel.CalcMatrixStack(0, 0);
         for (int i = 0; i < mNodeNum; i++) {
-            mUnk330[i].mUnk1C = *mModel.GetNodeMatrix(mUnk330[i].mUnk00);
-            mUnk330[i].mUnk04 = mUnk330[i].mUnk1C.GetTranslation();
+            mModelNodes[i].mMatrix = *mModel.GetNodeMatrix(mModelNodes[i].mNodeNo);
+            mModelNodes[i].mPosition = mModelNodes[i].mMatrix.GetTranslation();
         }
     }
 
-    fn_8043CA58();
+    SimulateNodes();
 }
 
-void Chain::fn_8043CA58() {
+void Chain::SimulateNodes() {
     int i;
     Node* nodes = new (MEMORY_TAG_3, "", "", 0) Node[mNodeNum];
     for (i = 0; i < mNodeNum; i++) {
@@ -187,55 +187,55 @@ void Chain::fn_8043CA58() {
     }
 
     for (i = 0; i < mNodeNum; i++) {
-        mNodes[i].mUnk4C.y -= mUnk340 * mUnk33C;
-        nodes[i].mUnk04 += mNodes[i].mUnk4C;
+        mNodes[i].mVelocity.y -= mGravity * mUnk33C;
+        nodes[i].mPosition += mNodes[i].mVelocity;
     }
 
     int loopCount = 20;
     for (int iter = 0; iter < loopCount; iter++) {
-        nodes[0].mUnk04 = mUnk314;
-        nodes[mNodeNum - 1].mUnk04 = mUnk320;
+        nodes[0].mPosition = mStartPosition;
+        nodes[mNodeNum - 1].mPosition = mEndPosition;
         for (i = 0; i < mNodeNum - 1; i++) {
             Node* n0 = &nodes[i];
             Node* n1 = &nodes[i + 1];
             atn::Vector3 diff;
-            diff = n1->mUnk04 - n0->mUnk04;
+            diff = n1->mPosition - n0->mPosition;
             float len = diff.GetLength();
-            float delta = 0.9f * (n0->mUnk58 * mUnk33C - len);
+            float delta = 0.9f * (n0->mLength * mUnk33C - len);
             diff.Normalize();
             diff *= delta;
-            n0->mUnk04 -= diff;
-            n1->mUnk04 += diff;
-            n0->mUnk04.y = MAX(n0->mUnk04.y, mUnk30C->mPosition.y);
-            n1->mUnk04.y = MAX(n1->mUnk04.y, mUnk30C->mPosition.y);
+            n0->mPosition -= diff;
+            n1->mPosition += diff;
+            n0->mPosition.y = MAX(n0->mPosition.y, mChara->mPosition.y);
+            n1->mPosition.y = MAX(n1->mPosition.y, mChara->mPosition.y);
         }
     }
 
-    nodes[0].mUnk04 = mUnk314;
-    nodes[mNodeNum - 1].mUnk04 = mUnk320;
+    nodes[0].mPosition = mStartPosition;
+    nodes[mNodeNum - 1].mPosition = mEndPosition;
 
     for (i = 0; i < mNodeNum; i++) {
-        nodes[i].mUnk4C = nodes[i].mUnk04 - mNodes[i].mUnk04;
-        mNodes[i].mUnk4C = nodes[i].mUnk4C;
-        mNodes[i].mUnk04 += nodes[i].mUnk4C;
+        nodes[i].mVelocity = nodes[i].mPosition - mNodes[i].mPosition;
+        mNodes[i].mVelocity = nodes[i].mVelocity;
+        mNodes[i].mPosition += nodes[i].mVelocity;
     }
 
-    fn_8043CF58();
+    CalcNodeMatrices();
 
     for (i = 0; i < mNodeNum; i++) {
-        mNodes[i].mUnk4C = mNodes[i].mUnk04 - mNodes[i].mUnk10;
-        mNodes[i].mUnk4C *= 0.9f;
-        mNodes[i].mUnk10 = mNodes[i].mUnk04;
+        mNodes[i].mVelocity = mNodes[i].mPosition - mNodes[i].mPrevPosition;
+        mNodes[i].mVelocity *= 0.9f;
+        mNodes[i].mPrevPosition = mNodes[i].mPosition;
     }
 
     delete[] nodes;
 }
 
-void Chain::fn_8043CF58() {
+void Chain::CalcNodeMatrices() {
     atn::Matrix3x4 mtx;
     for (int i = 0; i < mNodeNum - 1; i++) {
         atn::Vector3 dir;
-        dir = mNodes[i + 1].mUnk04 - mNodes[i].mUnk04;
+        dir = mNodes[i + 1].mPosition - mNodes[i].mPosition;
         if (dir.GetLength() > 0.00001f) {
             atn::Quaternion qBase;
             atn::Quaternion qResult;
@@ -244,9 +244,9 @@ void Chain::fn_8043CF58() {
             curDir = dir;
             atn::Vector3 prevDir;
             if (i == 0) {
-                prevDir = mUnk330[i + 1].mUnk04 - mUnk330[i].mUnk04;
+                prevDir = mModelNodes[i + 1].mPosition - mModelNodes[i].mPosition;
             } else {
-                prevDir = mNodes[i].mUnk04 - mNodes[i - 1].mUnk04;
+                prevDir = mNodes[i].mPosition - mNodes[i - 1].mPosition;
             }
             prevDir.Normalize();
             curDir.Normalize();
@@ -266,9 +266,9 @@ void Chain::fn_8043CF58() {
                 float angle = acosf(dot);
                 mtx.SetIdentity();
                 if (i == 0) {
-                    mtx = mUnk330[i].mUnk1C;
+                    mtx = mModelNodes[i].mMatrix;
                 } else {
-                    mtx = mNodes[i - 1].mUnk1C;
+                    mtx = mNodes[i - 1].mMatrix;
                 }
                 mtx.ClearTranslation();
 
@@ -284,27 +284,27 @@ void Chain::fn_8043CF58() {
 
                 qResult = qBase * qRot;
                 mtx = atn::QuatMatrix(qResult);
-                mtx.SetTranslation(mNodes[i].mUnk04);
-                mNodes[i].mUnk1C = mtx;
+                mtx.SetTranslation(mNodes[i].mPosition);
+                mNodes[i].mMatrix = mtx;
             } else {
                 if (i != 0) {
-                    mNodes[i].mUnk1C = mNodes[i - 1].mUnk1C;
+                    mNodes[i].mMatrix = mNodes[i - 1].mMatrix;
                 }
-                mNodes[i].mUnk1C.SetTranslation(mNodes[i].mUnk04);
+                mNodes[i].mMatrix.SetTranslation(mNodes[i].mPosition);
             }
         } else {
             if (i != 0) {
-                mNodes[i].mUnk1C = mNodes[i - 1].mUnk1C;
+                mNodes[i].mMatrix = mNodes[i - 1].mMatrix;
             }
-            mNodes[i].mUnk1C.SetTranslation(mNodes[i].mUnk04);
+            mNodes[i].mMatrix.SetTranslation(mNodes[i].mPosition);
         }
     }
 
-    mNodes[mNodeNum - 1].mUnk1C = mtx;
-    mNodes[mNodeNum - 1].mUnk1C.SetTranslation(mNodes[mNodeNum - 1].mUnk04);
+    mNodes[mNodeNum - 1].mMatrix = mtx;
+    mNodes[mNodeNum - 1].mMatrix.SetTranslation(mNodes[mNodeNum - 1].mPosition);
 
     for (int i = 0; i < mNodeNum; i++) {
-        *mModel.GetNodeMatrix(mNodes[i].mUnk00) = mNodes[i].mUnk1C;
+        *mModel.GetNodeMatrix(mNodes[i].mNodeNo) = mNodes[i].mMatrix;
     }
 }
 

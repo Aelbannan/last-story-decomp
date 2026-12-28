@@ -29,7 +29,7 @@ TreasureBox* TreasureBox::SetTask(atn::Task* parent, int id, int no) {
 TreasureBox::~TreasureBox() {}
 
 bool TreasureBox::Query() {
-    if (CheckCommonState() == 0 && IsChildTaskAllQueried() && !mUnk560.IsLoading()) {
+    if (CheckCommonState() == 0 && IsChildTaskAllQueried() && !mItemSlot.IsLoading()) {
         mState = 1;
         return true;
     }
@@ -52,20 +52,20 @@ void TreasureBox::LoopExecute() {
     switch (mState) {
     case 1:
     case 4:
-        mUnk560.Update();
+        mItemSlot.Update();
         break;
     case 3:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            if (mUnk560.HasItem()) {
-                if (mUnk654 != 0) {
-                    mUnk560.StartSlot();
+            if (mItemSlot.HasItem()) {
+                if (mUseSlot != 0) {
+                    mItemSlot.StartSlot();
                 } else {
-                    mUnk560.ShowTakenItem();
+                    mItemSlot.ShowTakenItem();
                 }
-            } else if (!mUnk560.IsUnkB()) {
+            } else if (!mItemSlot.IsRollingOrPop()) {
                 ScriptParam param(4);
                 ScriptTrigger(&param);
             }
@@ -98,7 +98,7 @@ void TreasureBox::LoopExecute() {
         mColli.ClearFlags(1);
     }
     if (mState == 3 || mState == 4) {
-        mUnk560.Update();
+        mItemSlot.Update();
     }
 }
 
@@ -194,13 +194,13 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             boxParam = db::GetTreasureBoxParam(mTreasure->mTreasureBoxId);
         }
         if (boxParam != 0) {
-            mUnk55C = boxParam->CalcPatternIndex(
+            mItemIndex = boxParam->CalcPatternIndex(
                 (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
-            if (mUnk55C >= 0) {
-                const TreasureItem& entry = boxParam->mItems[mUnk55C];
+            if (mItemIndex >= 0) {
+                const TreasureItem& entry = boxParam->mItems[mItemIndex];
                 itemId = entry.mItemId;
                 num = entry.mNum;
-                mUnk654 = ItemSlot::HasSeveralItems(mTreasure->mTreasureBoxId, 0, 1);
+                mUseSlot = ItemSlot::HasSeveralItems(mTreasure->mTreasureBoxId, 0, 1);
                 if (Inventory::instance_ != 0) {
                     Inventory::instance_->CheckRandomDropItem(itemId, num, 1);
                 }
@@ -216,7 +216,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
                     showName = 1;
                 }
             }
-            mUnk560.SetItem(mPosition + atn::Vector3(0.0f, 12.0f, 0.0f), 30, 15, item, num, showName,
+            mItemSlot.SetItem(mPosition + atn::Vector3(0.0f, 12.0f, 0.0f), 30, 15, item, num, showName,
                             mTreasure != 0 ? mTreasure->mTreasureBoxId : 0);
         }
         break;
@@ -268,14 +268,14 @@ void TreasureBox::Slot26(int state) {
 }
 
 int TreasureBox::Slot23(int kind) {
-    return mUnk55C;
+    return mItemIndex;
 }
 
 void TreasureBox::Slot24(int arg0, int arg1) {
     if (arg0 == 0) {
         mTreasure = db::GetTreasureTable(arg1);
     } else {
-        mUnk560.GiveItem();
+        mItemSlot.GiveItem();
     }
 }
 

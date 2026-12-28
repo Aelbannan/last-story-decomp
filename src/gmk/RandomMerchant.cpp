@@ -37,11 +37,12 @@ RandomMerchant* RandomMerchant::SetTask(atn::Task* parent, int id, int no) {
 }
 
 RandomMerchant::RandomMerchant(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mModel(8, 32), mEfp(), mUnk4DC(0), mUnk4EC(0), mUnk4F0(0), mUnk4F4(0),
-      mItem(0), mUnk2EBC(0), mUnk2EC0(0), mUnk3044(0), mUnk3048(0), mAppearBrank(0), mFirstAppearTime(0), mUnk3054(0),
-      mTimeLimit(0), mUnk305C(0.0f), mUnk3060(0.0f), mUnk3064(0), mMessage(), mSound() {
-    mUnkE8 = 6;
-    mUnkEC = 2;
+    : GimmickCommon(parent, id, no), mModel(8, 32), mEfp(), mMerchantState(0), mIsLoadRequested(0), mCharaIndex(0),
+      mCharaNum(0), mItem(0), mItemNum(0), mPrice(0), mAppearPosNum(0), mAppearTimer(0), mAppearBrank(0),
+      mFirstAppearTime(0), mTimeLimitTimer(0), mTimeLimit(0), mAppearLengthMax(0.0f), mAppearLengthMin(0.0f),
+      mUnk3064(0), mMessage(), mSound() {
+    mHelpAction = 6;
+    mHelpGimmickAction = 2;
 }
 
 RandomMerchant::~RandomMerchant() {
@@ -50,44 +51,44 @@ RandomMerchant::~RandomMerchant() {
 
 bool RandomMerchant::Query() {
     if (CheckCommonState() == 0 && IsChildTaskAllQueried()) {
-        if (mUnk4EC == 0) {
-            for (int i = 0; i < mUnk4F4; i++) {
+        if (mIsLoadRequested == 0) {
+            for (int i = 0; i < mCharaNum; i++) {
                 CharaSet& data = mCharaSet[i];
-                data.mUnk288 = RandomMerchantChara::SetTask(this, data.mUnk00.c_str());
-                data.mUnk280 = 239;
+                data.mChara = RandomMerchantChara::SetTask(this, data.mCharaFile.c_str());
+                data.mMotionNo = 239;
                 for (int j = 0; j < 3; j++) {
-                    data.mUnk288->mModel.LoadMotion(data.mUnk280 + j, data.mUnk100[j].c_str());
+                    data.mChara->mModel.LoadMotion(data.mMotionNo + j, data.mMotionFile[j].c_str());
                 }
-                if (data.mUnk284 / 1000 == 10) {
-                    data.mUnk28C = GimmickCommon::SetTask(this, data.mUnk284, i);
-                    data.mUnk28C->SetTaskPause(1);
+                if (data.mGimmickId / 1000 == 10) {
+                    data.mGimmick = GimmickCommon::SetTask(this, data.mGimmickId, i);
+                    data.mGimmick->SetTaskPause(1);
                 }
             }
-            mUnk4EC = 1;
+            mIsLoadRequested = 1;
         } else {
             bool ready = true;
-            for (int i = 0; i < mUnk4F4; i++) {
+            for (int i = 0; i < mCharaNum; i++) {
                 CharaSet& data = mCharaSet[i];
-                if (data.mUnk288->mModel.IsLoading()) {
+                if (data.mChara->mModel.IsLoading()) {
                     ready = false;
                     break;
                 }
-                if (data.mUnk28C != 0 && !data.mUnk28C->IsQueriedTask()) {
+                if (data.mGimmick != 0 && !data.mGimmick->IsQueriedTask()) {
                     ready = false;
                     break;
                 }
             }
             if (ready) {
-                mUnk4DC = 1;
-                for (int i = 0; i < mUnk4F4; i++) {
+                mMerchantState = 1;
+                for (int i = 0; i < mCharaNum; i++) {
                     CharaSet& data = mCharaSet[i];
                     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-                    data.mUnk288->mScale = scale;
-                    data.mUnk288->SetTaskPause(0);
-                    data.mUnk288->Deactivate();
-                    if (data.mUnk28C != 0) {
-                        data.mUnk28C->SetTaskPause(0);
-                        data.mUnk28C->FreezeTask();
+                    data.mChara->mScale = scale;
+                    data.mChara->SetTaskPause(0);
+                    data.mChara->Deactivate();
+                    if (data.mGimmick != 0) {
+                        data.mGimmick->SetTaskPause(0);
+                        data.mGimmick->FreezeTask();
                     }
                 }
                 return true;
@@ -99,22 +100,22 @@ bool RandomMerchant::Query() {
 
 void RandomMerchant::Slot8() {
     mState = 1;
-    mUnk3048 = mFirstAppearTime;
+    mAppearTimer = mFirstAppearTime;
 }
 
 inline void RandomMerchant::SetItem(int itemId, int num, int price) {
     mItem = itemId;
-    mUnk2EBC = num;
-    mUnk2EC0 = price;
+    mItemNum = num;
+    mPrice = price;
 }
 
 void RandomMerchant::LoopExecute() {
-    if (mUnk4DC >= 2) {
-        if (mCharaSet[mUnk4F0].mUnk28C != 0) {
+    if (mMerchantState >= 2) {
+        if (mCharaSet[mCharaIndex].mGimmick != 0) {
             atn::Vector3 offset(0.0f, 0.0f, -3.0f);
             offset.Transform(atn::EulerMatrix(mRotation));
-            mCharaSet[mUnk4F0].mUnk28C->mPosition = mCharaSet[mUnk4F0].mUnk288->GetPosition() + offset;
-            mCharaSet[mUnk4F0].mUnk28C->mRotation = mCharaSet[mUnk4F0].mUnk288->mRotation;
+            mCharaSet[mCharaIndex].mGimmick->mPosition = mCharaSet[mCharaIndex].mChara->GetPosition() + offset;
+            mCharaSet[mCharaIndex].mGimmick->mRotation = mCharaSet[mCharaIndex].mChara->mRotation;
         }
     }
 
@@ -129,16 +130,16 @@ void RandomMerchant::LoopExecute() {
         return;
     }
 
-    if (mUnk4DC == 1) {
-        for (int i = 0; i < mUnk4F4; i++) {
-            if (mCharaSet[i].mUnk288 != 0 && !mCharaSet[i].mUnk288->IsFreezeTask()) {
-                mCharaSet[i].mUnk288->Deactivate();
+    if (mMerchantState == 1) {
+        for (int i = 0; i < mCharaNum; i++) {
+            if (mCharaSet[i].mChara != 0 && !mCharaSet[i].mChara->IsFreezeTask()) {
+                mCharaSet[i].mChara->Deactivate();
             }
-            if (mCharaSet[i].mUnk28C != 0 && !mCharaSet[i].mUnk28C->IsFreezeTask()) {
-                mCharaSet[i].mUnk28C->FreezeTask();
+            if (mCharaSet[i].mGimmick != 0 && !mCharaSet[i].mGimmick->IsFreezeTask()) {
+                mCharaSet[i].mGimmick->FreezeTask();
             }
         }
-        if (mUnk3048 <= 0) {
+        if (mAppearTimer <= 0) {
             const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->mSceneNo);
             if (table != 0) {
                 int itemId;
@@ -147,58 +148,58 @@ void RandomMerchant::LoopExecute() {
                 if (DrawMerchantItem(table, &itemId, &num, &price) && itemId > 0) {
                     SetItem(itemId, num, price);
                     if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(itemId)) {
-                        mUnk2EC0 = 0.2f * (mUnk2EBC * lbl_8087F578->fn_804A251C(mItem));
+                        mPrice = 0.2f * (mItemNum * lbl_8087F578->fn_804A251C(mItem));
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
-                            mUnk2EC0 = 0.2f * (item->mPrice * mUnk2EBC);
+                            mPrice = 0.2f * (item->mPrice * mItemNum);
                         }
                     }
                 }
             } else {
-                mUnk3048 = 300;
+                mAppearTimer = 300;
                 return;
             }
 
-            mUnk4F0 = rand() % mUnk4F4;
+            mCharaIndex = rand() % mCharaNum;
             atn::static_vector<int, 16> candidates;
             atn::Vector3 playerPos = player->mPosition;
-            for (int i = 0; i < mUnk3044; i++) {
+            for (int i = 0; i < mAppearPosNum; i++) {
                 float distSq = (mAppearPos[i].mPos - playerPos).GetSquareLength();
-                if (mUnk3060 * mUnk3060 < distSq && distSq < mUnk305C * mUnk305C) {
+                if (mAppearLengthMin * mAppearLengthMin < distSq && distSq < mAppearLengthMax * mAppearLengthMax) {
                     candidates.push_back(i);
                 }
             }
             if (candidates.size() == 0) {
-                mUnk3048 = rand() % (mAppearBrank + 1);
-                mUnk3054 = mTimeLimit;
+                mAppearTimer = rand() % (mAppearBrank + 1);
+                mTimeLimitTimer = mTimeLimit;
                 return;
             }
 
             int posIdx = candidates[rand() % candidates.size()];
             mPosition = mAppearPos[posIdx].mPos;
             mRotation = mAppearPos[posIdx].mRot;
-            mUnk4E0.Set(0.0f, 0.0f, 1.0f);
-            mUnk4E0.Transform(atn::RotMatrixY(mRotation.y));
+            mDirection.Set(0.0f, 0.0f, 1.0f);
+            mDirection.Transform(atn::RotMatrixY(mRotation.y));
 
-            CharaSet& data = mCharaSet[mUnk4F0];
-            RandomMerchantChara* chara = data.mUnk288;
+            CharaSet& data = mCharaSet[mCharaIndex];
+            RandomMerchantChara* chara = data.mChara;
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
             chara->mModel.SetUnk34C(1);
-            chara->mModel.SetMotion(0, data.mUnk280, 0.0f, 1, 0, 0.1f, 1);
+            chara->mModel.SetMotion(0, data.mMotionNo, 0.0f, 1, 0, 0.1f, 1);
             chara->mModel.SetMotionSpeed(0, 1.0f);
             chara->Activate();
 
-            if (data.mUnk28C != 0) {
-                data.mUnk28C->MeltTask();
+            if (data.mGimmick != 0) {
+                data.mGimmick->MeltTask();
                 atn::Vector3 offset(0.0f, 0.0f, -3.0f);
                 offset.Transform(atn::EulerMatrix(mRotation));
-                data.mUnk28C->SetPosition(chara->GetPosition() + offset);
-                data.mUnk28C->mRotation = chara->mRotation;
+                data.mGimmick->SetPosition(chara->GetPosition() + offset);
+                data.mGimmick->mRotation = chara->mRotation;
             }
 
-            mUnk3054 = mTimeLimit;
+            mTimeLimitTimer = mTimeLimit;
             wchar_t textBuf[256];
             wchar_t itemName[256] = {};
             const db::Item* item = db::GetItem(mItem);
@@ -210,11 +211,11 @@ void RandomMerchant::LoopExecute() {
                 atn::ErrorMessage::instance_->AddError(err);
             }
 
-            const GameMessage* msg = GameTask::instance_->mScene->GetMessage(mCharaSet[mUnk4F0].mUnk290);
+            const GameMessage* msg = GameTask::instance_->mScene->GetMessage(mCharaSet[mCharaIndex].mMessageNo);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
-            fn_8068B2A0(mUnk2EBC, numBuf, 10);
-            fn_8068B2A0(mUnk2EC0, priceBuf, 10);
+            fn_8068B2A0(mItemNum, numBuf, 10);
+            fn_8068B2A0(mPrice, priceBuf, 10);
             atn::FormatStrings(textBuf, msg->mText, 3, itemName, numBuf, priceBuf);
             mMessage.mText = textBuf;
             mMessage.mUnk34 = msg->mUnk34;
@@ -227,47 +228,47 @@ void RandomMerchant::LoopExecute() {
                 GameTask::instance_->SetGlobalFlagOnce(220);
             }
             mState = 1;
-            mUnk4DC = 2;
+            mMerchantState = 2;
         } else {
-            mUnk3048--;
+            mAppearTimer--;
         }
-    } else if (mUnk4DC == 2) {
-        RandomMerchantChara* chara = mCharaSet[mUnk4F0].mUnk288;
+    } else if (mMerchantState == 2) {
+        RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->mModel.SetUnk34C(1);
-        chara->mModel.SetMotion(0, mCharaSet[mUnk4F0].mUnk280, 0.0f, 1, 0, 0.1f, 1);
+        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
         atn::Model* model = &chara->mModel;
-        if (mUnk3054 >= 0) {
-            mUnk3054--;
-            if (mTimeLimit - mUnk3054 > (mTimeLimit * 2) / 3) {
+        if (mTimeLimitTimer >= 0) {
+            mTimeLimitTimer--;
+            if (mTimeLimit - mTimeLimitTimer > (mTimeLimit * 2) / 3) {
                 if (mSound.GetCore() != 0) {
                     mSound.Stop(150, 0);
                 }
             }
         } else {
             model->SetUnk34C(1);
-            model->SetMotion(0, mCharaSet[mUnk4F0].mUnk280 + 2, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
             chara->mModel.SetMotionSpeed(0, 1.0f);
         }
-    } else if (mUnk4DC == 3) {
-        RandomMerchantChara* chara = mCharaSet[mUnk4F0].mUnk288;
+    } else if (mMerchantState == 3) {
+        RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->mModel.SetUnk34C(1);
-        chara->mModel.SetMotion(0, mCharaSet[mUnk4F0].mUnk280 + 1, 0.0f, 1, 0, 0.1f, 1);
+        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
         if (mState == 1) {
-            mUnk4DC = 2;
+            mMerchantState = 2;
         }
-    } else if (mUnk4DC == 4) {
-        RandomMerchantChara* chara = mCharaSet[mUnk4F0].mUnk288;
+    } else if (mMerchantState == 4) {
+        RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->mModel.SetUnk34C(1);
-        chara->mModel.SetMotion(0, mCharaSet[mUnk4F0].mUnk280 + 2, 0.0f, 1, 0, 0.1f, 1);
+        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
     }
 
-    if ((mUnk4DC == 2 && mUnk3054 < 0) || mUnk4DC >= 3) {
+    if ((mMerchantState == 2 && mTimeLimitTimer < 0) || mMerchantState >= 3) {
         atn::Vector3 playerPos = player->mPosition;
-        if ((mPosition - playerPos).GetSquareLength() >= mUnk305C * mUnk305C) {
-            mUnk4DC = 1;
+        if ((mPosition - playerPos).GetSquareLength() >= mAppearLengthMax * mAppearLengthMax) {
+            mMerchantState = 1;
         }
     }
 }
@@ -293,17 +294,17 @@ void RandomMerchant::Slot6() {
                 continue;
             }
             CharaSet& data = mCharaSet[charaCount];
-            data.mUnk00 = csv.GetNextCell();
-            data.mUnk284 = atoi(csv.GetNextCell());
+            data.mCharaFile = csv.GetNextCell();
+            data.mGimmickId = atoi(csv.GetNextCell());
             for (int i = 0; i < 3; i++) {
                 token = csv.GetNextCell();
                 if (token[0] != 0) {
-                    data.mUnk100[i] = token;
+                    data.mMotionFile[i] = token;
                 }
             }
-            data.mUnk290 = atoi(csv.GetNextCell());
-            data.mUnk294 = atoi(csv.GetNextCell());
-            data.mUnk298 = atoi(csv.GetNextCell());
+            data.mMessageNo = atoi(csv.GetNextCell());
+            data.mTalkFlag = atoi(csv.GetNextCell());
+            data.mTimeOverFlag = atoi(csv.GetNextCell());
             charaCount++;
         } else if (strcmp(token, "APPEAR_POS") == 0) {
             if (charaCount >= 16) {
@@ -323,20 +324,20 @@ void RandomMerchant::Slot6() {
         } else if (strcmp(token, "TIME_LIMIT") == 0) {
             mTimeLimit = atn::atoi(csv.GetNextCell()) * 30;
         } else if (strcmp(token, "APPEAR_LENGTH") == 0) {
-            mUnk3060 = atn::atof(csv.GetNextCell());
-            mUnk305C = atn::atof(csv.GetNextCell());
+            mAppearLengthMin = atn::atof(csv.GetNextCell());
+            mAppearLengthMax = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "FIRST_APPEAR_TIME") == 0) {
             mFirstAppearTime = atn::atoi(csv.GetNextCell()) * 30;
         }
     } while (csv.NextLine());
 
-    mUnk4F4 = charaCount;
-    mUnk3044 = posCount;
-    mUnk3048 = mFirstAppearTime;
+    mCharaNum = charaCount;
+    mAppearPosNum = posCount;
+    mAppearTimer = mFirstAppearTime;
     if (mAppearBrank > 300) {
-        mUnk3048 = mFirstAppearTime;
+        mAppearTimer = mFirstAppearTime;
     }
-    mUnk3054 = mTimeLimit;
+    mTimeLimitTimer = mTimeLimit;
 }
 
 int RandomMerchant::ScriptTrigger(ScriptParam* param) {
@@ -346,16 +347,16 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 0:
     case 1:
-        mUnk4DC = 1;
+        mMerchantState = 1;
         break;
     case 2:
-        if (mState == 1 && mUnk4DC == 3) {
-            Inventory::instance_->SubMoney(mUnk2EC0);
-            Inventory::instance_->AddItem(mItem, mUnk2EBC, 0, 0, 0, 1, 1);
+        if (mState == 1 && mMerchantState == 3) {
+            Inventory::instance_->SubMoney(mPrice);
+            Inventory::instance_->AddItem(mItem, mItemNum, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->AddLogEvent(1, 0, mItem, mUnk2EBC);
+                BattleTask::instance_->AddLogEvent(1, 0, mItem, mItemNum);
             }
-            GameUI::instance_->StartItemGet(mItem, mUnk2EBC, 1);
+            GameUI::instance_->StartItemGet(mItem, mItemNum, 1);
             atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
         }
         break;
@@ -371,7 +372,7 @@ void RandomMerchant::Slot26(int state) {
 
 bool RandomMerchant::Slot22() {
     bool result = false;
-    if (2 <= mUnk4DC && mUnk4DC <= 4) {
+    if (2 <= mMerchantState && mMerchantState <= 4) {
         result = true;
     }
     return result;
@@ -393,51 +394,51 @@ bool RandomMerchant::Slot16(const atn::Vector3& position, const atn::Vector3& di
 
 void RandomMerchant::Slot17(CharaTask* chara) {
     if (mState == 1) {
-        if (mUnk4DC == 2) {
-            if (mUnk3054 >= 0) {
-                RandomMerchantChara* merchant = mCharaSet[mUnk4F0].mUnk288;
+        if (mMerchantState == 2) {
+            if (mTimeLimitTimer >= 0) {
+                RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
                 merchant->mModel.SetUnk34C(1);
-                merchant->mModel.SetMotion(0, mCharaSet[mUnk4F0].mUnk280 + 1, 0.0f, 0, 0, 0.1f, 1);
+                merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 0, 0, 0.1f, 1);
                 merchant->mModel.SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {
-                    GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk294, 1, 0);
+                    GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
                 }
                 if (mSound.GetCore() != 0) {
                     mSound.Stop(15, 0);
                 }
                 mUnk3064 = 1;
-                mUnk4DC = 3;
+                mMerchantState = 3;
             } else {
-                RandomMerchantChara* merchant = mCharaSet[mUnk4F0].mUnk288;
+                RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
                 merchant->mModel.SetUnk34C(1);
-                merchant->mModel.SetMotion(0, mCharaSet[mUnk4F0].mUnk280 + 2, 0.0f, 0, 0, 0.1f, 1);
+                merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 0, 0, 0.1f, 1);
                 merchant->mModel.SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {
-                    GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk298, 1, 0);
+                    GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
                 }
                 if (mSound.GetCore() != 0) {
                     mSound.Stop(15, 0);
                 }
                 mUnk3064 = 0;
-                mUnk4DC = 4;
+                mMerchantState = 4;
             }
-        } else if (mUnk4DC == 3) {
+        } else if (mMerchantState == 3) {
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk294, 1, 0);
+                GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
             }
-        } else if (mUnk4DC == 4) {
+        } else if (mMerchantState == 4) {
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk298, 1, 0);
+                GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
             }
         }
     } else {
-        if (mUnk4DC == 3) {
+        if (mMerchantState == 3) {
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk294, 1, 0);
+                GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
             }
-        } else if (mUnk4DC == 4) {
+        } else if (mMerchantState == 4) {
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlag(mCharaSet[mUnk4F0].mUnk298, 1, 0);
+                GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
             }
         }
     }
@@ -448,7 +449,7 @@ int RandomMerchant::Slot23(int kind) {
         return mItem;
     }
     if (kind == 1) {
-        return mUnk2EC0;
+        return mPrice;
     }
     return 0;
 }

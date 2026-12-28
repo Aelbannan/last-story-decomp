@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80781698.
 class ControlLookAround : public ControlBase {
 public:
@@ -13,7 +15,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801BC3B4
 
 private:
-    int mUnk08;  // +0x08, timer
+    int mTimer;  // +0x08, timer
 };
 
 // Vtable 0x80781620.

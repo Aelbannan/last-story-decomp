@@ -13,18 +13,20 @@
 namespace gmk {
 
 // sizeof 0x2348 (allocation in 0x80412AFC). Vtable 0x8078D8B0.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class MotionObject : public GimmickCommon {
 public:
     // Motion of one state, a line MOTION of the file. sizeof 0x14. The name is descriptive.
     struct MotionParam {
-        MotionParam() : mUnk00(-1), mUnk04(0.0f), mUnk08(0), mUnk09(0), mUnk0C(0.0f), mUnk10(1.0f) {}
+        MotionParam() : mMotionNo(-1), mFrame(0.0f), mLoop(0), mForce(0), mStartFrame(0.0f), mUnk10(1.0f) {}
 
-        int mUnk00;    // +0x00, -1
-        float mUnk04;  // +0x04
-        bool mUnk08;   // +0x08
-        bool mUnk09;   // +0x09
-        float mUnk0C;  // +0x0C
-        float mUnk10;  // +0x10, 1
+        int mMotionNo;      // +0x00, -1, csv MOTION
+        float mFrame;       // +0x04, csv MOTION
+        bool mLoop;         // +0x08, csv MOTION
+        bool mForce;        // +0x09, csv MOTION
+        float mStartFrame;  // +0x0C, csv MOTION
+        float mUnk10;       // +0x10, 1
     };
 
     // Collision of one state, the lines COLLI_OBJECT and TARGET_COLLI of the file. sizeof 0x0C. Constructor 0x80412D94,
@@ -36,51 +38,51 @@ public:
             atn::Sphere mBase;        // +0x4C
         };
 
-        ColliParam() : mUnk00(0), mUnk04(0), mColli(0) {}
+        ColliParam() : mObject(0), mNodeMatrix(0), mColli(0) {}
         ~ColliParam() {
-            if (mUnk00 != 0) {
-                delete mUnk00;
-                mUnk00 = 0;
+            if (mObject != 0) {
+                delete mObject;  // csv COLLI_OBJECT
+                mObject = 0;
             }
             if (mColli != 0) {
-                delete mColli;
+                delete mColli;  // csv TARGET_COLLI
                 mColli = 0;
             }
         }
 
-        atn::ColliObject* mUnk00;      // +0x00, owned
-        const atn::Matrix3x4* mUnk04;  // +0x04, node matrix
-        TargetColli* mColli;           // +0x08, owned
+        atn::ColliObject* mObject;          // +0x00, owned, csv COLLI_OBJECT
+        const atn::Matrix3x4* mNodeMatrix;  // +0x04, node matrix
+        TargetColli* mColli;                // +0x08, owned, csv TARGET_COLLI
     };
 
     // Effect of one state, a line EFP of the file. sizeof 0x10. Constructor 0x80412E5C, destructor 0x80412EA0.
     // The name is descriptive.
     struct EfpParam {
-        EfpParam() : mUnk0C(0) {}
+        EfpParam() : mFlags(0) {}
 
-        atn::EfpFile mUnk00;  // +0x00
-        unsigned int mUnk0C;  // +0x0C
+        atn::EfpFile mEfp;    // +0x00, csv EFP
+        unsigned int mFlags;  // +0x0C
     };
 
     // A line STATE_SETTING of the file. sizeof 0x08. The name is descriptive.
     struct StateSetting {
-        StateSetting() : mUnk00(-1), mUnk04(0) {}
+        StateSetting() : mNextState(-1), mChangeFrame(0) {}
 
-        int mUnk00;  // +0x00, -1
-        int mUnk04;  // +0x04
+        int mNextState;    // +0x00, -1, csv STATE_SETTING
+        int mChangeFrame;  // +0x04, csv STATE_SETTING
     };
 
     // A line PLAYER_ACTION of the file. sizeof 0x24. The name is descriptive.
     struct PlayerAction {
-        PlayerAction() : mUnk00(0) {}
+        PlayerAction() : mIsValid(0) {}
 
-        int mUnk00;           // +0x00
-        float mUnk04;         // +0x04
-        float mUnk08;         // +0x08
-        float mUnk0C;         // +0x0C
-        float mUnk10;         // +0x10
-        atn::Vector3 mUnk14;  // +0x14
-        float mUnk20;         // +0x20
+        int mIsValid;          // +0x00, csv PLAYER_ACTION
+        float mUnk04;          // +0x04
+        float mUnk08;          // +0x08
+        float mUnk0C;          // +0x0C
+        float mUnk10;          // +0x10
+        atn::Vector3 mOffset;  // +0x14, csv PLAYER_ACTION
+        float mRotationY;      // +0x20, csv PLAYER_ACTION
     };
 
     MotionObject(atn::Task* parent, int id, int no);  // 0x80412B80
@@ -106,22 +108,22 @@ public:
     static MotionObject* SetTask(atn::Task* parent, int id, int no);  // 0x80412AFC
 
 private:
-    void fn_804137F4();  // 0x804137F4
-    void fn_804139D8();  // 0x804139D8
+    void UpdateCollision();  // 0x804137F4
+    void UpdateAnime();      // 0x804139D8
 
-    int mUnkF4;                                       // +0xF4
-    int mUnkF8;                                       // +0xF8
+    int mPrevState;                                   // +0xF4
+    int mStateFrame;                                  // +0xF8
     atn::Model mModels[8];                            // +0xFC
-    int mUnk1F7C[8];                                  // +0x1F7C
+    int mHasModel[8];                                 // +0x1F7C
     MotionParam mMotion[8];                           // +0x1F9C
-    ColliParam mUnk203C[8];                           // +0x203C
+    ColliParam mCollisions[8];                        // +0x203C, csv COLLI_OBJECT
     EfpParam mEfp[8];                                 // +0x209C
     StateSetting mStateSetting[8];                    // +0x211C
-    int mUnk215C;                                     // +0x215C
+    int mIsStateEnd;                                  // +0x215C
     PlayerAction mPlayerAction[8];                    // +0x2160
     int mInitState;                                   // +0x2280, -1
     atn::static_string<32, char> mBoundCenterNode;    // +0x2284
-    int mUnk22A4[8];                                  // +0x22A4
+    int mMovePlayer[8];                               // +0x22A4, csv COLLI_OBJECT
     atn::SimpleArray<MaterialAlphaRow> mMatAlpha[8];  // +0x22C4
     atn::SimpleArray<NodeVisibleRow> mNodeVis[8];     // +0x2304
     unsigned char mUnk2344[4];                        // +0x2344, unknown

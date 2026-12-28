@@ -115,19 +115,19 @@ void ArenaFloor::LoopExecute() {
     }
     if (mState == 3 || mState == 5) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
-        MovePieces(1.0f - mUnk108 / mUnk104);
+        MovePieces(1.0f - mMoveFrame / mMoveTime);
         if (mState == 3) {
-            mUnk108 += step;
-            if (mUnk108 >= mUnk104) {
-                mUnk108 = mUnk104;
+            mMoveFrame += step;
+            if (mMoveFrame >= mMoveTime) {
+                mMoveFrame = mMoveTime;
                 ScriptParam param(4);
                 ScriptTrigger(&param);
                 StartMapGimmicks(1);
             }
         } else {
-            mUnk108 -= step;
-            if (mUnk108 < 0.0f) {
-                mUnk108 = 0.0f;
+            mMoveFrame -= step;
+            if (mMoveFrame < 0.0f) {
+                mMoveFrame = 0.0f;
                 ScriptParam param(1);
                 ScriptTrigger(&param);
             }
@@ -207,7 +207,7 @@ void ArenaFloor::Slot6() {
                 mOffset.x = atn::atof(csv.GetNextCell());
                 mOffset.y = atn::atof(csv.GetNextCell());
                 mOffset.z = atn::atof(csv.GetNextCell());
-                mUnk104 = atn::atof(csv.GetNextCell());
+                mMoveTime = atn::atof(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());
@@ -222,17 +222,17 @@ int ArenaFloor::ScriptTrigger(ScriptParam* param) {
     case 1:
     case 2:
     case 3:
-        mUnk108 = 0.0f;
+        mMoveFrame = 0.0f;
         MovePieces(1.0f);
         StartMapGimmicks(0);
         break;
     case 4:
-        mUnk108 = mUnk104;
+        mMoveFrame = mMoveTime;
         MovePieces(0.0f);
         StartMapGimmicks(1);
         break;
     case 5:
-        mUnk108 = mUnk104;
+        mMoveFrame = mMoveTime;
         MovePieces(0.0f);
         StartMapGimmicks(0);
         break;

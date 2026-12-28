@@ -9,6 +9,8 @@
 namespace gmk {
 
 // sizeof 0x160 (allocation in 0x8041FF08). Vtable 0x8078E048.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class RoomLight : public GimmickCommon {
 public:
     // sizeof 0x54. Argument of 0x8041FED8, which gives it to every area of the maps. The two null checks in
@@ -32,11 +34,11 @@ public:
     static RoomLight* SetTask(atn::Task* parent, int id, int no);  // 0x8041FF08
 
 private:
-    float mUnkF4;           // +0xF4
-    int mUnkF8;             // +0xF8
-    LightParam mUnkFC;      // +0xFC
-    atn::Vector2 mMaxSize;  // +0x150, debug label "MaxSize"
-    atn::Vector2 mDefSize;  // +0x158
+    float mChangeTime;       // +0xF4, csv PARAM
+    int mTimer;              // +0xF8
+    LightParam mLightParam;  // +0xFC
+    atn::Vector2 mMaxSize;   // +0x150, debug label "MaxSize"
+    atn::Vector2 mDefSize;   // +0x158
 };
 
 }  // namespace gmk

@@ -45,7 +45,7 @@ void HealPoint::Slot8() {
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
     mColli.SetFlags(1);
-    mUnk560 = 0;
+    mRestartTimer = 0;
     ScriptParam param(2);
     if (mLocData == 1) {
         param.mState = 1;
@@ -57,13 +57,13 @@ void HealPoint::LoopExecute() {
     if (mState == 0) {
         Slot8();
     }
-    if (mUnk560 > 0) {
-        mUnk560--;
+    if (mRestartTimer > 0) {
+        mRestartTimer--;
     }
-    if (mState == 2 && mUnk55C == 0 && mUnk560 <= 0) {
+    if (mState == 2 && mSkillEffect == 0 && mRestartTimer <= 0) {
         StartSkillEffect();
     }
-    if (mState == 1 && mUnk55C != 0) {
+    if (mState == 1 && mSkillEffect != 0) {
         StopSkillEffect();
     }
     if (GetCurrentModel() != 0) {
@@ -140,10 +140,10 @@ bool HealPoint::Slot22() {
 }
 
 inline void HealPoint::StartSkillEffect() {
-    if (Slot22() && mUnk55C == 0) {
+    if (Slot22() && mSkillEffect == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && mSkill != 0 && SkillEffectManager::instance_ != 0) {
-            mUnk55C = SkillEffectManager::instance_->Play(
+            mSkillEffect = SkillEffectManager::instance_->Play(
                 mSkill, player, player, mPosition, mRotation, 1.0f,
                 boost::bind(&HealPoint::OnEndSkillEffect, this, _1));
         }
@@ -151,15 +151,15 @@ inline void HealPoint::StartSkillEffect() {
 }
 
 inline void HealPoint::StopSkillEffect() {
-    mUnk560 = 0;
-    if (mUnk55C != 0) {
-        mUnk55C->Finish();
+    mRestartTimer = 0;
+    if (mSkillEffect != 0) {
+        mSkillEffect->Finish();
     }
 }
 
 void HealPoint::OnEndSkillEffect(SkillEffect*) {
-    mUnk55C = 0;
-    mUnk560 = 5;
+    mSkillEffect = 0;
+    mRestartTimer = 5;
 }
 
 atn::Model* HealPoint::GetCurrentModel() {

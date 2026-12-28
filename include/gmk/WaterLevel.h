@@ -9,20 +9,22 @@
 namespace gmk {
 
 // sizeof 0x890 (allocation in 0x8042E36C). Vtable 0x8078EAD8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class WaterLevel : public GimmickCommon {
 public:
     WaterLevel(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(8, 0x20),
-          mUnk848(0.0f),
-          mUnk84C(0.0f),
-          mUnk850(0.0f),
+          mColliBoxOffsetX(0.0f),
+          mColliBoxOffsetY(0.0f),
+          mColliBoxOffsetZ(0.0f),
           mUnk854(0.0f),
           mUnk858(0.0f),
           mUnk85C(0.0f),
-          mUnk860(0.0f, 0.0f, 0.0f),
-          mUnk878(0),
-          mUnk87C(-1) {
+          mColliBoxHalfSize(0.0f, 0.0f, 0.0f),
+          mHasReflectPlane(0),
+          mReflectPlaneNode(-1) {
         mState = 0;
     }
     virtual ~WaterLevel();
@@ -43,34 +45,34 @@ public:
 private:
     // Inlined in LoopExecute, which the order of the stack shows. The name is descriptive.
     void UpdateColli() {
-        const atn::Matrix3x4* mtx = mModel.GetNodeMatrix(mUnk87C);
+        const atn::Matrix3x4* mtx = mModel.GetNodeMatrix(mReflectPlaneNode);
         atn::Vector3 pos;
-        pos = mUnk4C4;
+        pos = mBasePosition;
         if (mtx != 0) {
             pos = mtx->GetTranslation();
         }
-        pos.x += mUnk848;
-        pos.y += mUnk84C;
-        pos.z += mUnk850;
-        mColli.SetBox(pos, mRotation, mUnk860);
+        pos.x += mColliBoxOffsetX;  // csv COLLI_BOX
+        pos.y += mColliBoxOffsetY;  // csv COLLI_BOX
+        pos.z += mColliBoxOffsetZ;  // csv COLLI_BOX
+        mColli.SetBox(pos, mRotation, mColliBoxHalfSize);
         mColli.SetFlags(1);
     }
 
-    atn::Model mModel;     // +0xF4
-    atn::Vector3 mUnk4C4;  // +0x4C4
-    atn::ColliBox mColli;  // +0x4D0
-    float mUnk848;         // +0x848
-    float mUnk84C;         // +0x84C
-    float mUnk850;         // +0x850
-    float mUnk854;         // +0x854
-    float mUnk858;         // +0x858
-    float mUnk85C;         // +0x85C
-    atn::Vector3 mUnk860;  // +0x860
-    atn::EfpFile mEfp;     // +0x86C
-    int mUnk878;           // +0x878
-    int mUnk87C;           // +0x87C, node number, -1
-    atn::Vector3 mUnk880;  // +0x880
-    float mUnk88C;         // +0x88C
+    atn::Model mModel;                 // +0xF4
+    atn::Vector3 mBasePosition;        // +0x4C4
+    atn::ColliBox mColli;              // +0x4D0
+    float mColliBoxOffsetX;            // +0x848, csv COLLI_BOX
+    float mColliBoxOffsetY;            // +0x84C, csv COLLI_BOX
+    float mColliBoxOffsetZ;            // +0x850, csv COLLI_BOX
+    float mUnk854;                     // +0x854
+    float mUnk858;                     // +0x858
+    float mUnk85C;                     // +0x85C
+    atn::Vector3 mColliBoxHalfSize;    // +0x860, csv COLLI_BOX
+    atn::EfpFile mEfp;                 // +0x86C
+    int mHasReflectPlane;              // +0x878
+    int mReflectPlaneNode;             // +0x87C, node number, -1, csv REFLECT_PLANE
+    atn::Vector3 mReflectPlaneNormal;  // +0x880, csv REFLECT_PLANE
+    float mReflectPlaneDistance;       // +0x88C, csv REFLECT_PLANE
 };
 
 }  // namespace gmk

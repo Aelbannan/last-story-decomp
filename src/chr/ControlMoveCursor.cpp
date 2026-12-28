@@ -12,17 +12,17 @@
 namespace chr {
 
 ControlMoveCursor::ControlMoveCursor(CharaTask* owner)
-    : ControlBase(owner), mUnk08(owner->mPosition), mUnk14(owner->mPosition), mUnk20(0.0f), mUnk24(false) {}
+    : ControlBase(owner), mCursorPosition(owner->mPosition), mBasePosition(owner->mPosition), mCursorSpeed(0.0f), mMoveByCamera(false) {}
 
-void ControlMoveCursor::fn_801C3458(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
-    if (mUnk24) {
-        fn_801C3944(a, minLength, maxLength, sectorAngle);
+void ControlMoveCursor::MoveCursor(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+    if (mMoveByCamera) {
+        MoveCursorByCamera(a, minLength, maxLength, sectorAngle);
     } else {
-        fn_801C346C(a, minLength, maxLength, sectorAngle);
+        MoveCursorByStick(a, minLength, maxLength, sectorAngle);
     }
 }
 
-void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     atn::Vector3 stick;
     stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
@@ -35,35 +35,35 @@ void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float minLength, float 
         rotation.y = cameraAngle - rotation.y;
         float rate = (length - 0.4f) / 0.6f;
         rate = MIN(1.0f, rate * rate);
-        if (mUnk20 < 4.0f) {
-            mUnk20 += 0.4f;
-            if (mUnk20 > 4.0f) {
-                mUnk20 = 4.0f;
+        if (mCursorSpeed < 4.0f) {
+            mCursorSpeed += 0.4f;
+            if (mCursorSpeed > 4.0f) {
+                mCursorSpeed = 4.0f;
             }
         }
-        float speed = rate * mUnk20;
+        float speed = rate * mCursorSpeed;
         atn::Vector3 move(0.0f, 0.0f, speed);
         move.Transform(atn::RotMatrixY(rotation.y));
-        atn::Vector3 offset = mUnk08 + move;
-        offset -= mUnk14;
+        atn::Vector3 offset = mCursorPosition + move;
+        offset -= mBasePosition;
         if (offset.GetLength() > minLength) {
-            mUnk08 += move;
+            mCursorPosition += move;
         } else {
-            move = mUnk08 + move - mUnk14;
+            move = mCursorPosition + move - mBasePosition;
             move.y = 0.0f;
             move.Normalize();
-            mUnk08 = move * (0.00001f + minLength) + mUnk14;
+            mCursorPosition = move * (0.00001f + minLength) + mBasePosition;
         }
-        mUnk08.y = mUnk14.y;
-        if (a != 0 && (a->mUnk00 - mUnk08).GetLengthXZ() < a->mUnk0C) {
-            mUnk08.y += a->mUnk10;
+        mCursorPosition.y = mBasePosition.y;
+        if (a != 0 && (a->mPosition - mCursorPosition).GetLengthXZ() < a->mRadius) {
+            mCursorPosition.y += a->mHeight;
         }
-        move = mUnk08 - mUnk14;
+        move = mCursorPosition - mBasePosition;
         if (maxLength < move.GetLength()) {
             move.Normalize();
-            mUnk08 = mUnk14 + move * maxLength;
+            mCursorPosition = mBasePosition + move * maxLength;
         }
-        move = mUnk08 - mUnk14;
+        move = mCursorPosition - mBasePosition;
         float distance = move.GetLength();
         if (distance > 0.0f) {
             move.Normalize();
@@ -85,18 +85,18 @@ void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float minLength, float 
                 }
                 move.Set(0.0f, 0.0f, distance * atn::math::Cos(difference));
                 move.Transform(atn::RotMatrixY(angle));
-                mUnk08 = mUnk14 + move;
+                mCursorPosition = mBasePosition + move;
             }
         }
         atn::Vector3 ownerRotation(mOwner->GetDirection());
         ownerRotation.y = atn::GetRotationFromDirection(move).y;
         mOwner->SetRotation(ownerRotation);
     } else {
-        mUnk20 = 0.0f;
+        mCursorSpeed = 0.0f;
     }
 }
 
-void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     GameCamera& camera = GameTask::instance_->GetCamera();
     if (camera.GetMode() != 4 || camera.GetMode() != camera.GetPrevMode()) {
         return;
@@ -106,16 +106,16 @@ void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float minLength, float 
     atn::Vector3 position = mOwner->GetNearestViewRayPoint();
     atn::ColliEntry entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * maxLength, 4, mOwner->GetColliCapsule(), 0)) {
-        mUnk08 = entry.mContact;
+        mCursorPosition = entry.mContact;
     } else {
-        mUnk08 = position + direction * maxLength;
+        mCursorPosition = position + direction * maxLength;
     }
     atn::Vector3 forward = camera.GetCamera().GetDirection();
     forward.y = 0.0f;
     mOwner->SetRotation(atn::GetRotationFromDirection(forward));
 }
 
-bool ControlMoveCursor::fn_801C3D1C() const {
+bool ControlMoveCursor::IsOverheadClear() const {
     atn::Vector3 start = mOwner->mPosition;
     atn::Vector3 end = mOwner->mPosition;
     start.y += 5.0f;

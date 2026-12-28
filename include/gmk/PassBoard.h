@@ -12,6 +12,8 @@ class ModelInstance;
 namespace gmk {
 
 // sizeof 0x928 (allocation in 0x8042D628). Vtable 0x8078EA40.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class PassBoard : public GimmickCommon {
 public:
     // A blade of the trap, found by its name in the map. sizeof 0x08. The name is descriptive.
@@ -42,17 +44,17 @@ public:
     static PassBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042D628
 
 private:
-    atn::Model mModel;         // +0xF4
-    atn::ColliBox mColli;      // +0x4C4
-    float mUnk83C;             // +0x83C
-    float mUnk840;             // +0x840
-    float mUnk844;             // +0x844
-    float mUnk848;             // +0x848
-    float mUnk84C;             // +0x84C
-    float mUnk850;             // +0x850
-    atn::Vector3 mUnk854;      // +0x854
-    int mUnk860;               // +0x860
-    Blade mUnk864[5];          // +0x864
+    atn::Model mModel;               // +0xF4
+    atn::ColliBox mColli;            // +0x4C4
+    float mUnk83C;                   // +0x83C
+    float mUnk840;                   // +0x840
+    float mUnk844;                   // +0x844
+    float mUnk848;                   // +0x848
+    float mUnk84C;                   // +0x84C
+    float mUnk850;                   // +0x850
+    atn::Vector3 mColliBoxHalfSize;  // +0x854, csv COLLI_BOX
+    int mDistanceIndex;              // +0x860
+    Blade mBlades[5];                // +0x864
     char mMaterialName[2][64];  // +0x88C, material names
     float mDistance[5];        // +0x90C
     float mUnk920;             // +0x920

@@ -21,7 +21,7 @@ static const atn::Vector3 sUnk807C7BD0(3.882f, 98.679f, 10.846f);
 namespace chr {
 
 ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
-    : ControlBase(owner), mUnk08(ball), mUnk0C(true), mUnk0D(false), mUnk0E(false) {
+    : ControlBase(owner), mBall(ball), mAimNext(true), mRequested(false), mPending(false) {
     mOwner->SetCtrlModeSub(0x20);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -37,24 +37,24 @@ int ControlCannonLift::VFunc01() {
         if (lbl_8087F610 != 0) {
             bool ok = false;
             bool fail = false;
-            if (!mUnk0D) {
-                mUnk0D = true;
-                if (mUnk08->GetUnk520() == 0xFF) {
+            if (!mRequested) {
+                mRequested = true;
+                if (mBall->GetUserPlayerId() == 0xFF) {
                     gmk::ScriptParam param;
                     param.mState = 2;
-                    param.mUnk10 = mOwner;
+                    param.mChara = mOwner;
                     param.mUnk08 = -1;
-                    EventHookList::GetInstance()->Call(11, mUnk08, &param);
-                    mUnk08->SetUnk520(lbl_8087F628->GetMyId());
+                    EventHookList::GetInstance()->Call(11, mBall, &param);
+                    mBall->SetUserPlayerId(lbl_8087F628->GetMyId());
                 } else {
                     fail = true;
                 }
-                mUnk0E = true;
+                mPending = true;
             } else {
                 bool release = true;
-                int seq = mUnk08->mUnk524;
+                int seq = mBall->mPendingMessage;
                 if (seq == -2) {
-                    if (mUnk08->GetUnk520() == lbl_8087F628->GetMyId()) {
+                    if (mBall->GetUserPlayerId() == lbl_8087F628->GetMyId()) {
                         ok = true;
                     } else {
                         fail = true;
@@ -64,8 +64,8 @@ int ControlCannonLift::VFunc01() {
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        int* data = lbl_8087F610->GetPendingData(mUnk08->mUnk524);
-                        if (data != 0 && data[0] == mUnk08->GetId() && data[1] == mUnk08->GetNo()) {
+                        int* data = lbl_8087F610->GetPendingData(mBall->mPendingMessage);
+                        if (data != 0 && data[0] == mBall->GetId() && data[1] == mBall->GetNo()) {
                             ok = true;
                         } else {
                             fail = true;
@@ -75,34 +75,34 @@ int ControlCannonLift::VFunc01() {
                     }
                 }
                 if (release == true) {
-                    lbl_8087F610->ReleasePending(mUnk08->mUnk524);
-                    mUnk0E = false;
+                    lbl_8087F610->ReleasePending(mBall->mPendingMessage);
+                    mPending = false;
                 }
             }
             if (fail == true) {
-                mUnk0C = false;
+                mAimNext = false;
                 mOwner->mCannonball = 0;
                 return 1;
             }
             if (ok == true) {
-                mOwner->mCannonball = mUnk08;
+                mOwner->mCannonball = mBall;
                 gmk::ScriptParam param;
                 param.mState = 2;
-                param.mUnk10 = mOwner;
-                mUnk08->ScriptTrigger(&param);
+                param.mChara = mOwner;
+                mBall->ScriptTrigger(&param);
             }
         } else if (model->GetMotionFrame(0) >= 15.0f && mOwner->mCannonball == 0) {
-            mOwner->mCannonball = mUnk08;
+            mOwner->mCannonball = mBall;
             gmk::ScriptParam param;
             param.mState = 2;
-            param.mUnk10 = mOwner;
-            mUnk08->ScriptTrigger(&param);
+            param.mChara = mOwner;
+            mBall->ScriptTrigger(&param);
         }
     } else {
         if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().On(0x20)) {
-            mUnk0C = true;
+            mAimNext = true;
         } else {
-            mUnk0C = false;
+            mAimNext = false;
         }
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
@@ -118,7 +118,7 @@ int ControlCannonLift::VFunc01() {
 }
 
 boost::function<void()> ControlCannonLift::VFunc02() const {
-    if (mUnk0C) {
+    if (mAimNext) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_1, "", "", 0) ControlCannonTarget(mOwner));
     }
@@ -127,25 +127,25 @@ boost::function<void()> ControlCannonLift::VFunc02() const {
 
 void ControlCannonLift::VFunc05() {
     if (lbl_8087F610 != 0 && mOwner->mCannonball == 0) {
-        if (mUnk0E == true) {
-            lbl_8087F610->ReleasePending(mUnk08->mUnk524);
-            mUnk0E = false;
+        if (mPending == true) {
+            lbl_8087F610->ReleasePending(mBall->mPendingMessage);
+            mPending = false;
         }
         gmk::ScriptParam param;
         param.mState = 3;
-        param.mUnk10 = mOwner;
+        param.mChara = mOwner;
         param.mUnk08 = -1;
-        param.mUnk14 = mUnk08->GetPosition();
-        param.mUnk14.y += 2.0f;
+        param.mPosition = mBall->GetPosition();
+        param.mPosition.y += 2.0f;
         int enabled = EventHookList::GetInstance()->GetEnabled();
         EventHookList::GetInstance()->SetEnabled(1);
-        EventHookList::GetInstance()->Call(11, mUnk08, &param);
+        EventHookList::GetInstance()->Call(11, mBall, &param);
         EventHookList::GetInstance()->SetEnabled(enabled);
     }
 }
 
 ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& target, float radius)
-    : ControlBase(owner), mUnk08(target), mUnk14(radius) {
+    : ControlBase(owner), mTargetPosition(target), mRadius(radius) {
     mOwner->SetCtrlModeSub(0x22);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -165,11 +165,11 @@ int ControlCannonThrow::VFunc01() {
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
-                if ((pos - mUnk08).GetLength() < mUnk14) {
+                if ((pos - mTargetPosition).GetLength() < mRadius) {
                     gmk::ScriptParam param;
                     param.mState = 6;
-                    param.mUnk14 = pos;
-                    param.mUnk10 = mOwner;
+                    param.mPosition = pos;
+                    param.mChara = mOwner;
                     param.mUnk04 = 50;
                     mOwner->GetCannonball()->ScriptTrigger(&param);
                     mOwner->mCannonball = 0;
@@ -179,9 +179,9 @@ int ControlCannonThrow::VFunc01() {
         }
         gmk::ScriptParam param;
         param.mState = 5;
-        param.mUnk10 = mOwner;
-        param.mUnk14 = mUnk08;
-        mOwner->GetCannonball()->SetUnk520(0xFF);
+        param.mChara = mOwner;
+        param.mPosition = mTargetPosition;
+        mOwner->GetCannonball()->SetUserPlayerId(0xFF);
         mOwner->GetCannonball()->ScriptTrigger(&param);
         mOwner->mCannonball = 0;
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -194,7 +194,7 @@ int ControlCannonThrow::VFunc01() {
         if (queen != 0 && queen->IsEating()) {
             atn::Vector3 pos =
                 queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
-            if ((pos - mUnk08).GetLength() < mUnk14) {
+            if ((pos - mTargetPosition).GetLength() < mRadius) {
                 queen->mUnk1544 = 1;
             }
         }
@@ -202,18 +202,18 @@ int ControlCannonThrow::VFunc01() {
     return 0;
 }
 
-ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(owner), mUnk2C(0) {
+ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(owner), mThrowNext(0) {
     mOwner->SetCtrlModeSub(0x21);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mUnk08 = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;
-    mUnk28 = mOwner->GetCannonball()->fn_803FB830();
+    mCursorPosition = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;
+    mRadius = mOwner->GetCannonball()->GetExplodeRadius();
     mOwner->SetSkill(0);
-    mOwner->mSkillPlace.mTarget = mUnk08;
-    mOwner->mSkillPlace.mRadius = mUnk28;
+    mOwner->mSkillPlace.mTarget = mCursorPosition;
+    mOwner->mSkillPlace.mRadius = mRadius;
 }
 
 int ControlCannonTarget::VFunc01() {
@@ -226,16 +226,16 @@ int ControlCannonTarget::VFunc01() {
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->IsEating()) {
-                param.mUnk00 = queen->GetPosition();
-                param.mUnk0C = mUnk28;
-                param.mUnk10 = sUnk807C7BD0.y;
+                param.mPosition = queen->GetPosition();
+                param.mRadius = mRadius;
+                param.mHeight = sUnk807C7BD0.y;
                 hasQueen = true;
             }
         }
         if (hasQueen) {
-            fn_801C3458(&param, 30.0f, 450.0f, 2.0f * (float)M_PI);
+            MoveCursor(&param, 30.0f, 450.0f, 2.0f * (float)M_PI);
         } else {
-            fn_801C3458(0, 30.0f, 450.0f, 2.0f * (float)M_PI);
+            MoveCursor(0, 30.0f, 450.0f, 2.0f * (float)M_PI);
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
@@ -244,13 +244,13 @@ int ControlCannonTarget::VFunc01() {
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
-                if ((pos - mUnk08).GetLength() < mUnk28) {
+                if ((pos - mCursorPosition).GetLength() < mRadius) {
                     queen->mUnk1544 = 1;
                 }
             }
         }
         if (Config::Order()->GetKeyInput().Press(0x21)) {
-            mUnk2C = 1;
+            mThrowNext = 1;
             result = 1;
         } else if (Config::Order()->GetKeyInput().Press(0x1F)) {
             mOwner->fn_801750FC();
@@ -258,13 +258,13 @@ int ControlCannonTarget::VFunc01() {
         }
     }
     mOwner->SetSkill(0);
-    mOwner->mSkillPlace.mTarget = mUnk08;
-    mOwner->mSkillPlace.mRadius = mUnk28;
+    mOwner->mSkillPlace.mTarget = mCursorPosition;
+    mOwner->mSkillPlace.mRadius = mRadius;
     return result;
 }
 
 boost::function<void()> ControlCannonTarget::VFunc02() const {
-    if (mUnk2C != 0) {
+    if (mThrowNext != 0) {
         return boost::bind(&CharaTask::StartCannonThrow, mOwner);
     }
     return ControlBase::VFunc02();

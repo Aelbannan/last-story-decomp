@@ -42,7 +42,7 @@ FlamingArrow* FlamingArrow::SetTask(atn::Task* parent, const gs::GimmickPoint* p
     return 0;
 }
 
-FlamingArrow::Arrow::Arrow() : mModel(0, 1), mUnk3D0(0) {}
+FlamingArrow::Arrow::Arrow() : mModel(0, 1), mState(0) {}
 
 FlamingArrow::Arrow::~Arrow() {}
 
@@ -124,7 +124,7 @@ void FlamingArrow::Slot8() {}
 
 FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
     for (unsigned int i = 0; i < 8; i++) {
-        if (mArrows[i].mUnk3D0 == 0) {
+        if (mArrows[i].mState == 0) {
             return &mArrows[i];
         }
     }
@@ -136,14 +136,14 @@ void FlamingArrow::LoopExecute() {
         return;
     }
     for (unsigned int i = 0; i < 8; i++) {
-        if (mArrows[i].mUnk3D0 == 1) {
-            mArrows[i].mUnk3E0.y += Config::Order()->GetGravity();
-            atn::Vector3 start(mArrows[i].mUnk3D4);
-            atn::Vector3 end(mArrows[i].mUnk3D4 + mArrows[i].mUnk3E0);
+        if (mArrows[i].mState == 1) {
+            mArrows[i].mVelocity.y += Config::Order()->GetGravity();
+            atn::Vector3 start(mArrows[i].mPosition);
+            atn::Vector3 end(mArrows[i].mPosition + mArrows[i].mVelocity);
             atn::ColliEntry entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000004, 0, 0) != 0) {
-                mArrows[i].mUnk3D4 = entry.mContact;
-                mArrows[i].mUnk3D0 = 2;
+                mArrows[i].mPosition = entry.mContact;
+                mArrows[i].mState = 2;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
                 atn::Vector3 hitPos(entry.mContact);
@@ -164,41 +164,41 @@ void FlamingArrow::LoopExecute() {
                     "SE_DG013_001_2",
                     "SE_DG013_001_3",
                 };
-                atn::SoundHandle se = atn::SE::Play(sUnk80752F18[rand() % 3], mArrows[i].mUnk3D4, 1.0f, 0, -1);
+                atn::SoundHandle se = atn::SE::Play(sUnk80752F18[rand() % 3], mArrows[i].mPosition, 1.0f, 0, -1);
                 if (atn::SoundManager::Order() != 0) {
                     se.SetPitch(atn::SoundManager::Order()->GetRandomPitch(), 0);
                 }
             } else {
-                mArrows[i].mUnk3D4 = end;
+                mArrows[i].mPosition = end;
             }
-            atn::Vector3 rot = atn::GetRotationFromDirection(mArrows[i].mUnk3E0);
-            atn::Matrix3x4 mtx = atn::TransMatrix(mArrows[i].mUnk3D4);
+            atn::Vector3 rot = atn::GetRotationFromDirection(mArrows[i].mVelocity);
+            atn::Matrix3x4 mtx = atn::TransMatrix(mArrows[i].mPosition);
             mtx.Rotate(rot);
             mArrows[i].mModel.SetMatrix(mtx);
             mArrows[i].mModel.CalcMatrixStack(0);
-        } else if (mArrows[i].mUnk3D0 == 2) {
+        } else if (mArrows[i].mState == 2) {
             mArrows[i].mModel.UpdateMotion(1);
             mArrows[i].mModel.CalcMatrixStack(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= mArrows[i].mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 1, 1);
-                mArrows[i].mUnk3D0 = 3;
+                mArrows[i].mState = 3;
             }
-        } else if (mArrows[i].mUnk3D0 == 3) {
+        } else if (mArrows[i].mState == 3) {
             atn::Color color = mArrows[i].mModel.fn_80417F14();
             color.r = MAX(0.0f, color.r - 0.02f);
             color.g = MAX(0.0f, color.g - 0.02f);
             color.b = MAX(0.0f, color.b - 0.02f);
             mArrows[i].mModel.fn_80417F1C(color);
             if (color.r <= 0.001f) {
-                mArrows[i].mUnk3D0 = 0;
+                mArrows[i].mState = 0;
             }
         }
     }
-    mUnkF8++;
-    if (mUnkF8 <= mPoint->mIntParams[2]) {
+    mShootTimer++;
+    if (mShootTimer <= mPoint->mIntParams[2]) {
         return;
     }
-    mUnkF8 = 0;
+    mShootTimer = 0;
     Arrow* arrow = FindFreeArrow();
     if (arrow == 0) {
         return;
@@ -240,14 +240,14 @@ void FlamingArrow::LoopExecute() {
         direction = target - mPoint->mPosition;
         direction.Normalize();
     }
-    arrow->mUnk3D0 = 1;
-    arrow->mUnk3D4 = mPoint->mPosition;
-    arrow->mUnk3E0 = direction * speed;
+    arrow->mState = 1;
+    arrow->mPosition = mPoint->mPosition;
+    arrow->mVelocity = direction * speed;
     arrow->mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
     arrow->mModel.SetMotionSpeed(0, 0.0f);
     arrow->mModel.UpdateMotion(1);
-    atn::Vector3 rot = atn::GetRotationFromDirection(arrow->mUnk3E0);
-    atn::Matrix3x4 mtx = atn::TransMatrix(arrow->mUnk3D4);
+    atn::Vector3 rot = atn::GetRotationFromDirection(arrow->mVelocity);
+    atn::Matrix3x4 mtx = atn::TransMatrix(arrow->mPosition);
     mtx.Rotate(rot);
     arrow->mModel.SetMatrix(mtx);
     arrow->mModel.CalcMatrixStack(0);
@@ -259,7 +259,7 @@ void FlamingArrow::LoopExecute() {
 void FlamingArrow::Draw() {
     if (Slot22()) {
         for (unsigned int i = 0; i < 8; i++) {
-            if (mArrows[i].mUnk3D0 != 0) {
+            if (mArrows[i].mState != 0) {
                 mArrows[i].mModel.DrawRegister();
             }
         }

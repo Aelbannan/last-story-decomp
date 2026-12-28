@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80782260.
 class ControlSitting : public ControlBase {
 public:
@@ -16,11 +18,11 @@ public:
 private:
     bool IsStickFront() const;  // removed by the linker, the name is descriptive
 
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
-    atn::Vector3 mUnk2C;  // +0x2C
-    int mUnk38;           // +0x38, starts at 8
+    atn::Vector3 mStartPosition;  // +0x08
+    atn::Vector3 mSeatPosition;   // +0x14
+    atn::Vector3 mStartRotation;  // +0x20
+    atn::Vector3 mSeatRotation;   // +0x2C
+    int mTimer;                   // +0x38, starts at 8
 };
 
 }  // namespace chr

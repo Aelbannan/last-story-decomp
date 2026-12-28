@@ -44,7 +44,7 @@ bool Leaf::Query() {
                 return false;
             }
         }
-        fn_80400D08();
+        InitPieces();
         return true;
     }
     return false;
@@ -52,31 +52,31 @@ bool Leaf::Query() {
 
 inline void Leaf::UpdateInstance(int index) {
     mPieces[index].mInstance->UpdateLod();
-    atn::Matrix3x4 rotation = atn::EulerMatrix(mPieces[index].mUnk10);
+    atn::Matrix3x4 rotation = atn::EulerMatrix(mPieces[index].mRotation);
     atn::Matrix3x4 scale = atn::ScaleMatrix(atn::Vector3(2.0f, 2.0f, 2.0f));
     atn::Matrix3x4 world = rotation * scale;
-    world.SetTranslation(mPosition.x + mPieces[index].mUnk04.x, mPosition.y + mPieces[index].mUnk04.y,
-                         mPosition.z + mPieces[index].mUnk04.z);
+    world.SetTranslation(mPosition.x + mPieces[index].mOffset.x, mPosition.y + mPieces[index].mOffset.y,
+                         mPosition.z + mPieces[index].mOffset.z);
     mPieces[index].mInstance->SetMatrix(world);
 }
 
 void Leaf::LoopExecute() {
-    switch (mUnkF4) {
+    switch (mLeafState) {
     case 0:
-        fn_80400D08();
+        InitPieces();
         break;
     case 1: {
         typedef void (Leaf::*TypeFunc)();
         static const TypeFunc sTypeFuncs[3] = {
-            &Leaf::fn_8040161C,
+            &Leaf::UpdateWind,
             &Leaf::fn_80402764,
-            &Leaf::fn_80401BF0,
+            &Leaf::UpdateChara,
         };
         if (0 <= mType && mType < 3) {
             (this->*sTypeFuncs[mType])();
         }
-        float vel = mUnk10C - 0.03f;
-        mUnk10C = vel < mWindVel ? mWindVel : vel;
+        float vel = mCurrentWindVel - 0.03f;
+        mCurrentWindVel = vel < mWindVel ? mWindVel : vel;
         break;
     }
     default:
@@ -103,7 +103,7 @@ void Leaf::Draw() {
     }
 }
 
-void Leaf::fn_80400D08() {
+void Leaf::InitPieces() {
     atn::Matrix3x4 mtx;
     mtx.SetIdentity();
     mtx.Rotate(mRotation);
@@ -112,30 +112,30 @@ void Leaf::fn_80400D08() {
     int i;
     for (i = 0; i < mNumLeaf; i++) {
         float angle = atn::math::DegreeToRadian((float)(rand() % 361));
-        mPieces[i].mUnk04 = atn::Vector3(
+        mPieces[i].mOffset = atn::Vector3(
             atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)),
             (float)(rand() % (int)mSize) - mSize / 2.0f,
             atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)));
-        mPieces[i].mUnk10 = atn::Vector3(0.0f, 0.0f, 0.0f);
-        mPieces[i].mUnk1C = 0.0f;
-        mPieces[i].mUnk20 = 0.0f;
-        mPieces[i].mUnk24 = 0.0f;
+        mPieces[i].mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
+        mPieces[i].mBlowDirX = 0.0f;
+        mPieces[i].mBlowDirZ = 0.0f;
+        mPieces[i].mBlowSpeed = 0.0f;
     }
 
     if (mType != 2) {
         for (i = 0; i < mNumLeaf; i++) {
             float angle = atn::math::DegreeToRadian((float)(rand() % 361));
-            mPieces[i].mUnk04.x =
+            mPieces[i].mOffset.x =
                 atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)) +
                 mWindDir.x * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mUnk04.y = mWindDir.y * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mUnk04.z =
+            mPieces[i].mOffset.y = mWindDir.y * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.z =
                 atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)) +
                 mWindDir.z * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
         }
     }
 
-    mUnkF4 = 1;
+    mLeafState = 1;
 }
 
 void Leaf::Slot6() {
@@ -155,9 +155,9 @@ void Leaf::Slot6() {
         } else if (strcmp(token, "PARAM") == 0) {
             mType = atoi(csv.GetNextCell());
             mNumLeaf = atoi(csv.GetNextCell());
-            mWindVel = mUnk10C = atn::atof(csv.GetNextCell());
+            mWindVel = mCurrentWindVel = atn::atof(csv.GetNextCell());
             if (mType == 1) {
-                mWindVel = mUnk10C = 2.0f;
+                mWindVel = mCurrentWindVel = 2.0f;
             }
             mFlowLength = atn::atof(csv.GetNextCell());
             mSize = atn::atof(csv.GetNextCell());
@@ -174,156 +174,156 @@ void Leaf::Slot6() {
 
 Leaf::Piece::Piece() : mInstance(0) {}
 
-void Leaf::fn_8040161C() {
+void Leaf::UpdateWind() {
     static unsigned int sUnk8087DF5C = 1;
     if (sUnk8087DF5C != 1) {
         return;
     }
 
     for (int i = 0; i < mNumLeaf; i++) {
-        float speed = 10.0f * (mUnk10C / 30.0f) * (0.8f * ((float)(rand() % 1001) / 1000.0f)) + mUnk120;
-        mPieces[i].mUnk04 += mWindDir * speed;
+        float speed = 10.0f * (mCurrentWindVel / 30.0f) * (0.8f * ((float)(rand() % 1001) / 1000.0f)) + mGustVel;
+        mPieces[i].mOffset += mWindDir * speed;
 
-        atn::Vector3 diff = mPosition - (mPosition + mPieces[i].mUnk04);
+        atn::Vector3 diff = mPosition - (mPosition + mPieces[i].mOffset);
         if (diff.GetSquareLength() > mFlowLength * mFlowLength) {
             float angle = atn::math::DegreeToRadian((float)(rand() % 361));
-            mPieces[i].mUnk04.x = atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mUnk04.y = mSize * ((float)(rand() % 1001) / 1000.0f);
-            mPieces[i].mUnk04.z = atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.x = atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.y = mSize * ((float)(rand() % 1001) / 1000.0f);
+            mPieces[i].mOffset.z = atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
         }
 
-        if (mType == 1 || mPieces[i].mUnk04.y > 0.0f) {
-            mPieces[i].mUnk04.y += -0.1f * (float)(rand() % 10);
+        if (mType == 1 || mPieces[i].mOffset.y > 0.0f) {
+            mPieces[i].mOffset.y += -0.1f * (float)(rand() % 10);
         }
         if (mType != 1) {
-            mPieces[i].mUnk04.y += speed * (0.5f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.y += speed * (0.5f * ((float)(rand() % 1001) / 1000.0f));
         }
 
-        mPieces[i].mUnk10.x += 0.1f * (float)(rand() % 20) + mUnk10C;
-        mPieces[i].mUnk10.y += 0.1f * (float)(rand() % 20) + mUnk10C;
-        mPieces[i].mUnk10.z += 0.1f * (float)(rand() % 20) + mUnk10C;
+        mPieces[i].mRotation.x += 0.1f * (float)(rand() % 20) + mCurrentWindVel;
+        mPieces[i].mRotation.y += 0.1f * (float)(rand() % 20) + mCurrentWindVel;
+        mPieces[i].mRotation.z += 0.1f * (float)(rand() % 20) + mCurrentWindVel;
     }
 
     if (rand() % 100 == 0) {
-        mUnk10C += 0.1f;
+        mCurrentWindVel += 0.1f;
     }
 
-    if (mUnk128 > 0) {
-        mUnk128--;
-        if (mUnk120 < mUnk124) {
-            mUnk120 += mUnk124 / 30.0f;
+    if (mGustTimer > 0) {
+        mGustTimer--;
+        if (mGustVel < mGustVelMax) {
+            mGustVel += mGustVelMax / 30.0f;
         }
-    } else if (mUnk120 > 0.0f) {
-        mUnk120 *= 0.95f;
-        if (mUnk120 < 0.01f) {
-            mUnk120 = 0.0f;
+    } else if (mGustVel > 0.0f) {
+        mGustVel *= 0.95f;
+        if (mGustVel < 0.01f) {
+            mGustVel = 0.0f;
         }
     }
 }
 
-void Leaf::fn_80401BF0() {
+void Leaf::UpdateChara() {
     if (PlayerManager::instance_ != 0) {
-        fn_80401E50(PlayerManager::instance_->GetCharaTop());
+        BlowPieces(PlayerManager::instance_->GetCharaTop());
     }
     if (FriendManager::instance_ != 0) {
         for (PlayerTask* p = FriendManager::instance_->GetFriendTop(); p != 0; p = p->GetNext()) {
             if (p->IsUnkD()) {
-                fn_80401E50(p);
+                BlowPieces(p);
             }
         }
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* p = EnemyManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
             if (p->IsUnkD()) {
-                fn_80401E50(p);
+                BlowPieces(p);
             }
         }
     }
     if (NpcManager::instance_ != 0) {
         for (NpcTask* p = NpcManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
             if (p->IsUnkD()) {
-                fn_80401E50(p);
+                BlowPieces(p);
             }
         }
     }
-    fn_804023E0();
+    MovePieces();
 }
 
-void Leaf::fn_80401E50(CharaTask* chara) {
+void Leaf::BlowPieces(CharaTask* chara) {
     bool isAttack = (chara->mCtrlMode == 6 && chara->mCtrlModeSub >= 4 && chara->mCtrlModeSub < 12);
     isAttack &= (chara->mActionMode == 1);
     isAttack &= chara->fn_80158CA4();
 
     for (int i = 0; i < mNumLeaf; i++) {
-        atn::Vector2 diff((mPosition.x + mPieces[i].mUnk04.x) - chara->mPosition.x,
-                          (mPosition.z + mPieces[i].mUnk04.z) - chara->mPosition.z);
+        atn::Vector2 diff((mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x,
+                          (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z);
         float lenSq = diff.x * diff.x + diff.y * diff.y;
         if (lenSq < 9.0f) {
             float dist = (float)sqrt(lenSq);
-            mPieces[i].mUnk1C = (mPosition.x + mPieces[i].mUnk04.x) - chara->mPosition.x;
-            mPieces[i].mUnk20 = (mPosition.z + mPieces[i].mUnk04.z) - chara->mPosition.z;
+            mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x;
+            mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z;
             Piece& piece = mPieces[i];
-            float inv = 1.0f / (float)sqrt(piece.mUnk1C * piece.mUnk1C + piece.mUnk20 * piece.mUnk20);
-            piece.mUnk1C *= inv;
-            piece.mUnk20 *= inv;
-            mPieces[i].mUnk24 = (1.0f - dist / 3.0f) * (1.9f * ((float)(rand() % 1001) / 1000.0f));
+            float inv = 1.0f / (float)sqrt(piece.mBlowDirX * piece.mBlowDirX + piece.mBlowDirZ * piece.mBlowDirZ);
+            piece.mBlowDirX *= inv;
+            piece.mBlowDirZ *= inv;
+            mPieces[i].mBlowSpeed = (1.0f - dist / 3.0f) * (1.9f * ((float)(rand() % 1001) / 1000.0f));
         } else if (isAttack) {
-            diff.x = (mPosition.x + mPieces[i].mUnk04.x) -
+            diff.x = (mPosition.x + mPieces[i].mOffset.x) -
                      (chara->mPosition.x +
                       chara->GetFront().x * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
-            diff.y = (mPosition.z + mPieces[i].mUnk04.z) -
+            diff.y = (mPosition.z + mPieces[i].mOffset.z) -
                      (chara->mPosition.z +
                       chara->GetFront().z * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
             float lenSq2 = diff.x * diff.x + diff.y * diff.y;
             if (lenSq2 < 225.0f) {
                 float dist = (float)sqrt(lenSq2);
-                mPieces[i].mUnk1C = (mPosition.x + mPieces[i].mUnk04.x) - chara->mPosition.x;
-                mPieces[i].mUnk20 = (mPosition.z + mPieces[i].mUnk04.z) - chara->mPosition.z;
-                float inv = 1.0f / (float)sqrt(mPieces[i].mUnk1C * mPieces[i].mUnk1C +
-                                               mPieces[i].mUnk20 * mPieces[i].mUnk20);
-                mPieces[i].mUnk1C = (inv * mPieces[i].mUnk1C) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
-                mPieces[i].mUnk20 = (inv * mPieces[i].mUnk20) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
-                mPieces[i].mUnk24 = (1.0f - dist / 15.0f) * (2.5f * ((float)(rand() % 1001) / 1000.0f));
+                mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x;
+                mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z;
+                float inv = 1.0f / (float)sqrt(mPieces[i].mBlowDirX * mPieces[i].mBlowDirX +
+                                               mPieces[i].mBlowDirZ * mPieces[i].mBlowDirZ);
+                mPieces[i].mBlowDirX = (inv * mPieces[i].mBlowDirX) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
+                mPieces[i].mBlowDirZ = (inv * mPieces[i].mBlowDirZ) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
+                mPieces[i].mBlowSpeed = (1.0f - dist / 15.0f) * (2.5f * ((float)(rand() % 1001) / 1000.0f));
             }
         }
     }
 }
 
-void Leaf::fn_804023E0() {
+void Leaf::MovePieces() {
     for (int i = 0; i < mNumLeaf; i++) {
-        if (mPieces[i].mUnk24 > 0.1f || mPieces[i].mUnk04.y > 0.01f) {
-            mPieces[i].mUnk04.x +=
-                (mPieces[i].mUnk1C * mPieces[i].mUnk24) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
-            mPieces[i].mUnk04.z +=
-                (mPieces[i].mUnk20 * mPieces[i].mUnk24) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
-            mPieces[i].mUnk04.y += mPieces[i].mUnk24;
-            float v = mPieces[i].mUnk24 - 0.1f;
-            mPieces[i].mUnk24 = v < 0.0f ? 0.01f : v;
-            mPieces[i].mUnk10.x += mPieces[i].mUnk04.y;
-            mPieces[i].mUnk10.y += mPieces[i].mUnk04.y;
-            mPieces[i].mUnk10.z += mPieces[i].mUnk04.y;
+        if (mPieces[i].mBlowSpeed > 0.1f || mPieces[i].mOffset.y > 0.01f) {
+            mPieces[i].mOffset.x +=
+                (mPieces[i].mBlowDirX * mPieces[i].mBlowSpeed) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
+            mPieces[i].mOffset.z +=
+                (mPieces[i].mBlowDirZ * mPieces[i].mBlowSpeed) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
+            mPieces[i].mOffset.y += mPieces[i].mBlowSpeed;
+            float v = mPieces[i].mBlowSpeed - 0.1f;
+            mPieces[i].mBlowSpeed = v < 0.0f ? 0.01f : v;
+            mPieces[i].mRotation.x += mPieces[i].mOffset.y;
+            mPieces[i].mRotation.y += mPieces[i].mOffset.y;
+            mPieces[i].mRotation.z += mPieces[i].mOffset.y;
         }
         if (mType == 2) {
-            mPieces[i].mUnk04.y += -0.1f * (float)(rand() % 10);
+            mPieces[i].mOffset.y += -0.1f * (float)(rand() % 10);
         }
-        if (mType != 1 && mPieces[i].mUnk04.y <= 0.0f) {
-            mPieces[i].mUnk04.y = 0.0f;
+        if (mType != 1 && mPieces[i].mOffset.y <= 0.0f) {
+            mPieces[i].mOffset.y = 0.0f;
         } else {
-            mPieces[i].mUnk04.x += mPieces[i].mUnk1C * (0.5f * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mUnk04.z += mPieces[i].mUnk20 * (0.5f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.x += mPieces[i].mBlowDirX * (0.5f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.z += mPieces[i].mBlowDirZ * (0.5f * ((float)(rand() % 1001) / 1000.0f));
         }
     }
 }
 
 void Leaf::fn_80402764() {
-    fn_8040161C();
+    UpdateWind();
 }
 
 void Leaf::Slot25(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
-    child->AddInt("state", (int*)&mUnkF4, 0, 99, 1, 0, 0);
+    child->AddInt("state", (int*)&mLeafState, 0, 99, 1, 0, 0);
     child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);

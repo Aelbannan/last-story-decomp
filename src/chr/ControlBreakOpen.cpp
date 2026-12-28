@@ -10,7 +10,7 @@
 namespace chr {
 
 ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
-    : ControlBase(owner), mUnk08(0), mGimmick(gimmick), mUnk10(20) {
+    : ControlBase(owner), mStep(0), mGimmick(gimmick), mRestPressCount(20) {
     owner->mCtrlModeSub = 0x81;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -28,26 +28,26 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
 
 int ControlBreakOpen::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    switch (mUnk08) {
+    switch (mStep) {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.SetMotion(0, 0x238, 0.0f, 1, 0, 0.1f, 1);
             gmk::ScriptParam param;
             param.mState = 2;
             mGimmick->ScriptTrigger(&param);
-            mUnk08 = 1;
+            mStep = 1;
         }
         break;
     case 1:
         GameUI::instance_->mIsEventButtonShown = 1;
         if (Config::instance_->mKeyInput.Press(0) != 0) {
-            mUnk10--;
-            if (mUnk10 <= 0) {
+            mRestPressCount--;
+            if (mRestPressCount <= 0) {
                 model.SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);
                 gmk::ScriptParam param;
                 param.mState = 3;
                 mGimmick->ScriptTrigger(&param);
-                mUnk08 = 2;
+                mStep = 2;
             }
         }
         break;
@@ -61,7 +61,7 @@ int ControlBreakOpen::VFunc01() {
 }
 
 void ControlBreakOpen::VFunc05() {
-    if (mUnk08 < 2) {
+    if (mStep < 2) {
         gmk::ScriptParam param;
         param.mState = 1;
         mGimmick->ScriptTrigger(&param);

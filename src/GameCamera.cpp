@@ -1606,7 +1606,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     if (player->mCtrlMode == 6) {
         switch (player->mCtrlModeSub) {
             case 30:
-                if (player->GetControl() && static_cast<chr::ControlMagic*>(player->GetControl())->IsUnk1D()) {
+                if (player->GetControl() && static_cast<chr::ControlMagic*>(player->GetControl())->IsMagicStarted()) {
                     disabled = 1;
                 }
                 break;

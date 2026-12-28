@@ -10,6 +10,8 @@
 
 namespace gmk {
 
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class SparkCube : public GimmickCommon {
 public:
     static SparkCube* SetTask(atn::Task* parent, int id, int no);  // 0x80426108
@@ -33,19 +35,19 @@ public:
     virtual void Slot25(atn::MindowsFolder* folder);               // 0x804275D0
     virtual void Slot26(int state);                                // 0x804274C8
 
-    // Public: mUnk920 is cleared by the code at 0x80352E44.
-    atn::Model mModel;                           // +0x0F4
-    atn::Model mModelSpark;                      // +0x4C4
-    int mHasSparkModel;                          // +0x894
-    atn::ColliObject mColli;                     // +0x898
-    float mUnk920;                               // +0x920
-    float mUnk924;                               // +0x924
-    atn::EfpFile mEfp[5];                        // +0x928
-    float mUnk964[5];                            // +0x964
-    float mUnk978[5];                            // +0x978
-    int mSkillId;                                // +0x98C
-    atn::SimpleArray<MaterialAlphaRow> mUnk990;  // +0x990
-    int mUnk998;                                 // +0x998
+    // Public: mStateFrame is cleared by the code at 0x80352E44.
+    atn::Model mModel;                             // +0x0F4
+    atn::Model mModelSpark;                        // +0x4C4
+    int mHasSparkModel;                            // +0x894
+    atn::ColliObject mColli;                       // +0x898
+    float mStateFrame;                             // +0x920
+    float mStateTime;                              // +0x924
+    atn::EfpFile mEfp[5];                          // +0x928
+    float mStateChangeFrame[5];                    // +0x964, csv STATE_CHANGE_FRAME
+    float mStateChangeFrameRand[5];                // +0x978, csv STATE_CHANGE_FRAME
+    int mSkillId;                                  // +0x98C
+    atn::SimpleArray<MaterialAlphaRow> mMatAlpha;  // +0x990
+    int mIsHidden;                                 // +0x998
 };
 
 } // namespace gmk

@@ -22,14 +22,14 @@ ControlInteractionBase::ControlInteractionBase(CharaTask* owner, int action, int
 int ControlInteractionBase::VFunc01() {
     CharaTask* owner = mOwner;
     atn::Model& model = owner->mModel;
-    if (mUnk08 > 0) {
-        mUnk08--;
-        float rate = (float)mUnk08 / 3.0f;
-        owner->SetPosition(atn::Lerp(mUnk0C, mUnk18, rate));
-        mUnk0C += mUnk24 * mUnk3C;
-        mUnk18 += mUnk24 * mUnk3C;
+    if (mBlendTimer > 0) {
+        mBlendTimer--;
+        float rate = (float)mBlendTimer / 3.0f;
+        owner->SetPosition(atn::Lerp(mStartPosition, mPrevPosition, rate));
+        mStartPosition += mDirection * mSpeed;
+        mPrevPosition += mDirection * mSpeed;
     }
-    mOwner->SetPosition(mOwner->GetPosition() + mUnk24 * mUnk3C);
+    mOwner->SetPosition(mOwner->GetPosition() + mDirection * mSpeed);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
@@ -40,13 +40,13 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
     atn::Vector3 dir = end - start;
     dir.GetLength();
     dir.Normalize();
-    mUnk18 = mOwner->mPosition;
-    mUnk0C = start;
+    mPrevPosition = mOwner->mPosition;
+    mStartPosition = start;
     mUnk30 = end;
-    mUnk24 = dir;
-    mUnk3C = speed;
-    mUnk08 = 3;
-    mOwner->mRotation = atn::GetRotationFromDirection(mUnk24);
+    mDirection = dir;
+    mSpeed = speed;
+    mBlendTimer = 3;
+    mOwner->mRotation = atn::GetRotationFromDirection(mDirection);
     mOwner->fn_801446F0();
 }
 
@@ -70,15 +70,15 @@ int ControlDuckUnderA::VFunc01() {
 
 ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x19, 0x4A) {
-    mUnk24 = mOwner->GetFront();
-    mUnk3C = 0.5f;
-    mUnk08 = 3;
-    mUnk18 = mOwner->mPosition;
+    mDirection = mOwner->GetFront();
+    mSpeed = 0.5f;
+    mBlendTimer = 3;
+    mPrevPosition = mOwner->mPosition;
     atn::ColliSegment segment;
     segment.mStart = start;
     segment.mEnd = end;
-    atn::GetSquareDistance(mUnk18, segment, &mUnk0C);
-    mUnk0C += mUnk24 * -5.0f;
+    atn::GetSquareDistance(mPrevPosition, segment, &mStartPosition);
+    mStartPosition += mDirection * -5.0f;
     mOwner->fn_801446F0();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
@@ -88,9 +88,9 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
 ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation)
     : ControlInteractionBase(owner, 0x1A, 0x200) {
     mOwner->mRotation = rotation;
-    mUnk24 = mOwner->GetFront();
-    mUnk3C = 0.5f;
-    mUnk08 = 0;
+    mDirection = mOwner->GetFront();
+    mSpeed = 0.5f;
+    mBlendTimer = 0;
     mOwner->fn_801446F0();
 }
 
@@ -149,13 +149,13 @@ atn::Vector3 ControlDiveIntoWater::GetBodyPos() const {
 
 ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x02, 0x5F) {
-    mUnk24 = end - start;
-    mUnk24.y = 0.0f;
-    if (!(atn::Abs(mUnk24.GetSquareLength()) < FLT_EPSILON)) {
-        mUnk24.Normalize();
+    mDirection = end - start;
+    mDirection.y = 0.0f;
+    if (!(atn::Abs(mDirection.GetSquareLength()) < FLT_EPSILON)) {
+        mDirection.Normalize();
     }
-    mOwner->mRotation = atn::Vector3(mOwner->mRotation.x, atn::GetRotationFromDirection(mUnk24).y, mOwner->mRotation.z);
-    mUnk18 = GetBodyPos();
+    mOwner->mRotation = atn::Vector3(mOwner->mRotation.x, atn::GetRotationFromDirection(mDirection).y, mOwner->mRotation.z);
+    mPrevPosition = GetBodyPos();
 }
 
 int ControlDiveIntoWater::VFunc01() {
@@ -167,9 +167,9 @@ int ControlDiveIntoWater::VFunc01() {
     }
     atn::Vector3 pos = GetBodyPos();
     if (mOwner->mModel.GetMotionFrame(0) < 30.0f && BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010A308(mUnk18, pos, mOwner->mCollisionRadius);
+        BattleTask::instance_->fn_8010A308(mPrevPosition, pos, mOwner->mCollisionRadius);
     }
-    mUnk18 = pos;
+    mPrevPosition = pos;
     return result;
 }
 

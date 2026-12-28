@@ -12,6 +12,8 @@ struct Skill;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80781840, sizeof 0x4C.
 class ControlChant : public ControlMoveCursor {
 public:
@@ -20,34 +22,34 @@ public:
     virtual ~ControlChant();  // slot 0, 0x801BC904
     virtual int VFunc01();  // slot 1, 0x801BC97C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BDA9C
-    virtual void VFunc21() { mUnk30.Stop(5, 0); }  // slot 21, 0x801C038C
+    virtual void VFunc21() { mChantSound.Stop(5, 0); }  // slot 21, 0x801C038C
 
     // Inlined in 0x80160170, names descriptive.
-    void SetTarget(CharaTask* target) { mUnk34 = target; }
-    void SetTime(int time) { mUnk38 = time; }
+    void SetTarget(CharaTask* target) { mTarget = target; }
+    void SetTime(int time) { mChantTime = time; }
 
 private:
     // The skill that is used if the chant is cut short; inlined in 0x801BC97C, the name is descriptive.
     const db::Skill* GetBaseSkill() const {
-        const db::Skill* skill = mUnk3C;
+        const db::Skill* skill = mSkill;
         if (skill->mBaseSkillId > 0) {
             skill = db::GetSkill(skill->mBaseSkillId);
         }
         return skill;
     }
 
-    float mUnk28;             // +0x28, range of the magic, mUnk58 of the skill
-    float mUnk2C;             // +0x2C, time of the chant
-    atn::SoundHandle mUnk30;  // +0x30
-    CharaTask* mUnk34;        // +0x34, target
-    int mUnk38;               // +0x38, time that the chant needs
-    const db::Skill* mUnk3C;  // +0x3C, skill of the owner
-    float mUnk40;             // +0x40, given to 0x8010CB2C
-    bool mUnk44;              // +0x44, the magic starts at the end
-    bool mUnk45;              // +0x45, the chant is long enough
-    bool mUnk46;              // +0x46, the effect of the last 90 frames is shown
-    bool mUnk47;              // +0x47
-    float mUnk48;             // +0x48
+    float mRadius;                 // +0x28, range of the magic, mUnk58 of the skill
+    float mChantFrame;             // +0x2C, time of the chant
+    atn::SoundHandle mChantSound;  // +0x30
+    CharaTask* mTarget;            // +0x34, target
+    int mChantTime;                // +0x38, time that the chant needs
+    const db::Skill* mSkill;       // +0x3C, skill of the owner
+    float mUnk40;                  // +0x40, given to 0x8010CB2C
+    bool mMagicNext;               // +0x44, the magic starts at the end
+    bool mChanted;                 // +0x45, the chant is long enough
+    bool mLastEffectStarted;       // +0x46, the effect of the last 90 frames is shown
+    bool mUsePosition;             // +0x47, the magic goes to the cursor, not to mTarget
+    float mUnk48;                  // +0x48
 };
 
 // Vtable 0x807817C8.
@@ -59,25 +61,25 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280
     virtual int VFunc08() const;  // slot 8, 0x801C0144
-    virtual int VFunc15() { return mUnk1D && mUnk18 < 2.0f; }  // slot 15, 0x801C0360
+    virtual int VFunc15() { return mMagicStarted && mMagicTime < 2.0f; }  // slot 15, 0x801C0360
     virtual int VFunc16() { return 0x41; }  // slot 16, 0x801C0358
-    virtual atn::Vector3 VFunc17() const { return mUnk08; }  // slot 17, 0x801C0344
+    virtual atn::Vector3 VFunc17() const { return mTargetPosition; }  // slot 17, 0x801C0344
     virtual bool VFunc18() const;  // slot 18, 0x801C01E0
 
-    bool IsUnk1D() const { return mUnk1D; }  // inlined at 0x8025B254
-    void SetUnk1D(bool a) { mUnk1D = a; }  // inlined at 0x80258B3C
-    CharaTask* GetUnk14() const { return mUnk14; }  // inlined at 0x80258CC8
+    bool IsMagicStarted() const { return mMagicStarted; }  // inlined at 0x8025B254
+    void SetMagicStarted(bool a) { mMagicStarted = a; }  // inlined at 0x80258B3C
+    CharaTask* GetTarget() const { return mTarget; }  // inlined at 0x80258CC8
 
 private:
     // sizeof 0x24.
-    atn::Vector3 mUnk08;  // +0x08
-    CharaTask* mUnk14;    // +0x14
-    float mUnk18;         // +0x18
-    bool mUnk1C;          // +0x1C
-    bool mUnk1D;          // +0x1D
-    bool mUnk1E;          // +0x1E
-    bool mUnk1F;          // +0x1F
-    float mUnk20;         // +0x20
+    atn::Vector3 mTargetPosition;  // +0x08
+    CharaTask* mTarget;            // +0x14
+    float mMagicTime;              // +0x18
+    bool mMagicEndNext;            // +0x1C, ControlMagicEnd follows
+    bool mMagicStarted;            // +0x1D
+    bool mUsePosition;             // +0x1E, the magic goes to mTargetPosition, not to mTarget
+    bool mUnk1F;                   // +0x1F
+    float mUnk20;                  // +0x20
 };
 
 // Vtable 0x80781748.

@@ -11,13 +11,15 @@
 namespace gmk {
 
 // sizeof 0x6F8 (allocation in 0x803F471C). Vtable 0x8078CC30.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class AutomaticDoor : public GimmickCommon {
 public:
     // Motions and effects of one kind of movement, the lines PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the file.
     // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0. The name is descriptive.
     struct Param {
-        int mUnk00[3];           // +0x00, -1
-        atn::EfpFile mUnk0C[3];  // +0x0C
+        int mMotionIds[3];      // +0x00, -1
+        atn::EfpFile mEfps[3];  // +0x0C
     };
 
     AutomaticDoor(atn::Task* parent, int id, int no);  // 0x803F47A0
@@ -38,28 +40,28 @@ public:
     static AutomaticDoor* SetTask(atn::Task* parent, int id, int no);  // 0x803F471C
 
 private:
-    void fn_803F53E0();
+    void UpdateProjectEffect();
     void ChangeMotion(int from, int to, int loop, float speed, float frame);  // 0x803F6448, name descriptive
 
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4
     atn::ColliObject mCollisionAfter;      // +0x54C
-    float mUnk5D4;                         // +0x5D4
-    float mUnk5D8;                         // +0x5D8
-    int mUnk5DC;                           // +0x5DC
-    int mUnk5E0;                           // +0x5E0
-    int mUnk5E4;                           // +0x5E4
-    int mUnk5E8;                           // +0x5E8
+    float mCollisionBeforeFrame;           // +0x5D4, csv COLLISION_BEFORE
+    float mCollisionAfterFrame;            // +0x5D8, csv COLLISION_AFTER
+    int mHasCollisionBefore;               // +0x5DC
+    int mHasCollisionAfter;                // +0x5E0
+    int mMotionActive;                     // +0x5E4
+    int mIsOpen;                           // +0x5E8
     int mKnobOffset;                       // +0x5EC
-    int mUnk5F0;                           // +0x5F0
-    int mUnk5F4;                           // +0x5F4, -1
-    atn::Vector3 mUnk5F8;                  // +0x5F8
-    float mUnk604;                         // +0x604
+    int mHasReflectPlane;                  // +0x5F0
+    int mReflectPlaneNode;                 // +0x5F4, -1, csv REFLECT_PLANE
+    atn::Vector3 mReflectPlaneNormal;      // +0x5F8, csv REFLECT_PLANE
+    float mReflectPlaneDistance;           // +0x604, csv REFLECT_PLANE
     int mColliImediate;                    // +0x608
-    int mUnk60C;                           // +0x60C
-    Param mUnk610[3];                      // +0x610
+    int mIsColliImediate;                  // +0x60C
+    Param mStateParams[3];                 // +0x610, csv PARAM_CLOSE, PARAM_OPEN, PARAM_OPENHALF
     atn::Texture mProjectEffect;  // +0x6A0, a texture
-    int mUnk6D0;                           // +0x6D0
+    int mHasProjectEffect;                 // +0x6D0, csv PROJECT_EFFECT
     atn::static_string<32, char> mBoundCenterNode;  // +0x6D4
     unsigned char mUnk6F4[4];              // +0x6F4, unknown
 };

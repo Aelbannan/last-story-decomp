@@ -9,6 +9,8 @@
 namespace gmk {
 
 // sizeof 0x2490 (allocation in 0x80416F74). Vtable 0x8078DB10.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class FlamingArrow : public GimmickCommon {
 public:
     // sizeof 0x3EC. Constructor 0x80417098, destructor 0x804170D8.
@@ -16,14 +18,14 @@ public:
         Arrow();
         ~Arrow();
 
-        atn::Model mModel;     // +0x00
-        int mUnk3D0;           // +0x3D0
-        atn::Vector3 mUnk3D4;  // +0x3D4
-        atn::Vector3 mUnk3E0;  // +0x3E0, velocity
+        atn::Model mModel;       // +0x00
+        int mState;              // +0x3D0
+        atn::Vector3 mPosition;  // +0x3D4
+        atn::Vector3 mVelocity;  // +0x3E0, velocity
     };
 
     FlamingArrow(atn::Task* parent, const gs::GimmickPoint* point)
-        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mUnkF8(0), mModel(8, 1) {
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mShootTimer(0), mModel(8, 1) {
         mState = 0;
     }
     virtual ~FlamingArrow();
@@ -42,7 +44,7 @@ private:
     Arrow* FindFreeArrow();  // 0x8041762C, name descriptive
 
     const gs::GimmickPoint* mPoint;  // +0xF4
-    int mUnkF8;                      // +0xF8
+    int mShootTimer;                 // +0xF8
     atn::Model mModel;               // +0xFC
     Arrow mArrows[8];                // +0x4CC
     atn::EfpFile mEfpShoot;          // +0x242C

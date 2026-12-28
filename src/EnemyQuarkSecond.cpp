@@ -1463,13 +1463,13 @@ void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int 
             if ((float)acos(difference.Dot(direction)) <= 0.5f * angle && isBreak) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
-                param.mUnk00 = damage;
-                param.mUnk28 = this;
+                param.mDamage = damage;
+                param.mAttacker = this;
                 gimmick->Slot15(&param);
             }
         }
         if (distance <= 2.0f * range && gimmick->mState == 3) {
-            static_cast<gmk::SparkCube*>(gimmick)->mUnk920 = 0.0f;
+            static_cast<gmk::SparkCube*>(gimmick)->mStateFrame = 0.0f;
         }
     }
 }

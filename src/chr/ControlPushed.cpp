@@ -22,12 +22,12 @@ namespace chr {
 static const char* const sSeNames[] = {"SE_BTCOM_041"};
 
 // 0x801C4738
-atn::SoundHandle fn_801C4738(int no, const atn::Vector3& position, float volume) {
+atn::SoundHandle PlayPushedSe(int no, const atn::Vector3& position, float volume) {
     return atn::SE::Play(sSeNames[no], position, volume, 0, -1);
 }
 
 // 0x801C4750: does the character get angry; the player characters and some models do not.
-int fn_801C4750(const CharaTask* chara) {
+int CanGetAngry(const CharaTask* chara) {
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) >= 0) {
         return 0;
     }
@@ -62,7 +62,7 @@ int fn_801C4750(const CharaTask* chara) {
 }
 
 ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice)
-    : ControlBase(owner), mUnk2C(heavy), mUnk30(a), mUnk34(playVoice) {
+    : ControlBase(owner), mReturnToStart(heavy), mEndFallEarly(a), mPlayVoice(playVoice) {
     mOwner->mCtrlModeSub = 0x44;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
@@ -98,13 +98,13 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     atn::Vector3 velocity = direction * 1.6f;
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);
-    mUnk08 = mOwner->mRotation;
-    mUnk14 = mOwner->mPosition;
-    mUnk20 = mOwner->mRotation;
-    mUnk38 = 0;
-    atn::SoundHandle handle = fn_801C4738(0, mOwner->mPosition, 0.5f);
+    mRotation = mOwner->mRotation;
+    mStartPosition = mOwner->mPosition;
+    mStartRotation = mOwner->mRotation;
+    mStep = 0;
+    atn::SoundHandle handle = PlayPushedSe(0, mOwner->mPosition, 0.5f);
     handle.SetPitch(0.2f * (rand() % 1001 / 1000.0f) + 1.0f - 0.1f, 0);
-    if (mUnk34 != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
+    if (mPlayVoice != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
         if (ChaserNpc::GetInstance() == 0 || ChaserNpc::GetInstance()->GetState() == 0 ||
             ChaserNpc::GetInstance()->GetState() == 5) {
             CharaTask* speaker = GameVoice::instance_->fn_803EAC20();
@@ -133,13 +133,13 @@ int ControlPushedDown::VFunc01() {
     float speed = 1.0f;
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
-    atn::Vector3 rotation(mUnk08);
-    switch (mUnk38) {
+    atn::Vector3 rotation(mRotation);
+    switch (mStep) {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) ||
-            (mUnk30 != 0 && model.GetMotionFrame(0) >= 30.0f)) {
+            (mEndFallEarly != 0 && model.GetMotionFrame(0) >= 30.0f)) {
             int count = GameTask::instance_ != 0 ? GameTask::instance_->fn_803761DC() : 0;
-            if (!fn_801C4750(mOwner)) {
+            if (!CanGetAngry(mOwner)) {
                 count = 0;
             }
             if (PlayerManager::instance_ != 0) {
@@ -148,7 +148,7 @@ int ControlPushedDown::VFunc01() {
                     count = 0;
                 }
             }
-            if (mUnk34 != 0 && GameVoice::instance_ != 0) {
+            if (mPlayVoice != 0 && GameVoice::instance_ != 0) {
                 if (GameVoice::instance_->fn_803EAC20() == mOwner) {
                     if (count == 1) {
                         GameVoice::instance_->fn_803EAA7C(mOwner, 2, 10.0f);
@@ -160,11 +160,11 @@ int ControlPushedDown::VFunc01() {
                 }
             }
             if (count > 1) {
-                mUnk38 = 1;
-            } else if (mUnk2C == 0) {
+                mStep = 1;
+            } else if (mReturnToStart == 0) {
                 result = 1;
             } else {
-                mUnk38 = 3;
+                mStep = 3;
             }
         } else {
             mOwner->ControlActionSub(a, rotation, speed, 0);
@@ -193,24 +193,24 @@ int ControlPushedDown::VFunc01() {
             newRotation.y += angle;
             mOwner->SetRotation(newRotation);
             if (fabsf(angle) < limit) {
-                mUnk08 = mOwner->mRotation;
-                mUnk38 = 2;
+                mRotation = mOwner->mRotation;
+                mStep = 2;
                 model.mActiveSetNum = 1;
                 model.SetUnk20(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
             }
         } else {
-            mUnk38 = 3;
+            mStep = 3;
         }
         break;
     }
     case 2:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            if (mUnk2C == 0) {
+            if (mReturnToStart == 0) {
                 result = 1;
             } else {
-                mUnk38 = 3;
+                mStep = 3;
             }
         }
         mOwner->ControlActionSub(a, rotation, speed, 0);
@@ -221,11 +221,11 @@ int ControlPushedDown::VFunc01() {
         model.mActiveSetNum = 1;
         model.SetMotionSpeed(0, 1.2f);
         atn::Vector3 position(mOwner->GetPosition());
-        atn::Vector3 direction = mUnk14 - position;
+        atn::Vector3 direction = mStartPosition - position;
         float distance = direction.GetLength();
         if (distance < 0.01f) {
             atn::Vector3 newRotation(mOwner->GetDirection());
-            float angle = atn::NormalizeAngle(mUnk20.y - newRotation.y);
+            float angle = atn::NormalizeAngle(mStartRotation.y - newRotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);
             } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
@@ -241,7 +241,7 @@ int ControlPushedDown::VFunc01() {
                 direction.Normalize();
                 position += direction * 0.3f;
             } else {
-                position = mUnk14;
+                position = mStartPosition;
             }
             mOwner->SetPosition(position);
             atn::Vector3 newRotation(mOwner->GetDirection());
@@ -260,16 +260,16 @@ int ControlPushedDown::VFunc01() {
     return result;
 }
 
-int ControlPushedDown::fn_801C59D4() const {
+int ControlPushedDown::CanPushAgain() const {
     int result = 0;
-    if (mUnk2C == 0 && mOwner->mModel.GetMotionFrame(0) > 20.0f) {
+    if (mReturnToStart == 0 && mOwner->mModel.GetMotionFrame(0) > 20.0f) {
         result = 1;
     }
     return result;
 }
 
 ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, int time, int motionNo)
-    : ControlBase(owner), mUnk08(direction), mUnk14(time) {
+    : ControlBase(owner), mDirection(direction), mTimer(time) {
     mOwner->mCtrlModeSub = 0x61;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
@@ -285,11 +285,11 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     model.SetMotionSpeed(0, 1.0f);
     if (motionNo != -1) {
         model.SetMotion(0, motionNo, 0.0f, 0, 1, 0.1f, 1);
-    } else if (mOwner->GetFront().Dot(mUnk08) > 0.0f) {
+    } else if (mOwner->GetFront().Dot(mDirection) > 0.0f) {
         model.SetMotion(0, 0x52, 0.0f, 0, 1, 0.1f, 1);
     } else {
         model.SetMotion(0, 0x53, 0.0f, 0, 1, 0.1f, 1);
-        mUnk08 = -mUnk08;
+        mDirection = -mDirection;
     }
     mOwner->SetInertia(0.0f);
     mOwner->mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
@@ -299,34 +299,34 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
 }
 
 int ControlOttotto::VFunc01() {
-    mUnk14--;
+    mTimer--;
     atn::Model& model = mOwner->mModel;
     if (mOwner->IsPlayer()) {
-        if (mUnk14 <= 0) {
+        if (mTimer <= 0) {
             atn::Vector3 stick = mOwner->GetStickRotation();
-            atn::Vector3 direction = model.mMotionSets[0].mMotionNo == 0x52 ? -mUnk08 : mUnk08;
+            atn::Vector3 direction = model.mMotionSets[0].mMotionNo == 0x52 ? -mDirection : mDirection;
             float angle = atn::NormalizeAngle(stick.y - atn::GetRotationFromDirection(direction).y);
             if (mOwner->GetStickLength() > 0.4f && angle < (float)M_PI / 2.0f) {
                 return 1;
             }
         }
-    } else if (mUnk14 <= 0) {
+    } else if (mTimer <= 0) {
         return 1;
     }
     if (model.mMotionSets[0].mMotionNo == 0x52 && model.GetMotionFrame(0) < 10.0f) {
-        mOwner->SetPosition(mOwner->GetPosition() - mUnk08.GetNormalize() * 0.3f);
+        mOwner->SetPosition(mOwner->GetPosition() - mDirection.GetNormalize() * 0.3f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
-    mOwner->ControlActionSub(0.0f, atn::GetRotationFromDirection(mUnk08), 1.0f, 0);
+    mOwner->ControlActionSub(0.0f, atn::GetRotationFromDirection(mDirection), 1.0f, 0);
     mOwner->ClearTwist();
     return 0;
 }
 
 ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& direction, CharaTask* chara)
-    : ControlBase(owner), mUnk30(0.0f), mUnk34(chara) {
-    mUnk38 = owner->mCtrlModeSub == 0x68;
+    : ControlBase(owner), mTime(0.0f), mPassingChara(chara) {
+    mWasFollowing = owner->mCtrlModeSub == 0x68;
     mOwner->mCtrlModeSub = 0x45;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
@@ -341,36 +341,36 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
     atn::Vector3 side = chara->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     if (side.Dot(direction) > 0.0f) {
-        mUnk08 = (direction + side).GetNormalize();
+        mDirection = (direction + side).GetNormalize();
     } else {
-        mUnk08 = (direction - side).GetNormalize();
+        mDirection = (direction - side).GetNormalize();
     }
-    mUnk14 = mOwner->mPosition;
+    mStartPosition = mOwner->mPosition;
     mUnk20 = mOwner->mRotation;
     mOwner->mColliCapsule.ClearFlags(1);
-    mUnk2C = 0;
+    mStep = 0;
 }
 
 int ControlPushedAvoid::VFunc01() {
     int result = 0;
     float step = atn::RenderConfig::instance_->mFrameSpeed;
-    mUnk30 = mUnk30 + step;
+    mTime = mTime + step;
     atn::Model& model = mOwner->mModel;
-    switch (mUnk2C) {
+    switch (mStep) {
     case 0:
-        if (mUnk30 >= 0.6f * (model.GetMotionEndFrame(0) / fabsf(model.GetMotionSpeed(0)))) {
+        if (mTime >= 0.6f * (model.GetMotionEndFrame(0) / fabsf(model.GetMotionSpeed(0)))) {
             model.SetMotion(0, mOwner->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             model.mActiveSetNum = 1;
             model.SetMotionSpeed(0, 1.0f);
-            mUnk2C = 1;
+            mStep = 1;
         } else {
             mOwner->ClearTwist();
-            float rate = MIN(1.0f, mUnk30 / 8.0f);
+            float rate = MIN(1.0f, mTime / 8.0f);
             float speed = atn::Lerp(1.5f, 0.5f, rate);
-            atn::Vector3 position = mOwner->GetPosition() + mUnk08 * speed;
+            atn::Vector3 position = mOwner->GetPosition() + mDirection * speed;
             mOwner->SetPosition(position);
             atn::Vector3 rotation(mOwner->GetDirection());
-            float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(-mUnk08).y - rotation.y);
+            float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(-mDirection).y - rotation.y);
             if (angle > atn::math::DegreeToRadian(10.0f)) {
                 angle = atn::math::DegreeToRadian(10.0f);
             } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
@@ -381,25 +381,25 @@ int ControlPushedAvoid::VFunc01() {
             break;
         }
     case 1: {
-        atn::Vector3 direction = mUnk14 - mUnk34->mPosition;
+        atn::Vector3 direction = mStartPosition - mPassingChara->mPosition;
         if (direction.GetLength() > 5.0f) {
             atn::ColliSegment segment;
             segment.mStart = mOwner->mPosition;
-            segment.mEnd = mUnk14;
+            segment.mEnd = mStartPosition;
             segment.mStart.y += 5.0f;
             segment.mEnd.y += 5.0f;
-            if (!atn::HitSegmentCapsule(0, segment, mUnk34->mColliCapsule.mShape)) {
+            if (!atn::HitSegmentCapsule(0, segment, mPassingChara->mColliCapsule.mShape)) {
                 model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
                 model.mActiveSetNum = 1;
                 model.SetMotionSpeed(0, 2.0f);
-                mUnk2C = 2;
+                mStep = 2;
             }
         }
         break;
     }
     case 2: {
         atn::Vector3 position(mOwner->GetPosition());
-        atn::Vector3 direction = mUnk14 - position;
+        atn::Vector3 direction = mStartPosition - position;
         float distance = direction.GetLength();
         if (distance < 0.01f) {
             result = 1;
@@ -409,7 +409,7 @@ int ControlPushedAvoid::VFunc01() {
                 direction.Normalize();
                 position += direction * 0.8f;
             } else {
-                position = mUnk14;
+                position = mStartPosition;
             }
             mOwner->SetPosition(position);
             atn::Vector3 rotation(mOwner->GetDirection());
@@ -431,7 +431,7 @@ int ControlPushedAvoid::VFunc01() {
 void ControlPushedAvoid::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 
 boost::function<void()> ControlPushedAvoid::VFunc02() const {
-    if (mUnk38 != 0) {
+    if (mWasFollowing != 0) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlChaseFollow(mOwner));
     }

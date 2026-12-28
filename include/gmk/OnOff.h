@@ -16,6 +16,8 @@ class MapTask;
 namespace gmk {
 
 // sizeof 0x9B8 (allocation in 0x803F744C). Vtable 0x8078CD60.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class OnOff : public GimmickCommon {
 public:
     enum State {
@@ -42,33 +44,33 @@ public:
     static OnOff* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F74D0
 
 private:
-    void fn_803F8324();                // 0x803F8324
+    void UpdateCollision();            // 0x803F8324
     void ReadOptions(atn::CsvTab* csv);  // 0x803F8C98, name descriptive
     void SetOn(int on);  // 0x803F8F30, name descriptive
 
-    atn::Model mModel;               // +0xF4
-    int mUnk4C4;                     // +0x4C4
-    atn::ColliObject mColliObject;   // +0x4C8
-    int mUnk550;                     // +0x550
-    atn::ColliBox mUnk554;           // +0x554
-    int mUnk8CC;                     // +0x8CC
-    atn::ColliSphere mUnk8D0;        // +0x8D0
-    int mUnk91C;                     // +0x91C
-    atn::EffFile mEff;               // +0x920
-    atn::EfpFile mEfp;               // +0x92C
-    atn::Matrix3x4 mUnk938;          // +0x938
-    MapTask* mMap;                   // +0x968, returned by MapTask::SetTask (0x8049D68C)
-    int mUnk96C;                     // +0x96C
-    int mMotion;                     // +0x970, motion number
-    atn::Vector3 mUnk974;            // +0x974
-    atn::Vector3 mUnk980;            // +0x980
-    atn::Vector3 mUnk98C;            // +0x98C
-    atn::Vector3 mUnk998;            // +0x998
-    float mUnk9A4;                   // +0x9A4
-    int mInit;                       // +0x9A8
-    unsigned int mUnk9AC;            // +0x9AC
-    const gs::GimmickPoint* mPoint;  // +0x9B0, only set by the SetTask that takes a point
-    unsigned char mUnk9B4[4];        // +0x9B4, unknown
+    atn::Model mModel;                // +0xF4
+    int mHasModel;                    // +0x4C4
+    atn::ColliObject mColliObject;    // +0x4C8
+    int mHasColliObject;              // +0x550
+    atn::ColliBox mColliBox;          // +0x554
+    int mHasColliBox;                 // +0x8CC
+    atn::ColliSphere mColliSphere;    // +0x8D0
+    int mHasColliSphere;              // +0x91C
+    atn::EffFile mEff;                // +0x920
+    atn::EfpFile mEfp;                // +0x92C
+    atn::Matrix3x4 mMatrix;           // +0x938
+    MapTask* mMap;                    // +0x968, returned by MapTask::SetTask (0x8049D68C)
+    int mIsOn;                        // +0x96C
+    int mMotion;                      // +0x970, motion number
+    atn::Vector3 mColliBoxOffset;     // +0x974, csv COLLI_BOX
+    atn::Vector3 mColliBoxRotation;   // +0x980, csv COLLI_BOX
+    atn::Vector3 mColliBoxHalfSize;   // +0x98C, csv COLLI_BOX
+    atn::Vector3 mColliSphereOffset;  // +0x998, csv COLLI_SPHERE
+    float mColliSphereRadius;         // +0x9A4, csv COLLI_SPHERE
+    int mInit;                        // +0x9A8
+    unsigned int mOnOffFlags;         // +0x9AC, csv FLAG
+    const gs::GimmickPoint* mPoint;   // +0x9B0, only set by the SetTask that takes a point
+    unsigned char mUnk9B4[4];         // +0x9B4, unknown
 };
 
 }  // namespace gmk

@@ -28,8 +28,8 @@ bool InteractionSpot::Query() {
 }
 
 inline int InteractionSpot::GetNearestPoint(const CharaTask* chara) const {
-    float dist0 = (mUnk114[0]->mPosition - chara->mPosition).GetSquareLength();
-    float dist1 = (mUnk114[1]->mPosition - chara->mPosition).GetSquareLength();
+    float dist0 = (mInteractionPoints[0]->mPosition - chara->mPosition).GetSquareLength();
+    float dist1 = (mInteractionPoints[1]->mPosition - chara->mPosition).GetSquareLength();
     return dist0 <= dist1 ? 0 : 1;
 }
 
@@ -37,12 +37,12 @@ void InteractionSpot::Slot8() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     GameScene* scene = GameTask::instance_->GetScene();
-    mUnk114[0] = scene->FindInteractionPoint(mPoint->mIntParams[0]);
-    mUnk114[1] = scene->FindConnectSecond(mUnk114[0]);
-    if (mUnk114[1] == 0) {
-        mUnk114[1] = scene->FindConnectFirst(mUnk114[0]);
+    mInteractionPoints[0] = scene->FindInteractionPoint(mPoint->mIntParams[0]);
+    mInteractionPoints[1] = scene->FindConnectSecond(mInteractionPoints[0]);
+    if (mInteractionPoints[1] == 0) {
+        mInteractionPoints[1] = scene->FindConnectFirst(mInteractionPoints[0]);
     }
-    mUnk10C = scene->FindMovePoint(mUnk114[0]->mPosition, 0, 0, 0, -1.0f, 1);
+    mMovePoint = scene->FindMovePoint(mInteractionPoints[0]->mPosition, 0, 0, 0, -1.0f, 1);
     SetState(0);
 }
 
@@ -52,47 +52,47 @@ void InteractionSpot::LoopExecute() {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
     }
     if (cancel) {
-        if (mUnk108 != 0) {
+        if (mActionState != 0) {
             SetState(11);
         }
         return;
     }
 
-    switch (mUnk108) {
+    switch (mActionState) {
     case 0:
-        mUnk110++;
-        if (mPoint->mUnk7C != 0 && mUnk110 > mPoint->mIntParams[1]) {
+        mStateTimer++;
+        if (mPoint->mUnk7C != 0 && mStateTimer > mPoint->mIntParams[1]) {
             SetState(1);
         }
         break;
     case 1:
-        if (mUnkF8[0] == 0) {
-            mUnkF8[0] = FindNpc(0);
+        if (mChara[0] == 0) {
+            mChara[0] = FindNpc(0);
         }
-        if (mUnkF8[0] != 0) {
-            mUnk11C = GetNearestPoint(mUnkF8[0]);
-            mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
-            mUnkF8[0]->mAIData.mUnkE0_8000 = 1;
+        if (mChara[0] != 0) {
+            mPointIndex = GetNearestPoint(mChara[0]);
+            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
+            mChara[0]->mAIData.mUnkE0_8000 = 1;
             SetState(2);
         }
         break;
     case 2:
-        if (mUnkF8[0]->mCtrlMode == 6) {
+        if (mChara[0]->mCtrlMode == 6) {
             SetState(11);
-        } else if (mUnkF8[0]->mPointMove.mUnk2C != 0) {
-            mUnk11C = !mUnk11C;
-            mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
+        } else if (mChara[0]->mPointMove.mUnk2C != 0) {
+            mPointIndex = !mPointIndex;
+            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
             SetState(3);
         } else {
-            int nearest = GetNearestPoint(mUnkF8[0]);
-            if (mUnk11C != nearest) {
-                mUnk11C = nearest;
-                mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
+            int nearest = GetNearestPoint(mChara[0]);
+            if (mPointIndex != nearest) {
+                mPointIndex = nearest;
+                mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
             }
         }
         break;
     case 3:
-        if (mUnkF8[0]->mPointMove.mUnk2C != 0 || mUnkF8[0]->mCtrlMode == 6) {
+        if (mChara[0]->mPointMove.mUnk2C != 0 || mChara[0]->mCtrlMode == 6) {
             SetState(11);
         }
         break;
@@ -103,11 +103,11 @@ void InteractionSpot::LoopExecute() {
 // and 0x8042917C, and from MeetingSpot::SetCharaMotion, which stands at the same place there. That one
 // has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
 void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
-    mUnkF8[index]->SetControlMode(9);
-    mUnkF8[index]->mModel.SetUnk34C(1);
-    mUnkF8[index]->mModel.SetUnk20(0, 1.0f);
-    mUnkF8[index]->mModel.SetMotionSpeed(0, 1.0f);
-    mUnkF8[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
+    mChara[index]->SetControlMode(9);
+    mChara[index]->mModel.SetUnk34C(1);
+    mChara[index]->mModel.SetUnk20(0, 1.0f);
+    mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
+    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
 }
 
 CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
@@ -122,7 +122,7 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (exclude != 0 && npc->mCharaId == exclude->mCharaId) {
             continue;
         }
-        if (npc == mUnk100[0] || npc == mUnk100[1]) {
+        if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
         if (npc->mAIData.mUnkE0_8000) {
@@ -152,11 +152,11 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (scene->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
+        if (scene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
         int nearest = GetNearestPoint(npc);
-        atn::Vector3 diff = mUnk114[nearest]->mPosition - npc->mPosition;
+        atn::Vector3 diff = mInteractionPoints[nearest]->mPosition - npc->mPosition;
         float distSq = diff.GetSquareLength();
         if (distSq < 22500.0f && distSq > bestDistSq) {
             diff.Normalize();
@@ -171,27 +171,27 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
 }
 
 void InteractionSpot::SetState(int state) {
-    mUnk108 = state;
-    mUnk110 = 0;
+    mActionState = state;
+    mStateTimer = 0;
 
     switch (state) {
     case 11:
         for (int i = 0; i < 2; i++) {
-            if (mUnkF8[i] != 0) {
-                mUnkF8[i]->fn_8015495C(0, 1, 1, 1);
-                if (mUnkF8[i]->mCtrlMode == 6) {
-                    if (mUnkF8[i]->mType == 0) {
-                        mUnkF8[i]->mPrevCtrlMode = 1;
+            if (mChara[i] != 0) {
+                mChara[i]->fn_8015495C(0, 1, 1, 1);
+                if (mChara[i]->mCtrlMode == 6) {
+                    if (mChara[i]->mType == 0) {
+                        mChara[i]->mPrevCtrlMode = 1;
                     } else {
-                        mUnkF8[i]->mPrevCtrlMode = 2;
+                        mChara[i]->mPrevCtrlMode = 2;
                     }
                 } else {
-                    mUnkF8[i]->fn_8016EB48(0, 0, 0);
+                    mChara[i]->fn_8016EB48(0, 0, 0);
                 }
-                mUnkF8[i]->mAIData.mUnkE0_8000 = 0;
+                mChara[i]->mAIData.mUnkE0_8000 = 0;
             }
-            mUnk100[i] = mUnkF8[i];
-            mUnkF8[i] = 0;
+            mLastChara[i] = mChara[i];
+            mChara[i] = 0;
         }
         SetState(0);
         break;

@@ -1951,7 +1951,7 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                 bool push = true;
                 int heavy = 0;
                 if (other->mCtrlMode == 6 && other->mCtrlModeSub == 0x44 &&
-                    !static_cast<chr::ControlPushedDown*>(other->mControl.get())->fn_801C59D4()) {
+                    !static_cast<chr::ControlPushedDown*>(other->mControl.get())->CanPushAgain()) {
                     push = false;
                 }
                 if (mInertia < 0.8f) {
@@ -6988,16 +6988,16 @@ int CharaTask::fn_8015EB2C() const {
     chr::ControlBase* control = mControl.get();
     if (control != 0) {
         if (mCtrlModeSub == 0x43) {
-            return static_cast<chr::ControlStickSwordSp*>(control)->fn_80196C68();
+            return static_cast<chr::ControlStickSwordSp*>(control)->IsEnd();
         }
         if (mCtrlModeSub == 0x17) {
-            return static_cast<chr::ControlKnockdown*>(control)->fn_801AE41C();
+            return static_cast<chr::ControlKnockdown*>(control)->IsEnd();
         }
         if (mCtrlModeSub == 0x3B) {
-            return static_cast<chr::ControlFallDead*>(control)->fn_801AF81C();
+            return static_cast<chr::ControlFallDead*>(control)->IsEnd();
         }
         if (mCtrlModeSub == 0x8E) {
-            return static_cast<chr::ControlDamageLastOne*>(control)->fn_801B0260();
+            return static_cast<chr::ControlDamageLastOne*>(control)->IsEnd();
         }
     }
     if (mVelocity.y > -0.01f) {
@@ -8682,9 +8682,9 @@ void CharaTask::fn_801750FC() {
     if (mCannonball != 0) {
         gmk::ScriptParam param;
         param.mState = 3;
-        param.mUnk10 = this;
+        param.mChara = this;
         mCannonball->ScriptTrigger(&param);
-        mCannonball->SetUnk520(0xFF);
+        mCannonball->SetUserPlayerId(0xFF);
         mCannonball = 0;
     }
 }
@@ -8825,7 +8825,7 @@ void CharaTask::UpdateLookTarget(float distance) {
         float nearestDistance = 10000.0f;
         for (; gimmick != 0; gimmick = gimmick->mNext) {
             if (!gimmick->IsFreezeTask() && gimmick->mVisible && gimmick->mId == 34100 &&
-                static_cast<gmk::WaitObject*>(gimmick)->fn_80176070() &&
+                static_cast<gmk::WaitObject*>(gimmick)->IsAttention() &&
                 !((mPosition - gimmick->mPosition).GetSquareLength() > nearestDistance)) {
                 mSightControl.fn_80129930(gimmick->mPosition, 0.3f);
                 priority = 999999;

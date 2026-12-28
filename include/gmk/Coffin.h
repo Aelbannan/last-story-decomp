@@ -13,6 +13,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x6A0 (allocation in 0x80411440). Vtable 0x8078D818.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class Coffin : public GimmickCommon {
 public:
     Coffin(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804114B4
@@ -32,7 +34,7 @@ public:
 
 private:
     void WakeUpChara();  // inlined twice in ScriptTrigger; the name is descriptive
-    void fn_80412968();  // 0x80412968
+    void FindChara();    // 0x80412968
 
     atn::Model mModel;               // +0xF4
     atn::ColliObject mColli;         // +0x4C4
@@ -41,11 +43,11 @@ private:
     atn::EfpFile mEfp;               // +0x660
     atn::EfpFile mOpenEfp[2];        // +0x66C
     atn::SoundHandle mUnk684;        // +0x684
-    int mUnk688;                     // +0x688
-    int mUnk68C;                     // +0x68C
-    int mUnk690;                     // +0x690
-    int mUnk694;                     // +0x694
-    CharaTask* mUnk698;              // +0x698
+    int mEfpTimer;                   // +0x688
+    int mOpenSide;                   // +0x68C
+    int mOpenTimer;                  // +0x690
+    int mCharaKind;                  // +0x694
+    CharaTask* mChara;               // +0x698
     unsigned char mUnk69C[4];        // +0x69C, unknown
 };
 

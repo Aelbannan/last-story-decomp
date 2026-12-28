@@ -37,10 +37,10 @@ Lemon* Lemon::SetTask(atn::Task* parent, int id, int no) {
 Lemon::Lemon(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(atn::ModelInstanceEntry::GetEntry(GetModelName(id))),
-      mUnk17C(0.0f, 0.0f, 0.0f),
-      mUnk188(3.0f),
-      mUnk18C(0.3f),
-      mUnk190(0.8f),
+      mVelocity(0.0f, 0.0f, 0.0f),
+      mRadius(3.0f),
+      mBounceRate(0.3f),
+      mSlideRate(0.8f),
       mUnk194(0),
       mUnk198(-1) {
     mState = 0;
@@ -75,7 +75,7 @@ void Lemon::LoopExecute() {
     mModel.SetMatrix(matrix);
     mPosition.y -= 0.5f;
     if (mState == 2) {
-        fn_80415F6C();
+        Move();
     }
 }
 
@@ -103,9 +103,9 @@ void Lemon::Slot6() {
             continue;
         }
         if (strcmp(token, "PARAM") == 0) {
-            mUnk188 = atn::atof(csv.GetNextCell());
-            mUnk18C = atn::atof(csv.GetNextCell());
-            mUnk190 = atn::atof(csv.GetNextCell());
+            mRadius = atn::atof(csv.GetNextCell());
+            mBounceRate = atn::atof(csv.GetNextCell());
+            mSlideRate = atn::atof(csv.GetNextCell());
             mUnk194 = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
@@ -138,45 +138,45 @@ int Lemon::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         mState = 2;
-        mUnk17C = param->mUnk10->GetVelocity();
-        mUnk17C.y = 2.0f;
-        mUnk17C *= 1.0f + 0.2f * RANDOM_RATE() - 0.1f;
+        mVelocity = param->mChara->GetVelocity();
+        mVelocity.y = 2.0f;
+        mVelocity *= 1.0f + 0.2f * RANDOM_RATE() - 0.1f;
         break;
     }
     return mState;
 }
 
-void Lemon::fn_80415F6C() {
+void Lemon::Move() {
     if (mState != 2) {
         return;
     }
     int isHit = 0;
     atn::ColliSegment segment;
     segment.mStart = mPosition;
-    segment.mEnd = mPosition + atn::Vector3(0.0f, mUnk188, 0.0f);
-    mUnk17C.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
+    segment.mEnd = mPosition + atn::Vector3(0.0f, mRadius, 0.0f);
+    mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     atn::ColliEntry entry;
     atn::Sphere sphere;
     sphere.mCenter = mPosition;
-    sphere.mCenter.y += mUnk188;
-    sphere.mRadius = mUnk188;
-    isHit = fn_80416268(&entry, sphere.mCenter, mUnk17C, sphere.mRadius);
+    sphere.mCenter.y += mRadius;
+    sphere.mRadius = mRadius;
+    isHit = CheckHit(&entry, sphere.mCenter, mVelocity, sphere.mRadius);
     if (isHit != 0) {
-        atn::Vector3 newPos = entry.mPosition - atn::Vector3(0.0f, mUnk188, 0.0f);
-        atn::Vector3 normal = newPos - (mPosition + mUnk17C);
+        atn::Vector3 newPos = entry.mPosition - atn::Vector3(0.0f, mRadius, 0.0f);
+        atn::Vector3 normal = newPos - (mPosition + mVelocity);
         if (normal.GetSquareLength() > 0.0f) {
             normal.Normalize();
         }
-        atn::Vector3 vn = normal.Dot(mUnk17C) * normal;
-        atn::Vector3 vt = mUnk17C - vn;
-        mUnk17C = (-vn) * mUnk18C + vt * mUnk190;
+        atn::Vector3 vn = normal.Dot(mVelocity) * normal;
+        atn::Vector3 vt = mVelocity - vn;
+        mVelocity = (-vn) * mBounceRate + vt * mSlideRate;
         mPosition = newPos;
     } else {
-        mPosition += mUnk17C;
+        mPosition += mVelocity;
     }
 }
 
-int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius) {
+int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius) {
     atn::Sphere sphere;
     atn::Vector3 velocity = move;
     int isHit = 0;

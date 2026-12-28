@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80780F50.
 class ControlAttractHateCharge : public ControlBase {
 public:
@@ -14,7 +16,7 @@ public:
     virtual void VFunc05();  // slot 5, 0x801B779C
 
 private:
-    float mUnk08;  // +0x08
+    float mTimer;  // +0x08
 };
 
 // Vtable 0x80780ED8.
@@ -24,9 +26,9 @@ public:
 
     virtual int VFunc01();  // slot 1, 0x801B79D8
 
-    int mSkillId;  // +0x08
-    bool mUnk0C;   // +0x0C
-    bool mUnk0D;   // +0x0D, set when the effect of the skill has been started
+    int mSkillId;     // +0x08
+    bool mApplied;    // +0x0C, the skill has been applied
+    bool mEfpPlayed;  // +0x0D, set when the effect of the skill has been started
 };
 
 }  // namespace chr

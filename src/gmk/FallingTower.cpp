@@ -24,16 +24,16 @@ FallingTower* FallingTower::SetTask(atn::Task* parent, int id, int no) {
 FallingTower::FallingTower(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mUnk558(0),
-      mUnk55C(0),
-      mUnk560(0),
-      mUnk564(0),
-      mUnk588(1.0f),
-      mUnk5CC(0.0f),
-      mUnk5D0(0.0f),
-      mUnk5D4(0.0f),
-      mUnk5D8(mWave[0]),
-      mUnk5DC(mWave[0]) {
+      mFallFrame(0),
+      mSplashFrame(0),
+      mFallTime(0),
+      mSplashTime(0),
+      mMatAlphaValue(1.0f),
+      mWaveTime(0.0f),
+      mBlendStart(0.0f),
+      mBlendTime(0.0f),
+      mWaveTo(mWave[0]),
+      mWaveFrom(mWave[0]) {
     mState = 0;
 }
 
@@ -63,25 +63,25 @@ void FallingTower::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mUnk558 >= mUnk560) {
+        if (mFallFrame >= mFallTime) {
             ScriptParam param(4);
             ScriptTrigger(&param);
         }
-        mUnk558++;
+        mFallFrame++;
         break;
     case 4:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mUnk55C >= mUnk564) {
+        if (mSplashFrame >= mSplashTime) {
             ScriptParam param(5);
             ScriptTrigger(&param);
         }
-        mUnk55C++;
+        mSplashFrame++;
         break;
     }
 
-    fn_8041044C();
+    UpdateWave();
 }
 
 void FallingTower::Draw() {
@@ -119,18 +119,18 @@ void FallingTower::Slot6() {
         } else if (strcmp(token, "EFP") == 0) {
             mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "SPLASH") == 0) {
-            mUnk560 = atoi(csv.GetNextCell());
-            mUnk564 = atoi(csv.GetNextCell());
+            mFallTime = atoi(csv.GetNextCell());
+            mSplashTime = atoi(csv.GetNextCell());
         } else if (strcmp(token, "MATALPHA") == 0) {
-            mUnk568 = csv.GetNextCell();
-            mUnk588 = atn::atof(csv.GetNextCell());
+            mMatAlphaName = csv.GetNextCell();
+            mMatAlphaValue = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "WAVE") == 0) {
             int idx0 = atn::atoi(csv.GetNextCell());
             int idx1 = atn::atoi(csv.GetNextCell());
             if (idx1 >= 0 && idx1 < 2) {
-                mWave[idx0][idx1].mUnk00 = atn::atof(csv.GetNextCell());
-                mWave[idx0][idx1].mUnk04 = atn::atof(csv.GetNextCell());
-                mWave[idx0][idx1].mUnk08 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+                mWave[idx0][idx1].mAmplitude = atn::atof(csv.GetNextCell());
+                mWave[idx0][idx1].mPeriod = atn::atof(csv.GetNextCell());
+                mWave[idx0][idx1].mPhase = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
             }
         } else if (strcmp(token, "WAVEBLEND") == 0) {
             int idx = atn::atoi(csv.GetNextCell());
@@ -151,27 +151,27 @@ void FallingTower::Slot8() {
 
 // Blends from one wave to the other. The name is descriptive.
 void FallingTower::ChangeWave(int from, int to) {
-    mUnk5D4 = mWaveBlend[from] / 30.0f;
-    mUnk5D8 = mWave[to];
-    mUnk5DC = mWave[from];
-    mUnk5D0 = mUnk5CC;
+    mBlendTime = mWaveBlend[from] / 30.0f;
+    mWaveTo = mWave[to];
+    mWaveFrom = mWave[from];
+    mBlendStart = mWaveTime;
 }
 
 inline float FallingTower::Wave::Calc(float time) const {
-    float angle = atn::NormalizeAngle(mUnk04 * time + mUnk08);
-    return mUnk00 * sinf(angle);
+    float angle = atn::NormalizeAngle(mPeriod * time + mPhase);
+    return mAmplitude * sinf(angle);
 }
 
-void FallingTower::fn_8041044C() {
+void FallingTower::UpdateWave() {
     int nodes[2];
     nodes[0] = mModel.GetNodeNoByName("joint1", 0);
     nodes[1] = mModel.GetNodeNoByName("joint2", 0);
 
     float heights[2];
     for (int i = 0; i < 2; i++) {
-        float a = mUnk5D8->Calc(mUnk5CC);
-        float b = mUnk5DC->Calc(mUnk5CC);
-        float rate = atn::Clamp((mUnk5CC - mUnk5D0) / mUnk5D4, 0.0f, 1.0f);
+        float a = mWaveTo->Calc(mWaveTime);
+        float b = mWaveFrom->Calc(mWaveTime);
+        float rate = atn::Clamp((mWaveTime - mBlendStart) / mBlendTime, 0.0f, 1.0f);
         heights[i] = atn::Lerp(b, a, rate);
     }
 
@@ -183,7 +183,7 @@ void FallingTower::fn_8041044C() {
         }
     }
 
-    mUnk5CC += 1.0f / 30.0f;
+    mWaveTime += 1.0f / 30.0f;
 }
 
 int FallingTower::ScriptTrigger(ScriptParam* param) {
@@ -193,13 +193,13 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
 
     switch (param->mState) {
     case 1:
-        mUnk558 = 0;
-        mUnk55C = 0;
-        mUnk5CC = 0.0f;
-        mUnk5D4 = 1.0f;
-        mUnk5D0 = 0.0f;
-        mUnk5D8 = mWave[0];
-        mUnk5DC = mWave[0];
+        mFallFrame = 0;
+        mSplashFrame = 0;
+        mWaveTime = 0.0f;
+        mBlendTime = 1.0f;
+        mBlendStart = 0.0f;
+        mWaveTo = mWave[0];
+        mWaveFrom = mWave[0];
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);

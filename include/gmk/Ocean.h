@@ -7,6 +7,8 @@
 namespace gmk {
 
 // sizeof 0x500 (allocation in 0x80418198). Vtable 0x8078DBA8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class Ocean : public GimmickCommon {
 public:
     // sizeof 0x0C.
@@ -25,7 +27,7 @@ public:
     };
 
     Ocean(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mModel(8, 0x20), mUnk4FC(0.0f) {
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mWaveTime(0.0f) {
         mState = 0;
     }
     virtual ~Ocean();
@@ -43,7 +45,7 @@ public:
     static Ocean* SetTask(atn::Task* parent, int id, int no);  // 0x80418198
 
     static Ocean* GetInstance();                             // 0x80418318, name descriptive
-    void fn_804186D8();                                      // 0x804186D8
+    void UpdateWave();                                       // 0x804186D8
     atn::Vector3 GetWavePoint(atn::Vector3 position) const;  // 0x804188A0, name descriptive: the point on the waves
     static Ocean* sInstance;  // 0x8087F4B8, set by Query and cleared by the destructor; the name is inferred
 
@@ -51,7 +53,7 @@ private:
     atn::Model mModel;         // +0xF4
     Wave mWaves[2][2];         // +0x4C4
     unsigned char mUnk4F4[8];  // +0x4F4, unknown
-    float mUnk4FC;             // +0x4FC
+    float mWaveTime;           // +0x4FC
 };
 
 }  // namespace gmk

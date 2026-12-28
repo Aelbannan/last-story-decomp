@@ -984,12 +984,12 @@ void Em003LesserDaemon::UpdateHomingLaser() {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool isThrow = false;
-            if (!control->IsUnk1D() && mModel.GetMotionFrame(0) >= 24.0f) {
+            if (!control->IsMagicStarted() && mModel.GetMotionFrame(0) >= 24.0f) {
                 isThrow = true;
             }
             if (isThrow) {
                 fn_8016DA4C();
-                control->SetUnk1D(true);
+                control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
                 atn::Vector3 forward = GetFront();
@@ -1003,7 +1003,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
                     atn::Vector3 axis = GetFront();
                     direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
-                    param.mTarget = control->GetUnk14();
+                    param.mTarget = control->GetTarget();
                     param.mUnk18 = rand() % 3 + 2;
                     param.mUnk10 = 0.188495561f;
                     BattleTask::instance_->Throw(this, skill, position, direction, &param, 0, 0, 0.0f, 1.0f);

@@ -8,6 +8,8 @@ class GimmickCommon;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077CC88.
 class ControlBreakOpen : public ControlBase {
 public:
@@ -16,9 +18,9 @@ public:
     virtual void VFunc05();  // slot 5, 0x80187FF4
 
 private:
-    int mUnk08;               // +0x08, step: 0, 1, 2
+    int mStep;                // +0x08, step: 0, 1, 2
     GimmickCommon* mGimmick;  // +0x0C
-    int mUnk10;               // +0x10, timer, starts at 20
+    int mRestPressCount;      // +0x10, button presses that are left, starts at 20
 };
 
 }  // namespace chr

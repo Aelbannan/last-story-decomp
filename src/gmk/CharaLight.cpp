@@ -34,10 +34,10 @@ CharaLight* CharaLight::SetTask(atn::Task* parent, const gs::GimmickPoint* point
 CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mPoint(point),
-      mUnk148(0),
-      mUnk14C(0),
-      mUnk150(0.0f),
-      mUnk190(0.0f, 0.0f),
+      mChara(0),
+      mTimer(0),
+      mFlickerAngle(0.0f),
+      mPrevSize(0.0f, 0.0f),
       mSize(0.0f, 0.0f) {
     mState = 0;
     mLight.mCenter = atn::Vector2(0.0f, 0.0f);
@@ -68,17 +68,17 @@ void CharaLight::Slot8() {
     MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
     switch (mPoint->mIntParams[0]) {
     case 0:
-        mUnk148 = PlayerManager::instance_->GetCharaTop();
+        mChara = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
-        mUnk148 = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
+        mChara = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
         break;
     case 2:
-        mUnk148 = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+        mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
         break;
     case 3:
         int id = mPoint->mIntParams[1];
-        mUnk148 = PlayerManager::instance_->FindByField58(id);
+        mChara = PlayerManager::instance_->FindByField58(id);
         break;
     }
     mPosition = mPoint->mPosition;
@@ -94,30 +94,30 @@ void CharaLight::LoopExecute() {
         Slot8();
     }
     MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
-    mUnk150 += atn::math::DegreeToRadian(5.0f);
-    mUnk150 = atn::NormalizeAngle(mUnk150);
+    mFlickerAngle += atn::math::DegreeToRadian(5.0f);
+    mFlickerAngle = atn::NormalizeAngle(mFlickerAngle);
     if (mState == 1) {
         mLight.mSize = lbl_807C7028;
     } else if (mState >= 2) {
         int index = mState - 2;
         if (0 <= index && index < 5) {
-            if ((float)mUnk14C < mStateParam[index].mUnk00) {
-                mUnk14C++;
+            if ((float)mTimer < mStateParam[index].mChangeTime) {
+                mTimer++;
             }
             float rate;
-            if (mStateParam[index].mUnk00 > 0.0f) {
-                rate = (float)mUnk14C / mStateParam[index].mUnk00;
+            if (mStateParam[index].mChangeTime > 0.0f) {
+                rate = (float)mTimer / mStateParam[index].mChangeTime;
             } else {
                 rate = 1.0f;
             }
-            mLight.mSize = atn::Lerp(mUnk190, mSize, rate);
-            mLight.mSize.x = MAX(1.0f, mLight.mSize.x + 10.0f * atn::math::Sin(mUnk150));
-            mLight.mSize.y = MAX(1.0f, mLight.mSize.y + 10.0f * atn::math::Sin(mUnk150));
+            mLight.mSize = atn::Lerp(mPrevSize, mSize, rate);
+            mLight.mSize.x = MAX(1.0f, mLight.mSize.x + 10.0f * atn::math::Sin(mFlickerAngle));
+            mLight.mSize.y = MAX(1.0f, mLight.mSize.y + 10.0f * atn::math::Sin(mFlickerAngle));
         }
     }
-    if (mUnk148 != 0) {
-        mLight.mCenter.x = mUnk148->mPosition.x;
-        mLight.mCenter.y = mUnk148->mPosition.z;
+    if (mChara != 0) {
+        mLight.mCenter.x = mChara->mPosition.x;
+        mLight.mCenter.y = mChara->mPosition.z;
         mLight.mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
     } else {
         mLight.mCenter.x = mPosition.x;
@@ -142,7 +142,7 @@ void CharaLight::Slot6() {
             } else if (strcmp(token, "PARAM") == 0) {
                 int index = atn::atoi(csv.GetNextCell()) - 2;
                 if (0 <= index && index < 5) {
-                    mStateParam[index].mUnk00 = atn::atof(csv.GetNextCell());
+                    mStateParam[index].mChangeTime = atn::atof(csv.GetNextCell());
                     mStateParam[index].mSize.x = atn::atof(csv.GetNextCell());
                     mStateParam[index].mSize.y = atn::atof(csv.GetNextCell());
                 }
@@ -163,8 +163,8 @@ int CharaLight::ScriptTrigger(ScriptParam* param) {
 }
 
 void CharaLight::Slot26(int state) {
-    mUnk14C = 0;
-    mUnk190 = mLight.mSize;
+    mTimer = 0;
+    mPrevSize = mLight.mSize;
     if (state >= 2) {
         mSize = mStateParam[state - 2].mSize;
     }

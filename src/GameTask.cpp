@@ -2360,7 +2360,7 @@ int GameTask::OpenDoor(const atn::Vector3& position, const atn::Vector3& directi
                 if (distance < 64.0f) {
                     gmk::ScriptParam param;
                     param.mState = 3;
-                    param.mUnk10 = chara;
+                    param.mChara = chara;
                     gimmick->ScriptTrigger(&param);
                     chara->StartSlip(0);
                     return 1;
@@ -2413,7 +2413,7 @@ GimmickCommon* GameTask::FindUsableGimmick() const {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 direction = player->GetFront();
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mUnkE8 == 6 && gimmick->Slot16(player->mPosition, direction, flag)) {
+        if (gimmick->mHelpAction == 6 && gimmick->Slot16(player->mPosition, direction, flag)) {
             return gimmick;
         }
     }
@@ -4341,7 +4341,7 @@ void GameTask::SetBattleState(int state) {
             player->fn_8016EB48(0, 0, 0);
         }
         if (player->mCtrlMode == 6 && player->mCtrlModeSub == 15) {
-            static_cast<chr::ControlWallUp*>(player->mControl.get())->SetUnk4E(true);
+            static_cast<chr::ControlWallUp*>(player->mControl.get())->SetCanceled(true);
         }
         player->fn_801750FC();
         if (player->mCtrlMode == 6 && player->mCtrlModeSub == 33) {

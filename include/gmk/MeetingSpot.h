@@ -10,17 +10,19 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x118 (allocation in 0x803FC8D8). Vtable 0x8078CFE8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class MeetingSpot : public GimmickCommon {
 public:
     MeetingSpot(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo),
           mPoint(point),
-          mUnk10C(0) {
+          mMovePoint(0) {
         mState = 0;
         mLoadState = 1;
         for (int i = 0; i < 2; i++) {
-            mUnkF8[i] = 0;
-            mUnk100[i] = 0;
+            mChara[i] = 0;
+            mLastChara[i] = 0;
         }
     }
     virtual ~MeetingSpot();
@@ -40,11 +42,11 @@ private:
     void SetState(int state);                    // 0x803FD328, name descriptive
 
     const gs::GimmickPoint* mPoint;  // +0xF4
-    CharaTask* mUnkF8[2];            // +0xF8
-    CharaTask* mUnk100[2];           // +0x100
-    int mUnk108;                     // +0x108
-    int mUnk10C;                     // +0x10C
-    int mUnk110;                     // +0x110
+    CharaTask* mChara[2];            // +0xF8
+    CharaTask* mLastChara[2];        // +0x100
+    int mActionState;                // +0x108
+    int mMovePoint;                  // +0x10C
+    int mStateTimer;                 // +0x110
     unsigned char mUnk114[4];        // +0x114, unknown
 };
 

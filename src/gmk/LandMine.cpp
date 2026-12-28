@@ -92,7 +92,7 @@ void LandMine::LoopExecute() {
             if (diff.GetSquareLength() < mTriggerRadius * mTriggerRadius) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
-                param.mUnk00 = 3;
+                param.mDamage = 3;
                 Slot15(&param);
                 break;
             }

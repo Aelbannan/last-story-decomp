@@ -7,7 +7,7 @@
 namespace chr {
 
 ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame)
-    : ControlBase(owner), mUnk0C(loop), mUnk10(0), mUnk14(0) {
+    : ControlBase(owner), mLoop(loop), mLoopTime(0), mTime(0) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -18,9 +18,9 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int
         model.SetMotionFrame(0, startFrame);
     }
     model.ClearMotion(3, 0.0f);
-    mUnk08 = endFrame >= 0.0f ? endFrame : model.GetMotionEndFrame(0);
+    mEndFrame = endFrame >= 0.0f ? endFrame : model.GetMotionEndFrame(0);
     if (loop != 0 && time > 0) {
-        mUnk10 = time;
+        mLoopTime = time;
     }
     mOwner->ClearTwist();
     mOwner->ClearUpperRandomMotion();
@@ -30,12 +30,12 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int
 
 int ControlOneMotion::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    if (mUnk0C == 0) {
-        if (model.GetMotionFrame(0) >= mUnk08) {
+    if (mLoop == 0) {
+        if (model.GetMotionFrame(0) >= mEndFrame) {
             return 1;
         }
-    } else if (mUnk10 > 0) {
-        if (mUnk10 <= ++mUnk14) {
+    } else if (mLoopTime > 0) {
+        if (mLoopTime <= ++mTime) {
             return 1;
         }
     }
@@ -43,7 +43,7 @@ int ControlOneMotion::VFunc01() {
 }
 
 ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int loop)
-    : ControlBase(owner), mUnk08(target) {
+    : ControlBase(owner), mTargetMatrix(target) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -60,7 +60,7 @@ ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, c
 int ControlOneMotionTarget::VFunc01() {
     atn::Model& model = mOwner->mModel;
     atn::Vector3 pos(mOwner->GetPosition());
-    atn::Vector3 targetPos = atn::GetTranslation(*mUnk08);
+    atn::Vector3 targetPos = atn::GetTranslation(*mTargetMatrix);
     atn::Vector3 dir = targetPos - pos;
     dir.y = 0.0f;
     dir.Normalize();
@@ -79,7 +79,7 @@ int ControlOneMotionTarget::VFunc01() {
 }
 
 ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& offset)
-    : ControlBase(owner), mUnk14(offset) {
+    : ControlBase(owner), mMove(offset) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -91,13 +91,13 @@ ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int mot
     mOwner->ClearUpperRandomMotion();
     mOwner->SetInertia(0.0f);
     mOwner->SetVelocity(atn::constant::VEC3_ZERO);
-    mUnk08 = mOwner->mPosition;
+    mStartPosition = mOwner->mPosition;
 }
 
 int ControlOneMotionTransition::VFunc01() {
     atn::Model& model = mOwner->mModel;
     float rate = MIN(MAX(0.0f, model.GetMotionFrame(0) / model.GetMotionEndFrame(0)), 1.0f);
-    mOwner->mPosition = atn::Lerp(mUnk08, mUnk08 + mUnk14, rate);
+    mOwner->mPosition = atn::Lerp(mStartPosition, mStartPosition + mMove, rate);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }

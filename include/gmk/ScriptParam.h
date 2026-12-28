@@ -9,16 +9,18 @@ class CharaTask;
 namespace gmk {
 
 // Argument of GimmickCommon::ScriptTrigger. sizeof 0x20. The RSO names the type and both constructors.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 struct ScriptParam {
-    ScriptParam() : mState(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0.0f, 0.0f, 0.0f) {}
-    ScriptParam(int state) : mState(state), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0.0f, 0.0f, 0.0f) {}
+    ScriptParam() : mState(0), mUnk04(0), mUnk08(0), mIsRemote(0), mChara(0), mPosition(0.0f, 0.0f, 0.0f) {}
+    ScriptParam(int state) : mState(state), mUnk04(0), mUnk08(0), mIsRemote(0), mChara(0), mPosition(0.0f, 0.0f, 0.0f) {}
 
-    int mState;           // +0x00, requested state
-    int mUnk04;           // +0x04
-    int mUnk08;           // +0x08
-    int mUnk0C;           // +0x0C
-    CharaTask* mUnk10;    // +0x10, 0x80151448 stores the character itself
-    atn::Vector3 mUnk14;  // +0x14
+    int mState;              // +0x00, requested state
+    int mUnk04;              // +0x04
+    int mUnk08;              // +0x08
+    int mIsRemote;           // +0x0C
+    CharaTask* mChara;       // +0x10, 0x80151448 stores the character itself
+    atn::Vector3 mPosition;  // +0x14
 };
 
 }  // namespace gmk

@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x807813C8.
 class ControlInteractionBase : public ControlBase {
 public:
@@ -16,12 +18,12 @@ protected:
     void Init(const atn::Vector3& start, const atn::Vector3& end, float speed);
 
     // sizeof 0x40, the same for every class below.
-    int mUnk08;           // +0x08
-    atn::Vector3 mUnk0C;  // +0x0C
-    atn::Vector3 mUnk18;  // +0x18
-    atn::Vector3 mUnk24;  // +0x24
-    atn::Vector3 mUnk30;  // +0x30
-    float mUnk3C;         // +0x3C
+    int mBlendTimer;              // +0x08
+    atn::Vector3 mStartPosition;  // +0x0C
+    atn::Vector3 mPrevPosition;   // +0x18
+    atn::Vector3 mDirection;      // +0x24
+    atn::Vector3 mUnk30;          // +0x30
+    float mSpeed;                 // +0x3C
 };
 
 // Vtable 0x80781348.

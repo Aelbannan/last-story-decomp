@@ -18,7 +18,7 @@ CharaObj* CharaObj::SetTask(atn::Task* parent, int id, int no) {
 }
 
 CharaObj::CharaObj(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mChara(0), mUnkF8(0), mUnkFC(0.0f) {
+    : GimmickCommon(parent, id, no), mChara(0), mHasFaceMotion(0), mUnkFC(0.0f) {
     mState = 0;
 }
 
@@ -51,7 +51,7 @@ void CharaObj::Slot8() {
         mChara->mModel.SetUnk20(0, 1.0f);
         mChara->mModel.SetMotionSpeed(0, 1.0f);
         mChara->mModel.SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
-        if (mUnkF8 != 0) {
+        if (mHasFaceMotion != 0) {
             mChara->mFaceControl.SetMotion(0x142, true, true, true, 1.0f, 0.0f);
         }
     }
@@ -71,7 +71,7 @@ void CharaObj::LoopExecute() {
 void CharaObj::Draw() {
     if (mVisible != 0) {
         if (Config::instance_->mDrawGimmickName != 0) {
-            fn_803EDCF4();
+            DrawName();
         }
     }
 }
@@ -103,7 +103,7 @@ void CharaObj::Slot6() {
             if (mChara != 0) {
                 strcpy(name, csv.GetNextCell());
                 mChara->mModel.LoadMotion(0x142, name);
-                mUnkF8 = 1;
+                mHasFaceMotion = 1;
             }
         }
     } while (csv.NextLine());

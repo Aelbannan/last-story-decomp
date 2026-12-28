@@ -620,8 +620,8 @@ void Em208Queen::UpdateCatch() {
             position.y -= 10.0f;
             gmk::ScriptParam param;
             param.mState = 6;
-            param.mUnk14 = position;
-            param.mUnk10 = PlayerManager::instance_->GetCharaTop();
+            param.mPosition = position;
+            param.mChara = PlayerManager::instance_->GetCharaTop();
             param.mUnk04 = 118;
             mMouthGimmick->ScriptTrigger(&param);
         } else if (mMouthChara != 0) {
@@ -951,7 +951,7 @@ void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distanc
                 if ((float)acos(diff.Dot(front)) <= angle * 0.5f) {
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
-                    param.mUnk00 = damage;
+                    param.mDamage = damage;
                     gimmick->Slot15(&param);
                 }
             }

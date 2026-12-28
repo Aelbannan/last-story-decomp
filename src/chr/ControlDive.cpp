@@ -14,7 +14,7 @@ namespace chr {
 ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 2;
     mOwner->mStatus.mImmuneCondition |= 0x20000;
-    mUnk08 = direction;
+    mDirection = direction;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -50,7 +50,7 @@ int ControlDive::VFunc01() {
         result = 1;
         mOwner->mStatus.mImmuneCondition &= ~0x20000;
     }
-    mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mUnk08), speed, 0);
+    mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mDirection), speed, 0);
     return result;
 }
 
@@ -59,8 +59,8 @@ void ControlDive::VFunc05() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
 ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b)
     : ControlBase(owner), mUnk14(b) {
     mOwner->mCtrlModeSub = 0;
-    mUnk08 = goal;
-    mUnk18 = 0;
+    mTargetPosition = goal;
+    mTime = 0;
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
@@ -68,7 +68,7 @@ ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int
 
 int ControlSwatTurn::VFunc01() {
     int result = 0;
-    atn::Vector3 diff = mUnk08 - mOwner->GetPosition();
+    atn::Vector3 diff = mTargetPosition - mOwner->GetPosition();
     atn::Vector3 rotation = atn::GetRotationFromDirection(diff);
     float dist = diff.GetLength();
     float speed = 1.0f;
@@ -81,7 +81,7 @@ int ControlSwatTurn::VFunc01() {
     if (dist < 5.0f && GameTask::instance_->FindHideWall(&wall, mOwner, 0, mUnk14)) {
         mOwner->StartHide(wall, 0);
         result = 1;
-    } else if (++mUnk18 > 60) {
+    } else if (++mTime > 60) {
         result = 1;
     }
     mOwner->fn_8013CB68(1.0f, rotation, speed, 0);
@@ -92,11 +92,11 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 1;
     atn::Model& model = mOwner->mModel;
     int side = mOwner->FindHideSide();
-    mUnk08 = mOwner->mHideDirection;
+    mDirection = mOwner->mHideDirection;
     if (side == 1) {
-        mUnk08 = -mUnk08;
+        mDirection = -mDirection;
     }
-    mUnk14 = 0;
+    mTime = 0;
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
@@ -109,9 +109,9 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
 int ControlCoverSlip::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    if (++mUnk14 < 7) {
+    if (++mTime < 7) {
         atn::Vector3 prevRot = mOwner->mRotation;
-        mOwner->mRotation = atn::GetRotationFromDirection(mUnk08);
+        mOwner->mRotation = atn::GetRotationFromDirection(mDirection);
         mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.5f, 0);
         mOwner->mRotation = prevRot;
         return 0;
@@ -131,7 +131,7 @@ int ControlCoverSlip::VFunc01() {
 ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x47;
     CharaTask* chara = mOwner;
-    mUnk08 = 0x1E;
+    mTimer = 0x1E;
     atn::Model& model = chara->mModel;
     chara->mModel.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -139,10 +139,10 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlStool::VFunc01() { return --mUnk08 <= 0; }
+int ControlStool::VFunc01() { return --mTimer <= 0; }
 
 ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
-    : ControlBase(owner), mUnk08(position), mUnk14(0) {
+    : ControlBase(owner), mDirection(position), mTurnState(0) {
     mOwner->mCtrlModeSub = 0x3F;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;
@@ -158,7 +158,7 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
 int ControlSwapPos::VFunc01() {
     atn::Model& model = mOwner->mModel;
     float rate = 1.0f;
-    atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk08);
+    atn::Vector3 rotation = atn::GetRotationFromDirection(mDirection);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         CharaTask* owner = mOwner;
         if (owner->mPrevCtrlMode == 2) {
@@ -178,20 +178,20 @@ int ControlSwapPos::VFunc01() {
         if (model.GetMotionFrame(0) <= 19.0f) {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
-        } else if (mUnk14 == 0) {
+        } else if (mTurnState == 0) {
             if (mOwner->mType != 0 || Config::instance_->mKeyInput.On(7)) {
-                mUnk14 = 1;
+                mTurnState = 1;
             } else {
-                mUnk14 = 2;
+                mTurnState = 2;
             }
-        } else if (mUnk14 == 1) {
+        } else if (mTurnState == 1) {
             rot = rotation;
         }
         mOwner->SetPosition(pos);
         mOwner->SetRotation(rot);
         mOwner->SetVelocity(vel);
         mOwner->fn_8013CB68(rate, rotation, rate * mOwner->mMoveSpeed, 1);
-        if (mUnk14 == 1) {
+        if (mTurnState == 1) {
             rot = savedRot;
             rot.y = atn::NormalizeAngle(rot.y + (float)M_PI / (model.GetMotionEndFrame(0) - 19.0f));
             mOwner->mRotation = rot;
@@ -203,7 +203,7 @@ int ControlSwapPos::VFunc01() {
 }
 
 ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b)
-    : ControlBase(owner), mUnk08(goal), mUnk20(15.0f) {
+    : ControlBase(owner), mGoalPosition(goal), mTimer(15.0f) {
     mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
@@ -213,11 +213,11 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
-    mUnk14 = mOwner->mPosition;
+    mStartPosition = mOwner->mPosition;
     if (b != 0) {
-        fn_801A4E08(mOwner, mUnk14, mUnk08);
+        AdjustGoalPosition(mOwner, mStartPosition, mGoalPosition);
     }
-    atn::Vector3 diff = mUnk08 - mUnk14;
+    atn::Vector3 diff = mGoalPosition - mStartPosition;
     diff = -diff;
     diff.y = 0.0f;
     if (diff.GetSquareLength() > 0.00001f) {
@@ -231,10 +231,10 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
 int ControlBackStep::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    mUnk20 -= atn::RenderConfig::Order()->GetFrameStep();
-    float t = 0.0f > mUnk20 / 20.0f ? 0.0f : mUnk20 / 20.0f;
-    mOwner->mPosition = atn::Lerp(mUnk08, mUnk14, t);
-    if (mUnk20 <= 0.0f) {
+    mTimer -= atn::RenderConfig::Order()->GetFrameStep();
+    float t = 0.0f > mTimer / 20.0f ? 0.0f : mTimer / 20.0f;
+    mOwner->mPosition = atn::Lerp(mGoalPosition, mStartPosition, t);
+    if (mTimer <= 0.0f) {
         model.SetMotionSpeed(0, 1.0f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -252,11 +252,11 @@ void ControlBackStep::VFunc05() {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_801065E4(mOwner);
     }
-    mOwner->mPosition = mUnk08;
+    mOwner->mPosition = mGoalPosition;
 }
 
 ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation)
-    : ControlBase(owner), mUnk08(position), mUnk14(rotation), mUnk20(0) {
+    : ControlBase(owner), mGoalPosition(position), mGoalRotation(rotation), mStep(0) {
     mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
@@ -274,13 +274,13 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
 int ControlWarp::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    switch (mUnk20) {
+    switch (mStep) {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.SetMotionFrame(0, 0.0f);
-            mUnk20 = 1;
-            mOwner->mPosition = mUnk08;
-            mOwner->mRotation = mUnk14;
+            mStep = 1;
+            mOwner->mPosition = mGoalPosition;
+            mOwner->mRotation = mGoalRotation;
         }
         break;
     case 1:

@@ -38,19 +38,19 @@ FragileObject* FragileObject::SetTask(atn::Task* parent, int id, int no) {
 
 FragileObject::FragileObject(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mUnk204(0.0f),
-      mUnk208(0.0f),
-      mUnk20C(0),
-      mUnk210(0),
-      mUnk288(0),
+      mCollisionBeforeFrame(0.0f),
+      mCollisionAfterFrame(0.0f),
+      mHasCollisionBefore(0),
+      mHasCollisionAfter(0),
+      mHasTarget(0),
       mModelAfter(8, 32),
       mModelBefore(8, 32),
-      mUnkA50(0),
-      mUnkA54(0.01f),
-      mUnkA58(0),
+      mExplodeSkill(0),
+      mExplodeRadius(0.01f),
+      mExplodeByElza(0),
       mCrushParam(0),
-      mUnkA60(0),
-      mUnkA64(0.0f),
+      mCrushTimer(0),
+      mDrawOffTimer(0.0f),
       mFlags(0) {
     mState = 0;
     memset(&mTarget, 0, sizeof(mTarget));
@@ -61,17 +61,17 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
     if (lbl_8087F610 != 0) {
         attribute |= 4;
     }
-    mUnk214.SetAttribute(attribute);
+    mTargetCollision.SetAttribute(attribute);
 }
 
 FragileObject::~FragileObject() {}
 
 bool FragileObject::Query() {
     if (CheckCommonState() == 0) {
-        mUnk214.SetOwner(this);
-        mUnk214.SetFlags(8);
+        mTargetCollision.SetOwner(this);
+        mTargetCollision.SetFlags(8);
         if (mTarget.mIsNoneActive != 0) {
-            mUnk214.ClearFlags(1);
+            mTargetCollision.ClearFlags(1);
         }
         ApplyLightMap(&mModelBefore);
         ApplyLightMap(&mModelAfter);
@@ -94,7 +94,7 @@ inline void FragileObject::UpdateCollision() {
     atn::Vector3 position = matrix.GetTranslation();
     sphere.mCenter = position + mTarget.mOffset.GetTransformed(atn::RotMatrixY(mRotation.y));
     sphere.mRadius = mTarget.mSize;
-    mUnk214.SetShape(sphere);
+    mTargetCollision.SetShape(sphere);
 }
 
 inline void FragileObject::LightMapBlend::Update() {
@@ -155,7 +155,7 @@ void FragileObject::LoopExecute() {
     if (mState == 0) {
         Slot8();
         mTarget.mHP++;
-        mUnkA60 = 0;
+        mCrushTimer = 0;
         ScriptParam param(1001);
         ScriptTrigger(&param);
     }
@@ -169,8 +169,8 @@ void FragileObject::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     UpdateCollision();
-    mUnkA84.Update();
-    mUnkA94.Update();
+    mLightMapBlendAfter.Update();
+    mLightMapBlendBefore.Update();
     if (mState == 1 || mState == 8) {
         if (mModelBefore.GetMotion(2) != 0 && GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
@@ -182,38 +182,38 @@ void FragileObject::LoopExecute() {
         }
         UpdateGlow();
         if ((mFlags & FLAG_NO_AUTO_CRUSH) != FLAG_NO_AUTO_CRUSH) {
-            mUnkA60++;
-            if (mUnkA60 >= mCrushParam) {
+            mCrushTimer++;
+            if (mCrushTimer >= mCrushParam) {
                 ScriptParam param(4);
                 ScriptTrigger(&param);
             }
         }
     } else if (4 <= mState && mState < 6) {
         float frame = mModelAfter.GetMotionFrame(0);
-        if ((mCollisionBefore.GetFlags() & 1) == 1 && mUnk204 < frame) {
+        if ((mCollisionBefore.GetFlags() & 1) == 1 && mCollisionBeforeFrame < frame) {
             mCollisionBefore.ClearFlags(1);
             mState = 5;
             atn::Vector3 position = mModelBefore.mPose.mMtx.GetTranslation();
             position.y += 15.0f;
-            if (BattleTask::instance_ != 0 && mUnkA50 > 0) {
+            if (BattleTask::instance_ != 0 && mExplodeSkill > 0) {
                 CharaTask* attacker = 0;
-                if (mUnkA58 == 1) {
+                if (mExplodeByElza == 1) {
                     attacker = PlayerManager::instance_->GetCharaTop();
                 }
                 BattleTask::instance_->fn_8013A19C(1);
                 BattleTask* battle = BattleTask::instance_;
-                battle->Explode(attacker, db::GetSkill(mUnkA50), battle->GetHitId(), position, mRotation, mUnkA54, 0, 30,
-                                -1, -1, 1.0f);
+                battle->Explode(attacker, db::GetSkill(mExplodeSkill), battle->GetHitId(), position, mRotation,
+                                mExplodeRadius, 0, 30, -1, -1, 1.0f);
                 BattleTask::instance_->fn_8013A19C(0);
             }
         }
-        if ((mCollisionAfter.GetFlags() & 1) != 1 && mUnk208 < frame) {
-            mCollisionAfter.SetFlag(1, mUnk210);
+        if ((mCollisionAfter.GetFlags() & 1) != 1 && mCollisionAfterFrame < frame) {
+            mCollisionAfter.SetFlag(1, mHasCollisionAfter);
         }
         if (frame >= mModelAfter.GetMotionEndFrame(0)) {
             mState = 6;
             if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
-                mUnkA64 = 150.0f;
+                mDrawOffTimer = 150.0f;
             }
         }
         if (GetCurrentModel() != 0) {
@@ -223,8 +223,8 @@ void FragileObject::LoopExecute() {
     } else if (mState == 6) {
         UpdateAnime();
         if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
-            if (mUnkA64 > 0.0f) {
-                mUnkA64 -= 1.0f;
+            if (mDrawOffTimer > 0.0f) {
+                mDrawOffTimer -= 1.0f;
             } else if (mModelAfter.mIsVisible == 0 && mVisible != 0) {
                 mVisible = 0;
             }
@@ -286,13 +286,13 @@ void FragileObject::Slot6() {
             strcpy(name, csv.GetNextCell());
             mModelBefore.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
         } else if (strcmp(token, "COLLISION_BEFORE") == 0) {
-            mUnk204 = atn::atof(csv.GetNextCell());
+            mCollisionBeforeFrame = atn::atof(csv.GetNextCell());
             mCollisionBefore.LoadRequest(csv.GetNextCell());
-            mUnk20C = 1;
+            mHasCollisionBefore = 1;
         } else if (strcmp(token, "COLLISION_AFTER") == 0) {
-            mUnk208 = atn::atof(csv.GetNextCell());
+            mCollisionAfterFrame = atn::atof(csv.GetNextCell());
             mCollisionAfter.LoadRequest(csv.GetNextCell());
-            mUnk210 = 1;
+            mHasCollisionAfter = 1;
         } else if (strcmp(token, "EFP") == 0) {
             mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_BEFORE") == 0) {
@@ -307,8 +307,8 @@ void FragileObject::Slot6() {
             mTarget.mHP = atoi(csv.GetNextCell());
             mTarget.mValidDamage = atoi(csv.GetNextCell());
             mTarget.mIsNoneActive = strcmp(csv.GetNextCell(), "NONE_ACTIVE") == 0;
-            mUnk214.Set(mTarget.mOffset, mTarget.mSize);
-            mUnk288 = 1;
+            mTargetCollision.Set(mTarget.mOffset, mTarget.mSize);
+            mHasTarget = 1;
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
             mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {
@@ -327,14 +327,14 @@ void FragileObject::Slot6() {
 inline void MaterialGlowRow::Load(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->FindMaterial(csv->GetNextCell());
     if (mMaterial != 0) {
-        mUnk04 = atn::atof(csv->GetNextCell());
-        mUnk08 = atn::atof(csv->GetNextCell());
-        mUnk0C = atn::atof(csv->GetNextCell());
+        mFarAlpha = atn::atof(csv->GetNextCell());
+        mNearAlpha = atn::atof(csv->GetNextCell());
+        mDistance = atn::atof(csv->GetNextCell());
         const char* name = csv->GetNextCell();
         if (name != 0 && strlen(name) >= 5) {
-            mUnk10 = GetCharaTypeFromName(name);
-            mUnk14 = atoi(name + 2);
-            mUnk18 = mMaterial->mMode;
+            mCharaKind = GetCharaTypeFromName(name);
+            mCharaNumber = atoi(name + 2);
+            mPixelMode = mMaterial->mMode;
         }
     }
 }
@@ -350,10 +350,10 @@ void FragileObject::Slot7() {
             continue;
         }
         if (strcmp(token, "EXPLODE_PARAM") == 0) {
-            mUnkA50 = atoi(csv.GetNextCell());
-            mUnkA54 = atn::atof(csv.GetNextCell());
+            mExplodeSkill = atoi(csv.GetNextCell());
+            mExplodeRadius = atn::atof(csv.GetNextCell());
             if (strcmp(csv.GetNextCell(), "ELZA") == 0) {
-                mUnkA58 = 1;
+                mExplodeByElza = 1;
             }
         } else if (strcmp(token, "CRUSH_PARAM") == 0) {
             mCrushParam = atoi(csv.GetNextCell());
@@ -380,8 +380,8 @@ void FragileObject::Slot7() {
             glowNo++;
         } else if (strcmp(token, "LIGHTMAP_BLEND") == 0) {
             int duration = atoi(csv.GetNextCell());
-            mUnkA84.Set(&mModelAfter, duration);
-            mUnkA94.Set(&mModelBefore, duration);
+            mLightMapBlendAfter.Set(&mModelAfter, duration);
+            mLightMapBlendBefore.Set(&mModelBefore, duration);
         } else if (strcmp(token, "IF") == 0) {
             int mapType;
             int mapNo;
@@ -437,9 +437,9 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         UpdateMotion(&mModelAfter);
         Update(mModelAfter, 1);
         mModelAfter.SetMotionFrame(0, 0.0f);
-        mCollisionBefore.SetFlag(1, mUnk20C);
+        mCollisionBefore.SetFlag(1, mHasCollisionBefore);
         mCollisionAfter.ClearFlags(1);
-        mUnk214.SetFlag(1, mUnk288 != 0 && mTarget.mIsNoneActive == 0);
+        mTargetCollision.SetFlag(1, mHasTarget != 0 && mTarget.mIsNoneActive == 0);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (mEfpWait.mField00 != 0) {
             atn::eff::nbEffGroup(this, 0);
@@ -453,7 +453,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case 3:
         mState = param->mState;
         mTarget.mHP = 0;
-        mUnk214.ClearFlags(1);
+        mTargetCollision.ClearFlags(1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -466,9 +466,9 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         break;
     case 4:
         mState = param->mState;
-        mUnkA60 = 0;
+        mCrushTimer = 0;
         mTarget.mHP = 0;
-        mUnk214.ClearFlags(1);
+        mTargetCollision.ClearFlags(1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -483,9 +483,9 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case 6:
     case 7:
         mState = param->mState;
-        mUnk214.ClearFlags(1);
+        mTargetCollision.ClearFlags(1);
         mCollisionBefore.ClearFlags(1);
-        mCollisionAfter.SetFlag(1, mState != 7 ? mUnk210 : 0);
+        mCollisionAfter.SetFlag(1, mState != 7 ? mHasCollisionAfter : 0);
         mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
@@ -497,12 +497,12 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
     case 1000:
-        mUnkA84.mIsActive = 1;
-        mUnkA94.mIsActive = 1;
+        mLightMapBlendAfter.mIsActive = 1;
+        mLightMapBlendBefore.mIsActive = 1;
         break;
     case 1001:
-        mUnkA84.mIsActive = 0;
-        mUnkA94.mIsActive = 0;
+        mLightMapBlendAfter.mIsActive = 0;
+        mLightMapBlendBefore.mIsActive = 0;
         break;
     }
     EventHookList::GetInstance()->Call(11, this, param);
@@ -513,15 +513,15 @@ int FragileObject::Slot15(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (mUnk288 == 0) {
+    if (mHasTarget == 0) {
         return 0;
     }
-    if (mId == 1051 && param->mUnk28 != 0 && param->mUnk28->mType == 2) {
+    if (mId == 1051 && param->mAttacker != 0 && param->mAttacker->mType == 2) {
         return 0;
     }
     if (mState < 4) {
-        if (mTarget.mValidDamage <= param->mUnk00) {
-            mTarget.mHP -= param->mUnk00;
+        if (mTarget.mValidDamage <= param->mDamage) {
+            mTarget.mHP -= param->mDamage;
         }
         if (mTarget.mHP <= 0) {
             ScriptParam crush(4);
@@ -587,7 +587,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
             if (player->IsFreezeTask() && player->mCtrlMode != 8) {
                 continue;
             }
-            if (player->GetIdNameType() == mUnk10 && player->GetIdNameNumber() / 10000 == mUnk14) {
+            if (player->GetIdNameType() == mCharaKind && player->GetIdNameNumber() / 10000 == mCharaNumber) {
                 float distance = (model->mPose.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -601,7 +601,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
             if (enemy->IsFreezeTask() && enemy->mCtrlMode != 8) {
                 continue;
             }
-            if (enemy->GetIdNameType() == mUnk10 && enemy->GetIdNameNumber() / 10000 == mUnk14) {
+            if (enemy->GetIdNameType() == mCharaKind && enemy->GetIdNameNumber() / 10000 == mCharaNumber) {
                 float distance = (model->mPose.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -615,11 +615,11 @@ void MaterialGlowRow::Update(atn::Model* model) {
         float length = sqrt(minDistance);
         float radius = nearest->mCollisionRadius;
         float distance = length - radius;
-        if (mUnk0C > 0.0f) {
-            rate = MIN(MAX(1.0f - distance / mUnk0C, 0.0f), 1.0f);
+        if (mDistance > 0.0f) {
+            rate = MIN(MAX(1.0f - distance / mDistance, 0.0f), 1.0f);
         }
     }
-    float alpha = atn::Lerp(mUnk04, mUnk08, rate);
+    float alpha = atn::Lerp(mFarAlpha, mNearAlpha, rate);
     atn::Color color = mMaterial->GetUnk18();
     color.a = alpha;
     mMaterial->SetUnk18(color);
@@ -627,7 +627,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
         mMaterial->SetPixelMode(3);
         model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
     } else {
-        mMaterial->SetPixelMode(mUnk18);
+        mMaterial->SetPixelMode(mPixelMode);
         model->ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
     }
 }
@@ -654,15 +654,15 @@ int FragileObject::Slot21() const {
 }
 
 float FragileObject::Slot20() const {
-    return mUnk214.GetRadius();
+    return mTargetCollision.GetRadius();
 }
 
 atn::Vector3 FragileObject::Slot19() const {
-    return mUnk214.GetCenter();
+    return mTargetCollision.GetCenter();
 }
 
 const atn::ColliBase* FragileObject::Slot18() const {
-    return &mUnk214;
+    return &mTargetCollision;
 }
 
 }  // namespace gmk

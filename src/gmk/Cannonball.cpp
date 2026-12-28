@@ -40,22 +40,22 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mModel(1, 32),
       mPoint(point),
-      mUnk4C8(0),
-      mUnk4CC(0),
-      mUnk4D0(0),
-      mUnk4F0(1),
-      mUnk4F4(0),
-      mUnk4F8(0),
+      mCarrier(0),
+      mIgnoreColli(0),
+      mTimer(0),
+      mHitEnabled(1),
+      mExplodeTime(0),
+      mExplodeSkill(0),
       mResetParam(0),
       mDropItem(0),
-      mUnk520(0xFF),
-      mUnk524(-1) {
+      mUserPlayerId(0xFF),
+      mPendingMessage(-1) {
     mState = 0;
-    mUnkE8 = 6;
+    mHelpAction = 6;
     if (point->mGimmickId % 1000 == 1) {
-        mUnkEC = 19;
+        mHelpGimmickAction = 19;
     } else {
-        mUnkEC = 3;
+        mHelpGimmickAction = 3;
     }
     if (mPoint->mIntParams[1] > 0) {
         mDropItem = DropItem::SetTask(this, 18000, mNo + 7000);
@@ -67,7 +67,7 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
 }
 
 bool Cannonball::Query() {
-    if (CheckCommonState() == 0 && !mUnk500.IsLoading() && !mUnk50C.IsLoading() && IsChildTaskAllQueried()) {
+    if (CheckCommonState() == 0 && !mEfpExplode.IsLoading() && !mEfpCarry.IsLoading() && IsChildTaskAllQueried()) {
         mState = 1;
         if (mDropItem != 0) {
             mDropItem->SetTaskPause(0);
@@ -97,11 +97,11 @@ void Cannonball::Slot6() {
             } else if (strcmp(token, "EFP") == 0) {
                 char* efp1 = csv.GetNextCell();
                 if (efp1[0] != '\0') {
-                    mUnk500.LoadRequest(efp1);
+                    mEfpExplode.LoadRequest(efp1);
                 }
                 char* efp2 = csv.GetNextCell();
                 if (efp2[0] != '\0') {
-                    mUnk50C.LoadRequest(efp2);
+                    mEfpCarry.LoadRequest(efp2);
                 }
             }
         }
@@ -115,10 +115,10 @@ void Cannonball::Slot7() {
         char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "EXPLODE_PARAM") == 0) {
-                mUnk4F4 = atoi(csv.GetNextCell());
-                mUnk4F8 = atoi(csv.GetNextCell());
-                if (MP::Manager2::Instance() != 0 && mUnk4F8 == 2000) {
-                    mUnk4F8 = 22000;
+                mExplodeTime = atoi(csv.GetNextCell());
+                mExplodeSkill = atoi(csv.GetNextCell());
+                if (MP::Manager2::Instance() != 0 && mExplodeSkill == 2000) {
+                    mExplodeSkill = 22000;
                 }
             } else if (strcmp(token, "RESET_PARAM") == 0) {
                 mResetParam = atoi(csv.GetNextCell());
@@ -145,17 +145,17 @@ void Cannonball::LoopExecute() {
             if (GetVisible() != 0) {
                 ScriptParam param(8);
                 ScriptTrigger(&param);
-                mUnk4D0 = 0;
+                mTimer = 0;
             }
             return;
         }
     }
     if (mState == 8 && mVisible == 0 && mDropItem == 0) {
-        mUnk4D0--;
+        mTimer--;
         if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0) {
-            mUnk4D0 = mUnk4D0 > 2 ? mUnk4D0 : 2;
+            mTimer = mTimer > 2 ? mTimer : 2;
         }
-        if (mUnk4D0 <= 0) {
+        if (mTimer <= 0) {
             mVisible = 1;
             Slot8();
         } else {
@@ -166,25 +166,25 @@ void Cannonball::LoopExecute() {
     case 5:
     case 6:
     case 2:
-        if (mUnk4F4 > 0 || mState == 6) {
-            mUnk4D0--;
+        if (mExplodeTime > 0 || mState == 6) {
+            mTimer--;
         } else {
-            mUnk4D0 = 999;
+            mTimer = 999;
         }
-        if (mUnk518.HasCore()) {
-            mUnk518.SetPosition(mPosition);
-        } else if (mUnk4D0 < 150) {
-            mUnk518 = atn::SE::Play(sSeNames[1], mPosition, 1.0f, 0, -1);
+        if (mTimerSound.HasCore()) {
+            mTimerSound.SetPosition(mPosition);
+        } else if (mTimer < 150) {
+            mTimerSound = atn::SE::Play(sSeNames[1], mPosition, 1.0f, 0, -1);
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mUnk4D0 <= 180) {
-            mUnk4D0 = 180;
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mTimer <= 180) {
+            mTimer = 180;
         }
-        if (mUnk4C8 != 0 && mUnk4C8->GetRemote() != 0) {
-            mUnk4D0 = mUnk4D0 > 2 ? mUnk4D0 : 2;
+        if (mCarrier != 0 && mCarrier->GetRemote() != 0) {
+            mTimer = mTimer > 2 ? mTimer : 2;
         }
-        if (mUnk4D0 <= 0) {
+        if (mTimer <= 0) {
             if (mState == 2) {
                 Explode(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else if (mState == 6) {
@@ -196,47 +196,47 @@ void Cannonball::LoopExecute() {
         }
         break;
     }
-    if (mUnk4C8 != 0) {
-        const CharaTask* chara = mUnk4C8;
+    if (mCarrier != 0) {
+        const CharaTask* chara = mCarrier;
         atn::Matrix3x4 mtx(*chara->GetModel()->GetNodeMatrix("rightwepoint"));
         mtx.RotateZ(-1.5707964f);
         mModel.SetMatrix(mtx);
         mPosition = mModel.GetMatrix().GetTranslation();
     } else {
         if (mState == 3) {
-            mUnk4D4 += Config::Order()->GetGravity();
-            mPosition.y += mUnk4D4;
+            mFallSpeed += Config::Order()->GetGravity();
+            mPosition.y += mFallSpeed;
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
             atn::Vector3 hit;
             if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
                 mState = 4;
-                SetUnk520(0xFF);
+                SetUserPlayerId(0xFF);
                 mPosition = hit;
             }
         } else if (mState == 5) {
             atn::Vector3 prevPos(mPosition);
-            mUnk4E4.y += Config::Order()->GetGravity();
-            prevPos -= mUnk4E4;
-            mPosition += mUnk4E4;
+            mVelocity.y += Config::Order()->GetGravity();
+            prevPos -= mVelocity;
+            mPosition += mVelocity;
             atn::Vector3 unused;
             unsigned int mask = 2;
             if (mPoint->mIntParams[0] == 1) {
                 mask |= 0x80000000;
             }
             atn::ColliEntry entry;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0) != 0) {
                 if (mPoint->mIntParams[0] == 1) {
                     if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
-                        atn::Vector3 n = entry.mNormal.Dot(mUnk4E4) * entry.mNormal;
-                        atn::Vector3 t = mUnk4E4 - n;
-                        mUnk4E4 = (-n) * 0.5f + t * 0.2f;
+                        atn::Vector3 n = entry.mNormal.Dot(mVelocity) * entry.mNormal;
+                        atn::Vector3 t = mVelocity - n;
+                        mVelocity = (-n) * 0.5f + t * 0.2f;
                         mPosition = entry.mContact + entry.mNormal;
-                    } else if (mUnk4F0 != 0) {
+                    } else if (mHitEnabled != 0) {
                         fn_803FBC34(entry.mContact);
                         return;
                     }
-                } else if (mUnk4F0 != 0) {
+                } else if (mHitEnabled != 0) {
                     Explode(entry.mContact, PlayerManager::Order()->GetLeader(), 0);
                     return;
                 }
@@ -245,14 +245,14 @@ void Cannonball::LoopExecute() {
                 Explode(mPosition, PlayerManager::Order()->GetLeader(), 0);
                 return;
             }
-            mUnk4CC = 0;
-            mRotation = atn::GetRotationFromDirection(mUnk4E4.GetNormalize());
+            mIgnoreColli = 0;
+            mRotation = atn::GetRotationFromDirection(mVelocity.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 6) {
             atn::Vector3 prevPos(mPosition);
-            mPosition += mUnk4E4;
-            mUnk4E4.y += Config::Order()->GetGravity() * 1.5f;
-            mRotation = atn::GetRotationFromDirection(mUnk4E4.GetNormalize());
+            mPosition += mVelocity;
+            mVelocity.y += Config::Order()->GetGravity() * 1.5f;
+            mRotation = atn::GetRotationFromDirection(mVelocity.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 7) {
             if (MP::Manager2::Instance() == 0 || MP::Manager2::IsHostInstance()) {
@@ -303,23 +303,23 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (param->mUnk0C == 1 && param->mState == 5 && param->mState == mState) {
+    if (param->mIsRemote == 1 && param->mState == 5 && param->mState == mState) {
         return 0;
     }
     if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0 && param->mState == 1) {
         mVisible = 1;
     }
     mState = param->mState;
-    mUnk4C8 = param->mUnk10;
+    mCarrier = param->mChara;
     switch (mState) {
     case 1:
         mVisible = 1;
-        mUnk4C8 = 0;
+        mCarrier = 0;
         mPosition = mPoint->mPosition;
         mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
-        mUnk4F0 = 1;
-        mUnk524 = -1;
-        mUnk520 = 0xFF;
+        mHitEnabled = 1;
+        mPendingMessage = -1;
+        mUserPlayerId = 0xFF;
         if (mDropItem != 0 && mDropItem->Slot22()) {
             mDropItem->FreezeTask();
             EventHookList::GetInstance()->SetEnabled(0);
@@ -335,11 +335,11 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 3) {
             isMap11_3 = true;
         }
-        mUnk4D0 = mUnk4F4;
-        if (mUnk4D0 > 0 && !isMap11_3) {
+        mTimer = mExplodeTime;
+        if (mTimer > 0 && !isMap11_3) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk50C, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpCarry, &mModel, 1.0f);
         }
         if (mId % 1000 != 1) {
             atn::SE::Play(sSeNames[0], mPosition, 1.0f, 0, -1);
@@ -351,80 +351,80 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
                 GameTask::instance_->SetGlobalFlagOnce(148);
             }
         }
-        mUnk4CC = mUnk4C8 != 0 ? &mUnk4C8->mColliCapsule : 0;
+        mIgnoreColli = mCarrier != 0 ? &mCarrier->mColliCapsule : 0;
         break;
     }
     case 3:
-        mUnk4C8 = 0;
-        if (param->mUnk0C == 1) {
-            if (param->mUnk10 != 0) {
-                param->mUnk10->fn_801750FC();
+        mCarrier = 0;
+        if (param->mIsRemote == 1) {
+            if (param->mChara != 0) {
+                param->mChara->fn_801750FC();
             }
-            mPosition = param->mUnk14;
+            mPosition = param->mPosition;
         }
-        mUnk4D0 = 0;
+        mTimer = 0;
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        mUnk518.Stop(10, 0);
-        mUnk4CC = 0;
+        mTimerSound.Stop(10, 0);
+        mIgnoreColli = 0;
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
-        mUnk520 = 0xFF;
+        mUserPlayerId = 0xFF;
         break;
     case 5: {
-        mUnk4C8 = 0;
-        mUnk4D8 = param->mUnk14;
-        atn::Vector3 dir = mUnk4D8 - mPosition;
+        mCarrier = 0;
+        mThrowTarget = param->mPosition;
+        atn::Vector3 dir = mThrowTarget - mPosition;
         dir.y = 0.0f;
         float dist = dir.GetLength();
         float speed = 5.0f;
         float time = dist / speed;
-        float dy = mPosition.y - mUnk4D8.y;
+        float dy = mPosition.y - mThrowTarget.y;
         float g = Config::instance_->GetGravity();
         float vy = time * (-0.5f * g) - dy / time;
         dir.Normalize();
         dir.x *= speed;
         dir.y = vy;
         dir.z *= speed;
-        mUnk4E4 = dir;
+        mVelocity = dir;
         atn::SE::Play(sSeNames[2], mPosition, 1.0f, 0, -1);
-        if (param->mUnk0C == 1) {
-            mUnk4F0 = 0;
+        if (param->mIsRemote == 1) {
+            mHitEnabled = 0;
         }
         break;
     }
     case 6: {
-        mUnk4C8 = 0;
-        mUnk4D0 = param->mUnk04;
-        mUnk4D8 = param->mUnk14;
-        float time = (float)mUnk4D0;
-        mUnk4E4 = (mUnk4D8 - mPosition) / time;
-        mUnk4E4.y -= 0.5f * (time * (1.5f * Config::instance_->GetGravity()));
+        mCarrier = 0;
+        mTimer = param->mUnk04;
+        mThrowTarget = param->mPosition;
+        float time = (float)mTimer;
+        mVelocity = (mThrowTarget - mPosition) / time;
+        mVelocity.y -= 0.5f * (time * (1.5f * Config::instance_->GetGravity()));
         atn::SE::Play(sSeNames[2], mPosition, 1.0f, 0, -1);
         break;
     }
     case 7:
-        mPosition = param->mUnk14;
-        mUnk4F0 = 1;
-        mUnk520 = 0xFF;
-        mUnk518.Stop(10, 0);
+        mPosition = param->mPosition;
+        mHitEnabled = 1;
+        mUserPlayerId = 0xFF;
+        mTimerSound.Stop(10, 0);
         break;
     case 8:
         mVisible = 0;
-        mUnk4D0 = mResetParam;
+        mTimer = mResetParam;
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
-        mUnk518.Stop(10, 0);
+        mTimerSound.Stop(10, 0);
         break;
     }
-    mUnk4D4 = 0.0f;
-    if (param->mUnk0C != 1 && mState == 3) {
-        param->mUnk14 = mPosition;
+    mFallSpeed = 0.0f;
+    if (param->mIsRemote != 1 && mState == 3) {
+        param->mPosition = mPosition;
     }
     EventHookList::GetInstance()->Call(11, this, param);
     return mState;
 }
 
 bool Cannonball::Slot22() {
-    return mPoint->mUnk7C != 0 && mUnk4C8 == 0 && mVisible != 0;
+    return mPoint->mUnk7C != 0 && mCarrier == 0 && mVisible != 0;
 }
 
 void Cannonball::Slot17(CharaTask* chara) {
@@ -438,9 +438,9 @@ void Cannonball::Slot17(CharaTask* chara) {
     }
 }
 
-float Cannonball::fn_803FB830() const {
-    if (mUnk4F8 > 0) {
-        const db::Skill* skill = db::GetSkill(mUnk4F8);
+float Cannonball::GetExplodeRadius() const {
+    if (mExplodeSkill > 0) {
+        const db::Skill* skill = db::GetSkill(mExplodeSkill);
         if (skill != 0) {
             return skill->mEffect.mRadius;
         }
@@ -449,12 +449,12 @@ float Cannonball::fn_803FB830() const {
 }
 
 void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType) {
-    if (mUnk4F8 > 0) {
+    if (mExplodeSkill > 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk500, pos, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
-        const db::Skill* skill = db::GetSkill(mUnk4F8);
-        if (mUnk4F0 != 0) {
+        atn::EffectManager::instance_->PlayEfp(mEfpExplode, pos, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
+        const db::Skill* skill = db::GetSkill(mExplodeSkill);
+        if (mHitEnabled != 0) {
             if (skill->mUnk02 == 3) {
                 if (attacker != 0) {
                     Battle::ApplyResult result;
@@ -476,11 +476,11 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
     }
     mRotation.x = 0.0f;
     mRotation.z = 0.0f;
-    mUnk518.Stop(10, 0);
-    mUnk520 = 0xFF;
+    mTimerSound.Stop(10, 0);
+    mUserPlayerId = 0xFF;
     if (mDropItem != 0 && mDropItem->IsFreezeTask()) {
         mDropItem->MeltTask();
-        mDropItem->SetPosition(pos - mUnk4E4);
+        mDropItem->SetPosition(pos - mVelocity);
         mDropItem->SetRotation(mRotation);
         EventHookList::GetInstance()->SetEnabled(0);
         ScriptParam param(3);
@@ -490,14 +490,14 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
 }
 
 void Cannonball::fn_803FBC34(const atn::Vector3& pos) {
-    if (mUnk4F8 > 0) {
+    if (mExplodeSkill > 0) {
         ScriptParam param;
-        param.mUnk10 = mUnk4C8;
+        param.mChara = mCarrier;
         param.mState = 7;
-        param.mUnk14 = pos - mUnk4E4.GetNormalize() * 1.5f;
+        param.mPosition = pos - mVelocity.GetNormalize() * 1.5f;
         ScriptTrigger(&param);
     }
-    mUnk518.Stop(10, 0);
+    mTimerSound.Stop(10, 0);
 }
 
 bool Cannonball::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {

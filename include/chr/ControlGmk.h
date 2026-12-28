@@ -9,6 +9,8 @@ class Np131LivingArmor;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80780B10.
 class ControlGmkCoffinOpening : public ControlBase {
 public:
@@ -16,7 +18,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B417C
 
 private:
-    int mUnk08;  // +0x08, step
+    int mStep;  // +0x08, step
 };
 
 // Vtable 0x80780A98.
@@ -33,8 +35,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B44E8
 
 private:
-    int mUnk08;  // +0x08, timer, starts at 60
-    int mUnk0C;  // +0x0C
+    int mTimer;  // +0x08, timer, starts at 60
+    int mStep;   // +0x0C
 };
 
 // Vtable 0x807809A8.
@@ -45,7 +47,7 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B47EC
 
 private:
-    float mUnk08;  // +0x08, HP lost per update
+    float mDamage;  // +0x08, HP lost per update
 };
 
 // Vtable 0x80780930.
@@ -56,7 +58,7 @@ public:
 
 private:
     GimmickCommon* mGimmick;    // +0x08
-    Np131LivingArmor* mUnk0C;  // +0x0C, type inferred from the callee 0x8054770C
+    Np131LivingArmor* mArmor;  // +0x0C, type inferred from the callee 0x8054770C
 };
 
 }  // namespace chr

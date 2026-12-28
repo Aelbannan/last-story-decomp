@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x807821E8.
 class ControlUseSkill : public ControlBase {
 public:
@@ -14,11 +16,11 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C951C
 
 private:
-    const db::Skill* mUnk08;  // +0x08
-    CharaTask* mUnk0C;        // +0x0C, the owner itself for a skill with mUnk02 4
-    int mUnk10;               // +0x10, motion, 106 without one
-    float mUnk14;             // +0x14, frame, 24 without one
-    const atn::Matrix3x4* mUnk18;  // +0x18, matrix of the node
+    const db::Skill* mSkill;  // +0x08
+    CharaTask* mTarget;       // +0x0C, the owner itself for a skill with mUnk02 4
+    int mMotionNo;            // +0x10, motion, 106 without one
+    float mHitFrame;          // +0x14, frame, 24 without one
+    const atn::Matrix3x4* mNodeMatrix;  // +0x18, matrix of the node
 };
 
 }  // namespace chr

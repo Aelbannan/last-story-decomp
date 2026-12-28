@@ -291,7 +291,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                         gimmick->SetRotation(rotation);
                         gimmick->SetScale(locator->mScale);
                         gimmick->SetLocData(state);
-                        gimmick->fn_803EDB0C(&mTexture, locator);
+                        gimmick->SetLightMap(&mTexture, locator);
                         gimmick->SetReflect(attribute);
                     }
                 }

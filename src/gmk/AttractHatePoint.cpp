@@ -30,7 +30,7 @@ AttractHatePoint* AttractHatePoint::SetTask(atn::Task* parent, const gs::Gimmick
 }
 
 AttractHatePoint::~AttractHatePoint() {
-    mUnk104.Stop(0, 0);
+    mSoundHandle.Stop(0, 0);
 }
 
 bool AttractHatePoint::Slot5() {
@@ -79,7 +79,7 @@ void AttractHatePoint::LoopExecute() {
     if (Config::instance_->mIsDemo != 0) {
         return;
     }
-    mUnk124 = 0;
+    mIsPlayerNear = 0;
     if (mState == 0) {
         Slot8();
     }
@@ -94,7 +94,7 @@ void AttractHatePoint::LoopExecute() {
                 GameUI::Unk764 help;
                 help.mAction = 0xF;
                 ui->mButtonLHelp = help;
-                mUnk124 = 1;
+                mIsPlayerNear = 1;
             }
             if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA2) == 0) {
                 GameTask::instance_->SetGlobalFlag(0xA2, 1, 0);
@@ -124,7 +124,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 4, 1);
         }
-        mUnk104.Stop(15, 0);
+        mSoundHandle.Stop(15, 0);
         break;
     case 2:
         mState = param->mState;
@@ -140,14 +140,14 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->mUnk34C8 = 0;
         }
-        mUnk104.Stop(15, 0);
-        mUnk104 = atn::SE::Play(sUnk807533A8[0], mPosition, 0.3f, 0, -1);
+        mSoundHandle.Stop(15, 0);
+        mSoundHandle = atn::SE::Play(sUnk807533A8[0], mPosition, 0.3f, 0, -1);
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->mUnk34C8 = 1;
         }
         break;
     case 3:
-        if (mUnk124 != 0) {
+        if (mIsPlayerNear != 0) {
             if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mAutoSave != 0) {
                 GameTask::instance_->StartAutoSave();
             }
@@ -168,7 +168,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->PlayEfp(mEfpWait, mPosition, mRotation, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
-        mUnk104.Stop(15, 0);
+        mSoundHandle.Stop(15, 0);
         break;
     }
     return mState;

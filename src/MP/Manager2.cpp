@@ -4475,15 +4475,15 @@ void Manager2::RemoveLeftPlayers() {
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->mKind == 7) {
                             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
-                            if (i == ball->GetUnk520()) {
+                            if (i == ball->GetUserPlayerId()) {
                                 gmk::ScriptParam param;
                                 param.mState = 3;
-                                param.mUnk10 = player->mChara;
+                                param.mChara = player->mChara;
                                 param.mUnk08 = 0;
-                                param.mUnk14 = ball->mPosition;
-                                param.mUnk14.y += 2.0f;
-                                param.mUnk0C = 1;
-                                ball->SetUnk520(0xFF);
+                                param.mPosition = ball->mPosition;
+                                param.mPosition.y += 2.0f;
+                                param.mIsRemote = 1;
+                                ball->SetUserPlayerId(0xFF);
                                 int enabled = EventHookList::GetInstance()->GetEnabled();
                                 EventHookList::GetInstance()->SetEnabled(1);
                                 ball->ScriptTrigger(&param);
@@ -4491,15 +4491,15 @@ void Manager2::RemoveLeftPlayers() {
                             }
                         } else if (gimmick->mKind == 8) {
                             gmk::Item* item = (gmk::Item*)gimmick;
-                            if (item->GetDropItem() != 0 && i == item->GetDropItem()->mUnk29C) {
+                            if (item->GetDropItem() != 0 && i == item->GetDropItem()->mOwnerPlayerId) {
                                 int enabled = EventHookList::GetInstance()->GetEnabled();
                                 EventHookList::GetInstance()->SetEnabled(1);
                                 gmk::ScriptParam dropParam(6);
                                 item->GetDropItem()->ScriptTrigger(&dropParam);
-                                item->GetDropItem()->mUnk29C = 0xFF;
+                                item->GetDropItem()->mOwnerPlayerId = 0xFF;
                                 gmk::ScriptParam param(1);
                                 item->ScriptTrigger(&param);
-                                item->fn_803FC65C();
+                                item->SetupDropItem();
                                 EventHookList::GetInstance()->SetEnabled(enabled);
                             }
                         }
@@ -4517,15 +4517,15 @@ void Manager2::RemoveLeftPlayers() {
                  gimmick = gimmick->GetNext()) {
                 if (gimmick->mKind == 7) {
                     gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
-                    if (ball->GetUnk520() != 0xFF && (ball->mState == 1 || ball->mState == 4)) {
+                    if (ball->GetUserPlayerId() != 0xFF && (ball->mState == 1 || ball->mState == 4)) {
                         gmk::ScriptParam param;
                         param.mState = 3;
-                        param.mUnk10 = 0;
+                        param.mChara = 0;
                         param.mUnk08 = 0;
-                        param.mUnk14 = ball->mPosition;
-                        param.mUnk14.y += 2.0f;
-                        param.mUnk0C = 1;
-                        ball->SetUnk520(0xFF);
+                        param.mPosition = ball->mPosition;
+                        param.mPosition.y += 2.0f;
+                        param.mIsRemote = 1;
+                        ball->SetUserPlayerId(0xFF);
                         int enabled = EventHookList::GetInstance()->GetEnabled();
                         EventHookList::GetInstance()->SetEnabled(1);
                         ball->ScriptTrigger(&param);
@@ -4533,14 +4533,14 @@ void Manager2::RemoveLeftPlayers() {
                     }
                 } else if (gimmick->mKind == 8) {
                     gmk::Item* item = (gmk::Item*)gimmick;
-                    item->fn_803FC65C();
-                    if (item->GetDropItem() != 0 && item->GetDropItem()->mUnk29C != 0xFF && item->mState == 2 &&
+                    item->SetupDropItem();
+                    if (item->GetDropItem() != 0 && item->GetDropItem()->mOwnerPlayerId != 0xFF && item->mState == 2 &&
                         item->GetDropItem()->mState >= 5) {
                         int enabled = EventHookList::GetInstance()->GetEnabled();
                         EventHookList::GetInstance()->SetEnabled(1);
                         gmk::ScriptParam dropParam(6);
                         item->GetDropItem()->ScriptTrigger(&dropParam);
-                        item->GetDropItem()->mUnk29C = 0xFF;
+                        item->GetDropItem()->mOwnerPlayerId = 0xFF;
                         gmk::ScriptParam param(1);
                         item->ScriptTrigger(&param);
                         EventHookList::GetInstance()->SetEnabled(enabled);
@@ -5429,17 +5429,17 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mState = scriptParam->mState;
         data->mUnk04 = scriptParam->mUnk04;
         data->mUnk08 = scriptParam->mUnk08;
-        data->mUnk10 = scriptParam->mUnk14;
-        data->mChara = lbl_8087F610->GetTargetId(scriptParam->mUnk10);
+        data->mUnk10 = scriptParam->mPosition;
+        data->mChara = lbl_8087F610->GetTargetId(scriptParam->mChara);
         if (gimmick->mKind == 18 && scriptParam->mState == 5) {
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
             if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
-                item->mUnk2A0 = -2;
+                item->mPendingMessage = -2;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
             } else {
                 data->mSequence = lbl_8087F610->GetMyPlayerInfo()->GetNextSequence();
                 if (lbl_8087F610->AddPending(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
-                    item->mUnk2A0 = data->mSequence;
+                    item->mPendingMessage = data->mSequence;
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
                 }
@@ -5447,15 +5447,15 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         } else if (gimmick->mKind == 7) {
             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
             if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
-                ball->SetUnk524(-2);
-                if (scriptParam->mState == 3 && scriptParam->mUnk08 == -1 && ball->GetUnk520() == lbl_8087F628->GetMyId()) {
-                    ball->SetUnk520(PLAYER_ID_NONE);
+                ball->SetPendingMessage(-2);
+                if (scriptParam->mState == 3 && scriptParam->mUnk08 == -1 && ball->GetUserPlayerId() == lbl_8087F628->GetMyId()) {
+                    ball->SetUserPlayerId(PLAYER_ID_NONE);
                 }
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
             } else {
                 data->mSequence = lbl_8087F610->GetMyPlayerInfo()->GetNextSequence();
                 if (lbl_8087F610->AddPending(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
-                    ball->SetUnk524(data->mSequence);
+                    ball->SetPendingMessage(data->mSequence);
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
                 }
@@ -6034,9 +6034,9 @@ void fn_804EF0F4(unsigned int id) {
         gmk::ScriptParam param(data->mState);
         param.mUnk04 = data->mUnk04;
         param.mUnk08 = data->mUnk08;
-        param.mUnk0C = 1;
-        param.mUnk14 = data->mUnk10;
-        param.mUnk10 = MP::Manager2::Instance()->GetTarget(data->mChara);
+        param.mIsRemote = 1;
+        param.mPosition = data->mUnk10;
+        param.mChara = MP::Manager2::Instance()->GetTarget(data->mChara);
         // The host decides who gets the ball.
         bool request = 0;
         if (gimmick->mKind == 7) {
@@ -6047,18 +6047,18 @@ void fn_804EF0F4(unsigned int id) {
                     request = 1;
                     start = param.mUnk08 != -1;
                     if (id == lbl_8087F628->GetHostId() && ball != 0) {
-                        ball->SetUnk520(id);
+                        ball->SetUserPlayerId(id);
                     }
                 } else if (data->mState == 3) {
                     if (param.mUnk08 == -1) {
                         start = 0;
                         if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
-                            CharaTask* chara = param.mUnk10;
+                            CharaTask* chara = param.mChara;
                             if (chara != 0 && chara->mCannonball != 0) {
                                 chara->mCannonball = 0;
                             }
-                            if (ball != 0 && id == ball->GetUnk520()) {
-                                ball->SetUnk520(0xFF);
+                            if (ball != 0 && id == ball->GetUserPlayerId()) {
+                                ball->SetUserPlayerId(0xFF);
                                 param.mUnk08 = 0;
                                 EventHookList::GetInstance()->SetEnabled(1);
                                 gimmick->ScriptTrigger(&param);
@@ -6067,21 +6067,21 @@ void fn_804EF0F4(unsigned int id) {
                             }
                         }
                     } else {
-                        CharaTask* chara = param.mUnk10;
+                        CharaTask* chara = param.mChara;
                         if (chara != 0) {
                             chara->mCannonball = 0;
                         }
                         if (ball != 0) {
-                            ball->SetUnk520(0xFF);
+                            ball->SetUserPlayerId(0xFF);
                         }
                     }
                 } else if (data->mState == 5) {
-                    CharaTask* chara = param.mUnk10;
+                    CharaTask* chara = param.mChara;
                     if (chara != 0) {
                         chara->mCannonball = 0;
                     }
                     if (ball != 0) {
-                        ball->SetUnk520(0xFF);
+                        ball->SetUserPlayerId(0xFF);
                     }
                 }
             }
@@ -6098,10 +6098,10 @@ void fn_804EF0F4(unsigned int id) {
                     atn::net::Packet<AnswerData> packet(0x1035);
                     AnswerData* answer = packet.GetData();
                     answer->mSequence = data->mSequence;
-                    if (ball->GetUnk520() == 0xFF) {
+                    if (ball->GetUserPlayerId() == 0xFF) {
                         answer->mValues[0] = data->mGimmick;
                         answer->mValues[1] = data->mNo;
-                        ball->SetUnk520(id);
+                        ball->SetUserPlayerId(id);
                         gimmick->ScriptTrigger(&param);
                     } else {
                         answer->mValues[0] = -1;
@@ -6118,10 +6118,10 @@ void fn_804EF0F4(unsigned int id) {
                     atn::net::Packet<AnswerData> packet(0x1035);
                     AnswerData* answer = packet.GetData();
                     answer->mSequence = data->mSequence;
-                    if (item->mUnk29C == 0xFF) {
+                    if (item->mOwnerPlayerId == 0xFF) {
                         answer->mValues[0] = data->mGimmick;
                         answer->mValues[1] = data->mNo;
-                        item->mUnk29C = id;
+                        item->mOwnerPlayerId = id;
                     } else {
                         answer->mValues[0] = -1;
                         answer->mValues[1] = -1;
@@ -6169,7 +6169,7 @@ void fn_804EF9B8() {
     if (ball != 0 && chara->mCannonball == 0) {
         gmk::ScriptParam param;
         param.mState = 3;
-        param.mUnk10 = chara;
+        param.mChara = chara;
         ball->ScriptTrigger(&param);
     }
 }

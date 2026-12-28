@@ -22,6 +22,8 @@ struct ItemSlotAnime;
 // next to gmk::ItemSlotAnime); it is this class by its contents. Used by gmk::DropItem (0x80409438), gmk::TreasureBox,
 // gmk::RandomItem and gmk::WindyItem. The constructor and the destructor give the animation back to the
 // ItemSlotAnimeBuffer.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class ItemSlot {
 public:
     ItemSlot();      // 0x8044D710
@@ -33,9 +35,9 @@ public:
     // Shows an item at the position. num: number of the item; tableId: treasure table of the items that roll by.
     void SetItem(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num, int showName,
                  int tableId);  // 0x8044E418, name descriptive
-    int HasItem();       // 0x8044E610, name descriptive: is there an item to give
-    void StartSlot();    // 0x8044E644, name descriptive: starts the slot
-    void fn_8044E88C();  // the second part of the slot
+    int HasItem();      // 0x8044E610, name descriptive: is there an item to give
+    void StartSlot();   // 0x8044E644, name descriptive: starts the slot
+    void StartSlotL();  // the second part of the slot
     void StopSlot(int skip);  // 0x8044EA34, name descriptive: stops the slot at the item
     int IsFinished() const;  // 0x8044EEC0, name descriptive: has it finished
     void ShowItem();     // 0x8044F14C, name descriptive: shows the item without the slot
@@ -53,33 +55,33 @@ public:
     static int HasSeveralItems(int tableId, int itemId, int a);  // 0x80450B84, name descriptive
     int GetRandomItemText(wchar_t* text);  // 0x804515A8, name descriptive: text of a random item for the slot
 
-    bool IsUnkA() const { return 3 <= mUnk04 && mUnk04 < 5; }  // inlined at 0x8043A38C; the name is descriptive
-    bool IsUnkB() const { return IsUnkA() || mUnk04 == 7; }    // inlined at 0x8043A38C; the name is descriptive
-    bool IsUnkD() const { return mUnk04 == 5 || mUnk04 == 6; }  // inlined at 0x804354C4; the name is descriptive
+    bool IsRolling() const { return 3 <= mState && mState < 5; }        // inlined at 0x8043A38C; the name is descriptive
+    bool IsRollingOrPop() const { return IsRolling() || mState == 7; }  // inlined at 0x8043A38C; the name is descriptive
+    bool IsStopped() const { return mState == 5 || mState == 6; }  // inlined at 0x804354C4; the name is descriptive
     // Inlined at 0x8044F96C; the name is descriptive.
-    bool IsUnkC() const { return mUnk04 == 1 || mUnk04 == 2; }
-    int GetUnkEC_04() const { return mUnkEC_04; }  // inlined at 0x8040A3A8; the name is descriptive
+    bool IsWaiting() const { return mState == 1 || mState == 2; }
+    int GetShowRareWaiting() const { return mShowRareWaiting; }  // inlined at 0x8040A3A8; the name is descriptive
 
-    ItemSlotAnime* mAnime;                      // +0x00
-    int mUnk04;                                 // +0x04, state, 0 to 7
-    atn::Vector3 mUnk08;                        // +0x08, position
-    float mUnk14;                               // +0x14, 1, scale
-    int mUnk18;                                 // +0x18, frames until 0x8044E88C
-    int mUnk1C;                                 // +0x1C, frames until 0x8044EA34
-    const db::Item* mItem;                      // +0x20
-    int mNum;                                   // +0x24, number of the item
-    int mTableId;                               // +0x28, treasure table, 0: any items
-    atn::static_string<32, wchar_t> mUnk2C[3];  // +0x2C, texts of the slot, the second one is that of the item
-    unsigned int mUnkEC_80 : 1;                 // +0xEC, 1: with the slot
-    unsigned int mUnkEC_40 : 1;                 // 1: show the name of the item
-    unsigned int mUnkEC_20 : 1;                 // 1
-    unsigned int mUnkEC_10 : 1;                 // 1
-    unsigned int mUnkEC_08 : 1;                 // 1
-    unsigned int mUnkEC_04 : 1;                 // 0
-    unsigned int mUnkEC_02 : 1;                 // 0
-    unsigned int mUnkEC_01 : 1;                 // 0
-    unsigned int mUnkED : 24;                   // +0xED, unknown
-    int mUnkF0;                                 // +0xF0, 1 after 0x8044F2D4
+    ItemSlotAnime* mAnime;                     // +0x00
+    int mState;                                // +0x04, state, 0 to 7
+    atn::Vector3 mPosition;                    // +0x08, position
+    float mScale;                              // +0x14, 1, scale
+    int mSlotTime;                             // +0x18, frames until 0x8044E88C
+    int mSlotTime2;                            // +0x1C, frames until 0x8044EA34
+    const db::Item* mItem;                     // +0x20
+    int mNum;                                  // +0x24, number of the item
+    int mTableId;                              // +0x28, treasure table, 0: any items
+    atn::static_string<32, wchar_t> mText[3];  // +0x2C, texts of the slot, the second one is that of the item
+    unsigned int mHasSlot : 1;                 // +0xEC, 1: with the slot
+    unsigned int mShowName : 1;                // 1: show the name of the item
+    unsigned int mUnkEC_20 : 1;                // 1
+    unsigned int mAutoShowItem : 1;            // 1
+    unsigned int mEnableRare : 1;              // 1
+    unsigned int mShowRareWaiting : 1;         // 0
+    unsigned int mHideRare : 1;                // 0
+    unsigned int mSameKindOnly : 1;            // 0
+    unsigned int mUnkED : 24;                  // +0xED, unknown
+    int mIsItemPop;                            // +0xF0, 1 after 0x8044F2D4
 
 private:
     // Inlined in all of the functions that need the layouts; the names are descriptive.

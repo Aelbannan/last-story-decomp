@@ -34,9 +34,9 @@ void Item::LoopExecute() {
     }
     if (mState == 2) {
         if (mPoint->mUnk7C != 0) {
-            if (mDropItem->mUnk190 != 0 && mDropItem->Slot22()) {
-                mUnkE8 = 6;
-                mUnkEC = 0;
+            if (mDropItem->mIsMpWeapon != 0 && mDropItem->Slot22()) {
+                mHelpAction = 6;
+                mHelpGimmickAction = 0;
             }
             if (isHost) {
                 if (!mDropItem->Slot22()) {
@@ -97,7 +97,7 @@ int Item::ScriptTrigger(ScriptParam* param) {
     return param->mState;
 }
 
-void Item::fn_803FC65C() {
+void Item::SetupDropItem() {
     if (mDropItem != 0) {
         mDropItem->Slot24(mPoint->mIntParams[0], 0);
     }
@@ -126,12 +126,12 @@ bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, i
 
 void Item::Slot17(CharaTask* chara) {
     if (Slot22()) {
-        mDropItem->mUnk194 = 1;
+        mDropItem->mTakeRequest = 1;
     }
 }
 
-void Item::fn_803FC870() {
-    mDropItem->mUnk198 = 1;
+void Item::SetTargeted() {
+    mDropItem->mIsTargeted = 1;
 }
 
 }  // namespace gmk

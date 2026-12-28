@@ -10,28 +10,30 @@ namespace gmk {
 
 // sizeof 0x110 (allocation in 0x80402978). Vtable 0x8078D1F8.
 // Group of bats that fly up together.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class Bat : public GimmickCommon {
 public:
     // sizeof 0x42C. Constructor 0x80403B58, destructor 0x80402A40.
     struct Unit {
         Unit();
 
-        void (Bat::*mFunc)(int);  // +0x00
-        unsigned int mUnk0C;      // +0x0C
-        atn::Model mModel;        // +0x10
-        atn::Vector3 mUnk3E0;     // +0x3E0
-        atn::Vector3 mUnk3EC;     // +0x3EC
-        atn::Vector3 mUnk3F8;     // +0x3F8
-        atn::Vector3 mUnk404;     // +0x404
-        atn::Vector3 mUnk410;     // +0x410
-        float mUnk41C;            // +0x41C
-        float mUnk420;            // +0x420
-        float mUnk424;            // +0x424
-        float mUnk428;            // +0x428
+        void (Bat::*mFunc)(int);      // +0x00
+        unsigned int mState;          // +0x0C
+        atn::Model mModel;            // +0x10
+        atn::Vector3 mOffset;         // +0x3E0
+        atn::Vector3 mRotation;       // +0x3EC
+        atn::Vector3 mStartOffset;    // +0x3F8
+        atn::Vector3 mEndVector;      // +0x404
+        atn::Vector3 mControlVector;  // +0x410
+        float mHeightRand;            // +0x41C
+        float mAngleRand;             // +0x420
+        float mRateStep;              // +0x424
+        float mRate;                  // +0x428
     };
 
     Bat(atn::Task* parent, const gs::GimmickPoint* point)
-        : GimmickCommon(parent, point->mGimmickId, point->mNo), mUnkFC(10), mUnk100(0), mPoint(point) {
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mStartDelay(10), mStartTimer(0), mPoint(point) {
         mPosition = point->mPosition;
         mRotation.y = point->mRotationY;
     }
@@ -57,19 +59,19 @@ private:
         }
         return false;
     }
-    void fn_80403308();
+    void Reset();
     void UpdateModel(int index);  // inlined in 0x80403308, the name is descriptive
     void fn_80403BF4(int index);
-    void fn_80403BF8(int index);
-    void fn_80403BFC(int index);
+    void UpdateWait(int index);
+    void UpdateFirstFlight(int index);
     void StartNext(int index);  // inlined in 0x80403BFC, the name is descriptive
-    void fn_80404064(int index);
-    void fn_80404290(int index);
+    void UpdateSecondFlight(int index);
+    void CalcFlight(int index);
 
     int mNum;                        // +0xF4
-    unsigned char mUnkF8;            // +0xF8
-    int mUnkFC;                      // +0xFC, 10
-    int mUnk100;                     // +0x100
+    unsigned char mIsStarted;        // +0xF8
+    int mStartDelay;                 // +0xFC, 10
+    int mStartTimer;                 // +0x100
     const gs::GimmickPoint* mPoint;  // +0x104
     atn::SimpleArray<Unit> mUnits;   // +0x108
 };

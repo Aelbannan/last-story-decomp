@@ -922,7 +922,7 @@ void Em206EggMonster::DamageGimmicks(int damage, float distance, float angle) {
                 if ((float)acos(diff.Dot(front)) <= angle * 0.5f) {
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
-                    param.mUnk00 = damage;
+                    param.mDamage = damage;
                     gimmick->Slot15(&param);
                 }
             }

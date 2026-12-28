@@ -52,7 +52,7 @@ void MeetingSpot::Slot8() {
     if (mPoint->mIntParams[3] == 1 || mPoint->mIntParams[3] == 4) {
         mRotation.y = atn::NormalizeAngle((float)M_PI + mRotation.y);
     }
-    mUnk10C = GameTask::instance_->mScene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
+    mMovePoint = GameTask::instance_->mScene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
     SetState(0);
 }
 
@@ -61,7 +61,7 @@ void MeetingSpot::LoopExecute() {
     if (!cancel) {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
     }
-    if (!cancel && mPoint->mIntParams[3] == 1 && mUnk108 < 7) {
+    if (!cancel && mPoint->mIntParams[3] == 1 && mActionState < 7) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x3D) {
             atn::Vector3 pos = player->mPosition;
@@ -71,16 +71,16 @@ void MeetingSpot::LoopExecute() {
         }
     }
     if (cancel) {
-        if (mUnk108 != 0) {
+        if (mActionState != 0) {
             SetState(10);
         }
         return;
     }
 
     for (int i = 0; i < 2; i++) {
-        if (mUnkF8[i] != 0) {
-            if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mCtrlModeSub == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
-                switch (mUnk108) {
+        if (mChara[i] != 0) {
+            if ((mChara[i]->mCtrlMode == 6 && mChara[i]->mCtrlModeSub == 0x44) || mChara[i]->fn_8016D3F8()) {
+                switch (mActionState) {
                 case 3:
                 case 4:
                     SetState(10);
@@ -103,40 +103,40 @@ void MeetingSpot::LoopExecute() {
         }
     }
 
-    switch (mUnk108) {
+    switch (mActionState) {
     case 0:
-        mUnk110++;
-        if (mPoint->mUnk7C != 0 && mUnk110 > mPoint->mIntParams[0]) {
+        mStateTimer++;
+        if (mPoint->mUnk7C != 0 && mStateTimer > mPoint->mIntParams[0]) {
             SetState(1);
         }
         break;
     case 1:
-        if (mUnkF8[0] == 0) {
-            mUnkF8[0] = FindNpc(0);
+        if (mChara[0] == 0) {
+            mChara[0] = FindNpc(0);
         }
-        if (mUnkF8[0] != 0) {
-            mUnkF8[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
-            mUnkF8[0]->mAIData.mUnkE0_8000 = 1;
+        if (mChara[0] != 0) {
+            mChara[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
+            mChara[0]->mAIData.mUnkE0_8000 = 1;
             SetState(2);
         }
         break;
     case 2:
-        if (mUnkF8[0]->mPointMove.mUnk2C != 0) {
+        if (mChara[0]->mPointMove.mUnk2C != 0) {
             SetState(3);
         }
         break;
     case 3: {
-        atn::Model* model = mUnkF8[0]->GetModel();
+        atn::Model* model = mChara[0]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(4);
         }
         break;
     }
     case 4:
-        if (mUnkF8[1] == 0) {
-            mUnkF8[1] = FindNpc(mUnkF8[0]);
+        if (mChara[1] == 0) {
+            mChara[1] = FindNpc(mChara[0]);
         }
-        if (mUnkF8[1] != 0) {
+        if (mChara[1] != 0) {
             atn::Vector3 offset;
             float rotY;
             switch (mPoint->mIntParams[3]) {
@@ -159,50 +159,50 @@ void MeetingSpot::LoopExecute() {
                 break;
             }
             offset.Transform(atn::RotMatrixY(mRotation.y));
-            mUnkF8[1]->MoveToPosition(mPosition + offset, 0, rotY, -1.0f);
-            mUnkF8[1]->mAIData.mUnkE0_8000 = 1;
+            mChara[1]->MoveToPosition(mPosition + offset, 0, rotY, -1.0f);
+            mChara[1]->mAIData.mUnkE0_8000 = 1;
             SetState(5);
         } else {
-            mUnk110++;
-            if (mUnk110 > 900) {
+            mStateTimer++;
+            if (mStateTimer > 900) {
                 SetState(9);
             }
         }
         break;
     case 5:
-        if (mUnkF8[1]->mPointMove.mUnk2C != 0) {
+        if (mChara[1]->mPointMove.mUnk2C != 0) {
             SetState(6);
         } else {
-            mUnk110++;
-            if (mUnk110 > 900) {
+            mStateTimer++;
+            if (mStateTimer > 900) {
                 SetState(9);
             }
         }
         break;
     case 6: {
-        atn::Model* model = mUnkF8[1]->GetModel();
+        atn::Model* model = mChara[1]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(7);
         }
         break;
     }
     case 7:
-        mUnk110++;
-        if (mUnk110 > mPoint->mIntParams[1]) {
-            if (mPoint->mIntParams[1] != 0 || mUnk110 > 300) {
+        mStateTimer++;
+        if (mStateTimer > mPoint->mIntParams[1]) {
+            if (mPoint->mIntParams[1] != 0 || mStateTimer > 300) {
                 SetState(8);
             }
         }
         break;
     case 8: {
-        atn::Model* model = mUnkF8[1]->GetModel();
+        atn::Model* model = mChara[1]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(9);
         }
         break;
     }
     case 9: {
-        atn::Model* model = mUnkF8[0]->GetModel();
+        atn::Model* model = mChara[0]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(10);
         }
@@ -212,11 +212,11 @@ void MeetingSpot::LoopExecute() {
 }
 
 void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
-    mUnkF8[index]->SetControlMode(9);
-    mUnkF8[index]->mModel.SetUnk34C(1);
-    mUnkF8[index]->mModel.SetUnk20(0, 1.0f);
-    mUnkF8[index]->mModel.SetMotionSpeed(0, 1.0f);
-    mUnkF8[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mChara[index]->SetControlMode(9);
+    mChara[index]->mModel.SetUnk34C(1);
+    mChara[index]->mModel.SetUnk20(0, 1.0f);
+    mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
+    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
 
 CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
@@ -231,7 +231,7 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (exclude != 0 && npc->mCharaId == exclude->mCharaId) {
             continue;
         }
-        if (npc == mUnk100[0] || npc == mUnk100[1]) {
+        if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
         if (npc->mAIData.mUnkE0_8000) {
@@ -261,7 +261,7 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
+        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
         float distSq = (npc->mPosition - mPosition).GetSquareLength();
@@ -274,8 +274,8 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
 }
 
 void MeetingSpot::SetState(int state) {
-    mUnk108 = state;
-    mUnk110 = 0;
+    mActionState = state;
+    mStateTimer = 0;
 
     switch (state) {
     case 3:
@@ -307,9 +307,9 @@ void MeetingSpot::SetState(int state) {
             case 1: {
                 SetCharaMotion(0, MOTION_79, 1.0f, 1);
                 atn::Vector3 rot;
-                rot = mUnkF8[0]->mRotation;
+                rot = mChara[0]->mRotation;
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                mUnkF8[0]->mRotation = rot;
+                mChara[0]->mRotation = rot;
                 break;
             }
             case 3:
@@ -318,9 +318,9 @@ void MeetingSpot::SetState(int state) {
             case 4: {
                 SetCharaMotion(0, MOTION_82, 1.0f, 1);
                 atn::Vector3 rot;
-                rot = mUnkF8[0]->mRotation;
+                rot = mChara[0]->mRotation;
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                mUnkF8[0]->mRotation = rot;
+                mChara[0]->mRotation = rot;
                 break;
             }
             }
@@ -345,7 +345,7 @@ void MeetingSpot::SetState(int state) {
         break;
     case 7:
         for (int i = 0; i < 2; i++) {
-            if (mUnkF8[i] != 0) {
+            if (mChara[i] != 0) {
                 switch (mPoint->mIntParams[3]) {
                 case 0:
                     if (mPoint->mIntParams[2] == 1) {
@@ -360,9 +360,9 @@ void MeetingSpot::SetState(int state) {
                 case 1:
                     SetCharaMotion(i, i == 0 ? MOTION_7B : MOTION_7C, 0.0f, 0);
                     if (i == 1) {
-                        atn::Vector3 rot = mUnkF8[0]->mRotation;
+                        atn::Vector3 rot = mChara[0]->mRotation;
                         rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                        mUnkF8[i]->mRotation = rot;
+                        mChara[i]->mRotation = rot;
                     }
                     break;
                 case 3:
@@ -378,7 +378,7 @@ void MeetingSpot::SetState(int state) {
         }
         break;
     case 8:
-        if (mUnkF8[1] != 0) {
+        if (mChara[1] != 0) {
             switch (mPoint->mIntParams[3]) {
             case 0:
             case 2:
@@ -397,7 +397,7 @@ void MeetingSpot::SetState(int state) {
         }
         break;
     case 9:
-        if (mUnkF8[0] != 0) {
+        if (mChara[0] != 0) {
             switch (mPoint->mIntParams[3]) {
             case 0:
             case 2:
@@ -419,21 +419,21 @@ void MeetingSpot::SetState(int state) {
         break;
     case 10:
         for (int i = 0; i < 2; i++) {
-            if (mUnkF8[i] != 0) {
-                mUnkF8[i]->fn_8015495C(0, 1, 1, 1);
-                if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mCtrlModeSub == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
-                    if (mUnkF8[i]->mType == 0) {
-                        mUnkF8[i]->mPrevCtrlMode = 1;
+            if (mChara[i] != 0) {
+                mChara[i]->fn_8015495C(0, 1, 1, 1);
+                if ((mChara[i]->mCtrlMode == 6 && mChara[i]->mCtrlModeSub == 0x44) || mChara[i]->fn_8016D3F8()) {
+                    if (mChara[i]->mType == 0) {
+                        mChara[i]->mPrevCtrlMode = 1;
                     } else {
-                        mUnkF8[i]->mPrevCtrlMode = 2;
+                        mChara[i]->mPrevCtrlMode = 2;
                     }
                 } else {
-                    mUnkF8[i]->fn_8016EB48(0, 0, 0);
+                    mChara[i]->fn_8016EB48(0, 0, 0);
                 }
-                mUnkF8[i]->mAIData.mUnkE0_8000 = 0;
+                mChara[i]->mAIData.mUnkE0_8000 = 0;
             }
-            mUnk100[i] = mUnkF8[i];
-            mUnkF8[i] = 0;
+            mLastChara[i] = mChara[i];
+            mChara[i] = 0;
         }
         SetState(0);
         break;

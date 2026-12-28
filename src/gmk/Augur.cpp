@@ -25,10 +25,10 @@ Augur::Augur(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mPoint(point),
       mUnkFC(0),
-      mUnk11C(0),
-      mUnk120(0),
-      mUnk124(0),
-      mUnk128(0),
+      mAugurChara(0),
+      mCustomer(0),
+      mLastCustomer(0),
+      mLastCustomerCharaId(0),
       mUnk148(0) {
     mState = 0;
     mLoadState = 1;
@@ -37,7 +37,7 @@ Augur::Augur(atn::Task* parent, const gs::GimmickPoint* point)
 bool Augur::Query() {
     if (CheckCommonState() == 0) {
         mState = 2;
-        mUnkF8 = 2;
+        mActionState = 2;
         return true;
     }
     return false;
@@ -49,94 +49,94 @@ void Augur::Slot8() {
     atn::Vector3 offset(-7.0f, 0.0f, 6.0f);
     offset.Transform(atn::RotMatrixY(mRotation.y));
     GameScene* scene = GameTask::Order()->GetScene();
-    mUnk104 = mPosition + offset;
-    mUnk110 = mRotation;
-    mUnk110.y = atn::NormalizeAngle(mUnk110.y + (float)M_PI / 2.0f);
-    mUnk100 = scene->FindMovePoint(mUnk104, 0, 0, 0, -1.0f, 1);
-    mUnk120 = 0;
-    mUnk124 = 0;
-    mUnk128 = 0;
+    mWaitPosition = mPosition + offset;
+    mWaitRotation = mRotation;
+    mWaitRotation.y = atn::NormalizeAngle(mWaitRotation.y + (float)M_PI / 2.0f);
+    mMovePoint = scene->FindMovePoint(mWaitPosition, 0, 0, 0, -1.0f, 1);
+    mCustomer = 0;
+    mLastCustomer = 0;
+    mLastCustomerCharaId = 0;
     mState = 2;
-    fn_8041EE28();
+    FindAugurChara();
 }
 
-void Augur::fn_8041EE28() {
-    mUnk11C = NpcManager::instance_->FindByField58(mPoint->mIntParams[0]);
-    if (mUnk11C != 0) {
-        if (mUnk11C->IsDeleteRequestedTask() || !mUnk11C->IsQueriedTask() || mUnk11C->IsDeletedTask()) {
-            mUnk11C = 0;
+void Augur::FindAugurChara() {
+    mAugurChara = NpcManager::instance_->FindByField58(mPoint->mIntParams[0]);
+    if (mAugurChara != 0) {
+        if (mAugurChara->IsDeleteRequestedTask() || !mAugurChara->IsQueriedTask() || mAugurChara->IsDeletedTask()) {
+            mAugurChara = 0;
         }
     }
-    if (mUnk11C != 0) {
-        mUnk11C->SetControlMode(10);
-        mUnk11C->mPointFlags |= 1;
-        mUnk11C->mUnk54C |= 0x1000000;
-        mUnk11C->mPosition = mPosition;
-        mUnk11C->mRotation = mRotation;
+    if (mAugurChara != 0) {
+        mAugurChara->SetControlMode(10);
+        mAugurChara->mPointFlags |= 1;
+        mAugurChara->mUnk54C |= 0x1000000;
+        mAugurChara->mPosition = mPosition;
+        mAugurChara->mRotation = mRotation;
         SetState(STATE_2);
-        mUnk11C->CalcBaseMatrix();
-        mUnk11C->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
-        mUnk11C->mModel.SetMotionBlend(0, 1.0f);
-        mUnk11C->mModel.UpdateMotion(1);
-        mUnk11C->mModel.CalcMatrixStack(0);
+        mAugurChara->CalcBaseMatrix();
+        mAugurChara->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
+        mAugurChara->mModel.SetMotionBlend(0, 1.0f);
+        mAugurChara->mModel.UpdateMotion(1);
+        mAugurChara->mModel.CalcMatrixStack(0);
     }
 }
 
 void Augur::LoopExecute() {
-    if (mUnk11C != 0 && mUnk11C->IsDeleteRequestedTask()) {
-        mUnk11C = 0;
-        if (mUnk120 != 0 && !mUnk120->IsDeleteRequestedTask()) {
-            mUnk120->fn_8015495C(0, 1, 1, 1);
-            mUnk120->fn_8016EB48(0, 0, 0);
-            if (mUnk120->IsUnkF()) {
-                mUnk120->mAIData.mUnkE0_8000 = 0;
-                mUnk120->mPointFlags &= ~1;
-                mUnk120->mUnk54C &= ~0x1000000;
+    if (mAugurChara != 0 && mAugurChara->IsDeleteRequestedTask()) {
+        mAugurChara = 0;
+        if (mCustomer != 0 && !mCustomer->IsDeleteRequestedTask()) {
+            mCustomer->fn_8015495C(0, 1, 1, 1);
+            mCustomer->fn_8016EB48(0, 0, 0);
+            if (mCustomer->IsUnkF()) {
+                mCustomer->mAIData.mUnkE0_8000 = 0;
+                mCustomer->mPointFlags &= ~1;
+                mCustomer->mUnk54C &= ~0x1000000;
             }
-            mUnk120 = 0;
-            mUnk124 = 0;
-            mUnk128 = 0;
+            mCustomer = 0;
+            mLastCustomer = 0;
+            mLastCustomerCharaId = 0;
         }
         return;
     }
-    if (mUnk11C == 0) {
-        fn_8041EE28();
-        if (mUnk11C == 0) {
+    if (mAugurChara == 0) {
+        FindAugurChara();
+        if (mAugurChara == 0) {
             return;
         }
     }
     if (mState == 1) {
         return;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mUnkF8 == STATE_2) {
+    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mActionState == STATE_2) {
         return;
     }
-    switch (mUnkF8) {
+    switch (mActionState) {
     case STATE_2:
-        if (mUnk120 == 0) {
-            mUnk120 = FindNextChara(mUnk124);
+        if (mCustomer == 0) {
+            mCustomer = FindNextChara(mLastCustomer);
         }
-        if (mUnk120 != 0) {
+        if (mCustomer != 0) {
             SetState(STATE_3);
         }
         break;
     case STATE_3:
-        if (mUnk120->mPointMove.mUnk2C != 0) {
+        if (mCustomer->mPointMove.mUnk2C != 0) {
             SetState(STATE_4);
         }
         break;
     case STATE_4: {
-        mUnk120->SetPosition(mUnk120->GetPosition() + mUnk12C);
-        mUnk120->SetRotation(mUnk120->GetDirection() + mUnk138);
-        atn::Model* model = mUnk120->GetModel();
+        mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
+        mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
+        atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(STATE_5);
         }
         break;
     }
     case STATE_5: {
-        if (mUnk120->IsUnkF()) {
-            atn::Model* model = mUnk11C->GetModel();
+        if (mCustomer->IsUnkF()) {
+            atn::Model* model = mAugurChara->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 int r = rand() % 100;
                 SetState(r > mPoint->mIntParams[1] ? STATE_6 : STATE_7);
@@ -146,9 +146,9 @@ void Augur::LoopExecute() {
     }
     case STATE_6:
     case STATE_7: {
-        mUnk120->SetPosition(mUnk120->GetPosition() + mUnk12C);
-        mUnk120->SetRotation(mUnk120->GetDirection() + mUnk138);
-        atn::Model* model = mUnk120->GetModel();
+        mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
+        mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
+        atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(STATE_8);
         } else {
@@ -179,7 +179,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (npc == exclude) {
             continue;
         }
-        if (exclude != 0 && mUnk128 == npc->mCharaId) {
+        if (exclude != 0 && mLastCustomerCharaId == npc->mCharaId) {
             continue;
         }
         if (npc->mAIData.mUnkE0_8000 != 0) {
@@ -209,7 +209,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk100) <= 0) {
+        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
         atn::Vector3 diff = npc->mPosition - mPosition;
@@ -223,25 +223,25 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
 }
 
 void Augur::SetState(int state) {
-    mUnkF8 = state;
+    mActionState = state;
     switch (state) {
     case STATE_9:
-        if (mUnk120 != 0) {
-            mUnk120->fn_8015495C(0, 1, 1, 1);
-            mUnk120->fn_8016EB48(0, 0, 0);
-            if (mUnk120->IsUnkF()) {
-                mUnk120->mAIData.mUnkE0_8000 = 0;
-                mUnk120->mPointFlags &= ~1;
-                mUnk120->mUnk54C &= ~0x1000000;
+        if (mCustomer != 0) {
+            mCustomer->fn_8015495C(0, 1, 1, 1);
+            mCustomer->fn_8016EB48(0, 0, 0);
+            if (mCustomer->IsUnkF()) {
+                mCustomer->mAIData.mUnkE0_8000 = 0;
+                mCustomer->mPointFlags &= ~1;
+                mCustomer->mUnk54C &= ~0x1000000;
             }
-            mUnk120 = 0;
+            mCustomer = 0;
         }
-        mUnk120 = PlayerManager::instance_->GetCharaTop();
+        mCustomer = PlayerManager::instance_->GetCharaTop();
         SetState(STATE_4);
         break;
     case STATE_2:
-        if (mUnk11C != 0) {
-            CharaTask* chara = mUnk11C;
+        if (mAugurChara != 0) {
+            CharaTask* chara = mAugurChara;
             chara->mModel.SetUnk34C(1);
             chara->mModel.SetUnk20(0, 1.0f);
             chara->mModel.SetMotionSpeed(0, 1.0f);
@@ -249,68 +249,68 @@ void Augur::SetState(int state) {
         }
         break;
     case STATE_3:
-        mUnk120->MoveToPosition(mUnk104, 0, mUnk110.y, -1.0f);
-        mUnk120->mAIData.mUnkE0_8000 = 1;
+        mCustomer->MoveToPosition(mWaitPosition, 0, mWaitRotation.y, -1.0f);
+        mCustomer->mAIData.mUnkE0_8000 = 1;
         break;
     case STATE_4: {
-        SetMotion(mUnk120->GetModel(), 0x9D, 0);
-        mUnk12C = mPosition - mUnk120->GetPosition();
-        mUnk12C *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
-        mUnk138 = mRotation - mUnk120->GetDirection();
-        mUnk138.x = atn::NormalizeAngle(mUnk138.x);
-        mUnk138.y = atn::NormalizeAngle(mUnk138.y);
-        mUnk138.z = atn::NormalizeAngle(mUnk138.z);
-        mUnk138 *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
-        mUnk120->SetControlMode(10);
-        mUnk120->ClearTwist();
-        if (mUnk120->IsUnkF()) {
-            mUnk120->mPointFlags |= 1;
-            mUnk120->mUnk54C |= 0x1000000;
+        SetMotion(mCustomer->GetModel(), 0x9D, 0);
+        mMoveStep = mPosition - mCustomer->GetPosition();
+        mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
+        mRotationStep = mRotation - mCustomer->GetDirection();
+        mRotationStep.x = atn::NormalizeAngle(mRotationStep.x);
+        mRotationStep.y = atn::NormalizeAngle(mRotationStep.y);
+        mRotationStep.z = atn::NormalizeAngle(mRotationStep.z);
+        mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
+        mCustomer->SetControlMode(10);
+        mCustomer->ClearTwist();
+        if (mCustomer->IsUnkF()) {
+            mCustomer->mPointFlags |= 1;
+            mCustomer->mUnk54C |= 0x1000000;
         }
         break;
     }
     case STATE_5: {
-        SetMotion(mUnk11C->GetModel(), 0x96, mUnk120->IsPlayer());
-        SetMotion(mUnk120->GetModel(), 0x99, mUnk120->IsPlayer());
-        mUnk120->mPosition = mPosition;
-        mUnk120->mRotation = mRotation;
+        SetMotion(mAugurChara->GetModel(), 0x96, mCustomer->IsPlayer());
+        SetMotion(mCustomer->GetModel(), 0x99, mCustomer->IsPlayer());
+        mCustomer->mPosition = mPosition;
+        mCustomer->mRotation = mRotation;
         break;
     }
     case STATE_6: {
-        SetMotion(mUnk11C->GetModel(), 0x97, 0);
-        SetMotion(mUnk120->GetModel(), 0x9A, 0);
+        SetMotion(mAugurChara->GetModel(), 0x97, 0);
+        SetMotion(mCustomer->GetModel(), 0x9A, 0);
         atn::Vector3 offset(7.0f, 0.0f, 17.0f);
         offset.Transform(atn::RotMatrixY(mRotation.y));
-        mUnk12C = offset;
-        mUnk12C *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
-        mUnk138.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
-        mUnk138 *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
+        mMoveStep = offset;
+        mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
+        mRotationStep.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
+        mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mUnkFC = 45;
         break;
     }
     case STATE_7: {
-        SetMotion(mUnk11C->GetModel(), 0x98, 0);
-        SetMotion(mUnk120->GetModel(), 0x9B, 0);
+        SetMotion(mAugurChara->GetModel(), 0x98, 0);
+        SetMotion(mCustomer->GetModel(), 0x9B, 0);
         atn::Vector3 offset(9.0f, 0.0f, 11.0f);
         offset.Transform(atn::RotMatrixY(mRotation.y));
-        mUnk12C = offset;
-        mUnk12C *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
-        mUnk138.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
-        mUnk138 *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
+        mMoveStep = offset;
+        mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
+        mRotationStep.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
+        mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mUnkFC = 120;
         break;
     }
     case STATE_8:
-        mUnk124 = mUnk120;
-        mUnk128 = mUnk120->mCharaId;
-        mUnk120->fn_8015495C(0, 1, 1, 1);
-        mUnk120->fn_8016EB48(0, 0, 0);
-        if (mUnk120->IsUnkF()) {
-            mUnk120->mAIData.mUnkE0_8000 = 0;
-            mUnk120->mPointFlags &= ~1;
-            mUnk120->mUnk54C &= ~0x1000000;
+        mLastCustomer = mCustomer;
+        mLastCustomerCharaId = mCustomer->mCharaId;
+        mCustomer->fn_8015495C(0, 1, 1, 1);
+        mCustomer->fn_8016EB48(0, 0, 0);
+        if (mCustomer->IsUnkF()) {
+            mCustomer->mAIData.mUnkE0_8000 = 0;
+            mCustomer->mPointFlags &= ~1;
+            mCustomer->mUnk54C &= ~0x1000000;
         }
-        mUnk120 = 0;
+        mCustomer = 0;
         SetState(STATE_2);
         break;
     }

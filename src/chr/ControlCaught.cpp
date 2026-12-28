@@ -12,12 +12,12 @@
 namespace chr {
 
 ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo)
-    : ControlBase(owner), mUnk0C(releaseSwingCount), mUnk10(motionNo), mUnk14(releaseMotionNo), mUnk18(true), mUnk19(true), mUnk1A(true) {
-    if (mUnk10 < 0) {
-        mUnk10 = 0x20C;
+    : ControlBase(owner), mRestSwingCount(releaseSwingCount), mMotionNo(motionNo), mReleaseMotionNo(releaseMotionNo), mLeverEnabled(true), mReleaseEnabled(true), mShowLever(true) {
+    if (mMotionNo < 0) {
+        mMotionNo = 0x20C;
     }
-    if (mUnk14 < 0) {
-        mUnk14 = 0x68;
+    if (mReleaseMotionNo < 0) {
+        mReleaseMotionNo = 0x68;
     }
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x11;
@@ -38,7 +38,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, mUnk10, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, mMotionNo, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk08 = node;
     mOwner->mAttachMatrix = node;
@@ -46,17 +46,17 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
 
 int ControlCaught::VFunc01() {
     if (mOwner->mType == 0) {
-        if (mUnk1A) {
+        if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
         }
-        if (mUnk0C > 0 && mUnk18 && Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
-            mUnk0C--;
+        if (mRestSwingCount > 0 && mLeverEnabled && Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
+            mRestSwingCount--;
         }
     }
     if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         return 1;
     }
-    if (mUnk0C <= 0 && mUnk19) {
+    if (mRestSwingCount <= 0 && mReleaseEnabled) {
         return 1;
     }
     return 0;
@@ -65,9 +65,9 @@ int ControlCaught::VFunc01() {
 void ControlCaught::VFunc05() {}
 
 boost::function<void()> ControlCaught::VFunc02() const {
-    if (mUnk0C <= 0) {
+    if (mRestSwingCount <= 0) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                           new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mUnk14));
+                           new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mReleaseMotionNo));
     }
     if (mOwner != 0 && (mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
@@ -80,9 +80,9 @@ boost::function<void()> ControlCaught::VFunc02() const {
     return ControlBase::VFunc02();
 }
 
-ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mUnk08(0) {
-    mUnk08 = (mOwner->mStatus.mCondition >> 5) & 1;
-    if (mUnk08 != 0) {
+ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mDead(0) {
+    mDead = (mOwner->mStatus.mCondition >> 5) & 1;
+    if (mDead != 0) {
         if (motionNo < 0) {
             motionNo = 0x2E;
         }
@@ -108,7 +108,7 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
 int ControlRelease::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    if (mUnk08 != 0) {
+    if (mDead != 0) {
         if (model.mMotionSets[0].mMotionNo == 0x2E && mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
             result = 1;

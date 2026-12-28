@@ -12,13 +12,15 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x1A0 (allocation in 0x80422610). Vtable 0x8078E2A8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class CharaLight : public GimmickCommon {
 public:
     // Light of one state, debug label "StateParam:%d". sizeof 0x0C. The name is descriptive.
     struct StateParam {
-        StateParam() : mUnk00(0.0f), mSize(0.0f, 0.0f) {}
+        StateParam() : mChangeTime(0.0f), mSize(0.0f, 0.0f) {}
 
-        float mUnk00;        // +0x00
+        float mChangeTime;   // +0x00, csv PARAM
         atn::Vector2 mSize;  // +0x04, debug labels "SizeX" and "SizeZ"
     };
 
@@ -40,11 +42,11 @@ public:
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
     atn::CoverageMap mLight;         // +0xF8
-    CharaTask* mUnk148;              // +0x148
-    int mUnk14C;                     // +0x14C
-    float mUnk150;                   // +0x150
+    CharaTask* mChara;               // +0x148
+    int mTimer;                      // +0x14C
+    float mFlickerAngle;             // +0x150
     StateParam mStateParam[5];       // +0x154
-    atn::Vector2 mUnk190;            // +0x190, previous size
+    atn::Vector2 mPrevSize;          // +0x190, previous size
     atn::Vector2 mSize;              // +0x198, debug labels "SizeX" and "SizeZ"
 };
 

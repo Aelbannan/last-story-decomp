@@ -8,6 +8,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80782008.
 class ControlShoot : public ControlBase {
 public:
@@ -18,9 +20,9 @@ public:
 
 private:
     const db::Skill* mSkill;  // +0x08, looked up by id
-    atn::Vector3 mUnk0C;      // +0x0C
-    atn::Vector3 mUnk18;      // +0x18
-    int mUnk24;               // +0x24, motion to return to
+    atn::Vector3 mPosition;   // +0x0C
+    atn::Vector3 mDirection;  // +0x18
+    int mPrevMotionNo;        // +0x24, motion to return to
     int mUnk28;               // +0x28, 1 at first
 };
 

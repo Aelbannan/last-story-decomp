@@ -318,7 +318,7 @@ void EnemyTrista::UpdateWait() {
                 mRestHitNum = 1;
                 mUnk59F = 1;
                 SetSkill(mGuardCounter);
-                static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
+                static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
             } else if (mCtrlModeSub == 0x27) {
                 mActionTimer = 0;
             }

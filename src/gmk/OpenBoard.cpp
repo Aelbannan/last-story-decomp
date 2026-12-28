@@ -45,7 +45,7 @@ void OpenBoard::Slot8() {
     mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotionFrame(0, 0.0f);
-    mUnk55C.Reset(0.0f);
+    mOpenFrame.Reset(0.0f);
 
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
@@ -102,9 +102,9 @@ void OpenBoard::LoopExecute() {
         }
     }
 
-    mUnk55C.Start(targetFrame, 45.0f, 2.0f);
-    mUnk55C.Update();
-    mModel.SetMotionFrame(0, mUnk55C.mValue);
+    mOpenFrame.Start(targetFrame, 45.0f, 2.0f);
+    mOpenFrame.Update();
+    mModel.SetMotionFrame(0, mOpenFrame.mValue);
 
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());

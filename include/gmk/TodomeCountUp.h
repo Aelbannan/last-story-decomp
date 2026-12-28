@@ -11,6 +11,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x2118 (allocation in 0x8042F0B4). Vtable 0x8078EB70.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class TodomeCountUp : public GimmickCommon {
 public:
     struct SeName {
@@ -32,14 +34,14 @@ public:
     static TodomeCountUp* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F0B4
 
 protected:
-    const gs::GimmickPoint* mPoint;           // +0xF4
-    CharaTask* mUnkF8;                        // +0xF8
-    int mUnkFC;                               // +0xFC
-    int mUnk100;                              // +0x100
-    int mUnk104;                              // +0x104
-    atn::LH_Binary mUnk108;                   // +0x108
-    atn::static_vector<SeName, 128> mUnk110;  // +0x110
-    int mUnk2114;                             // +0x2114
+    const gs::GimmickPoint* mPoint;            // +0xF4
+    CharaTask* mChara;                         // +0xF8
+    int mScriptID;                             // +0xFC
+    int mCount;                                // +0x100
+    int mCountFlag;                            // +0x104
+    atn::LH_Binary mSeFile;                    // +0x108
+    atn::static_vector<SeName, 128> mSeNames;  // +0x110
+    int mUnk2114;                              // +0x2114
 };
 
 } // namespace gmk

@@ -9,17 +9,17 @@ namespace chr {
 
 ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float angle) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x56;
-    mUnk08 = angle;
-    if (mUnk08 < 0.0f) {
-        mUnk0C = 1;
+    mAngle = angle;
+    if (mAngle < 0.0f) {
+        mTurnRight = 1;
     } else {
-        mUnk0C = 0;
+        mTurnRight = 0;
     }
-    mUnk10 = mOwner->mRotation;
+    mStartRotation = mOwner->mRotation;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    if (mUnk0C == 0) {
+    if (mTurnRight == 0) {
         model.SetMotion(0, 0x1EE, 0.0f, 0, 1, 0.1f, 1);
     } else {
         model.SetMotion(0, 0x1EF, 0.0f, 0, 1, 0.1f, 1);
@@ -37,11 +37,11 @@ int ControlTurnQuadruped::VFunc01() {
     float rate = 2.0f / endFrame;
     atn::Vector3 rotation;
     rotation = mOwner->mRotation;
-    rotation.y += mUnk08 * rate;
+    rotation.y += mAngle * rate;
     mOwner->mRotation = rotation;
 
     atn::Vector3 move;
-    if (mUnk0C == 1) {
+    if (mTurnRight == 1) {
         move.x = -20.0f;
         move.y = 0.0f;
         move.z = 1.0f;
@@ -51,7 +51,7 @@ int ControlTurnQuadruped::VFunc01() {
         move.z = 1.0f;
     }
     move *= rate;
-    move.Transform(atn::EulerMatrix(mUnk10));
+    move.Transform(atn::EulerMatrix(mStartRotation));
 
     float gravity = -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     float frameStep = atn::RenderConfig::instance_->mFrameSpeed;

@@ -41,7 +41,7 @@ void WaterLevel::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mUnk4C4 = mPosition;
+    mBasePosition = mPosition;
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -59,13 +59,13 @@ void WaterLevel::LoopExecute() {
 
     UpdateColli();
 
-    if (mUnk878 != 0 && mUnk87C != -1) {
+    if (mHasReflectPlane != 0 && mReflectPlaneNode != -1) {
         atn::Scene* scene = atn::RenderManager::Order()->FindScene(mModel.GetBoundSphere());
         if (scene != 0) {
             atn::Plane2 plane;
-            plane.mNormal = mUnk880;
-            plane.mDistance = mUnk88C;
-            const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mUnk87C);
+            plane.mNormal = mReflectPlaneNormal;
+            plane.mDistance = mReflectPlaneDistance;
+            const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mReflectPlaneNode);
             atn::Matrix3x4 invTrans = atn::GetInverse(*nodeMtx);
             invTrans.fn_80551E98();
             if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
@@ -128,22 +128,22 @@ void WaterLevel::Slot7() {
         token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "COLLI_BOX") == 0) {
-                mUnk848 = atn::atof(csv.GetNextCell());
-                mUnk84C = atn::atof(csv.GetNextCell());
-                mUnk850 = atn::atof(csv.GetNextCell());
+                mColliBoxOffsetX = atn::atof(csv.GetNextCell());
+                mColliBoxOffsetY = atn::atof(csv.GetNextCell());
+                mColliBoxOffsetZ = atn::atof(csv.GetNextCell());
                 mUnk854 = atn::atof(csv.GetNextCell());
                 mUnk858 = atn::atof(csv.GetNextCell());
                 mUnk85C = atn::atof(csv.GetNextCell());
-                mUnk860.x = atn::atof(csv.GetNextCell());
-                mUnk860.y = atn::atof(csv.GetNextCell());
-                mUnk860.z = atn::atof(csv.GetNextCell());
+                mColliBoxHalfSize.x = atn::atof(csv.GetNextCell());
+                mColliBoxHalfSize.y = atn::atof(csv.GetNextCell());
+                mColliBoxHalfSize.z = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "REFLECT_PLANE") == 0) {
-                mUnk878 = 1;
-                mUnk880.x = atn::atof(csv.GetNextCell());
-                mUnk880.y = atn::atof(csv.GetNextCell());
-                mUnk880.z = atn::atof(csv.GetNextCell());
-                mUnk88C = atn::atof(csv.GetNextCell());
-                mUnk87C = mModel.GetNodeNoByName(csv.GetNextCell(), 0);
+                mHasReflectPlane = 1;
+                mReflectPlaneNormal.x = atn::atof(csv.GetNextCell());
+                mReflectPlaneNormal.y = atn::atof(csv.GetNextCell());
+                mReflectPlaneNormal.z = atn::atof(csv.GetNextCell());
+                mReflectPlaneDistance = atn::atof(csv.GetNextCell());
+                mReflectPlaneNode = mModel.GetNodeNoByName(csv.GetNextCell(), 0);
             }
         }
     } while (csv.NextLine());

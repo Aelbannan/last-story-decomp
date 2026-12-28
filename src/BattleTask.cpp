@@ -1710,9 +1710,9 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             atn::DirectionToRotation(rotation);
             GimmickDamageParam param;
             memset(&param, 0, sizeof(param));
-            param.mUnk00 = damage;
-            param.mUnk1C = diff;
-            param.mUnk28 = attacker;
+            param.mDamage = damage;
+            param.mDirection = diff;
+            param.mAttacker = attacker;
             switch (gimmick->GetKind()) {
             case 1:
                 if (power >= 2) {
@@ -1792,11 +1792,11 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
             if (length <= range) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
-                param.mUnk00 = damage;
-                param.mUnk1C = diff;
-                param.mUnk10 = position;
-                param.mUnk2C = skill;
-                param.mUnk28 = attacker;
+                param.mDamage = damage;
+                param.mDirection = diff;
+                param.mPosition = position;
+                param.mSkill = skill;
+                param.mAttacker = attacker;
                 switch (gimmick->GetKind()) {
                 case 1:
                     if (power >= 2) {
@@ -2736,7 +2736,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
                 if (gimmick->GetKind() == 58) {
                     gmk::ScriptParam param(3);
-                    param.mUnk10 = attacker;
+                    param.mChara = attacker;
                     gimmick->ScriptTrigger(&param);
                 }
             }

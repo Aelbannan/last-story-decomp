@@ -61,8 +61,8 @@ static const atn::Vector3 sRotations[RotaryRoom::STATE_NUM] = {
 inline RotaryRoom::RotaryRoom(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mMap(0),
-      mUnkF8(0.0f, 0.0f, 0.0f),
-      mUnk104(0.0f, 0.0f, 0.0f),
+      mStateRotation(0.0f, 0.0f, 0.0f),
+      mTurnRotation(0.0f, 0.0f, 0.0f),
       mRotOffsetFrame(180),
       mFrame(0) {
     mState = 0;
@@ -259,7 +259,7 @@ void RotaryRoom::TurnUnits(float rate) {
         Unit& unit = mUnits[i];
         atn::Matrix3x4 matrix = unit.mMatrix;
         matrix.SetTranslation(matrix.GetTranslation() - mPosition);
-        matrix.PreMultiply(atn::EulerMatrix(mUnk104 * rate));
+        matrix.PreMultiply(atn::EulerMatrix(mTurnRotation * rate));
         matrix.SetTranslation(matrix.GetTranslation() + mPosition);
         switch (unit.mType) {
         case 0:
@@ -271,7 +271,7 @@ void RotaryRoom::TurnUnits(float rate) {
             break;
         case 5:
             unit.mGimmick->mPosition = matrix.GetTranslation();
-            unit.mGimmick->mRotOffset = unit.mRotation + mUnk104 * rate;
+            unit.mGimmick->mRotOffset = unit.mRotation + mTurnRotation * rate;
             break;
         }
     }
@@ -325,7 +325,7 @@ void RotaryRoom::StartMapGimmicks(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
-                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(atn::constant::VEC3_ZERO, mUnk104);
+                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(atn::constant::VEC3_ZERO, mTurnRotation);
                 static_cast<MapPartsGimmickLoc*>(part)->Start();
             }
         }
@@ -385,8 +385,8 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         ListUnits();
         StartMapGimmicks(0);
         mState = param->mState;
-        mUnk104 = sRotations[mState - 1] - mUnkF8;
-        mUnkF8 = sRotations[mState - 1];
+        mTurnRotation = sRotations[mState - 1] - mStateRotation;
+        mStateRotation = sRotations[mState - 1];
         mFrame = mRotOffsetFrame;
         StartMapGimmicks(1);
     } else if (1000 <= param->mState && param->mState <= 1003) {
@@ -394,19 +394,19 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         mState = sNextStates[mState - 1][param->mState - 1000];
         switch (param->mState) {
         case 1000:
-            mUnk104 = atn::Vector3(ANGLE_90, 0.0f, 0.0f);
+            mTurnRotation = atn::Vector3(ANGLE_90, 0.0f, 0.0f);
             break;
         case 1001:
-            mUnk104 = atn::Vector3(0.0f, 0.0f, ANGLE_90);
+            mTurnRotation = atn::Vector3(0.0f, 0.0f, ANGLE_90);
             break;
         case 1002:
-            mUnk104 = atn::Vector3(ANGLE_180, 0.0f, 0.0f);
+            mTurnRotation = atn::Vector3(ANGLE_180, 0.0f, 0.0f);
             break;
         case 1003:
-            mUnk104 = atn::Vector3(0.0f, 0.0f, ANGLE_180);
+            mTurnRotation = atn::Vector3(0.0f, 0.0f, ANGLE_180);
             break;
         }
-        mUnkF8 = sRotations[mState - 1];
+        mStateRotation = sRotations[mState - 1];
         mFrame = 0;
         StartMapGimmicks(0);
     }

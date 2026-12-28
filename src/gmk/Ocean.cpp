@@ -46,7 +46,7 @@ void Ocean::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    fn_804186D8();
+    UpdateWave();
 }
 
 void Ocean::Draw() {
@@ -89,14 +89,14 @@ void Ocean::Slot8() {
     ScriptTrigger(&param);
 }
 
-void Ocean::fn_804186D8() {
+void Ocean::UpdateWave() {
     int joint[2];
     joint[0] = mModel.GetNodeNoByName("joint1", 0);
     joint[1] = mModel.GetNodeNoByName("joint2", 0);
 
     float offset[2];
     for (int i = 0; i < 2; i++) {
-        offset[i] = mWaves[mState][i].Calc(mUnk4FC);
+        offset[i] = mWaves[mState][i].Calc(mWaveTime);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -107,7 +107,7 @@ void Ocean::fn_804186D8() {
         }
     }
 
-    mUnk4FC += 1.0f / 30.0f;
+    mWaveTime += 1.0f / 30.0f;
 }
 
 atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {

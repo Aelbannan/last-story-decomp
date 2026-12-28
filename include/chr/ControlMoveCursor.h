@@ -6,31 +6,33 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Base of the controls that move a target cursor, found in the RTTI base lists.
 class ControlMoveCursor : public ControlBase {
 public:
     explicit ControlMoveCursor(CharaTask* owner);  // 0x801C3414
-    virtual bool VFunc20() { return mUnk24; }  // slot 20, 0x801A21A4
+    virtual bool VFunc20() { return mMoveByCamera; }  // slot 20, 0x801A21A4
 
     // Place where the cursor is raised, in ControlCannon the queen. The name is descriptive.
     struct RaisedArea {
-        atn::Vector3 mUnk00;  // +0x00
-        float mUnk0C;         // +0x0C
-        float mUnk10;         // +0x10
+        atn::Vector3 mPosition;  // +0x00
+        float mRadius;           // +0x0C
+        float mHeight;           // +0x10
     };
 
-    void fn_801C3458(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C3458, moves mUnk08
-    void fn_801C346C(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C346C, moves mUnk08 with the stick
-    void fn_801C3944(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C3944, moves mUnk08 with the camera
-    bool fn_801C3D1C() const;                            // 0x801C3D1C, nothing is hit above the owner
+    void MoveCursor(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);          // 0x801C3458, moves mCursorPosition
+    void MoveCursorByStick(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);   // 0x801C346C, moves mCursorPosition with the stick
+    void MoveCursorByCamera(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C3944, moves mCursorPosition with the camera
+    bool IsOverheadClear() const;                            // 0x801C3D1C, nothing is hit above the owner
 
-    const atn::Vector3& GetUnk14() const { return mUnk14; }  // inlined, name unknown
+    const atn::Vector3& GetBasePosition() const { return mBasePosition; }  // inlined, the name is descriptive
 
 protected:
-    atn::Vector3 mUnk08;  // +0x08, position given to ControlWallSlash (0x801CAB6C)
-    atn::Vector3 mUnk14;  // +0x14, read as a vector at 0x802BA6C4
-    float mUnk20;         // +0x20, 0 at first (0x801C3414)
-    bool mUnk24;          // +0x24
+    atn::Vector3 mCursorPosition;  // +0x08, position given to ControlWallSlash (0x801CAB6C)
+    atn::Vector3 mBasePosition;    // +0x14, the cursor stays around it
+    float mCursorSpeed;            // +0x20, 0 at first (0x801C3414)
+    bool mMoveByCamera;            // +0x24
 };
 
 }  // namespace chr

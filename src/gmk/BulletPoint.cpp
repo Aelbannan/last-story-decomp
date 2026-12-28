@@ -42,11 +42,11 @@ void BulletPoint::LoopExecute() {
     if (!Slot22()) {
         return;
     }
-    mUnkF8++;
-    if (mUnkF8 <= mPoint->mIntParams[2]) {
+    mShootTimer++;
+    if (mShootTimer <= mPoint->mIntParams[2]) {
         return;
     }
-    mUnkF8 = 0;
+    mShootTimer = 0;
     Bullet* bullet = BattleTask::instance_->GetFreeBullet();
     if (bullet == 0) {
         return;

@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x807820F8.
 class ControlStagger : public ControlBase {
 public:
@@ -13,9 +15,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C87D8
 
 private:
-    int mUnk08;           // +0x08
-    atn::Vector3 mUnk0C;  // +0x0C
-    float mUnk18;         // +0x18
+    int mTimer;                   // +0x08
+    atn::Vector3 mMoveDirection;  // +0x0C
+    float mMoveSpeed;             // +0x18
 };
 
 // Vtable 0x80782080.
@@ -25,8 +27,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C8B88
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    int mUnk14;           // +0x14
+    atn::Vector3 mDirection;  // +0x08
+    int mInPlace;             // +0x14
 };
 
 }  // namespace chr

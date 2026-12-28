@@ -10,17 +10,19 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x110 (allocation in 0x803F9420). Vtable 0x8078CDF8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class ReinforcePoint : public GimmickCommon {
 public:
     ReinforcePoint(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo),
           mPoint(point),
-          mUnkF8(0),
-          mUnkFC(0),
-          mUnk100(0),
-          mUnk104(0),
-          mUnk108(0),
-          mUnk10C(0) {
+          mChara(0),
+          mReinforceTimer(0),
+          mReinforceRequest(0),
+          mDeadCount(0),
+          mIsDeadCounted(0),
+          mReinforceCount(0) {
         mState = 0;
         mLoadState = 1;
     }
@@ -36,12 +38,12 @@ public:
 
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
-    CharaTask* mUnkF8;               // +0xF8
-    int mUnkFC;                      // +0xFC
-    unsigned int mUnk100;            // +0x100
-    int mUnk104;                     // +0x104
-    int mUnk108;                     // +0x108
-    int mUnk10C;                     // +0x10C
+    CharaTask* mChara;               // +0xF8
+    int mReinforceTimer;             // +0xFC
+    unsigned int mReinforceRequest;  // +0x100
+    int mDeadCount;                  // +0x104
+    int mIsDeadCounted;              // +0x108
+    int mReinforceCount;             // +0x10C
 };
 
 }  // namespace gmk

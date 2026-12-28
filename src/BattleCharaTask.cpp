@@ -585,15 +585,15 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         int push = 0;
                         if (gimmick->mKind == 16) {
                             found = true;
-                            help.mAction = gimmick->mUnkE8;
-                            help.mGimmickAction = gimmick->mUnkEC;
+                            help.mAction = gimmick->mHelpAction;
+                            help.mGimmickAction = gimmick->mHelpGimmickAction;
                             push = Config::instance_->mKeyInput.Press(2) != 0 ||
                                    Config::instance_->mKeyInput.Press(4) != 0;
                         } else if (gimmick->mKind == 63 || gimmick->mKind == 59 || gimmick->mKind == 60 ||
                                    gimmick->mKind == 39) {
                             found = true;
-                            help.mAction = gimmick->mUnkE8;
-                            help.mGimmickAction = gimmick->mUnkEC;
+                            help.mAction = gimmick->mHelpAction;
+                            help.mGimmickAction = gimmick->mHelpGimmickAction;
                             push = Config::instance_->mKeyInput.Press(2) != 0 ||
                                    Config::instance_->mKeyInput.Press(0) != 0;
                         } else if (gimmick->mKind == 8) {
@@ -603,7 +603,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                 enable = false;
                             }
                             if (enable) {
-                                static_cast<gmk::Item*>(gimmick)->fn_803FC870();
+                                static_cast<gmk::Item*>(gimmick)->SetTargeted();
                                 found = true;
                                 push = Config::instance_->mKeyInput.Press(2);
                             }
@@ -615,8 +615,8 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                             }
                             if (enable) {
                                 found = true;
-                                help.mAction = gimmick->mUnkE8;
-                                help.mGimmickAction = gimmick->mUnkEC;
+                                help.mAction = gimmick->mHelpAction;
+                                help.mGimmickAction = gimmick->mHelpGimmickAction;
                                 push = Config::instance_->mKeyInput.Press(2);
                             }
                         }
@@ -987,7 +987,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             } else if (mCtrlModeSub == 10) {
                 guard = true;
                 if (mModel.GetMotionFrame(0) > 9.0f && mModel.GetMotionFrame(0) < 12.0f) {
-                    static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
+                    static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     if (IsMainChara()) {
                         StartSkill(GetSkillIdFromGrowthId(2), 0, 0, 0, 0, 0);
                     } else {
@@ -1910,7 +1910,7 @@ void BattleCharaTask::ExecNextAction() {
                     chr::ControlGuardCounter* control =
                         static_cast<chr::ControlGuardCounter*>(mControl.get());
                     if (control != 0) {
-                        control->SetUnk1C(1);
+                        control->SetGuarded(1);
                         if (IsMainChara()) {
                             AttackAITarget(GetSkillIdFromGrowthId(2));
                         } else {
@@ -2501,7 +2501,7 @@ void BattleCharaTask::fn_800EE360() {
         mGimmick->MeltTask();
         gmk::ScriptParam param;
         param.mState = 3;
-        param.mUnk10 = this;
+        param.mChara = this;
         mGimmick->ScriptTrigger(&param);
     }
 }

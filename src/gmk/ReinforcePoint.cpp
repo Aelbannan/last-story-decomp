@@ -39,109 +39,109 @@ void ReinforcePoint::Slot8() {
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
         case 2:
-            mUnkF8 = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
             break;
         case 3:
-            mUnkF8 = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
+            mChara = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
             break;
     }
-    if (mUnkF8 != 0) {
-        mUnkF8->mUnk54C |= 0x80000;
+    if (mChara != 0) {
+        mChara->mUnk54C |= 0x80000;
     }
-    mUnk100 = (mPoint->mIntParams[2] >> 1) & 1;
+    mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
 }
 
 void ReinforcePoint::LoopExecute() {
-    if (mUnkF8 == 0 || mUnkF8->mRemote || !Slot22()) {
-        if (mUnkF8 != 0 && mUnkF8->CheckFlag(0x80000)) {
-            mUnkF8->mUnk54C &= ~0x80000;
+    if (mChara == 0 || mChara->mRemote || !Slot22()) {
+        if (mChara != 0 && mChara->CheckFlag(0x80000)) {
+            mChara->mUnk54C &= ~0x80000;
         }
         return;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         return;
     }
-    if (mUnkF8->IsUnkI() && mUnk108 == 0) {
-        mUnk108 = 1;
-        mUnk104++;
+    if (mChara->IsUnkI() && mIsDeadCounted == 0) {
+        mIsDeadCounted = 1;
+        mDeadCount++;
     }
-    if (mPoint->mIntParams[5] > 0 && mUnk10C >= mPoint->mIntParams[5]) {
-        mUnk10C = 0;
+    if (mPoint->mIntParams[5] > 0 && mReinforceCount >= mPoint->mIntParams[5]) {
+        mReinforceCount = 0;
         ScriptParam param(1);
         ScriptTrigger(&param);
         return;
     }
-    if (mUnkF8->mDeadDone) {
-        mUnk100 = 0;
-        if (mUnkFC > 0 || mPoint->mIntParams[3] <= 0) {
-            mUnkFC--;
-            if (mUnkFC <= 0) {
-                if (mUnkF8->mFreezeFrame >= 30 || !mUnkF8->IsFreezeTask()) {
-                    mUnk100 = 1;
+    if (mChara->mDeadDone) {
+        mReinforceRequest = 0;
+        if (mReinforceTimer > 0 || mPoint->mIntParams[3] <= 0) {
+            mReinforceTimer--;
+            if (mReinforceTimer <= 0) {
+                if (mChara->mFreezeFrame >= 30 || !mChara->IsFreezeTask()) {
+                    mReinforceRequest = 1;
                 } else {
-                    mUnkFC = 1;
+                    mReinforceTimer = 1;
                 }
             }
         } else {
-            mUnkFC = mPoint->mIntParams[3];
+            mReinforceTimer = mPoint->mIntParams[3];
         }
     }
-    if (mUnk100 != 0) {
-        mUnk100 = 0;
-        mUnk108 = 0;
+    if (mReinforceRequest != 0) {
+        mReinforceRequest = 0;
+        mIsDeadCounted = 0;
         bool changed = false;
-        mUnkF8->mDeadDone = 0;
-        mUnkF8->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+        mChara->mDeadDone = 0;
+        mChara->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
-            if (!mUnkF8->CheckFlag(0x10000000)) {
-                mUnkF8->AddUnk54C(0x10000000);
-                mUnkF8->mStatus.mGrowth.mLv += 8.0f;
+            if (!mChara->CheckFlag(0x10000000)) {
+                mChara->AddUnk54C(0x10000000);
+                mChara->mStatus.mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
-            if (mUnkF8->CheckFlag(0x10000000)) {
-                mUnkF8->ClearUnk54C(0x10000000);
-                mUnkF8->mStatus.mGrowth.mLv -= 8.0f;
+            if (mChara->CheckFlag(0x10000000)) {
+                mChara->ClearUnk54C(0x10000000);
+                mChara->mStatus.mGrowth.mLv -= 8.0f;
                 changed = true;
             }
         }
-        if (Config::instance_->mCurrentLevel == 3 && mUnkF8->fn_8017CB2C()) {
-            if (!mUnkF8->CheckFlag(0x800000)) {
-                mUnkF8->mUnk54C |= 0x800000;
-                mUnkF8->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mUnkF8->mStatus.mGrowth.mAtk += 1000.0f;
-                mUnkF8->mStatus.mGrowth.mMAtk += 1000.0f;
+        if (Config::instance_->mCurrentLevel == 3 && mChara->fn_8017CB2C()) {
+            if (!mChara->CheckFlag(0x800000)) {
+                mChara->mUnk54C |= 0x800000;
+                mChara->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mChara->mStatus.mGrowth.mAtk += 1000.0f;
+                mChara->mStatus.mGrowth.mMAtk += 1000.0f;
                 changed = true;
             }
         } else {
-            if (mUnkF8->CheckFlag(0x800000)) {
-                mUnkF8->mUnk54C &= ~0x800000;
-                mUnkF8->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mUnkF8->mStatus.mGrowth.mAtk -= 1000.0f;
-                mUnkF8->mStatus.mGrowth.mMAtk -= 1000.0f;
+            if (mChara->CheckFlag(0x800000)) {
+                mChara->mUnk54C &= ~0x800000;
+                mChara->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mChara->mStatus.mGrowth.mAtk -= 1000.0f;
+                mChara->mStatus.mGrowth.mMAtk -= 1000.0f;
                 changed = true;
             }
         }
         if (changed) {
-            mUnkF8->mStatus.CalcNakedParam();
-            mUnkF8->mStatus.CalcBaseParam();
+            mChara->mStatus.CalcNakedParam();
+            mChara->mStatus.CalcBaseParam();
         }
-        mUnkF8->Activate();
-        mUnkF8->SetTaskPause(0);
-        if (mUnkF8->GetUnk12A4_02()) {
-            mUnkF8->mUnk12A4_02 = 0;
+        mChara->Activate();
+        mChara->SetTaskPause(0);
+        if (mChara->GetUnk12A4_02()) {
+            mChara->mUnk12A4_02 = 0;
         }
-        mUnkF8->mStatus.ResetHpMp();
-        mUnkF8->mStatus.mLife = mUnkF8->mStatus.mBaseParam.mMaxLife;
-        mUnkF8->mActionMode = 0;
-        mUnkF8->fn_8015495C(0, 1, 1, 1);
-        mUnkF8->mAIData.fn_8011BE54();
+        mChara->mStatus.ResetHpMp();
+        mChara->mStatus.mLife = mChara->mStatus.mBaseParam.mMaxLife;
+        mChara->mActionMode = 0;
+        mChara->fn_8015495C(0, 1, 1, 1);
+        mChara->mAIData.fn_8011BE54();
         atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0]);
         offset.Transform(atn::RotMatrixY(mPoint->mRotationY));
-        mUnkF8->mPosition = mPoint->mPosition - offset;
-        mUnkF8->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
+        mChara->mPosition = mPoint->mPosition - offset;
+        mChara->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
         if (mPoint->mIntParams[4] == 0) {
-            mUnkF8->StartAppear(mPosition - offset, offset);
+            mChara->StartAppear(mPosition - offset, offset);
         } else if (mPoint->mIntParams[4] == 2) {
             PlayerTask* target;
             if (mPoint->mIntParams[6] <= 0) {
@@ -150,7 +150,7 @@ void ReinforcePoint::LoopExecute() {
                 target = PlayerManager::instance_->FindByField58(mPoint->mIntParams[6]);
             }
             if (target != 0) {
-                mUnkF8->StartJumpAt(mPosition, target);
+                mChara->StartJumpAt(mPosition, target);
             }
         } else if (mPoint->mIntParams[4] == 3) {
             atn::Vector3 start = mPoint->mPosition;
@@ -163,16 +163,16 @@ void ReinforcePoint::LoopExecute() {
                 start = point->mPosition;
             }
             offset = end - start;
-            mUnkF8->StartAppear(start, offset);
+            mChara->StartAppear(start, offset);
         } else {
-            mUnkF8->StartAppearEnd(45, 1.0f);
+            mChara->StartAppearEnd(45, 1.0f);
         }
-        mUnkF8->Update();
-        mUnk10C++;
+        mChara->Update();
+        mReinforceCount++;
         if (GameUI::instance_ != 0 && mState == 3) {
             GameUI::instance_->StartCenterMessage(1, 30, 0);
         }
-        EventHookList::GetInstance()->Call(10, this, mUnkF8);
+        EventHookList::GetInstance()->Call(10, this, mChara);
     }
 }
 
@@ -183,11 +183,11 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
     int state = param->mState;
     if (state >= 1 && state <= 3) {
         mState = state;
-        if (mUnkF8 != 0) {
+        if (mChara != 0) {
             if (state >= 2) {
-                mUnkF8->mUnk54C |= 0x80000;
+                mChara->mUnk54C |= 0x80000;
             } else {
-                mUnkF8->mUnk54C &= ~0x80000;
+                mChara->mUnk54C &= ~0x80000;
             }
         }
     }
@@ -201,10 +201,10 @@ bool ReinforcePoint::Slot22() {
 int ReinforcePoint::Slot23(int kind) {
     switch (kind) {
         case 0:
-            return mUnk104;
+            return mDeadCount;
         case 9:
-            if (mUnkF8 != 0) {
-                return mUnkF8->mScriptID;
+            if (mChara != 0) {
+                return mChara->mScriptID;
             }
             return 0;
         default:

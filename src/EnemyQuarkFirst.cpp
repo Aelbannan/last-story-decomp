@@ -222,7 +222,7 @@ void EnemyQuarkFirst::LoopExecute() {
                 const db::Skill* skill = db::GetSkill(229);
                 mPrevSkill = mSkill;
                 mSkill = skill;
-                static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
+                static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                 mActionMode = 1;
             }
             break;

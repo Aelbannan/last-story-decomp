@@ -16,18 +16,18 @@ enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
 static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (skill->mFlags & 0x20) != 0 : 0; }
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
-    : ControlBase(owner), mSkill(db::GetSkill(skillId)), mUnk0C(position), mUnk18(direction), mUnk28(1) {
+    : ControlBase(owner), mSkill(db::GetSkill(skillId)), mPosition(position), mDirection(direction), mUnk28(1) {
     mOwner->mCtrlModeSub = 0x62;
     atn::Model& model = mOwner->mModel;
     int pushBack = HasPushBack(mSkill);
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
-    mUnk24 = model.mMotionSets[0].mMotionNo;
-    switch (mUnk24) {
+    mPrevMotionNo = model.mMotionSets[0].mMotionNo;
+    switch (mPrevMotionNo) {
     case 0x25:
     case 0x26:
-        model.SetMotion(0, mUnk24 == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
+        model.SetMotion(0, mPrevMotionNo == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
         if (pushBack) {
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
@@ -75,27 +75,27 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         }
     }
     if (mSkill->mId >= 0x148 && mSkill->mId <= 0x14A) {
-        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0xA00000, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0xA00000, 0, 0.0f, 1.0f);
         GameTask* game = GameTask::instance_;
         game->SetGlobalFlag(0xCF7, game->GetGlobalFlag(0xCF7) + 1, 0);
     } else if (mSkill->mId == 0x144) {
-        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0x40, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0x40, 0, 0.0f, 1.0f);
     } else if (mOwner->mCharaId == 700023) {
-        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
         {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', 0.15f * M_PI);
-            atn::Vector3 direction(mUnk18);
+            atn::Vector3 direction(mDirection);
             direction.Transform(matrix);
-            BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::instance_->Throw(mOwner, mSkill, mPosition, direction, 0, 0, 0, 0.0f, 1.0f);
         }
         {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', -0.15f * M_PI);
-            atn::Vector3 direction(mUnk18);
+            atn::Vector3 direction(mDirection);
             direction.Transform(matrix);
-            BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::instance_->Throw(mOwner, mSkill, mPosition, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     } else {
-        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
     }
     CharaStatus& status = mOwner->mStatus;
     int value = status.mBaseParam.mAgi;
@@ -150,7 +150,7 @@ int ControlShoot::VFunc01() {
         finished = model.GetMotionFrame(0) >= 60.0f;
     }
     if (finished) {
-        model.SetMotion(0, mUnk24, 0.0f, 0, 0, 0.1f, 1);
+        model.SetMotion(0, mPrevMotionNo, 0.0f, 0, 0, 0.1f, 1);
         if (mOwner->mCrouch != 0) {
             switch (mOwner->mCharaId) {
             case 700022:

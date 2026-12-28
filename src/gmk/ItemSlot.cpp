@@ -45,7 +45,7 @@ static const char* const sPopTextNames[3] = {"arrowName02", "string0006(1)", "st
 static const char* const sPosName = "pos0001(1)";
 
 inline void ItemSlot::ReleaseAnime() {
-    mUnk04 = 0;
+    mState = 0;
     if (mAnime != 0) {
         if (gItemSlotAnimeBuffer != 0) {
             mAnime->mAll.FreezeTask();
@@ -71,7 +71,7 @@ inline atn::D2A_TaskInstance* ItemSlot::GetItemPop() const {
 
 inline void ItemSlot::MakeText(wchar_t* text) const {
     if (mItem != 0) {
-        Inventory::GetItemMessage(text, mItem->mId, mNum, mUnkEC_40);
+        Inventory::GetItemMessage(text, mItem->mId, mNum, mShowName);
     }
 }
 
@@ -91,10 +91,10 @@ inline int ItemSlot::IsRare() const {
 
 // The counterpart of 0x8044F2D4.
 inline void ItemSlot::EndItemPop() {
-    if (!mUnkEC_80) {
+    if (!mHasSlot) {
         return;
     }
-    mUnk04 = 5;
+    mState = 5;
     TakeAnime();
     mAnime->mItemPop.SetTimer(10.0f);
     mAnime->mItemPop.SetStep(1.0f);
@@ -103,22 +103,22 @@ inline void ItemSlot::EndItemPop() {
 
 ItemSlot::ItemSlot()
     : mAnime(0),
-      mUnk04(0),
-      mUnk08(0.0f, 0.0f, 0.0f),
-      mUnk14(1.0f),
-      mUnk18(0),
-      mUnk1C(0),
+      mState(0),
+      mPosition(0.0f, 0.0f, 0.0f),
+      mScale(1.0f),
+      mSlotTime(0),
+      mSlotTime2(0),
       mItem(0),
       mNum(0),
-      mUnkEC_80(1),
-      mUnkEC_40(1),
+      mHasSlot(1),
+      mShowName(1),
       mUnkEC_20(1),
-      mUnkEC_10(1),
-      mUnkEC_08(1),
-      mUnkEC_04(0),
-      mUnkEC_02(0),
-      mUnkEC_01(0),
-      mUnkF0(0) {
+      mAutoShowItem(1),
+      mEnableRare(1),
+      mShowRareWaiting(0),
+      mHideRare(0),
+      mSameKindOnly(0),
+      mIsItemPop(0) {
     ReleaseAnime();
 }
 
@@ -138,29 +138,29 @@ void ItemSlot::Create(atn::Task* parent) {
 }
 
 int ItemSlot::IsLoading() {
-    if (mUnk04 > 0) {
+    if (mState > 0) {
         return 0;
     }
     if (gItemSlotAnimeBuffer->IsLoading()) {
         return 1;
     }
-    mUnk04 = 1;
+    mState = 1;
     return 0;
 }
 
 void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num,
                               int showName, int tableId) {
-    mUnk08 = position;
+    mPosition = position;
     Update();
-    mUnk04 = 2;
-    mUnk18 = slotTime;
-    mUnk1C = slotTime2;
+    mState = 2;
+    mSlotTime = slotTime;
+    mSlotTime2 = slotTime2;
     mItem = item;
     mNum = num;
-    mUnkEC_40 = showName;
+    mShowName = showName;
     mTableId = tableId;
-    if (!mUnkEC_80) {
-        mUnk04 = 1;
+    if (!mHasSlot) {
+        mState = 1;
         if (mAnime == 0) {
             mAnime = gItemSlotAnimeBuffer->Get();
             if (mAnime != 0 && IsRareDrop()) {
@@ -171,15 +171,15 @@ void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2
 }
 
 int ItemSlot::HasItem() {
-    return mUnk04 == 2 && mItem != 0 && mNum > 0;
+    return mState == 2 && mItem != 0 && mNum > 0;
 }
 
 void ItemSlot::StartSlot() {
-    if (!mUnkEC_80) {
+    if (!mHasSlot) {
         return;
     }
-    mUnk04 = 3;
-    mUnkF0 = 0;
+    mState = 3;
+    mIsItemPop = 0;
     TakeAnime();
     mAnime->mBase->SetTimer(0.0f);
     mAnime->mBase->SetStep(1.0f);
@@ -194,7 +194,7 @@ void ItemSlot::StartSlot() {
     SetLayouts();
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mUnk34D8 = this;
-        atn::SE::Play("SE_UICOM_019", mUnk08, 1.0f, 0, -1);
+        atn::SE::Play("SE_UICOM_019", mPosition, 1.0f, 0, -1);
         atn::SoundManager::instance_->mUnk34D8 = 0;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 && GameTask::instance_->GetCurrentMap() != 0 &&
@@ -203,12 +203,12 @@ void ItemSlot::StartSlot() {
     }
 }
 
-void ItemSlot::fn_8044E88C() {
-    if (!mUnkEC_80) {
+void ItemSlot::StartSlotL() {
+    if (!mHasSlot) {
         return;
     }
-    mUnk04 = 4;
-    mUnk18 = 0;
+    mState = 4;
+    mSlotTime = 0;
     TakeAnime();
     mAnime->mBase->SetTimerEnd();
     for (int i = 0; i < 3; i++) {
@@ -221,11 +221,11 @@ void ItemSlot::fn_8044E88C() {
 }
 
 void ItemSlot::StopSlot(int skip) {
-    if (!mUnkEC_80) {
+    if (!mHasSlot) {
         return;
     }
-    mUnk04 = 5;
-    mUnk18 = 0;
+    mState = 5;
+    mSlotTime = 0;
     TakeAnime();
     mAnime->mBase->SetTimer(10.0f);
     mAnime->mBase->SetStep(1.0f);
@@ -239,7 +239,7 @@ void ItemSlot::StopSlot(int skip) {
         mAnime->mSlotOk.SetStep(0.35f);
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->StopOwner(this, 0);
-            atn::SE::Play("SE_UICOM_020", mUnk08, 1.0f, 0, -1);
+            atn::SE::Play("SE_UICOM_020", mPosition, 1.0f, 0, -1);
         }
     } else {
         mAnime->mBase->SetTimerEnd();
@@ -250,23 +250,23 @@ void ItemSlot::StopSlot(int skip) {
         }
     }
     SetLayouts();
-    if (mUnkEC_10) {
+    if (mAutoShowItem) {
         ShowItem();
     }
 }
 
 int ItemSlot::IsFinished() const {
-    if (mUnk04 == 1) {
+    if (mState == 1) {
         return 1;
     }
-    bool isStopped = mUnk04 == 5 || mUnk04 == 6;
+    bool isStopped = mState == 5 || mState == 6;
     if (isStopped) {
         atn::D2A_TaskInstance* ok = GetSlotOk();
         atn::D2A_TaskInstance* pop = GetItemPop();
         if ((!ok->IsFreezeTask() && ok->IsFinished()) || (!pop->IsFreezeTask() && pop->IsFinished())) {
             return 1;
         }
-        if (mUnk04 == 5 && !ok->IsFreezeTask() && fabsf(ok->GetTimer() - 10.0f) < FLT_EPSILON &&
+        if (mState == 5 && !ok->IsFreezeTask() && fabsf(ok->GetTimer() - 10.0f) < FLT_EPSILON &&
             mAnime->mBase->IsFinished()) {
             return 1;
         }
@@ -275,9 +275,9 @@ int ItemSlot::IsFinished() const {
 }
 
 void ItemSlot::ShowItem() {
-    mUnk04 = 6;
+    mState = 6;
     TakeAnime();
-    if (mUnkEC_80) {
+    if (mHasSlot) {
         if (mAnime->mBase->GetTimer() < 20.0f) {
             mAnime->mBase->SetTimer(20.0f);
             mAnime->mBase->SetStep(1.0f);
@@ -290,11 +290,11 @@ void ItemSlot::ShowItem() {
 }
 
 void ItemSlot::ShowTakenItem() {
-    if (!mUnkEC_80) {
+    if (!mHasSlot) {
         return;
     }
-    mUnk04 = 7;
-    mUnkF0 = 1;
+    mState = 7;
+    mIsItemPop = 1;
     TakeAnime();
     mAnime->mItemPop.SetTimer(0.0f);
     mAnime->mItemPop.SetStep(1.0f);
@@ -309,7 +309,7 @@ static inline int IsFrozen() {
 
 void ItemSlot::Update() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 &&
-        (mUnk04 == 3 || mUnk04 == 4 || (mUnk04 == 5 && !IsFinished()))) {
+        (mState == 3 || mState == 4 || (mState == 5 && !IsFinished()))) {
         StopSlot(1);
     }
     if (IsFrozen()) {
@@ -317,33 +317,33 @@ void ItemSlot::Update() {
     }
     MakeTexts();
     SetLayouts();
-    if (mUnk04 == 3) {
-        if (--mUnk18 <= 0) {
-            fn_8044E88C();
+    if (mState == 3) {
+        if (--mSlotTime <= 0) {
+            StartSlotL();
         }
-    } else if (mUnk04 == 4) {
-        if (--mUnk1C <= 0) {
+    } else if (mState == 4) {
+        if (--mSlotTime2 <= 0) {
             StopSlot(0);
         }
-    } else if (mUnk04 == 5) {
+    } else if (mState == 5) {
         if (IsFinished()) {
-            mUnk04 = 1;
+            mState = 1;
             if (mAnime != 0 && !IsRareDrop()) {
                 mAnime->mSlotOk.FreezeTask();
                 gItemSlotAnimeBuffer->Release(mAnime);
                 mAnime = 0;
             }
         }
-    } else if (mUnk04 == 6) {
+    } else if (mState == 6) {
         if (IsFinished()) {
-            mUnk04 = 1;
+            mState = 1;
             if (mAnime != 0) {
                 mAnime->mAll.FreezeTask();
                 gItemSlotAnimeBuffer->Release(mAnime);
                 mAnime = 0;
             }
         }
-    } else if (mUnk04 == 7) {
+    } else if (mState == 7) {
         if (GetItemPop()->GetTimer() >= 10.0f) {
             EndItemPop();
         }
@@ -351,12 +351,12 @@ void ItemSlot::Update() {
 }
 
 void ItemSlot::SetLayouts() {
-    if ((IsUnkC() && !mUnkEC_04) || mAnime == 0) {
+    if ((IsWaiting() && !mShowRareWaiting) || mAnime == 0) {
         if (mAnime != 0) {
             if (!mAnime->mSlotRare->IsFreezeTask()) {
                 mAnime->mSlotRare->FreezeTask();
             }
-            if (mUnk04 == 1) {
+            if (mState == 1) {
                 mAnime->mAll.FreezeTask();
             }
         }
@@ -364,18 +364,18 @@ void ItemSlot::SetLayouts() {
     }
     mAnime->mAll.FreezeTask();
 
-    atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(mUnk08);
+    atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(mPosition);
     if (0.0f <= position.z && position.z <= 1.0f) {
         mAnime->mAll.SetVariablePos(sPosName, position.x, 0);
         mAnime->mAll.SetVariablePos(sPosName, position.y, 1);
-        mAnime->mAll.SetVariablePos(sPosName, mUnk14, 2);
-        mAnime->mAll.SetVariablePos(sPosName, mUnk14, 3);
+        mAnime->mAll.SetVariablePos(sPosName, mScale, 2);
+        mAnime->mAll.SetVariablePos(sPosName, mScale, 3);
     }
     if (lbl_8087F610 != 0 && !lbl_8087F610->IsUnkA()) {
         return;
     }
 
-    if (mUnkEC_08 && !mUnkEC_02 && IsRareDrop() && (mUnk04 == 5 || mUnk04 == 6 || mUnkEC_04)) {
+    if (mEnableRare && !mHideRare && IsRareDrop() && (mState == 5 || mState == 6 || mShowRareWaiting)) {
         if (mUnkEC_20 || (GetSlotOk() != 0 && GetSlotOk()->GetTimer() < 30.0f)) {
             mAnime->mSlotRare->MeltTask();
         } else {
@@ -385,7 +385,7 @@ void ItemSlot::SetLayouts() {
         mAnime->mSlotRare->FreezeTask();
     }
 
-    if (mUnk04 == 3) {
+    if (mState == 3) {
         mAnime->mBase->MeltTask();
         if (mAnime->mBase->GetTimer() > 10.0f) {
             mAnime->mBase->SetTimer(10.0f);
@@ -395,26 +395,26 @@ void ItemSlot::SetLayouts() {
             if (mAnime->mBase->GetTimer() >= 10.0f) {
                 slot->MeltTask();
                 for (int j = 0; j < 7; j++) {
-                    slot->SetVariableString(sSlotTextNames[j], mUnk2C[i].c_str());
+                    slot->SetVariableString(sSlotTextNames[j], mText[i].c_str());
                 }
             }
         }
-    } else if (mUnk04 == 4 || mUnk04 == 5) {
-        if (mUnkF0 == 0) {
+    } else if (mState == 4 || mState == 5) {
+        if (mIsItemPop == 0) {
             mAnime->mBase->MeltTask();
-            if (mUnk04 == 4 && mAnime->mBase->GetTimer() > 10.0f) {
+            if (mState == 4 && mAnime->mBase->GetTimer() > 10.0f) {
                 mAnime->mBase->SetTimer(10.0f);
             }
             for (int i = 0; i < 3; i++) {
                 atn::D2A_TaskInstance* slot = mAnime->mSlotL[i];
                 slot->MeltTask();
-                if (mUnk04 == 4 || i != 1) {
-                    slot->SetVariableString(sTextName, mUnk2C[i].c_str());
+                if (mState == 4 || i != 1) {
+                    slot->SetVariableString(sTextName, mText[i].c_str());
                 } else {
                     slot->SetVariableString(sTextName, L"");
                 }
             }
-            if (mUnk04 == 5) {
+            if (mState == 5) {
                 atn::D2A_TaskInstance* ok = GetSlotOk();
                 ok->MeltTask();
                 if (ok->GetTimer() > 10.0f) {
@@ -427,7 +427,7 @@ void ItemSlot::SetLayouts() {
                 for (int i = 0; i < 3; i++) {
                     ok->SetVariableColor(sOkColorNames[i], alpha, 0);
                     if (mUnkEC_20 || i != 0) {
-                        ok->SetVariableString(sOkTextNames[i], mUnk2C[1].c_str());
+                        ok->SetVariableString(sOkTextNames[i], mText[1].c_str());
                     } else {
                         ok->SetVariableString(sOkTextNames[i], L"");
                     }
@@ -436,8 +436,8 @@ void ItemSlot::SetLayouts() {
         } else {
             GetItemPop()->MeltTask();
         }
-    } else if (mUnk04 == 6) {
-        if (mUnkEC_80) {
+    } else if (mState == 6) {
+        if (mHasSlot) {
             mAnime->mBase->MeltTask();
         }
         atn::D2A_TaskInstance* ok = GetSlotOk();
@@ -449,43 +449,43 @@ void ItemSlot::SetLayouts() {
         for (int i = 0; i < 3; i++) {
             ok->SetVariableColor(sOkColorNames[i], 200.0f, 0);
             if (mUnkEC_20 || i != 0) {
-                ok->SetVariableString(sOkTextNames[i], mUnk2C[1].c_str());
+                ok->SetVariableString(sOkTextNames[i], mText[1].c_str());
             } else {
                 ok->SetVariableString(sOkTextNames[i], L"");
             }
         }
-    } else if (mUnk04 == 7) {
+    } else if (mState == 7) {
         atn::D2A_TaskInstance* pop = GetItemPop();
         pop->MeltTask();
         for (int i = 0; i < 3; i++) {
-            pop->SetVariableString(sPopTextNames[i], mUnk2C[0].c_str());
+            pop->SetVariableString(sPopTextNames[i], mText[0].c_str());
         }
     }
 }
 
 void ItemSlot::MakeTexts() {
-    bool isWaiting = mUnk04 == 1 || mUnk04 == 2;
-    if (!isWaiting && mItem != 0 && mUnk04 >= 3) {
+    bool isWaiting = mState == 1 || mState == 2;
+    if (!isWaiting && mItem != 0 && mState >= 3) {
         wchar_t text[64];
         memset(text, 0, sizeof(text));
-        if (mUnk04 != 7) {
-            if (mUnk04 == 3 || mUnk04 == 4) {
+        if (mState != 7) {
+            if (mState == 3 || mState == 4) {
                 for (int i = 2; i > 0; i--) {
-                    mUnk2C[i] = mUnk2C[i - 1];
+                    mText[i] = mText[i - 1];
                 }
                 GetRandomItemText(text);
-                mUnk2C[0] = text;
+                mText[0] = text;
             } else {
                 wchar_t itemText[64];
                 memset(itemText, 0, sizeof(itemText));
                 MakeText(itemText);
-                mUnk2C[1] = itemText;
+                mText[1] = itemText;
             }
         } else {
             wchar_t itemText[64];
             memset(itemText, 0, sizeof(itemText));
             MakeText(itemText);
-            mUnk2C[0] = itemText;
+            mText[0] = itemText;
         }
     }
 }
@@ -510,9 +510,9 @@ void ItemSlot::GiveItem() {
             }
         }
     } else {
-        Inventory::instance_->AddItem(mItem->mId, mNum, mUnkEC_40, 0, 0, 1, 1);
+        Inventory::instance_->AddItem(mItem->mId, mNum, mShowName, 0, 0, 1, 1);
         if (BattleTask::instance_ != 0) {
-            if (db::IsWeaponItemId(mItem->mId) && !mUnkEC_40) {
+            if (db::IsWeaponItemId(mItem->mId) && !mShowName) {
                 BattleTask::instance_->AddLogEvent(2, 0, mItem->mId, mNum);
             } else if (mItem->mItemType != 6) {
                 BattleTask::instance_->AddLogEvent(1, 0, mItem->mId, mNum);
@@ -595,7 +595,7 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
         if (boxParam != 0) {
             Inventory::CandidateList list;
             if (gItemSlotTextCache != 0) {
-                gItemSlotTextCache->GetList(list, mTableId, mUnkEC_01 ? mItem->mId : 0, !mUnkEC_01);
+                gItemSlotTextCache->GetList(list, mTableId, mSameKindOnly ? mItem->mId : 0, !mSameKindOnly);
             } else {
                 for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
                     const TreasureItem& item = boxParam->mItems[i];
@@ -619,7 +619,7 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     const Inventory::IdWait& candidate = list[i];
                     if (value < candidate.mRate) {
-                        Inventory::GetItemMessage(text, candidate.mId, candidate.mNum, mUnkEC_40);
+                        Inventory::GetItemMessage(text, candidate.mId, candidate.mNum, mShowName);
                         break;
                     }
                     value -= candidate.mRate;
@@ -633,10 +633,10 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
         }
     } else if (db::IsWeaponItemId(mItem->mId)) {
         const ArmsParam* weapon = db::GetArmsParamByIndex(rand() % db::GetArmsParamNumber());
-        if (!mUnkEC_40) {
+        if (!mShowName) {
             rand();
         }
-        Inventory::GetItemMessage(text, GetItemIdByWeapon(weapon), 1, mUnkEC_40);
+        Inventory::GetItemMessage(text, GetItemIdByWeapon(weapon), 1, mShowName);
     } else if (db::IsArmorItemId(mItem->mId)) {
         const EquipParam* armor = db::GetEquipParamByIndex(rand() % db::GetEquipParamNumber());
         if (armor->mCategory == 2) {

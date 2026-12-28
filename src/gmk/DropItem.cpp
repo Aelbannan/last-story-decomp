@@ -51,34 +51,34 @@ DropItem* DropItem::SetTask(atn::Task* parent, int id, int no) {
 
 DropItem::DropItem(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mUnk154(0),
-      mUnk158(0),
-      mUnk15C(0),
-      mUnk160(0),
-      mUnk164(0.0f),
+      mTreasureTable(0),
+      mItemId(0),
+      mItemNum(0),
+      mItem(0),
+      mNameAlpha(0.0f),
       mKindNo(-1),
-      mUnk17C(0),
-      mUnk180(1),
-      mUnk184(0.0f, 12.0f, 0.0f),
-      mUnk190(0),
-      mUnk194(0),
-      mUnk198(0),
-      mUnk29C(0xFF),
-      mUnk2A0(-1) {
+      mShowName(0),
+      mFallToGround(1),
+      mNameOffset(0.0f, 12.0f, 0.0f),
+      mIsMpWeapon(0),
+      mTakeRequest(0),
+      mIsTargeted(0),
+      mOwnerPlayerId(0xFF),
+      mPendingMessage(-1) {
     mState = 0;
-    mUnk19C.Create(this);
-    mUnk19C.mUnkEC_20 = 0;
-    mUnk19C.mUnkEC_10 = 0;
-    mUnk19C.mUnkEC_01 = 1;
-    mUnk290.Add(atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_slot_ok.d2b"));
-    mUnk290.Add(atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_slot_ok_rare.d2b"));
-    mUnk290.SetTaskPause(1);
+    mItemSlot.Create(this);
+    mItemSlot.mUnkEC_20 = 0;
+    mItemSlot.mAutoShowItem = 0;
+    mItemSlot.mSameKindOnly = 1;
+    mSlotOk.Add(atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_slot_ok.d2b"));
+    mSlotOk.Add(atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_slot_ok_rare.d2b"));
+    mSlotOk.SetTaskPause(1);
 }
 
 bool DropItem::Query() {
-    if (CheckCommonState() == 0 && !mUnk19C.IsLoading() && IsChildTaskAllQueried()) {
-        mUnk290.SetTaskPause(0);
-        mUnk290.FreezeTask();
+    if (CheckCommonState() == 0 && !mItemSlot.IsLoading() && IsChildTaskAllQueried()) {
+        mSlotOk.SetTaskPause(0);
+        mSlotOk.FreezeTask();
         mState = 1;
         return true;
     }
@@ -97,7 +97,7 @@ void DropItem::LoopExecute() {
     switch (mState) {
     case 3:
         mState = 4;
-        mUnk2A0 = -1;
+        mPendingMessage = -1;
         break;
     case 4: {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -126,15 +126,15 @@ void DropItem::LoopExecute() {
                 if (distance < nearRange * nearRange) {
                     isNear = 1;
                 }
-                if (mUnk190 != 0) {
-                    if (mUnk198 != 0) {
+                if (mIsMpWeapon != 0) {
+                    if (mIsTargeted != 0) {
                         GameUI::Unk764 help(6, 14);
                         help.mReactionIndex = 1;
                         if (GameUI::instance_ != 0) {
                             GameUI::instance_->mButtonRHelp = help;
                         }
                     }
-                    if (mUnk194 != 0) {
+                    if (mTakeRequest != 0) {
                         isTaken = 1;
                     }
                 } else if (distance < 7.5f * 7.5f) {
@@ -142,7 +142,7 @@ void DropItem::LoopExecute() {
                 }
             }
         }
-        if (BattleTask::instance_ != 0 && mUnk190 == 0) {
+        if (BattleTask::instance_ != 0 && mIsMpWeapon == 0) {
             for (int i = 0; i < BattleTask::BULLET_MAX; i++) {
                 Bullet& bullet = BattleTask::instance_->mBullet[i];
                 if (!bullet.IsUsed() && !bullet.IsUnk2000000()) {
@@ -172,21 +172,21 @@ void DropItem::LoopExecute() {
                 }
             }
         }
-        mUnk2A0 = -1;
+        mPendingMessage = -1;
         if (isTaken) {
-            if (mUnk19C.IsUnkB()) {
-                mUnk19C.StopSlot(0);
+            if (mItemSlot.IsRollingOrPop()) {
+                mItemSlot.StopSlot(0);
             }
             if (lbl_8087F610 == 0) {
-                mUnk19C.ShowItem();
+                mItemSlot.ShowItem();
                 GiveItem();
             } else {
-                if (mUnk190 != 0) {
+                if (mIsMpWeapon != 0) {
                     player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
                     player->mModel.SetMotionSpeed(0, 0.4f);
                 }
-                if (mUnk29C == 0xFF) {
-                    mUnk29C = lbl_8087F628->GetMyId();
+                if (mOwnerPlayerId == 0xFF) {
+                    mOwnerPlayerId = lbl_8087F628->GetMyId();
                 }
             }
             ScriptParam param(5);
@@ -198,44 +198,44 @@ void DropItem::LoopExecute() {
             if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
                 isShown = 0;
             }
-            if (mUnk19C.IsUnkB()) {
+            if (mItemSlot.IsRollingOrPop()) {
                 isShown = 0;
             }
             if (isShown) {
-                if (mUnk164 < 1.0f) {
-                    mUnk164 = MIN(1.0f / 15.0f + mUnk164, 1.0f);
+                if (mNameAlpha < 1.0f) {
+                    mNameAlpha = MIN(1.0f / 15.0f + mNameAlpha, 1.0f);
                 }
             } else {
-                if (mUnk164 > 0.0f) {
-                    mUnk164 = MAX(mUnk164 - 1.0f / 15.0f, 0.0f);
+                if (mNameAlpha > 0.0f) {
+                    mNameAlpha = MAX(mNameAlpha - 1.0f / 15.0f, 0.0f);
                 }
             }
-            if (mUnk164 > 0.8f && (!mUnk19C.mUnkEC_80 || (!mUnk19C.HasItem() && !mUnk19C.IsUnkB())) &&
-                (mUnk190 == 0 || lbl_8087F610 == 0)) {
-                mUnk19C.mUnkEC_04 = 1;
-                mUnk19C.mUnkEC_02 = 0;
+            if (mNameAlpha > 0.8f && (!mItemSlot.mHasSlot || (!mItemSlot.HasItem() && !mItemSlot.IsRollingOrPop())) &&
+                (mIsMpWeapon == 0 || lbl_8087F610 == 0)) {
+                mItemSlot.mShowRareWaiting = 1;
+                mItemSlot.mHideRare = 0;
             } else {
-                mUnk19C.mUnkEC_04 = 0;
+                mItemSlot.mShowRareWaiting = 0;
                 if (isTaken) {
-                    mUnk19C.mUnkEC_02 = 0;
+                    mItemSlot.mHideRare = 0;
                 } else {
-                    mUnk19C.mUnkEC_02 = 1;
+                    mItemSlot.mHideRare = 1;
                 }
             }
-            if (isNear && mUnk19C.HasItem()) {
-                mUnk19C.StartSlot();
+            if (isNear && mItemSlot.HasItem()) {
+                mItemSlot.StartSlot();
             }
         } else {
-            mUnk19C.mUnkEC_04 = 0;
-            mUnk164 = 0.0f;
-            mUnk19C.mUnkEC_02 = 1;
+            mItemSlot.mShowRareWaiting = 0;
+            mNameAlpha = 0.0f;
+            mItemSlot.mHideRare = 1;
         }
         int isVisible = !IsGameOver() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
@@ -244,7 +244,7 @@ void DropItem::LoopExecute() {
         break;
     }
     case 5:
-        if (Config::instance_->mDropItemType == 0 || mUnk19C.IsFinished()) {
+        if (Config::instance_->mDropItemType == 0 || mItemSlot.IsFinished()) {
             EventHookList::GetInstance()->SetEnabled(0);
             ScriptParam param(6);
             ScriptTrigger(&param);
@@ -254,7 +254,7 @@ void DropItem::LoopExecute() {
     case 6:
         if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            if (mUnk2A0 == -1 || lbl_8087F610 == 0) {
+            if (mPendingMessage == -1 || lbl_8087F610 == 0) {
                 FreezeTask();
             } else {
                 mState = 7;
@@ -263,22 +263,22 @@ void DropItem::LoopExecute() {
         break;
     case 7: {
         bool isDone = true;
-        if (mUnk2A0 == -2) {
-            if (mUnk29C == lbl_8087F628->GetMyId()) {
-                if (mUnk160 != 0) {
-                    mUnk19C.ShowItem();
+        if (mPendingMessage == -2) {
+            if (mOwnerPlayerId == lbl_8087F628->GetMyId()) {
+                if (mItem != 0) {
+                    mItemSlot.ShowItem();
                 }
                 GiveItem();
             }
-        } else if (mUnk2A0 != -1) {
-            int state = lbl_8087F610->GetPendingState(mUnk2A0);
+        } else if (mPendingMessage != -1) {
+            int state = lbl_8087F610->GetPendingState(mPendingMessage);
             if (state == MP::PendingMessage::WAIT) {
                 isDone = false;
             } else if (state == MP::PendingMessage::ANSWERED) {
-                int* data = lbl_8087F610->GetPendingData(mUnk2A0);
+                int* data = lbl_8087F610->GetPendingData(mPendingMessage);
                 if (data != 0 && data[0] == mId && data[1] == mNo) {
-                    if (mUnk160 != 0) {
-                        mUnk19C.ShowItem();
+                    if (mItem != 0) {
+                        mItemSlot.ShowItem();
                     }
                     GiveItem();
                 }
@@ -286,75 +286,75 @@ void DropItem::LoopExecute() {
         }
         if (isDone == true) {
             mState = 8;
-            lbl_8087F610->ReleasePending(mUnk2A0);
+            lbl_8087F610->ReleasePending(mPendingMessage);
         }
         break;
     }
     case 8:
-        if (Config::instance_->mDropItemType == 0 || mUnk19C.IsFinished()) {
+        if (Config::instance_->mDropItemType == 0 || mItemSlot.IsFinished()) {
             FreezeTask();
         }
         break;
     }
-    mUnk19C.Update();
-    mUnk194 = 0;
-    mUnk198 = 0;
+    mItemSlot.Update();
+    mTakeRequest = 0;
+    mIsTargeted = 0;
 }
 
 void DropItem::Draw() {
-    if (!Slot22() || mUnk160 == 0 || GameTask::instance_ == 0) {
+    if (!Slot22() || mItem == 0 || GameTask::instance_ == 0) {
         return;
     }
-    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() && mUnk19C.GetUnkEC_04()) {
-        mUnk19C.mUnkEC_04 = 0;
-        mUnk19C.SetLayouts();
+    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() && mItemSlot.GetShowRareWaiting()) {
+        mItemSlot.mShowRareWaiting = 0;
+        mItemSlot.SetLayouts();
     }
     if (GetCurrentModel() != 0) {
         DrawModel(GetCurrentModel());
     }
-    mUnk290.FreezeTask();
-    mUnk290.SetTimer(10.0f);
-    mUnk290.SetStep(0.0f);
+    mSlotOk.FreezeTask();
+    mSlotOk.SetTimer(10.0f);
+    mSlotOk.SetStep(0.0f);
     if (lbl_8087F610 != 0 && !lbl_8087F610->IsUnkA()) {
         return;
     }
-    if (mUnk164 > 0.0f) {
+    if (mNameAlpha > 0.0f) {
         const atn::Camera& camera = GameTask::instance_->mCamera.mCamera;
         float distance = (mPosition - camera.GetPosition()).GetLength();
-        atn::Vector3 position = mPosition + mUnk184;
+        atn::Vector3 position = mPosition + mNameOffset;
         atn::Vector3 rotation(0.0f, camera.fn_80116E6C().y, 0.0f);
         unsigned int color = mColor.ToArgb();
         float scale = 1.0f;
         wchar_t text[64];
-        if (mUnk19C.HasItem()) {
+        if (mItemSlot.HasItem()) {
             atn::swprintf(text, L"?\0");
             scale *= 1.5f;
-        } else if (mUnk19C.IsUnkB()) {
+        } else if (mItemSlot.IsRollingOrPop()) {
             atn::swprintf(text, L"\0");
         } else {
-            Inventory::GetItemMessage(text, mUnk158, mUnk15C, mUnk17C);
+            Inventory::GetItemMessage(text, mItemId, mItemNum, mShowName);
         }
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
-            if (mUnk19C.IsRareDrop() && ((mUnk19C.mUnkEC_80 && (mUnk19C.IsUnkD() || mUnk19C.IsFinished())) ||
-                                         !mUnk19C.mUnkEC_80)) {
-                mUnk290[1]->MeltTask();
+            if (mItemSlot.IsRareDrop() && ((mItemSlot.mHasSlot && (mItemSlot.IsStopped() || mItemSlot.IsFinished())) ||
+                                         !mItemSlot.mHasSlot)) {
+                mSlotOk[1]->MeltTask();
             } else {
-                mUnk290[0]->MeltTask();
+                mSlotOk[0]->MeltTask();
             }
-            mUnk290.SetVariablePos(sPosName, screen.x, 0);
-            mUnk290.SetVariablePos(sPosName, screen.y, 1);
-            mUnk290.SetVariablePos(sPosName, scale, 2);
-            mUnk290.SetVariablePos(sPosName, scale, 3);
+            mSlotOk.SetVariablePos(sPosName, screen.x, 0);
+            mSlotOk.SetVariablePos(sPosName, screen.y, 1);
+            mSlotOk.SetVariablePos(sPosName, scale, 2);
+            mSlotOk.SetVariablePos(sPosName, scale, 3);
             for (unsigned int i = 0; i < 3; i++) {
                 if (i == 0) {
-                    mUnk290.SetVariableString(sTextNames[i], text);
+                    mSlotOk.SetVariableString(sTextNames[i], text);
                 } else {
-                    mUnk290.SetVariableString(sTextNames[i], L"");
+                    mSlotOk.SetVariableString(sTextNames[i], L"");
                 }
             }
             for (unsigned int i = 0; i < 3; i++) {
-                mUnk290.SetVariableColor(sColorNames[i], 255.0f * mUnk164, 0);
+                mSlotOk.SetVariableColor(sColorNames[i], 255.0f * mNameAlpha, 0);
             }
         }
     }
@@ -362,7 +362,7 @@ void DropItem::Draw() {
 
 bool DropItem::Slot5() {
     for (int i = 0; i < KIND_MAX; i++) {
-        if (mUnkF4[i].IsLoading()) {
+        if (mEfp[i].IsLoading()) {
             return true;
         }
     }
@@ -371,7 +371,7 @@ bool DropItem::Slot5() {
 
 void DropItem::Slot6() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
-    atn::EfpFile* file = mUnkF4;
+    atn::EfpFile* file = mEfp;
     do {
         const char* token = csv.GetNextCell();
         if (token[0] == ';') {
@@ -395,52 +395,52 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
     case 4: {
         int hasItem = 0;
         mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        mUnk160 = 0;
-        if (param->mUnk0C == 0) {
-            if (!GetTreasureBoxItem(&mUnk158, &mUnk15C, mUnk154,
+        mItem = 0;
+        if (param->mIsRemote == 0) {
+            if (!GetTreasureBoxItem(&mItemId, &mItemNum, mTreasureTable,
                                     Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0)) {
-                mUnk158 = 0;
-                mUnk15C = 0;
+                mItemId = 0;
+                mItemNum = 0;
             }
         } else {
-            mUnk158 = param->mUnk04;
-            mUnk15C = param->mUnk08;
-            mUnk154 = 0;
+            mItemId = param->mUnk04;
+            mItemNum = param->mUnk08;
+            mTreasureTable = 0;
         }
-        int itemId = mUnk158;
+        int itemId = mItemId;
         if (Inventory::instance_ != 0) {
-            Inventory::instance_->CheckRandomDropItem(mUnk158, mUnk15C, 0);
+            Inventory::instance_->CheckRandomDropItem(mItemId, mItemNum, 0);
         }
-        mUnk160 = db::GetItem(mUnk158);
-        if (mUnk160 != 0) {
-            mKindNo = GetEffectNo(mUnk158);
+        mItem = db::GetItem(mItemId);
+        if (mItem != 0) {
+            mKindNo = GetEffectNo(mItemId);
             mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
-            mUnk184.y = 14.5f;
-            mUnk17C = 1;
-            if (db::IsWeaponItemId(mUnk158)) {
-                mUnk17C = 0;
-                int rate = Inventory::instance_->GetWeaponRate(mUnk158);
+            mNameOffset.y = 14.5f;
+            mShowName = 1;
+            if (db::IsWeaponItemId(mItemId)) {
+                mShowName = 0;
+                int rate = Inventory::instance_->GetWeaponRate(mItemId);
                 if (rate > rand() % 100) {
-                    mUnk17C = 1;
+                    mShowName = 1;
                 }
-            } else if (!db::IsArmorItemId(mUnk158) && mUnk158 == ITEM_MONEY) {
-                mUnk15C = Inventory::GetRandomGold(param->mUnk10);
+            } else if (!db::IsArmorItemId(mItemId) && mItemId == ITEM_MONEY) {
+                mItemNum = Inventory::GetRandomGold(param->mChara);
             }
             hasItem = 1;
         }
-        if (param->mUnk0C == 0) {
-            if (param->mUnk10 != 0) {
-                mPosition = param->mUnk10->mPosition;
+        if (param->mIsRemote == 0) {
+            if (param->mChara != 0) {
+                mPosition = param->mChara->mPosition;
                 mPosition.y += 0.5f;
-                mRotation = param->mUnk10->mRotation;
+                mRotation = param->mChara->mRotation;
             }
         } else {
-            mPosition = param->mUnk14;
+            mPosition = param->mPosition;
             mPosition.y += 0.5f;
             mRotation = atn::constant::VEC3_ZERO;
-            mUnk17C = 1;
+            mShowName = 1;
         }
-        if (mUnk180 != 0) {
+        if (mFallToGround != 0) {
             atn::Vector3 hit;
             if (lbl_8087EE98->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                      mPosition + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0)) {
@@ -448,28 +448,28 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
                 mPosition.y += 0.5f;
             }
         }
-        mUnk190 = 0;
-        if (lbl_8087F610 != 0 && mUnk160 != 0 && db::IsWeaponItemId(mUnk160->mId)) {
-            mUnk17C = 1;
-            const ArmsParam* weapon = db::GetWeaponByItemId(mUnk160->mId);
+        mIsMpWeapon = 0;
+        if (lbl_8087F610 != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
+            mShowName = 1;
+            const ArmsParam* weapon = db::GetWeaponByItemId(mItem->mId);
             if (weapon != 0 && weapon->mCategory == 0) {
-                mUnk190 = 1;
+                mIsMpWeapon = 1;
             }
         }
         if (hasItem) {
-            if (mUnk154 > 0) {
-                mUnk19C.mUnkEC_80 = ItemSlot::HasSeveralItems(mUnk154, mUnk158, 0);
+            if (mTreasureTable > 0) {
+                mItemSlot.mHasSlot = ItemSlot::HasSeveralItems(mTreasureTable, mItemId, 0);
             } else {
-                mUnk19C.mUnkEC_80 = ItemSlot::IsRandomItemId(itemId);
+                mItemSlot.mHasSlot = ItemSlot::IsRandomItemId(itemId);
             }
             mState = param->mState;
-            mUnk29C = 0xFF;
-            mUnk164 = 0.0f;
-            mUnk19C.SetItem(mPosition + mUnk184, 25, 25, mUnk160, mUnk15C, mUnk17C, mUnk154);
+            mOwnerPlayerId = 0xFF;
+            mNameAlpha = 0.0f;
+            mItemSlot.SetItem(mPosition + mNameOffset, 25, 25, mItem, mItemNum, mShowName, mTreasureTable);
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         } else {
@@ -480,12 +480,12 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
     }
     case 5:
         mState = param->mState;
-        mUnk164 = 0.0f;
+        mNameAlpha = 0.0f;
         if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
-        if (param->mUnk0C == 1) {
-            mUnk19C.mUnkEC_04 = 0;
+        if (param->mIsRemote == 1) {
+            mItemSlot.mShowRareWaiting = 0;
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->PlayEfp(mEfpGet, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
         }
@@ -494,37 +494,37 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
-        mUnk164 = 0.0f;
+        mNameAlpha = 0.0f;
         mState = param->mState;
         break;
     }
-    param->mUnk04 = mUnk158;
-    param->mUnk08 = mUnk15C;
-    param->mUnk14 = mPosition;
+    param->mUnk04 = mItemId;
+    param->mUnk08 = mItemNum;
+    param->mPosition = mPosition;
     EventHookList::GetInstance()->Call(11, this, param);
     return mState;
 }
 
 void DropItem::Slot24(int arg0, int arg1) {
-    mUnk154 = arg0;
+    mTreasureTable = arg0;
 }
 
 void DropItem::GiveItem() {
-    if (mUnk160 == 0) {
+    if (mItem == 0) {
         return;
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    const ArmsParam* weapon = db::GetWeaponByItemId(mUnk160->mId);
+    const ArmsParam* weapon = db::GetWeaponByItemId(mItem->mId);
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     atn::SE::Play(sSeName, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 1);
     atn::EffectManager::instance_->PlayEfp(mEfpGet, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
-    mUnk19C.GiveItem();
-    if (mUnk190 != 0 && player != 0 && weapon != 0) {
+    mItemSlot.GiveItem();
+    if (mIsMpWeapon != 0 && player != 0 && weapon != 0) {
         player->EquipSpecialArms(weapon->mCategory, weapon->mNumber, 1);
     }
     if (lbl_8087F610 != 0) {
-        switch (mUnk160->mId) {
+        switch (mItem->mId) {
         case 1101:
             lbl_8087F610->AddScore(player, 1);
             break;

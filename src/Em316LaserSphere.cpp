@@ -437,7 +437,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
     if (player->IsUnkA()) {
         if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x1E) {
             chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
-            if (player->mAIData.mTarget == this && control->IsUnk1D()) {
+            if (player->mAIData.mTarget == this && control->IsMagicStarted()) {
                 atn::ColliSegment segment;
                 segment.mStart = player->mPosition;
                 segment.mStart.y += 20.0f;
@@ -555,7 +555,7 @@ void Em316LaserSphere::UpdateLaser() {
     if (mActionTimer > 90) {
         StartDefaultMode();
         if (mLaserTarget->GetCtrlMode() == 6 && mLaserTarget->GetCtrlModeSub() == 0x8C) {
-            ((chr::ControlReflectLaser*)mLaserTarget->fn_80318F90())->fn_80319998();
+            ((chr::ControlReflectLaser*)mLaserTarget->fn_80318F90())->RequestEnd();
             mLaserTarget = 0;
         }
         atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
@@ -677,7 +677,7 @@ void Em316LaserSphere::StartDeath() {
     }
     mFallAcceleration = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
     if (mLaserTarget != 0 && mLaserTarget->mCtrlMode == 6 && mLaserTarget->mCtrlModeSub == 0x8C) {
-        ((chr::ControlReflectLaser*)mLaserTarget->mControl.get())->fn_80319998();
+        ((chr::ControlReflectLaser*)mLaserTarget->mControl.get())->RequestEnd();
         mLaserTarget = 0;
     }
     AddDefeatExp();

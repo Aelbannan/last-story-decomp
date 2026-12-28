@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80780608.
 class ControlDive : public ControlBase {
 public:
@@ -14,8 +16,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x801B11A8
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mDirection;  // +0x08
+    atn::Vector3 mUnk14;      // +0x14
 };
 
 // Vtable 0x80780590.
@@ -26,9 +28,9 @@ public:
     virtual bool VFunc13() { return true; }  // slot 13, 0x801B26C0
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    int mUnk14;           // +0x14
-    int mUnk18;           // +0x18
+    atn::Vector3 mTargetPosition;  // +0x08
+    int mUnk14;                    // +0x14
+    int mTime;                     // +0x18
 };
 
 // Vtable 0x80780518.
@@ -38,8 +40,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B1624
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    int mUnk14;           // +0x14
+    atn::Vector3 mDirection;  // +0x08
+    int mTime;                // +0x14
 };
 
 // Vtable 0x807804A0.
@@ -49,7 +51,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B19C8
 
 private:
-    int mUnk08;  // +0x08, timer, starts at 30
+    int mTimer;  // +0x08, timer, starts at 30
 };
 
 // Vtable 0x80780428.
@@ -59,8 +61,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B1AAC
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    int mUnk14;           // +0x14
+    atn::Vector3 mDirection;  // +0x08
+    int mTurnState;           // +0x14, 0 not decided, 1 turns, 2 does not turn
 };
 
 // Vtable 0x807803B0.
@@ -71,9 +73,9 @@ public:
     virtual void VFunc05();  // slot 5, 0x801B242C
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, position to return to
-    atn::Vector3 mUnk14;  // +0x14
-    float mUnk20;         // +0x20
+    atn::Vector3 mGoalPosition;   // +0x08, position to return to
+    atn::Vector3 mStartPosition;  // +0x14
+    float mTimer;                 // +0x20
 };
 
 // Vtable 0x80780338.
@@ -84,9 +86,9 @@ public:
     virtual void VFunc05();  // slot 5, 0x801B26A4
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, new position
-    atn::Vector3 mUnk14;  // +0x14, new rotation
-    int mUnk20;           // +0x20, step: 0, 1
+    atn::Vector3 mGoalPosition;  // +0x08, new position
+    atn::Vector3 mGoalRotation;  // +0x14, new rotation
+    int mStep;                   // +0x20, step: 0, 1
 };
 
 }  // namespace chr

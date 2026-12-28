@@ -62,26 +62,26 @@ WindyItem* WindyItem::SetTask(atn::Task* parent, int id, int no) {
 
 WindyItem::WindyItem(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mUnkEC8(0),
-      mUnkECC(5),
-      mUnkED0(2),
-      mUnkED4(-1),
-      mUnkED8(0),
-      mUnkEDC(300),
-      mUnkEE0(90),
-      mUnkEE4(0),
-      mUnkEE8(5),
-      mUnkEEC(0),
-      mUnkEF0(1500),
-      mUnkEF4(10.0f),
-      mUnkEF8(0),
-      mUnkEFC(0),
-      mUnkF00(300),
-      mUnkF04(10),
-      mUnkF08(0) {
+      mUnitNum(0),
+      mGustItemNum(5),
+      mCatchState(2),
+      mCatchIndex(-1),
+      mGustTimer(0),
+      mGustInterval(300),
+      mGustIntervalAdd(90),
+      mCatchNum(0),
+      mCatchNumMax(5),
+      mWindTimer(0),
+      mWindTime(1500),
+      mItemRadius(10.0f),
+      mWindBox(0),
+      mWindWaitTimer(0),
+      mWindWaitTime(300),
+      mWindWaitTimeRand(10),
+      mDrawDebug(0) {
     mState = 0;
     for (int i = 0; i < 8; i++) {
-        mUnk288[i].mUnk90.Create(this);
+        mUnits[i].mItemSlot.Create(this);
     }
 }
 
@@ -97,20 +97,20 @@ inline void WindyItem::WindBox::Update() {
 }
 
 inline void WindyItem::ResetTimer() {
-    mUnkEEC = 0;
-    mUnkEFC = mUnkF00;
-    if (mUnkF04 > 0) {
-        mUnkEFC += rand() % mUnkF04;
+    mWindTimer = 0;
+    mWindWaitTimer = mWindWaitTime;
+    if (mWindWaitTimeRand > 0) {
+        mWindWaitTimer += rand() % mWindWaitTimeRand;
     }
 }
 
 inline void WindyItem::ClearUnit(FlyingItem& unit) {
-    if (unit.mUnk00 != 0) {
-        unit.mUnk00 = 0;
+    if (unit.mState != 0) {
+        unit.mState = 0;
         if (atn::EffectManager::instance_ != 0 && atn::EffectManager::instance_->GroupCheck(&unit, 0)) {
             atn::EffectManager::instance_->GroupClear(&unit, 0, 0);
         }
-        mUnkEC8--;
+        mUnitNum--;
     }
 }
 
@@ -121,7 +121,7 @@ bool WindyItem::Query() {
 void WindyItem::Slot8() {
     mState = 1;
     ResetTimer();
-    mUnkEFC = mUnkF00 / 2 + rand() % (mUnkF00 / 2 + 1);
+    mWindWaitTimer = mWindWaitTime / 2 + rand() % (mWindWaitTime / 2 + 1);
     for (unsigned int i = 0; i < mLoc.size(); i++) {
         mLoc[i].Update();
     }
@@ -129,56 +129,56 @@ void WindyItem::Slot8() {
 
 inline void WindyItem::ClearUnits() {
     for (int i = 0; i < 8; i++) {
-        FlyingItem& unit = mUnk288[i];
+        FlyingItem& unit = mUnits[i];
         ClearUnit(unit);
     }
 }
 
 inline void WindyItem::UpdateUnits() {
     for (int i = 0; i < 8; i++) {
-        UpdateUnit(&mUnk288[i]);
+        UpdateUnit(&mUnits[i]);
     }
 }
 
 void WindyItem::LoopExecute() {
     if (mState == 0) {
-        if (mUnkEC8 > 0) {
+        if (mUnitNum > 0) {
             ClearUnits();
         }
-        if (mUnkEEC > 0) {
+        if (mWindTimer > 0) {
             ResetTimer();
         }
         return;
     }
-    mUnkEF8 = 0;
+    mWindBox = 0;
     atn::Sphere playerSphere = GetPlayerSphere();
     for (unsigned int i = 0; i < mLoc.size(); i++) {
         WindBox& box = mLoc[i];
         if (atn::IsOverlap(playerSphere, box.mBound)) {
-            mUnkEF8 = &box;
+            mWindBox = &box;
             break;
         }
     }
-    if (mUnkEF8 == 0 && mUnkEC8 <= 0) {
+    if (mWindBox == 0 && mUnitNum <= 0) {
         return;
     }
-    if (mUnkEFC > 0) {
-        mUnkEFC--;
-        if (mUnkEFC <= 0) {
-            mUnkEEC = mUnkEF0;
-            mUnkEE4 = 0;
-            mUnkED8 = 1;
+    if (mWindWaitTimer > 0) {
+        mWindWaitTimer--;
+        if (mWindWaitTimer <= 0) {
+            mWindTimer = mWindTime;
+            mCatchNum = 0;
+            mGustTimer = 1;
         }
     }
-    if (mUnkEEC > 0) {
-        if (mUnkED8 > 0) {
-            mUnkED8--;
-            if (mUnkED8 <= 0) {
+    if (mWindTimer > 0) {
+        if (mGustTimer > 0) {
+            mGustTimer--;
+            if (mGustTimer <= 0) {
                 StartGust();
             }
         }
-        mUnkEEC--;
-        if (mUnkEEC <= 0 || mUnkEE4 >= mUnkEE8) {
+        mWindTimer--;
+        if (mWindTimer <= 0 || mCatchNum >= mCatchNumMax) {
             ResetTimer();
         }
     }
@@ -187,12 +187,12 @@ void WindyItem::LoopExecute() {
     GameTask* game = GameTask::instance_;
     if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {
         float range = 600.0f;
-        if (mUnkEF8 != 0 && mUnkEF8->mDirection.Dot(player->GetFront()) < 0.0f) {
+        if (mWindBox != 0 && mWindBox->mDirection.Dot(player->GetFront()) < 0.0f) {
             range = 200.0f;
         }
         for (int i = 0; i < 8; i++) {
-            FlyingItem& unit = mUnk288[i];
-            if (unit.mUnk00 != 2) {
+            FlyingItem& unit = mUnits[i];
+            if (unit.mState != 2) {
                 continue;
             }
             atn::ColliSegment line;
@@ -203,8 +203,8 @@ void WindyItem::LoopExecute() {
             line.mEnd *= range;
             line.mEnd += line.mStart;
             atn::Sphere target;
-            target.mCenter = unit.mPath.GetPosition(unit.mUnk84);
-            target.mRadius = mUnkEF4;
+            target.mCenter = unit.mPath.GetPosition(unit.mPathRate);
+            target.mRadius = mItemRadius;
             atn::Sphere sphere = target;
             float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
@@ -220,12 +220,12 @@ void WindyItem::LoopExecute() {
             atn::Vector2 size(0.5f * atn::Abs(screen0.x - screen1.x), 0.5f * atn::Abs(screen0.y - screen1.y));
             size.x += 12.0f;
             size.y += 12.0f;
-            if (mUnkEEC <= 0) {
+            if (mWindTimer <= 0) {
                 continue;
             }
-            if (mUnkED0 == 2 && atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
-                mUnkED0 = 0;
-                mUnkED4 = i;
+            if (mCatchState == 2 && atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
+                mCatchState = 0;
+                mCatchIndex = i;
                 player->mModel.SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);
                 player->mModel.SetMotionSpeed(3, 1.5f);
             }
@@ -235,25 +235,25 @@ void WindyItem::LoopExecute() {
             }
         }
     }
-    if (mUnkED0 == 2) {
+    if (mCatchState == 2) {
         return;
     }
     atn::Model& model = player->mModel;
-    if (mUnkED0 == 0) {
+    if (mCatchState == 0) {
         if (model.GetMotionFrame(3) >= 12.0f || model.GetMotionNo(3) != 100) {
-            mUnkED0 = 1;
-            mUnkEE4++;
-            FlyingItem& unit = mUnk288[mUnkED4];
+            mCatchState = 1;
+            mCatchNum++;
+            FlyingItem& unit = mUnits[mCatchIndex];
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
                 param.mType = 9;
-                param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mUnkEE4);
-                if (mUnkEE4 >= 5) {
+                param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mCatchNum);
+                if (mCatchNum >= 5) {
                     param.mComboNum = 100;
                 }
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
-                param.mPosition = unit.mPath.GetPosition(unit.mUnk84);
-                param.mComboNum = mUnkEE4;
+                param.mPosition = unit.mPath.GetPosition(unit.mPathRate);
+                param.mComboNum = mCatchNum;
                 lbl_8087F8A8->AddText(param);
             }
             const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->mSceneNo);
@@ -262,7 +262,7 @@ void WindyItem::LoopExecute() {
             int treasure;
             int itemId;
             int num;
-            if (table != 0 && DrawRandomItem(table, &treasure, name, mUnkEE4 - 1) && treasure > 0 &&
+            if (table != 0 && DrawRandomItem(table, &treasure, name, mCatchNum - 1) && treasure > 0 &&
                 GetTreasureBoxItem(&itemId, &num, treasure, 1)) {
                 int isUnk = ItemSlot::IsRandomItemId(itemId);
                 if (Inventory::instance_ != 0) {
@@ -282,41 +282,41 @@ void WindyItem::LoopExecute() {
                     if (rate > rand() % 100) {
                         isRare = 1;
                     }
-                    unit.mUnk90.SetItem(unit.mPath.GetPosition(unit.mUnk84), 25, 25, item, num, isRare, 0);
-                    if (unit.mUnk90.HasItem()) {
+                    unit.mItemSlot.SetItem(unit.mPath.GetPosition(unit.mPathRate), 25, 25, item, num, isRare, 0);
+                    if (unit.mItemSlot.HasItem()) {
                         if (isUnk) {
-                            unit.mUnk90.StartSlot();
+                            unit.mItemSlot.StartSlot();
                         } else {
-                            unit.mUnk90.ShowTakenItem();
+                            unit.mItemSlot.ShowTakenItem();
                         }
                     }
-                    unit.mUnk00 = 3;
+                    unit.mState = 3;
                     if (atn::EffectManager::instance_ != 0 && atn::EffectManager::instance_->GroupCheck(&unit, 0)) {
                         atn::EffectManager::instance_->GroupClear(&unit, 0, 0);
                     }
                 }
             }
         }
-    } else if (mUnkED0 == 1) {
+    } else if (mCatchState == 1) {
         if (model.GetMotionFrame(3) >= model.GetMotionEndFrame(3) || model.GetMotionNo(3) != 100) {
             model.SetMotionSpeed(3, 1.0f);
             model.ClearMotion(3, 0.0f);
-            mUnkED0 = 2;
+            mCatchState = 2;
         }
     }
 }
 
 void WindyItem::Draw() {
-    if (mUnkF08 == 0) {
+    if (mDrawDebug == 0) {
         return;
     }
     for (unsigned int i = 0; i < mLoc.size(); i++) {
         mLoc[i].Update();
     }
     for (unsigned int i = 0; i < 8; i++) {
-        FlyingItem& unit = mUnk288[i];
-        if (unit.mUnk00 == 2) {
-            atn::DrawHelper::instance_->DrawLineSphere(unit.mUnk04.GetTranslation(), 1.0f, 0.0f, 0xFFFF8800);
+        FlyingItem& unit = mUnits[i];
+        if (unit.mState == 2) {
+            atn::DrawHelper::instance_->DrawLineSphere(unit.mMatrix.GetTranslation(), 1.0f, 0.0f, 0xFFFF8800);
             for (float rate = 0.0f; rate < 1.0f; rate += 0.01f) {
                 atn::Vector3 start = unit.mPath.GetPosition(rate);
                 atn::Vector3 end = unit.mPath.GetPosition(rate + 0.01f);
@@ -335,8 +335,8 @@ bool WindyItem::Slot5() {
         return true;
     }
     for (int i = 0; i < 8; i++) {
-        FlyingItem& unit = mUnk288[i];
-        if (unit.mUnk90.IsLoading()) {
+        FlyingItem& unit = mUnits[i];
+        if (unit.mItemSlot.IsLoading()) {
             return true;
         }
     }
@@ -361,14 +361,14 @@ void WindyItem::Slot6() {
             box.mDepth = atn::atof(csv.GetNextCell());
             mLoc.push_back(box);
         } else if (strcmp(token, "PARAM") == 0) {
-            mUnkECC = atoi(csv.GetNextCell());
-            mUnkEF4 = atn::atof(csv.GetNextCell());
-            mUnkF00 = atoi(csv.GetNextCell());
-            mUnkF04 = atoi(csv.GetNextCell());
-            mUnkEDC = atoi(csv.GetNextCell());
-            mUnkEE0 = atoi(csv.GetNextCell());
-            mUnkEF0 = atoi(csv.GetNextCell());
-            mUnkEE8 = atoi(csv.GetNextCell());
+            mGustItemNum = atoi(csv.GetNextCell());
+            mItemRadius = atn::atof(csv.GetNextCell());
+            mWindWaitTime = atoi(csv.GetNextCell());
+            mWindWaitTimeRand = atoi(csv.GetNextCell());
+            mGustInterval = atoi(csv.GetNextCell());
+            mGustIntervalAdd = atoi(csv.GetNextCell());
+            mWindTime = atoi(csv.GetNextCell());
+            mCatchNumMax = atoi(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
             mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFF") == 0) {
@@ -391,15 +391,15 @@ void WindyItem::Slot26(int state) {
 }
 
 void WindyItem::StartGust() {
-    if (mUnkEF8 == 0) {
+    if (mWindBox == 0) {
         return;
     }
-    mUnkED8 = mUnkEDC + mUnkEE0 * mUnkEE4;
+    mGustTimer = mGustInterval + mGustIntervalAdd * mCatchNum;
     if (atn::EffectManager::instance_ != 0) {
         atn::Sphere sphere = GetPlayerSphere();
         atn::Vector3 position = sphere.mCenter;
-        position.y = mUnkEF8->mPosition.y;
-        atn::Vector3 rotation(0.0f, (float)M_PI + mUnkEF8->mRotation, 0.0f);
+        position.y = mWindBox->mPosition.y;
+        atn::Vector3 rotation(0.0f, (float)M_PI + mWindBox->mRotation, 0.0f);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, position, rotation, 1.0f);
@@ -408,15 +408,15 @@ void WindyItem::StartGust() {
         Leaf* leaf = static_cast<Leaf*>(
             GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(11001, i) : 0);
         if (leaf != 0) {
-            leaf->SetGust(7.0f, 0.8f * mUnkED8);
+            leaf->SetGust(7.0f, 0.8f * mGustTimer);
         }
     }
     atn::SoundHandle sound = atn::SE::Play(SE_NAMES[2], 1.0f, 0, -1);
     sound.FadeIn(30);
-    int num = MAX(mUnkECC - mUnkEC8 - mUnkEE4, 1);
+    int num = MAX(mGustItemNum - mUnitNum - mCatchNum, 1);
     for (int i = 0; i < 8; i++) {
-        FlyingItem& unit = mUnk288[i];
-        if (unit.mUnk00 == 0) {
+        FlyingItem& unit = mUnits[i];
+        if (unit.mState == 0) {
             StartUnit(&unit);
             num--;
             if (num <= 0) {
@@ -427,16 +427,16 @@ void WindyItem::StartGust() {
 }
 
 void WindyItem::StartUnit(FlyingItem* unit) {
-    if (unit->mUnk00 != 0) {
+    if (unit->mState != 0) {
         return;
     }
-    float width = mUnkEF8->mWidth;
-    float height = mUnkEF8->mHeight;
-    float depth = mUnkEF8->mDepth;
-    atn::Matrix3x4 matrix = atn::RotMatrix('y', mUnkEF8->mRotation);
-    unit->mUnk00 = 1;
-    unit->mUnk184 = mUnkEF8;
-    unit->mUnk8C = rand() % 5 * 30 - 75;
+    float width = mWindBox->mWidth;
+    float height = mWindBox->mHeight;
+    float depth = mWindBox->mDepth;
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', mWindBox->mRotation);
+    unit->mState = 1;
+    unit->mWindBox = mWindBox;
+    unit->mWaitTimer = rand() % 5 * 30 - 75;
     atn::Vector3 playerPosition;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
@@ -445,70 +445,70 @@ void WindyItem::StartUnit(FlyingItem* unit) {
         playerPosition = atn::RenderManager::Order()->GetCamera().GetPosition();
     }
     atn::ColliSegment line;
-    line.mStart = mUnkEF8->mPosition;
-    line.mEnd = line.mStart + mUnkEF8->mDirection * depth;
+    line.mStart = mWindBox->mPosition;
+    line.mEnd = line.mStart + mWindBox->mDirection * depth;
     atn::Vector3 nearest = atn::GetNearestPoint(line.mStart, line.mEnd, playerPosition);
-    atn::Vector3 start = nearest - mUnkEF8->mDirection * 500.0f;
+    atn::Vector3 start = nearest - mWindBox->mDirection * 500.0f;
     int count = rand() % 6 + 6;
     atn::Vector3 points[12];
     for (int i = 0; i < count; i++) {
-        points[i] = start + mUnkEF8->mDirection * (1000.0f / count) * i;
+        points[i] = start + mWindBox->mDirection * (1000.0f / count) * i;
         atn::Vector3 offset(width * RANDOM_RATE() - 0.5f * width, height * RANDOM_RATE() + 5.0f, 0.0f);
         offset.Transform(matrix);
         points[i] += offset;
     }
     unit->mPath.fn_8032AF90(count, points);
-    unit->mUnk04.SetIdentity();
-    unit->mUnk04.SetTranslation(unit->mPath.GetPosition(0.0f));
-    unit->mUnk88 = 1.0f / 390.0f;
-    if (unit->mUnk8C >= 0) {
-        unit->mUnk84 = 0.0f;
+    unit->mMatrix.SetIdentity();
+    unit->mMatrix.SetTranslation(unit->mPath.GetPosition(0.0f));
+    unit->mPathRateStep = 1.0f / 390.0f;
+    if (unit->mWaitTimer >= 0) {
+        unit->mPathRate = 0.0f;
     } else {
-        unit->mUnk84 = unit->mUnk88 * -unit->mUnk8C;
+        unit->mPathRate = unit->mPathRateStep * -unit->mWaitTimer;
     }
-    mUnkEC8++;
+    mUnitNum++;
 }
 
 void WindyItem::UpdateUnit(FlyingItem* unit) {
-    switch (unit->mUnk00) {
+    switch (unit->mState) {
     case 1:
-        if (unit->mUnk8C > 0) {
-            unit->mUnk8C--;
+        if (unit->mWaitTimer > 0) {
+            unit->mWaitTimer--;
         }
-        if (unit->mUnk8C <= 0) {
-            unit->mUnk00 = 2;
-            unit->mUnk8C = 0;
+        if (unit->mWaitTimer <= 0) {
+            unit->mState = 2;
+            unit->mWaitTimer = 0;
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(unit, 0);
-                atn::EffectManager::instance_->PlayEx(&mEff, -1, 5, &unit->mUnk04, 0, 0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::instance_->PlayEx(&mEff, -1, 5, &unit->mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
             }
         }
         break;
     case 2:
-        if (unit->mUnk184 != 0 && unit->mUnk84 < 1.0f) {
-            unit->mUnk84 += unit->mUnk88;
-            unit->mUnk04.SetIdentity();
-            unit->mUnk04.SetTranslation(unit->mPath.GetPosition(unit->mUnk84));
+        if (unit->mWindBox != 0 && unit->mPathRate < 1.0f) {
+            unit->mPathRate += unit->mPathRateStep;
+            unit->mMatrix.SetIdentity();
+            unit->mMatrix.SetTranslation(unit->mPath.GetPosition(unit->mPathRate));
         } else {
-            unit->mUnk00 = 4;
+            unit->mState = 4;
         }
         break;
     case 3:
-        unit->mUnk90.Update();
-        if (!unit->mUnk90.IsUnkB()) {
+        unit->mItemSlot.Update();
+        if (!unit->mItemSlot.IsRollingOrPop()) {
             atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);
             float pitch = 1.0f;
-            for (int i = mUnkEE4 - 1; i > 0; i--) {
+            for (int i = mCatchNum - 1; i > 0; i--) {
                 pitch *= 1.122462f;  // two semitones
             }
             sound.SetPitch(MIN(pitch, 2.0f), 0);
-            unit->mUnk90.GiveItem();
-            unit->mUnk00 = 4;
+            unit->mItemSlot.GiveItem();
+            unit->mState = 4;
         }
         break;
     case 4:
-        unit->mUnk90.Update();
-        if (unit->mUnk90.IsFinished()) {
+        unit->mItemSlot.Update();
+        if (unit->mItemSlot.IsFinished()) {
             ClearUnit(*unit);
         }
         break;
@@ -516,7 +516,7 @@ void WindyItem::UpdateUnit(FlyingItem* unit) {
 }
 
 int WindyItem::GetVisibleItemNum() const {
-    if (mUnkEC8 <= 0 || mUnkEEC <= 0) {
+    if (mUnitNum <= 0 || mWindTimer <= 0) {
         return 0;
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -526,9 +526,9 @@ int WindyItem::GetVisibleItemNum() const {
     atn::Vector3 position = player->GetCapsuleCenter();
     int num = 0;
     for (int i = 0; i < 8; i++) {
-        const FlyingItem& unit = mUnk288[i];
-        if ((unit.mUnk00 == 1 && unit.mUnk8C < 90) || unit.mUnk00 == 2) {
-            if (IsVisible(position, unit.mUnk04.GetTranslation(), mUnkEF4)) {
+        const FlyingItem& unit = mUnits[i];
+        if ((unit.mState == 1 && unit.mWaitTimer < 90) || unit.mState == 2) {
+            if (IsVisible(position, unit.mMatrix.GetTranslation(), mItemRadius)) {
                 num++;
             }
         }

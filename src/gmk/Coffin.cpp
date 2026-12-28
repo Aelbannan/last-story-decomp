@@ -36,7 +36,7 @@ const CoffinFlagEntry sUnk80752CC0[] = {
     {-1, -1},
 };
 
-// Inlined in fn_80412968; the name is descriptive.
+// Inlined in FindChara; the name is descriptive.
 int FindFlagNo(int no) {
     for (int i = 0; sUnk80752CC0[i].mNo >= 0; i++) {
         if (no == sUnk80752CC0[i].mNo) {
@@ -50,14 +50,14 @@ int FindFlagNo(int no) {
 
 // Inlined twice in ScriptTrigger; the name is descriptive.
 inline void Coffin::WakeUpChara() {
-    if (mUnk698 != 0) {
+    if (mChara != 0) {
         atn::Vector3 pos(mPosition);
         pos.y += 3.0f;
         atn::Vector3 rot(0.0f, mRotation.y, 0.0f);
-        if (mUnk68C == 0) {
+        if (mOpenSide == 0) {
             rot.y += (float)M_PI;
         }
-        mUnk698->StartCoffinGetUp(pos, rot);
+        mChara->StartCoffinGetUp(pos, rot);
     }
 }
 
@@ -72,11 +72,11 @@ Coffin::Coffin(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mModel(8, 0x20),
       mPoint(point),
-      mUnk688(0),
-      mUnk68C(0),
-      mUnk690(0),
-      mUnk694(0),
-      mUnk698(0) {
+      mEfpTimer(0),
+      mOpenSide(0),
+      mOpenTimer(0),
+      mCharaKind(0),
+      mChara(0) {
     mState = 0;
 }
 
@@ -173,8 +173,8 @@ void Coffin::LoopExecute() {
     mColliAfter[0].ClearFlags(1);
     mColliAfter[1].ClearFlags(1);
     if (mState >= 3 && mState <= 6) {
-        mColliAfter[mUnk68C].SetFlags(1);
-        mColliAfter[mUnk68C].SetMatrix(mModel.mPose.mMtx);
+        mColliAfter[mOpenSide].SetFlags(1);
+        mColliAfter[mOpenSide].SetMatrix(mModel.mPose.mMtx);
     } else {
         mColli.SetFlags(1);
         mColli.SetMatrix(mModel.mPose.mMtx);
@@ -183,7 +183,7 @@ void Coffin::LoopExecute() {
     switch (mState) {
     case 3: {
         int flag = GameTask::instance_->GetLocalFlag(3);
-        if (--mUnk690 < 0) {
+        if (--mOpenTimer < 0) {
             GameTask::instance_->SetLocalFlag(3, flag + 1);
             ScriptParam param(4);
             ScriptTrigger(&param);
@@ -197,15 +197,15 @@ void Coffin::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mUnk694 == 0 && mUnk688 > 0) {
-            if (--mUnk688 == 0) {
+        if (mCharaKind == 0 && mEfpTimer > 0) {
+            if (--mEfpTimer == 0) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
             }
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             bool done = false;
-            if (mUnk694 == 0) {
+            if (mCharaKind == 0) {
                 const db::Skill* skill = db::GetSkill(4004);
                 if (skill != 0) {
                     atn::SE::Play("SE_MB003_003", mPosition, 1.0f, 0, -1);
@@ -216,15 +216,15 @@ void Coffin::LoopExecute() {
                 }
                 done = true;
             } else {
-                if (mUnk698 != 0 && mUnk698->fn_8016A7EC()) {
+                if (mChara != 0 && mChara->fn_8016A7EC()) {
                     done = true;
                 }
             }
             if (done) {
                 ScriptParam param;
-                param.mState = (mUnk68C == 0) ? 5 : 6;
+                param.mState = (mOpenSide == 0) ? 5 : 6;
                 ScriptTrigger(&param);
-                mUnk698 = 0;
+                mChara = 0;
             }
         }
         break;
@@ -258,14 +258,14 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         atn::Vector3 dir = (player->mPosition - mPosition).GetNormalize();
         float diff = atn::NormalizeAngle(atn::GetRotationFromDirection(dir).y - mRotation.y);
         if (diff < 0.0f) {
-            mUnk68C = 0;
+            mOpenSide = 0;
         } else {
-            mUnk68C = 1;
+            mOpenSide = 1;
         }
 
         atn::Vector3 offset(0.0f, 0.0f, 17.0f);
         float angle = mRotation.y;
-        if (mUnk68C == 0) {
+        if (mOpenSide == 0) {
             angle -= (float)(M_PI / 2.0);
         } else {
             angle += (float)(M_PI / 2.0);
@@ -273,8 +273,8 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         offset.Transform(atn::RotMatrixY(angle));
         player->EndHide();
         player->StartCoffinOpening(mPosition + offset, angle - (float)M_PI);
-        mUnk690 = 4;
-        fn_80412968();
+        mOpenTimer = 4;
+        FindChara();
         break;
     }
     case 4: {
@@ -284,23 +284,23 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         }
         atn::Vector3 offset(0.0f, 0.0f, 17.0f);
         float angle = mRotation.y;
-        if (mUnk68C == 0) {
+        if (mOpenSide == 0) {
             angle -= (float)(M_PI / 2.0);
         } else {
             angle += (float)(M_PI / 2.0);
         }
         offset.Transform(atn::RotMatrixY(angle));
-        player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mUnk694 == 1);
+        player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mCharaKind == 1);
 
-        if (mUnk68C == 0) {
+        if (mOpenSide == 0) {
             mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
         } else {
             mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
         }
         mModel.mMotionSets[0].mSpeed = 1.0f;
-        atn::EffectManager::instance_->PlayEfp(mOpenEfp[mUnk68C], &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mOpenEfp[mOpenSide], &mModel, 1.0f);
 
-        switch (mUnk694) {
+        switch (mCharaKind) {
         case 1:
             WakeUpChara();
             break;
@@ -308,12 +308,12 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             WakeUpChara();
             break;
         }
-        mUnk688 = 40;
+        mEfpTimer = 40;
         break;
     }
     case 5:
         if (mState != 4) {
-            mUnk68C = 0;
+            mOpenSide = 0;
             mModel.SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
             mModel.mMotionSets[0].mSpeed = 1.0f;
@@ -324,7 +324,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         break;
     case 6:
         if (mState != 4) {
-            mUnk68C = 1;
+            mOpenSide = 1;
             mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
             mModel.mMotionSets[0].mSpeed = 1.0f;
@@ -361,8 +361,8 @@ void Coffin::Slot26(int state) {
     }
 }
 
-void Coffin::fn_80412968() {
-    mUnk698 = 0;
+void Coffin::FindChara() {
+    mChara = 0;
 
     int flagNo = FindFlagNo(mNo);
     if (flagNo < 0) {
@@ -372,17 +372,17 @@ void Coffin::fn_80412968() {
     int charaId = GameTask::instance_->GetLocalFlag(flagNo);
     int playerType = db::GetPlayerTypeFromCharaId(charaId);
     if (playerType < 0) {
-        mUnk698 = EnemyManager::instance_->FindByField58(charaId);
-        if (mUnk698 == 0) {
-            mUnk694 = 0;
+        mChara = EnemyManager::instance_->FindByField58(charaId);
+        if (mChara == 0) {
+            mCharaKind = 0;
         } else {
-            mUnk694 = 1;
+            mCharaKind = 1;
             GameTask::instance_->SetLocalFlag(111, 1);
         }
     } else {
-        mUnk698 = PlayerManager::instance_->FindByField50(charaId);
-        if (mUnk698 != 0) {
-            mUnk694 = 2;
+        mChara = PlayerManager::instance_->FindByField50(charaId);
+        if (mChara != 0) {
+            mCharaKind = 2;
             switch (playerType) {
             case 2:
                 GameTask::instance_->SetLocalFlag(30, 0);
@@ -398,7 +398,7 @@ void Coffin::fn_80412968() {
                 break;
             }
         } else {
-            mUnk694 = 0;
+            mCharaKind = 0;
         }
     }
 }

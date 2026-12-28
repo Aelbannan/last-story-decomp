@@ -319,8 +319,8 @@ void Em314Ivy::SetActionMode(int mode) {
             mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
             chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
             if (control != 0 && (mStrong == 0 || mCaughtChara->mType != 0)) {
-                control->mUnk18 = true;
-                control->mUnk19 = mRandomPosition == 1;
+                control->mLeverEnabled = true;
+                control->mReleaseEnabled = mRandomPosition == 1;
             }
         }
         mAction.mEnableControlMotion = 0;
@@ -520,7 +520,7 @@ void Em314Ivy::vfunc64() {
             if (mCaughtChara != 0) {
                 chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
                 if (control != 0) {
-                    rest = control->mUnk0C;
+                    rest = control->mRestSwingCount;
                 }
             }
             if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->IsUnkJ() ||
@@ -617,10 +617,10 @@ void Em314Ivy::CatchChara(CharaTask* chara) {
         mCaughtChara->StartCaught(mCatchPointMatrix, 25, 472, -1);
         chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
         if (control != 0) {
-            control->mUnk18 = false;
-            control->mUnk19 = false;
+            control->mLeverEnabled = false;
+            control->mReleaseEnabled = false;
             if (mStrong) {
-                control->mUnk1A = false;
+                control->mShowLever = false;
             }
         }
     }

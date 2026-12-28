@@ -55,7 +55,7 @@ bool GimmickManager::Query() {
                     mHead = 0;
                 }
             } else {
-                mHead->fn_803ED8F4(task80);
+                mHead->RemoveFromList(task80);
             }
         }
         mUnk84 = gmk::DropItem::SetTask(this, 18000, -1);
@@ -70,7 +70,7 @@ bool GimmickManager::Query() {
                     mHead = 0;
                 }
             } else {
-                mHead->fn_803ED8F4(task84);
+                mHead->RemoveFromList(task84);
             }
         }
     } else if (IsChildTaskAllQueried() != 0) {
@@ -109,7 +109,7 @@ void GimmickManager::AddGimmick(GimmickCommon* gimmick) {
     if (mHead == 0) {
         mHead = gimmick;
     } else {
-        mHead->fn_803ED8D8(gimmick);
+        mHead->AppendToList(gimmick);
     }
 }
 
@@ -123,7 +123,7 @@ void GimmickManager::RemoveGimmick(GimmickCommon* gimmick) {
                 mHead = 0;
             }
         } else {
-            mHead->fn_803ED8F4(gimmick);
+            mHead->RemoveFromList(gimmick);
         }
     }
 }

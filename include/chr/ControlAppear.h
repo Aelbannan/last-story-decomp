@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077CEB8.
 class ControlAppear : public ControlBase {
 public:
@@ -16,9 +18,9 @@ public:
     virtual void VFunc14();  // slot 14, 0x801882EC
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
+    atn::Vector3 mPrevColliEnd;   // +0x08, end of the owner's capsule at the last update
+    atn::Vector3 mStartPosition;  // +0x14
+    atn::Vector3 mMove;           // +0x20, way of the whole motion
 };
 
 // Vtable 0x8077CE40.
@@ -38,8 +40,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x801893F4
 
 private:
-    int mUnk08;  // +0x08, step
-    int mUnk0C;  // +0x0C, timer, starts at 55
+    int mStep;   // +0x08, step
+    int mTimer;  // +0x0C, timer, starts at 55
 };
 
 // Vtable 0x8077CD50.
@@ -49,7 +51,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801894DC
 
 private:
-    int mUnk08;  // +0x08, timer, starts at 60
+    int mTimer;  // +0x08, timer, starts at 60
 };
 
 }  // namespace chr

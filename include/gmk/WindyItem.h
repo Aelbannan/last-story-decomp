@@ -15,6 +15,8 @@
 namespace gmk {
 
 // sizeof 0xF28 (allocation in 0x80436E34). Vtable 0x8078EF70.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class WindyItem : public GimmickCommon {
 public:
     // Box that the wind blows through, a line LOC of the file, sizeof 0x64. The names are descriptive.
@@ -41,16 +43,16 @@ public:
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
     // The name is descriptive.
     struct FlyingItem {
-        FlyingItem() : mUnk00(0), mUnk04(lbl_807C7060), mUnk84(0.0f), mUnk88(0.0f), mUnk8C(0), mUnk184(0) {}
+        FlyingItem() : mState(0), mMatrix(lbl_807C7060), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
 
-        int mUnk00;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
-        atn::Matrix3x4 mUnk04;         // +0x04
+        int mState;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
+        atn::Matrix3x4 mMatrix;        // +0x04
         atn::NaturalCubicCurve mPath;  // +0x34
-        float mUnk84;                  // +0x84, part of the way, 0 to 1
-        float mUnk88;                  // +0x88, its change in one frame
-        int mUnk8C;                    // +0x8C, frames to wait
-        ItemSlot mUnk90;               // +0x90
-        WindBox* mUnk184;              // +0x184
+        float mPathRate;               // +0x84, part of the way, 0 to 1
+        float mPathRateStep;           // +0x88, its change in one frame
+        int mWaitTimer;                // +0x8C, frames to wait
+        ItemSlot mItemSlot;            // +0x90
+        WindBox* mWindBox;             // +0x184
     };
 
     WindyItem(atn::Task* parent, int id, int no);  // 0x80436EB8
@@ -78,24 +80,24 @@ private:
     void UpdateUnit(FlyingItem* unit);   // 0x8043A08C, name descriptive: one frame of an item
 
     atn::static_vector<WindBox, 4> mLoc;    // +0xF4
-    FlyingItem mUnk288[8];     // +0x288
-    int mUnkEC8;               // +0xEC8, items in use
-    int mUnkECC;               // +0xECC, 5
-    int mUnkED0;               // +0xED0, 2, state of the catch: 0: motion before the hand closes, 1: after it, 2: none
-    int mUnkED4;               // +0xED4, -1, item that is caught
-    int mUnkED8;               // +0xED8, frames until the next gust
-    int mUnkEDC;               // +0xEDC, 300
-    int mUnkEE0;               // +0xEE0, 90
-    int mUnkEE4;               // +0xEE4, items caught in this wind
-    int mUnkEE8;               // +0xEE8, 5
-    int mUnkEEC;               // +0xEEC, frames that the wind still blows
-    int mUnkEF0;               // +0xEF0, 1500
-    float mUnkEF4;             // +0xEF4, 10, radius of an item
-    WindBox* mUnkEF8;          // +0xEF8, the box that the player is in
-    int mUnkEFC;               // +0xEFC, frames until the wind blows
-    int mUnkF00;               // +0xF00, 300
-    int mUnkF04;               // +0xF04, 10
-    int mUnkF08;               // +0xF08, draws the boxes and the ways
+    FlyingItem mUnits[8];      // +0x288
+    int mUnitNum;              // +0xEC8, items in use
+    int mGustItemNum;          // +0xECC, 5, csv PARAM
+    int mCatchState;           // +0xED0, 2, state of the catch: 0: motion before the hand closes, 1: after it, 2: none
+    int mCatchIndex;           // +0xED4, -1, item that is caught
+    int mGustTimer;            // +0xED8, frames until the next gust
+    int mGustInterval;         // +0xEDC, 300, csv PARAM
+    int mGustIntervalAdd;      // +0xEE0, 90, csv PARAM
+    int mCatchNum;             // +0xEE4, items caught in this wind
+    int mCatchNumMax;          // +0xEE8, 5, csv PARAM
+    int mWindTimer;            // +0xEEC, frames that the wind still blows
+    int mWindTime;             // +0xEF0, 1500, csv PARAM
+    float mItemRadius;         // +0xEF4, 10, radius of an item, csv PARAM
+    WindBox* mWindBox;         // +0xEF8, the box that the player is in
+    int mWindWaitTimer;        // +0xEFC, frames until the wind blows
+    int mWindWaitTime;         // +0xF00, 300, csv PARAM
+    int mWindWaitTimeRand;     // +0xF04, 10, csv PARAM
+    int mDrawDebug;            // +0xF08, draws the boxes and the ways
     atn::EfpFile mEfp;         // +0xF0C
     atn::EffFile mEff;         // +0xF18
     unsigned char mUnkF24[4];  // +0xF24, unknown

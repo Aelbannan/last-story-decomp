@@ -12,6 +12,8 @@ namespace gmk {
 class Lemon;
 
 // sizeof 0x8D8 (allocation in 0x8042F7EC). Vtable 0x8078EC08.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class LemonBucket : public GimmickCommon {
 public:
     LemonBucket(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F860
@@ -39,7 +41,7 @@ private:
     void ResetLemons();
 
     const gs::GimmickPoint* mPoint;                // +0xF4
-    atn::Vector3 mUnkF8;                           // +0xF8
+    atn::Vector3 mDirection;                       // +0xF8
     atn::Model mModel;                             // +0x104
     atn::Model mModelAfter;                        // +0x4D4
     atn::SimpleArray<MaterialAlphaRow> mMatAlpha;  // +0x8A4
@@ -49,9 +51,9 @@ private:
     float mRotationRand;                           // +0x8C0, debug label "rotationRand"
     float mSpeedRand;                              // +0x8C4, debug label "speedRand"
     float mSpeedBase;                              // +0x8C8, debug label "speedBase"
-    int mUnk8CC;                                   // +0x8CC
-    float mUnk8D0;                                 // +0x8D0
-    float mUnk8D4;                                 // +0x8D4
+    int mIsScattered;                              // +0x8CC
+    float mScatterFrame;                           // +0x8D0, csv SCATTER
+    float mActiveDistance;                         // +0x8D4, csv SCATTER
 };
 
 }  // namespace gmk

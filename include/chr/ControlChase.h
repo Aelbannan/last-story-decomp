@@ -8,6 +8,8 @@ class ChaserGuard;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077FA48.
 class ControlChaseCaught : public ControlBase {
 public:
@@ -16,9 +18,9 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A7A94
 
 private:
-    CharaTask* mUnk08;    // +0x08, who holds it
-    int mUnk0C;           // +0x0C
-    int mUnk10;           // +0x10
+    CharaTask* mChaser;      // +0x08, who holds it
+    int mReleaseSwingCount;  // +0x0C, word of the config file: "releaseSwingCount"
+    int mCapturedTime;       // +0x10, word of the config file: "capturedTime"
 };
 
 // Vtable 0x8077F9D0.
@@ -29,12 +31,12 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8080
 
 private:
-    CharaTask* mUnk08;  // +0x08, who holds it
-    int mUnk0C;         // +0x0C, how often the stick has to be moved to get free, 0 if it does not help
-    int mUnk10;         // +0x10, frames until it is let go
-    int mUnk14;         // +0x14, how often the stick was moved
-    int mUnk18;         // +0x18, 30, not used here
-    int mUnk1C;         // +0x1C, 90, not used here
+    CharaTask* mChaser;      // +0x08, who holds it
+    int mReleaseSwingCount;  // +0x0C, "releaseSwingCount" of the config file: how often the stick has to be moved to get free, 0: no help
+    int mTimer;              // +0x10, frames until it is let go
+    int mSwingCount;         // +0x14, how often the stick was moved
+    int mUnk18;              // +0x18, 30, not used here
+    int mUnk1C;              // +0x1C, 90, not used here
 };
 
 // Vtable 0x8077F958.
@@ -62,14 +64,14 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A9E94
 
 private:
-    CharaTask* mUnk08;  // +0x08
+    CharaTask* mCaughtChara;  // +0x08
 };
 
 // Vtable 0x8077F868.
 class ControlChaseHold : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+    ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
         mOwner->SetCtrlModeSub(0x69);
         atn::Model* model = mOwner->GetModel();
         model->SetUnk34C(1);
@@ -81,7 +83,7 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AA550
 
 private:
-    CharaTask* mUnk08;  // +0x08
+    CharaTask* mCaughtChara;  // +0x08
 };
 
 // Vtable 0x8077F7F0.
@@ -111,8 +113,8 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8E68
 
 private:
-    bool mUnk08;  // +0x08
-    int mUnk0C;   // +0x0C
+    bool mArrived;  // +0x08
+    int mMoveTime;  // +0x0C
 };
 
 // Vtable 0x8077F700.

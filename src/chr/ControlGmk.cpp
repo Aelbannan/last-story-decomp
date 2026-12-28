@@ -15,7 +15,7 @@
 namespace chr {
 
 ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle)
-    : ControlBase(owner), mUnk08(0) {
+    : ControlBase(owner), mStep(0) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x5B);
     mOwner->SetPosition(position);
@@ -28,14 +28,14 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Ve
 }
 
 int ControlGmkCoffinOpening::VFunc01() {
-    if (mUnk08 == 0) {
+    if (mStep == 0) {
         atn::Model& model = mOwner->mModel;
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.mActiveSetNum = 1;
             model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x232, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
-            mUnk08 = 1;
+            mStep = 1;
         }
     }
     return 0;
@@ -65,7 +65,7 @@ int ControlGmkCoffinOpen::VFunc01() {
 
 ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector3& position,
                                              const atn::Vector3& rotation)
-    : ControlBase(owner), mUnk08(60), mUnk0C(0) {
+    : ControlBase(owner), mTimer(60), mStep(0) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x5D);
     mOwner->mColliCapsule.ClearFlags(1);
@@ -88,17 +88,17 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
 
 int ControlGmkCoffinGetUp::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    if (mUnk0C == 0) {
-        mUnk08--;
-        if (mUnk08 < 0) {
+    if (mStep == 0) {
+        mTimer--;
+        if (mTimer < 0) {
             if (mOwner->mType == 2) {
                 model.SetMotionSpeed(0, 1.0f);
             } else {
                 model.SetMotionSpeed(0, 0.7f);
             }
-            mUnk0C = 1;
+            mStep = 1;
         }
-    } else if (mUnk0C == 1) {
+    } else if (mStep == 1) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mOwner->mColliCapsule.SetFlags(1);
             mOwner->fn_8015495C(0, 1, 1, 1);
@@ -124,7 +124,7 @@ int ControlGmkCoffinGetUp::VFunc01() {
     return 0;
 }
 
-ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBase(owner), mUnk08(damage) {
+ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBase(owner), mDamage(damage) {
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x5E;
     atn::Model& model = mOwner->mModel;
@@ -135,7 +135,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBa
 }
 
 int ControlGmkTrapBat::VFunc01() {
-    mOwner->mStatus.mBaseParam.mHPRecovery -= mUnk08;
+    mOwner->mStatus.mBaseParam.mHPRecovery -= mDamage;
     if (mOwner->mStatus.mHP <= 2.0f) {
         mOwner->SetDead();
         return 1;
@@ -154,7 +154,7 @@ boost::function<void()> ControlGmkTrapBat::VFunc02() const {
 }
 
 ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor)
-    : ControlBase(owner), mGimmick(gimmick), mUnk0C(armor) {
+    : ControlBase(owner), mGimmick(gimmick), mArmor(armor) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x5F);
     if (mGimmick != 0) {
@@ -186,8 +186,8 @@ int ControlGmkBreakArmor::VFunc01() {
         return 1;
     }
     if (fabsf(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {
-        if (mUnk0C != 0) {
-            mUnk0C->PlayGimmickEffect(mGimmick);
+        if (mArmor != 0) {
+            mArmor->PlayGimmickEffect(mGimmick);
         }
     } else if (fabsf(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
         if (mGimmick != 0) {

@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80780DE8.
 class ControlJumpAt : public ControlBase {
 public:
@@ -14,15 +16,15 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B54E8
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    CharaTask* mUnk14;    // +0x14
+    atn::Vector3 mStartPosition;  // +0x08
+    CharaTask* mTarget;           // +0x14
 };
 
 // Vtable 0x80780D70.
 class ControlGrapple : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlGrapple(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+    ControlGrapple(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHeldChara(a) {
         mOwner->SetCtrlModeSub(0x7C);
         mOwner->mColliCapsule.SetFlags(1);
         atn::Model* model = mOwner->GetModel();
@@ -35,7 +37,7 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B5A2C
 
 private:
-    CharaTask* mUnk08;  // +0x08, whom it holds
+    CharaTask* mHeldChara;  // +0x08, whom it holds
 };
 
 // Vtable 0x80780CF8.
@@ -46,8 +48,8 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B6494
 
 private:
-    CharaTask* mUnk08;  // +0x08, who holds it
-    int mUnk0C;         // +0x0C, how often the stick has to be moved to get free, starts with 60
+    CharaTask* mHolder;   // +0x08, who holds it
+    int mRestSwingCount;  // +0x0C, how often the stick has to be moved to get free, starts with 60
 };
 
 // Vtable 0x80780C80.

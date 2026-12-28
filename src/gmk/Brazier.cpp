@@ -59,19 +59,19 @@ Brazier::Brazier(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
       mModelCrush(8, 0x20),
-      mUnk944(0.0f, 0.0f, 0.0f),
-      mUnk950(0.0f),
-      mUnk954(3.0f),
-      mUnk958(0),
-      mUnk95C(0),
-      mUnk960(-1),
+      mRollDirection(0.0f, 0.0f, 0.0f),
+      mRollSpeed(0.0f),
+      mRadius(3.0f),
+      mExplodeSkill(0),
+      mResetTime(0),
+      mResetTimer(-1),
       mPoint(0),
-      mUnk968(1) {
+      mIsEnabled(1) {
     mState = 0;
     mColli.SetFlags(8);
     mColli.SetOwner(this);
-    mUnkE8 = 6;
-    mUnkEC = 0;
+    mHelpAction = 6;
+    mHelpGimmickAction = 0;
 }
 
 Brazier::~Brazier() {}
@@ -82,15 +82,15 @@ bool Brazier::Query() {
 
 inline bool Brazier::CheckCrush() {
     atn::Vector3 dir;
-    dir = mUnk944;
+    dir = mRollDirection;
     dir.y = 0.0f;
-    atn::Vector3 start = mPosition + dir * mUnk954;
-    start.y += mUnk954;
-    if (lbl_8087EE98->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mUnk954, 0x80000000, 0,
+    atn::Vector3 start = mPosition + dir * mRadius;
+    start.y += mRadius;
+    if (lbl_8087EE98->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius, 0x80000000, 0,
                                             0) != 0) {
         return true;
     }
-    if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mUnk954, 0x40000000, 0,
+    if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius, 0x40000000, 0,
                                             0) != 0) {
         return true;
     }
@@ -99,14 +99,14 @@ inline bool Brazier::CheckCrush() {
 
 void Brazier::LoopExecute() {
     if (mPoint != 0) {
-        if (mUnk968 != mPoint->mUnk7C) {
-            if (mUnk968 != 0) {
+        if (mIsEnabled != mPoint->mUnk7C) {
+            if (mIsEnabled != 0) {
                 mColli.ClearFlags(1);
                 atn::EffectManager::instance_->GroupClear(this, 1, 0);
             } else {
                 Slot8();
             }
-            mUnk968 = mPoint->mUnk7C;
+            mIsEnabled = mPoint->mUnk7C;
         }
         if (mPoint->mUnk7C == 0) {
             return;
@@ -117,11 +117,11 @@ void Brazier::LoopExecute() {
     } else if (mState == 2) {
         GimmickDamageParam param;
         memset(&param, 0, sizeof(param));
-        param.mUnk00 = 0;
-        param.mUnk1C = atn::Vector3(0.0f, 0.0f, 1.0f);
+        param.mDamage = 0;
+        param.mDirection = atn::Vector3(0.0f, 0.0f, 1.0f);
         Slot15(&param);
     }
-    fn_80407D24();
+    UpdateRoll();
     Update(mModel, 1);
     Update(mModelCrush, 1);
     switch (mState) {
@@ -130,8 +130,8 @@ void Brazier::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mUnk940.GetCore() != 0) {
-            mUnk940.SetPosition(mPosition);
+        if (mRollSound.GetCore() != 0) {
+            mRollSound.SetPosition(mPosition);
         }
         if (mState == 3 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mState = 4;
@@ -147,7 +147,7 @@ void Brazier::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (fn_80407E8C()) {
+        if (CanReset()) {
             Slot8();
         }
         break;
@@ -164,12 +164,12 @@ void Brazier::Draw() {
     }
     if (Config::instance_->mDrawCollision != 0) {
         atn::Vector3 pos(mPosition);
-        pos.y += mUnk954;
+        pos.y += mRadius;
         atn::Vector3 dir;
-        dir = mUnk944;
+        dir = mRollDirection;
         dir.y = 0.0f;
-        atn::DrawHelper::instance_->DrawLineSphere(pos, mUnk954, 0.0f, 0xFFFFFF00);
-        atn::DrawHelper::instance_->DrawLineSphere(pos + dir * mUnk954, 0.5f * mUnk954, 0.0f, 0xFFFFFF00);
+        atn::DrawHelper::instance_->DrawLineSphere(pos, mRadius, 0.0f, 0xFFFFFF00);
+        atn::DrawHelper::instance_->DrawLineSphere(pos + dir * mRadius, 0.5f * mRadius, 0.0f, 0xFFFFFF00);
     }
 }
 
@@ -216,10 +216,10 @@ void Brazier::Slot6() {
         } else if (strcmp(token, "EFP_CRUSH") == 0) {
             mEfpCrush.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "PARAM") == 0) {
-            mUnk950 = atn::atof(csv.GetNextCell());
-            mUnk954 = atn::atof(csv.GetNextCell());
-            mUnk958 = atoi(csv.GetNextCell());
-            mUnk95C = atoi(csv.GetNextCell());
+            mRollSpeed = atn::atof(csv.GetNextCell());
+            mRadius = atn::atof(csv.GetNextCell());
+            mExplodeSkill = atoi(csv.GetNextCell());
+            mResetTime = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -260,13 +260,13 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
     case 4: {
-        mUnk944 = param->mUnk14;
-        if (!(atn::Abs(mUnk944.GetSquareLength()) < FLT_EPSILON)) {
-            mUnk944.Normalize();
+        mRollDirection = param->mPosition;
+        if (!(atn::Abs(mRollDirection.GetSquareLength()) < FLT_EPSILON)) {
+            mRollDirection.Normalize();
         } else {
-            mUnk944.Set(0.0f, 0.0f, 1.0f);
+            mRollDirection.Set(0.0f, 0.0f, 1.0f);
         }
-        mRotation.y = atn::GetRotationFromDirection(mUnk944).y;
+        mRotation.y = atn::GetRotationFromDirection(mRollDirection).y;
         if (param->mState == 3) {
             mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -276,7 +276,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpRoll, &mModel, 1.0f);
-        mUnk940 = atn::SE::Play(sUnk807528E0[0], mPosition, 1.0f, 0, -1);
+        mRollSound = atn::SE::Play(sUnk807528E0[0], mPosition, 1.0f, 0, -1);
         break;
     }
     case 5: {
@@ -285,7 +285,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
-        mUnk940.Stop(0, 0);
+        mRollSound.Stop(0, 0);
         atn::SE::Play(sUnk807528E0[1], mPosition, 1.0f, 0, -1);
         CharaTask* attacker = 0;
         if (PlayerManager::instance_ != 0) {
@@ -294,11 +294,11 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_8013A19C(1);
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(attacker, db::GetSkill(mUnk958), battle->GetHitId(), mPosition, mRotation, 4.0f, 0, 30,
+            battle->Explode(attacker, db::GetSkill(mExplodeSkill), battle->GetHitId(), mPosition, mRotation, 4.0f, 0, 30,
                             -1, -1, 1.0f);
             BattleTask::instance_->fn_8013A19C(0);
         }
-        mUnk960 = mUnk95C;
+        mResetTimer = mResetTime;
         break;
     }
     }
@@ -317,48 +317,48 @@ int Brazier::Slot15(GimmickDamageParam* param) {
     if (mState == 6) {
         return 0;
     }
-    atn::Vector3 dir(param->mUnk1C);
+    atn::Vector3 dir(param->mDirection);
     dir.y = 0.0f;
     if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON) && mState < 5) {
         ScriptParam scriptParam(3);
-        scriptParam.mUnk14 = dir;
+        scriptParam.mPosition = dir;
         ScriptTrigger(&scriptParam);
         return 1;
     }
     return 0;
 }
 
-void Brazier::fn_80407D24() {
+void Brazier::UpdateRoll() {
     if (mState != 3 && mState != 4) {
         return;
     }
-    mPosition += mUnk944 * mUnk950;
+    mPosition += mRollDirection * mRollSpeed;
     atn::ColliEntry entry;
     atn::Sphere sphere;
     sphere.mCenter = mPosition;
-    sphere.mCenter.y += mUnk954;
-    sphere.mRadius = mUnk954;
-    if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mUnk944, sphere.mRadius, 0, 0, 0) != 0) {
-        mUnk944.y = 0.0f;
+    sphere.mCenter.y += mRadius;
+    sphere.mRadius = mRadius;
+    if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mRollDirection, sphere.mRadius, 0, 0, 0) != 0) {
+        mRollDirection.y = 0.0f;
     } else {
-        mUnk944.y += Config::instance_->GetGravity();
+        mRollDirection.y += Config::instance_->GetGravity();
     }
     mPosition = entry.mPosition;
-    mPosition.y -= mUnk954;
+    mPosition.y -= mRadius;
     if (mPoint == 0) {
         mPosition.y = 0.0f;
     }
 }
 
-bool Brazier::fn_80407E8C() {
+bool Brazier::CanReset() {
     if (GameTask::Order() == 0) {
         return false;
     }
-    if (mUnk95C <= 0) {
+    if (mResetTime <= 0) {
         return false;
     }
-    if (mUnk960 > 0) {
-        mUnk960--;
+    if (mResetTimer > 0) {
+        mResetTimer--;
         return false;
     }
     atn::Sphere sphere;

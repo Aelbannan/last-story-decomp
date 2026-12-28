@@ -11,10 +11,12 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x148 (allocation in 0x8043A770). Vtable 0x8078F008.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class LottaSummon : public GimmickCommon {
 public:
     LottaSummon(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mPoint(0), mUnk134(0), mUnk138(1), mUnk13C(0), mUnk140(0) {
+        : GimmickCommon(parent, id, no), mPoint(0), mChara(0), mIsEnabled(1), mIsPlayerNear(0), mBlowTimer(0) {
         mState = 1;
     }
     virtual ~LottaSummon();
@@ -36,10 +38,10 @@ public:
 private:
     atn::EfpFile mEfp[5];            // +0xF4
     const gs::GimmickPoint* mPoint;  // +0x130, only set by the SetTask that takes a point
-    CharaTask* mUnk134;              // +0x134
-    int mUnk138;                     // +0x138
-    int mUnk13C;                     // +0x13C
-    int mUnk140;                     // +0x140
+    CharaTask* mChara;               // +0x134
+    int mIsEnabled;                  // +0x138
+    int mIsPlayerNear;               // +0x13C
+    int mBlowTimer;                  // +0x140
     unsigned char mUnk144[4];        // +0x144, unknown
 };
 

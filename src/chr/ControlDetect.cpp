@@ -6,7 +6,7 @@
 
 namespace chr {
 
-ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {
     mOwner->mCtrlModeSub = 0x2F;
     if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
         mOwner->mSightControl.SetTargetNode(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
@@ -17,7 +17,7 @@ int ControlDetect::VFunc01() {
     float a = 0.0f;
     atn::Vector3 rotation(mOwner->mRotation);
     float b = 1.0f;
-    if (--mUnk08 <= 0) {
+    if (--mTimer <= 0) {
         mOwner->mSightControl.ClearTarget(0.3f);
         return 1;
     }

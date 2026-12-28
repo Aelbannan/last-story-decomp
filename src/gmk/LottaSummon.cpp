@@ -62,42 +62,42 @@ void LottaSummon::Slot8() {
 void LottaSummon::LoopExecute() {
     if (mPoint != 0) {
         int active = mPoint->mUnk7C;
-        if (active == 0 && mUnk138 != 0) {
+        if (active == 0 && mIsEnabled != 0) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
             }
         }
-        if (active != 0 && mUnk138 == 0) {
+        if (active != 0 && mIsEnabled == 0) {
             ScriptParam param(mState);
             ScriptTrigger(&param);
         }
-        mUnk138 = active;
+        mIsEnabled = active;
     }
-    if (mUnk138 == 0) {
+    if (mIsEnabled == 0) {
         return;
     }
 
     switch (mState) {
     case 1:
     case 2:
-        if (mUnk134 != 0) {
-            int ctrlMode = mUnk134->mCtrlMode;
-            int subMode = mUnk134->mCtrlModeSub;
+        if (mChara != 0) {
+            int ctrlMode = mChara->mCtrlMode;
+            int subMode = mChara->mCtrlModeSub;
             if (!(ctrlMode == 6 && subMode == 2)) {
                 GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
                 if (scene != 0) {
                     atn::Vector3 pos;
                     atn::Vector3 rot;
-                    if (scene->GetNpcSetPoint(mUnk134, &pos, &rot) != 0) {
-                        mUnk134->SetPosition(pos);
-                        mUnk134->SetRotation(rot);
+                    if (scene->GetNpcSetPoint(mChara, &pos, &rot) != 0) {
+                        mChara->SetPosition(pos);
+                        mChara->SetRotation(rot);
                     }
                 }
-                mUnk134 = 0;
+                mChara = 0;
             }
         }
         if (mState == 2) {
-            mUnk13C = 0;
+            mIsPlayerNear = 0;
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
@@ -109,7 +109,7 @@ void LottaSummon::LoopExecute() {
                         GameUI::Unk764 help;
                         help.mAction = 0xF;
                         ui->mButtonLHelp = help;
-                        mUnk13C = 1;
+                        mIsPlayerNear = 1;
                     }
                 }
             }
@@ -117,15 +117,15 @@ void LottaSummon::LoopExecute() {
         break;
 
     case 3:
-        if (mUnk134 != 0) {
-            int ctrlMode = mUnk134->mCtrlMode;
-            int subMode = mUnk134->mCtrlModeSub;
+        if (mChara != 0) {
+            int ctrlMode = mChara->mCtrlMode;
+            int subMode = mChara->mCtrlModeSub;
             if (!(ctrlMode == 6 && subMode == 2)) {
                 mState = 4;
             }
         }
-        if (mUnk140 > 0) {
-            if (--mUnk140 <= 0) {
+        if (mBlowTimer > 0) {
+            if (--mBlowTimer <= 0) {
                 if (PlayerManager::instance_ != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
@@ -197,10 +197,10 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
                 atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
-        if (mUnk134 != 0) {
-            mUnk134->StartBackStep(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
+        if (mChara != 0) {
+            mChara->StartBackStep(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
+                BattleTask::instance_->fn_8010653C(mChara, &mChara->mModel);
             }
         }
         break;
@@ -225,16 +225,16 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         if (mPoint != 0) {
-            mUnk134 = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(mPoint->mIntParams[0]) : 0;
-            if (mUnk134 != 0) {
-                mUnk134->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
-                mUnk134->mRotation = mRotation;
-                mUnk134->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
-                mUnk134->StartBackStep(mPosition, 0);
+            mChara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(mPoint->mIntParams[0]) : 0;
+            if (mChara != 0) {
+                mChara->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
+                mChara->mRotation = mRotation;
+                mChara->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+                mChara->StartBackStep(mPosition, 0);
                 if (BattleTask::instance_ != 0) {
-                    BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
+                    BattleTask::instance_->fn_8010653C(mChara, &mChara->mModel);
                 }
-                mUnk140 = 5;
+                mBlowTimer = 5;
             }
         }
         break;
@@ -252,9 +252,9 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
                 atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
-        if (mUnk134 != 0) {
-            mUnk134->mPosition = mPosition;
-            mUnk134->mRotation = mRotation;
+        if (mChara != 0) {
+            mChara->mPosition = mPosition;
+            mChara->mRotation = mRotation;
         }
         break;
     }
@@ -280,7 +280,7 @@ void LottaSummon::Slot25(atn::MindowsFolder* parent) {
 }
 
 bool LottaSummon::Slot22() {
-    return mState == 2 && mUnk138 != 0 && mUnk13C != 0;
+    return mState == 2 && mIsEnabled != 0 && mIsPlayerNear != 0;
 }
 
 }  // namespace gmk

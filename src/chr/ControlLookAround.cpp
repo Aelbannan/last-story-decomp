@@ -6,7 +6,7 @@
 
 namespace chr {
 
-ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {
     mOwner->mCtrlModeSub = 0x60;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -25,7 +25,7 @@ ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(o
 }
 
 int ControlLookAround::VFunc01() {
-    if (--mUnk08 <= 0) {
+    if (--mTimer <= 0) {
         return 1;
     }
     mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);

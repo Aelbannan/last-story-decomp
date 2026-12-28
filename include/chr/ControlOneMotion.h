@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80781CE8.
 class ControlOneMotion : public ControlBase {
 public:
@@ -13,10 +15,10 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C3F54
 
 private:
-    float mUnk08;  // +0x08
-    int mUnk0C;    // +0x0C
-    int mUnk10;    // +0x10
-    int mUnk14;    // +0x14
+    float mEndFrame;  // +0x08
+    int mLoop;        // +0x0C
+    int mLoopTime;    // +0x10
+    int mTime;        // +0x14
 };
 
 // Vtable 0x80781C70.
@@ -26,7 +28,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C40A4
 
 private:
-    const atn::Matrix3x4* mUnk08;  // +0x08
+    const atn::Matrix3x4* mTargetMatrix;  // +0x08
 };
 
 // Vtable 0x80781BF8.
@@ -36,8 +38,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C4500
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mStartPosition;  // +0x08
+    atn::Vector3 mMove;           // +0x14
 };
 
 }  // namespace chr

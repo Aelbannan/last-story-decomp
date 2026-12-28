@@ -16,7 +16,7 @@
 namespace chr {
 
 ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target)
-    : ControlBase(owner), mUnk08(position), mUnk14(target) {
+    : ControlBase(owner), mStartPosition(position), mTarget(target) {
     mOwner->SetCtrlModeSub(0x7B);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model* model = mOwner->GetModel();
@@ -30,13 +30,13 @@ ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, Cha
 int ControlJumpAt::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     float rate = model->GetMotionFrame(0) / model->GetMotionEndFrame(0);
-    atn::Vector3 position(atn::Lerp(mUnk08, mUnk14->GetPosition(), rate));
+    atn::Vector3 position(atn::Lerp(mStartPosition, mTarget->GetPosition(), rate));
     mOwner->SetPosition(position);
-    atn::Vector3 rotation(mUnk14->GetDirection());
+    atn::Vector3 rotation(mTarget->GetDirection());
     rotation.y += (float)M_PI;
     mOwner->SetRotation(rotation);
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-        mUnk14->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappled(mUnk14, mOwner));
+        mTarget->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappled(mTarget, mOwner));
         return 1;
     }
     return 0;
@@ -44,26 +44,26 @@ int ControlJumpAt::VFunc01() {
 
 boost::function<void()> ControlJumpAt::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                       new (MEMORY_TAG_0, "", "", 0) ControlGrapple(mOwner, mUnk14));
+                       new (MEMORY_TAG_0, "", "", 0) ControlGrapple(mOwner, mTarget));
 }
 
 int ControlGrapple::VFunc01() {
-    atn::Vector3 position(mUnk08->GetPosition());
+    atn::Vector3 position(mHeldChara->GetPosition());
     atn::Vector3 offset(0.0f, 0.0f, 0.5f);
-    offset.Transform(atn::RotMatrix('y', mUnk08->GetDirection().y));
+    offset.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
     position += offset;
     mOwner->SetPosition(position);
-    atn::Vector3 rotation(mUnk08->GetDirection());
+    atn::Vector3 rotation(mHeldChara->GetDirection());
     rotation.y += (float)M_PI;
     mOwner->SetRotation(rotation);
     if (mOwner->IsUnkI()) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
-        direction.Transform(atn::RotMatrix('y', mUnk08->GetDirection().y));
-        mUnk08->StartDamageReaction(direction, -1);
+        direction.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
+        mHeldChara->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mUnk08->mCtrlMode != 6 || mUnk08->mCtrlModeSub != 0x7D) {
+    if (mHeldChara->mCtrlMode != 6 || mHeldChara->mCtrlModeSub != 0x7D) {
         return 1;
     }
     return 0;
@@ -71,11 +71,11 @@ int ControlGrapple::VFunc01() {
 
 boost::function<void()> ControlGrapple::VFunc02() const {
     atn::Vector3 direction(0.0f, 0.0f, 2.0f);
-    direction.Transform(atn::RotMatrixY(mUnk08->GetDirection().y));
+    direction.Transform(atn::RotMatrixY(mHeldChara->GetDirection().y));
     return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
 }
 
-ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a), mUnk0C(60) {
+ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHolder(a), mRestSwingCount(60) {
     mOwner->SetCtrlModeSub(0x7D);
     mOwner->fn_8016DA4C();
     if (mOwner->GetCrouch() != 0) {
@@ -97,14 +97,14 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
 int ControlGrappled::VFunc01() {
     if (mOwner->IsPlayer()) {
         GameUI::Order()->mIsLeverShown = 1;
-        if (mUnk0C > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
-            mUnk0C--;
+        if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
+            mRestSwingCount--;
         }
     } else if (rand() % 3 == 0) {
-        mUnk0C--;
+        mRestSwingCount--;
     }
-    if (mUnk0C <= 0) {
-        mUnk08->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappleThrown(mUnk08, mOwner));
+    if (mRestSwingCount <= 0) {
+        mHolder->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappleThrown(mHolder, mOwner));
         return 1;
     }
     mOwner->mStatus.mBaseParam.mHPRecovery -= 0.1f;
@@ -112,10 +112,10 @@ int ControlGrappled::VFunc01() {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, 2.0f);
         direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
-        mUnk08->StartDamageReaction(direction, -1);
+        mHolder->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mUnk08->mCtrlMode != 6 || mUnk08->mCtrlModeSub != 0x7C) {
+    if (mHolder->mCtrlMode != 6 || mHolder->mCtrlModeSub != 0x7C) {
         return 1;
     }
     return 0;
@@ -127,13 +127,13 @@ boost::function<void()> ControlGrappled::VFunc02() const {
         direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
         return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
     }
-    if (mUnk0C > 0) {
+    if (mRestSwingCount > 0) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
         direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
         return boost::bind(&CharaTask::StartDamageReaction, mOwner, direction, -1);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                       new (MEMORY_TAG_0, "", "", 0) ControlGrappledThrow(mOwner, mUnk08));
+                       new (MEMORY_TAG_0, "", "", 0) ControlGrappledThrow(mOwner, mHolder));
 }
 
 int ControlGrappleThrown::VFunc01() {

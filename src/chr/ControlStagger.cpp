@@ -11,10 +11,10 @@
 namespace chr {
 
 ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
-    : ControlBase(owner), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {
+    : ControlBase(owner), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveSpeed(0.0f) {
     owner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x55;
-    mUnk08 = time;
+    mTimer = time;
     mOwner->SetGuard(0);
     mOwner->fn_8016DA4C();
     if (mOwner->mHide) {
@@ -52,8 +52,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
-            mUnk18 = 7.5f / 38.0f;
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveSpeed = 7.5f / 38.0f;
         } else if (v > y) {
             motionNo = 0x46;
             loop = 0;
@@ -69,8 +69,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
-            mUnk18 = 7.5f / 38.0f;
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveSpeed = 7.5f / 38.0f;
         } else {
             motionNo = 0x46;
             loop = 0;
@@ -79,8 +79,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
-            mUnk18 = 7.5f / 38.0f;
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveSpeed = 7.5f / 38.0f;
         } else {
             motionNo = 0x48;
             loop = 0;
@@ -105,27 +105,27 @@ int ControlStagger::VFunc01() {
     float a = 0.0f;
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->GetDirection());
-    mUnk08--;
+    mTimer--;
     int motionNo = mOwner->mModel.GetMotionNo(0);
     bool loop = mOwner->mModel.IsMotionLoop(0);
     if (!loop) {
         if (motionNo == 0x51) {
             atn::Vector3 pos(mOwner->mPosition);
-            pos += mUnk0C * mUnk18;
+            pos += mMoveDirection * mMoveSpeed;
             mOwner->SetPosition(pos);
         }
         atn::Model& model = mOwner->mModel;
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             return 1;
         }
-    } else if (mUnk08 <= 0) {
+    } else if (mTimer <= 0) {
         return 1;
     }
     mOwner->ControlActionSub(a, rotation, b, 0);
     return 0;
 }
 
-ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a) {
+ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace(a) {
     owner->mCtrlModeSub = 0x63;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
@@ -140,7 +140,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mUnk08 = mOwner->GetFront();
+    mDirection = mOwner->GetFront();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
     }
@@ -151,7 +151,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
         GameTask::instance_->SetGlobalFlag(
             0xF9, MIN(GameTask::instance_->GetGlobalFlag(0xF9) + 1, 999), 0);
     }
-    if (mUnk14 != 0) {
+    if (mInPlace != 0) {
         mOwner->SetTwist(0.0f, 0.0f);
         mOwner->ClearUpperRandomMotion();
         mOwner->SetInertia(0.0f);
@@ -166,7 +166,7 @@ int ControlSlip::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
-    if (mUnk14 == 0) {
+    if (mInPlace == 0) {
         a = 1.0f;
         float frame = model.GetMotionFrame(0);
         if (frame <= 20.0f) {
@@ -179,8 +179,8 @@ int ControlSlip::VFunc01() {
             b = 0.1f;
         }
     }
-    if (mUnk14 == 0 || !mOwner->IsUnkF()) {
-        mOwner->ControlActionSub(a, atn::GetRotationFromDirection(mUnk08), b, 0);
+    if (mInPlace == 0 || !mOwner->IsUnkF()) {
+        mOwner->ControlActionSub(a, atn::GetRotationFromDirection(mDirection), b, 0);
     }
     return 0;
 }

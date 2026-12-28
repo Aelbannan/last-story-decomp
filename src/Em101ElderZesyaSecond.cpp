@@ -170,7 +170,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
 }
 
 inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
-    if (mCtrlModeSub == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsUnk1D() &&
+    if (mCtrlModeSub == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsMagicStarted() &&
         GameTask::instance_->GetLocalFlag(236) == 0) {
         GameTask::instance_->SetLocalFlag(236, 1);
     }

@@ -86,9 +86,9 @@ void MaterialAlphaRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
         mDuration = atoi(csv->GetNextCell());
-        mUnk0C = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
-        mUnk10 = atn::atof(csv->GetNextCell());
-        mUnk14 = mMaterial->mMode;
+        mStartAlpha = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
+        mEndAlpha = atn::atof(csv->GetNextCell());
+        mPixelMode = mMaterial->mMode;
     }
 }
 
@@ -97,9 +97,9 @@ void MaterialAlphaRow::SetMaterial(atn::Model* model, const char* name, int star
     if (mMaterial != 0) {
         mStart = start;
         mDuration = duration;
-        mUnk0C = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
-        mUnk10 = alpha;
-        mUnk14 = mMaterial->mMode;
+        mStartAlpha = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
+        mEndAlpha = alpha;
+        mPixelMode = mMaterial->mMode;
     }
 }
 
@@ -113,10 +113,10 @@ void MaterialAlphaRow::Update(atn::Model* model) {
             rate = frame < mStart ? 0.0f : 1.0f;
         }
         rate = MIN(MAX(rate, 0.0f), 1.0f);
-        if (mUnk18 != 0) {
+        if (mIsInverse != 0) {
             rate = 1.0f - rate;
         }
-        float alpha = mUnk0C + (mUnk10 - mUnk0C) * rate;
+        float alpha = mStartAlpha + (mEndAlpha - mStartAlpha) * rate;
         atn::Color color = atn::fn_8000DD14(mMaterial->GetUnk18());
         color.a = alpha;
         mMaterial->SetUnk18(atn::fn_80316FC0(color));
@@ -124,7 +124,7 @@ void MaterialAlphaRow::Update(atn::Model* model) {
             mMaterial->SetPixelMode(3);
             model->AddAttribute(atn::ModelBase::ATTRIBUTE_10);
         } else {
-            mMaterial->SetPixelMode(mUnk14);
+            mMaterial->SetPixelMode(mPixelMode);
             model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_10);
         }
     }
@@ -261,7 +261,7 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
     return gimmick;
 }
 
-GimmickCommon* GimmickCommon::fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point) {
+GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     GimmickCommon* gimmick = 0;
     int kind = point->mGimmickId / 1000;
     if (kind == 0) {
@@ -385,13 +385,13 @@ GimmickCommon::GimmickCommon(atn::Task* parent, int id, int no)
       mRotOffset(0.0f, 0.0f, 0.0f),
       mScale(1.0f, 1.0f, 1.0f),
       mVisible(1),
-      mUnkA0(0),
+      mWasFrozen(0),
       mReflect(0),
       mLightMap(0),
       mLocator(0),
       mStateCommand(0),
-      mUnkE8(-1),
-      mUnkEC(-1) {
+      mHelpAction(-1),
+      mHelpGimmickAction(-1) {
     if (mId < 1000) {
         mKind = mId;
         mId *= 1000;
@@ -528,7 +528,7 @@ void GimmickCommon::Slot6() {
 void GimmickCommon::Slot7() {
 }
 
-void GimmickCommon::fn_803ECBD4(atn::ModelBase& model, int calcMatrix) {
+void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
     model.UpdateLod();
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
@@ -563,20 +563,20 @@ void GimmickCommon::UpdateMotion(atn::Model* model) {
     model->UpdateMotion(1);
 }
 
-void GimmickCommon::fn_803ED610(atn::ModelBase* model) {
+void GimmickCommon::DrawModelBase(atn::ModelBase* model) {
     if (mVisible != 0) {
         model->DrawRegister();
         if (Config::instance_->mDrawGimmickName != 0) {
-            fn_803EDCF4();
+            DrawName();
         }
     }
 }
 
 void GimmickCommon::DrawModel(atn::Model* model) {
-    fn_803ED610(model);
+    DrawModelBase(model);
 }
 
-void GimmickCommon::fn_803ED8D8(GimmickCommon* gimmick) {
+void GimmickCommon::AppendToList(GimmickCommon* gimmick) {
     GimmickCommon* last = this;
     while (last->mNext != 0) {
         last = last->mNext;
@@ -584,7 +584,7 @@ void GimmickCommon::fn_803ED8D8(GimmickCommon* gimmick) {
     last->mNext = gimmick;
 }
 
-void GimmickCommon::fn_803ED8F4(GimmickCommon* gimmick) {
+void GimmickCommon::RemoveFromList(GimmickCommon* gimmick) {
     GimmickCommon* prev = this;
     while (prev->mNext != 0 && prev->mNext != gimmick) {
         prev = prev->mNext;
@@ -616,7 +616,7 @@ void GimmickCommon::Slot26(int state) {
     }
 }
 
-void GimmickCommon::fn_803EDB0C(atn::Texture* lightMap, const atn::Locator* locator) {
+void GimmickCommon::SetLightMap(atn::Texture* lightMap, const atn::Locator* locator) {
     mLightMap = lightMap;
     mLocator = locator;
 }
@@ -642,7 +642,7 @@ void GimmickCommon::ApplyLightMap(atn::ModelBase* model) {
     }
 }
 
-void GimmickCommon::fn_803EDCF4() {
+void GimmickCommon::DrawName() {
     if ((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() < 300.0f * 300.0f) {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPosition);
         if (0.0f < screen.z && screen.z < 1.0f) {

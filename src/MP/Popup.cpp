@@ -71,7 +71,7 @@ void Popup::LoopExecute() {
     while (gimmick != 0) {
         if (gimmick->GetKind() == 18 && gimmick->Slot22()) {
             gmk::DropItem* item = static_cast<gmk::DropItem*>(gimmick);
-            if (db::GetWeaponByItemId(item->mUnk19C.GetItemId()) != 0) {
+            if (db::GetWeaponByItemId(item->mItemSlot.GetItemId()) != 0) {
                 atn::Vector3 diff = gimmick->GetPosition() - chara->GetPosition();
                 float sqDist = diff.GetSquareLength();
                 if (!(fabsf(sqDist) < FLT_EPSILON)) {
@@ -110,7 +110,7 @@ void Popup::LoopExecute() {
             continue;
         }
         atn::D2A_Task* task = mUnk48[i];
-        atn::Vector3 screenPos = atn::RenderManager::instance_->GetScreenPosition(entry.mUnk00->mUnk19C.mUnk08);
+        atn::Vector3 screenPos = atn::RenderManager::instance_->GetScreenPosition(entry.mUnk00->mItemSlot.mPosition);
         if (0.0f <= screenPos.z && screenPos.z <= 1.0f && entry.mUnk04 < 3600.0f && entry.mUnk08 >= 0.5f) {
             float add = 30.0f;
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.x, 0);
@@ -121,7 +121,7 @@ void Popup::LoopExecute() {
                 curWeapon = chara->mTempArms->mParam;
             }
 
-            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mUnk19C.GetItemId());
+            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mItemSlot.GetItemId());
             if (curWeapon == 0 || dropWeapon == 0) {
                 continue;
             }

@@ -29,13 +29,15 @@ struct GimmickPoint;
 
 // Argument of Slot15, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
 // The name is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 struct GimmickDamageParam {
-    int mUnk00;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
-    int mUnk04[3];           // +0x04
-    atn::Vector3 mUnk10;     // +0x10, position of the hit (0x800FAB80)
-    atn::Vector3 mUnk1C;     // +0x1C, direction used by gmk::Brazier (0x80407C68)
-    CharaTask* mUnk28;       // +0x28, read by gmk::FragileObject (0x803F3F0C)
-    const db::Skill* mUnk2C;  // +0x2C (0x800FAB80)
+    int mDamage;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
+    int mUnk04[3];            // +0x04
+    atn::Vector3 mPosition;   // +0x10, position of the hit (0x800FAB80)
+    atn::Vector3 mDirection;  // +0x1C, direction used by gmk::Brazier (0x80407C68)
+    CharaTask* mAttacker;     // +0x28, read by gmk::FragileObject (0x803F3F0C)
+    const db::Skill* mSkill;  // +0x2C (0x800FAB80)
 };
 
 // Base of every gimmick (the gmk:: classes). Data ends at +0xF4; vtable 0x8078C9D8 with 27 slots.
@@ -44,6 +46,8 @@ struct GimmickDamageParam {
 // Start() whose slot is not proven. The other slots keep neutral names. The slots with a body here are weak in
 // the game: they sit after the last function of GimmickCommon.cpp or in the first file that needs them.
 // The members are public because Item, GimmickManager and the game scenes access them directly.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class GimmickCommon : public atn::Task {
 public:
     GimmickCommon(atn::Task* parent, int id, int no);  // 0x803EC568
@@ -58,11 +62,11 @@ public:
     virtual void Slot8() { Slot9(); }                           // slot 8  0x803EDF5C
     virtual void Slot9();                                       // slot 9  0x803ECB84
     virtual void Slot10() {                                     // slot 10 0x803EDF40
-        mUnkA0 = IsFreezeTask();
+        mWasFrozen = IsFreezeTask();
         FreezeTask();
     }
     virtual void Slot11() {                                     // slot 11 0x803EDF24
-        if (mUnkA0 == 0) {
+        if (mWasFrozen == 0) {
             MeltTask();
         }
     }
@@ -83,7 +87,7 @@ public:
     virtual void Slot26(int state);                             // slot 26 0x803EDAF0, set the state directly
 
     static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id
-    static GimmickCommon* fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);  // the same for a scene point
+    static GimmickCommon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);      // the same for a scene point
 
     void SetPosition(const atn::Vector3& position) { mPosition = position; }  // 0x80498EAC
     // Weak functions in the game, the names are descriptive.
@@ -109,16 +113,16 @@ public:
     int CheckCommonState();                               // 0x803EC91C, loads and parses the CSV file; 0 once done
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
-    void fn_803ECBD4(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
+    void UpdateModelBase(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
     void ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv);  // 0x803EC7A0, name descriptive: reads the model attribute columns
     void UpdateMotion(atn::Model* model);                 // 0x803ED5D0, name descriptive: advances the motion and its motion commands
-    void fn_803ED610(atn::ModelBase* model);              // the same for a model without motions
+    void DrawModelBase(atn::ModelBase* model);            // the same for a model without motions
     void DrawModel(atn::Model* model);                    // 0x803ED774, name descriptive: draws the model if visible
-    void fn_803ED8D8(GimmickCommon* gimmick);             // appends gimmick to the list that starts here
-    void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
-    void fn_803EDB0C(atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
+    void AppendToList(GimmickCommon* gimmick);            // appends gimmick to the list that starts here
+    void RemoveFromList(GimmickCommon* gimmick);          // unlinks gimmick from the list that starts here
+    void SetLightMap(atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
     void ApplyLightMap(atn::ModelBase* model);  // 0x803EDB18, name descriptive
-    void fn_803EDCF4();                                   // prints the debug name at the gimmick position
+    void DrawName();                                      // prints the debug name at the gimmick position
 
     int mId;                          // +0x48
     int mNo;                          // +0x4C
@@ -133,14 +137,14 @@ public:
     atn::Vector3 mRotOffset;          // +0x84, second rotation, applied before mRotation (0x803ECE18)
     atn::Vector3 mScale;              // +0x90
     int mVisible;                     // +0x9C
-    int mUnkA0;                       // +0xA0, was the task already frozen when Slot10 ran
+    int mWasFrozen;                   // +0xA0, was the task already frozen when Slot10 ran
     int mReflect;                     // +0xA4, set by a column of the model line (0x803EC7EC)
     atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
     const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C
     GimmickMotionCommand mMotionCommand;  // +0xB0
     GimmickStateCommand* mStateCommand;   // +0xE4
-    int mUnkE8;                       // +0xE8, -1
-    int mUnkEC;                       // +0xEC, -1
+    int mHelpAction;                  // +0xE8, -1
+    int mHelpGimmickAction;           // +0xEC, -1
     atn::MindowsScopePtr mFolder;     // +0xF0, debug-menu folder
 };
 

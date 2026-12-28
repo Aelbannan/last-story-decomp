@@ -10,26 +10,26 @@ namespace chr {
 
 ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
                                  const char* node, float frame)
-    : ControlBase(owner), mUnk08(skill), mUnk10(motionNo), mUnk14(frame), mUnk18(0) {
+    : ControlBase(owner), mSkill(skill), mMotionNo(motionNo), mHitFrame(frame), mNodeMatrix(0) {
     owner->mCtrlModeSub = 0x25;
     atn::Model& model = mOwner->mModel;
-    if (mUnk10 < 0) {
-        mUnk10 = 0x6A;
+    if (mMotionNo < 0) {
+        mMotionNo = 0x6A;
     }
-    if (mUnk14 < 0.0f) {
-        mUnk14 = 24.0f;
+    if (mHitFrame < 0.0f) {
+        mHitFrame = 24.0f;
     }
     if (node != 0) {
-        mUnk18 = model.GetNodeMatrix(node);
+        mNodeMatrix = model.GetNodeMatrix(node);
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, mUnk10, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, mMotionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (skill != 0 && skill->mUnk02 == 4) {
-        mUnk0C = mOwner;
+        mTarget = mOwner;
     } else {
-        mUnk0C = target;
+        mTarget = target;
     }
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -40,20 +40,20 @@ int ControlUseSkill::VFunc01() {
     atn::Vector3 rotation;
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    atn::Vector3 direction(mUnk0C->GetPosition() - mOwner->GetPosition());
+    atn::Vector3 direction(mTarget->GetPosition() - mOwner->GetPosition());
     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
         rotation = atn::GetRotationFromDirection(direction.GetNormalize());
     } else {
         rotation = mOwner->mRotation;
     }
     float frame = model.GetMotionFrame(0);
-    if (atn::Abs(frame - mUnk14) < FLT_EPSILON) {
-        const db::Skill* skill = mUnk08;
+    if (atn::Abs(frame - mHitFrame) < FLT_EPSILON) {
+        const db::Skill* skill = mSkill;
         if (skill != 0) {
             if (skill->mUnk02 == 2 || skill->mUnk02 == 6 || skill->mUnk02 == 1) {
                 atn::Vector3 start(mOwner->mPosition + atn::Vector3(0.0f, 10.0f, 0.0f));
-                if (mUnk18 != 0) {
-                    start = atn::GetTranslation(*mUnk18);
+                if (mNodeMatrix != 0) {
+                    start = atn::GetTranslation(*mNodeMatrix);
                 }
                 atn::Vector3 dir(direction);
                 if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON)) {

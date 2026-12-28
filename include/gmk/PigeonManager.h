@@ -13,6 +13,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x640 (allocation in 0x80405DD4). Vtable 0x8078D290.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class PigeonManager : public GimmickCommon {
 public:
     // sizeof 0x43C. Constructor 0x804047A4, destructor 0x80404864.
@@ -43,25 +45,25 @@ public:
         int GetState() const { return mState; }
         float GetDistance(const atn::Vector3& position) const { return (position - mArea.mCenter).GetLength(); }
 
-        PigeonManager* mManager;   // +0x00
-        atn::Model mModel;         // +0x04
-        atn::Vector3 mPosition;    // +0x3D4
-        atn::Vector3 mRotation;    // +0x3E0
-        atn::Vector3 mDirection;   // +0x3EC
-        atn::Vector3 mUnk3F8;      // +0x3F8
-        atn::Sphere mArea;         // +0x404
-        float mSpeed;              // +0x414
-        int mTimer;                // +0x418
-        int mTurn;                 // +0x41C
-        int mState;                // +0x420
-        bool mUnk424;              // +0x424
-        bool mUnk425;              // +0x425
-        int mTryNum;               // +0x428, 3
-        int mUnk42C;               // +0x42C
-        atn::SoundHandle mSound;   // +0x430
-        float mUnk434;             // +0x434, 0.7
-        bool mUnk438;              // +0x438, true
-        unsigned char mUnk439[3];  // +0x439, unknown
+        PigeonManager* mManager;     // +0x00
+        atn::Model mModel;           // +0x04
+        atn::Vector3 mPosition;      // +0x3D4
+        atn::Vector3 mRotation;      // +0x3E0
+        atn::Vector3 mDirection;     // +0x3EC
+        atn::Vector3 mPrevPosition;  // +0x3F8
+        atn::Sphere mArea;           // +0x404
+        float mSpeed;                // +0x414
+        int mTimer;                  // +0x418
+        int mTurn;                   // +0x41C
+        int mState;                  // +0x420
+        bool mMotionStarted;         // +0x424
+        bool mIsPlaced;              // +0x425
+        int mTryNum;                 // +0x428, 3
+        int mFrameCount;             // +0x42C
+        atn::SoundHandle mSound;     // +0x430
+        float mUnk434;               // +0x434, 0.7
+        bool mForceCalc;             // +0x438, true
+        unsigned char mUnk439[3];    // +0x439, unknown
     };
 
     PigeonManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80405E48
@@ -86,13 +88,13 @@ private:
     // Values of mState2, the names are descriptive.
     enum { STATE_ACTIVE = 0, STATE_FAR = 1, STATE_RESET = 2 };
 
-    bool mUnkF4;                     // +0xF4
+    bool mModelRequested;            // +0xF4
     char mModelName[256];            // +0xF5
     char mMotionName[4][256];        // +0x1F5
     int mMotionNo[4];                // +0x5F8
     atn::SimpleArray<Unit> mUnits;   // +0x608
     int mUnitNum;                    // +0x610
-    atn::Vector3 mUnk614;            // +0x614
+    atn::Vector3 mNearPosition;      // +0x614
     atn::Sphere mArea;               // +0x620
     const gs::GimmickPoint* mPoint;  // +0x630
     atn::SoundHandle mSound;         // +0x634

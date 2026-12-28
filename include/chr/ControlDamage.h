@@ -7,6 +7,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x80780080.
 class ControlDamage : public ControlBase {
 public:
@@ -14,8 +16,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801ACA74
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, direction
-    float mUnk14;         // +0x14, timer
+    atn::Vector3 mRotation;  // +0x08, rotation
+    float mTimer;            // +0x14, timer
 };
 
 // Vtable 0x80780008.
@@ -25,9 +27,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x801ACE88
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, direction
-    CharaTask* mUnk14;    // +0x14, attacker
-    float mUnk18;         // +0x18, timer
+    atn::Vector3 mRotation;  // +0x08, rotation
+    CharaTask* mUnk14;       // +0x14, attacker
+    float mTimer;            // +0x18, timer
 };
 
 // Vtable 0x8077FF90.
@@ -37,7 +39,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801AD2B4
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, direction
+    atn::Vector3 mRotation;  // +0x08, rotation
 };
 
 // Vtable 0x8077FF18. sizeof 0x40 (operator new in 0x8018F254).
@@ -48,18 +50,18 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AE4E8
     virtual void VFunc05();  // slot 5, 0x801AE6D4
     
-    int fn_801AE41C() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
-    void SetUnk24(const boost::function<void()>& function) { mUnk24 = function; }  // inlined at 0x80353908
+    int IsEnd() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
+    void SetNextFunction(const boost::function<void()>& function) { mNextFunction = function; }  // inlined at 0x80353908
 
 private:
-    atn::Vector3 mUnk08;             // +0x08, direction
-    int mUnk14;                      // +0x14, frames in this step
-    int mUnk18;                      // +0x18, step: 0 thrown, 1 hit a wall, 2 falling, 3 landed
-    float mUnk1C;                    // +0x1C, the owner's mPushVelocity is cleared after this motion frame
-    int mUnk20;                      // +0x20, triggers the gimmick that is hit
-    boost::function<void()> mUnk24;  // +0x24, what the owner does next if set
-    int mUnk38;                      // +0x38, looks for a wall behind the owner
-    int mUnk3C;                      // +0x3C, the effect on landing in water is still to come
+    atn::Vector3 mRotation;                 // +0x08, rotation
+    int mStepFrame;                         // +0x14, frames in this step
+    int mStep;                              // +0x18, step: 0 thrown, 1 hit a wall, 2 falling, 3 landed
+    float mPushEndFrame;                    // +0x1C, the owner's mPushVelocity is cleared after this motion frame
+    int mHitGimmick;                        // +0x20, triggers the gimmick that is hit
+    boost::function<void()> mNextFunction;  // +0x24, what the owner does next if set
+    int mCheckWall;                         // +0x38, looks for a wall behind the owner
+    int mCheckWater;                        // +0x3C, the effect on landing in water is still to come
 };
 
 // Vtable 0x8077FEA0.
@@ -79,7 +81,7 @@ public:
     virtual void VFunc14();  // slot 14, 0x801AEF54
 
 private:
-    int mUnk08;  // +0x08, timer
+    int mTimer;  // +0x08, timer
 };
 
 // Vtable 0x8077FDB0.
@@ -100,13 +102,13 @@ public:
     ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation);  // 0x801AF264
     virtual int VFunc01();  // slot 1, 0x801AF484
     
-    int fn_801AF81C() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
 
 private:
-    int mUnk08;           // +0x08, step
-    int mUnk0C;           // +0x0C, starts at 45
-    atn::Vector3 mUnk10;  // +0x10
-    atn::Vector3 mUnk1C;  // +0x1C
+    int mStep;                   // +0x08, step
+    int mTimer;                  // +0x0C, starts at 45
+    atn::Vector3 mDirection;     // +0x10
+    atn::Vector3 mPrevColliEnd;  // +0x1C, end of the owner's capsule at the last update
 };
 
 // Vtable 0x8077FCC0.
@@ -126,12 +128,12 @@ public:
     virtual int VFunc01();  // slot 1, 0x801AFF1C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B0300
     
-    int fn_801B0260() const;  // 0x801B0260, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x801B0260, not virtual, called by 0x8015EB2C
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, only set if the type is 11: moves the owner from motion frame 30 to 54
-    atn::Vector3 mUnk14;  // +0x14, direction
-    int mUnk20;           // +0x20, type, 9 to 12
+    atn::Vector3 mPushVelocity;  // +0x08, only set if the type is 11: moves the owner from motion frame 30 to 54
+    atn::Vector3 mRotation;      // +0x14, rotation
+    int mKind;                   // +0x20, type, 9 to 12
 };
 
 }  // namespace chr

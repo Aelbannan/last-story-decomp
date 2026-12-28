@@ -14,12 +14,12 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x78, 0.0f, 0, 0, 0.1f, 1);
 
-    mUnk08 = position;
-    mUnk20 = mOwner->mRotation;
-    mUnk14 = seat;
-    mUnk2C = rotation;
-    mUnk14.y = position.y;
-    mUnk38 = 8;
+    mStartPosition = position;
+    mStartRotation = mOwner->mRotation;
+    mSeatPosition = seat;
+    mSeatRotation = rotation;
+    mSeatPosition.y = position.y;
+    mTimer = 8;
 
     mOwner->mPosition = position;
     mOwner->mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
@@ -36,20 +36,20 @@ bool ControlSitting::IsStickFront() const {
 
 int ControlSitting::VFunc01() {
     atn::Model* model = mOwner->GetModel();
-    if (mUnk38 > 0) {
-        mUnk38--;
-        float rate = (float)mUnk38 / 8.0f;
-        mOwner->SetPosition(atn::Lerp(mUnk14, mUnk08, rate));
+    if (mTimer > 0) {
+        mTimer--;
+        float rate = (float)mTimer / 8.0f;
+        mOwner->SetPosition(atn::Lerp(mSeatPosition, mStartPosition, rate));
 
         atn::Vector3 rotation(mOwner->GetDirection());
-        rotation.y += atn::NormalizeAngle(mUnk2C.y - mUnk20.y) / 8.0f;
+        rotation.y += atn::NormalizeAngle(mSeatRotation.y - mStartRotation.y) / 8.0f;
         mOwner->SetRotation(rotation);
     }
 
     if (model->GetMotionNo(0) == 0x78) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             model->SetMotion(0, 0x79, 0.0f, 1, 0, 0.1f, 1);
-            mOwner->SetRotation(mUnk2C);
+            mOwner->SetRotation(mSeatRotation);
         }
     } else if (model->GetMotionNo(0) == 0x79) {
         if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.4f) {

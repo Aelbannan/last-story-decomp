@@ -313,7 +313,7 @@ void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direct
                 if ((float)acos(diff.Dot(front)) <= angle * 0.5f) {
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
-                    param.mUnk00 = damage;
+                    param.mDamage = damage;
                     gimmick->Slot15(&param);
                 }
             }

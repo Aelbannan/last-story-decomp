@@ -51,22 +51,22 @@ RandomItem* RandomItem::SetTask(atn::Task* parent, int id, int no) {
 
 RandomItem::RandomItem(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mUnk118(0),
-      mUnk11C(0),
-      mUnk120(10.0f),
-      mUnk124(0),
-      mUnk128(0),
-      mUnk144(0),
-      mUnk148(0),
-      mUnk14C(0),
-      mUnk150(0),
-      mUnk154(0.0f, 0.0f, 0.0f),
-      mUnk160(0),
-      mUnk164(5),
-      mUnk168(0),
-      mUnk260(0) {
+      mPrevCameraMode(0),
+      mItemState(0),
+      mItemRadius(10.0f),
+      mMessageNo(0),
+      mDrawDebug(0),
+      mArea(0),
+      mAppearTimer(0),
+      mVisibleTimer(0),
+      mTakeTimer(0),
+      mItemPosition(0.0f, 0.0f, 0.0f),
+      mTakenNum(0),
+      mTakenNumMax(5),
+      mHasItem(0),
+      mGiveItem(0) {
     mState = 0;
-    mUnk16C.Create(this);
+    mItemSlot.Create(this);
 }
 
 RandomItem::~RandomItem() {}
@@ -82,22 +82,22 @@ void RandomItem::Slot8() {
         return;
     }
     int num = scene->mMovePointNum;
-    for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        ItemArea& area = mUnk138[i];
+    for (unsigned int i = 0; i < mAreas.size(); i++) {
+        ItemArea& area = mAreas[i];
         for (int no = 1; no <= num; no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
             atn::Sphere sphere;
             sphere.mCenter = point.mPosition;
             sphere.mRadius = 0.5f * point.mRadius;
-            for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-                const LocBox& box = area.mUnk08[j];
+            for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
+                const LocBox& box = area.mBoxes[j];
                 atn::ColliBoxBound bound;
                 bound.mMatrix.SetIdentity();
                 bound.mMatrix.RotateY(box.mRotation);
                 bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
                 bound.mHalfSize = box.mHalfSize;
                 if (atn::IsOverlap(sphere, bound)) {
-                    area.mUnk14.push_back(&point);
+                    area.mMovePoints.push_back(&point);
                     break;
                 }
             }
@@ -107,8 +107,8 @@ void RandomItem::Slot8() {
 
 void RandomItem::LoopExecute() {
     if (mState == 0) {
-        mUnk118 = 0;
-        if (mUnk11C != 0) {
+        mPrevCameraMode = 0;
+        if (mItemState != 0) {
             SetState(0);
         }
         return;
@@ -118,20 +118,20 @@ void RandomItem::LoopExecute() {
 }
 
 void RandomItem::Draw() {
-    if (mUnk128 == 0) {
+    if (mDrawDebug == 0) {
         return;
     }
-    if (mUnk11C == 2 || mUnk11C == 3) {
-        atn::DrawHelper::instance_->DrawLineSphere(mUnk154, 3.0f, 0.0f, 0xFFFFFF00);
+    if (mItemState == 2 || mItemState == 3) {
+        atn::DrawHelper::instance_->DrawLineSphere(mItemPosition, 3.0f, 0.0f, 0xFFFFFF00);
     }
-    for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        ItemArea& area = mUnk138[i];
+    for (unsigned int i = 0; i < mAreas.size(); i++) {
+        ItemArea& area = mAreas[i];
         unsigned int color = 0xFFFFAA00;
-        if (&area != mUnk144) {
+        if (&area != mArea) {
             color = 0x66FFAA00;
         }
-        for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-            LocBox& box = area.mUnk08[j];
+        for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
+            LocBox& box = area.mBoxes[j];
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             matrix.RotateY(box.mRotation);
@@ -145,7 +145,7 @@ bool RandomItem::Slot5() {
     if (mEfp.IsLoading() || mEfpItem.IsLoading() || mEfpGet.IsLoading()) {
         return true;
     }
-    return mUnk16C.IsLoading() != 0;
+    return mItemSlot.IsLoading() != 0;
 }
 
 void RandomItem::Slot6() {
@@ -162,24 +162,24 @@ void RandomItem::Slot6() {
         } else if (strcmp(token, "EFP_GET") == 0) {
             mEfpGet.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "DROP") == 0) {
-            mUnk120 = atn::atof(csv.GetNextCell());
-            mUnk124 = atoi(csv.GetNextCell());
+            mItemRadius = atn::atof(csv.GetNextCell());
+            mMessageNo = atoi(csv.GetNextCell());
         } else if (strcmp(token, "ITEM") == 0) {
             ItemArea area;
-            area.mUnk00 = atoi(csv.GetNextCell());
-            area.mUnk04 = atoi(csv.GetNextCell());
-            area.mUnk818 = atn::atof(csv.GetNextCell());
-            area.mUnk81C = atoi(csv.GetNextCell());
-            area.mUnk820 = atoi(csv.GetNextCell());
-            area.mUnk824 = atoi(csv.GetNextCell());
-            area.mUnk828 = atoi(csv.GetNextCell());
-            area.mUnk82C = atoi(csv.GetNextCell());
-            mUnk138.push_back(area);
+            area.mNo = atoi(csv.GetNextCell());
+            area.mTableType = atoi(csv.GetNextCell());
+            area.mAppearDistance = atn::atof(csv.GetNextCell());
+            area.mAppearTime = atoi(csv.GetNextCell());
+            area.mAppearTimeRand = atoi(csv.GetNextCell());
+            area.mVisibleTime = atoi(csv.GetNextCell());
+            area.mTakeTime = atoi(csv.GetNextCell());
+            area.mTakeTimeSub = atoi(csv.GetNextCell());
+            mAreas.push_back(area);
         } else if (strcmp(token, "LOC") == 0) {
             int no = atoi(csv.GetNextCell());
-            for (unsigned int i = 0; i < mUnk138.size(); i++) {
-                ItemArea& area = mUnk138[i];
-                if (no == area.mUnk00) {
+            for (unsigned int i = 0; i < mAreas.size(); i++) {
+                ItemArea& area = mAreas[i];
+                if (no == area.mNo) {
                     LocBox box;
                     box.mPosition.x = atn::atof(csv.GetNextCell());
                     box.mPosition.y = atn::atof(csv.GetNextCell());
@@ -188,7 +188,7 @@ void RandomItem::Slot6() {
                     box.mHalfSize.x = atn::atof(csv.GetNextCell());
                     box.mHalfSize.y = atn::atof(csv.GetNextCell());
                     box.mHalfSize.z = atn::atof(csv.GetNextCell());
-                    area.mUnk08.push_back(box);
+                    area.mBoxes.push_back(box);
                     break;
                 }
             }
@@ -213,47 +213,47 @@ void RandomItem::FindPlayerArea() {
     if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
-    if (mState == 0 || (mUnk11C == 2 && mUnk168 != 0) || mUnk11C == 3) {
+    if (mState == 0 || (mItemState == 2 && mHasItem != 0) || mItemState == 3) {
         return;
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere sphere;
     sphere = player->mColliSphere;
-    ItemArea* prevArea = mUnk144;
-    mUnk144 = 0;
-    for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        ItemArea& area = mUnk138[i];
-        for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-            const LocBox& box = area.mUnk08[j];
+    ItemArea* prevArea = mArea;
+    mArea = 0;
+    for (unsigned int i = 0; i < mAreas.size(); i++) {
+        ItemArea& area = mAreas[i];
+        for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
+            const LocBox& box = area.mBoxes[j];
             atn::ColliBoxBound bound;
             bound.mMatrix.SetIdentity();
             bound.mMatrix.RotateY(box.mRotation);
             bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
             bound.mHalfSize = box.mHalfSize;
             if (atn::IsOverlap(sphere, bound)) {
-                mUnk144 = &area;
+                mArea = &area;
                 break;
             }
         }
-        if (mUnk144 != 0) {
+        if (mArea != 0) {
             break;
         }
     }
-    if (prevArea == mUnk144) {
+    if (prevArea == mArea) {
         return;
     }
-    if (mUnk144 != 0) {
-        if (mUnk11C != 4) {
+    if (mArea != 0) {
+        if (mItemState != 4) {
             SetState(1);
         }
-    } else if (mUnk11C != 0) {
+    } else if (mItemState != 0) {
         SetState(0);
     }
 }
 
 void RandomItem::UpdateItem() {
-    if (mUnk144 == 0 || mState == 0) {
-        if (mUnk11C != 0) {
+    if (mArea == 0 || mState == 0) {
+        if (mItemState != 0) {
             SetState(0);
         }
         return;
@@ -263,15 +263,15 @@ void RandomItem::UpdateItem() {
         camera.mTurnOnly = 0;
         camera.mIsTurning = 0;
     }
-    switch (mUnk11C) {
+    switch (mItemState) {
     case 1:
-        mUnk148--;
-        if (mUnk148 <= 0) {
+        mAppearTimer--;
+        if (mAppearTimer <= 0) {
             SetState(2);
         }
         break;
     case 2:
-        if (mUnk168 == 0) {
+        if (mHasItem == 0) {
             SetState(2);
             break;
         }
@@ -284,8 +284,8 @@ void RandomItem::UpdateItem() {
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             atn::Sphere target;
-            target.mCenter = mUnk154;
-            target.mRadius = mUnk120;
+            target.mCenter = mItemPosition;
+            target.mRadius = mItemRadius;
             atn::Sphere sphere = target;
             float distance = sphere.mCenter.GetDistance(camera.mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
@@ -305,9 +305,9 @@ void RandomItem::UpdateItem() {
             if (atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
                 GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
-                GameUI::Order()->OpenMessage(GameTask::instance_->GetScene()->GetMessage(mUnk124 + rand() % 4), 0, 0.0f);
+                GameUI::Order()->OpenMessage(GameTask::instance_->GetScene()->GetMessage(mMessageNo + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
-                camera.fn_8037F6D8(mUnk154);
+                camera.fn_8037F6D8(mItemPosition);
                 SetState(3);
             }
             if (!isFound && distance < 800.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
@@ -315,8 +315,8 @@ void RandomItem::UpdateItem() {
                 GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
             }
         }
-        mUnk14C--;
-        if (mUnk14C <= 0) {
+        mVisibleTimer--;
+        if (mVisibleTimer <= 0) {
             SetState(4);
         }
         break;
@@ -324,31 +324,31 @@ void RandomItem::UpdateItem() {
         if (PlayerManager::instance_ != 0 && GameTask::instance_ != 0 && Inventory::instance_ != 0 &&
             BattleTask::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if ((mUnk154 - player->mPosition).GetSquareLength() < 7.5f * 7.5f) {
-                mUnk168 = 0;
-                mUnk160++;
-                atn::Vector3 position = mUnk154 + atn::Vector3(0.0f, 13.0f, 0.0f);
+            if ((mItemPosition - player->mPosition).GetSquareLength() < 7.5f * 7.5f) {
+                mHasItem = 0;
+                mTakenNum++;
+                atn::Vector3 position = mItemPosition + atn::Vector3(0.0f, 13.0f, 0.0f);
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->PlayEfp(mEfpGet, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mEfpGet, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupTask::Unk50 param;
                     param.mType = 9;
-                    param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mUnk160);
-                    if (mUnk160 >= mUnk164) {
+                    param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mTakenNum);
+                    if (mTakenNum >= mTakenNumMax) {
                         param.mComboNum = 100;
                     }
                     param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                     param.mPosition = position;
-                    param.mComboNum = mUnk160;
+                    param.mComboNum = mTakenNum;
                     lbl_8087F8A8->AddText(param);
                 }
-                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
+                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
                 char name[16];
                 memset(name, 0, sizeof(name));
                 int treasure;
                 int itemId;
                 int num;
-                if (table != 0 && DrawRandomItem(table, &treasure, name, mUnk160 - 1) && treasure > 0 &&
+                if (table != 0 && DrawRandomItem(table, &treasure, name, mTakenNum - 1) && treasure > 0 &&
                     GetTreasureBoxItem(&itemId, &num, treasure, 1)) {
                     int isUnk = ItemSlot::IsRandomItemId(itemId);
                     if (Inventory::instance_ != 0) {
@@ -368,97 +368,97 @@ void RandomItem::UpdateItem() {
                         if (rate > rand() % 100) {
                             isRare = 1;
                         }
-                        mUnk16C.SetItem(position, 25, 25, item, num, isRare, 0);
-                        if (mUnk16C.HasItem() && isUnk) {
-                            mUnk16C.StartSlot();
+                        mItemSlot.SetItem(position, 25, 25, item, num, isRare, 0);
+                        if (mItemSlot.HasItem() && isUnk) {
+                            mItemSlot.StartSlot();
                         }
-                        mUnk260 = 1;
+                        mGiveItem = 1;
                     }
                 }
-                if (mUnk160 < mUnk164) {
+                if (mTakenNum < mTakenNumMax) {
                     SetState(2);
                 } else {
                     SetState(4);
                 }
             }
         }
-        mUnk150--;
-        if (mUnk150 <= 0) {
+        mTakeTimer--;
+        if (mTakeTimer <= 0) {
             SetState(4);
         }
         break;
     }
-    if (mUnk16C.IsUnkB() || mUnk16C.IsUnkD()) {
-        mUnk16C.Update();
+    if (mItemSlot.IsRollingOrPop() || mItemSlot.IsStopped()) {
+        mItemSlot.Update();
     }
-    if (mUnk260 != 0 && !mUnk16C.IsUnkB()) {
-        mUnk16C.GiveItem();
+    if (mGiveItem != 0 && !mItemSlot.IsRollingOrPop()) {
+        mItemSlot.GiveItem();
         if (GameUI::instance_ != 0) {
-            GameUI::Order()->StartItemGet(mUnk16C.GetItemId(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
+            GameUI::Order()->StartItemGet(mItemSlot.GetItemId(), mItemSlot.mNum, mItemSlot.mShowName);
         }
-        mUnk260 = 0;
+        mGiveItem = 0;
         atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);
         float pitch = 1.0f;
-        for (int i = mUnk160 - 1; i > 0; i--) {
+        for (int i = mTakenNum - 1; i > 0; i--) {
             pitch *= 1.122462f;  // two semitones
         }
         sound.SetPitch(MIN(pitch, 2.0f), 0);
     }
-    mUnk118 = camera.mMode;
+    mPrevCameraMode = camera.mMode;
 }
 
 void RandomItem::SetState(int state) {
     switch (state) {
     case 0:
-        mUnk11C = state;
-        mUnk168 = 0;
+        mItemState = state;
+        mHasItem = 0;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
         break;
     case 1:
-        mUnk11C = state;
-        mUnk148 = mUnk144->mUnk81C;
-        if (mUnk144->mUnk820 > 0) {
-            mUnk148 += rand() % mUnk144->mUnk820;
+        mItemState = state;
+        mAppearTimer = mArea->mAppearTime;
+        if (mArea->mAppearTimeRand > 0) {
+            mAppearTimer += rand() % mArea->mAppearTimeRand;
         }
-        mUnk160 = 0;
-        mUnk168 = 0;
+        mTakenNum = 0;
+        mHasItem = 0;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
         break;
     case 2:
-        mUnk11C = state;
+        mItemState = state;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
         if (ChoosePoint()) {
-            mUnk168 = 1;
-            mUnk14C = mUnk144->mUnk824;
+            mHasItem = 1;
+            mVisibleTimer = mArea->mVisibleTime;
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mEfp, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mEfp, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         }
         break;
     case 3:
-        mUnk11C = state;
-        mUnk150 = mUnk144->mUnk828 - mUnk144->mUnk82C * mUnk160;
-        mUnk168 = 1;
+        mItemState = state;
+        mTakeTimer = mArea->mTakeTime - mArea->mTakeTimeSub * mTakenNum;
+        mHasItem = 1;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mEfpItem, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpItem, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         break;
     case 4:
-        mUnk11C = state;
-        mUnk168 = 0;
+        mItemState = state;
+        mHasItem = 0;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
@@ -467,11 +467,11 @@ void RandomItem::SetState(int state) {
 }
 
 int RandomItem::ChoosePoint() {
-    mUnk154.Set(0.0f, 0.0f, 0.0f);
-    if (mUnk144 == 0 || PlayerManager::instance_ == 0 || GameTask::instance_ == 0) {
+    mItemPosition.Set(0.0f, 0.0f, 0.0f);
+    if (mArea == 0 || PlayerManager::instance_ == 0 || GameTask::instance_ == 0) {
         return 0;
     }
-    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
+    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
     if (table == 0) {
         return 0;
     }
@@ -484,10 +484,10 @@ int RandomItem::ChoosePoint() {
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::static_vector<const gs::MovePoint*, 512> points;
-    for (unsigned int i = 0; i < mUnk144->mUnk14.size(); i++) {
-        const gs::MovePoint* point = mUnk144->mUnk14[i];
+    for (unsigned int i = 0; i < mArea->mMovePoints.size(); i++) {
+        const gs::MovePoint* point = mArea->mMovePoints[i];
         float squareDistance = (point->mPosition - player->mPosition).GetSquareLength();
-        float range = mUnk144->mUnk818;
+        float range = mArea->mAppearDistance;
         if ((0.5f * range) * (0.5f * range) < squareDistance && squareDistance < range * range) {
             if (IsVisible(player->mPosition + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPosition, 0.5f * point->mRadius)) {
                 points.push_back(point);
@@ -495,14 +495,14 @@ int RandomItem::ChoosePoint() {
         }
     }
     if (!points.empty()) {
-        mUnk154 = points[rand() % points.size()]->mPosition;
+        mItemPosition = points[rand() % points.size()]->mPosition;
         return 1;
     }
     return 0;
 }
 
 int RandomItem::HasUnseenItem() const {
-    if (mUnk11C == 2 && mUnk168 != 0) {
+    if (mItemState == 2 && mHasItem != 0) {
         return 1;
     }
     return 0;

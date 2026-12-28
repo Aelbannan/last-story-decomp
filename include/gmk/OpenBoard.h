@@ -9,6 +9,8 @@
 namespace gmk {
 
 // sizeof 0x580 (allocation in 0x8042B56C). Vtable 0x8078E770.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class OpenBoard : public GimmickCommon {
 public:
     // Linear interpolator (0x8042B60C, 0x8042B898, 0x8042BBA4), same layout as SongManager::Interpolator.
@@ -102,7 +104,7 @@ public:
         : GimmickCommon(parent, id, no),
           mModel(8, 0x20),
           mOpenDistance(50.0f),
-          mUnk55C(0.0f),
+          mOpenFrame(0.0f),
           mUnk57C(0.0f) {
         mState = 0;
     }
@@ -122,12 +124,12 @@ public:
     static OpenBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042B56C
 
 private:
-    atn::Model mModel;            // +0xF4
-    atn::ColliObject mColli;      // +0x4C4
-    atn::EfpFile mEfp;            // +0x54C
-    float mOpenDistance;          // +0x558
-    Interpolator<float> mUnk55C;  // +0x55C
-    float mUnk57C;                // +0x57C
+    atn::Model mModel;               // +0xF4
+    atn::ColliObject mColli;         // +0x4C4
+    atn::EfpFile mEfp;               // +0x54C
+    float mOpenDistance;             // +0x558
+    Interpolator<float> mOpenFrame;  // +0x55C
+    float mUnk57C;                   // +0x57C
 };
 
 }  // namespace gmk

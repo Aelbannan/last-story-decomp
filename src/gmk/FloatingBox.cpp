@@ -26,12 +26,12 @@ FloatingBox* FloatingBox::SetTask(atn::Task* parent, int id, int no) {
 FloatingBox::FloatingBox(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mUnk848(1.0f),
-      mUnk84C(0.0f),
-      mUnk850(0.0f),
+      mMaxAmplitude(1.0f),
+      mAmplitude(0.0f),
+      mWaveAngle(0.0f),
       mUnk878(0.0f) {
     mState = 0;
-    mUnk854.clear();
+    mRidingCharas.clear();
 }
 
 FloatingBox::~FloatingBox() {}
@@ -75,7 +75,7 @@ void FloatingBox::Slot8() {
     mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotionFrame(0, 0.0f);
-    mUnk83C = mPosition;
+    mBasePosition = mPosition;
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -108,10 +108,10 @@ void FloatingBox::LoopExecute() {
     }
     halfSize.z = 1.1f * (dz / 2.0f);
 
-    if (mUnk84C > 0.0f) {
-        mUnk84C -= 0.01f;
+    if (mAmplitude > 0.0f) {
+        mAmplitude -= 0.01f;
     }
-    mUnk850 -= atn::math::DegreeToRadian(10.0f);
+    mWaveAngle -= atn::math::DegreeToRadian(10.0f);
 
     for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
         bool hit = false;
@@ -124,31 +124,31 @@ void FloatingBox::LoopExecute() {
             }
         }
         bool found = false;
-        for (CharaTask** it = mUnk854.begin(); it != mUnk854.end(); it++) {
+        for (CharaTask** it = mRidingCharas.begin(); it != mRidingCharas.end(); it++) {
             if (*it == player) {
                 found = true;
                 if (!hit) {
-                    mUnk854.erase(it);
+                    mRidingCharas.erase(it);
                 }
                 break;
             }
         }
         if (hit) {
             if (!found) {
-                mUnk84C = mUnk848;
-                mUnk854.push_back(player);
+                mAmplitude = mMaxAmplitude;
+                mRidingCharas.push_back(player);
             }
             if (player->GetInertia() > 0.5f) {
-                mUnk84C = mUnk848;
+                mAmplitude = mMaxAmplitude;
             }
         }
     }
 
-    if (mUnk84C <= 0.0f) {
-        mUnk850 = 0.0f;
+    if (mAmplitude <= 0.0f) {
+        mWaveAngle = 0.0f;
     }
-    mPosition = mUnk83C;
-    mPosition.y += mUnk84C * atn::math::Sin(mUnk850);
+    mPosition = mBasePosition;
+    mPosition.y += mAmplitude * atn::math::Sin(mWaveAngle);
     mColli.SetBox(mPosition, mRotation, halfSize);
 
     if (GetCurrentModel() != 0) {

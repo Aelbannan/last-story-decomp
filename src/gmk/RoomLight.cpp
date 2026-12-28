@@ -21,15 +21,15 @@ static void fn_8041FED8(MapArea* area, void* data) {
 
 RoomLight::RoomLight(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mUnkF4(0.0f),
-      mUnkF8(0),
+      mChangeTime(0.0f),
+      mTimer(0),
       mMaxSize(0.0f, 0.0f),
       mDefSize(0.0f, 0.0f) {
     mState = 0;
-    mUnkFC.mLight.mCenter = atn::Vector2(0.0f, 0.0f);
-    mUnkFC.mLight.mSize = atn::Vector2(0.0f, 0.0f);
-    mUnkFC.mLight.mBlendMode = 0;
-    mUnkFC.mUnk50 = -1;
+    mLightParam.mLight.mCenter = atn::Vector2(0.0f, 0.0f);
+    mLightParam.mLight.mSize = atn::Vector2(0.0f, 0.0f);
+    mLightParam.mLight.mBlendMode = 0;
+    mLightParam.mUnk50 = -1;
 }
 
 RoomLight* RoomLight::SetTask(atn::Task* parent, int id, int no) {
@@ -52,13 +52,13 @@ bool RoomLight::Query() {
 }
 
 void RoomLight::Slot8() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mUnkFC.mLight);
-    atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mUnkFC.mUnk50;
-    MapManager::instance_->ForEachArea(fn_8041FED8, &mUnkFC);
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLightParam.mLight);
+    atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mUnk50;
+    MapManager::instance_->ForEachArea(fn_8041FED8, &mLightParam);
     if (mLocData == 0) {
-        mUnkF8 = 0;
+        mTimer = 0;
     } else {
-        mUnkF8 = (int)mUnkF4;
+        mTimer = (int)mChangeTime;
     }
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
@@ -71,36 +71,36 @@ void RoomLight::LoopExecute() {
     float rate = 0.0f;
     atn::Vector2 size(0.0f, 0.0f);
     if (mState == 1) {
-        if (mUnkF8 > 0) {
-            mUnkF8--;
+        if (mTimer > 0) {
+            mTimer--;
         }
-        if (mUnkF4 > 0.0f) {
-            rate = (float)mUnkF8 / mUnkF4;
+        if (mChangeTime > 0.0f) {
+            rate = (float)mTimer / mChangeTime;
         } else {
             rate = 0.0f;
         }
         size = mDefSize;
     } else if (mState == 2) {
-        if ((float)mUnkF8 < mUnkF4) {
-            mUnkF8++;
+        if ((float)mTimer < mChangeTime) {
+            mTimer++;
         }
-        if (mUnkF4 > 0.0f) {
-            rate = (float)mUnkF8 / mUnkF4;
+        if (mChangeTime > 0.0f) {
+            rate = (float)mTimer / mChangeTime;
         } else {
             rate = 1.0f;
         }
         size = mDefSize;
     }
-    mUnkFC.mLight.mCenter.x = mPosition.x;
-    mUnkFC.mLight.mCenter.y = mPosition.z;
-    mUnkFC.mLight.mSize = atn::Lerp(size, mMaxSize, rate);
-    mUnkFC.mLight.Update();
+    mLightParam.mLight.mCenter.x = mPosition.x;
+    mLightParam.mLight.mCenter.y = mPosition.z;
+    mLightParam.mLight.mSize = atn::Lerp(size, mMaxSize, rate);
+    mLightParam.mLight.Update();
 }
 
 void RoomLight::Draw() {}
 
 bool RoomLight::Slot5() {
-    return mUnkFC.mLight.IsLoading();
+    return mLightParam.mLight.IsLoading();
 }
 
 void RoomLight::Slot6() {
@@ -109,14 +109,14 @@ void RoomLight::Slot6() {
         char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "TEXTURE") == 0) {
-                mUnkFC.mLight.LoadTexture(csv.GetNextCell());
+                mLightParam.mLight.LoadTexture(csv.GetNextCell());
                 if (strcmp(csv.GetNextCell(), "WRAP_RELEAT") == 0) {
-                    atn::Texture& tex = mUnkFC.mLight.mTextures[0];
+                    atn::Texture& tex = mLightParam.mLight.mTextures[0];
                     tex.mWrapS = 1;
                     tex.mWrapT = 1;
                 }
             } else if (strcmp(token, "PARAM") == 0) {
-                mUnkF4 = atn::atof(csv.GetNextCell());
+                mChangeTime = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "SIZE") == 0) {
                 mMaxSize.x = atn::atof(csv.GetNextCell());
                 mMaxSize.y = atn::atof(csv.GetNextCell());
@@ -124,37 +124,37 @@ void RoomLight::Slot6() {
                 mDefSize.x = atn::atof(csv.GetNextCell());
                 mDefSize.y = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "MUL") == 0) {
-                mUnkFC.mLight.mBlendMode = 0;
+                mLightParam.mLight.mBlendMode = 0;
             } else if (strcmp(token, "MUL2") == 0) {
-                mUnkFC.mLight.mBlendMode = 1;
+                mLightParam.mLight.mBlendMode = 1;
             } else if (strcmp(token, "MUL4") == 0) {
-                mUnkFC.mLight.mBlendMode = 2;
+                mLightParam.mLight.mBlendMode = 2;
             } else if (strcmp(token, "ADD") == 0) {
-                mUnkFC.mLight.mBlendMode = 3;
+                mLightParam.mLight.mBlendMode = 3;
             } else if (strcmp(token, "ADDBIAS") == 0) {
-                mUnkFC.mLight.mBlendMode = 4;
+                mLightParam.mLight.mBlendMode = 4;
             } else if (strcmp(token, "SUB") == 0) {
-                mUnkFC.mLight.mBlendMode = 5;
+                mLightParam.mLight.mBlendMode = 5;
             } else if (strcmp(token, "SUBBIAS") == 0) {
-                mUnkFC.mLight.mBlendMode = 6;
+                mLightParam.mLight.mBlendMode = 6;
             } else if (strcmp(token, "DIRECTION") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());
                 float z = atn::atof(csv.GetNextCell());
                 if (atn::Vector3(x, y, z).GetSquareLength() > 0.0001f) {
-                    mUnkFC.mLight.mDirection = atn::Vector3(x, y, z).GetNormalize();
+                    mLightParam.mLight.mDirection = atn::Vector3(x, y, z).GetNormalize();
                 } else {
-                    mUnkFC.mLight.mDirection = atn::constant::VEC3_ZERO;
+                    mLightParam.mLight.mDirection = atn::constant::VEC3_ZERO;
                 }
             } else if (strcmp(token, "ROT") == 0) {
-                mUnkFC.mLight.mAngle = atn::atof(csv.GetNextCell());
-                mUnkFC.mLight.mAngleSpeed = atn::atof(csv.GetNextCell());
+                mLightParam.mLight.mAngle = atn::atof(csv.GetNextCell());
+                mLightParam.mLight.mAngleSpeed = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "SPEED") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());
-                mUnkFC.mLight.mSpeed = atn::Vector2(x, y);
+                mLightParam.mLight.mSpeed = atn::Vector2(x, y);
             } else if (strcmp(token, "BACKGROUND") == 0) {
-                mUnkFC.mUnk50 = 2;
+                mLightParam.mUnk50 = 2;
             }
         }
     } while (csv.NextLine());

@@ -8,10 +8,12 @@
 namespace gmk {
 
 // sizeof 0x100 (allocation in 0x8041B970). Vtable 0x8078DD20.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class BulletPoint : public GimmickCommon {
 public:
     BulletPoint(atn::Task* parent, const gs::GimmickPoint* point)
-        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mUnkF8(0) {
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mShootTimer(0) {
         mState = 0;
         mLoadState = 3;
     }
@@ -27,7 +29,7 @@ public:
 
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
-    int mUnkF8;                      // +0xF8
+    int mShootTimer;                 // +0xF8
     unsigned char mUnkFC[4];         // +0xFC, unknown
 };
 

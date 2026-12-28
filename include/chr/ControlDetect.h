@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x807802C0.
 class ControlDetect : public ControlBase {
 public:
@@ -14,7 +16,7 @@ public:
     virtual bool VFunc13();  // slot 13, 0x801B0D00
 
 private:
-    int mUnk08;  // +0x08
+    int mTimer;  // +0x08
 };
 
 // Vtable 0x80780248.

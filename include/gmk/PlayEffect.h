@@ -7,10 +7,12 @@
 
 namespace gmk {
 
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class PlayEffect : public GimmickCommon {
 public:
     PlayEffect(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mFieldF4(0), mField170(1), mModel(0) {
+        : GimmickCommon(parent, id, no), mIsOn(0), mInitState(1), mModel(0) {
         mState = 0;
     }
     virtual ~PlayEffect();
@@ -28,11 +30,11 @@ public:
 private:
     void UpdateEffect(int mode);
 
-    int mFieldF4;                    // +0xF4
+    int mIsOn;                       // +0xF4
     PlayEffectElem mItems[2];         // +0xF8
     atn::SoundHandle mSound;         // +0x168
-    unsigned int mFlags16C;          // +0x16C, 1: EFF_REFLECT; not set by the constructor
-    int mField170;                   // +0x170
+    unsigned int mEffectFlags;       // +0x16C, 1: EFF_REFLECT; not set by the constructor, csv FLAG
+    int mInitState;                  // +0x170, csv INIT
     atn::Model* mModel;              // +0x174
 };
 

@@ -10,20 +10,22 @@
 namespace gmk {
 
 // sizeof 0x348 (allocation in 0x80435CE4). Vtable 0x8078EED8.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class SavePoint : public GimmickCommon {
 public:
     SavePoint(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(9),
           mUnk32C(1),
-          mUnk330(30.0f),
-          mUnk334(0.0f),
+          mNearRadius(30.0f),
+          mNearTimer(0.0f),
           mPoint(0),
-          mUnk33C(1),
-          mUnk340(0) {
+          mIsEnabled(1),
+          mIsTargeted(0) {
         mState = 0;
-        mUnkE8 = 6;
-        mUnkEC = 15;
+        mHelpAction = 6;
+        mHelpGimmickAction = 15;
     }
     virtual ~SavePoint();
     virtual bool Query();
@@ -49,11 +51,11 @@ private:
     atn::ModelBase mModel;           // +0xF4
     atn::EfpFile mEfp[3];            // +0x308
     int mUnk32C;                     // +0x32C
-    float mUnk330;                   // +0x330
-    float mUnk334;                   // +0x334
+    float mNearRadius;               // +0x330
+    float mNearTimer;                // +0x334
     const gs::GimmickPoint* mPoint;  // +0x338, only set by the SetTask that takes a point
-    int mUnk33C;                     // +0x33C
-    int mUnk340;                     // +0x340
+    int mIsEnabled;                  // +0x33C
+    int mIsTargeted;                 // +0x340
     unsigned char mUnk344[4];        // +0x344, unknown
 };
 

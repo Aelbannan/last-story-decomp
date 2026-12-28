@@ -6,6 +6,8 @@
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077DB68.
 class ControlCdnStone : public ControlBase {
 public:
@@ -14,10 +16,10 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8018F254
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    int mUnk20;           // +0x20, counter
-    int mUnk24;           // +0x24
+    atn::Vector3 mOffset;  // +0x08, shown as mStoneOffset of the owner
+    atn::Vector3 mShake;   // +0x14, x and z: direction of the shake, y: frames that are left of it
+    int mTimer;            // +0x20, frames until the end; shaking the lever takes 14 off
+    int mUnk24;            // +0x24
 };
 
 // Vtable 0x8077DAF0.
@@ -55,7 +57,7 @@ public:
     virtual void VFunc05();  // slot 5, 0x80190844
 
 private:
-    int mUnk08;  // +0x08
+    int mTeam;   // +0x08
     int mUnk0C;  // +0x0C, selects condition 0x10000 instead of 0x100
 };
 
@@ -89,11 +91,11 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191828
 
 private:
-    int mUnk08;           // +0x08
-    float mUnk0C;         // +0x0C
-    int mUnk10;           // +0x10
-    atn::Vector3 mUnk14;  // +0x14
-    atn::Vector3 mUnk20;  // +0x20
+    int mStep;                    // +0x08
+    float mTimer;                 // +0x0C
+    int mLong;                    // +0x10, the longer time of a skill with flag 0x200
+    atn::Vector3 mPushDirection;  // +0x14
+    atn::Vector3 mRotation;       // +0x20
 };
 
 // Vtable 0x8077D7A8.
@@ -113,8 +115,8 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191FF8
 
 private:
-    int mUnk08;    // +0x08, step: 0, 1
-    float mUnk0C;  // +0x0C, timer, starts at 210
+    int mStep;     // +0x08, step: 0, 1
+    float mTimer;  // +0x0C, timer, starts at 210
     int mUnk10;    // +0x10
 };
 

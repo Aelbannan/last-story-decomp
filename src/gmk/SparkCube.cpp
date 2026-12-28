@@ -36,12 +36,12 @@ SparkCube::SparkCube(atn::Task* parent, int id, int no)
       mHasSparkModel(0),
       mColli(),
       mSkillId(0),
-      mUnk990(),
-      mUnk998(0) {
+      mMatAlpha(),
+      mIsHidden(0) {
     mState = 0;
     for (int i = 0; i < 5; i++) {
-        mUnk964[i] = 0.0f;
-        mUnk978[i] = 0.0f;
+        mStateChangeFrame[i] = 0.0f;
+        mStateChangeFrameRand[i] = 0.0f;
     }
 }
 
@@ -56,9 +56,9 @@ bool SparkCube::Query() {
         if (mId == 48000) {
             mColli.SetAttribute(0xF8);
         } else {
-            mUnk990.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
+            mMatAlpha.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
             for (int i = 0; i < mModelSpark.mLod[0].mChunk->mMaterialCount; i++) {
-                mUnk990[i].SetMaterial(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
+                mMatAlpha[i].SetMaterial(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
             }
         }
         return true;
@@ -83,11 +83,11 @@ void SparkCube::LoopExecute() {
         Slot8();
     }
     int nextState = -1;
-    mUnk920 += atn::RenderConfig::instance_->GetFrameStep();
+    mStateFrame += atn::RenderConfig::instance_->GetFrameStep();
     switch (mState) {
     case 2:
     case 3:
-        if (mUnk920 > mUnk924) {
+        if (mStateFrame > mStateTime) {
             nextState = mState + 1;
         }
         break;
@@ -111,16 +111,16 @@ void SparkCube::LoopExecute() {
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
     mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
     if (mState >= 3) {
-        for (unsigned int i = 0; i < mUnk990.size(); i++) {
-            mUnk990[i].Update(&mModelSpark);
+        for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
+            mMatAlpha[i].Update(&mModelSpark);
         }
         if (mState == 3) {
-            mUnk998 = mModelSpark.GetMotionFrame(0) > 60.0f;
+            mIsHidden = mModelSpark.GetMotionFrame(0) > 60.0f;
         } else {
-            mUnk998 = mModelSpark.GetMotionFrame(0) < 30.0f;
+            mIsHidden = mModelSpark.GetMotionFrame(0) < 30.0f;
         }
     } else {
-        mUnk998 = 0;
+        mIsHidden = 0;
     }
 }
 
@@ -130,7 +130,7 @@ void SparkCube::Draw() {
             mModelSpark.GetMotionFrame(0) >= mModelSpark.GetMotionEndFrame(0)) {
             return;
         }
-        if (mUnk998 != 0) {
+        if (mIsHidden != 0) {
             return;
         }
         if (GetCurrentModel() != 0) {
@@ -189,8 +189,8 @@ void SparkCube::Slot6() {
             mEfp[index].LoadRequest(name);
         } else if (strcmp(token, "STATE_CHANGE_FRAME") == 0) {
             int index = atoi(csv.GetNextCell());
-            mUnk964[index] = atn::atof(csv.GetNextCell());
-            mUnk978[index] = atn::atof(csv.GetNextCell());
+            mStateChangeFrame[index] = atn::atof(csv.GetNextCell());
+            mStateChangeFrameRand[index] = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "SKILL") == 0) {
             mSkillId = atoi(csv.GetNextCell());
         }
@@ -201,7 +201,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    mUnk920 = 0.0f;
+    mStateFrame = 0.0f;
     mState = param->mState;
     if (mState < 0 || mState > 4) {
         mState = 0;
@@ -227,7 +227,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
-        mUnk924 = mUnk964[mState] + mUnk978[mState] * RANDOM_RATE();
+        mStateTime = mStateChangeFrame[mState] + mStateChangeFrameRand[mState] * RANDOM_RATE();
         mVisible = 1;
         mColli.SetFlags(1);
         break;
@@ -240,8 +240,8 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         if (model != 0 && model->GetMotion(1) != 0) {
             model->SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
             mVisible = 1;
-            for (unsigned int i = 0; i < mUnk990.size(); i++) {
-                mUnk990[i].mUnk18 = 0;
+            for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
+                mMatAlpha[i].mIsInverse = 0;
             }
         }
         BattleTask* battle = BattleTask::instance_;
@@ -250,7 +250,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
                             atn::GetTranslation(mModel.mPose.mMtx), atn::Vector3(0.0f, 0.0f, 0.0f),
                             0.0f, 0, 30, -1, -1, 1.0f);
         }
-        mUnk924 = mUnk964[mState] + mUnk978[mState] * RANDOM_RATE();
+        mStateTime = mStateChangeFrame[mState] + mStateChangeFrameRand[mState] * RANDOM_RATE();
         mColli.ClearFlags(1);
         break;
     }
@@ -263,8 +263,8 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         if (model != 0 && model->GetMotion(0) != 0) {
             model->SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
             model->SetMotionFrame(0, 1.0f);
-            for (unsigned int i = 0; i < mUnk990.size(); i++) {
-                mUnk990[i].mUnk18 = 1;
+            for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
+                mMatAlpha[i].mIsInverse = 1;
             }
         }
         mVisible = 1;
@@ -284,19 +284,19 @@ int SparkCube::Slot15(GimmickDamageParam* param) {
         return 0;
     }
     if (mId != 48000) {
-        if (param->mUnk28 == 0 ||
-            (param->mUnk28->mType != 2 && lbl_8087F610 == 0)) {
+        if (param->mAttacker == 0 ||
+            (param->mAttacker->mType != 2 && lbl_8087F610 == 0)) {
             return 0;
         }
-        if (param->mUnk2C != 0) {
-            if ((param->mUnk2C->mId >= 1933 && param->mUnk2C->mId <= 1935) ||
-                param->mUnk2C->mId == 1925) {
+        if (param->mSkill != 0) {
+            if ((param->mSkill->mId >= 1933 && param->mSkill->mId <= 1935) ||
+                param->mSkill->mId == 1925) {
                 return 0;
             }
-            if ((param->mUnk2C->mFlags & 0x2000000) == 0x2000000) {
+            if ((param->mSkill->mFlags & 0x2000000) == 0x2000000) {
                 return 0;
             }
-            if (param->mUnk2C->mEffect.mPower < 2) {
+            if (param->mSkill->mEffect.mPower < 2) {
                 return 0;
             }
         }

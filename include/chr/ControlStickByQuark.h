@@ -12,6 +12,8 @@ class EnemyQuarkStand;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Vtable 0x8077ED08.
 class ControlStickByQuark : public ControlBase {
 public:
@@ -19,15 +21,15 @@ public:
     virtual int VFunc01();  // slot 1, 0x80192948
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80193074
     virtual void VFunc05();  // slot 5, 0x8019355C
-    void fn_80192FB4();  // 0x80192FB4, called by EnemyQuarkStand at 0x8034B8CC
+    void StartStrike();  // 0x80192FB4, called by EnemyQuarkStand at 0x8034B8CC
 
 
 private:
-    EnemyQuarkStand* mUnk08;  // +0x08, who holds the owner
-    bool mUnk0C;              // +0x0C, the owner got free
-    bool mUnk0D;              // +0x0D, the hit has started
-    bool mUnk0E;              // +0x0E, the owner is thrown off
-    int mUnk10;               // +0x10, button presses left until the owner gets free
+    EnemyQuarkStand* mQuark;  // +0x08, who holds the owner
+    bool mEscaped;            // +0x0C, the owner got free
+    bool mStruck;             // +0x0D, the hit has started
+    bool mThrownOff;          // +0x0E, the owner is thrown off
+    int mRestSwingCount;      // +0x10, swings of the lever left until the owner gets free
 };
 
 // Vtable 0x8077EC90.
@@ -40,12 +42,12 @@ private:
     bool CanRepeat() const;                                                  // inlined in VFunc01, name descriptive
     void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
 
-    atn::Vector3 mUnk08;  // +0x08, movement per frame of the approach
-    float mUnk14;         // +0x14, turn per frame of the approach
-    CharaTask* mUnk18;    // +0x18, target
-    int mUnk1C;           // +0x1C, can the thrust be repeated
-    int mUnk20;           // +0x20, how often it was repeated
-    int mUnk24;           // +0x24, the motion runs backwards for another thrust
+    atn::Vector3 mApproachMove;  // +0x08, movement per frame of the approach
+    float mApproachTurn;         // +0x14, turn per frame of the approach
+    CharaTask* mTarget;          // +0x18, target
+    int mRepeatable;             // +0x1C, can the thrust be repeated
+    int mRepeatCount;            // +0x20, how often it was repeated
+    int mRewinding;              // +0x24, the motion runs backwards for another thrust
 };
 
 // Vtable 0x8077EC18.
@@ -57,9 +59,9 @@ public:
 private:
     void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
 
-    atn::Vector3 mUnk08;  // +0x08, movement per frame to the target
-    atn::Vector3 mUnk14;  // +0x14, movement per frame back
-    int mUnk20;           // +0x20, not used (size from 0x8016C1E0)
+    atn::Vector3 mApproachMove;  // +0x08, movement per frame to the target
+    atn::Vector3 mReturnMove;    // +0x14, movement per frame back
+    int mUnk20;                  // +0x20, not used (size from 0x8016C1E0)
 };
 
 // Vtable 0x8077EBA0.
@@ -72,11 +74,11 @@ public:
 private:
     void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
 
-    atn::Vector3 mUnk08;  // +0x08, start of the thrust
-    atn::Vector3 mUnk14;  // +0x14, target
-    atn::Vector3 mUnk20;  // +0x20, position after the thrust
-    atn::Vector3 mUnk2C;  // +0x2C, direction at the end of the approach
-    atn::Vector3 mUnk38;  // +0x38, direction at its start
+    atn::Vector3 mStartPosition;   // +0x08, start of the thrust
+    atn::Vector3 mTargetPosition;  // +0x14, target
+    atn::Vector3 mEndPosition;     // +0x20, position after the thrust
+    atn::Vector3 mStartDirection;  // +0x2C, direction at the start of the approach
+    atn::Vector3 mEndDirection;    // +0x38, direction at its end
 };
 
 // Vtable 0x8077EB28.
@@ -85,18 +87,18 @@ public:
     ControlThrustForQuarkStand(CharaTask* owner, CharaTask* target, int kind);  // 0x80194E2C
     virtual int VFunc01();  // slot 1, 0x801953B8
     virtual void VFunc05();  // slot 5, 0x801957D4
-    virtual int VFunc19() { return mUnk28; }  // slot 19, 0x801A0420
+    virtual int VFunc19() { return mHitDone; }  // slot 19, 0x801A0420
 
 private:
     void Hit(const db::Skill* skill, const atn::Vector3& position,
              const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
 
-    CharaTask* mUnk08;    // +0x08, target
-    int mUnk0C;           // +0x0C, 2 selects the slow motion variant
-    atn::Vector3 mUnk10;  // +0x10, position at the end of the approach
-    atn::Vector3 mUnk1C;  // +0x1C, position at its start
-    int mUnk28;           // +0x28, set when the hit is done
-    atn::Vector3 mUnk2C;  // +0x2C, movement per frame after the hit
+    CharaTask* mUnk08;            // +0x08, target
+    int mKind;                    // +0x0C, 2 selects the slow motion variant
+    atn::Vector3 mGoalPosition;   // +0x10, position at the end of the approach
+    atn::Vector3 mStartPosition;  // +0x1C, position at its start
+    int mHitDone;                 // +0x28, set when the hit is done
+    atn::Vector3 mMoveDirection;  // +0x2C, movement per frame after the hit
 };
 
 // Vtable 0x8077EAB0.
@@ -108,17 +110,17 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801963F4
     virtual void VFunc05();  // slot 5, 0x8019640C
     virtual void VFunc14();  // slot 14, 0x80196408
-    virtual int VFunc19() { return mUnk38; }  // slot 19, 0x801A0418
+    virtual int VFunc19() { return mHitDone; }  // slot 19, 0x801A0418
 
 private:
-    CharaTask* mUnk08;    // +0x08, target
-    int mUnk0C;           // +0x0C, not recovered
-    atn::Vector3 mUnk10;  // +0x10
-    atn::Vector3 mUnk1C;  // +0x1C, goal of the movement
-    atn::Vector3 mUnk28;  // +0x28, start of the movement
-    float mUnk34;         // +0x34, timer
-    bool mUnk38;          // +0x38, set when the hit is done
-    bool mUnk39;          // +0x39, set when the way back is known
+    CharaTask* mTarget;           // +0x08, target
+    int mUnk0C;                   // +0x0C, not recovered
+    atn::Vector3 mUnk10;          // +0x10
+    atn::Vector3 mGoalPosition;   // +0x1C, goal of the movement
+    atn::Vector3 mStartPosition;  // +0x28, start of the movement
+    float mUnk34;                 // +0x34, timer
+    bool mHitDone;                // +0x38, set when the hit is done
+    bool mReturnStarted;          // +0x39, set when the way back is known
 };
 
 // Vtable 0x8077EA38.
@@ -130,12 +132,12 @@ public:
 private:
     void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
 
-    atn::Vector3 mUnk08;  // +0x08, position at the end of the approach
-    atn::Vector3 mUnk14;  // +0x14, position at its start
-    float mUnk20;         // +0x20, direction to turn to
-    CharaTask* mUnk24;    // +0x24, the control ends early when this one is dead
-    int mUnk28;           // +0x28, skill id of the hit
-    bool mUnk2C;          // +0x2C, set when the hit is done
+    atn::Vector3 mGoalPosition;   // +0x08, position at the end of the approach
+    atn::Vector3 mStartPosition;  // +0x14, position at its start
+    float mGoalAngle;             // +0x20, direction to turn to
+    CharaTask* mTarget;           // +0x24, the control ends early when this one is dead
+    int mSkillId;                 // +0x28, skill id of the hit
+    bool mHitDone;                // +0x2C, set when the hit is done
 };
 
 // Vtable 0x8077E9C0.
@@ -159,12 +161,12 @@ class ControlStickSwordSp : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x80196A98
 
-    int fn_80196C68() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
 
 private:
-    int mUnk08[3];   // +0x08, not recovered
-    Bullet* mUnk14;  // +0x14, ends with the motion
-    int mUnk18;      // +0x18, state
+    int mUnk08[3];    // +0x08, not recovered
+    Bullet* mBullet;  // +0x14, ends with the motion
+    int mStep;        // +0x18, state
 };
 
 // Vtable 0x8077E858.
@@ -175,8 +177,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x80197518
 
 private:
-    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    int mUnk0C;              // +0x0C, button presses left until the owner gets free
+    atn::Matrix3x4* mHoldMatrix;  // +0x08, node that holds the owner
+    int mRestPressCount;          // +0x0C, button presses left until the owner gets free
 };
 
 // Vtable 0x8077E7E0.
@@ -186,7 +188,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801975F4
 
 private:
-    CharaTask* mUnk08;  // +0x08, who holds the owner
+    CharaTask* mHolder;  // +0x08, who holds the owner
 };
 
 // Vtable 0x8077E768.
@@ -198,8 +200,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x80197DC8
 
 private:
-    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    int mUnk0C;              // +0x0C, button presses left until the owner gets free
+    atn::Matrix3x4* mAttachMatrix;  // +0x08, node that holds the owner
+    int mRestPressCount;            // +0x0C, button presses left until the owner gets free
 };
 
 // Vtable 0x8077E6F0.
@@ -224,12 +226,12 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199334
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, target
-    atn::Vector3 mUnk14;  // +0x14, velocity
-    int mUnk20;           // +0x20, timer
-    int mUnk24;           // +0x24, state
-    int mUnk28;           // +0x28, button presses left until the owner recovers
-    int mUnk2C;           // +0x2C, the owner recovers
+    atn::Vector3 mTargetPosition;  // +0x08, target
+    atn::Vector3 mVelocity;        // +0x14, velocity
+    int mTimer;                    // +0x20, timer
+    int mStep;                     // +0x24, state
+    int mRestSwingCount;           // +0x28, swings of the lever left until the owner recovers
+    int mRecover;                  // +0x2C, the owner recovers
 };
 
 // Vtable 0x8077E588.
@@ -241,8 +243,8 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
 
 private:
-    atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
-    int mUnk0C;              // +0x0C
+    atn::Matrix3x4* mAttachMatrix;  // +0x08, stored in the owner while thrown
+    int mTimer;                     // +0x0C
 };
 
 // Vtable 0x8077E510.
@@ -254,8 +256,8 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019A020
 
 private:
-    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    atn::Vector3 mUnk0C;     // +0x0C
+    atn::Matrix3x4* mAttachMatrix;  // +0x08, node that holds the owner
+    atn::Vector3 mVelocity;         // +0x0C
 };
 
 // Vtable 0x8077E498.
@@ -265,9 +267,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x8019A524
 
 private:
-    CharaTask* mUnk08;             // +0x08
-    const atn::Matrix3x4* mUnk0C;  // +0x0C, node of mUnk08 that holds the owner
-    int mUnk10[3];                 // +0x10, no access seen; sizeof 0x1C (operator new before 0x80249720)
+    CharaTask* mHolder;                 // +0x08
+    const atn::Matrix3x4* mHoldMatrix;  // +0x0C, node of mHolder that holds the owner
+    int mUnk10[3];                      // +0x10, no access seen; sizeof 0x1C (operator new before 0x80249720)
 };
 
 // Vtable 0x8077E420.
@@ -278,9 +280,9 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019AC60
 
 private:
-    const db::Skill* mUnk08;  // +0x08
-    atn::Vector3 mUnk0C;      // +0x0C, target
-    atn::Vector3 mUnk18;      // +0x18; sizeof 0x24 (operator new before 0x80249AFC)
+    const db::Skill* mSkill;       // +0x08
+    atn::Vector3 mTargetPosition;  // +0x0C, target
+    atn::Vector3 mDirection;       // +0x18; sizeof 0x24 (operator new before 0x80249AFC)
 };
 
 // Vtable 0x8077E3A8.
@@ -304,12 +306,12 @@ public:
     virtual void VFunc05();  // slot 5, 0x8019BA08
 
 private:
-    int mUnk08;               // +0x08, state
-    CharaTask* mUnk0C;        // +0x0C, who has caught the owner
-    atn::Vector3 mUnk10;      // +0x10, direction of the movement
-    int mUnk1C;               // +0x1C, how much is left until the owner gets free
-    atn::SoundHandle mUnk20;  // +0x20
-    int mUnk24;               // +0x24, play a sound
+    int mStep;                    // +0x08, state
+    CharaTask* mUnk0C;            // +0x0C, who has caught the owner
+    atn::Vector3 mPushVelocity;   // +0x10, direction of the movement
+    int mHoldStrength;            // +0x1C, how much is left until the owner gets free
+    atn::SoundHandle mHoldSound;  // +0x20
+    int mPlaySound;               // +0x24, play a sound
 };
 
 // Vtable 0x8077E2B8.
@@ -330,7 +332,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x8019BF8C
 
 private:
-    int mUnk08;  // +0x08, already on the ground
+    int mDead;  // +0x08, already on the ground
 };
 
 // Vtable 0x8077E1C8.
@@ -341,11 +343,11 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019C234
 
 private:
-    int mUnk08;  // +0x08, state
-    int mUnk0C;  // +0x0C, length in frames
-    int mUnk10;  // +0x10, timer
-    int mUnk14;  // +0x14, button presses left until the owner gets free
-    int mUnk18;  // +0x18, skill id
+    int mStep;            // +0x08, state
+    int mHoldTime;        // +0x0C, length in frames
+    int mTime;            // +0x10, timer
+    int mRestSwingCount;  // +0x14, swings of the lever left until the owner gets free
+    int mSkillId;         // +0x18, skill id
 };
 
 // Vtable 0x8077E150.
@@ -355,9 +357,9 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019DA3C
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14, velocity
-    int mUnk20;           // +0x20, timer
+    atn::Vector3 mUnk08;     // +0x08
+    atn::Vector3 mVelocity;  // +0x14, velocity
+    int mUnk20;              // +0x20, timer
 };
 
 // Vtable 0x8077E0D8.
@@ -368,11 +370,11 @@ public:
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019DF0C
 
 private:
-    atn::Vector3 mUnk08;      // +0x08, position in front of the attacker
-    int mUnk14;               // +0x14, button presses left until the owner gets free
-    int mUnk18;               // +0x18, frames until the next damage
-    CharaTask* mUnk1C;        // +0x1C, attacker
-    const db::Skill* mUnk20;  // +0x20
+    atn::Vector3 mGoalPosition;  // +0x08, position in front of the attacker
+    int mRestSwingCount;         // +0x14, swings of the lever left until the owner gets free
+    int mDamageTimer;            // +0x18, frames until the next damage
+    CharaTask* mAttacker;        // +0x1C, attacker
+    const db::Skill* mSkill;     // +0x20
 };
 
 // Vtable 0x8077E060.
@@ -388,15 +390,15 @@ public:
     ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection);  // 0x8019E4F4
     virtual int VFunc01();  // slot 1, 0x8019E670
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EAF0
-    virtual int VFunc10() { return mUnk0C; }  // slot 10, 0x801A0410
+    virtual int VFunc10() { return mPressCount; }  // slot 10, 0x801A0410
 
 private:
-    int mUnk08;           // +0x08, state
-    int mUnk0C;           // +0x0C, counts the button presses
-    atn::Vector3 mUnk10;  // +0x10, start
-    atn::Vector3 mUnk1C;  // +0x1C, goal
-    atn::Vector3 mUnk28;  // +0x28, direction at the start
-    atn::Vector3 mUnk34;  // +0x34, direction at the goal
+    int mStep;                     // +0x08, state
+    int mPressCount;               // +0x0C, counts the button presses
+    atn::Vector3 mStartPosition;   // +0x10, start
+    atn::Vector3 mGoalPosition;    // +0x1C, goal
+    atn::Vector3 mStartDirection;  // +0x28, direction at the start
+    atn::Vector3 mGoalDirection;   // +0x34, direction at the goal
 };
 
 // Vtable 0x8077DF70.
@@ -407,8 +409,8 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EF70
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, centre of the movement
-    atn::Vector3 mUnk14;  // +0x14, start of the movement relative to the centre
+    atn::Vector3 mCenter;       // +0x08, centre of the movement
+    atn::Vector3 mStartOffset;  // +0x14, start of the movement relative to the centre
 };
 
 // Vtable 0x8077DEF8.
@@ -420,8 +422,8 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019F530
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, position
-    atn::Vector3 mUnk14;  // +0x14, direction
+    atn::Vector3 mPosition;   // +0x08, position
+    atn::Vector3 mDirection;  // +0x14, direction
 };
 
 // Vtable 0x8077DE80.
@@ -433,8 +435,8 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019FBE0
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mUnk08;      // +0x08
+    atn::Vector3 mDirection;  // +0x14
 };
 
 // Vtable 0x8077DE08.
@@ -444,14 +446,14 @@ public:
     virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
     virtual int VFunc01();  // slot 1, 0x8019FEC4
 
-    void fn_80319998() { mUnk4C = 1; }  // 0x80319998
+    void RequestEnd() { mEndRequested = 1; }  // 0x80319998
 
 private:
-    atn::Vector3 mUnk08;    // +0x08, direction of the laser
-    atn::Matrix3x4 mUnk14;  // +0x14
-    int mUnk44;             // +0x44, not recovered
-    float mUnk48;           // +0x48, length
-    int mUnk4C;             // +0x4C, end the control
+    atn::Vector3 mDirection;      // +0x08, direction of the laser
+    atn::Matrix3x4 mLaserMatrix;  // +0x14
+    int mUnk44;                   // +0x44, not recovered
+    float mLength;                // +0x48, length
+    int mEndRequested;            // +0x4C, end the control
 };
 
 }  // namespace chr

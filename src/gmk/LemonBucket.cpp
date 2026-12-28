@@ -42,16 +42,16 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
       mRotationRand((float)M_PI / 2.0f),
       mSpeedRand(1.2f),
       mSpeedBase(0.6f),
-      mUnk8CC(0),
-      mUnk8D0(0.0f),
-      mUnk8D4(300.0f) {
+      mIsScattered(0),
+      mScatterFrame(0.0f),
+      mActiveDistance(300.0f) {
     mState = 0;
-    mUnkE8 = 6;
-    mUnkEC = 0;
+    mHelpAction = 6;
+    mHelpGimmickAction = 0;
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
-    mUnkF8.Set(0.0f, 0.0f, 1.0f);
-    mUnkF8.Transform(atn::RotMatrixY(mRotation.y));
+    mDirection.Set(0.0f, 0.0f, 1.0f);
+    mDirection.Transform(atn::RotMatrixY(mRotation.y));
 }
 
 bool LemonBucket::Query() {
@@ -84,8 +84,8 @@ inline void LemonBucket::UpdateAnime() {
 }
 
 inline void LemonBucket::ResetLemons() {
-    if (mUnk8CC != 0) {
-        mUnk8CC = 0;
+    if (mIsScattered != 0) {
+        mIsScattered = 0;
         for (unsigned int i = 0; i < mLemons.size(); i++) {
             mLemons[i]->FreezeTask();
         }
@@ -98,7 +98,7 @@ void LemonBucket::LoopExecute() {
         return;
     }
     atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
-    if (diff.GetSquareLength() > mUnk8D4 * mUnk8D4) {
+    if (diff.GetSquareLength() > mActiveDistance * mActiveDistance) {
         if (mState == 4) {
             Slot8();
         }
@@ -116,7 +116,7 @@ void LemonBucket::LoopExecute() {
             UpdateMotion(GetCurrentModel());
         }
         UpdateAnime();
-        if (mUnk8CC == 0 && mModelAfter.GetMotionFrame(0) >= mUnk8D0) {
+        if (mIsScattered == 0 && mModelAfter.GetMotionFrame(0) >= mScatterFrame) {
             CreateLemon();
         } else if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
             ScriptParam param(4);
@@ -129,10 +129,10 @@ void LemonBucket::LoopExecute() {
 }
 
 void LemonBucket::CreateLemon() {
-    if (mUnk8CC != 0) {
+    if (mIsScattered != 0) {
         return;
     }
-    mUnk8CC = 1;
+    mIsScattered = 1;
     const atn::Matrix3x4* mtx = mModelAfter.GetNodeMatrix("lemon");
     if (mtx == 0) {
         return;
@@ -149,11 +149,11 @@ void LemonBucket::CreateLemon() {
         rot.y = mRotationRand * RANDOM_RATE() - mRotationRand / 2.0f;
         rot.z = mRotationRand * RANDOM_RATE() - mRotationRand / 2.0f;
         float speed = mSpeedBase + mSpeedRand * RANDOM_RATE() - mSpeedRand / 2.0f;
-        atn::Vector3 vel = mUnkF8 * speed;
+        atn::Vector3 vel = mDirection * speed;
         vel.Transform(atn::EulerMatrix(rot));
         mLemons[i]->ScriptTrigger(&param);
         mLemons[i]->SetPosition(pos);
-        mLemons[i]->SetUnk17C(vel);
+        mLemons[i]->SetVelocity(vel);
         mLemons[i]->MeltTask();
     }
 }
@@ -203,8 +203,8 @@ void LemonBucket::Slot6() {
         } else if (strcmp(token, "NODEVIS") == 0) {
             visibleNum++;
         } else if (strcmp(token, "SCATTER") == 0) {
-            mUnk8D0 = atn::atof(csv.GetNextCell());
-            mUnk8D4 = atn::atof(csv.GetNextCell());
+            mScatterFrame = atn::atof(csv.GetNextCell());
+            mActiveDistance = atn::atof(csv.GetNextCell());
             mLemons.Create(atoi(csv.GetNextCell()), MEMORY_TAG_0, "");
             for (unsigned int i = 0; i < mLemons.size(); i++) {
                 mLemons[i] = Lemon::SetTask(this, 30000, i);
@@ -299,7 +299,7 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
                 atn::Vector3 playerDir(0.0f, 0.0f, 1.0f);
                 playerDir.Transform(atn::RotMatrixY(player->mRotation.y));
                 if (playerDir.Dot(diff) >= 0.70710677f) {
-                    return mUnkF8.Dot(-diff) < 0.9659258f;
+                    return mDirection.Dot(-diff) < 0.9659258f;
                 }
             }
         }

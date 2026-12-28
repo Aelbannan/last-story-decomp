@@ -44,7 +44,7 @@ PassBoard* PassBoard::SetTask(atn::Task* parent, int id, int no) {
 }
 
 PassBoard::PassBoard(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mModel(8, 32), mUnk860(0), mUnk920(0.0f) {
+    : GimmickCommon(parent, id, no), mModel(8, 32), mDistanceIndex(0), mUnk920(0.0f) {
     mState = 0;
 }
 
@@ -63,7 +63,7 @@ bool PassBoard::Query() {
                             for (int j = 0; j < locatorSet->GetBuildingNum(); j++) {
                                 MapLocatorInstance* building = locatorSet->GetBuilding(j);
                                 if (building->GetNameCrc() == atn::crc32(entry.mNames[i])) {
-                                    mUnk864[i].mUnk00 = mUnk864[i].mUnk04 = &building->mInstance;
+                                    mBlades[i].mUnk00 = mBlades[i].mUnk04 = &building->mInstance;
                                 }
                             }
                         }
@@ -87,7 +87,7 @@ void PassBoard::Slot8() {
 inline void PassBoard::UpdateColli() {
     atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
     colliPos.Transform(atn::EulerMatrix(mRotation));
-    mColli.SetBox(colliPos, mRotation, mUnk854);
+    mColli.SetBox(colliPos, mRotation, mColliBoxHalfSize);
 }
 
 inline void PassBoard::PlaySE(const atn::Vector3& position) {
@@ -101,20 +101,20 @@ void PassBoard::LoopExecute() {
 
     float minY = 1e16f;
     for (int i = 0; i < 5; i++) {
-        if (mUnk864[i].mUnk04 != 0 && mUnk864[i].mUnk00 != 0) {
-            atn::Vector3 pos = atn::GetTranslation(mUnk864[i].mUnk00->mMtx);
-            pos.Transform(mUnk864[i].mUnk04->mMtx);
+        if (mBlades[i].mUnk04 != 0 && mBlades[i].mUnk00 != 0) {
+            atn::Vector3 pos = atn::GetTranslation(mBlades[i].mUnk00->mMtx);
+            pos.Transform(mBlades[i].mUnk04->mMtx);
             if (fabsf(pos.y) < fabsf(minY)) {
                 minY = pos.y;
             }
         }
     }
 
-    int prevState = mUnk860;
-    mUnk860 = 4;
+    int prevState = mDistanceIndex;
+    mDistanceIndex = 4;
     for (int i = 0; i < 4; i++) {
         if (minY < mDistance[i]) {
-            mUnk860 = i;
+            mDistanceIndex = i;
             if (prevState != i && i == 2) {
                 atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
                 sePos.Transform(atn::EulerMatrix(mRotation));
@@ -125,13 +125,13 @@ void PassBoard::LoopExecute() {
     }
 
     float alpha = 0.0f;
-    if (mUnk860 == 1) {
+    if (mDistanceIndex == 1) {
         float den = mDistance[1] - mDistance[0];
         float num = minY - mDistance[0];
         alpha = num / den;
-    } else if (mUnk860 == 2) {
+    } else if (mDistanceIndex == 2) {
         alpha = 1.0f;
-    } else if (mUnk860 == 3) {
+    } else if (mDistanceIndex == 3) {
         float num = mDistance[3] - minY;
         float den = mDistance[3] - mDistance[2];
         alpha = num / den;
@@ -149,7 +149,7 @@ void PassBoard::LoopExecute() {
     }
 
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
-    if (mUnk860 == 2) {
+    if (mDistanceIndex == 2) {
         UpdateColli();
         mColli.SetFlags(1);
         mColli.SetAttribute(0x4000);
@@ -189,9 +189,9 @@ void PassBoard::Slot6() {
             mUnk848 = atn::atof(csv.GetNextCell());
             mUnk84C = atn::atof(csv.GetNextCell());
             mUnk850 = atn::atof(csv.GetNextCell());
-            mUnk854.x = atn::atof(csv.GetNextCell());
-            mUnk854.y = atn::atof(csv.GetNextCell());
-            mUnk854.z = atn::atof(csv.GetNextCell());
+            mColliBoxHalfSize.x = atn::atof(csv.GetNextCell());
+            mColliBoxHalfSize.y = atn::atof(csv.GetNextCell());
+            mColliBoxHalfSize.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "MATERIAL_NAME") == 0) {
             for (int i = 0; i < 2; i++) {
                 strcpy(mMaterialName[i], csv.GetNextCell());

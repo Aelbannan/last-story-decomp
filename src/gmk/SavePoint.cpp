@@ -54,7 +54,7 @@ void SavePoint::Slot8() {
         return;
     }
     Slot9();
-    fn_803ECBD4(mModel, 1);
+    UpdateModelBase(mModel, 1);
     ScriptParam param(1);
     if (mLocData == 1) {
         param.mState = 0;
@@ -66,23 +66,23 @@ void SavePoint::LoopExecute() {
     if (Config::instance_->mNoSave != 0) {
         return;
     }
-    int prev33C = mUnk33C;
-    mUnk33C = 1;
+    int prev33C = mIsEnabled;
+    mIsEnabled = 1;
     if (mPoint != 0 && mPoint->mUnk7C == 0) {
-        mUnk33C = 0;
+        mIsEnabled = 0;
     }
     if (GameTask::instance_ != 0) {
         if (GameTask::instance_->mState == 8) {
-            mUnk33C = 0;
+            mIsEnabled = 0;
         }
         if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
-            mUnk33C = 0;
+            mIsEnabled = 0;
         }
         if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
-            mUnk33C = 0;
+            mIsEnabled = 0;
         }
     }
-    if (mUnk33C == 0) {
+    if (mIsEnabled == 0) {
         if (atn::EffectManager::instance_ != 0 && atn::EffectManager::instance_->GroupCheck(this, 0) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
@@ -123,35 +123,35 @@ void SavePoint::LoopExecute() {
         } else if (mState >= 1) {
             float sqDist2 = (player->mPosition - mPosition).GetSquareLength();
             if (mState == 1) {
-                if (sqDist2 < mUnk330 * mUnk330) {
+                if (sqDist2 < mNearRadius * mNearRadius) {
                     ScriptParam param(2);
                     ScriptTrigger(&param);
                 }
             } else if (mState == 2) {
-                if (sqDist2 >= mUnk330 * mUnk330) {
-                    mUnk334 -= 1.0f / 45.0f;
+                if (sqDist2 >= mNearRadius * mNearRadius) {
+                    mNearTimer -= 1.0f / 45.0f;
                 }
-                if (mUnk334 <= 0.0f) {
+                if (mNearTimer <= 0.0f) {
                     ScriptParam param(1);
                     ScriptTrigger(&param);
                 }
             }
             if (sqDist2 < 20.0f * 20.0f && GameTask::instance_ != 0 &&
                 GameTask::instance_->FindUsableGimmick() == this) {
-                if (mUnk340 == 0) {
-                    mUnk340 = 1;
+                if (mIsTargeted == 0) {
+                    mIsTargeted = 1;
                     atn::SE::Play("SE_UICOM_024", 1.0f, 0, -1);
                 }
-            } else if (mUnk340 != 0) {
-                mUnk340 = 0;
+            } else if (mIsTargeted != 0) {
+                mIsTargeted = 0;
             }
         }
     }
-    fn_803ECBD4(mModel, 1);
+    UpdateModelBase(mModel, 1);
 }
 
 bool SavePoint::Slot22() {
-    return mState >= 1 && mUnk33C != 0;
+    return mState >= 1 && mIsEnabled != 0;
 }
 
 void SavePoint::Draw() {
@@ -232,7 +232,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
         }
         PlayEffect(mEfp[param->mState]);
         mUnk32C = 1;
-        mUnk334 = 0.0f;
+        mNearTimer = 0.0f;
         break;
     case 2:
         if (mState == 0) {
@@ -245,7 +245,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
             }
         }
         PlayEffect(mEfp[param->mState]);
-        mUnk334 = 1.0f;
+        mNearTimer = 1.0f;
         break;
     }
     mState = param->mState;

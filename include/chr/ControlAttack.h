@@ -14,13 +14,15 @@ struct Skill;
 
 namespace chr {
 
+// The names of the members and the methods are descriptive, unless a comment says something else.
+
 // Base of the attack controls. Its own vtable label is 0x8077D578.
 // Vtable 0x8077D580.
 class ControlAttackBase : public ControlBase {
 public:
     ControlAttackBase(CharaTask* owner, const atn::Vector3& direction)
-        : ControlBase(owner), mUnk08(0), mUnk0C(0), mUnk10(direction) {}
-    virtual atn::Vector3 VFunc04() const { return mUnk10; }  // slot 4, 0x8018EBB0
+        : ControlBase(owner), mHitTimes(0), mHitStarted(0), mDirection(direction) {}
+    virtual atn::Vector3 VFunc04() const { return mDirection; }  // slot 4, 0x8018EBB0
     virtual float VFunc06();  // slot 6, 0x801897B4
     virtual int VFunc07();  // slot 7, 0x80189634
     virtual int VFunc08() const;  // slot 8, 0x8018982C
@@ -31,13 +33,13 @@ public:
     virtual float VFunc22() const;  // slot 22, 0x80189B28
 
 protected:
-    const db::MotionAttack* GetHitTimes() const { return mUnk08; }  // inlined in 0x801899B0, the name is descriptive
+    const db::MotionAttack* GetHitTimes() const { return mHitTimes; }  // inlined in 0x801899B0, the name is descriptive
     void SetHitTimes();  // inlined in every constructor, the name is descriptive
     float GetStartFrame() const;  // inlined in the constructors of the normal attacks, the name is descriptive
 
-    const db::MotionAttack* mUnk08;  // +0x08, times of the hits, or null
-    int mUnk0C;           // +0x0C, set at the first hit
-    atn::Vector3 mUnk10;  // +0x10, direction
+    const db::MotionAttack* mHitTimes;  // +0x08, times of the hits, or null
+    int mHitStarted;          // +0x0C, set at the first hit
+    atn::Vector3 mDirection;  // +0x10, direction
 };
 
 // Vtable 0x8077D500.
@@ -60,10 +62,10 @@ public:
     ControlAttackSetup(CharaTask* owner, int time);  // 0x8018B48C
     virtual int VFunc01();  // slot 1, 0x8018B610
 
-    bool IsEnd() const { return mUnk08 <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive
+    bool IsEnd() const { return mTimer <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive
 
 private:
-    float mUnk08;  // +0x08, timer
+    float mTimer;  // +0x08, timer
 };
 
 // Vtable 0x8077D388.
@@ -73,8 +75,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x8018B87C
 
 private:
-    atn::Vector3 mUnk1C;  // +0x1C, target position
-    atn::Vector3 mUnk28;  // +0x28, start position
+    atn::Vector3 mTargetPosition;  // +0x1C, target position
+    atn::Vector3 mStartPosition;   // +0x28, start position
 };
 
 // Vtable 0x8077D308.
@@ -85,9 +87,9 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C084
 
 private:
-    atn::Vector3 mUnk1C;  // +0x1C, target position
-    atn::Vector3 mUnk28;  // +0x28, start position
-    atn::Vector3 mUnk34;  // +0x34, way of the jump
+    atn::Vector3 mUnk1C;          // +0x1C, target position
+    atn::Vector3 mStartPosition;  // +0x28, start position
+    atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
 
 // Vtable 0x8077D288.
@@ -98,9 +100,9 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C650
 
 private:
-    atn::Vector3 mUnk1C;  // +0x1C, target position
-    atn::Vector3 mUnk28;  // +0x28, start position
-    atn::Vector3 mUnk34;  // +0x34, way of the jump
+    atn::Vector3 mUnk1C;          // +0x1C, target position
+    atn::Vector3 mStartPosition;  // +0x28, start position
+    atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
 
 // Vtable 0x8077D208.
@@ -125,10 +127,10 @@ public:
     virtual int VFunc01();  // slot 1, 0x8018D160
     virtual void VFunc05();  // slot 5, 0x8018D49C
 
-    void SetUnk1C(int a) { mUnk1C = a; }  // inlined in 0x80261948; the name is descriptive
+    void SetGuarded(int a) { mGuarded = a; }  // inlined in 0x80261948; the name is descriptive
 
 private:
-    int mUnk1C;  // +0x1C, set by the constructor 0x8018CEF8
+    int mGuarded;  // +0x1C, an attack was met; without it the counter ends early
 };
 
 // Vtable 0x8077D088.
@@ -139,7 +141,7 @@ public:
     virtual void VFunc05();  // slot 5, 0x8018DA70
 
 private:
-    atn::static_vector<HomingBullet*, 8> mUnk1C;  // +0x1C, bullets to hit back
+    atn::static_vector<HomingBullet*, 8> mBullets;  // +0x1C, bullets to hit back
 };
 
 // Vtable 0x8077D008.
@@ -150,10 +152,10 @@ public:
     virtual void VFunc05();  // slot 5, 0x8018E434
 
 private:
-    CharaTask* mUnk1C;    // +0x1C, target
-    atn::Vector3 mUnk20;  // +0x20, start position
-    atn::Vector3 mUnk2C;  // +0x2C, rotation
-    float mUnk38;         // +0x38, timer
+    CharaTask* mTarget;               // +0x1C, target
+    atn::Vector3 mStartPosition;      // +0x20, start position
+    atn::Vector3 mTurnStartRotation;  // +0x2C, rotation at the start of the turn
+    float mTime;                      // +0x38, time since the start
 };
 
 // Vtable 0x8077CF88.
@@ -165,14 +167,14 @@ public:
     virtual void VFunc05();  // slot 5, 0x8018EB70
 
 private:
-    int mUnk1C;               // +0x1C, hit id
-    int mUnk20;               // +0x20, number of the current hit
-    bool mUnk24;              // +0x24
-    bool mUnk25;              // +0x25
-    int mUnk28;               // +0x28, number of hits so far
-    int mUnk2C;               // +0x2C, kind of the attack, 9 to 12
-    const db::Skill* mUnk30;  // +0x30, skill of the second hit
-    CharaTask* mUnk34;        // +0x34, target, may be null
+    int mUnk1C;                   // +0x1C, hit id
+    int mHitNo;                   // +0x20, number of the current hit
+    bool mBgmLowered;             // +0x24
+    bool mBgmRestored;            // +0x25
+    int mHitCount;                // +0x28, number of hits so far
+    int mKind;                    // +0x2C, kind of the attack, 9 to 12
+    const db::Skill* mNextSkill;  // +0x30, skill of the second hit
+    CharaTask* mTarget;           // +0x34, target, may be null
 };
 
 }  // namespace chr

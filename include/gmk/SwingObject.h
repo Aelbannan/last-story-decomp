@@ -21,6 +21,8 @@ struct Locator;
 namespace gmk {
 
 // sizeof 0x3A8 (allocation in 0x803FE390). Vtable 0x8078D098.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class SwingObject : public GimmickCommon {
 public:
     // sizeof 0x24.
@@ -42,30 +44,30 @@ public:
     // nodes and the axes of both. The names are descriptive.
     struct Work {
         Work()
-            : mUnk0C(45.0f),
-              mUnk10(0.0f),
-              mUnk14(rand() % 5 + 1),
-              mUnk18(0.0f),
-              mUnk1C(0.0f),
-              mUnk20(0.0f),
+            : mWindPowerMax(45.0f),
+              mWindPowerAdd(0.0f),
+              mTwistTimeLag(rand() % 5 + 1),
+              mBaseAngle(0.0f),
+              mSwingAngle(0.0f),
+              mTwistAngle(0.0f),
               mTime((rand() % 20 + 1) / 10.0f),
               mAxis1(2),
               mAxis2(1),
-              mUnk30(0.0f) {}
+              mWindAngle(0.0f) {}
 
         void Update(const Swing& swing);  // inlined in 0x803FEC54, 0x803FFF40 and 0x804003E0
 
         unsigned int mNodes[3];  // +0x00, CRCs of the names
-        float mUnk0C;            // +0x0C, 45, wind power that turns the object by the whole range
-        float mUnk10;            // +0x10, wind power that is added at random
-        float mUnk14;            // +0x14, random, 1 to 5
-        float mUnk18;            // +0x18, angle around mAxis1, first and second node
-        float mUnk1C;            // +0x1C, angle around mAxis1, other nodes
-        float mUnk20;            // +0x20, angle around mAxis2, other nodes
+        float mWindPowerMax;     // +0x0C, 45, wind power that turns the object by the whole range
+        float mWindPowerAdd;     // +0x10, wind power that is added at random
+        float mTwistTimeLag;     // +0x14, random, 1 to 5
+        float mBaseAngle;        // +0x18, angle around mAxis1, first and second node
+        float mSwingAngle;       // +0x1C, angle around mAxis1, other nodes
+        float mTwistAngle;       // +0x20, angle around mAxis2, other nodes
         float mTime;             // +0x24, random at the start
         int mAxis1;              // +0x28, debug label "axis1": 0 to 2 are x, y and z, 3 to 5 the same negated
         int mAxis2;              // +0x2C, debug label "axis2"
-        float mUnk30;            // +0x30, angle around mAxis1, first node
+        float mWindAngle;        // +0x30, angle around mAxis1, first node
     };
 
     SwingObject(atn::Task* parent, int id, int no);  // inlined in both SetTask
@@ -91,13 +93,15 @@ private:
     Swing mSwings[2];                  // +0x314
     Swing* mSwing;                     // +0x35C, points to an element of mSwings
     Work mWork;                        // +0x360
-    bool mUnk394;                      // +0x394, was the object calculated since it is far away
+    bool mIsFarCalculated;             // +0x394, was the object calculated since it is far away
     atn::EfpFile mEffect;              // +0x398
     unsigned char mUnk3A4[4];          // +0x3A4, unknown
 };
 
 // Swinging object of a map that shares its model, sizeof 0x138 (allocation in 0x804985E4). The name is in the RSO,
 // as the element of the atn::SimpleArray of MapPartsGimmickLoc. The members repeat those of SwingObject.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class SwingObjectInstance {
 public:
     SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags);  // 0x803FFD10
@@ -127,12 +131,12 @@ public:
 
     atn::ModelInstance mInstance;                  // +0x000
     atn::LH_Binary mFile;                          // +0x088
-    int mUnk90;                                    // +0x090: 0, step of 0x803FFF40
+    int mLoadStep;                                 // +0x090: 0, step of 0x803FFF40
     const atn::Locator* mLocator;                  // +0x094
     boost::scoped_array<atn::Matrix3x4> mMatrices;  // +0x098: one for each node
-    atn::Matrix3x4* mUnk9C;                        // +0x09C: element of mMatrices for the node mWork.mNodes[0]
-    atn::Matrix3x4* mUnkA0;                        // +0x0A0: the same for mWork.mNodes[1]
-    atn::Matrix3x4* mUnkA4;                        // +0x0A4: the same for mWork.mNodes[2]
+    atn::Matrix3x4* mNodeMatrix0;                  // +0x09C: element of mMatrices for the node mWork.mNodes[0]
+    atn::Matrix3x4* mNodeMatrix1;                  // +0x0A0: the same for mWork.mNodes[1]
+    atn::Matrix3x4* mNodeMatrix2;                  // +0x0A4: the same for mWork.mNodes[2]
     SwingObject::Swing mSwings[2];                 // +0x0A8
     SwingObject::Swing* mSwing;                    // +0x0F0: points to an element of mSwings
     SwingObject::Work mWork;                       // +0x0F4

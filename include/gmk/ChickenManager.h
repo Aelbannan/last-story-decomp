@@ -13,6 +13,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x648 (allocation in 0x8040D1D0). Vtable 0x8078D500.
+// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// The same is true for the functions, apart from those that the RSO names.
 class ChickenManager : public GimmickCommon {
 public:
     // One chicken. sizeof 0x434. Constructor 0x8040B560, destructor 0x8040B60C.
@@ -42,23 +44,23 @@ public:
         int GetState() const { return mState; }
         float GetDistance(const atn::Vector3& position) const { return (position - mArea.mCenter).GetLength(); }
 
-        ChickenManager* mManager;  // +0x00
-        atn::Model mModel;         // +0x04
-        atn::Vector3 mPosition;    // +0x3D4
-        atn::Vector3 mRotation;    // +0x3E0
-        atn::Vector3 mDirection;   // +0x3EC
-        atn::Vector3 mUnk3F8;      // +0x3F8, position before the last step
-        atn::Sphere mArea;         // +0x404, it stays in here
-        float mSpeed;              // +0x414
-        int mUnk418;               // +0x418, number of the frame
-        int mTimer;                // +0x41C, frames until it does something else
-        int mTurn;                 // +0x420, 1: to the right
-        int mState;                // +0x424, STATE_ value
-        int mTryNum;               // +0x428, how often it is placed again when it is too near to another one, 3
-        int mUnk42C;               // +0x42C, frames that a character was near
-        bool mUnk430;              // +0x430, is the motion started
-        bool mUnk431;              // +0x431, is it placed
-        unsigned char mUnk432[2];  // +0x432, unknown
+        ChickenManager* mManager;    // +0x00
+        atn::Model mModel;           // +0x04
+        atn::Vector3 mPosition;      // +0x3D4
+        atn::Vector3 mRotation;      // +0x3E0
+        atn::Vector3 mDirection;     // +0x3EC
+        atn::Vector3 mPrevPosition;  // +0x3F8, position before the last step
+        atn::Sphere mArea;           // +0x404, it stays in here
+        float mSpeed;                // +0x414
+        int mFrameCount;             // +0x418, number of the frame
+        int mTimer;                  // +0x41C, frames until it does something else
+        int mTurn;                   // +0x420, 1: to the right
+        int mState;                  // +0x424, STATE_ value
+        int mTryNum;                 // +0x428, how often it is placed again when it is too near to another one, 3
+        int mNearTime;               // +0x42C, frames that a character was near
+        bool mMotionStarted;         // +0x430, is the motion started
+        bool mIsPlaced;              // +0x431, is it placed
+        unsigned char mUnk432[2];    // +0x432, unknown
     };
 
     ChickenManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040D244
@@ -85,20 +87,20 @@ private:
 
     void PlaySE(const char* name);  // inlined in LoopExecute, the name is descriptive
 
-    bool mUnkF4;                     // +0xF4, are the models requested
+    bool mModelRequested;            // +0xF4, are the models requested
     char mModelName[256];            // +0xF5
     char mMotionName[4][256];        // +0x1F5
     int mMotionNo[4];                // +0x5F8
     atn::SimpleArray<Unit> mUnits;   // +0x608
     int mUnitNum;                    // +0x610
-    atn::Vector3 mUnk614;            // +0x614, position of the unit that FindNear looks at
+    atn::Vector3 mNearPosition;      // +0x614, position of the unit that FindNear looks at
     atn::Sphere mArea;               // +0x620
     const gs::GimmickPoint* mPoint;  // +0x630
     int mState2;                     // +0x634, STATE_ value
     atn::SoundHandle mSound;         // +0x638
     float mSoundDistance;            // +0x63C
-    int mUnk640;                     // +0x640, does the sound of the running chickens play
-    int mUnk644;                     // +0x644, frames until it stops
+    int mRunSoundOn;                 // +0x640, does the sound of the running chickens play
+    int mRunSoundTimer;              // +0x644, frames until it stops
 };
 
 }  // namespace gmk

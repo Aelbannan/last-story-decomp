@@ -21,7 +21,8 @@ CharaPathMove* CharaPathMove::SetTask(atn::Task* parent, int id, int no) {
 }
 
 CharaPathMove::CharaPathMove(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkFC(0), mUnk100(0), mMoveSpeed(0.2f), mUnk120(0), mShowPath(0) {
+    : GimmickCommon(parent, id, no), mIsLoop(0), mStartInterval(0), mStartTimer(0), mMoveSpeed(0.2f), mNextChara(0),
+      mShowPath(0) {
     mState = 0;
     mChara.clear();
     mPathPoint.clear();
@@ -48,19 +49,19 @@ bool CharaPathMove::Query() {
 }
 
 inline void CharaPathMove::UpdateCharas(int arg) {
-    if (mUnk120 < (int)mChara.size() && mChara[mUnk120]->mUnk04 == 0) {
-        mUnk100--;
-        if (mUnk100 < 0) {
-            mChara[mUnk120]->fn_8043E770();
-            mUnk100 = mUnkFC + rand() % 15;
-            mUnk120++;
-            if ((int)mChara.size() <= mUnk120) {
-                mUnk120 = 0;
+    if (mNextChara < (int)mChara.size() && mChara[mNextChara]->mIsMoving == 0) {
+        mStartTimer--;
+        if (mStartTimer < 0) {
+            mChara[mNextChara]->Start();
+            mStartTimer = mStartInterval + rand() % 15;
+            mNextChara++;
+            if ((int)mChara.size() <= mNextChara) {
+                mNextChara = 0;
             }
         }
     }
     for (unsigned int i = 0; i < mChara.size(); i++) {
-        mChara[i]->fn_8043EA64(arg);
+        mChara[i]->Update(arg);
     }
 }
 
@@ -68,9 +69,9 @@ void CharaPathMove::Slot8() {
     Slot9();
     ScriptParam param(1);
     ScriptTrigger(&param);
-    mUnk100 = rand() % 60;
-    mUnk120 = 0;
-    if (mUnkF8 == 0) {
+    mStartTimer = rand() % 60;
+    mNextChara = 0;
+    if (mNoPreMove == 0) {
         for (int i = 0; i < 1500; i++) {
             UpdateCharas(1);
         }
@@ -87,7 +88,7 @@ void CharaPathMove::LoopExecute() {
 void CharaPathMove::Draw() {
     if (mVisible != 0) {
         if (Config::instance_->mDrawGimmickName != 0) {
-            fn_803EDCF4();
+            DrawName();
         }
         if (mShowPath != 0) {
             for (unsigned int i = 0; i < mPathPoint.size(); i++) {
@@ -137,15 +138,15 @@ void CharaPathMove::Slot6() {
         } else if (strcmp(token, "MOVE_SPEED") == 0) {
             mMoveSpeed = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "PARAM") == 0) {
-            mUnkF4 = atn::atoi(csv.GetNextCell());
-            mUnkFC = atn::atoi(csv.GetNextCell());
-            mUnkF8 = atn::atoi(csv.GetNextCell());
+            mIsLoop = atn::atoi(csv.GetNextCell());
+            mStartInterval = atn::atoi(csv.GetNextCell());
+            mNoPreMove = atn::atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
 
     mPath.fn_8032AF90(mPathPoint);
     for (unsigned int i = 0; i < mChara.size(); i++) {
-        mChara[i]->fn_8043E6B0(mMotion.c_str(), mUpperMotion, mMoveSpeed);
+        mChara[i]->LoadMotions(mMotion.c_str(), mUpperMotion, mMoveSpeed);
     }
 }
 
@@ -180,7 +181,7 @@ void CharaPathMove::Slot25(atn::MindowsFolder* parent) {
     folder->AddBool("ShowPath", &mShowPath, 0, 0);
 }
 
-void CharaPathMove::PathChara::fn_8043E6B0(const char* motionName, const std::vector<Event::String>& upperMotions,
+void CharaPathMove::PathChara::LoadMotions(const char* motionName, const std::vector<Event::String>& upperMotions,
                                         float speed) {
     if (mChara != 0) {
         mChara->mModel.LoadMotion(0x13F, motionName);
@@ -191,7 +192,7 @@ void CharaPathMove::PathChara::fn_8043E6B0(const char* motionName, const std::ve
     mSpeed = speed;
 }
 
-void CharaPathMove::PathChara::fn_8043E770() {
+void CharaPathMove::PathChara::Start() {
     CharaPathMove* owner = mOwner;
     if (owner == 0) {
         return;
@@ -202,28 +203,28 @@ void CharaPathMove::PathChara::fn_8043E770() {
     }
     if (owner->mPathPoint.size() >= 2) {
         chara->mPosition = owner->mPathPoint[0];
-        mUnk28++;
+        mNextPoint++;
         atn::Vector3 dir = owner->mPathPoint[1] - owner->mPathPoint[0];
         mChara->mRotation = atn::GetRotationFromDirection(dir);
     }
     int interval = mOwner->mUpperMotionInterval;
-    mUnk2C = rand() % interval;
+    mUpperMotionTimer = rand() % interval;
     mChara->mModel.SetUnk34C(1);
     mChara->mModel.SetUnk20(0, 1.0f);
     mChara->mModel.SetMotionSpeed(0, 1.0f);
     mChara->mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
-    mUnk04 = 1;
+    mIsMoving = 1;
 }
 
-void CharaPathMove::PathChara::fn_8043EA64(int arg) {
+void CharaPathMove::PathChara::Update(int arg) {
     CharaPathMove* owner = mOwner;
     if (owner == 0) {
         return;
     }
-    if (mUnk04 == 1) {
+    if (mIsMoving == 1) {
         if (mChara != 0) {
             if (owner->mPathPoint.size() >= 2) {
-                atn::Vector3 target = owner->mPathPoint[mUnk28];
+                atn::Vector3 target = owner->mPathPoint[mNextPoint];
                 atn::Vector3 diff = target - mChara->mPosition;
                 atn::Vector3 rot = mChara->mRotation;
                 float dist = diff.GetLength();
@@ -239,11 +240,11 @@ void CharaPathMove::PathChara::fn_8043EA64(int arg) {
                 pos += mChara->GetFront() * speed;
                 mChara->mPosition = pos;
                 if (dist < 10.0f) {
-                    mUnk28++;
-                    if (mUnk28 >= (int)owner->mPathPoint.size()) {
-                        mUnk28 = 0;
-                        if (mOwner->mUnkF4 == 0) {
-                            mUnk04 = 0;
+                    mNextPoint++;
+                    if (mNextPoint >= (int)owner->mPathPoint.size()) {
+                        mNextPoint = 0;
+                        if (mOwner->mIsLoop == 0) {
+                            mIsMoving = 0;
                         }
                     }
                 }
@@ -254,10 +255,10 @@ void CharaPathMove::PathChara::fn_8043EA64(int arg) {
         }
         if (arg == 0 && mOwner->mUpperMotion.size() != 0) {
             atn::Model& model = mChara->mModel;
-            mUnk2C++;
+            mUpperMotionTimer++;
             int interval = mOwner->mUpperMotionInterval;
-            if (mUnk2C >= interval + rand() % 100) {
-                mUnk2C = 0;
+            if (mUpperMotionTimer >= interval + rand() % 100) {
+                mUpperMotionTimer = 0;
                 model.SetMotion(3, 0xEF + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
             }
             if (model.GetMotionFrame(3) >= model.GetMotionEndFrame(3)) {
@@ -268,7 +269,7 @@ void CharaPathMove::PathChara::fn_8043EA64(int arg) {
         mChara->SetPosition(atn::Vector3(0.0f, -1000.0f, 0.0f));
         mChara->SetRotation(atn::constant::VEC3_ZERO);
         mChara->mModel.ClearMotion(3, 0.0f);
-        mUnk2C = 0;
+        mUpperMotionTimer = 0;
     }
 }
 

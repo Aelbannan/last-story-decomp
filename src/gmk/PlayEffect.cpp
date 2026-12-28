@@ -33,7 +33,7 @@ void PlayEffect::LoopExecute() {
     if (mState == 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mSound.Stop(10, 0);
-        mFieldF4 = 0;
+        mIsOn = 0;
         Slot8();
     }
 
@@ -42,13 +42,13 @@ void PlayEffect::LoopExecute() {
     }
     switch (mState) {
     case 1:
-        if (mFieldF4 != 0) {
+        if (mIsOn != 0) {
             UpdateEffect(1);
         }
         break;
     case 2:
     case 3:
-        if (mFieldF4 == 0) {
+        if (mIsOn == 0) {
             UpdateEffect(0);
         }
         break;
@@ -59,7 +59,7 @@ void PlayEffect::LoopExecute() {
 
 void PlayEffect::Draw() {
     if (Config::instance_->mDrawGimmickName != 0) {
-        fn_803EDCF4();
+        DrawName();
     }
 }
 
@@ -108,12 +108,12 @@ void PlayEffect::Slot6() {
                 token = csv.GetNextCell();
                 while (token[0] != 0) {
                     if (strcmp(token, "EFF_REFLECT") == 0) {
-                        mFlags16C |= 1;
+                        mEffectFlags |= 1;
                     }
                     token = csv.GetNextCell();
                 }
             } else if (strcmp(token, "INIT") == 0) {
-                mField170 = (strcmp(csv.GetNextCell(), "ON") == 0) ? 3 : 1;
+                mInitState = (strcmp(csv.GetNextCell(), "ON") == 0) ? 3 : 1;
             }
         }
     } while (csv.NextLine());
@@ -122,7 +122,7 @@ void PlayEffect::Slot6() {
 void PlayEffect::Slot8() {
     Slot9();
     ScriptParam param;
-    param.mState = (mLocData == 0) ? mField170 : 3;
+    param.mState = (mLocData == 0) ? mInitState : 3;
     ScriptTrigger(&param);
 }
 
@@ -155,7 +155,7 @@ void PlayEffect::UpdateEffect(int mode) {
     } else {
         atn::EffectManager::instance_->PlayEfp(elem->mEfp, mPosition, mRotation, 1.0f);
     }
-    if ((mFlags16C & 1) == 1) {
+    if ((mEffectFlags & 1) == 1) {
         atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
     }
     if (mode == 0) {
@@ -165,7 +165,7 @@ void PlayEffect::UpdateEffect(int mode) {
     if (mode == 0) {
         mSound = sound;
     }
-    mFieldF4 = (mode == 0);
+    mIsOn = (mode == 0);
 }
 
 void PlayEffect::Slot26(int state) {

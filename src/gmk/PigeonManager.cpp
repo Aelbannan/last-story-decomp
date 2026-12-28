@@ -26,28 +26,28 @@ PigeonManager::Unit::Unit()
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
       mDirection(0.0f, 0.0f, 0.0f),
-      mUnk3F8(0.0f, 0.0f, 0.0f),
+      mPrevPosition(0.0f, 0.0f, 0.0f),
       mArea(0.0f, 0.0f, 0.0f, 0.0f),
       mSpeed(0.0f),
       mTimer(0),
       mTurn(0),
       mState(0),
-      mUnk424(false),
-      mUnk425(false),
+      mMotionStarted(false),
+      mIsPlaced(false),
       mTryNum(3),
-      mUnk42C(0),
+      mFrameCount(0),
       mSound(),
       mUnk434(0.7f),
-      mUnk438(true) {}
+      mForceCalc(true) {}
 
 PigeonManager::Unit::~Unit() {}
 
 PigeonManager::Unit* PigeonManager::FindNear(const Unit* unit) {
     atn::Vector3 position = unit->mPosition;
     for (int i = 0; i < mUnitNum; i++) {
-        mUnk614 = mUnits[i].GetPosition();
-        if (!(position == mUnk614)) {
-            if ((mUnk614 - position).GetLength() < 6.0f) {
+        mNearPosition = mUnits[i].GetPosition();
+        if (!(position == mNearPosition)) {
+            if ((mNearPosition - position).GetLength() < 6.0f) {
                 return &mUnits[i];
             }
         }
@@ -92,22 +92,22 @@ void PigeonManager::Unit::Update() {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     int calculate = 1;
-    mUnk42C++;
+    mFrameCount++;
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
     if (distance > config->mHalfMotion * config->mHalfMotion) {
         if (distance > config->mNoMotion) {
             calculate = 0;
-        } else if (mUnk42C % (config->mHalfRate * 2) != 0) {
+        } else if (mFrameCount % (config->mHalfRate * 2) != 0) {
             calculate = 0;
         }
     }
-    if (mUnk438 || calculate || mState == STATE_FLY) {
+    if (mForceCalc || calculate || mState == STATE_FLY) {
         mModel.SetMatrix(matrix);
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
-        mUnk438 = false;
+        mForceCalc = false;
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
         mModel.SetMatrix(matrix);
@@ -131,10 +131,10 @@ void PigeonManager::Unit::PlaceRandom() {
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetAttribute(0x100);
     mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_8);
-    mUnk42C = rand();
+    mFrameCount = rand();
     mSpeed = 0.0f;
     StartTimer();
-    mUnk424 = false;
+    mMotionStarted = false;
     if (rand() % 2 == 0) {
         mTurn = 0;
     } else {
@@ -143,23 +143,23 @@ void PigeonManager::Unit::PlaceRandom() {
 }
 
 void PigeonManager::Unit::UpdateWait() {
-    if (!mUnk424) {
+    if (!mMotionStarted) {
         switch (rand() % 2) {
         case 0:
             mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.6f);
-            mUnk424 = true;
+            mMotionStarted = true;
             break;
         case 1:
             mModel.SetMotion(0, 3, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.5f);
-            mUnk424 = true;
+            mMotionStarted = true;
             break;
         }
     }
     ReactToChara(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
-        mUnk424 = false;
+        mMotionStarted = false;
         if (rand() % 2 == 0) {
             mSpeed = 0.1f;
             StartTimer();
@@ -180,7 +180,7 @@ void PigeonManager::Unit::UpdateWait() {
 
 void PigeonManager::Unit::UpdateWalk() {
     atn::Vector3 position = mPosition;
-    mUnk3F8 = mPosition;
+    mPrevPosition = mPosition;
     position.x += mDirection.x * mSpeed;
     position.z += mDirection.z * mSpeed;
     if (GetDistance(position) > mArea.mRadius) {
@@ -198,12 +198,12 @@ void PigeonManager::Unit::UpdateWalk() {
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
-            mPosition = mUnk3F8;
+            mPosition = mPrevPosition;
         }
     }
     ReactToChara(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
-        mUnk424 = false;
+        mMotionStarted = false;
         if (rand() % 2 == 0) {
             StartTimer();
             mState = STATE_WAIT;
@@ -240,7 +240,7 @@ void PigeonManager::Unit::UpdateFly() {
         mState = STATE_NONE;
         return;
     }
-    mUnk3F8 = mPosition;
+    mPrevPosition = mPosition;
     mPosition.x += mDirection.x * mSpeed;
     mPosition.y += mDirection.y * mSpeed;
     mPosition.z += mDirection.z * mSpeed;
@@ -300,7 +300,7 @@ PigeonManager::PigeonManager(atn::Task* parent, const gs::GimmickPoint* point)
     mPosition = mPoint->mPosition;
     mArea.mCenter = mPosition;
     mArea.mRadius = mPoint->mFloatParams[0];
-    mUnkF4 = false;
+    mModelRequested = false;
 }
 
 PigeonManager::~PigeonManager() {
@@ -308,14 +308,14 @@ PigeonManager::~PigeonManager() {
 }
 
 inline bool PigeonManager::Unit::Place() {
-    if (!mUnk425) {
+    if (!mIsPlaced) {
         if (!mModel.IsLoading()) {
             PlaceRandom();
             if (mManager->FindNear(this) != 0 && mTryNum > 0) {
                 mTryNum--;
                 return false;
             }
-            mUnk425 = true;
+            mIsPlaced = true;
             return true;
         }
         return false;
@@ -325,7 +325,7 @@ inline bool PigeonManager::Unit::Place() {
 
 bool PigeonManager::Query() {
     if (CheckCommonState() == 0) {
-        if (!mUnkF4) {
+        if (!mModelRequested) {
             for (int i = 0; i < mUnitNum; i++) {
                 mUnits[i].mManager = this;
                 mUnits[i].mModel.LoadRequest(mModelName, 0);
@@ -334,9 +334,9 @@ bool PigeonManager::Query() {
                 }
                 mUnits[i].SetArea(mArea.mCenter, mArea.mRadius);
             }
-            mUnkF4 = true;
+            mModelRequested = true;
         }
-        if (mUnkF4) {
+        if (mModelRequested) {
             int isDone = 1;
             for (int i = 0; i < mUnitNum; i++) {
                 if (!mUnits[i].Place()) {

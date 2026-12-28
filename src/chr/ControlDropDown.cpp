@@ -18,13 +18,13 @@ namespace chr {
 
 ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     : ControlBase(owner),
-      mUnk0C(velocity),
-      mUnk18(0),
-      mUnk1C(0.0f, 0.0f, 0.0f),
-      mUnk28(5.0f),
-      mUnk2C(false),
+      mAcceleration(velocity),
+      mFallTime(0),
+      mReturnPosition(0.0f, 0.0f, 0.0f),
+      mFallSpeed(5.0f),
+      mStuck(false),
       mUnk2D(false),
-      mUnk30(0) {
+      mStuckTime(0) {
     owner->mCtrlModeSub = 90;
     atn::Model& model = mOwner->mModel;
     model.SetUnk34C(1);
@@ -33,8 +33,8 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     model.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
 
     mUnk08 = mOwner->GetInertia();
-    mUnk0C.y = 0.0f;
-    mUnk1C = owner->mPosition - velocity * 5.0f - mOwner->mVelocity * 3.0f;
+    mAcceleration.y = 0.0f;
+    mReturnPosition = owner->mPosition - velocity * 5.0f - mOwner->mVelocity * 3.0f;
 
     atn::Vector3 v(mOwner->mVelocity);
     v.y += -0.015f;
@@ -46,7 +46,7 @@ int ControlDropDown::VFunc01() {
     float b = 1.0f;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mModel.GetMotionNo(0) == 104) {
-        mUnk18++;
+        mFallTime++;
         if (mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
             if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
@@ -54,16 +54,16 @@ int ControlDropDown::VFunc01() {
             }
         } else {
             atn::Vector3 v(mOwner->mVelocity);
-            v.x += mUnk0C.x;
-            v.y += mUnk0C.y;
-            v.z += mUnk0C.z;
+            v.x += mAcceleration.x;
+            v.y += mAcceleration.y;
+            v.z += mAcceleration.z;
             mOwner->mVelocity = v;
         }
 
         if (!mOwner->IsUnkG() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
-            atn::Vector3 diff = mOwner->GetPosition() - mUnk1C;
+            atn::Vector3 diff = mOwner->GetPosition() - mReturnPosition;
             bool fell = diff.y < -500.0f;
-            if (mUnk30 > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
+            if (mStuckTime > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
                 if (MP::Manager2::Instance() != 0) {
                     model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
                     if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
@@ -97,9 +97,9 @@ int ControlDropDown::VFunc01() {
             }
 
             if (fell && !GameTask::instance_->GetGlobalFlag(299)) {
-                mOwner->SetPosition(mUnk1C);
+                mOwner->SetPosition(mReturnPosition);
                 mOwner->SetVelocity(atn::constant::VEC3_ZERO);
-                mUnk0C = atn::constant::VEC3_ZERO;
+                mAcceleration = atn::constant::VEC3_ZERO;
                 if (mOwner->mType != 0) {
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
@@ -118,29 +118,29 @@ int ControlDropDown::VFunc01() {
                         atn::ColliEntry entry;
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
-                                                             mUnk1C + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                                                             mReturnPosition + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
-                                                             mUnk1C - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                                                             mReturnPosition - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
-                                                             mUnk1C + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                                                             mReturnPosition + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
-                                                             mUnk1C - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                                                             mReturnPosition - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
@@ -160,7 +160,7 @@ int ControlDropDown::VFunc01() {
             }
         }
     } else {
-        bool done = mUnk18 < 8;
+        bool done = mFallTime < 8;
         if (model.GetMotion(105) == 0 || model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
             done = true;
         }
@@ -178,17 +178,17 @@ int ControlDropDown::VFunc01() {
             }
             return 1;
         }
-        a = 0.3f * mUnk0C.GetLength();
+        a = 0.3f * mAcceleration.GetLength();
     }
 
     atn::Vector3 prevPos(mOwner->mPosition);
-    mOwner->ControlActionSub(a, mOwner->mRotation, b, mUnk2C);
+    mOwner->ControlActionSub(a, mOwner->mRotation, b, mStuck);
 
     float diffY = prevPos.y - mOwner->mPosition.y;
-    mUnk28 = mUnk28 + (diffY - mUnk28) * 0.4f;
-    if (mUnk28 < 0.3f * atn::RenderConfig::Order()->GetFrameStep()) {
-        mUnk2C = true;
-        mUnk30++;
+    mFallSpeed = mFallSpeed + (diffY - mFallSpeed) * 0.4f;
+    if (mFallSpeed < 0.3f * atn::RenderConfig::Order()->GetFrameStep()) {
+        mStuck = true;
+        mStuckTime++;
     }
 
     if (model.GetMotionNo(0) == 104) {
@@ -221,9 +221,9 @@ int ControlDropDownQuadruped::VFunc01() {
     if (model.GetMotionFrame(0) <= 14.0f) {
         CharaTask* owner = mOwner;
         atn::Vector3 v(owner->mVelocity);
-        v.x += mUnk0C.x;
-        v.y += mUnk0C.y;
-        v.z += mUnk0C.z;
+        v.x += mAcceleration.x;
+        v.y += mAcceleration.y;
+        v.z += mAcceleration.z;
         owner->mVelocity = v;
         a = 1.0f;
     }
