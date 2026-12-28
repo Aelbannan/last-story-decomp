@@ -3073,10 +3073,10 @@ MP/D2AMpMenuFriendRoom.cpp:
 MP/D2AMpMenuLobby.cpp:
 	.text       start:0x804BBBA0 end:0x804C2FF8
 	.ctors      start:0x8072D390 end:0x8072D394
-	.rodata     start:0x80758848 end:0x80758D30
+	.rodata     start:0x80758848 end:0x80758D2B
 	.data       start:0x80790C48 end:0x80790DB8
-	.sbss       start:0x8087F5C0 end:0x8087F5D0
-	.sdata2     start:0x808873F8 end:0x80887470
+	.sbss       start:0x8087F5C0 end:0x8087F5CC
+	.sdata2     start:0x808873F8 end:0x8088746C
 
 MP/D2AMpMenuMessageList.cpp:
 	.text       start:0x804C2FF8 end:0x804C566C

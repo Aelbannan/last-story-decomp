@@ -719,6 +719,25 @@ void D2AMpMenuLobby::UpdateSelect() {
     }
 }
 
+// Player on a connected console for reading, 0 if none.
+static inline const PlayerInfo* GetMember(int i) {
+    return gManager2->FindMember(gNetManager->GetMemberId(i));
+}
+
+// The same test as HasPlayerLeft with the lookup that only reads. Inferred: only the registers of 0x804BEDB8 ask for it.
+static inline bool HasMemberLeft() {
+    if (gManager2->IsHost()) {
+        return false;
+    }
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        const PlayerInfo* player = GetMember(i);
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The player is ready and waits for the others.
 void D2AMpMenuLobby::UpdateReady() {
     atn::Pad* pad = atn::Pad::instance_;
@@ -790,7 +809,7 @@ void D2AMpMenuLobby::UpdateReady() {
             gManager2->SayMenuText(224);
         }
     }
-    if (HasPlayerLeft()) {
+    if (HasMemberLeft()) {
         LeaveBrokenSession();
     } else if (gD2AMpMenu->GetMode() == 1 && gManager2->AreAllReady(0) && !gManager2->AreTeamsFilled()) {
         ShowStartNotice();

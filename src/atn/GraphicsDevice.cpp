@@ -846,6 +846,7 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
     const Camera& camera = RenderManager::instance_->mCamera;
+    int blendMode = 0;  // inferred: the start value is never read, only registers ask for it
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
 
     Texture* texture = &DrawHelper::instance_->mGray;
@@ -921,7 +922,8 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
 
     GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
-    switch (light->mBlendMode) {
+    blendMode = light->mBlendMode;
+    switch (blendMode) {
     case 0:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);

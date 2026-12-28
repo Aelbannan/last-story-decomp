@@ -318,12 +318,11 @@ void SetChannels(const Material* material) {
         }
         int lights = GX_LIGHT0;
         bool isLit = false;
-        int lighting = material->mLighting;
-        if (lighting == -1 || channel.mChannel == GX_ALPHA0 || channel.mChannel == GX_ALPHA1) {
+        if (material->mLighting == -1 || channel.IsAlpha()) {
             isLit = channel.mIsLit != 0;
-        } else if (lighting == 3) {
+        } else if (material->mLighting == 3) {
             isLit = true;
-        } else if (attenuation == GX_AF_SPEC && (lighting & 2)) {
+        } else if (attenuation == GX_AF_SPEC && (material->mLighting & 2)) {
             isLit = true;
         }
         if (RenderConfig::instance_->mForceLightingOff) {

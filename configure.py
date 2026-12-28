@@ -630,7 +630,7 @@ config.libs.append({
         Object(Matching, "MP/D2AMpMenuCockpit.cpp"),
         Object(Matching, "MP/D2AMpMenuFriend.cpp"),
         Object(Matching, "MP/D2AMpMenuFriendRoom.cpp"),
-        Object(NonMatching, "MP/D2AMpMenuLobby.cpp"),
+        Object(Matching, "MP/D2AMpMenuLobby.cpp"),
         Object(Matching, "MP/D2AMpMenuMessageList.cpp"),
         Object(Matching, "MP/D2AMpMenuResult.cpp"),
         Object(Matching, "MP/D2AMpMenuSetMessage.cpp"),

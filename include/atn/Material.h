@@ -78,6 +78,17 @@ struct TEVStage {
 //
 // Arguments of GXSetChanCtrl.
 struct MaterialChannelCtrl {
+    // Inferred from the registers of 0x8009C508, the only user; the name is descriptive.
+    bool IsAlpha() const {
+        switch (mChannel) {
+        case GX_ALPHA0:
+        case GX_ALPHA1:
+            return true;
+        default:
+            return false;
+        }
+    }
+
     GXChannelID mChannel;  // +0x00
     int mIsLit;            // +0x04
     int mAmbSrc;           // +0x08: Material::mAmbSrc and mSpecAmbSrc (0x800C4D00)
