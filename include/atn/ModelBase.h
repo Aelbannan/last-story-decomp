@@ -32,7 +32,7 @@
 namespace atn {
 
 class CoverageMap;
-class CompositeIntensityTintMulti;
+class ITextureCompositor;
 class ModelInstance;
 class MotionBuffer;
 class RenderManager;
@@ -127,7 +127,7 @@ public:
     struct TextureOverride {
         std::string mName;                         // +0x00: texture of the material that it replaces
         unsigned int mNameCrc;                     // +0x0C
-        CompositeIntensityTintMulti* mCompositor;  // +0x10: owned, null once the texture is ready
+        ITextureCompositor* mCompositor;           // +0x10: owned, null once the texture is ready
         CompositedTextureHandle mHandle;           // +0x14
     };
 
@@ -312,7 +312,7 @@ public:
     // 0x800954DC, name descriptive: texture that is projected onto the materials
     void SetProjectedTexture(Texture* texture, Vector2 position, float scale);
     // 0x80095750, name descriptive: adds a texture
-    void AddTextureOverride(const char* name, CompositeIntensityTintMulti* compositor);
+    void AddTextureOverride(const char* name, ITextureCompositor* compositor);
     // 0x80095B08, name descriptive: texture from mTextureOverrides
     Texture* FindTextureOverride(const std::string& name);
     void UpdateMaterialAnimations();                           // 0x80095CD0, name descriptive: animates the materials

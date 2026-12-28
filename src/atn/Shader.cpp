@@ -53,10 +53,10 @@ Material* Shader::CreateMaterial() {
     material->mSpecColor = mChunk->mSpecColor;
     material->mAmbColor = mChunk->mAmbColor;
     for (int i = 0; i < 3; i++) {
-        material->mRegColor[i].r = mChunk->mRegColors[i].r;
-        material->mRegColor[i].g = mChunk->mRegColors[i].g;
-        material->mRegColor[i].b = mChunk->mRegColors[i].b;
-        material->mRegColor[i].a = mChunk->mRegColors[i].a;
+        material->mRegColor[i].r = mChunk->mRegColors[i][0];
+        material->mRegColor[i].g = mChunk->mRegColors[i][1];
+        material->mRegColor[i].b = mChunk->mRegColors[i][2];
+        material->mRegColor[i].a = mChunk->mRegColors[i][3];
     }
     material->mState.mFog = mChunk->mFogNo != -1;
     material->mState.mCullBack = mChunk->mCullMode == 2;
@@ -70,11 +70,11 @@ Material* Shader::CreateMaterial() {
     material->mSpecSrc = mChunk->mChannels[1].mMatSrc;
     material->mAmbSrc = mChunk->mChannels[0].mAmbSrc;
     material->mSpecAmbSrc = mChunk->mChannels[1].mAmbSrc;
-    material->mColorSwap.r = mChunk->mSwapTables[3].r;
-    material->mColorSwap.g = mChunk->mSwapTables[3].g;
-    material->mColorSwap.b = mChunk->mSwapTables[3].b;
-    material->mColorSwap.a = mChunk->mSwapTables[3].a;
-    material->mReflectivity = mChunk->mKonstColor0.r / 255.0f;
+    material->mColorSwap.r = mChunk->mSwapTables[3][0];
+    material->mColorSwap.g = mChunk->mSwapTables[3][1];
+    material->mColorSwap.b = mChunk->mSwapTables[3][2];
+    material->mColorSwap.a = mChunk->mSwapTables[3][3];
+    material->mReflectivity = mChunk->mKonstColors[0].r / 255.0f;
     material->mState.mBlend = mChunk->mBlendMode == 1;
     material->mState.mAlphaTest = ToGXCompare(mChunk->mAlphaFunc) != GX_ALWAYS;
     material->mState.mAlphaRef = mChunk->mAlphaRef;

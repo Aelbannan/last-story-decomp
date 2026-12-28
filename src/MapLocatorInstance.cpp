@@ -7,9 +7,9 @@ static int sNextNo;  // 0x8087F550, name descriptive: number of the next instanc
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorNode& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mDrawOffset = sNextNo++;
-    mDrawCount = 0;
-    mIsHidden = 0;
+    mFlag.mDrawOffset = sNextNo++;
+    mFlag.mDrawCount = 0;
+    mFlag.mIsHidden = 0;
 
     atn::Vector3 rotation(atn::math::DegreeToRadian(locator.mRotation.x),
                           atn::math::DegreeToRadian(locator.mRotation.y),
@@ -25,9 +25,9 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorNode&
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mDrawOffset = sNextNo++;
-    mDrawCount = 0;
-    mIsHidden = 0;
+    mFlag.mDrawOffset = sNextNo++;
+    mFlag.mDrawCount = 0;
+    mFlag.mIsHidden = 0;
 
     atn::Vector3 rotation(atn::math::DegreeToRadian(locator.mRotation.x),
                           atn::math::DegreeToRadian(locator.mRotation.y),
@@ -56,15 +56,15 @@ bool MapLocatorInstance::Query() {
 }
 
 void MapLocatorInstance::Execute() {
-    int count = mDrawOffset + mDrawCount;
+    int count = mFlag.mDrawOffset + mFlag.mDrawCount;
     if (count % 8 == 0) {
         mInstance.UpdateLod();
     }
-    mDrawCount++;
+    mFlag.mDrawCount++;
 }
 
 void MapLocatorInstance::Draw(int drawFlag) {
-    if (mIsHidden == 1) {
+    if (mFlag.mIsHidden == 1) {
         return;
     }
     mInstance.AddRender(drawFlag);

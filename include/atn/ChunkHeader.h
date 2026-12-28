@@ -8,7 +8,7 @@ namespace atn {
 struct ChunkHeader {
     unsigned int mType;     // +0x00: four letters, 'modl'; 'fixd' once the offsets of the file are pointers
     unsigned int mVersion;  // +0x04: compared with 2 for a mesh (0x8047116C)
-    unsigned int mUnk08;    // +0x08, never used
+    unsigned int mOffset;   // +0x08: place of the section in the file, never used
     unsigned int mSize;     // +0x0C: distance to the next section (0x80471FB0)
 };
 

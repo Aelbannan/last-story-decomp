@@ -13,13 +13,19 @@ class Matrix3x4;
 class MindowsFolder;
 struct LightChunk;
 
+// Kind of a light. The name is in LastWorld_tools.rso, whose debug symbols have it behind LightChunk; the names of the
+// constants are descriptive from the functions that set them.
+enum LightType {
+    LIGHT_TYPE_DIRECTIONAL = 1,
+    LIGHT_TYPE_SPOT = 2,
+    LIGHT_TYPE_POINT = 3,
+    LIGHT_TYPE_NONE = 4
+};
+
 // Light of a scene, sizeof 0x44. The class, the constructor and the four accessors are in LastWorld_tools.rso.
 // Member names without a source in their comment are descriptive.
 class Light {
 public:
-    // Values of mType, names descriptive from the functions that set them.
-    enum { TYPE_DIRECTIONAL = 1, TYPE_SPOT = 2, TYPE_POINT = 3, TYPE_NONE = 4 };
-
     Light();  // 0x80079044: black, direction (0, 1, 0), type 4
     explicit Light(LightChunk* chunk);  // 0x80079090: takes the values at frame 0 (0x80477C94)
 
@@ -47,10 +53,10 @@ public:
     void AddMindows(MindowsFolder* folder);  // 0x80079BC8, name descriptive: adds the values to a debug folder
 
     LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file
-    int mType;           // +0x04: TYPE_
+    LightType mType;     // +0x04
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
-    int mDistAttnFn;     // +0x20: GXDistAttnFn
+    GXDistAttnFn mDistAttnFn;  // +0x20
     float mRadius;       // +0x24: "Radius" or "Length" in the debug menu
     // Copied one by one at 0x8052E984; the default constructor does not set these three.
     float mRadius2;      // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn

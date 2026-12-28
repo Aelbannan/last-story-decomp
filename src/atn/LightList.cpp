@@ -56,7 +56,7 @@ NearLights LightList::FindNearLights(Vector3 center, float radius, const Scene* 
     int count = mLights.size() > 4 ? 4 : mLights.size();
     for (int i = 0; i < count; i++) {
         const Light& light = mLights[i];
-        // BUG: a light without a type has TYPE_NONE, which is not 0.
+        // BUG: a light without a type has LIGHT_TYPE_NONE, which is not 0.
         if (light.mType != 0) {
             result.Add(&light, 0.0f);
         }
@@ -69,7 +69,7 @@ NearLights LightList::FindNearLights() {
     int count = mLights.size() > 4 ? 4 : mLights.size();
     for (int i = 0; i < count; i++) {
         const Light& light = mLights[i];
-        // BUG: a light without a type has TYPE_NONE, which is not 0.
+        // BUG: a light without a type has LIGHT_TYPE_NONE, which is not 0.
         if (light.mType != 0) {
             result.Add(&light, 0.0f);
         }

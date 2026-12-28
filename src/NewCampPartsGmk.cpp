@@ -134,19 +134,19 @@ void NewCampPartsGmk::StartBack(int backType, int pageNo) {
     if (backType == 0) {
         GmkPart* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {
-            parts[11].mLocator->mIsHidden = 0;
+            parts[11].mLocator->mFlag.mIsHidden = 0;
         }
         if (parts[12].mLocator != 0) {
-            parts[12].mLocator->mIsHidden = 0;
+            parts[12].mLocator->mFlag.mIsHidden = 0;
         }
         atn::RenderConfig::instance_->SetClearColor(mCampTask->GetMenuBackup().mClearColor);
     } else {
         GmkPart* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {
-            parts[11].mLocator->mIsHidden = 1;
+            parts[11].mLocator->mFlag.mIsHidden = 1;
         }
         if (parts[12].mLocator != 0) {
-            parts[12].mLocator->mIsHidden = 1;
+            parts[12].mLocator->mFlag.mIsHidden = 1;
         }
         atn::RenderConfig::instance_->SetClearColor(sClearColors[backType]);
     }

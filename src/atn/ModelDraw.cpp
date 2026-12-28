@@ -185,7 +185,7 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
                 }
             }
             Matrix3x4 view = RenderManager::instance_->GetTextureMatrix(texMatrix->mMappingType, texMatrix->mCameraNo,
-                                                                  texMatrix->mUnk18, 0);
+                                                                  texMatrix->mLightNo, 0);
             // The calculated coordinates have the translation in the third column.
             std::swap(matrix.m[0][2], matrix.m[0][3]);
             std::swap(matrix.m[1][2], matrix.m[1][3]);
@@ -266,7 +266,7 @@ static inline void SetMaterialColors(const Material* material) {
     sMaterial = material;
     GXSetChanMatColor(GX_COLOR1A1, specular);
     GXSetChanAmbColor(GX_COLOR1A1, chunk->mSpecAmbColor);
-    GXColor konst = material->mShader->mChunk->mKonstColor0;
+    GXColor konst = material->mShader->mChunk->mKonstColors[0];
     u8 red = material->mReflectivity;
     u8 green = material->mUnk40;
     konst.r = red;

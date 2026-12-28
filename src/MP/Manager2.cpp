@@ -1074,7 +1074,7 @@ void Manager2::Execute() {
         mSettingFile.LoadRequest(sSettingPath);
         mCallbacks.mWithoutFriends = 0;
         // Both buttons of the controller or Z of the keyboard: without the friends.
-        if ((IsCubePadOn(atn::CubePad::KEY_6) && IsCubePadOn(atn::CubePad::KEY_5)) || IsKeyboardOn('Z')) {
+        if ((IsCubePadOn(atn::CubePad::KEY_L) && IsCubePadOn(atn::CubePad::KEY_R)) || IsKeyboardOn('Z')) {
             mCallbacks.mWithoutFriends = 1;
         }
         if (mRetryWithoutFriends != 0) {

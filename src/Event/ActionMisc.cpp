@@ -1339,7 +1339,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
-                    locator->mIsHidden = 1;
+                    locator->mFlag.mIsHidden = 1;
                 }
             }
         }
@@ -1354,7 +1354,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
-                    locator->mIsHidden = 0;
+                    locator->mFlag.mIsHidden = 0;
                 }
             }
         }

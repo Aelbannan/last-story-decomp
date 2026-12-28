@@ -281,7 +281,7 @@ int ModelBase::IsLoading() {
                     return 1;
                 }
                 for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
-                    CompositeIntensityTintMulti* compositor = mTextureOverrides[i]->mCompositor;
+                    ITextureCompositor* compositor = mTextureOverrides[i]->mCompositor;
                     if (compositor != 0) {
                         if (compositor->HasStarted() == 0) {
                             compositor->Composite();
@@ -1598,7 +1598,7 @@ void ModelBase::SetProjectedTexture(Texture* texture, Vector2 position, float sc
     }
 }
 
-void ModelBase::AddTextureOverride(const char* name, CompositeIntensityTintMulti* compositor) {
+void ModelBase::AddTextureOverride(const char* name, ITextureCompositor* compositor) {
     TextureOverride* textureOverride = new (MEMORY_TAG_6, "", "", 0) TextureOverride;
     textureOverride->mName = name;
     textureOverride->mNameCrc = crc32(name);

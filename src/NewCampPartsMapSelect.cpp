@@ -483,7 +483,7 @@ void NewCampPartsMapSelect::Draw() {
                 part->mAnime->SetVisible(1);
             }
             if (part->mLocator != 0) {
-                part->mLocator->mIsHidden = 0;
+                part->mLocator->mFlag.mIsHidden = 0;
                 SetPartScale(part, 0.0f);
                 PlacePart(part, "reference");
                 UpdatePartScale(part);
@@ -495,7 +495,7 @@ void NewCampPartsMapSelect::Draw() {
                 part->mAnime->SetVisible(1);
             }
             if (part->mLocator != 0) {
-                part->mLocator->mIsHidden = 0;
+                part->mLocator->mFlag.mIsHidden = 0;
                 SetPartScale(part, 0.0f);
                 PlacePart(part, "reference");
                 UpdatePartScale(part);
@@ -510,7 +510,7 @@ void NewCampPartsMapSelect::Draw() {
         Place* place = FindPlace(param.mId);
         if (place == 0 || mBoard != param.mBoard) {
             if (part->mLocator != 0) {
-                part->mLocator->mIsHidden = 1;
+                part->mLocator->mFlag.mIsHidden = 1;
             }
             if (part->mAnime != 0) {
                 part->mAnime->SetVisible(0);
@@ -518,7 +518,7 @@ void NewCampPartsMapSelect::Draw() {
             continue;
         }
         if (part->mLocator != 0) {
-            part->mLocator->mIsHidden = 0;
+            part->mLocator->mFlag.mIsHidden = 0;
         }
         if (part->mAnime != 0) {
             part->mAnime->SetVisible(1);
@@ -598,9 +598,9 @@ void NewCampPartsMapSelect::Draw() {
         if (part->mLocator != 0) {
             if (sBackRanges[i].mChapterMin > chapterNo || sBackRanges[i].mChapterMax <= chapterNo ||
                 mBoard != sBackRanges[i].mBoard) {
-                part->mLocator->mIsHidden = 1;
+                part->mLocator->mFlag.mIsHidden = 1;
             } else {
-                part->mLocator->mIsHidden = 0;
+                part->mLocator->mFlag.mIsHidden = 0;
             }
             UpdatePartMotion(part, 0, 7, 0.0f);
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);

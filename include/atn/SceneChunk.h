@@ -3,6 +3,7 @@
 
 #include "atn/ChunkFile.h"
 #include "atn/AnimationChunk.h"
+#include "atn/Light.h"
 
 namespace atn {
 
@@ -20,8 +21,13 @@ struct CameraChunk {
 struct LightChunk {
     ChunkHeader mHeader;      // +0x00
     const char* mName;        // +0x10
-    int mType;                // +0x14: Light::mType (0x800790AC)
-    int mUnk18[4];            // +0x18, never used
+    LightType mType;          // +0x14: Light::mType (0x800790AC)
+    // Never used. Not an array: a GXSpotFn and a GXDistAttnFn are among them, in this order (they stand behind
+    // LightType in the debug symbols of LastWorld_tools.rso); which two is open.
+    int mUnk18;               // +0x18
+    int mUnk1C;               // +0x1C
+    int mUnk20;               // +0x20
+    int mUnk24;               // +0x24
     AnimationCurve mCurves[17];  // +0x28
 };
 

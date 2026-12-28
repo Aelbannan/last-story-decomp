@@ -11,15 +11,15 @@
 namespace atn {
 
 Light::Light()
-    : mChunk(0), mType(TYPE_NONE), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF),
-      mRadius(0.0f), mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
+    : mChunk(0), mType(LIGHT_TYPE_NONE), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f),
+      mDistAttnFn(GX_DA_OFF), mRadius(0.0f), mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
     SetFrame(0.0f);
 }
 
 void Light::SetDirectional(const Vector3& direction, const Color& color) {
-    mType = TYPE_DIRECTIONAL;
+    mType = LIGHT_TYPE_DIRECTIONAL;
     mDirection = direction.GetNormalize();
     mPosition = direction * -9999.0f;
     mColor = color;
@@ -27,7 +27,7 @@ void Light::SetDirectional(const Vector3& direction, const Color& color) {
 }
 
 void Light::SetPoint(const Vector3& position, float radius, const Color& color) {
-    mType = TYPE_POINT;
+    mType = LIGHT_TYPE_POINT;
     mPosition = position;
     mRadius = radius;
     mRefBrightness = 0.02f;
@@ -38,7 +38,7 @@ void Light::SetPoint(const Vector3& position, float radius, const Color& color) 
 
 void Light::SetSpot(const Vector3& position, const Vector3& direction, float radius, float angle,
                     const Color& color) {
-    mType = TYPE_SPOT;
+    mType = LIGHT_TYPE_SPOT;
     mPosition = position;
     mDirection = direction;
     mRadius = radius;
@@ -77,10 +77,10 @@ void Light::SetFrame(float frame) {
     float b = GetCurveValue(mChunk->mCurves[8], frame) / 255.0f;
     float a = GetCurveValue(mChunk->mCurves[9], frame) / 255.0f;
     mColor = Color(r, g, b, a);
-    if (mType == TYPE_SPOT) {
+    if (mType == LIGHT_TYPE_SPOT) {
         mAngle = GetCurveValue(mChunk->mCurves[14], frame);
     }
-    if (mType != TYPE_SPOT && mType != TYPE_POINT) {
+    if (mType != LIGHT_TYPE_SPOT && mType != LIGHT_TYPE_POINT) {
         return;
     }
     mDistAttnFn = GX_DA_MEDIUM;
@@ -96,10 +96,10 @@ void Light::SetFrame(float frame) {
 
 void Light::DrawDebug() {
     switch (mType) {
-        case TYPE_POINT:
+        case LIGHT_TYPE_POINT:
             DrawHelper::instance_->DrawLineSphere(mPosition, GetRadius(), 0.0f, mColor.ToArgb());
             break;
-        case TYPE_SPOT:
+        case LIGHT_TYPE_SPOT:
             DrawHelper::instance_->DrawCone(mPosition, mDirection, 2.0f * GetRadius(), mAngle, 0.0f, mColor.ToArgb());
             break;
     }
@@ -185,17 +185,17 @@ void Light::CalcSpotAttenuation(int spotFn, float* a0, float* a1, float* a2) con
 void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
     GXInitLightColor(object, mColor);
     Vector3 position = mPosition;
-    if (mType == TYPE_DIRECTIONAL) {
+    if (mType == LIGHT_TYPE_DIRECTIONAL) {
         position = -mDirection * 1000000.0f;
     }
     position.Transform(view);
     GXInitLightPos(object, position.x, position.y, position.z);
     switch (mType) {
-        case TYPE_POINT:
+        case LIGHT_TYPE_POINT:
             GXInitLightAttn(object, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             GXInitLightDistAttn(object, mRadius, 0.07f, GX_DA_MEDIUM);
             break;
-        case TYPE_SPOT: {
+        case LIGHT_TYPE_SPOT: {
             Vector3 direction = mDirection;
             // BUG: not brought into the view space as the position is.
             GXInitLightDir(object, direction.x, direction.y, direction.z);
@@ -203,7 +203,7 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);
             break;
         }
-        case TYPE_DIRECTIONAL:
+        case LIGHT_TYPE_DIRECTIONAL:
             GXInitLightAttn(object, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);
             break;
@@ -212,7 +212,7 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
 
 void Light::AddMindows(MindowsFolder* folder) {
     switch (mType) {
-        case TYPE_POINT:
+        case LIGHT_TYPE_POINT:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddFloat("Radius", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddFloat("Radius2", &mRadius2, 0.0f, 10000.0f, 1.0f, 0, 0);
@@ -220,7 +220,7 @@ void Light::AddMindows(MindowsFolder* folder) {
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
             break;
-        case TYPE_SPOT:
+        case LIGHT_TYPE_SPOT:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Length", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
@@ -230,7 +230,7 @@ void Light::AddMindows(MindowsFolder* folder) {
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
             break;
-        case TYPE_DIRECTIONAL:
+        case LIGHT_TYPE_DIRECTIONAL:
             folder->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color R", &mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);

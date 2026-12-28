@@ -1259,7 +1259,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     }
 
     int fixedCoords = flags & MATERIAL_FLAG_FIXED_COORDS;
-    GXSetTevKColor(GX_KCOLOR3, material->mKonstColor);
+    GXSetTevKColor(GX_KCOLOR3, material->mKonstColors[3]);
 
     // Number of the coordinates that GX makes. Fixed coordinates begin at 0, 4 and 6.
     GXTexCoordID coords[GX_MAX_TEXCOORD];
@@ -1338,9 +1338,9 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         }
     }
     for (int i = 0; i < 3; i++) {
-        GXSetTevSwapModeTable((GXTevSwapSel)i, (GXTevColorChan)material->mSwapTables[i].r,
-                              (GXTevColorChan)material->mSwapTables[i].g, (GXTevColorChan)material->mSwapTables[i].b,
-                              (GXTevColorChan)material->mSwapTables[i].a);
+        GXSetTevSwapModeTable((GXTevSwapSel)i, (GXTevColorChan)material->mSwapTables[i][0],
+                              (GXTevColorChan)material->mSwapTables[i][1], (GXTevColorChan)material->mSwapTables[i][2],
+                              (GXTevColorChan)material->mSwapTables[i][3]);
     }
 
     for (int i = 0; i < material->mStageNum; i++) {

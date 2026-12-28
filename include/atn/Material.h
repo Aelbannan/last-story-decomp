@@ -100,15 +100,24 @@ struct MaterialChannelCtrl {
     GXAttnFn mAttenuation;  // +0x14: 0 if the light does not attenuate
 };
 
-// Settings of a texture object, one per texture.
+// Settings of a texture object, one per texture. Section 'tmap' of the shader files, which show the members that the
+// game does not read and the sizeof 0x40.
 struct MaterialTextureMap {
-    ChunkHeader mHeader;        // +0x00
-    unsigned char mUnk10[0xC];  // +0x10, never used
-    GXTexWrapMode mWrapS;       // +0x1C
-    GXTexWrapMode mWrapT;       // +0x20
-    unsigned char mUnk24[4];    // +0x24, never used
-    GXTexFilter mMinFilter;     // +0x28
-    GXTexFilter mMagFilter;     // +0x2C
+    ChunkHeader mHeader;    // +0x00
+    int mTextureNo;         // +0x10: number in MaterialChunk::mTexMaps, never used
+    int mUnk14;             // +0x14: 0 in all files, never used
+    float mUnk18;           // +0x18: mTextureNo as a float in all files, never used
+    GXTexWrapMode mWrapS;   // +0x1C
+    GXTexWrapMode mWrapT;   // +0x20
+    int mHasMipmap;         // +0x24: 1 in the files if mMinFilter uses the smaller pictures, never used
+    GXTexFilter mMinFilter; // +0x28
+    GXTexFilter mMagFilter; // +0x2C
+    // 0 in all files, never used. By their place the rest of GXInitTexObjLOD; one of them is a GXAnisotropy, whose name
+    // stands behind GXTexFilter in the debug symbols of LastWorld_tools.rso.
+    int mUnk30;             // +0x30
+    int mUnk34;             // +0x34
+    int mUnk38;             // +0x38
+    int mUnk3C;             // +0x3C
 };
 
 // Arguments of GXSetTexCoordGen2.
@@ -133,7 +142,8 @@ struct MaterialTextureMatrix {
     ChunkHeader mHeader;                      // +0x00
     TexMatrixMappingType mMappingType;  // +0x10
     int mCameraNo;                      // +0x14: for TEX_MATRIX_MAPPING_CAMERA: > 0 one of the other cameras
-    int mUnk18;                         // +0x18: passed to RenderManager::GetTextureMatrix, which does not use it
+    int mLightNo;                       // +0x18: in the files 0 or 1 for TEX_MATRIX_MAPPING_LIGHT and
+                                        // TEX_MATRIX_MAPPING_HALF_VECTOR, otherwise -1; the game does not use it
     float mScaleX;                      // +0x1C
     float mScaleY;                      // +0x20
     float mRotate;                      // +0x24
@@ -162,34 +172,18 @@ struct MaterialIndirectStage {
 // descriptive; only the members used so far are listed.
 class MaterialChunk {
 public:
-    struct SwapTable {
-        unsigned char r;  // +0x00
-        unsigned char g;  // +0x01
-        unsigned char b;  // +0x02
-        unsigned char a;  // +0x03
-    };
-
-    // Color of a TEV register, 0 to 255 each.
-    struct RegColor {
-        int r;  // +0x00
-        int g;  // +0x04
-        int b;  // +0x08
-        int a;  // +0x0C
-    };
-
     ChunkHeader mHeader;                     // +0x000
     const char* mName;                       // +0x010
     GXColor mMatColor;                       // +0x014: Material::mMatColor (0x800C4B24)
     GXColor mAmbColor;                       // +0x018: Material::mAmbColor
     GXColor mSpecColor;                      // +0x01C: Material::mSpecColor
     GXColor mSpecAmbColor;                   // +0x020: ambient color of the second channel (atn::SetMaterial)
-    RegColor mRegColors[3];                  // +0x024 (0x800C4B94)
-    GXColor mKonstColor0;                    // +0x054: first constant color, r and g come from the material
-                                             // (0x8009BF3C)
-    unsigned char mUnk058[8];                // +0x058, never used
-    GXColor mKonstColor;                     // +0x060
+    int mRegColors[3][4];                    // +0x024: red, green, blue, alpha, 0 to 255 each (0x800C4B94)
+    GXColor mKonstColors[4];                 // +0x054: r and g of the first come from the material (0x8009BF3C)
     GXCullMode mCullMode;                    // +0x064: 2 if the back is not drawn (0x800C4C44)
-    unsigned char mUnk068[0xC];              // +0x068, never used
+    int mUnk068;                             // +0x068: 1 in all files, never used, like the next two
+    int mUnk06C;                             // +0x06C: 1 in all files
+    int mUnk070;                             // +0x070: 1 to 3
     int mBlendEnabled;                       // +0x074: blending like mBlendMode 1
     int mUnk078;                             // +0x078, never used
     int mFogNo;                              // +0x07C: -1 without fog (0x800C4C28)
@@ -205,7 +199,7 @@ public:
     MaterialIndirectMatrix mIndMatrices[3];  // +0x100
     int mIndCount;                           // +0x13C
     MaterialIndirectStage mIndStages[4];     // +0x140
-    SwapTable mSwapTables[4];                // +0x180
+    unsigned char mSwapTables[4][4];         // +0x180: channel for red, green, blue and alpha
     int mStageNum;                           // +0x190
     TEVStage mStages[16];                    // +0x194
     GXCompare mAlphaFunc;                    // +0xA14: numbered as in the exporter, not as in GX (ToGXCompare)
@@ -216,7 +210,8 @@ public:
     int mDepthTest;                          // +0xA28
     GXCompare mDepthFunc;                    // +0xA2C: the same
     int mDepthWrite;                         // +0xA30
-    unsigned char mUnkA34[4];                // +0xA34, never used
+    int mZCompLoc;                           // +0xA34: argument of GXSetZCompLoc by the files: 0 only where the
+                                             // material tests the alpha with mAlphaFunc2, never used
     GXBlendMode mBlendMode;                  // +0xA38: 1 for blending
     GXBlendFactor mBlendSrc;                 // +0xA3C: numbered as in the exporter as well (ToGXBlendFactor)
     GXBlendFactor mBlendDst;                 // +0xA40

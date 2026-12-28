@@ -21,6 +21,13 @@ class MapPartsArea;
 // LastWorld_tools.rso. The names of the members are descriptive, unless a comment says something else.
 class MapLocatorInstance {
 public:
+    // The name is in LastWorld_tools.rso; it has more members there, their names are descriptive.
+    struct Flag {
+        unsigned int mIsHidden : 1;     // is not drawn
+        unsigned int mDrawCount : 15;   // counted up by each Execute (0x80490E38)
+        unsigned int mDrawOffset : 16;  // added to mDrawCount: new LOD only if the sum is a multiple of 8
+    };
+
     MapLocatorInstance(const char* name, const atn::LocatorNode& locator);  // 0x80490884
     MapLocatorInstance(const char* name, const atn::LocatorEx& locator);  // 0x80490B0C
 
@@ -31,9 +38,7 @@ public:
     unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
 
     atn::ModelInstance mInstance;    // +0x00
-    unsigned int mIsHidden : 1;      // +0x88, 1: is not drawn
-    unsigned int mDrawCount : 15;    //         counted up by each Execute (0x80490E38)
-    unsigned int mDrawOffset : 16;   //         added to mDrawCount: new LOD only if the sum is a multiple of 8
+    Flag mFlag;                      // +0x88
     unsigned int mNameCrc;           // +0x8C: crc32 of the name (MapTask::FindLocator)
 };
 
