@@ -155,7 +155,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
         mOwner->SetUnk580(0.0f, 0.0f);
         mOwner->ClearUnk12BC();
         mOwner->SetUnk570(0.0f);
-        mOwner->SetUnk574(lbl_807C7030);
+        mOwner->SetUnk574(atn::constant::VEC3_ZERO);
     }
 }
 

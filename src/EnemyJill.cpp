@@ -81,7 +81,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
 bool EnemyJill::Query() {
     if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk17A4.IsLoading() && !mUnk17B0.IsLoading()) {
         mActionMode = 6;
-        mUnk1660[0] = atn::RenderConfig::GetInstance()->GetColorMatrix();
+        mUnk1660[0] = atn::RenderConfig::Order()->GetColorMatrix();
         mUnk17A0 = &mUnk1660[0];
         fn_8032E3DC();
         mStatus.mUnk18 |= 0x140;
@@ -184,23 +184,23 @@ void EnemyJill::LoopExecute() {
             mUnk15A0++;
             fn_8032F6A8();
             if (mAIData.mTarget == 0) {
-                mAIData.mTarget = PlayerManager::GetInstance()->fn_8000DCF4();
+                mAIData.mTarget = PlayerManager::Order()->GetLeader();
             }
             if (fn_8032F608()) {
                 fn_80332F78();
             }
             if (mEventPlayIndex >= 0) {
                 const Unk14F0& event = mUnk14EC[mEventPlayIndex];
-                if (GameTask::GetInstance()->GetLocalFlag(event.mUnk00) != 1) {
-                    if (GameTask::GetInstance()->GetLocalFlag(event.mUnk04) == 1) {
+                if (GameTask::Order()->GetLocalFlag(event.mUnk00) != 1) {
+                    if (GameTask::Order()->GetLocalFlag(event.mUnk04) == 1) {
                         mUnk1574 = event.mUnk0C;
                         fn_803333BC();
                         mUnk1598 = 1;
                     } else {
                         mStatus.mHP = mStatus.mUnkE8.mUnk84 * (0.05f + event.mUnk08);
                         if (mUnk14E8 != 0) {
-                            BattleTask::GetInstance()->Explode(
-                                this, mUnk14E8, BattleTask::GetInstance()->GetHitId(),
+                            BattleTask::Order()->Explode(
+                                this, mUnk14E8, BattleTask::Order()->GetHitId(),
                                 mAIData.mTarget->GetPosition() + mAIData.mTarget->fn_8014052C(), GetDirection(), 0.0f,
                                 0, 30, -1, -1, 1.0f);
                         }
@@ -209,7 +209,7 @@ void EnemyJill::LoopExecute() {
                 }
             }
             if (mActionMode != 9) {
-                GameCamera* camera = &GameTask::GetInstance()->GetCamera();
+                GameCamera* camera = &GameTask::Order()->GetCamera();
                 if (mUnk14CC) {
                     camera->fn_8026616C(0);
                     camera->fn_8032ECA0()->End();
@@ -260,7 +260,7 @@ void EnemyJill::LoopExecute() {
         if (fn_8032FBF4()) {
             fn_8032FD30();
         }
-        if (mDebugLog && atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'C')) {
+        if (mDebugLog && atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'C')) {
             fn_80332BE0();
         }
     }
@@ -621,7 +621,7 @@ void EnemyJill::fn_8032FFF8() {
 
 // The player avoids an attack that has hit for a while.
 inline void EnemyJill::SetAttackHit() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0 && player->mUnk12A7_20) {
         mUnk1590 = 1;
         mUnk1594 = 30;
@@ -795,12 +795,12 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
-            atn::RenderConfig::ColorMatrix param = atn::RenderConfig::GetInstance()->GetColorMatrix();
+            atn::RenderConfig::ColorMatrix param = atn::RenderConfig::Order()->GetColorMatrix();
             param.mRow[0] = atn::Lerp(param.mRow[0], mUnk1660[mUnk1574].mRow[0], 0.1f);
             param.mRow[1] = atn::Lerp(param.mRow[1], mUnk1660[mUnk1574].mRow[1], 0.1f);
             param.mRow[2] = atn::Lerp(param.mRow[2], mUnk1660[mUnk1574].mRow[2], 0.1f);
             param.mRow[3] = atn::Lerp(param.mRow[3], mUnk1660[mUnk1574].mRow[3], 0.1f);
-            atn::RenderConfig::GetInstance()->SetColorMatrix(param);
+            atn::RenderConfig::Order()->SetColorMatrix(param);
         }
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);

@@ -115,7 +115,7 @@ void Chain::LoopExecute() {
 
     if (mUnk30C == 0) {
         if (mPoint->mIntParams[0] == 0) {
-            mUnk30C = PlayerManager::instance_->GetHead();
+            mUnk30C = PlayerManager::instance_->GetCharaTop();
         } else if (mPoint->mIntParams[0] == 1) {
             mUnk30C = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);
         } else if (mPoint->mIntParams[0] == 2) {

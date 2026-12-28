@@ -294,8 +294,8 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(o
     model->mMotionSets[0].mUnk20 = 1.0f;
     model->SetMotion(0, 8, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    if (BattleTask::GetInstance() != 0) {
-        BattleTask::GetInstance()->fn_80108080(model);
+    if (BattleTask::Order() != 0) {
+        BattleTask::Order()->fn_80108080(model);
     }
 }
 

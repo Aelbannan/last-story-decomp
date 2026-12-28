@@ -836,7 +836,7 @@ config.libs.append({
         Object(Matching, "atn/SequenceHolder.cpp"),
         Object(Matching, "ResetShutdown.cpp"),
         Object(Matching, "SelectMember.cpp"),
-        Object(Matching, "SequenceRegister.cpp"),
+        Object(Matching, "Sequence.cpp"),
         Object(Matching, "unk/unk_805763FC.cpp"),
         Object(Matching, "unk/unk_80575F10.cpp"),
         Object(Matching, "SetConfig.cpp"),

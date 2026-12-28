@@ -325,8 +325,8 @@ void Sequence::fn_8054FBE4(int stopActions) {
                 }
             }
             if (mUnk190 == 1511 || mUnk190 == 2113 ||
-                (mUnk190 == 3604 && fn_80541214() != 0 && fn_80541214()->mUnk0C == 0) ||
-                (mUnk190 == 5406 && fn_80541214() != 0 && fn_80541214()->mUnk0C == 3)) {
+                (mUnk190 == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 0) ||
+                (mUnk190 == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 3)) {
                 mUnk98Bit18 = 0;
             }
         } else {
@@ -348,7 +348,7 @@ void Sequence::fn_8054FBE4(int stopActions) {
 }
 
 void Sequence::fn_8054FFE4() {
-    Cut* cut = fn_80541214();
+    Cut* cut = GetCurrentCut();
     if (cut != 0 && (mUnk50 == 1 || mUnk50 == 3)) {
         int fadeIn = cut->mUnk1C;
         if (mUnk1A4 != mCurrentCutIndex) {
@@ -433,7 +433,7 @@ void Sequence::fn_80550258() {
         Manager::GetInstance()->fn_80489A50(0, 0);
         Manager::GetInstance()->fn_80488DB8();
     }
-    Cut* cut = fn_80541214();
+    Cut* cut = GetCurrentCut();
     if (cut != 0) {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
@@ -496,7 +496,7 @@ void Sequence::fn_80550258() {
         if (mUnk50 == 1 || mUnk50 == 3) {
             Manager::GetInstance()->fn_8048F9B0(cut);
         }
-        Cut* current = fn_80541214();
+        Cut* current = GetCurrentCut();
         if (current != 0 && mUnk198 > (float)current->mUnk2C) {
             mUnk198 = current->mUnk2C;
             if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
@@ -516,8 +516,8 @@ void Sequence::fn_80550258() {
                     if (current->fn_8053B02C() != current->fn_80221E00()) {
                         fn_80550258();
                     }
-                } else if (Config::GetInstance()->mUnk194 != 0 && mUnk190 == 413) {
-                    GameTask::GetInstance()->fn_80370B78(-1, 0, 0, 0.0f);
+                } else if (Config::Order()->mUnk194 != 0 && mUnk190 == 413) {
+                    GameTask::Order()->fn_80370B78(-1, 0, 0, 0.0f);
                     SetState(STATE_PAUSE);
                 } else {
                     SetState(STATE_FINISH);
@@ -529,7 +529,7 @@ void Sequence::fn_80550258() {
 }
 
 void Sequence::fn_80550A7C() {
-    Cut* cut = fn_80541214();
+    Cut* cut = GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -566,7 +566,7 @@ void Sequence::fn_80550A7C() {
 void Sequence::fn_80550CE4() {
     int finished = 0;
     while (!finished) {
-        Cut* cut = fn_80541214();
+        Cut* cut = GetCurrentCut();
         mUnk198 = cut->mUnk2C;
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);

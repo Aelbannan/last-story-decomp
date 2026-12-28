@@ -229,7 +229,7 @@ void TacView::LoopExecute() {
     if (mUnkA70 == 0) {
         return;
     }
-    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->mUnk54E4 == 13) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mUnk54E4 == 13) {
         return;
     }
     if (GetUnkA7C() > 0) {
@@ -239,7 +239,7 @@ void TacView::LoopExecute() {
         }
         return;
     }
-    GameCamera& camera = GameTask::GetInstance()->GetCamera();
+    GameCamera& camera = GameTask::Order()->GetCamera();
     if (mUnkA84 > 0) {
         fn_805AC75C();
         mUnkA84--;
@@ -411,7 +411,7 @@ void TacView::LoopExecute() {
             BattleCharaTask::NextActionCommand command(6);
             command.mUnk0C = position;
             if (!mUnk15D8.mUnk14) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
+                PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 command.mUnk0C.y = player->mPosition.y;
                 player->mNextAction = command;
                 fn_805AA738();
@@ -447,7 +447,7 @@ void TacView::LoopExecute() {
         } else if (Config::instance_->mUnk48C.fn_801231D0(1)) {
             if (!mUnk15D8.mUnk14) {
                 fn_805AA738();
-                GameTask::GetInstance()->mUnk5674 = 0;
+                GameTask::Order()->mUnk5674 = 0;
             } else {
                 mUnk15D8.mUnk00 = 0;
                 SetMode(0);
@@ -459,7 +459,7 @@ void TacView::LoopExecute() {
         }
     } else if (mMode == 5) {
         GameUI::Unk764 help(6, 12);
-        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->fn_80375184()) {
+        if (GameTask::Order() != 0 && GameTask::Order()->IsBattle()) {
             help.mUnk04 = 13;
         }
         if (GameUI::instance_ != 0) {
@@ -496,7 +496,7 @@ void TacView::LoopExecute() {
                 }
             }
             if (hasCommand) {
-                PlayerManager::instance_->GetHead()->mStatus.mUnk08 = 0.0f;
+                PlayerManager::instance_->GetCharaTop()->mStatus.mUnk08 = 0.0f;
             }
         } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
             SetMode(0);
@@ -696,7 +696,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     } else if (fn_8021A888(skill) || skill->mId == 6024 || skill->mId == 6033) {
         if (chara->mType != 2) {
             int enemyNum = 0;
-            for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0; enemy != 0;
+            for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
                  enemy = enemy->GetNext()) {
                 if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->mAIData.mUnkC0 != 0 && enemy->mUnk146C != 41) {
                     enemyNum++;
@@ -705,7 +705,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
             if (enemyNum > 0) {
                 Unk15D8 area;
                 area.mUnk00 = 2;
-                area.mUnk04 = lbl_807C7030;
+                area.mUnk04 = atn::constant::VEC3_ZERO;
                 area.mUnk10 = 0.0f;
                 area.mUnk14 = true;
                 mUnk15D8 = area;
@@ -868,7 +868,7 @@ void TacView::fn_805AA4E8() {
     } else {
         SetMode(0);
     }
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         player->mStatus.fn_8012D180();
     }
     SelectTarget(mUnk158C);
@@ -927,7 +927,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
         if (SetConfig::instance_->mUnk14 != 0 && isLimited != 0 && GameUI::instance_->mInfo.mUnk00 == 0) {
             Unk48 target;
             float nearest = 1e16f;
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             for (unsigned int i = 0; SkillEffectManager::instance_->GetEffect(i) != 0; i++) {
                 SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
                 if (effect->mOwner != 0 && effect->mOwner->GetAIData()->mUnkB4 > 0 && player->GetAIData()->mUnkB4 > 0 &&
@@ -944,7 +944,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                     target.mUnk08 = effect;
                 }
             }
-            for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (enemy->IsFreezeTask() || enemy->IsUnkI() || enemy->IsUnkJ() || enemy->mUnk146C == 41) {
                     continue;
                 }
@@ -1085,24 +1085,24 @@ void TacView::fn_805AB82C(int mode) {
     if (mode == 3) {
         mode = 0;
     }
-    BattleCharaTask* leader = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->fn_8000DCF4() : 0;
+    BattleCharaTask* leader = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetLeader() : 0;
     if (mode == 0) {
         atn::SimpleVector<BattleCharaTask*> list;
-        if (PlayerManager::GetInstance() != 0) {
+        if (PlayerManager::Order() != 0) {
             list.push_back(leader);
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(0));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(2));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(3));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(6));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(1));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(9));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(10));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(4));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(5));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(11));
-            fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(14));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(0));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(2));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(3));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(6));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(1));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(9));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(10));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(4));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(5));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(11));
+            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(14));
         }
-        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             for (int i = 0; GUEST_ID[i] > 0; i++) {
                 if (GUEST_ID[i] == player->GetCharaId()) {
                     list.push_back(player);
@@ -1124,7 +1124,7 @@ void TacView::fn_805AB82C(int mode) {
             }
         }
     } else if (mode == 1) {
-        for (EnemyTask* enemy = EnemyManager::GetInstance() != 0 ? EnemyManager::GetInstance()->GetHead() : 0; enemy != 0;
+        for (EnemyTask* enemy = EnemyManager::Order() != 0 ? EnemyManager::Order()->GetCharaTop() : 0; enemy != 0;
              enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->GetAIData()->mUnkC0 != 0 && enemy->GetUnk146C() != 41) {
                 UnkA8C target;
@@ -1160,7 +1160,7 @@ void TacView::fn_805AB82C(int mode) {
 
 // Does an enemy carry out the action 34. Inlined in 0x805ABE78, the name is descriptive.
 static inline int HasEnemyAction34() {
-    for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0; enemy != 0;
+    for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
          enemy = enemy->GetNext()) {
         if (enemy->IsUnkD() && enemy->mAIData.mUnkC0 > 0 && enemy->mUnk146C == 34) {
             return 1;
@@ -1309,7 +1309,7 @@ void TacView::fn_805ABE78() {
         if (SkillEffectManager::instance_ != 0 && SkillEffectManager::instance_->fn_8059D310(chara) > 0) {
             canSelect = true;
         }
-        for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0; player != 0;
+        for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; player != 0;
              player = player->GetNext()) {
             if (!player->IsFreezeTask() && !player->IsUnkJ() && player->mParam != 0 &&
                 (player->mParam->mUnk122 == 2 || player->mParam->mUnk122 == 3)) {
@@ -1353,7 +1353,7 @@ void TacView::fn_805AC75C() {
         BattleCharaTask* chara = mUnk48.mUnk04;
         if (chara->mType != 2) {
             // Not used: 0x805AC7AC compares PlayerManager::instance_ with 0 and does nothing with the result.
-            const PlayerTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->GetHead() : 0;
+            const PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mUnk48.fn_805AE13C());
             mUnk15B0.mSelect->MeltTask();
             mUnk15B0.mSelect->SetTimer(15.0f);
@@ -1626,7 +1626,7 @@ atn::Vector3 TacView::Unk48::fn_805AE13C() const {
     if (mUnk00 == 1) {
         return mUnk08->mPosition;
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 void TacView::UnkF0::fn_805AE18C() {

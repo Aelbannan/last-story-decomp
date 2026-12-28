@@ -51,7 +51,7 @@ inline float Em301LShade::GetNearPlayerRate() const {
     position.y += 13.0f * mScale.x;
     int near = 0;
     int all = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsUnkI()) {
             all++;
             if ((player->mPosition - position).GetSquareLength() < radius * radius) {
@@ -100,7 +100,7 @@ inline void Em301LShade::UpdateSwing() {
         fn_80144710();
         atn::Vector3 position = mPosition;
         position.y += 13.0f * mScale.x;
-        BattleTask::GetInstance()->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -197,7 +197,7 @@ bool Em301LShade::Query() {
           mUnk1554.IsLoading() || mUnk157C.IsLoading() || mUnk1588.IsLoading() || mUnk1594.IsLoading() ||
           mUnk15A0.IsLoading() || mUnk15CC.IsLoading() || mUnk15D8.IsLoading() || mUnk1608.IsLoading() ||
           mUnk1614.IsLoading() || mUnk15F0[0].IsLoading() || mUnk15F0[1].IsLoading() || mUnk1650.IsLoading())) {
-        if (mUnk1650.GetBuffer() != 0 && GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetScene() != 0) {
+        if (mUnk1650.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
             unsigned int size = mUnk1650.GetSize();
             atn::Csv csv((const char*)mUnk1650.GetBuffer(), size);
             do {
@@ -206,7 +206,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mAppearPoint.push_back(point);
                         }
@@ -217,7 +217,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mReinforcePoint.push_back(point);
                         }
@@ -226,7 +226,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        CharaTask* chara = EnemyManager::GetInstance()->FindByField58(id);
+                        CharaTask* chara = EnemyManager::Order()->FindByField58(id);
                         if (chara != 0) {
                             mReinforceChara.push_back(chara);
                         }
@@ -407,7 +407,7 @@ void Em301LShade::LoopExecute() {
         }
     }
     if (mUnk14D8 == -1) {
-        mPosition = lbl_807C7030;
+        mPosition = atn::constant::VEC3_ZERO;
         mPosition.y -= 10000.0f;
     } else {
         mPosition = mAppearPoint[mUnk14D8]->mPosition;
@@ -433,7 +433,7 @@ void Em301LShade::LoopExecute() {
     fn_8014C540();
     Update();
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int index = hate->fn_80108378(player);
         if (!player->fn_8016E484()) {
             hate->mUnk128[index] = 0.0f;
@@ -780,7 +780,7 @@ int Em301LShade::fn_802D3C74() {
 
 int Em301LShade::fn_802D404C() {
     if (mAIData.mUnkC0 == 1) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->mAIData.mTarget = 0;
             player->mAIData.mPrevTarget = 0;
             BattleTask::instance_->fn_80103600(player);
@@ -851,7 +851,7 @@ void Em301LShade::fn_802D4378() {
         }
         mUnk153C += mUnk1620->fn_8014052C();
         atn::eff::nbEffGroup(this, 10);
-        atn::EffectManager::instance_->PlayEfp(mUnk1554, mUnk153C, lbl_807C7030, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mUnk1554, mUnk153C, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (mUnk14E8 == 65) {
         BattleTask::instance_->Explode(this, skill, mUnk590, mUnk153C, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -887,7 +887,7 @@ void Em301LShade::fn_802D4628() {
     if (mUnk14E8 > 100) {
         atn::EffectManager::instance_->GroupClear(this, 12, 0);
         int total = 0;
-        DamageResult result;
+        Battle::ApplyResult result;
         result.mKind = 1;
         for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
             CharaTask* chara = mUnk15AC[i].mUnk00;
@@ -896,7 +896,7 @@ void Em301LShade::fn_802D4628() {
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
             chara->mStatus.fn_8012DF7C(damage, 0, 0);
-            BattleTask::GetInstance()->fn_80108C10(result, chara->GetChantCountPos(), this, chara, 0, 0);
+            BattleTask::Order()->fn_80108C10(result, chara->GetChantCountPos(), this, chara, 0, 0);
             BattleTask::instance_->fn_80107850(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::fn_80011034(chara->mRotation) * -1.0f;
@@ -935,7 +935,7 @@ void Em301LShade::fn_802D4E9C() {
     }
     if (mUnk14E8 == 70) {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsUnkI() && player->mAIData.mUnkC0 == 1) {
                 player->fn_8016CDB8(40, 0);
             }
@@ -952,7 +952,7 @@ void Em301LShade::fn_802D5020() {
     if (mUnk14E8 == 55) {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
         atn::eff::nbEffGroup(this, 101);
-        atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, offset, lbl_807C7030, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, offset, atn::constant::VEC3_ZERO, 1.0f);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(142);
@@ -960,7 +960,7 @@ void Em301LShade::fn_802D5020() {
         BattleTask::instance_->fn_80109828(text);
     }
     if (mUnk14E8 == 80) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::eff::nbEffGroup(player, 1000);
             atn::EffectManager::instance_->PlayEfp(mUnk1520, &player->mModel, 1.0f);
         }
@@ -984,7 +984,7 @@ void Em301LShade::vfunc57() {
     param.mTarget = mModel.GetNodeMatrix("head")->GetTranslation();
     param.mAngleOfView = (float)M_PI / 4.0f;
     param.mPlayerOffset = 0;
-    GameTask::GetInstance()->mCamera.mFixProgramParam = param;
+    GameTask::Order()->mCamera.mFixProgramParam = param;
     atn::Vector3 direction = mDeadCamera - mPosition;
     direction.y = 0.0f;
     mRotation.y = atn::fn_80011034(direction).y;
@@ -1042,9 +1042,9 @@ void Em301LShade::fn_802D57B8() {
         atn::EffectManager::instance_->PlayEfp(mUnk1614, &mModel, 1.0f);
     } else {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
-        atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, lbl_807C7030, mScale.x);
+        atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, atn::constant::VEC3_ZERO, mScale.x);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184() && mType == 2) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
     fn_800EB7A0();
@@ -1055,7 +1055,7 @@ void Em301LShade::fn_802D57B8() {
     param.mTarget = mModel.GetNodeMatrix("head")->GetTranslation();
     param.mAngleOfView = 55.0f * (float)M_PI / 180.0f;
     param.mPlayerOffset = 0;
-    GameTask::GetInstance()->mCamera.mFixProgramParam = param;
+    GameTask::Order()->mCamera.mFixProgramParam = param;
     GameTask::instance_->mCamera.SetMode(19);
     atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
     effect.mUnk00 = 1;
@@ -1116,7 +1116,7 @@ void Em301LShade::fn_802D5D18(int a) {
 int Em301LShade::fn_802D6004() {
     mUnk15AC.clear();
     Unk15AC element;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mUnk0C & 0x100) == 0x100) {
             element.mUnk00 = player;
             element.mUnk10 = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();

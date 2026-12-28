@@ -261,7 +261,7 @@ public:
     RenderConfig();        // 0x800B9618
 
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
-    static RenderConfig* GetInstance() { return instance_; }
+    static RenderConfig* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     float GetFrameStep() const { return mFrameStep; }
     // Inlined in 0x80495EA8, the name is descriptive.
     Vector2 GetCloudSpeed() const { return Vector2(mCloudSpeedX, mCloudSpeedY); }

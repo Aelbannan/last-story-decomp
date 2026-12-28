@@ -84,7 +84,7 @@ void LandMine::LoopExecute() {
     switch (mState) {
     case 2:
         mColli.SetFlags(1);
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
                 continue;
             }

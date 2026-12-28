@@ -60,7 +60,7 @@ int ControlDropDown::VFunc01() {
             mOwner->mUnk574 = v;
         }
 
-        if (!mOwner->IsUnkG() && GameTask::GetInstance() != 0 && GameTask::GetInstance()->IsQueriedTask()) {
+        if (!mOwner->IsUnkG() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
             atn::Vector3 diff = mOwner->GetPosition() - mUnk1C;
             bool fell = diff.y < -500.0f;
             if (mUnk30 > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
@@ -98,10 +98,10 @@ int ControlDropDown::VFunc01() {
 
             if (fell && !GameTask::instance_->GetGlobalFlag(299)) {
                 mOwner->SetPosition(mUnk1C);
-                mOwner->SetUnk574(lbl_807C7030);
-                mUnk0C = lbl_807C7030;
+                mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+                mUnk0C = atn::constant::VEC3_ZERO;
                 if (mOwner->mType != 0) {
-                    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+                    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
                             atn::RotMatrixY((2.0f * (float)M_PI) * ((float)(rand() % 1001) / 1000.0f));
@@ -186,7 +186,7 @@ int ControlDropDown::VFunc01() {
 
     float diffY = prevPos.y - mOwner->mPosition.y;
     mUnk28 = mUnk28 + (diffY - mUnk28) * 0.4f;
-    if (mUnk28 < 0.3f * atn::RenderConfig::GetInstance()->GetFrameStep()) {
+    if (mUnk28 < 0.3f * atn::RenderConfig::Order()->GetFrameStep()) {
         mUnk2C = true;
         mUnk30++;
     }

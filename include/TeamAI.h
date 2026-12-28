@@ -192,7 +192,7 @@ public:
     void fn_805AED78(MoveCommand& command);
     void fn_805B191C(MoveCommand& command);
     void fn_805B1AA0(FlagCommand& command);
-    void fn_805B1C88(AimGimmickCommand& command);
+    void ExecuteAimGimmick(AimGimmickCommand& command);
     void fn_805B1E60(AimCharaCommand& command);
     void fn_805B202C(InfoCommand& command);
     void fn_805B2290(InfoCommand& command);

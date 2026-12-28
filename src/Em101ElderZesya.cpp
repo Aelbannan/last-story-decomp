@@ -282,7 +282,7 @@ void Em101ElderZesya::LoopExecute() {
         mUnk16A8 = 20;
     }
     if (mAIData.mTarget == 0) {
-        mAIData.mTarget = PlayerManager::instance_->GetHead();
+        mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
     if (mUnk15F0 != 0) {
         if (mUnk1680 < 4) {
@@ -369,7 +369,7 @@ void Em101ElderZesya::LoopExecute() {
         }
     }
     if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             AiTarget* target = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(player, 0) : 0;
             if (target != 0 && target->mType == 0 && target->mChara == this) {
                 BattleTask::instance_->fn_801028E4(player, this, 200000);
@@ -385,10 +385,10 @@ void Em101ElderZesya::LoopExecute() {
             mBossActPhase = 2;
             mUnk14C8 = mWaitFrame;
             mUnk16A0->fn_8025D704();
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             player->fn_80166A54();
-            DamageResult damage;
-            fn_8003EA3C(&damage, db::GetSkill(4010), this, player, 0, &lbl_807C6B90, 0, 0);
+            Battle::ApplyResult damage;
+            Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
             if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
                 player->fn_8015ECC4();
             } else {
@@ -660,7 +660,7 @@ void Em101ElderZesya::fn_80258A50() {
                     param.mTarget = control->GetUnk14();
                     if (i > 0) {
                         atn::static_vector<CharaTask*, 16> targets;
-                        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0;
+                        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (player->IsAlive()) {
                                 targets.push_back(player);
@@ -826,8 +826,8 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
 
 void Em101ElderZesya::fn_802598DC() {
     atn::Vector3 center;
-    center = lbl_807C7030;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    center = atn::constant::VEC3_ZERO;
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         center += player->mPosition;
     }
     center *= 1.0f / PlayerManager::instance_->GetCount();

@@ -266,8 +266,8 @@ void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
         }
         PlayMessage voice;
         char name[0x100];
-        atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-        voice.mSound = atn::AudioDevice::GetInstance()->fn_80049B74(name);
+        atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+        voice.mSound = atn::AudioDevice::Order()->fn_80049B74(name);
         int category = atn::atoi(csv.GetNextCell()) - 1;
         voice.mInfo.mSpeaker = category;
         if (0 > category || CATEGORY_ALL <= category) {

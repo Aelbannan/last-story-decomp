@@ -113,7 +113,7 @@ void FloatingBox::LoopExecute() {
     }
     mUnk850 -= atn::math::DegreeToRadian(10.0f);
 
-    for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
         bool hit = false;
         atn::Vector3 diff = mPosition - player->GetPosition();
         if (diff.GetSquareLength() < 1.5f * (halfSize.z * halfSize.z)) {

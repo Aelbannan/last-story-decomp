@@ -83,7 +83,7 @@ void CrowdManager::LoopExecute() {
     mUnk48 = atn::RenderManager::instance_->mCamera.GetTarget();
 
     mTpcSize = 0;
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() != this && !npc->IsFreezeTask()) {
             mTpcSize++;
         }
@@ -105,7 +105,7 @@ void CrowdManager::LoopExecute() {
     }
 
     float killSq = mKill * mKill;
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (mUnk64 != 0 && !npc->mAIData.mUnkE0_8000) {
             if ((npc->mPosition - mUnk48).GetSquareLength() > killSq) {
                 CrowdSimulation* sim = CrowdSimulation::sInstance;
@@ -171,7 +171,7 @@ void CrowdManager::Draw() {
 
 void CrowdManager::fn_801EB078() {
     mTpcSize = 0;
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() != this && !npc->IsFreezeTask()) {
             mTpcSize++;
         }
@@ -252,7 +252,7 @@ void CrowdManager::fn_801EB7C4(CrowdSimulation::Person* person) {
     mUnk64--;
     mUnk84[npc->mUnk142C]--;
 
-    int point = GameTask::GetInstance()->GetScene()->fn_803C1560(npc->mPosition, npc->fn_80179D44(), 0, 0, -1.0f, 1);
+    int point = GameTask::Order()->GetScene()->fn_803C1560(npc->mPosition, npc->fn_80179D44(), 0, 0, -1.0f, 1);
     person->mUnk04 = point;
     person->mUnk08 = point;
     person->mUnk30 = 0;
@@ -272,7 +272,7 @@ void CrowdManager::fn_801EB7C4(CrowdSimulation::Person* person) {
 }
 
 void CrowdManager::fn_801EB8C0(int enable) {
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() == this) {
             if (enable != 0) {
                 npc->fn_80176ACC();

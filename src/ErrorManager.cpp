@@ -679,7 +679,7 @@ void ErrorManager::fn_803646C4() {
         }
     } else if (mUnk00 != ERROR_NONE) {
         if (mUnk48) {
-            atn::GraphicsDevice* device = atn::GraphicsDevice::GetInstance();
+            atn::GraphicsDevice* device = atn::GraphicsDevice::Order();
             device->mClearColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f).ToArgb();
             device->fn_8007192C();
             device->fn_80075DEC();

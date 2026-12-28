@@ -90,7 +90,7 @@ inline void Em202SpiderBase::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk15B0, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline void Em202SpiderBase::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
@@ -333,7 +333,7 @@ void Em202SpiderBase::Draw() {
 void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
     if (!mStatus.fn_80267B30() && mActionMode != 14) {
         if (mActionMode == 8) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1 && !(fabsf(mGuardTheta) < FLT_EPSILON)) {
             bool guard = false;
@@ -346,7 +346,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = lbl_807C7030;
+                info.mUnk10 = atn::constant::VEC3_ZERO;
                 info.mUnk48 = 1;
             }
         }
@@ -763,7 +763,7 @@ void Em202SpiderBase::fn_80287788() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-    mUnk6B8 = lbl_807C7030;
+    mUnk6B8 = atn::constant::VEC3_ZERO;
     fn_800EB7A0();
 }
 

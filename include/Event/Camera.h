@@ -22,7 +22,7 @@ public:
     // descriptive.
     struct Place {
         // The caller 0x8055A4A8 passes no path in most modes; the copies of the offset show the parameter by value.
-        Place(Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = lbl_807C7030, Path* path = 0)
+        Place(Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
             : mActor(actor), mNodeId(nodeId), mOffset(offset), mPath(path) {}
 
         atn::Vector3 GetPosition(float rate) const;  // 0x80112A00, the name is descriptive

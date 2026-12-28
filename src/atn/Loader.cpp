@@ -29,24 +29,24 @@ bool Loader::fn_8046CBC0(const char* name) {
 
 std::string fn_8046CC90(const std::string& name) {
     std::string path = name[0] == '/' ? std::string(name.c_str() + 1) : name;
-    if (Loader::GetInstance() != 0 && !Loader::GetInstance()->fn_8046D184()) {
+    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D184()) {
         return path;
     }
 
     std::string extension = FileGetExtension(path);
-    if (Loader::GetInstance() != 0 && Loader::GetInstance()->fn_8046D18C()) {
+    if (Loader::Order() != 0 && Loader::Order()->fn_8046D18C()) {
         std::string leaf = FileGetLeaf(path);
         FileList list;
-        GetFileList(list, Loader::GetInstance()->fn_8046D194(), extension.c_str(), 0x10001);
+        GetFileList(list, Loader::Order()->fn_8046D194(), extension.c_str(), 0x10001);
         int index = list.fn_8006C300(leaf.c_str(), 0);
         if (index >= 0) {
             return list.GetName(index);
         }
     }
-    if (Loader::GetInstance() != 0 && !Loader::GetInstance()->fn_8046D1C4().empty()) {
+    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
         char localName[0x100];
-        Loader::GetInstance()->fn_8046DBF8(localName, path.c_str());
-        std::string testPath = Loader::GetInstance()->fn_8046D1C4() + "/" + localName;
+        Loader::Order()->fn_8046DBF8(localName, path.c_str());
+        std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
         if (Loader::fn_8046CBC0(testPath.c_str())) {
             return testPath;
         }
@@ -94,7 +94,7 @@ std::string fn_8046CC90(const std::string& name) {
 
 void fn_8046D1EC(char* path, const char* name) {
     name = name[0] == '/' ? name + 1 : name;
-    Loader* loader = Loader::GetInstance();
+    Loader* loader = Loader::Order();
     if (loader != 0 && !loader->fn_8046D184()) {
         strcpy(path, name);
         return;
@@ -105,20 +105,20 @@ void fn_8046D1EC(char* path, const char* name) {
         return;
     }
 
-    if (loader != 0 && Loader::GetInstance()->fn_8046D18C()) {
+    if (loader != 0 && Loader::Order()->fn_8046D18C()) {
         std::string leaf = FileGetLeaf(name);
         FileList list;
-        GetFileList(list, Loader::GetInstance()->fn_8046D194(), extension + 1, 0x10001);
+        GetFileList(list, Loader::Order()->fn_8046D194(), extension + 1, 0x10001);
         int index = list.fn_8006C300(leaf.c_str(), 0);
         if (index >= 0) {
             strcpy(path, list.GetName(index));
             return;
         }
     }
-    if (Loader::GetInstance() != 0 && !Loader::GetInstance()->fn_8046D1C4().empty()) {
+    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
         char localName[0x100];
-        Loader::GetInstance()->fn_8046DBF8(localName, name);
-        std::string testPath = Loader::GetInstance()->fn_8046D1C4() + "/" + localName;
+        Loader::Order()->fn_8046DBF8(localName, name);
+        std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
         if (Loader::fn_8046CBC0(testPath.c_str())) {
             strcpy(path, testPath.c_str());
             return;

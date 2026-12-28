@@ -18,7 +18,7 @@
 #include "MemoryTag.h"
 #include "MenuLoadTask.h"
 #include "ResetShutdown.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Common.h"
@@ -98,17 +98,17 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2CC->SetUnk78(18);
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
-    atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 1);
+    atn::AudioDevice::Order()->LoadBankStatic(groups, 1);
     atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
 
-    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::GetInstance()->GetMotionBlur();
+    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
     blur.mUnk00 = 0;
     blur.mUnk18 = 1;
     blur.mUnk20 = 0.02f;
-    atn::RenderConfig::GetInstance()->SetMotionBlur(blur);
-    mUnk3EC = atn::RenderConfig::GetInstance()->mUnk374;
+    atn::RenderConfig::Order()->SetMotionBlur(blur);
+    mUnk3EC = atn::RenderConfig::Order()->mUnk374;
     mUnk3EC.mZoom = -0.55f;
     mUnk3EC.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mUnk3EC.mEnabled = 1;
@@ -145,14 +145,14 @@ NewTitleTask::~NewTitleTask() {
     if (mState != STATE_END) {
         mUnk2C8->DeleteTask();
     }
-    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::GetInstance()->GetMotionBlur();
+    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
     blur.mUnk00 = 0;
     blur.mUnk18 = 0;
-    atn::RenderConfig::GetInstance()->SetMotionBlur(blur);
-    atn::RenderConfig::Unk374 effect = atn::RenderConfig::GetInstance()->GetUnk374();
+    atn::RenderConfig::Order()->SetMotionBlur(blur);
+    atn::RenderConfig::Unk374 effect = atn::RenderConfig::Order()->GetUnk374();
     effect.mEnabled = 0;
-    atn::RenderConfig::GetInstance()->SetUnk374(effect);
-    atn::AudioDevice::GetInstance()->ReleaseBankStatic();
+    atn::RenderConfig::Order()->SetUnk374(effect);
+    atn::AudioDevice::Order()->ReleaseBankStatic();
     atn::SoundManager::instance_->fn_800CE368();
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
@@ -1094,14 +1094,14 @@ void NewTitleTask::LoopExecute() {
                         data.mOption = GameTask::Option(2, 4, 1, 101000, -1, 1);
                         data.mOption.mUnk18 = 1;
                         GameTask::stageSelectData_ = data;
-                        SequenceRegister::GetInstance()->SetNext("Game");
+                        Sequence::Order()->SetNextSequence("Game");
                         break;
                     }
                     case 1:
-                        SequenceRegister::GetInstance()->SetNext("Game");
+                        Sequence::Order()->SetNextSequence("Game");
                         break;
                     case 2:
-                        SequenceRegister::GetInstance()->SetNext("Multiplayer");
+                        Sequence::Order()->SetNextSequence("Multiplayer");
                         break;
                 }
             }
@@ -1138,7 +1138,7 @@ void NewTitleTask::LoopExecute() {
         mUnk64.SetTarget(target);
         mUnk64.SetAngleOfView(angle);
         // The effect is only on while the camera moves.
-        atn::RenderConfig::MotionBlur blur = atn::RenderConfig::GetInstance()->GetMotionBlur();
+        atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
         if ((lastPosition - position).GetSquareLength() < 0.01f && mState != STATE_LOAD && mState != STATE_END) {
             blur.mUnk00 = 0;
         } else {
@@ -1147,7 +1147,7 @@ void NewTitleTask::LoopExecute() {
         atn::RenderConfig::instance_->SetMotionBlur(blur);
     }
     mUnk64.CalcMatrix();
-    atn::RenderManager::GetInstance()->SetCamera(mUnk64);
+    atn::RenderManager::Order()->SetCamera(mUnk64);
 }
 
 void NewTitleTask::SetButtonUv() {
@@ -1331,7 +1331,7 @@ void NewTitleTask::fn_80536CAC() {
 
 void NewTitleTask::Unk6EC::Save() {
     mScene = *atn::RenderManager::instance_->fn_800C16B4();
-    mShadow = atn::RenderConfig::GetInstance()->mShadow;
+    mShadow = atn::RenderConfig::Order()->mShadow;
     mClearColor = atn::RenderConfig::instance_->GetClearColor();
     mBloom = atn::RenderConfig::instance_->GetBloom();
     mDof = atn::RenderConfig::instance_->GetDof();

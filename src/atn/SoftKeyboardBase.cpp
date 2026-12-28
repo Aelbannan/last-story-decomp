@@ -10,7 +10,7 @@ namespace atn {
 
 // Was this key of the USB keyboard pressed in this frame.
 bool fn_800C6128(wchar_t code) {
-    Keyboard* keyboard = Keyboard::GetInstance();
+    Keyboard* keyboard = Keyboard::Order();
     return keyboard != 0 ? keyboard->Press(Keyboard::PORT_0, code) : false;
 }
 

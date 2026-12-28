@@ -48,7 +48,7 @@ void Augur::Slot8() {
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     atn::Vector3 offset(-7.0f, 0.0f, 6.0f);
     offset.fn_80011410(atn::RotMatrixY(mRotation.y));
-    GameScene* scene = GameTask::GetInstance()->GetScene();
+    GameScene* scene = GameTask::Order()->GetScene();
     mUnk104 = mPosition + offset;
     mUnk110 = mRotation;
     mUnk110.y = atn::NormalizeAngle(mUnk110.y + (float)M_PI / 2.0f);
@@ -175,7 +175,7 @@ bool Augur::Slot22() {
 CharaTask* Augur::fn_8041F434(CharaTask* exclude) {
     CharaTask* result = 0;
     float maxDistSq = 0.0f;
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc == exclude) {
             continue;
         }
@@ -236,7 +236,7 @@ void Augur::fn_8041F6A4(int state) {
             }
             mUnk120 = 0;
         }
-        mUnk120 = PlayerManager::instance_->GetHead();
+        mUnk120 = PlayerManager::instance_->GetCharaTop();
         fn_8041F6A4(STATE_4);
         break;
     case STATE_2:

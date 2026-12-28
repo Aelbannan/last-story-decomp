@@ -11,7 +11,7 @@
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "MenuLoadTask.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "atn/D2A_Task.h"
 #include "atn/EffectManager.h"
 #include "atn/FadeColor.h"
@@ -86,18 +86,18 @@ bool GameOverTask::Query() {
             mUnk50->SetFlag4();
         }
 
-        atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
+        atn::RenderConfig::Unk374 param = atn::RenderConfig::Order()->GetUnk374();
         param.mZoom = -0.55f;
         param.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
         param.mEnabled = 1;
-        atn::RenderConfig::GetInstance()->SetUnk374(param);
+        atn::RenderConfig::Order()->SetUnk374(param);
 
-        atn::RenderConfig::GetInstance()->SetClearColor(atn::Color(0.6f, 0.6f, 0.6f, 1.0f));
+        atn::RenderConfig::Order()->SetClearColor(atn::Color(0.6f, 0.6f, 0.6f, 1.0f));
         atn::RenderConfig::Bloom bloom;
-        atn::RenderConfig::GetInstance()->SetBloom(bloom);
+        atn::RenderConfig::Order()->SetBloom(bloom);
         atn::RenderConfig::ColorMatrix cm;
         cm.mEnabled = 0;
-        atn::RenderConfig::GetInstance()->SetColorMatrix(cm);
+        atn::RenderConfig::Order()->SetColorMatrix(cm);
 
         fn_80377298();
         return true;
@@ -174,16 +174,16 @@ void GameOverTask::LoopExecute() {
         case 0:
         case 1:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_80370F8C(0, lbl_8087F460, 0);
+                GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
             }
             break;
         case 2:
             GameTask::instance_->DeleteTask();
-            SequenceRegister::instance_->SetNext("Title");
+            Sequence::instance_->SetNextSequence("Title");
             break;
         case 3:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_80370F8C(1, lbl_8087F460, 0);
+                GameTask::instance_->fn_80370F8C(1, GameLoadTask::saveData_, 0);
             }
             break;
         case 4:
@@ -292,10 +292,10 @@ void GameOverTask::LoopExecute() {
                 loadFailed = true;
             } else {
                 mUnk64->fn_803B2FBC(0);
-                if (lbl_8087F460->fn_803BE854() != 0) {
-                    if (lbl_8087F460 != 0) {
-                        delete lbl_8087F460;
-                        lbl_8087F460 = 0;
+                if (GameLoadTask::saveData_->fn_803BE854() != 0) {
+                    if (GameLoadTask::saveData_ != 0) {
+                        delete GameLoadTask::saveData_;
+                        GameLoadTask::saveData_ = 0;
                     }
                     loadFailed = true;
                 } else {
@@ -410,5 +410,5 @@ void GameOverTask::Draw() {
     mUnk94.SetTarget(target);
     mUnk94.SetAngleOfView((float)M_PI / 3.0f);
     mUnk94.CalcMatrix();
-    atn::RenderManager::GetInstance()->SetCamera(mUnk94);
+    atn::RenderManager::Order()->SetCamera(mUnk94);
 }

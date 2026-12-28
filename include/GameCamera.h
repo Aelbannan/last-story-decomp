@@ -177,7 +177,7 @@ public:
         // Inlined in 0x80454F08; the name is descriptive.
         atn::Vector3 GetOffset() const {
             if (mUnk00 >= mFrame) {
-                return lbl_807C7030;
+                return atn::constant::VEC3_ZERO;
             }
             float z = 0.7f * mY + 0.3f * mY * RANDOM_RATE();
             float x = 2.0f * mX * RANDOM_RATE() - mX;

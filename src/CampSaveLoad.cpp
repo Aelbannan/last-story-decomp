@@ -656,7 +656,7 @@ void CampSaveLoad::fn_8011999C() {
                     mUnk170 = 1;
                 } else {
                     mUnk50->fn_803B2FBC(mUnk128);
-                    if (GetHeader(mUnk128).fn_803BEB54() || lbl_8087F460->fn_803BE854()) {
+                    if (GetHeader(mUnk128).fn_803BEB54() || GameLoadTask::saveData_->fn_803BE854()) {
                         fn_80119030(STATE_WARNING, 1);
                         fn_80117228(11);
                         if (mUnk64 != 0) {
@@ -664,9 +664,9 @@ void CampSaveLoad::fn_8011999C() {
                             mUnk64->GetVars().SetVariableFloat("checkSubType", 0.0f);
                             mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 283));
                         }
-                        if (lbl_8087F460 != 0) {
-                            delete lbl_8087F460;
-                            lbl_8087F460 = 0;
+                        if (GameLoadTask::saveData_ != 0) {
+                            delete GameLoadTask::saveData_;
+                            GameLoadTask::saveData_ = 0;
                         }
                         mUnk170 = 2;
                     } else {

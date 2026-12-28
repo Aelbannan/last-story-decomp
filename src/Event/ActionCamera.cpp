@@ -121,7 +121,7 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
             int curve = action->GetParamInt(11);
             int param12 = action->GetParamInt(12);
-            camera->fn_80113CD4(Camera::Place(0, 0, lbl_807C7030, path),
+            camera->fn_80113CD4(Camera::Place(0, 0, atn::constant::VEC3_ZERO, path),
                         Camera::Place(actor, node, position, targetPath), curve, param12 == 0, angle);
         } else if (type == 5) {
             Path* path = sequence->GetPaths().Find(action->GetParamInt(3));
@@ -236,7 +236,7 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
     case MODE_END:
     case MODE_STOP: {
         Section* section = action->fn_805381A4();
-        Manager::s_Instance->mCameras[section->mUnk10].fn_8011462C(0, lbl_807C7030, lbl_807C7030, 0.0f, 0.0f);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_8011462C(0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0.0f, 0.0f);
         break;
     }
     }
@@ -436,8 +436,8 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         case 7: {
             Sequence* sequence = action->fn_805381CC();
             if (sequence == 0 || (sequence->mUnk190 != 3207 &&
-                                  (sequence->mUnk190 != 4021 || sequence->fn_80541214() == 0 ||
-                                   sequence->fn_80541214()->mUnk0C != 14))) {
+                                  (sequence->mUnk190 != 4021 || sequence->GetCurrentCut() == 0 ||
+                                   sequence->GetCurrentCut()->mUnk0C != 14))) {
                 Manager::s_Instance->fn_8047F8A4(-100.0f);
             }
             if (action->fn_805381CC()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {

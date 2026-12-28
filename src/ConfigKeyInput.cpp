@@ -14,9 +14,9 @@
 
 // Is a menu of the player open while the game runs normally. Inlined everywhere; the name is descriptive.
 static bool IsPlayerMenu() {
-    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->mUnk54E4 == 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mUnk54E4 == 0) {
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->mUnkA70 == 0) {
-            const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 return player->fn_8017C974() == true;
             }
@@ -77,7 +77,7 @@ int fn_80122238() {
 // 0x80122288
 bool fn_80122288() {
     bool result = true;
-    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(0xD0) != 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0xD0) != 0) {
         result = false;
     }
     return result;
@@ -117,18 +117,18 @@ void ConfigKeyInput::fn_80122330(int isReset) {
         mUnk4C = 0;
     }
     float offset = 0.0f;
-    if (GameTask::GetInstance() != 0) {
-        const GameCamera& camera = GameTask::GetInstance()->GetCamera();
+    if (GameTask::Order() != 0) {
+        const GameCamera& camera = GameTask::Order()->GetCamera();
         offset = camera.fn_80122558().mOffsetX / 5.0f;
         offset *= (float)M_PI / 25.0f;
         offset *= 40.0f / camera.fn_80122558().mLength;
     }
     if (fn_801248DC(0) < 0.4f) {
-        mUnk0C = offset + atn::RenderManager::GetInstance()->GetCamera().fn_80116E6C().y;
+        mUnk0C = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
         mUnk10--;
     } else {
         // The direction is kept for a while after the camera turned.
-        float direction = offset + atn::RenderManager::GetInstance()->GetCamera().fn_80116E6C().y;
+        float direction = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
         if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mUnk0C)) > (float)M_PI / 4) {
             direction = mUnk0C;
         } else {
@@ -159,7 +159,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
     if (mUnk14[id]) {
         return 33;
     }
-    const Config::PlayerConfig& player = Config::GetInstance()->GetPlayer();
+    const Config::PlayerConfig& player = Config::Order()->GetPlayer();
     switch (id) {
         case 0:
             return 4;
@@ -287,7 +287,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
 
 // 0x801231D0
 int ConfigKeyInput::fn_801231D0(int id) const {
-    const Config::PlayerConfig& player = Config::GetInstance()->GetPlayer();
+    const Config::PlayerConfig& player = Config::Order()->GetPlayer();
     switch (id) {
         case 4:
             return fn_80121F08(fn_80122C70(id), 1);

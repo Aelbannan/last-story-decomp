@@ -155,7 +155,7 @@ void EnemyQuarkFirst::fn_80334FDC(const char* text, unsigned int size) {
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "Manamia") == 0) {
-            mManamia = PlayerManager::GetInstance()->FindByField58(atn::atoi(csv.GetNextCell()));
+            mManamia = PlayerManager::Order()->FindByField58(atn::atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "NormalAttack") == 0) {
             mNormalAttack = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "CounterAttack") == 0) {
@@ -169,7 +169,7 @@ void EnemyQuarkFirst::fn_80334FDC(const char* text, unsigned int size) {
             mStanceSkill[1] = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "SecondScriptId") == 0) {
             mSecond = static_cast<EnemyQuarkSecond*>(
-                EnemyManager::GetInstance()->FindByField58(atoi(csv.GetNextCell())));
+                EnemyManager::Order()->FindByField58(atoi(csv.GetNextCell())));
         } else if (strcmp(cell, "WaitFrame") == 0) {
             mWaitFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "CounterWaitFrame") == 0) {
@@ -208,7 +208,7 @@ void EnemyQuarkFirst::LoopExecute() {
         mManamia->mStatus.mUnk2FC = 1.5f;
     }
     if (mAIData.mTarget == 0) {
-        mAIData.mTarget = PlayerManager::instance_->GetHead();
+        mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
     if (mCtrlMode == 6) {
         switch (mUnk560) {
@@ -242,7 +242,7 @@ void EnemyQuarkFirst::LoopExecute() {
     vfunc63();
     if ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == 0 || mActionMode == 10) {
         if (mAIData.mTarget != 0) {
-            mSightControl.fn_80129978(&mAIData.mTarget->mModel, "neck", lbl_807C7030, 0.3f);
+            mSightControl.fn_80129978(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
     } else {
         mSightControl.fn_80129A48(0.3f);
@@ -413,8 +413,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         }
         SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[0]);
         SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[1]);
-        DamageResult damage;
-        fn_8003EA3C(&damage, mStanceSkill[mUnk14D8], this, this, 0, &lbl_807C6B90, 0, 0);
+        Battle::ApplyResult damage;
+        Battle::ApplySkillChara(&damage, mStanceSkill[mUnk14D8], this, this, 0, Battle::gNullFactor, 0, 0);
         if (mUnk14D8 == 0) {
             NotifyEvent(mPowerHitActNotifyFlag);
         } else if (mUnk14D8 == 1) {
@@ -688,7 +688,7 @@ void EnemyQuarkFirst::vfunc64() {
                     mModel.SetMotion(0, 333, 0.0f, 0, 1, 0.1f, 1);
                     mModel.mMotionSets[0].mSpeed = 0.5f;
                     mPosition.Set(0.0f, 0.0f, 0.0f);
-                    mUnk14E4 = PlayerManager::instance_->GetHead();
+                    mUnk14E4 = PlayerManager::instance_->GetCharaTop();
                     TurnToTarget(1.0f, 0.0f);
                     GameTask::instance_->SetLocalFlag(206, 1);
                     mSecond->fn_80344DF4();
@@ -699,7 +699,7 @@ void EnemyQuarkFirst::vfunc64() {
                     atn::EffectManager::instance_->fn_8023A108(&mUnk1534, 0, 10);
                     atn::SE::Play("SE_DG040_105", 1.0f, 0, -1);
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Explode(PlayerManager::instance_->GetHead(), db::GetSkill(1920), battle->GetHitId(),
+                    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(1920), battle->GetHitId(),
                                     mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                     return;
                 }
@@ -774,7 +774,7 @@ void EnemyQuarkFirst::vfunc64() {
             fn_8013A258();
             break;
         case 8: {
-            GameCamera* camera = &GameTask::GetInstance()->mCamera;
+            GameCamera* camera = &GameTask::Order()->mCamera;
             if (mCtrlMode == 6) {
                 if (mUnk560 == 13) {
                 } else if (mUnk560 == 14) {

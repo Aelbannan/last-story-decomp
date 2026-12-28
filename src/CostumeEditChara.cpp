@@ -25,9 +25,9 @@ CostumeEditChara::CostumeEditChara(atn::Task* parent, CharaTask* chara, int play
       mUnkA4(1, 32),
       mUnk474(0) {
     mUnk4C = playerType;
-    mUnk4A0 = lbl_807C7030;
-    mUnk47C = lbl_807C7030;
-    mUnk488 = lbl_807C7030;
+    mUnk4A0 = atn::constant::VEC3_ZERO;
+    mUnk47C = atn::constant::VEC3_ZERO;
+    mUnk488 = atn::constant::VEC3_ZERO;
     mUnk494 = mUnk4A0;
     mUnk48 = chara;
     mUnk50.SetIdentity();

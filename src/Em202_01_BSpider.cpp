@@ -55,7 +55,7 @@ inline void Em202_01_BSpider::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
@@ -232,7 +232,7 @@ void Em202_01_BSpider::Draw() {
 
 void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
     if (mActionMode >= 9 && mActionMode <= 10) {
-        info.mUnk10 = lbl_807C7030;
+        info.mUnk10 = atn::constant::VEC3_ZERO;
     }
     if (!mStatus.fn_80267B30() && mActionMode != 13 && info.mSkill->mType != 1) {
         bool guard = false;
@@ -246,7 +246,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
             guard = true;
         }
         if (guard) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
             info.mUnk48 = 1;
         }
     }
@@ -350,7 +350,7 @@ void Em202_01_BSpider::fn_80271104() {
             } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = fn_8014052C();
-                BattleTask::GetInstance()->Throw(this, db::GetSkill(1010), position, direction, 0, 0, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(1010), position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
             break;
     }
@@ -360,8 +360,8 @@ void Em202_01_BSpider::fn_80271104() {
 // call, the order of the constants the place of the definition. The name is descriptive.
 void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
     int count = 1;
-    position = lbl_807C7030;
-    position = PlayerManager::instance_->GetHead()->mPosition;
+    position = atn::constant::VEC3_ZERO;
+    position = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (!chara->IsUnkI()) {
             count++;
@@ -466,7 +466,7 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         mUnk560 = 4;
         // Middle of the player and the friends that are alive.
         atn::Vector3 position;
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mUnk12A4_10) {
             position = player->mPosition;
         } else {

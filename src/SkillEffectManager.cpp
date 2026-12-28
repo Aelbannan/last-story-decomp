@@ -170,7 +170,7 @@ void SkillEffectManager::LoopExecute() {
     for (i = 0; i < 32; i++) {
         effects[i].fn_80599458(mUnk2928);
     }
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mUnkE8.mUnk84) {
         fn_8059D17C();
     } else if (lbl_8087F610 != 0) {
@@ -219,12 +219,12 @@ SkillEffect* SkillEffectManager::fn_8059B670(const db::SkillBase* skill, CharaTa
 // Removes the skill of this character from all players and enemies. Inlined in 0x8059B8AC, the name is descriptive.
 static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* p = PlayerManager::instance_->GetHead(); p != 0; p = p->GetNext()) {
+        for (PlayerTask* p = PlayerManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
             p->fn_80178864(skill, chara);
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* e = EnemyManager::instance_->GetHead(); e != 0; e = e->GetNext()) {
+        for (EnemyTask* e = EnemyManager::instance_->GetCharaTop(); e != 0; e = e->GetNext()) {
             e->fn_80178864(skill, chara);
         }
     }
@@ -289,7 +289,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
             }
         }
         if (GameUI::instance_ != 0) {
-            GameUI::GetInstance()->fn_803E6890(list2[i].second, list2[i].first);
+            GameUI::Order()->fn_803E6890(list2[i].second, list2[i].first);
         }
     }
     for (unsigned int i = 0; i < list1.size(); i++) {
@@ -299,7 +299,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                                 owner->mRotation);
         }
         if (GameUI::instance_ != 0) {
-            GameUI::GetInstance()->fn_803E6890(list1[i].second, list1[i].first);
+            GameUI::Order()->fn_803E6890(list1[i].second, list1[i].first);
         }
     }
     for (unsigned int i = 0; i < list3.size(); i++) {
@@ -309,7 +309,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                                                list3[i].first->mRotation, 0, 0, scale);
         }
         if (GameUI::instance_ != 0) {
-            GameUI::GetInstance()->fn_803E6890(list3[i].first->mOwner, list3[i].second);
+            GameUI::Order()->fn_803E6890(list3[i].first->mOwner, list3[i].second);
         }
     }
 }

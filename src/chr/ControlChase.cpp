@@ -65,8 +65,8 @@ int ControlChaseHeld::VFunc01() {
     mOwner->SetRotation(mUnk08->GetDirection());
     if (mOwner->IsPlayer() || mOwner->IsUnkL()) {
         if (mUnk0C > 0) {
-            GameUI::GetInstance()->mUnk728 = 1;
-            if (Config::GetInstance()->GetKeyInput().fn_8012476C(0x22)) {
+            GameUI::Order()->mUnk728 = 1;
+            if (Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
                 mUnk14++;
             }
             if (mUnk14 >= mUnk0C) {
@@ -77,10 +77,10 @@ int ControlChaseHeld::VFunc01() {
     if (--mUnk10 <= 0) {
         return 1;
     }
-    int interval = GameTask::GetInstance()->GetGlobalFlag(0xD4) ? 18 : 12;
+    int interval = GameTask::Order()->GetGlobalFlag(0xD4) ? 18 : 12;
     if (mUnk10 % interval == 0 && !mOwner->IsUnkG()) {
         CharaStatus* status = mOwner->GetStatus();
-        status->fn_8012DF7C(status->mUnkE8.mUnk84 * Config::GetInstance()->mChase.mCatchDamage, 0, 0);
+        status->fn_8012DF7C(status->mUnkE8.mUnk84 * Config::Order()->mChase.mCatchDamage, 0, 0);
     }
     return 0;
 }
@@ -161,7 +161,7 @@ int ControlChaseFollow::VFunc01() {
     if (ChaseManager::GetInstance()->GetState() == ChaseManager::STATE_0) {
         return 1;
     }
-    PlayerTask* player = PlayerManager::GetInstance()->GetHead();
+    PlayerTask* player = PlayerManager::Order()->GetCharaTop();
     atn::Vector3 position(player->GetPosition());
     atn::Vector3 target(position);
     // Point behind the player; the result is not used.

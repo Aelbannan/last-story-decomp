@@ -84,7 +84,7 @@ atn::Vector3 CharaAIData::fn_8011BF3C(int a) const {
     if (mTarget != 0) {
         return mTarget->GetTargetPosition(a);
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 // 0x8011BF94
@@ -406,7 +406,7 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
             chara->mUnk12C8 = 10;
             break;
         case 4: {
-            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if (mWarpPointId > 0) {
                     chara->fn_8017039C(mWarpPointId, 0);

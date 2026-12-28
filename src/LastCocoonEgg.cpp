@@ -143,8 +143,8 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk14EC.LoadMotion(0x13F, "/data/motion/em314_atn00a_00.motion");
     mUnk14EC.LoadMotion(0x140, "/data/motion/em314_atn00b_00.motion");
     mUnk14EC.LoadMotion(0x141, "/data/motion/em314_atn00c_00.motion");
-    mUnk18EC = lbl_807C7030;
-    mUnk18F8 = lbl_807C7030;
+    mUnk18EC = atn::constant::VEC3_ZERO;
+    mUnk18F8 = atn::constant::VEC3_ZERO;
     mUnk18BC.SetIdentity();
     mUnk1904 = 0;
     mUnk1908 = 0;
@@ -175,8 +175,8 @@ bool LastCocoonEgg::Query() {
         mStatus.mUnk18 |= 0xC208;
         mStatus.mUnk18 |= 0x3880000;
         fn_8045817C();
-        if (mParamFile.GetBuffer() != 0 && GameTask::GetInstance() != 0) {
-            if (GameTask::GetInstance()->GetScene() != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
+            if (GameTask::Order()->GetScene() != 0) {
                 // Nothing is read from the file.
                 atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
@@ -191,7 +191,7 @@ bool LastCocoonEgg::Query() {
         state.mCount = 0.0f;
         state.mFrame = 0;
         state.mHitCount = 0;
-        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             state.mChara = player;
             state.mPrevFlag = 0;
             switch (db::GetPlayerTypeFromCharaId(player->GetCharaId())) {
@@ -216,8 +216,8 @@ bool LastCocoonEgg::Query() {
             }
             mPlayerStates.push_back(state);
         }
-        mUnk2560.mBloom = atn::RenderConfig::GetInstance()->GetBloom();
-        mUnk2560.mColor = atn::RenderConfig::GetInstance()->GetColorMatrix();
+        mUnk2560.mBloom = atn::RenderConfig::Order()->GetBloom();
+        mUnk2560.mColor = atn::RenderConfig::Order()->GetColorMatrix();
         mUnk2630.mBloom = mUnk2560.mBloom;
         mUnk2630.mColor = mUnk2560.mColor;
         for (int i = 0; i < 4; i++) {
@@ -260,13 +260,13 @@ bool LastCocoonEgg::Query() {
 void LastCocoonEgg::LoopExecute() {
     fn_80455E20();
     if (mDebugDisp != 0) {
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M') && mUnk14E4 == 0) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M') && mUnk14E4 == 0) {
             fn_804570F4(mUnk14B8);
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'K')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
             fn_80456E1C(mUnk14B8);
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'N')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'N')) {
             fn_80456F04();
         }
     }
@@ -436,7 +436,7 @@ void LastCocoonEgg::fn_80454F08() {
         if (point != 0) {
             mPosition = point->mPosition;
         } else {
-            mPosition = lbl_807C7030;
+            mPosition = atn::constant::VEC3_ZERO;
         }
         mPosition.y = 15.0f + y;
         mPosition += mShake.GetOffset();
@@ -489,7 +489,7 @@ void LastCocoonEgg::fn_80455638() {
         } else {
             state.mFrame++;
             if (state.mFrame % 40 == 0) {
-                DamageResult result;
+                Battle::ApplyResult result;
                 DrainEffect* effect = FindUnusedDrain();
                 if (effect != 0) {
                     float amount = MIN(50.0f * state.mCount, state.mChara->mStatus.mHP - 1.0f);
@@ -534,7 +534,7 @@ void LastCocoonEgg::fn_80455638() {
             effect->mMatrix.SetTranslation(effect->mPosition);
             if ((effect->mPosition - effect->mTarget).GetSquareLength() < 1.0f) {
                 atn::EffectManager::instance_->GroupClear(effect, 0, 0);
-                DamageResult result;
+                Battle::ApplyResult result;
                 result.mKind = 1;
                 result.mAmount = -effect->mAmount;
                 atn::Vector3 position = fn_80148B0C(0)->mPosition;
@@ -567,7 +567,7 @@ void LastCocoonEgg::fn_80455E20() {
         }
     }
     if (target == 0) {
-        target = PlayerManager::instance_->GetHead();
+        target = PlayerManager::instance_->GetCharaTop();
     }
     mUnk1454 = 0;
     mUnk14B8 = target;
@@ -613,7 +613,7 @@ void LastCocoonEgg::fn_80456194() {
             atn::EffectManager::instance_->PlayEfp(mUnk195C, mUnk1968, mUnk1974, 1.0f);
         }
     } else if (mUnk14C0 > 15) {
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(0x5AA), mUnk590, mUnk1968, mUnk1974, 0.0f, 0, 30, -1, -1,
+        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mUnk590, mUnk1968, mUnk1974, 0.0f, 0, 30, -1, -1,
                                        1.0f);
         EndAction();
     }
@@ -639,7 +639,7 @@ void LastCocoonEgg::fn_804562E4() {
         atn::EffectManager::GetInstance()->PlayEfp(mUnk2538, &mModel, 1.0f);
         atn::SE::Play("SE_EM206_023", mPosition, 1.0f, 0, -1);
         mUnk12CC = 1.0f;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD()) {
                 atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = (target - GetCenter()).GetNormalize();
@@ -651,7 +651,7 @@ void LastCocoonEgg::fn_804562E4() {
                 if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mUnk04;
                 }
-                BattleTask::GetInstance()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
             }
         }
         for (int i = 0; i < 6; i++) {
@@ -674,7 +674,7 @@ void LastCocoonEgg::fn_804562E4() {
                 if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mUnk04;
                 }
-                BattleTask::GetInstance()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
             }
         }
         mUnk12CC = 0.0f;

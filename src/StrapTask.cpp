@@ -7,7 +7,7 @@
 #include "HomeButtonMenu.h"
 #include "MemoryTag.h"
 #include "ResetShutdown.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"
 #include "atn/GraphicsDevice.h"
@@ -96,7 +96,7 @@ void StrapTask::LoopExecute() {
                 DeleteTask();
                 HomeButtonMenu::instance_->mIsEnabled = 1;
                 HomeButtonMenu::instance_->mIsIconEnabled = 1;
-                SequenceRegister::instance_->SetNext("Title");
+                Sequence::instance_->SetNextSequence("Title");
             }
             break;
         case STATE_MESSAGE:

@@ -155,7 +155,7 @@ bool Em203GreaterDaemonRedMp::Query() {
         mStatus.mUnk18 |= 0x3800000;
         mStatus.mUnk18 |= 0x8410;
         mStatus.mUnk18 |= 0x80004;
-        GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
         const gs::WarpPoint* center = 0;
         if (mUnk167C.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk167C.GetBuffer(), mUnk167C.GetSize());
@@ -295,10 +295,10 @@ bool Em203GreaterDaemonRedMp::Query() {
                 } else if (strcmp(cell, "OwnerDaemon") == 0) {
                     mUnk1644 = 1;
                     mOwnerDaemon = static_cast<Em203GreaterDaemonRedMp*>(
-                        EnemyManager::GetInstance()->FindByField58(::atoi(csv.GetNextCell())));
+                        EnemyManager::Order()->FindByField58(::atoi(csv.GetNextCell())));
                 } else if (strcmp(cell, "SubDaemon") == 0) {
                     mSubDaemon = static_cast<Em203GreaterDaemonRedMp*>(
-                        EnemyManager::GetInstance()->FindByField58(::atoi(csv.GetNextCell())));
+                        EnemyManager::Order()->FindByField58(::atoi(csv.GetNextCell())));
                 }
             } while (csv.NextLine());
         }
@@ -415,7 +415,7 @@ void Em203GreaterDaemonRedMp::fn_8029DBE0(float speed) {
 }
 
 int Em203GreaterDaemonRedMp::vfunc65(AttackInfo& info) {
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     return true;
 }
@@ -701,8 +701,8 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 mUnk12CC = 0.0f;
                 BattleTask::instance_->Throw(this, mUnk15F8, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else if (mUnk15F8 == mDamageCircleID) {
-                DamageResult result;
-                fn_8003EA3C(&result, mDamageCircleID, this, this, 0, &lbl_807C6B90, 0, 0);
+                Battle::ApplyResult result;
+                Battle::ApplySkillChara(&result, mDamageCircleID, this, this, 0, Battle::gNullFactor, 0, 0);
             }
         }
     }
@@ -764,7 +764,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
                 int x = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 int z = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 atn::Vector3 center(mUnk14D4->GetPosition());
-                atn::Vector3 difference = GameTask::GetInstance()->mCamera.mCamera.GetTarget() - center;
+                atn::Vector3 difference = GameTask::Order()->mCamera.mCamera.GetTarget() - center;
                 center += difference * 0.5f;
                 atn::Vector3 pos(center.x - mThunderBoltAreaRadius, 0.0f, center.z - mThunderBoltAreaRadius);
                 pos.x += step * x;
@@ -1185,7 +1185,7 @@ void Em203GreaterDaemonRedMp::AimBreath() {
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);
     offset.fn_80011410(atn::EulerMatrix(mRotation));
     mUnk15D0 = mPosition + offset;
-    mUnk15DC = atn::fn_80011034(PlayerManager::GetInstance()->GetHead()->GetPosition() - mUnk15D0);
+    mUnk15DC = atn::fn_80011034(PlayerManager::Order()->GetCharaTop()->GetPosition() - mUnk15D0);
 }
 
 int Em203GreaterDaemonRedMp::fn_802A36B8() {
@@ -1200,7 +1200,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
         atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk15DC);
         direction.fn_80011410(matrix);
         atn::Vector3 position(mUnk15D0 + direction * (mUnk15C4 - 33));
-        BattleTask::GetInstance()->Explode(this, mBreathID, mUnk15CC, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, mBreathID, mUnk15CC, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         BreathHit hit;
         hit.mTime = mUnk15C4 + 1;
         hit.mPosition = position;
@@ -1228,7 +1228,7 @@ void Em203GreaterDaemonRedMp::ShootFlare(float angle) {
     atn::Vector3 direction(2.0f, 0.0f, 2.0f);
     direction.fn_80011410(atn::RotMatrixZ(angle));
     direction.fn_80011410(atn::EulerMatrix(mRotation));
-    BattleTask::GetInstance()->Throw(this, mFlareID, position, direction, 0, 0, 0, 0.0f, 1.0f);
+    BattleTask::Order()->Throw(this, mFlareID, position, direction, 0, 0, 0, 0.0f, 1.0f);
 }
 
 bool Em203GreaterDaemonRedMp::fn_802A3D6C(const db::Skill* skill) {
@@ -1240,18 +1240,18 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int leaderOnly) {
     if (mLaserID == 0) {
         return;
     }
-    int count = PlayerManager::GetInstance()->GetCount();
+    int count = PlayerManager::Order()->GetCount();
     std::vector<CharaTask*> targets;
     if (leaderOnly) {
-        targets.push_back(PlayerManager::GetInstance()->fn_8000DCF4());
+        targets.push_back(PlayerManager::Order()->GetLeader());
     } else {
-        for (CharaTask* chara = PlayerManager::GetInstance()->GetHead(); chara != 0;
+        for (CharaTask* chara = PlayerManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<PlayerTask*>(chara)->GetNext()) {
             if (chara->IsUnkD()) {
                 targets.push_back(chara);
             }
         }
-        for (CharaTask* chara = EnemyManager::GetInstance()->GetHead(); chara != 0;
+        for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<EnemyTask*>(chara)->GetNext()) {
             if (chara->IsUnkD() && !chara->fn_8016F3D0(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
                 targets.push_back(chara);
@@ -1278,7 +1278,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int leaderOnly) {
         param.mUnk0C = mBulletSpeed;
         param.mUnk14 = mLaserID->mEffect.mUnk48;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
-        BattleTask::GetInstance()->Throw(this, mLaserID, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
+        BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
     }
 }
 
@@ -1357,7 +1357,7 @@ void Em203GreaterDaemonRedMp::vfunc61() {
 void Em203GreaterDaemonRedMp::SetActionMode(int mode) {}
 
 void Em203GreaterDaemonRedMp::vfunc63() {
-    PlayerTask* player = PlayerManager::GetInstance()->GetHead();
+    PlayerTask* player = PlayerManager::Order()->GetCharaTop();
     if (mUnk15C8 != 0 && fn_802A36B8() != 0) {
         mUnk15C8 = 0;
         mUnk15C4 = 0;
@@ -1430,13 +1430,13 @@ void Em203GreaterDaemonRedMp::vfunc63() {
     }
     fn_8029DB54();
     if (mDebugDisp != 0) {
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'T')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'T')) {
             fn_802A2600();
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'L')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             fn_802A254C();
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
             if (fn_802A3D6C(mDamageCircleID)) {
                 fn_802A2494();
             }

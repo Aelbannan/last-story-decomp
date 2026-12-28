@@ -60,7 +60,7 @@ void WaterLevel::LoopExecute() {
     UpdateColli();
 
     if (mUnk878 != 0 && mUnk87C != -1) {
-        atn::Scene* scene = atn::RenderManager::GetInstance()->fn_800C122C(mModel.fn_80094F98());
+        atn::Scene* scene = atn::RenderManager::Order()->fn_800C122C(mModel.fn_80094F98());
         if (scene != 0) {
             atn::Plane2 plane;
             plane.mNormal = mUnk880;

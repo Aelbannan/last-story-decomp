@@ -23,7 +23,7 @@ void fn_8021ED08() {
         return;
     }
     int size;
-    char* data = atn::Loader::GetInstance()->ReadFile(Config::instance_->mUnk194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    char* data = atn::Loader::Order()->ReadFile(Config::instance_->mUnk194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
     atn::CsvU csv((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] != L';') {
@@ -41,16 +41,16 @@ void fn_8021ED08() {
             db::TutorialInfo* info = &sTable[index];
             info->mNo = atn::atoi(cell);
             info->mUnk04 = atn::atoi(csv.GetNextCell());
-            atn::Font::GetInstance()->fn_8006F5E8(text, csv.GetNextCell());
+            atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
             info->mFileName = text.c_str();
             info->mUnk28 = csv.GetNextCell();
             info->mUnkA8 = atn::atoi(csv.GetNextCell());
-            atn::Font::GetInstance()->fn_8006F5E8(text, csv.GetNextCell());
+            atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
             info->mComment = text.c_str();
             index++;
         }
     }
-    atn::Loader::GetInstance()->FreeFile(data);
+    atn::Loader::Order()->FreeFile(data);
 }
 
 int fn_8021F094() { return sTableNum; }

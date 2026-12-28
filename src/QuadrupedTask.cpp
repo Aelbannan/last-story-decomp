@@ -109,7 +109,7 @@ void QuadrupedTask::LoopExecute() {
     mUnk14B4 = angle;
     if (mUnkFC0 != 0) {
         mUnk12A4_01 = 0;
-        mSightControl.fn_80129978(&mUnkFC0->mModel, "neck", lbl_807C7030, 0.3f);
+        mSightControl.fn_80129978(&mUnkFC0->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     } else {
         mUnk12A4_01 = 1;
     }

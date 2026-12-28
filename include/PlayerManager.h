@@ -19,7 +19,7 @@ public:
     void SetLeader(PlayerTask* player, int arg1);  // 0x8054A0A0
     void fn_8054A39C();  // 0x8054A39C
 
-    PlayerTask* fn_8000DCF4() { return mHead; }  // 0x8000DCF4, another function than GetHead
+    PlayerTask* GetLeader() { return mHead; }  // 0x8000DCF4: SetLeader puts the leader at the top; name in LastWorld_tools.rso
 
     PlayerTask* fn_8000D9F0() const { return mUnk54; }  // 0x8000D9F0
 
@@ -30,7 +30,7 @@ public:
 
     atn::MindowsFolder* GetFolder() { return mUnk5C; }  // inlined at 0x803C0B48; the name is descriptive
 
-    static PlayerManager* GetInstance() { return instance_; }  // 0x8000D9E8, name descriptive
+    static PlayerManager* Order() { return instance_; }  // 0x8000D9E8, name in LastWorld_tools.rso, assigned by elimination
     static PlayerManager* instance_;  // 0x8087F8A0
 
 private:

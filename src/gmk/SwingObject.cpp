@@ -349,7 +349,7 @@ int SwingObjectInstance::fn_803FFF40() {
         if ((mFlags & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->SetUnkB8(1);
-            atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, lbl_807C7030, lbl_807C7030, 1.0f,
+            atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             atn::EffectManager::instance_->SetUnkB8(0);
         }

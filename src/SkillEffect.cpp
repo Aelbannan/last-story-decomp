@@ -163,7 +163,7 @@ void SkillEffect::fn_80599458(int a) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
                     atn::Color color = MapManager::instance_->fn_80491D50(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, lbl_807C7030, lbl_807C7030,
+                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                                            scale, color);
                 }
                 break;
@@ -172,7 +172,7 @@ void SkillEffect::fn_80599458(int a) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
                     atn::Color color = MapManager::instance_->fn_80491D50(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, lbl_807C7030, lbl_807C7030,
+                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                                            scale, color);
                 }
                 break;
@@ -327,7 +327,7 @@ void SkillEffect::fn_8059A000(const atn::Vector3& position) {
     const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mUnkB0);
     if (effect != 0) {
         atn::eff::nbEffGroup(this, mSkill->mId);
-        atn::EffectManager::instance_->PlayEfp(*effect, position, lbl_807C7030, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(*effect, position, atn::constant::VEC3_ZERO, 1.0f);
     }
 }
 

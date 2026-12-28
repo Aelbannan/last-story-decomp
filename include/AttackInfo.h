@@ -10,10 +10,13 @@ namespace db {
 struct Skill;
 }
 
+namespace Battle {
+
 // A damage or a recovery, shown by BattleTask::fn_80108C10, sizeof 0x20. AttackInfo has one, which its constructor sets
-// before 0x800E2A24 clears the whole object (0x804F2B8C). The names are descriptive.
-struct DamageResult {
-    DamageResult()
+// before 0x800E2A24 clears the whole object (0x804F2B8C). The type name is in LastWorld_tools.rso
+// (ApplySkillChara__6BattleFPQ26Battle11ApplyResult...), the member names are descriptive.
+struct ApplyResult {
+    ApplyResult()
         : mKind(0), mAmount(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(-1), mUnk1C_80(0),
           mUnk1C_40(0), mUnk1C_20(0), mUnk1C_10(0) {
         mUnk18 = -1;
@@ -51,6 +54,8 @@ struct DamageResult {
     unsigned int mUnk1C_0F : 28;  //        never cleared, no access seen
 };
 
+}  // namespace Battle
+
 // One hit, passed to CharaTask::Damaged and DamagedSub. sizeof 0x98.
 // The type name is in LastWorld_tools.rso (DamagedSub__9CharaTaskFR10AttackInfo); the member names are not.
 struct AttackInfo {
@@ -77,7 +82,7 @@ struct AttackInfo {
     int mUnk58;               // +0x58, initially -1
     float mUnk5C;             // +0x5C
     float mUnk60;             // +0x60
-    DamageResult mUnk64;             // +0x64
+    Battle::ApplyResult mUnk64;      // +0x64
     int mUnk84;               // +0x84, initially 3
     int mUnk88;               // +0x88, initially 2; often a copy of db::Skill +0xC4
     int mUnk8C;               // +0x8C

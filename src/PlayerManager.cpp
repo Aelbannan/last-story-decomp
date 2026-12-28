@@ -109,7 +109,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
         }
     }
     if (mHead->mCharaId == 1) {
-        mHead->fn_801546F4(0, lbl_807C7030, 0.0f);
+        mHead->fn_801546F4(0, atn::constant::VEC3_ZERO, 0.0f);
         if (arg1 == 0) {
             mHead->fn_801765D8();
         }

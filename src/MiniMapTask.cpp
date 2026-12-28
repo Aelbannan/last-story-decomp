@@ -102,10 +102,10 @@ void MiniMapTask::Draw() {
     if (!mEnable) {
         return;
     }
-    if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetHead() == 0) {
+    if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
-    atn::Vector3 position = PlayerManager::instance_->GetHead()->mPosition;
+    atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
 
     mLowerLayer.mAlpha = mLowerLayer.IsInside(position) ? MAX(0.2f, mLowerLayer.mAlpha - 0.05f)
                                                         : MIN(1.0f, mLowerLayer.mAlpha + 0.05f);
@@ -138,10 +138,10 @@ void MiniMapTask::Draw() {
     float angle = 0.0f;
     switch (Config::instance_->mUnk5A8) {
     case 1:
-        angle = PlayerManager::instance_->GetHead()->mRotation.y - M_PI;
+        angle = PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI;
         break;
     case 2: {
-        angle = -atn::fn_80011034(atn::RenderManager::GetInstance()->GetCamera().GetDirection()).y - M_PI;
+        angle = -atn::fn_80011034(atn::RenderManager::Order()->GetCamera().GetDirection()).y - M_PI;
         break;
     }
     }
@@ -152,7 +152,7 @@ void MiniMapTask::Draw() {
     atn::DirectionToRotation(rotation);
 
     atn::DrawHelper::instance_->fn_8005EE38(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f,
-                                            12.0f, 12.0f, -(PlayerManager::instance_->GetHead()->mRotation.y - M_PI),
+                                            12.0f, 12.0f, -(PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI),
                                             0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0xFF395A83,
                                             &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
 
@@ -233,7 +233,7 @@ void MiniMapTask::fn_804A9EB4() {
     int height = atn::GraphicsDevice::instance_->mHeight;
     int width = atn::GraphicsDevice::instance_->mWidth;
     aspect = 1.0f / (aspect / ((float)width / height));
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
 
     atn::Vector3 position = player->mPosition;
     float rotation = player->mRotation.y - M_PI;
@@ -412,21 +412,21 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
 
     atn::Camera camera(pParam->GetCamera());
     pParam->SetCamera(mCamera);
-    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixOrtho(mCamera.GetProjectionMtx());
-    int width = atn::GraphicsDevice::GetInstance()->GetWidth();
-    int height = atn::GraphicsDevice::GetInstance()->GetHeight();
-    atn::IRenderLayer* layer = atn::RenderManager::GetInstance()->GetLayer(0x10);
+    atn::GraphicsDevice::Order()->SetProjectionMatrixOrtho(mCamera.GetProjectionMtx());
+    int width = atn::GraphicsDevice::Order()->GetWidth();
+    int height = atn::GraphicsDevice::Order()->GetHeight();
+    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
     pParam->fn_800C0508(1);
-    atn::GraphicsDevice::GetInstance()->fn_800760BC((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
+    atn::GraphicsDevice::Order()->fn_800760BC((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetUnk0C(flags & ~2);
     mModel.Render(pParam);
     if (mModel.IsUnk004_10()) {
         layer->SetUnk0C(flags & ~1);
         mModel.Render(pParam);
     }
-    atn::GraphicsDevice::GetInstance()->fn_80075DEC();
-    atn::GraphicsDevice::GetInstance()->fn_800760D0();
+    atn::GraphicsDevice::Order()->fn_80075DEC();
+    atn::GraphicsDevice::Order()->fn_800760D0();
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
     unsigned char* buffer = atn::PostFxManager::GetInstance()->fn_800A96AC(0x100, 0x100, GX_TF_RGB565);
@@ -438,8 +438,8 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXCopyTex(buffer, GX_FALSE);
     GXPixModeSync();
 
-    atn::GraphicsDevice::GetInstance()->SetDefaultState();
-    atn::GraphicsDevice::GetInstance()->fn_804ABF28(0);
+    atn::GraphicsDevice::Order()->SetDefaultState();
+    atn::GraphicsDevice::Order()->fn_804ABF28(0);
     GXSetNumTexGens(1);
     GXSetNumChans(0);
     GXSetNumTevStages(1);
@@ -447,7 +447,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    atn::GraphicsDevice::GetInstance()->fn_800763FC(pParam->fn_804ABF44().fn_804ABF40(), 0);
+    atn::GraphicsDevice::Order()->fn_800763FC(pParam->fn_804ABF44().fn_804ABF40(), 0);
     pParam->fn_800BFB70();
 
     atn::DrawHelper::TextureVertex vertices[4];
@@ -460,7 +460,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
                     atn::Vector4(max, max, 1.0f, 1.0f));
     vertices[3].Set(atn::Vector3(mParam.mX, mParam.mY + mParam.mHeight, 0.0f), 0xFFFFFFFF,
                     atn::Vector4(min, max, 0.0f, 1.0f));
-    atn::GraphicsDevice::GetInstance()->fn_804ABF28(1);
+    atn::GraphicsDevice::Order()->fn_804ABF28(1);
     atn::DrawHelper::ComDrawTextureMask command;
     command.mIs2D = 1;
     command.mVertices = vertices;
@@ -471,17 +471,17 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     command.Render(pParam);
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
-    atn::GraphicsDevice::GetInstance()->SetDefaultState();
+    atn::GraphicsDevice::Order()->SetDefaultState();
     layer->SetUnk0C(flags);
     pParam->SetCamera(camera);
-    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
+    atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 
 void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     atn::Camera oldCamera(manager->GetCamera());
     atn::Camera camera(mCamera);
-    float size = mParam.mRange * atn::GraphicsDevice::GetInstance()->fn_803D71CC() / 52.0f;
-    float aspect = atn::GraphicsDevice::GetInstance()->GetAspect();
+    float size = mParam.mRange * atn::GraphicsDevice::Order()->fn_803D71CC() / 52.0f;
+    float aspect = atn::GraphicsDevice::Order()->GetAspect();
     camera.SetTop(0.5f * size);
     camera.SetBottom(0.5f * -size);
     camera.SetLeft(0.5f * -size * aspect);
@@ -492,12 +492,12 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     camera.SetUpVector(0.0f, 0.0f, -1.0f);
     camera.CalcMatrix();
     manager->SetCamera(camera);
-    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixOrtho(camera.GetProjectionMtx());
+    atn::GraphicsDevice::Order()->SetProjectionMatrixOrtho(camera.GetProjectionMtx());
     // The original does not use the results.
-    atn::GraphicsDevice::GetInstance()->GetWidth();
-    atn::GraphicsDevice::GetInstance()->GetHeight();
+    atn::GraphicsDevice::Order()->GetWidth();
+    atn::GraphicsDevice::Order()->GetHeight();
 
-    atn::IRenderLayer* layer = atn::RenderManager::GetInstance()->GetLayer(0x10);
+    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
     layer->SetUnk0C(flags & ~1);
     mModel.fn_804A893C(0x10);
@@ -511,9 +511,9 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     mModel.SetMaterialVisible("m_house_alpha", 0);
     mModel.SetMaterialVisible("m_line_alpha", 0);
     mModel.SetMaterialVisible("m_road_alpha", 0);
-    atn::GraphicsDevice::GetInstance()->SetRenderState(atn::STATE_TYPE_11, 0);
+    atn::GraphicsDevice::Order()->SetRenderState(atn::STATE_TYPE_11, 0);
     mModel.Render(manager);
-    atn::GraphicsDevice::GetInstance()->SetRenderState(atn::STATE_TYPE_11, 3);
+    atn::GraphicsDevice::Order()->SetRenderState(atn::STATE_TYPE_11, 3);
     mModel.Render(manager);
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
@@ -532,11 +532,11 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         material->fn_8007FAF0(1);
         mModel.fn_80093E30(material->GetNameCrc(), 1);
     }
-    atn::GraphicsDevice::GetInstance()->fn_80075DEC();
-    atn::GraphicsDevice::GetInstance()->fn_800760D0();
+    atn::GraphicsDevice::Order()->fn_80075DEC();
+    atn::GraphicsDevice::Order()->fn_800760D0();
     layer->SetUnk0C(flags);
     manager->SetCamera(oldCamera);
-    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixPerspective(oldCamera.GetProjectionMtx());
+    atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(oldCamera.GetProjectionMtx());
 }
 
 int MiniMapTask::VFunc01() {

@@ -49,7 +49,7 @@
 #include "boost/tokenizer.hpp"
 #include "db/CharaParam.h"
 #include "db/MapTable.h"
-#include "db/TreasureBoxParam.h"
+#include "db/TreasureTable.h"
 #include "gmk/RandomItem.h"
 #include "gmk/WindyItem.h"
 #include "std/basic_string.h"
@@ -316,7 +316,7 @@ bool GameScene::Query() {
                 TownTask::instance_->fn_805B7B08(position);
             }
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_801027A4(PlayerManager::instance_->GetHead());
+                BattleTask::instance_->fn_801027A4(PlayerManager::instance_->GetCharaTop());
             }
             CrowdManager::SetTask(this, &mUnkD4, mUnk68);
             if (TownTask::instance_ == 0) {
@@ -525,9 +525,9 @@ void GameScene::fn_803C0F48(int pointId) {
     }
     for (unsigned int i = 0; i < mPoints.size(); i++) {
         if (pointId == mPoints[i].mId) {
-            PlayerManager::instance_->GetHead()->mPosition = mPoints[i].mPosition;
+            PlayerManager::instance_->GetCharaTop()->mPosition = mPoints[i].mPosition;
             atn::Vector3 rotation(0.0f, mPoints[i].mRotationY, 0.0f);
-            PlayerManager::instance_->GetHead()->mRotation = rotation;
+            PlayerManager::instance_->GetCharaTop()->mRotation = rotation;
             atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation.y);
             atn::Vector3 direction = matrix * atn::Vector3(0.0f, 0.0f, 1.0f);  // not used
             break;
@@ -541,15 +541,15 @@ void GameScene::fn_803C0F48(int pointId) {
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
     mEventScript->fn_80394C68();
-    CrowdManager::sInstance->SetPosition(PlayerManager::instance_->GetHead()->mPosition);
+    CrowdManager::sInstance->SetPosition(PlayerManager::instance_->GetCharaTop()->mPosition);
     CrowdManager::sInstance->fn_801EB078();
-    CharaTask* player = PlayerManager::instance_->GetHead();
+    CharaTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0) {
         player->fn_801546F4(0, player->mPosition, 60.0f);
     }
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUnk5664 = 1;
-        GameTask::instance_->fn_80376194(GameTask::instance_->fn_803761BC() && GameTask::instance_->fn_80375184());
+        GameTask::instance_->fn_80376194(GameTask::instance_->fn_803761BC() && GameTask::instance_->IsBattle());
     }
     fn_803CAABC();
 }
@@ -686,7 +686,7 @@ void GameScene::LoopExecute() {
 }
 
 void GameScene::fn_803C1CAC() {
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player == 0) {
         return;
     }
@@ -705,7 +705,7 @@ void GameScene::fn_803C1CAC() {
 }
 
 void GameScene::fn_803C1E3C() {
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player == 0) {
         return;
     }
@@ -1831,7 +1831,7 @@ void GameScene::fn_803CA0F4() {
             if (group.mLeader != 0) {
                 team.mLeader = PlayerManager::instance_->FindByField58(group.mLeader->mId);
             } else if (group.mLeaderId == -1) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
+                PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 if (j < 32) {
                     team.mMembers[j] = player;
                     team.mLeader = player;
@@ -1848,7 +1848,7 @@ void GameScene::fn_803CA0F4() {
         mUnk148[0].mType = 3;
         mUnk148[0].mId = 1;
         memset(mUnk148[0].mMembers, 0, sizeof(mUnk148[0].mMembers));
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         mUnk148[0].mMembers[0] = player;
         mUnk148[0].mLeader = player;
     }
@@ -1937,7 +1937,7 @@ void GameScene::fn_803CA604() {
         if (box.mParent <= 0 && box.mHasTreasure != 0) {
             int boxId = box.mId;
             int gimmickId = 21000;
-            const db::TreasureBoxParam* param = db::GetTreasureBoxParam(box.mTreasureNo);
+            const db::TreasureTable* param = db::GetTreasureTable(box.mTreasureNo);
             if (param != 0) {
                 gimmickId = param->mGimmickNo + 21000;
             }
@@ -2394,9 +2394,9 @@ int GameScene::fn_803CC5E4(int type, int id) const {
 
 const GameMessage* GameScene::fn_803CC6B4(int id) {
     if (id < 10000) {
-        return mUnk11C.Find(id);
+        return mUnk11C.GetMessage(id);
     }
-    return GameTask::instance_->mUnk54F4.Find(id);
+    return GameTask::instance_->mUnk54F4.GetMessage(id);
 }
 
 gs::ConstrainModel* GameScene::fn_803CC6D0(int id) {
@@ -2431,7 +2431,7 @@ int GameScene::fn_803CC77C() const {
         result = mEventScript->fn_803AC088();
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
                 result += enemy->vfunc59();
             }
@@ -2459,7 +2459,7 @@ int GameScene::fn_803CC900() const {
         result = mEventScript->fn_803AC230();
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
                 result += enemy->vfunc59();
             }

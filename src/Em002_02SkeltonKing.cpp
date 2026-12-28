@@ -28,7 +28,7 @@ bool Em002_02SkeltonKing::Query() {
         mStatus.mUnk18 |= 0x10;
         mStatus.mUnk18 |= 0x40;
         const atn::Matrix3x4* node = mModel.GetNodeMatrix("neck");
-        atn::Vector3 position = node != 0 ? node->GetTranslation() : lbl_807C7030;
+        atn::Vector3 position = node != 0 ? node->GetTranslation() : atn::constant::VEC3_ZERO;
         mUnk14B0.Set(position, 5.0f);
         mUnk14B0.ClearFlags(1);
         mUnk14B0.SetFlags(2);
@@ -88,7 +88,7 @@ void Em002_02SkeltonKing::LoopExecute() {
 CharaTask* Em002_02SkeltonKing::fn_80249224() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mUnk0C & 0x40) != 0x40 && mUnk1500 != enemy &&
             enemy->mCtrlMode == 2) {
             atn::Vector3 diff = enemy->mPosition - mPosition;

@@ -35,7 +35,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn:
     }
     mUnk28 = a - mUnk34 * 5.0f;
     mUnk08 = mOwner->GetPosition() - mUnk34 * 30.0f;
-    if (GameTask::GetInstance()->GetGlobalFlag(0x65) && mUnk08.y > 55.0f) {
+    if (GameTask::Order()->GetGlobalFlag(0x65) && mUnk08.y > 55.0f) {
         mUnk08.y = 55.0f;
     }
     model->SetUnk34C(1);
@@ -68,23 +68,23 @@ int ControlWallUp::VFunc01() {
     if (mOwner->IsPlayer()) {
         float length = 90.0f;
         float angle = -(float)M_PI * 0.8f;
-        if (GameTask::GetInstance()->GetGlobalFlag(0x68)) {
+        if (GameTask::Order()->GetGlobalFlag(0x68)) {
             length *= 3.0f;
             angle = -(float)M_PI * 0.9f;
         }
         if (mUnk40 <= 0.0f) {
-            if (GameTask::GetInstance()->GetGlobalFlag(0x65) && mUnk14.y > 55.0f) {
+            if (GameTask::Order()->GetGlobalFlag(0x65) && mUnk14.y > 55.0f) {
                 mUnk14.y = 55.0f;
             }
             fn_801C3458(0, 5.0f, length, angle);
         }
         mOwner->SetRotation(atn::fn_80011034(mUnk34));
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
-            if (Config::GetInstance()->GetKeyInput().fn_801240B4(0)) {
+            if (Config::Order()->GetKeyInput().fn_801240B4(0)) {
                 mUnk4C = true;
                 result = 1;
             }
-            if (Config::GetInstance()->GetKeyInput().fn_801231D0(1)) {
+            if (Config::Order()->GetKeyInput().fn_801231D0(1)) {
                 result = 1;
             }
         }
@@ -96,9 +96,9 @@ int ControlWallUp::VFunc01() {
         end.y += 10.0f;
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000020, 0, 0) != 0) {
-            BattleTask::GetInstance()->mUnk3E304 = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
+            BattleTask::Order()->mUnk3E304 = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
-            BattleTask::GetInstance()->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            BattleTask::Order()->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
         const CharaAIData& data = mOwner->mAIData;
@@ -108,21 +108,21 @@ int ControlWallUp::VFunc01() {
             result = 1;
         }
         if (mUnk4D) {
-            if (Config::GetInstance()->GetKeyInput().fn_801240B4(9)) {
+            if (Config::Order()->GetKeyInput().fn_801240B4(9)) {
                 mUnk4D = false;
             }
         }
     }
     if (result != 0 && mUnk4C && mUnk50 == 0) {
-        if (lbl_8087F610 == 0 && GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 40 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 8) {
+        if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             mUnk14.y = mUnk08.y = mUnk48;
         }
         atn::Vector3 start(mUnk14);
         start.y = mUnk14.y;
         fn_801A4E08(mOwner, start, mUnk08);
-        if (lbl_8087F610 == 0 && GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 40 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 8) {
+        if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             atn::ColliEntry entry;
             atn::Vector3 top(mUnk08);
             atn::Vector3 bottom(mUnk08);
@@ -138,7 +138,7 @@ int ControlWallUp::VFunc01() {
         mUnk4C = false;
         result = 1;
     }
-    if (result != 0 && !mUnk4C && GameTask::GetInstance()->GetGlobalFlag(0x65)) {
+    if (result != 0 && !mUnk4C && GameTask::Order()->GetGlobalFlag(0x65)) {
         mUnk14.y = mUnk08.y = mUnk48;
     }
     return result;
@@ -207,7 +207,7 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
 
 // Hits everything around the position with a skill.
 inline void ControlWallSlash::Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation) {
-    BattleTask* task = BattleTask::GetInstance();
+    BattleTask* task = BattleTask::Order();
     task->Explode(mOwner, skill, task->GetHitId(), position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
 }
 
@@ -228,7 +228,7 @@ int ControlWallSlash::VFunc01() {
             Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
             if (mOwner->mStatus.HasUnk2F4()) {
                 const db::Skill* bonusSkill = db::GetSkill(5013);
-                BattleTask* bonusTask = BattleTask::GetInstance();
+                BattleTask* bonusTask = BattleTask::Order();
                 bonusTask->fn_800FB4B0(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
                 if (mOwner->fn_801789D8(5013, 0)) {
                     mOwner->fn_80178864(bonusSkill, mOwner);

@@ -69,7 +69,7 @@ inline int Em001Necromancer::CountNearPlayers(float distance) const {
     }
     atn::Vector3 position = mPosition;
     int count = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mUnk0C & 0x20) != 0x20 &&
             (player->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
@@ -142,7 +142,7 @@ bool Em001Necromancer::Query() {
     if (mUnk15A8 == 0) {
         if (!mUnk14B0.IsLoading()) {
             atn::static_string<256, char> effectName("/effect/ef_sk036e.efp");
-            if (mUnk14B0.GetBuffer() != 0 && GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetScene() != 0) {
+            if (mUnk14B0.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
                 atn::Csv csv((const char*)mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
@@ -154,7 +154,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                             if (point != 0) {
                                 mUnk14C4.push_back(point);
                             }
@@ -163,7 +163,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                             if (point != 0) {
                                 mUnk14D0.push_back(point);
                             }
@@ -172,7 +172,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            CharaTask* chara = EnemyManager::GetInstance()->FindByField58(id);
+                            CharaTask* chara = EnemyManager::Order()->FindByField58(id);
                             if (chara != 0) {
                                 mUnk14DC.push_back(chara);
                             }
@@ -189,7 +189,7 @@ bool Em001Necromancer::Query() {
                         do {
                             id = atn::atoi(csv.GetNextCell());
                             Em001Necromancer* chara =
-                                static_cast<Em001Necromancer*>(EnemyManager::GetInstance()->FindByField58(id));
+                                static_cast<Em001Necromancer*>(EnemyManager::Order()->FindByField58(id));
                             if (chara != 0) {
                                 mUnk14E8.push_back(chara);
                             }

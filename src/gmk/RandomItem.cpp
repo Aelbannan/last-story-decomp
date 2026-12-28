@@ -27,7 +27,7 @@
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/RandomItemTable.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "gmk/Visibility.h"
 
 // Functions that are not decompiled yet, called through their current symbols.
@@ -136,7 +136,7 @@ void RandomItem::Draw() {
             matrix.SetIdentity();
             matrix.fn_80149624(box.mRotation);
             matrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
-            atn::DrawHelper::instance_->fn_800629F0(lbl_807C7030, box.mHalfSize, 0.0f, color, &matrix);
+            atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, box.mHalfSize, 0.0f, color, &matrix);
         }
     }
 }
@@ -210,13 +210,13 @@ void RandomItem::Slot26(int state) {
 }
 
 void RandomItem::fn_8043465C() {
-    if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetHead() == 0) {
+    if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
     if (mState == 0 || (mUnk11C == 2 && mUnk168 != 0) || mUnk11C == 3) {
         return;
     }
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere sphere;
     sphere = player->mUnk614;
     Unk138* prevArea = mUnk144;
@@ -305,7 +305,7 @@ void RandomItem::fn_804348C4() {
             if (atn::fn_80051B70(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
                 GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
-                GameUI::GetInstance()->fn_803E3BE8(GameTask::instance_->GetScene()->fn_803CC6B4(mUnk124 + rand() % 4), 0, 0.0f);
+                GameUI::Order()->fn_803E3BE8(GameTask::instance_->GetScene()->fn_803CC6B4(mUnk124 + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.fn_8037F6D8(mUnk154);
                 fn_80435684(3);
@@ -323,13 +323,13 @@ void RandomItem::fn_804348C4() {
     case 3:
         if (PlayerManager::instance_ != 0 && GameTask::instance_ != 0 && Inventory::instance_ != 0 &&
             BattleTask::instance_ != 0) {
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if ((mUnk154 - player->mPosition).GetSquareLength() < 7.5f * 7.5f) {
                 mUnk168 = 0;
                 mUnk160++;
                 atn::Vector3 position = mUnk154 + atn::Vector3(0.0f, 13.0f, 0.0f);
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->PlayEfp(mUnk10C, mUnk154, lbl_807C7030, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUnk10C, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupTask::Unk50 param;
                     param.mUnk10 = 9;
@@ -394,7 +394,7 @@ void RandomItem::fn_804348C4() {
     if (mUnk260 != 0 && !mUnk16C.IsUnkB()) {
         mUnk16C.fn_80450778();
         if (GameUI::instance_ != 0) {
-            GameUI::GetInstance()->StartItemGet(mUnk16C.fn_80450A5C(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
+            GameUI::Order()->StartItemGet(mUnk16C.fn_80450A5C(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
         }
         mUnk260 = 0;
         atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);
@@ -439,7 +439,7 @@ void RandomItem::fn_80435684(int state) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4, mUnk154, lbl_807C7030, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUnkF4, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         }
@@ -452,7 +452,7 @@ void RandomItem::fn_80435684(int state) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk100, mUnk154, lbl_807C7030, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUnk100, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         break;
@@ -482,7 +482,7 @@ int RandomItem::fn_80435908() {
     if (treasure <= 0) {
         return 0;
     }
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::static_vector<const gs::MovePoint*, 512> points;
     for (unsigned int i = 0; i < mUnk144->mUnk14.size(); i++) {
         const gs::MovePoint* point = mUnk144->mUnk14[i];

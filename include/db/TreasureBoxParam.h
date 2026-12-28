@@ -2,21 +2,40 @@
 #ifndef DB_TREASUREBOXPARAM_H
 #define DB_TREASUREBOXPARAM_H
 
-namespace db {
+// One thing that a treasure box can hold. sizeof 0x0C.
+struct TreasureItem {
+    TreasureItem() : mItemId(0), mUnk04(0), mRate(0.0f) {}  // 0x8021E42C
 
-// One treasure box of /boot/treasure_list.csv (parser 0x8021EB04). The member names are descriptive.
-struct TreasureBoxParam {
-    int mUnk00;      // +0x00, number that GetTreasureBoxParam looks for
-    int mGimmickNo;  // +0x04, added to 21000 (0x803A9FE4, 0x803CA604)
-    int mUnk08;      // +0x08, number for GetTreasureTable (0x8040E854)
-    int mFlagNo;     // +0x0C, global flag that is set when the box has been opened (0x803AA4E8)
+    int mItemId;  // +0x00
+    int mUnk04;   // +0x04
+    float mRate;  // +0x08
 };
 
-// Record with the number, or 0. Named in LastWorld_tools.rso.
-const TreasureBoxParam* GetTreasureBoxParam(int id);  // 0x8021ECD0
+namespace db {
+
+// Contents of a treasure box (/boot/treasure_box_table.csv, parser 0x8021E0B0). sizeof 0x0C. The names of the class,
+// of its lookup and of CalcPatternIndex are in LastWorld_tools.rso; the member names are descriptive.
+struct TreasureBoxParam {
+    TreasureBoxParam() : mId(0), mItemNum(0) {}  // 0x8021E41C
+
+    // Draws an item and returns its index, -1 if there is none. The flags are those of
+    // Inventory::GetTreasureBoxItemPatternFlag.
+    int CalcPatternIndex(unsigned int flags) const;  // 0x8021E5A4
+
+    int mId;               // +0x00
+    TreasureItem* mItems;  // +0x04, up to 16
+    int mItemNum;          // +0x08
+};
+
+const TreasureBoxParam* GetTreasureBoxParam(int id);  // 0x8021E444
 
 }  // namespace db
 
-extern "C" void fn_8021EB04();  // reads /boot/treasure_list.csv
+extern "C" {
+// The next two do CalcPatternIndex for the record with the number.
+int fn_8021E48C(int id, unsigned int flags);                         // -1 if there is no such record
+int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);  // stores what was drawn; 0 if nothing
+void fn_8021E0B0();                                                  // reads /boot/treasure_box_table.csv
+}
 
 #endif  // DB_TREASUREBOXPARAM_H

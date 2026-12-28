@@ -168,7 +168,7 @@ int ControlLadder::VFunc01() {
                                                                 : position;
             sphere.mRadius = 9.0f;
             other.mRadius = 9.0f;
-            for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+            for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
                 if (player == mOwner) {
                     continue;
                 }

@@ -51,7 +51,7 @@ void PickTask::LoopExecute() {
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
         return;
     }
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player == 0) {
         return;
     }

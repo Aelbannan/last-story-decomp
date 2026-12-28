@@ -22,7 +22,7 @@ void RenderConfig::Create() {
 RenderConfig::RenderConfig()
     : mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mUnk050(0), mShadowDebug(0), mCasterAabb(1), mSelfShadow(0),
       mGenerateFrustum(1), mUnk144(1), mForceCoverage(0), mDebugCoverage(0), mCullShadowShaders(1), mUnk154(0),
-      mMapWidth(GraphicsDevice::GetInstance()->GetWidth()), mMapHeight(GraphicsDevice::GetInstance()->GetHeight()),
+      mMapWidth(GraphicsDevice::Order()->GetWidth()), mMapHeight(GraphicsDevice::Order()->GetHeight()),
       mMaxZ(200.0f), mMinZ(-200.0f), mMaxY(200.0f), mMinY(-200.0f), mMaxX(200.0f), mMinX(-200.0f), mUnk178(2),
       mShadowClamp(1), mClamp(10.0f), mForceDepth(0), mForceProject(0), mSimpleProject(1), mAabbBias(10.0f), mUnk194(0),
       mUnk198(0.0f), mUnk19C(500.0f), mUnk1A0(0.6f, 0.6f, 0.5f, 1.0f), mShaderDist(0.0f), mShaderBias(0),
@@ -41,8 +41,8 @@ RenderConfig::RenderConfig()
     mUnk218 = 400.0f;
     mUnk21C = 150.0f;
     mUnk220 = 2;
-    mDof.mWidth = GraphicsDevice::GetInstance()->GetWidth() / 2;
-    mDof.mHeight = GraphicsDevice::GetInstance()->GetHeight() / 2;
+    mDof.mWidth = GraphicsDevice::Order()->GetWidth() / 2;
+    mDof.mHeight = GraphicsDevice::Order()->GetHeight() / 2;
 
     mFolder = mUnk000.CreateFolder("Render");
     MindowsFolder* debugFolder = mFolder->AddFolder("Debug");
@@ -171,7 +171,7 @@ RenderConfig::RenderConfig()
     dofFolder->AddFloat("*Dof Near Start", &mDof.mUnk18, 0.0f, 100000.0f, 1.0f, 0, 0);
     dofFolder->AddFloat("*Dof Near End", &mDof.mUnk1C, 0.0f, 100000.0f, 1.0f, 0, 0);
     dofFolder->AddInt("*Width", &mDof.mWidth, 16, 320, 16, 0, 0);
-    dofFolder->AddInt("*Height", &mDof.mHeight, 16, GraphicsDevice::GetInstance()->GetHeight() / 2, 16, 0, 0);
+    dofFolder->AddInt("*Height", &mDof.mHeight, 16, GraphicsDevice::Order()->GetHeight() / 2, 16, 0, 0);
     dofFolder->AddFloat("Blur Width", &mDof.mUnk28, 0.0f, 10.0f, 0.1f, 0, 0);
     dofFolder->AddFloat("Blur Height", &mDof.mUnk2C, 0.0f, 10.0f, 0.1f, 0, 0);
 

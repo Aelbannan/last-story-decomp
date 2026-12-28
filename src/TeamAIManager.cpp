@@ -296,7 +296,7 @@ void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
     cmd.mType = TeamAI::COMMAND_AIM_CHARA;
     switch (com->mTargetType) {
     case 0:
-        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->GetHead();
+        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
         cmd.mData.mAimChara.mTarget = NpcManager::instance_->FindByField58(com->mTargetId);

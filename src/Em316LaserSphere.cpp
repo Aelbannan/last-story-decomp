@@ -107,7 +107,7 @@ bool Em316LaserSphere::Query() {
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x2880000;
         if (mUnk14D0 <= 0) {
-            mUnk14D4 = PlayerManager::instance_->GetHead();
+            mUnk14D4 = PlayerManager::instance_->GetCharaTop();
         } else {
             mUnk14D4 = PlayerManager::instance_->FindByField58(mUnk14D0);
         }
@@ -259,7 +259,7 @@ void Em316LaserSphere::StartAppear(const atn::Vector3& a, const atn::Vector3& b)
 void Em316LaserSphere::fn_803176D0() {
     std::vector<Em316LaserSphere*> spheres;
     spheres.clear();
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsUnkD() && (enemy->GetUnk146C() == 45 || enemy->GetUnk146C() == 49)) {
             Em316LaserSphere* sphere = (Em316LaserSphere*)enemy;
             bool isInserted = false;
@@ -309,7 +309,7 @@ void Em316LaserSphere::fn_803176D0() {
 }
 
 void Em316LaserSphere::fn_80317EA0() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player->mUnk12A4_10) {
         mAIData.mPrevTarget = mAIData.mTarget;
         mUnk1454 = 0;
@@ -403,7 +403,7 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
 
 inline atn::Vector3 Em316LaserSphere::GetMovePosition(CharaTask* chara) {
     if (chara == 0) {
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     }
     atn::Vector3 position = fn_80318648(chara);
     atn::Vector3 offset(0.0f, 0.0f, mUnk1500 * GetRandomFloat(1.0f, 1.2f));
@@ -423,7 +423,7 @@ void Em316LaserSphere::fn_80318720() {
 }
 
 PlayerTask* Em316LaserSphere::fn_80318A30() {
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (fn_80318AA4(player)) {
             fn_8031A670(player);
             return player;
@@ -511,7 +511,7 @@ void Em316LaserSphere::vfunc57() {
             if (mPosition.y < entry.mPosition.y) {
                 mPosition.y = entry.mPosition.y;
                 if (atn::fn_80011220(mUnk1540.y) < 0.5f) {
-                    mUnk1540 = lbl_807C7030;
+                    mUnk1540 = atn::constant::VEC3_ZERO;
                 }
             }
         }
@@ -577,7 +577,7 @@ void Em316LaserSphere::fn_8031958C() {
     } else {
         mUnk14C0 = mUnk14C0 < 60 ? 60 : mUnk14C0;
         if (mUnk14C0 % 10 == 0) {
-            BattleTask::GetInstance()->Throw(this, mUnk157C, mPosition, mUnk155C, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, mUnk157C, mPosition, mUnk155C, 0, 0, 0, 0.0f, 1.0f);
         }
         atn::ColliEntry entry;
         atn::Vector3 start(mPosition);

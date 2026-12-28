@@ -69,7 +69,7 @@ void EnemyTask::Unlink(EnemyTask* task) {
 
 EnemyTask* EnemyTask::GetPrev() {
     if (EnemyManager::instance_ != 0) {
-        EnemyTask* task = EnemyManager::instance_->GetHead();
+        EnemyTask* task = EnemyManager::instance_->GetCharaTop();
         if (task != 0) {
             if (this == task) {
                 while (task->mNext != 0) {
@@ -91,7 +91,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
         bool enable = false;
         int count = 0;
         EnemyTask* last = 0;
-        for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->mNext) {
+        for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->mNext) {
             if (task->IsUnkD() && task->mAIData.mUnkC0 == 1) {
                 last = task;
                 count++;
@@ -133,7 +133,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
             }
         }
         if (enable) {
-            int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &lbl_807C6B90);
+            int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
             if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mUnkEC) {
                 return rand() % 3 + 9;
             }

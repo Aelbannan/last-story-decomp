@@ -32,7 +32,7 @@ extern "C" void fn_802196D0() {
     if (sPresets != 0) {
         return;
     }
-    if (atn::AudioDevice::GetInstance() == 0) {
+    if (atn::AudioDevice::Order() == 0) {
         return;
     }
     int size;
@@ -45,7 +45,7 @@ extern "C" void fn_802196D0() {
         }
     }
     sPresets = new (MEMORY_TAG_12, "", "", 0) db::ReverbPresetParam[sPresetNum];
-    atn::AudioDevice::GetInstance()->fn_8004A03C();
+    atn::AudioDevice::Order()->fn_8004A03C();
 
     csv.SetData(data, size);
     int index = 0;
@@ -62,7 +62,7 @@ extern "C" void fn_802196D0() {
             param->mColoration = atn::atof(csv.GetNextCell());
             param->mEarlyGain = atn::atof(csv.GetNextCell());
             param->mFusedGain = atn::atof(csv.GetNextCell());
-            atn::AudioDevice::GetInstance()->fn_80049E54(param);
+            atn::AudioDevice::Order()->fn_80049E54(param);
             index++;
         }
     }

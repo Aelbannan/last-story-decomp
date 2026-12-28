@@ -102,7 +102,7 @@ void EnvSeManager::Draw() {
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             EnvSeArea& area = mAreas[i];
             int current = mAreaId == area.mId;
-            atn::DrawHelper::instance_->fn_800629F0(lbl_807C7030, area.mBox.mHalfSize, 0.0f,
+            atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, area.mBox.mHalfSize, 0.0f,
                                                     current ? 0xFFFF80FF : 0xFF7F407F, &area.mBox.mMatrix);
             atn::Vector3 screen =
                 atn::RenderManager::instance_->GetScreenPosition(area.mBox.mMatrix.GetTranslation());
@@ -436,11 +436,11 @@ void EnvSeManager::fn_8035F3D4() {
                     if (name[0] != ';') {
                         EnvSeArea& entry = mAreas[area++];
                         entry.Load(&csv);
-                        if (Config::GetInstance()->GetUnk07C() != 0) {
+                        if (Config::Order()->GetUnk07C() != 0) {
                             entry.CreateMindows(mFolder);
                         }
-                        if (atn::AudioDevice::GetInstance() != 0) {
-                            entry.mSoundId = atn::AudioDevice::GetInstance()->fn_80049B74(entry.mParam.mName);
+                        if (atn::AudioDevice::Order() != 0) {
+                            entry.mSoundId = atn::AudioDevice::Order()->fn_80049B74(entry.mParam.mName);
                         } else {
                             entry.mSoundId = 0;
                         }
@@ -488,8 +488,8 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     if (area != 0) {
         sprintf(mNext.mName, "%s\0", area->mParam.mName);
         mNext.mSoundId = area->mSoundId;
-        if (mUnk07C != 0 || (mUnk080 != 0 && atn::AudioDevice::GetInstance() != 0 &&
-                             atn::AudioDevice::GetInstance()->fn_80049B2C(area->mSoundId))) {
+        if (mUnk07C != 0 || (mUnk080 != 0 && atn::AudioDevice::Order() != 0 &&
+                             atn::AudioDevice::Order()->fn_80049B2C(area->mSoundId))) {
             mNext.mSoundId = 0;
         }
         mNext.mVolume = area->mParam.mVolume;
@@ -514,16 +514,16 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
 
 void EnvSeManager::fn_803601E4(int reverbParamId, float) {
     if (mCurrent.mReverbParamId != reverbParamId) {
-        atn::AudioDevice::GetInstance()->SetReverbPreset(reverbParamId);
+        atn::AudioDevice::Order()->SetReverbPreset(reverbParamId);
         mCurrent.mReverbParamId = reverbParamId;
     }
 }
 
 inline int EnvSeManager::CanPlay(EnvSe& slot) {
-    if (atn::AudioDevice::GetInstance() == 0 || atn::SoundManager::instance_ == 0) {
+    if (atn::AudioDevice::Order() == 0 || atn::SoundManager::instance_ == 0) {
         return 0;
     }
-    if (!atn::AudioDevice::GetInstance()->fn_80049B2C(slot.mParam.mSoundId)) {
+    if (!atn::AudioDevice::Order()->fn_80049B2C(slot.mParam.mSoundId)) {
         return 1;
     }
     if (slot.mParam.mUnk40 == 1) {

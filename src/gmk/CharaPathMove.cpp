@@ -249,7 +249,7 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
                 }
             } else {
                 mChara->SetPosition(atn::Vector3(0.0f, -1000.0f, 0.0f));
-                mChara->SetRotation(lbl_807C7030);
+                mChara->SetRotation(atn::constant::VEC3_ZERO);
             }
         }
         if (arg == 0 && mOwner->mUnk114.size() != 0) {
@@ -266,7 +266,7 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
         }
     } else {
         mChara->SetPosition(atn::Vector3(0.0f, -1000.0f, 0.0f));
-        mChara->SetRotation(lbl_807C7030);
+        mChara->SetRotation(atn::constant::VEC3_ZERO);
         mChara->mModel.ClearMotion(3, 0.0f);
         mUnk2C = 0;
     }

@@ -102,7 +102,7 @@ void PostFxRain::fn_800B0CD4() {
     GraphicsDevice::instance_->fn_80075F58(settings->mPosition.x, settings->mPosition.y, settings->mSize.x,
                                            settings->mSize.y);
     RenderManager::instance_->fn_800BFCB4(0.0f, 0.0f, colors[0], colors[1], colors[2], colors[3],
-                                          GraphicsDevice::GetInstance()->GetWidth(), GraphicsDevice::GetInstance()->GetHeight());
+                                          GraphicsDevice::Order()->GetWidth(), GraphicsDevice::Order()->GetHeight());
     GraphicsDevice::instance_->fn_80075DEC();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 }
@@ -111,8 +111,8 @@ void PostFxRain::Render(RenderManager* render) {
     if (!fn_800B0A48()) {
         return;
     }
-    int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
-    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+    int screenWidth = GraphicsDevice::Order()->GetWidth();
+    int screenHeight = GraphicsDevice::Order()->GetHeight();
     int width = screenWidth >> 1;
     int height = screenHeight >> 1;
     unsigned char* buffer = PostFxManager::GetInstance()->fn_800A96AC(screenWidth, screenHeight, GX_TF_I8);
@@ -205,9 +205,9 @@ void PostFxRain::fn_800B1554() {
 }
 
 void PostFxRain::fn_800B1598() {
-    RenderManager* render = RenderManager::GetInstance();
-    mRainSettings = &RenderConfig::GetInstance()->mRain;
-    mHazeSettings = &RenderConfig::GetInstance()->mHaze;
+    RenderManager* render = RenderManager::Order();
+    mRainSettings = &RenderConfig::Order()->mRain;
+    mHazeSettings = &RenderConfig::Order()->mHaze;
     const Scene* scene = render->fn_800C1424();
     if (scene->mUnk1E0 != 0) {
         mRainSettings = &scene->mUnk1E4;
@@ -258,8 +258,8 @@ void PostFxRain::fn_800B1598() {
                 Drop& drop = mDrops[i];
                 if (drop.mState == 0) {
                     drop.mState = 1;
-                    drop.mPosition.x = GetRandom(0.0f, GraphicsDevice::GetInstance()->GetWidth());
-                    drop.mPosition.y = GetRandom(0.0f, GraphicsDevice::GetInstance()->GetHeight());
+                    drop.mPosition.x = GetRandom(0.0f, GraphicsDevice::Order()->GetWidth());
+                    drop.mPosition.y = GetRandom(0.0f, GraphicsDevice::Order()->GetHeight());
                     drop.mSize.y = drop.mSize.x = GetRandom(10.0f, 64.0f);
                     drop.mTime = GetRandom(0.0f, 1.0f);
                     drop.mAlpha = 1.0f;

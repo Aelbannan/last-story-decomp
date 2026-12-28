@@ -25,8 +25,8 @@ void PostFxMotionBlur::fn_800AFEBC(int divisor) {
         return;
     }
     mDivisor = divisor;
-    int width = GraphicsDevice::GetInstance()->GetWidth() / divisor;
-    int height = GraphicsDevice::GetInstance()->GetHeight() / divisor;
+    int width = GraphicsDevice::Order()->GetWidth() / divisor;
+    int height = GraphicsDevice::Order()->GetHeight() / divisor;
     for (int i = 0; i < 4; i++) {
         if (mBuffers[i] != 0) {
             MemoryManager::Instance()->Free(mBuffers[i]);
@@ -41,26 +41,26 @@ void PostFxMotionBlur::fn_800AFEBC(int divisor) {
 }
 
 void PostFxMotionBlur::Render(RenderManager* render) {
-    if (mIsEnabled != RenderConfig::GetInstance()->GetMotionBlur().mUnk00) {
-        mIsEnabled = RenderConfig::GetInstance()->GetMotionBlur().mUnk00;
-        if (RenderConfig::GetInstance()->GetMotionBlur().mUnk00 != 0) {
-            mFade = RenderConfig::GetInstance()->GetMotionBlur().mUnk14 != 0 ? 1.0f : 0.0f;
+    if (mIsEnabled != RenderConfig::Order()->GetMotionBlur().mUnk00) {
+        mIsEnabled = RenderConfig::Order()->GetMotionBlur().mUnk00;
+        if (RenderConfig::Order()->GetMotionBlur().mUnk00 != 0) {
+            mFade = RenderConfig::Order()->GetMotionBlur().mUnk14 != 0 ? 1.0f : 0.0f;
         } else {
-            mFade = RenderConfig::GetInstance()->GetMotionBlur().mUnk18 != 0 ? 1.0f : 0.0f;
+            mFade = RenderConfig::Order()->GetMotionBlur().mUnk18 != 0 ? 1.0f : 0.0f;
         }
     } else {
         if (mFade > 0.0f) {
-            mFade -= RenderConfig::GetInstance()->GetMotionBlur().mUnk00 != 0 ? RenderConfig::GetInstance()->GetMotionBlur().mUnk1C
-                                                                      : RenderConfig::GetInstance()->GetMotionBlur().mUnk20;
+            mFade -= RenderConfig::Order()->GetMotionBlur().mUnk00 != 0 ? RenderConfig::Order()->GetMotionBlur().mUnk1C
+                                                                      : RenderConfig::Order()->GetMotionBlur().mUnk20;
         }
-        if (RenderConfig::GetInstance()->GetMotionBlur().mUnk00 == 0 && mFade <= 0.0f) {
+        if (RenderConfig::Order()->GetMotionBlur().mUnk00 == 0 && mFade <= 0.0f) {
             mFrameNo = -1;
             mFrameNum = 0;
             return;
         }
     }
-    mUnkA0 = RenderConfig::GetInstance()->GetMotionBlur().mUnk0C;
-    mUnk9C = RenderConfig::GetInstance()->GetMotionBlur().mUnk10;
+    mUnkA0 = RenderConfig::Order()->GetMotionBlur().mUnk0C;
+    mUnk9C = RenderConfig::Order()->GetMotionBlur().mUnk10;
 
     // Weights of the current picture and of the frames before it; the sum is 1.
     float weights[5];
@@ -93,8 +93,8 @@ void PostFxMotionBlur::Render(RenderManager* render) {
     }
 
     RenderManager::instance_->fn_800C0508(1);
-    int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
-    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+    int screenWidth = GraphicsDevice::Order()->GetWidth();
+    int screenHeight = GraphicsDevice::Order()->GetHeight();
     int frameNo = (mFrameNo + 1) % 4;
     int width = screenWidth / mDivisor;
     int height = screenHeight / mDivisor;
@@ -137,7 +137,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
     }
 
-    if (RenderConfig::GetInstance()->GetMotionBlur().mUnk04 != 0) {
+    if (RenderConfig::Order()->GetMotionBlur().mUnk04 != 0) {
         float x = 16.0f;
         float y = screenHeight - screenHeight / 4.0f - 32.0f;
         float width = (screenWidth - 32.0f - 64.0f) / 4.0f;
@@ -148,7 +148,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         }
         DrawHelper::instance_->DrawD2(x, y, 0.0f, width, 0.7f * width, 0xFFFFFFFF, &mFrames[frameNo], false);
     }
-    if (RenderConfig::GetInstance()->GetMotionBlur().mUnk08 == 0) {
+    if (RenderConfig::Order()->GetMotionBlur().mUnk08 == 0) {
         mFrameNo = (mFrameNo + 1) % 4;
         mFrameNum = mFrameNum + 1 > 3 ? 3 : mFrameNum + 1;
     }

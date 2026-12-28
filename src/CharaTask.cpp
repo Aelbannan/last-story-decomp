@@ -740,7 +740,7 @@ void CharaTask::fn_80137FC0() {
         }
     } while (csv.NextLine());
     if (mCharaId == 700017 || mCharaId == 700018) {
-        atn::ModelNodeVariation variation("hair_r", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        atn::ModelNodeVariation variation("hair_r", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         mModel.fn_80093F58(variation);
     }
 }
@@ -864,9 +864,9 @@ void CharaTask::ControlAction() {
             }
             if (HasUnk1208()) {
                 speed = 1.0f;
-                if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x1F)) {
+                if (Config::Order()->GetKeyInput().fn_801231D0(0x1F)) {
                     fn_801750FC();
-                } else if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x20)) {
+                } else if (Config::Order()->GetKeyInput().fn_801231D0(0x20)) {
                     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonTarget(this));
                     return;
                 }
@@ -874,9 +874,9 @@ void CharaTask::ControlAction() {
                 speed = 1.0f;
             } else if (HasUnkF54()) {
                 speed = 1.0f;
-            } else if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(3) == 1) {
+            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 1) {
                 speed = 0.4f;
-            } else if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(3) == 2) {
+            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 2) {
                 speed = 0.5f;
             } else {
                 if (!GetUnk12A7_20() && !GetUnk12A7_10()) {
@@ -887,7 +887,7 @@ void CharaTask::ControlAction() {
                 } else {
                     speed = 0.8f;
                 }
-                if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(3) == 3) {
+                if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 3) {
                     speed *= 0.75f;
                 }
             }
@@ -928,7 +928,7 @@ void CharaTask::ControlAction() {
             } else {
                 rotation = mRotation;
             }
-            if (IsPlayer() && GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(3) == 1) {
+            if (IsPlayer() && GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 1) {
                 speed = 0.4f;
             }
             if (mAIData.mPick.fn_8013A144()) {
@@ -990,20 +990,20 @@ void CharaTask::ControlAction() {
         mUnk54C &= ~0x100;
     }
     if ((mUnk54C & 0x20000) == 0x20000 || (mUnk54C & 0x40000) == 0x40000) {
-        if (BattleTask::GetInstance() != 0) {
+        if (BattleTask::Order() != 0) {
             const db::Skill* skill = db::GetSkill(2014);
             mUnk13A0.y += 6.0f;
-            BattleTask::GetInstance()->fn_8013A19C(1);
-            BattleTask::GetInstance()->Explode(this, skill, BattleTask::GetInstance()->GetHitId(), mUnk13A0, mRotation, 0.0f,
+            BattleTask::Order()->fn_8013A19C(1);
+            BattleTask::Order()->Explode(this, skill, BattleTask::Order()->GetHitId(), mUnk13A0, mRotation, 0.0f,
                                                0, 30, -1, -1, 1.0f);
-            BattleTask::GetInstance()->fn_8013A19C(0);
+            BattleTask::Order()->fn_8013A19C(0);
         }
         mUnk54C &= ~0x60000;
     }
     if ((mUnk54C & 0x100000) == 0x100000) {
-        if (BattleTask::GetInstance() != 0) {
+        if (BattleTask::Order() != 0) {
             const db::Skill* skill = db::GetSkill(2024);
-            BattleTask::GetInstance()->Explode(0, skill, BattleTask::GetInstance()->GetHitId(), mUnk13A0, mRotation, 0.0f, 0,
+            BattleTask::Order()->Explode(0, skill, BattleTask::Order()->GetHitId(), mUnk13A0, mRotation, 0.0f, 0,
                                                30, -1, -1, 1.0f);
         }
         mUnk54C &= ~0x100000;
@@ -1086,7 +1086,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
             } else {
                 *rotation = mRotation;
             }
-            if (fn_8013C404(0x20) && Config::GetInstance()->GetUnk418() && pointMove.GetUnk94()) {
+            if (fn_8013C404(0x20) && Config::Order()->GetUnk418() && pointMove.GetUnk94()) {
                 mUnk1394->fn_80135380();
             }
             if (IsUnkF()) {
@@ -1137,8 +1137,8 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                 } else if (*length > 1.2f * mUnk64->mUnk30) {
                     *length = 1.0f;
                     *rotation = atn::fn_80011034(direction);
-                } else if (Config::GetInstance()->GetSurround().mEnabled) {
-                    atn::Vector3 position = BattleTask::GetInstance()->fn_80109950(this);
+                } else if (Config::Order()->GetSurround().mEnabled) {
+                    atn::Vector3 position = BattleTask::Order()->fn_80109950(this);
                     atn::Vector3 move = position - mPosition;
                     *length = move.fn_8000D3A4();
                     if (*length > 0.0f) {
@@ -1162,7 +1162,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                     } else {
                         *rotation = atn::fn_80011034(move);
                     }
-                    *speed = Config::GetInstance()->GetSurround().mMoveSpeedRatio;
+                    *speed = Config::Order()->GetSurround().mMoveSpeedRatio;
                 } else {
                     *length = 0.0f;
                     *rotation = atn::fn_80011034(direction);
@@ -1272,7 +1272,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                         if (skill != 0 && skill->mUnk02 == 4) {
                             mAIData.mUnk10C = this;
                         }
-                        atn::Vector3 position(lbl_807C7030);
+                        atn::Vector3 position(atn::constant::VEC3_ZERO);
                         if (mAIData.mUnk10C != 0) {
                             position = mAIData.mUnk10C->GetPosition();
                         }
@@ -1383,7 +1383,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
             break;
         case 11:
             if (mAIData.mUnkE6 == 0) {
-                GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
                 if (point != 0) {
                     mPosition = point->mPosition;
@@ -1395,7 +1395,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
             break;
         case 12:
             if (mAIData.mUnkE6 == 0) {
-                GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
                 if (point != 0) {
                     pointMove.fn_80128818(mAIData.mUnk104, mPosition, 0);
@@ -1501,7 +1501,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
             } else if (mAIData.mUnkE6 == 1) {
                 pointMove.fn_80126214();
                 atn::Vector3 move(pointMove.GetUnk58());
-                *speed *= Config::GetInstance()->GetUnk048();
+                *speed *= Config::Order()->GetUnk048();
                 if (move.GetSquareLength() > 0.01f) {
                     *length = move.fn_8000D3A4();
                     move.fn_800F7FF0();
@@ -1541,7 +1541,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
             break;
         case 17:
             mAIData.mUnkF8 = mPosition;
-            mAIData.mUnkCC = mAIData.mUnk10C = BattleTask::GetInstance()->fn_8010C948(this);
+            mAIData.mUnkCC = mAIData.mUnk10C = BattleTask::Order()->fn_8010C948(this);
             if (mAIData.mUnk110 != 0 && mAIData.mUnk110->IsActive()) {
                 mAIData.mUnkF8 = mAIData.mUnk110->fn_8013C53C();
                 mAIData.mUnk108 = 0.9f * mAIData.mUnk110->GetRadius();
@@ -2942,7 +2942,7 @@ void CharaTask::ControlMotion() {
 
 // Does the player steer this partner with the AI commands? Inlined in 0x8015F568 and 0x80160170, name unknown.
 static inline bool IsUnkQ(const CharaTask* chara) { return chara->GetType() == 3 && Config::instance_->GetUnk098(); }
-static inline bool IsUnkR(const CharaTask* chara) { return IsUnkQ(chara) && GameTask::GetInstance() != 0; }
+static inline bool IsUnkR(const CharaTask* chara) { return IsUnkQ(chara) && GameTask::Order() != 0; }
 static inline bool IsUnkS(const CharaTask* chara) {
     return IsUnkR(chara) && GameTask::instance_->fn_803761BC();
 }
@@ -3375,10 +3375,10 @@ void CharaTask::Update() {
         mSightControl.fn_80129A6C();
         if (mUnk680[0] != 0 && mUnk680[0]->GetKind() == 46) {
             if (mUnk648 != 0 || mCtrlMode == 8) {
-                mModel.SetNodeVariation("leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
             } else {
                 mModel.fn_80094778("leftcoat1");
                 mModel.fn_80094778("leftcoat2");
@@ -4168,7 +4168,7 @@ void CharaTask::DrawRegister() {
 
     bool shadow = true;
     if (IsShadowLimited(this) && PlayerManager::instance_ != 0) {
-        const CharaTask* player = PlayerManager::instance_->GetHead();
+        const CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && mType != 0) {
             atn::Vector3 move = player->mPosition - mPosition;
             shadow = atn::fn_80011220(move.y) < 20.0f;
@@ -4769,7 +4769,7 @@ void CharaTask::fn_8014C540() {
             sphere.mRadius = skill->mEffect.mUnk44;
             int id = skill->mEffect.mUnk5C + 100000;
             const db::Skill* attack = db::GetSkill(skill->mEffect.mUnk5C);
-            for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0; chara != 0;
+            for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; chara != 0;
                  chara = chara->GetNext()) {
                 if (chara->IsUnkD() && chara->fn_8015EB2C() && !chara->IsUnkC() &&
                     chara->mUnk12A5_40 != 1 && !chara->fn_8016F3D0(this, 1) && !chara->fn_801533C8(id, attack)) {
@@ -4778,7 +4778,7 @@ void CharaTask::fn_8014C540() {
                     }
                 }
             }
-            for (EnemyTask* chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0; chara != 0;
+            for (EnemyTask* chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; chara != 0;
                  chara = chara->GetNext()) {
                 if (chara->IsUnkD() && chara->fn_8015EB2C() && !chara->IsUnkC() &&
                     chara->mUnk12A5_40 != 1 && !chara->fn_8016F3D0(this, 1) && !chara->fn_801533C8(id, attack)) {
@@ -5231,10 +5231,10 @@ void CharaTask::fn_8014FD30() {
         return;
     }
     if (mUnk680[0] != 0 && mUnk680[0]->GetKind() == 46) {
-        mModel.SetNodeVariation("leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         if (mUnk484[0] == 2) {
             fn_8014C0B4(0, 6);
         }
@@ -5431,7 +5431,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
     if (fn_8017B16C() && mCtrlMode == 6 && (mUnk560 == 0x1D || mUnk560 == 0x1F) && mUnk674 >= 0) {
         ChangeArms(0, 0, 0);
     }
-    if (GameTask::GetInstance()->GetGlobalFlag(103) && IsPlayer() && !mStatus.GetUnk0C_20()) {
+    if (GameTask::Order()->GetGlobalFlag(103) && IsPlayer() && !mStatus.GetUnk0C_20()) {
         atn::ColliEntry entry;
         atn::Vector3 start = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
         atn::Vector3 end = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f) + direction * 8.0f;
@@ -5601,7 +5601,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
                 mAIData.mUnk2B4 = 30;
             }
         }
-        GameUI::GetInstance()->fn_80151204(this);
+        GameUI::Order()->fn_80151204(this);
     }
     mDamageInfos.push_back(DamageInfo(a, c));
 }
@@ -5732,7 +5732,7 @@ void CharaTask::fn_80151448(AttackInfo& info) {
             }
         }
         if ((ignore & 8) != 8 && mUnk12A7_20 &&
-            (dot > (float)cos(0.5f * Config::GetInstance()->mGuard.mTheta) || mUnk12A9_01 || (lbl_8087F610 != 0 && mType == 0)) &&
+            (dot > (float)cos(0.5f * Config::Order()->mGuard.mTheta) || mUnk12A9_01 || (lbl_8087F610 != 0 && mType == 0)) &&
             !mStatus.fn_80267B30() && !IsZero(mStatus.mUnkE8.mUnk1C)) {
             flags |= 8;
         }
@@ -5787,12 +5787,12 @@ void CharaTask::fn_80151448(AttackInfo& info) {
                 }
             }
         }
-        SkillOption option;
+        Battle::ApplyFactor option;
         option.mUnk00 = info.mUnk64.mUnk10;
         option.mUnk04 = info.mUnk5C;
         option.mUnk08 = info.mUnk60;
         option.mUnk14 = mUnk12A5_40;
-        fn_8003EA3C(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, &option, 0, 0);
+        Battle::ApplySkillChara(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
         if (info.mUnk64.mUnk1C_40) {
             flags &= ~8;
             flags |= 0x200000;
@@ -5821,7 +5821,7 @@ void CharaTask::fn_80151448(AttackInfo& info) {
         info.mUnk90 = 1;
     } else if (info.mUnk44 == 1) {
         if ((ignore & 8) != 8) {
-            Config* config = Config::GetInstance();
+            Config* config = Config::Order();
             if (mUnk12A7_20) {
                 atn::Vector3 direction(0.0f, 0.0f, mUnk12A4_80 ? 1.0f : -1.0f);
                 direction.fn_80011410(atn::RotMatrixY(mRotation.y));
@@ -5836,7 +5836,7 @@ void CharaTask::fn_80151448(AttackInfo& info) {
             !IsUnkM()) {
             flags |= 1;
         }
-        SkillOption option;
+        Battle::ApplyFactor option;
         option.mUnk00 = 0;
         option.mUnk04 = 1.0f;
         option.mUnk08 = 1.0f;
@@ -5848,7 +5848,7 @@ void CharaTask::fn_80151448(AttackInfo& info) {
         if (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80134134(0x43) != 0) {
             option.mUnk10 = 100.0f / (100.0f + info.mAttacker->mStatus.fn_80134168(0x43, -1));
         }
-        fn_8003EA3C(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, &option, 0, 0);
+        Battle::ApplySkillChara(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
         if (info.mUnk64.mUnk1C_40) {
             flags &= ~8;
             flags |= 0x200000;
@@ -5887,9 +5887,9 @@ void CharaTask::fn_80151448(AttackInfo& info) {
                 flags |= 8;
             }
         }
-        SkillOption option;
+        Battle::ApplyFactor option;
         option.mUnk04 = info.mUnk5C;
-        fn_8003EA3C(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, &option, 0, 0);
+        Battle::ApplySkillChara(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
         if (info.mUnk64.mUnk1C_40) {
             flags &= ~8;
             flags |= 0x200000;
@@ -5919,7 +5919,7 @@ void CharaTask::fn_80151448(AttackInfo& info) {
             }
         }
     } else if (info.mUnk44 == 3) {
-        fn_8003EA3C(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, &lbl_807C6B90, 0, 0);
+        Battle::ApplySkillChara(&info.mUnk64, info.mSkill, info.mAttacker, info.mTarget, flags, Battle::gNullFactor, 0, 0);
         if (info.mUnk64.mUnk1C_40) {
             flags &= ~8;
             flags |= 0x200000;
@@ -6604,9 +6604,9 @@ void CharaTask::fn_801562A0(const db::Skill* skill, const atn::Vector3& target, 
         direction = fn_8014052C();
     }
     if (mUnk648 != 0) {
-        mUnk648->VFunc04(lbl_807C7030, lbl_807C7030, 0, 200);
+        mUnk648->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
-    if (c == 0 && (mUnk12A4_80 || Config::GetInstance()->mPlayer.mUnk1C == 0 || rest < mStatus.mUnkE8.mUnk28)) {
+    if (c == 0 && (mUnk12A4_80 || Config::Order()->mPlayer.mUnk1C == 0 || rest < mStatus.mUnkE8.mUnk28)) {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAttack(this, direction));
     } else if (a > 0) {
         atn::Vector3 position = mPosition + mUnkC14.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) * 5.0f;
@@ -6662,7 +6662,7 @@ void CharaTask::fn_80157444(const db::Skill* skill, const atn::Vector3& target, 
         SetSkill(db::GetSkill(200));
     }
     if (mUnk648 != 0) {
-        mUnk648->VFunc04(lbl_807C7030, lbl_807C7030, 0, 200);
+        mUnk648->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6685,7 +6685,7 @@ void CharaTask::fn_8015783C(const db::Skill* skill, const atn::Vector3& target, 
         SetSkill(db::GetSkill(200));
     }
     if (mUnk648 != 0) {
-        mUnk648->VFunc04(lbl_807C7030, lbl_807C7030, 0, 200);
+        mUnk648->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6708,7 +6708,7 @@ void CharaTask::fn_80157C34(const db::Skill* skill, const atn::Vector3& target, 
         SetSkill(db::GetSkill(200));
     }
     if (mUnk648 != 0) {
-        mUnk648->VFunc04(lbl_807C7030, lbl_807C7030, 0, 200);
+        mUnk648->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6731,7 +6731,7 @@ void CharaTask::fn_8015802C(const db::Skill* skill, CharaTask* target) {
         SetSkill(db::GetSkill(200));
     }
     if (mUnk648 != 0) {
-        mUnk648->VFunc04(lbl_807C7030, lbl_807C7030, 0, 200);
+        mUnk648->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
     target->StartSwapped();
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSwapAttack(this, target));
@@ -7131,7 +7131,7 @@ bool CharaTask::IsUnkE() const {
 // 0x8016034C
 void CharaTask::fn_8016034C() {
     fn_8016DA4C();
-    StartDropDown(lbl_807C7030);
+    StartDropDown(atn::constant::VEC3_ZERO);
 }
 
 // 0x801603CC
@@ -7243,10 +7243,10 @@ void CharaTask::fn_80164168(int time, int skillId) {
 
 // 0x80164454
 void CharaTask::fn_80164454(int skillId, CharaTask* attacker, CharaTask* target, unsigned int flags) {
-    BattleTask* battle = BattleTask::GetInstance();
+    BattleTask* battle = BattleTask::Order();
     if (battle != 0) {
         const db::Skill* skill = skillId > 0 ? db::GetSkill(skillId) : 0;
-        BattleTask::GetInstance()->fn_800FD658(attacker, target, skill, battle->GetHitId(), 0, 30);
+        BattleTask::Order()->fn_800FD658(attacker, target, skill, battle->GetHitId(), 0, 30);
     }
 }
 
@@ -7279,9 +7279,9 @@ void CharaTask::fn_80164B00(const AttractHateParam& param) {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_8010337C(0, this);
     }
-    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() &&
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() &&
         GameTask::instance_->GetGlobalFlag(0xD6) == 1) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         for (; player != 0; player = player->GetNext()) {
             if (player->IsUnkD() && !player->IsUnkJ()) {
                 int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
@@ -8478,7 +8478,7 @@ bool CharaTask::fn_80172EFC(const atn::Vector3& position, const atn::Vector3& di
     if (enable && (!fn_8016DCD4() || mUnk1208 != 0 || mUnk139C != 0)) {
         enable = false;
     }
-    if (enable && (GameTask::instance_ == 0 || !GameTask::instance_->fn_80375184())) {
+    if (enable && (GameTask::instance_ == 0 || !GameTask::instance_->IsBattle())) {
         enable = false;
     }
     atn::Vector3 forward(direction.x, 0.0f, direction.z);
@@ -8748,7 +8748,7 @@ void CharaTask::fn_80175B18(float distance) {
     }
     CharaTask* target = mUnkFC4 != 0 ? mUnkFC4 : mUnkFC0;
     if (GetType() == 0 && target != 0 && target->GetModel()->GetNodeMatrix("neck") != 0) {
-        mSightControl.fn_80129978(&target->mModel, "neck", lbl_807C7030, 0.3f);
+        mSightControl.fn_80129978(&target->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         return;
     }
     if (mUnk139C != 0) {
@@ -8783,9 +8783,9 @@ void CharaTask::fn_80175B18(float distance) {
         return;
     }
     if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0 && IsUnkF()) {
-        CharaTask* nearest = PlayerManager::instance_->GetHead();
+        CharaTask* nearest = PlayerManager::instance_->GetCharaTop();
         float nearestDistance = (nearest->mPosition - mPosition).GetSquareLength();
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             float enemyDistance = (enemy->mPosition - mPosition).GetSquareLength();
             if (nearestDistance > enemyDistance) {
                 nearestDistance = enemyDistance;
@@ -8793,7 +8793,7 @@ void CharaTask::fn_80175B18(float distance) {
             }
         }
         if (nearestDistance < 900.0f) {
-            mSightControl.fn_80129978(&nearest->mModel, "neck", lbl_807C7030, 0.3f);
+            mSightControl.fn_80129978(&nearest->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
             return;
         }
     }
@@ -8833,7 +8833,7 @@ void CharaTask::fn_80175B18(float distance) {
         }
     }
     if (priority == 0 && IsUnkF()) {
-        CharaTask* player = PlayerManager::instance_->GetHead();
+        CharaTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 direction = player->mPosition - mPosition;
         float playerDistance = direction.GetSquareLength();
         if (playerDistance < 4900.0f && playerDistance > 0.1f) {
@@ -8845,7 +8845,7 @@ void CharaTask::fn_80175B18(float distance) {
                 }
                 if (kind != 1) {
                     if (kind >= 2) {
-                        mSightControl.fn_80129978(&player->mModel, "neck", lbl_807C7030, 0.3f);
+                        mSightControl.fn_80129978(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
                         priority = 1;
                     } else {
                         atn::Vector3 head = mModel.GetNodeMatrix(mUnk520)->GetTranslation();
@@ -9113,7 +9113,7 @@ void CharaTask::fn_80176E30() {
     if (count >= mSurroundCharas.size()) {
         if (!mUnk12A6_04) {
             mUnk12A6_04 = 1;
-            if (mType == 0 && GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+            if (mType == 0 && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                 BattleTask::instance_->fn_801092C8(5, this, 0, 0);
             }
             mUnk12A0 = mType == 2 ? 60 : 30;
@@ -9823,7 +9823,7 @@ bool CharaTask::fn_8017A9A8() const {
                 }
                 break;
         }
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (change && player != 0) {
             bool same = mAIData.mUnkB4 == player->mAIData.mUnkB4;
             if (kind == 1) {
@@ -9908,7 +9908,7 @@ void CharaTask::fn_8017AD44(atn::SimpleVector<unsigned int>& files,
 // 0x8017B0F8
 bool CharaTask::HasWeakPoint(wchar_t* name) const {
     if (mParam != 0 && mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        const GameMessage* message = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
+        const GameMessage* message = GameTask::instance_->mUnk54F4.GetMessage(mParam->mUnkC4);
         if (message != 0) {
             wcscpy(name, message->mText);
             return true;
@@ -10102,7 +10102,7 @@ const char* CharaTask::GetCharaIdName() const {
 
 // 0x8017C974
 bool CharaTask::fn_8017C974() const {
-    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->mUnk5760 > 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mUnk5760 > 0) {
         return true;
     }
     return (mUnk54C >> 4) & 1;

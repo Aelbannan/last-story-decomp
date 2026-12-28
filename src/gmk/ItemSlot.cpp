@@ -20,7 +20,7 @@
 #include "db/Item.h"
 #include "db/ItemRare.h"
 #include "db/Skill.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "gmk/ItemSlotAnimeBuffer.h"
 #include "gmk/ItemSlotTextCache.h"
 #include "gmk/Unk8044D710.h"
@@ -500,13 +500,13 @@ void Unk8044D710::fn_80450778() {
             BattleTask::instance_->fn_801092C8(3, 0, mNum, 0);
         }
     } else if ((mItem != 0 && mItem->mUnkC0 == 3) || (mItem->mUnkAC & 0x100) == 0x100) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mUnkC4 > 0 ? db::GetSkill(mItem->mUnkC4) : 0;
         if (player != 0 && skill != 0 && (lbl_8087F610 == 0 || player->IsUnkD())) {
-            DamageResult result;
-            fn_8003EA3C(&result, skill, player, player, 0, &lbl_807C6B90, 0, 0);
+            Battle::ApplyResult result;
+            Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80108C10(result, player->GetChantCountPos(), 0, 0, 0, 1);
+                BattleTask::Order()->fn_80108C10(result, player->GetChantCountPos(), 0, 0, 0, 1);
             }
         }
     } else {
@@ -561,14 +561,14 @@ int Unk8044D710::fn_80450B84(int tableId, int itemId, int a) {
     if (lbl_8087F610 != 0) {
         return 0;
     }
-    const TreasureTable* table = db::GetTreasureTable(tableId);
-    if (table != 0) {
+    const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(tableId);
+    if (boxParam != 0) {
         Inventory::CandidateList list;
         if (gItemSlotTextCache != 0) {
             gItemSlotTextCache->GetList(list, tableId, itemId, a);
         } else {
-            for (unsigned int i = 0; i < table->mItemNum; i++) {
-                const TreasureItem& item = table->mItems[i];
+            for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
+                const TreasureItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
                     if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {
@@ -591,14 +591,14 @@ int Unk8044D710::fn_804515A8(wchar_t* text) {
         return 0;
     }
     if (mTableId > 0) {
-        const TreasureTable* table = db::GetTreasureTable(mTableId);
-        if (table != 0) {
+        const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(mTableId);
+        if (boxParam != 0) {
             Inventory::CandidateList list;
             if (gItemSlotTextCache != 0) {
                 gItemSlotTextCache->GetList(list, mTableId, mUnkEC_01 ? mItem->mId : 0, !mUnkEC_01);
             } else {
-                for (unsigned int i = 0; i < table->mItemNum; i++) {
-                    const TreasureItem& item = table->mItems[i];
+                for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
+                    const TreasureItem& item = boxParam->mItems[i];
                     if (item.mRate > 0.0f && item.mItemId > 0) {
                         Inventory::CandidateList items;
                         if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, 0)) {

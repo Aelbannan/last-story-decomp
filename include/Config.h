@@ -348,7 +348,7 @@ public:
     float fn_80187CC0(int levelDifference) const;
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
-    static Config* GetInstance() { return instance_; }
+    static Config* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     float GetUnk08C() const { return mUnk08C; }  // inlined in 0x8038E9B0
     int GetUnk07C() const { return mUnk07C; }  // weak at 0x8035FBF8
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive

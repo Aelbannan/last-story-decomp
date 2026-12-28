@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MINDOWS_KEY(code) atn::Keyboard::GetInstance()->Repeat(atn::Keyboard::PORT_0, code)
+#define MINDOWS_KEY(code) atn::Keyboard::Order()->Repeat(atn::Keyboard::PORT_0, code)
 
 extern "C" void fn_8008510C(char* buf);
 

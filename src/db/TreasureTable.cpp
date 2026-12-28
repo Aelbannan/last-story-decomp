@@ -1,211 +1,59 @@
 #include "db/TreasureTable.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 #include "MemoryTag.h"
-#include "MP/Manager2.h"
 #include "atn/Csv.h"
 #include "atn/Loader.h"
-#include "atn/StringUtil.h"
-#include "db/EquipParam.h"
-#include "db/Item.h"
 
-// Reads /boot/treasure_box_table.csv (0x8021E0B0). The file name is descriptive.
-static const char* const sFileName = "/boot/treasure_box_table.csv";
+// Reads the list of the treasure boxes. The file name is descriptive.
 
-enum { NUM_TREASURE_ITEMS = 16 };
+static const char* const sFileName = "/boot/treasure_list.csv";
 
-static TreasureTable* sTreasureTables;
-static TreasureItem* sTreasureItems;
-static int sTreasureTableNum;
-static int sTreasureItemNum;
+static db::TreasureTable* sTable;
+static int sTableNum;
 
-extern "C" void fn_8021E0B0() {
+extern "C" {
+
+void fn_8021EB04() {
     atn::Csv csv;
-    if (sTreasureTables != 0) {
+    if (sTable != 0) {
         return;
     }
     int size;
-    char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
-    sTreasureTableNum = 0;
-    sTreasureItemNum = 0;
+    char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);
-    csv.NextLine();
-    csv.NextLine();
-    do {
-        const char* cell = csv.GetNextCell();
-        if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "begin") == 0) {
-            sTreasureTableNum++;
-            int count = 0;
-            while (csv.NextLine()) {
-                cell = csv.GetNextCell();
-                if (cell[0] == ';' || cell[0] == '#') {
-                    continue;
-                }
-                if (strcmp(cell, "end") == 0) {
-                    break;
-                }
-                sTreasureItemNum++;
-                count++;
-                if (count >= NUM_TREASURE_ITEMS) {
-                    break;
-                }
-            }
+    while (csv.NextLine()) {
+        if (csv.GetNextCell()[0] == 0) {
+            sTableNum++;
         }
-    } while (csv.NextLine());
+    }
+    sTable = new (MEMORY_TAG_12, "", "", 0) db::TreasureTable[sTableNum];
 
-    sTreasureTables = new (MEMORY_TAG_3, "", "", 0) TreasureTable[sTreasureTableNum];
-    sTreasureItems = new (MEMORY_TAG_3, "", "", 0) TreasureItem[sTreasureItemNum];
-
+    int index = 0;
     csv.SetData(data, size);
-    csv.NextLine();
-    csv.NextLine();
-    int tableIndex = 0;
-    int itemIndex = 0;
-    do {
-        const char* cell = csv.GetNextCell();
-        if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "begin") == 0) {
-            TreasureTable& table = sTreasureTables[tableIndex];
-            table.mId = atoi(csv.GetNextCell());
+    while (csv.NextLine()) {
+        if (csv.GetNextCell()[0] == 0) {
+            db::TreasureTable* param = &sTable[index];
+            param->mUnk00 = atoi(csv.GetNextCell());
             csv.GetNextCell();
-            table.mItems = &sTreasureItems[itemIndex];
-            table.mItemNum = 0;
-            int count = 0;
-            while (csv.NextLine()) {
-                cell = csv.GetNextCell();
-                if (cell[0] == ';' || cell[0] == '#') {
-                    continue;
-                }
-                if (strcmp(cell, "end") == 0) {
-                    break;
-                }
-                TreasureItem& item = sTreasureItems[itemIndex];
-                table.mItemNum++;
-                item.mRate = atn::atof(cell);
-                csv.GetNextCell();
-                item.mItemId = atoi(csv.GetNextCell());
-                item.mUnk04 = atoi(csv.GetNextCell());
-                itemIndex++;
-                count++;
-                if (count >= NUM_TREASURE_ITEMS) {
-                    break;
-                }
-            }
-            tableIndex++;
+            param->mGimmickNo = atoi(csv.GetNextCell());
+            param->mUnk08 = atoi(csv.GetNextCell());
+            param->mFlagNo = atoi(csv.GetNextCell());
+            index++;
         }
-    } while (csv.NextLine());
-    atn::Loader::sInstance->FreeFile(data);
+    }
+    atn::Loader::Order()->FreeFile(data);
 }
 
-namespace db {
+}  // extern "C"
 
-const TreasureTable* GetTreasureTable(int id) {
-    for (int i = 0; i < sTreasureTableNum; i++) {
-        if (id == sTreasureTables[i].mId) {
-            return &sTreasureTables[i];
+const db::TreasureTable* db::GetTreasureTable(int id) {
+    const db::TreasureTable* param = sTable;
+    for (int i = 0; i < sTableNum; i++, param++) {
+        if (param->mUnk00 == id) {
+            return param;
         }
     }
     return 0;
-}
-
-}  // namespace db
-
-int fn_8021E48C(int id, unsigned int flags) {
-    const TreasureTable* table = db::GetTreasureTable(id);
-    if (table != 0) {
-        return fn_8021E5A4(table, flags);
-    }
-    return -1;
-}
-
-int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags) {
-    const TreasureTable* table = db::GetTreasureTable(id);
-    if (table != 0) {
-        int index = fn_8021E5A4(table, flags);
-        if (index >= 0) {
-            const TreasureItem& item = table->mItems[index];
-            *itemId = item.mItemId;
-            *num = item.mUnk04;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// The next three are inlined in 0x8021E5A4, their names are descriptive.
-static bool IsMaterial(int id) {
-    if ((id >= 10004 && id <= 10006) || (id >= 10008 && id <= 10010) || (id >= 10001 && id <= 10002)) {
-        return false;
-    }
-    if (db::IsWeaponItemId(id) || db::IsArmorItemId(id)) {
-        return false;
-    }
-    return true;
-}
-
-static bool IsMoney(int id) {
-    if (id == 10004 || id == 10009) {
-        return true;
-    }
-    return false;
-}
-
-static bool IsItemKind(int id, int kind) {
-    const db::Item* item = id > 0 ? db::GetItem(id) : 0;
-    if (item != 0 && item->mUnkBC == kind) {
-        return true;
-    }
-    return false;
-}
-
-// Factor for the rate of an item, by the flags. Inlined in 0x8021E5A4, the name is descriptive.
-static inline float GetRate(const TreasureItem& item, unsigned int flags) {
-    float rate = 1.0f;
-    if ((flags & 2) == 2 && IsMaterial(item.mItemId)) {
-        rate *= 1.5f;
-    }
-    if ((flags & 4) == 4 && IsMoney(item.mItemId)) {
-        rate *= 2.0f;
-    }
-    if ((flags & 8) == 8 && IsMoney(item.mItemId)) {
-        rate = 0.0f;
-    }
-    if ((flags & 0x10) == 0x10 && IsItemKind(item.mItemId, 0)) {
-        rate = 0.0f;
-    }
-    if ((flags & 0x20) == 0x20 && db::IsWeaponItemId(item.mItemId)) {
-        rate = 0.0f;
-    }
-    if ((flags & 0x40) == 0x40 && IsItemKind(item.mItemId, 6)) {
-        rate = 0.0f;
-    }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mMode540 == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
-        rate = 0.0f;
-    }
-    return rate;
-}
-
-int fn_8021E5A4(const TreasureTable* table, unsigned int flags) {
-    int result = -1;
-    float total = 0.0f;
-    for (unsigned int i = 0; i < table->mItemNum; i++) {
-        const TreasureItem& item = table->mItems[i];
-        total += item.mRate * GetRate(item, flags);
-    }
-    if (total > 0.0f) {
-        if ((flags & 1) != 1 && total < 100.0f) {
-            total = 100.0f;
-        }
-        float value = (int)(100.0f * (total * (rand() % 1001 / 1000.0f))) / 100.0f;
-        for (unsigned int i = 0; i < table->mItemNum; i++) {
-            const TreasureItem& item = table->mItems[i];
-            value -= item.mRate * GetRate(item, flags);
-            if (value < 0.01f) {
-                result = i;
-                break;
-            }
-        }
-    }
-    return result;
 }

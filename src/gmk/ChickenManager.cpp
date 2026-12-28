@@ -150,7 +150,7 @@ void ChickenManager::Unit::fn_8040BE88() {
         mModel.SetMotionSpeed(0, 0.6f);
         mUnk430 = true;
     }
-    fn_8040CD2C(PlayerManager::instance_->GetHead());
+    fn_8040CD2C(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk430 = false;
         if (rand() % 2 == 0) {
@@ -194,7 +194,7 @@ void ChickenManager::Unit::fn_8040C058() {
             mPosition = mUnk3F8;
         }
     }
-    fn_8040CD2C(PlayerManager::instance_->GetHead());
+    fn_8040CD2C(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk430 = false;
         if (rand() % 2 == 0) {
@@ -237,7 +237,7 @@ void ChickenManager::Unit::fn_8040C610() {
             mPosition = mUnk3F8;
         }
     }
-    const PlayerTask* player = PlayerManager::instance_->GetHead();
+    const PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     fn_8040CD2C(player);
     atn::Vector3 direction = player->mPosition - mPosition;
     direction.y = 0.0f;
@@ -423,7 +423,7 @@ void ChickenManager::LoopExecute() {
         Reset();
         mState2 = STATE_ACTIVE;
     }
-    float distance = (PlayerManager::instance_->GetHead()->mPosition - mArea.mCenter).fn_8000D3A4();
+    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).fn_8000D3A4();
     switch (mState2) {
     case STATE_ACTIVE:
         if (distance > 300.0f) {

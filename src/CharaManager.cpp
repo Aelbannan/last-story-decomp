@@ -76,7 +76,7 @@ void CharaManager<PlayerTask>::DeleteAll() {
 }
 
 template <>
-PlayerTask* CharaManager<PlayerTask>::GetLastChara() {
+PlayerTask* CharaManager<PlayerTask>::GetCharaBottom() {
     PlayerTask* last = 0;
     PlayerTask* task = mHead;
     if (task != 0 && task->GetNext() != 0) {
@@ -214,7 +214,7 @@ void CharaManager<EnemyTask>::DeleteAll() {
 }
 
 template <>
-EnemyTask* CharaManager<EnemyTask>::GetLastChara() {
+EnemyTask* CharaManager<EnemyTask>::GetCharaBottom() {
     EnemyTask* last = 0;
     EnemyTask* task = mHead;
     if (task != 0 && task->GetNext() != 0) {
@@ -304,7 +304,7 @@ void CharaManager<NpcTask>::VFunc05() {
 }
 
 template <>
-NpcTask* CharaManager<NpcTask>::GetLastChara() {
+NpcTask* CharaManager<NpcTask>::GetCharaBottom() {
     NpcTask* last = 0;
     NpcTask* task = mHead;
     if (task != 0 && task->GetNext() != 0) {

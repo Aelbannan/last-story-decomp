@@ -41,7 +41,7 @@ extern "C" void fn_80209960() {
     if (sCharaParams != 0) {
         return;
     }
-    char* data = atn::Loader::GetInstance()->ReadFile(sFileName, &size, 0x20);
+    char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);
     while (csv.NextLine()) {
         if ((int)strlen(csv.GetNextCell()) != 0) {
@@ -152,7 +152,7 @@ extern "C" void fn_80209960() {
         sCharaParams[index].mUnkC4 = atoi(csv.GetNextCell());
         index++;
     }
-    atn::Loader::GetInstance()->FreeFile(data);
+    atn::Loader::Order()->FreeFile(data);
 }
 
 namespace db {

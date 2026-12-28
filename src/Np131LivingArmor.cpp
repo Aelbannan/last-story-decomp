@@ -260,7 +260,7 @@ void Np131LivingArmor::DamagedSub(AttackInfo& info) {
 }
 
 void Np131LivingArmor::fn_8054746C() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     GimmickCommon* nearest = 0;
     float nearestDistance = 1e16f;
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {

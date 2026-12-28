@@ -326,7 +326,7 @@ bool Em003LesserDaemon::Query() {
 inline void Em003LesserDaemon::ClearEnemyHate() {
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     if (hate != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             int index = hate->fn_80108378(enemy);
             if (index >= 0) {
                 hate->mUnk128[index] = 0.0f;
@@ -405,7 +405,7 @@ void Em003LesserDaemon::LoopExecute() {
         mUnk14B0 = mAIData.mTarget;
     }
     if (mUnk14B0 == 0) {
-        mUnk14B0 = PlayerManager::instance_->GetHead();
+        mUnk14B0 = PlayerManager::instance_->GetCharaTop();
     }
     mAIData.mTarget = mUnk14B0;
     if (mAIData.mPrevTarget != mAIData.mTarget) {
@@ -1294,12 +1294,12 @@ void Em003LesserDaemon::fn_802506AC() {
 int Em003LesserDaemon::fn_80250884(float distance) {
     int count = 0;
     atn::Vector3 position = mPosition;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsUnkI() && (player->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
         }
     }
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->IsUnkI() && !enemy->fn_8016F3D0(this, 1) &&
             (enemy->mPosition - position).GetSquareLength() < distance * distance) {
             count++;

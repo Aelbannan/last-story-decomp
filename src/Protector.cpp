@@ -509,8 +509,8 @@ void Protector::fn_805660E0() {
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
     atn::eff::nbEffGroup(this, 0);
     if (BattleTask::instance_ != 0) {
-        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mUnk3663C[no], &mOwner->mModel, lbl_807C7030,
-                                               lbl_807C7030, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mUnk3663C[no], &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                               atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
         atn::EffectManager::instance_->mDirector.mUnk6C = 0;

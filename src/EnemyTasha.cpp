@@ -206,7 +206,7 @@ void EnemyTasha::LoopExecute() {
         mUnk54C &= ~0x2000;
     }
     if (mAIData.mUnkC0 == 0) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && player->mCtrlMode == 5) {
             fn_805A4A20(mUnk1664, 0);
             fn_805A4A20(mUnk166C, 0);
@@ -403,7 +403,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
 }
 
 void EnemyTasha::fn_80357330() {
-    mAIData.mTarget = PlayerManager::instance_->GetHead();
+    mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     mUnk14EC = mAIData.mTarget;
 }
 
@@ -501,8 +501,8 @@ void EnemyTasha::SetActionMode(int mode) {
         SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[0]);
         SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
         SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);
-        DamageResult result;
-        fn_8003EA3C(&result, mUnk1578[mUnk14E0], this, this, 0, &lbl_807C6B90, 0, 0);
+        Battle::ApplyResult result;
+        Battle::ApplySkillChara(&result, mUnk1578[mUnk14E0], this, this, 0, Battle::gNullFactor, 0, 0);
         if (mUnk14E0 == 0) {
             if (fn_805A49E8(mUnk16A4) == 0) {
                 fn_805A4A20(mUnk16A4, 1);
@@ -524,7 +524,7 @@ void EnemyTasha::SetActionMode(int mode) {
         SetControlMode(2);
         SetUnk12A7_20(0);
         fn_8035738C(1.0f, 0.0f);
-        mUnk590 = BattleTask::GetInstance()->GetHitId();
+        mUnk590 = BattleTask::Order()->GetHitId();
         fn_8035ACB8(466, 0, 1.0f);
         break;
     case 13:
@@ -1075,7 +1075,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
         enable = false;
     }
     if (enable) {
-        int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &lbl_807C6B90);
+        int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
         if (mStatus.mHP - damage <= 0.0f) {
             return 10;
         }

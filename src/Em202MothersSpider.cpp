@@ -129,7 +129,7 @@ void Em202MothersSpider::LoopExecute() {
         }
     }
     if (mUnk18F0 > 0) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && player->mSkill != 0) {
             if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
                 chr::ControlBase* control = player->mControl.get();
@@ -278,7 +278,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
     }
     if (!mStatus.fn_80267B30() && mActionMode != 17) {
         if (mActionMode != 6) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
@@ -287,7 +287,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = lbl_807C7030;
+                info.mUnk10 = atn::constant::VEC3_ZERO;
                 info.mUnk48 = 1;
             }
         } else {
@@ -302,7 +302,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
         info.mUnk0C |= 0x800;
         info.mUnk0C |= 0x100000;
         if (info.mSkill->mType == 1) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
     }
     float squareLength = info.mUnk10.GetSquareLength();
@@ -362,7 +362,7 @@ void Em202MothersSpider::vfunc60() {
         mUnk14D4 = mAIData.mTarget;
     }
     if (mUnk14D4 == 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->mUnk12AA_02) {
                 mUnk14D4 = player;
             }
@@ -513,7 +513,7 @@ void Em202MothersSpider::vfunc94() {
 
 void Em202MothersSpider::vfunc95() {
     // The result of this loop is not used.
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     while (player != 0) {
         player = player->GetNext();
     }
@@ -594,7 +594,7 @@ const gs::WarpPoint* Em202MothersSpider::vfunc90() {
 
 CharaTask* Em202MothersSpider::vfunc91() {
     CharaTask* target = mUnk14D4;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (fn_8027851C(player)) {
             if (target == 0 || rand() % 100 < 70) {
                 target = player;

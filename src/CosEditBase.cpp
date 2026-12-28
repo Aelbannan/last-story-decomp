@@ -617,7 +617,7 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
             name = "pc105_\0";
             break;
     }
-    for (PlayerTask* task = PlayerManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+    for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (playerType == 1 && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
             continue;
         }
@@ -629,7 +629,7 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
             mUnk484.push_back(item);
         }
     }
-    for (NpcTask* task = NpcManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+    for (NpcTask* task = NpcManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (playerType == 1 && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
             continue;
         }
@@ -641,7 +641,7 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
             mUnk484.push_back(item);
         }
     }
-    for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+    for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
@@ -738,7 +738,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
             name = "pc105_\0";
             break;
     }
-    for (PlayerTask* task = PlayerManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+    for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->fn_8014EEC4(1);
@@ -753,7 +753,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
             mUnk484.push_back(item);
         }
     }
-    for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+    for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->fn_8014EEC4(1);

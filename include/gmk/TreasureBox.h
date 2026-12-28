@@ -8,7 +8,7 @@
 #include "gmk/Unk8044D710.h"
 
 namespace db {
-struct TreasureBoxParam;
+struct TreasureTable;
 }  // namespace db
 
 namespace gmk {
@@ -17,7 +17,7 @@ namespace gmk {
 class TreasureBox : public GimmickCommon {
 public:
     TreasureBox(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mModel(8, 0x20), mParam(0), mUnk55C(-1), mUnk654(1) {
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mTreasure(0), mUnk55C(-1), mUnk654(1) {
         mState = 0;
         mUnk560.fn_8044D9BC(this);
     }
@@ -40,7 +40,7 @@ private:
     atn::Model mModel;                   // +0xF4
     atn::ColliObject mColli;             // +0x4C4
     atn::EfpFile mUnk54C;                // +0x54C
-    const db::TreasureBoxParam* mParam;  // +0x558, returned by 0x8021ECD0
+    const db::TreasureTable* mTreasure;  // +0x558, returned by 0x8021ECD0
     int mUnk55C;                         // +0x55C
     Unk8044D710 mUnk560;                 // +0x560
     int mUnk654;                         // +0x654

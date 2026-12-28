@@ -36,8 +36,8 @@ public:
     void Clear() {
         mUnk00 = 0;
         mUnk04 = 0.0f;
-        mUnk08 = lbl_807C7030;
-        mUnk14 = lbl_807C7030;
+        mUnk08 = atn::constant::VEC3_ZERO;
+        mUnk14 = atn::constant::VEC3_ZERO;
         mUnk20.clear();
         mUnk2C.clear();
         mUnk38.clear();
@@ -124,7 +124,7 @@ public:
             return mUnk14;
         }
         if (mUnk00 < 2) {
-            return lbl_807C7030;
+            return atn::constant::VEC3_ZERO;
         }
         atn::Vector3 result;
         result.x = mUnk20[index].Calc(t);

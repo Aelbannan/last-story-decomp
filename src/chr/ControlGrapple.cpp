@@ -95,8 +95,8 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
 
 int ControlGrappled::VFunc01() {
     if (mOwner->IsPlayer()) {
-        GameUI::GetInstance()->mUnk728 = 1;
-        if (mUnk0C > 0 && Config::GetInstance()->GetKeyInput().fn_8012476C(0x22)) {
+        GameUI::Order()->mUnk728 = 1;
+        if (mUnk0C > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
             mUnk0C--;
         }
     } else if (rand() % 3 == 0) {
@@ -141,7 +141,7 @@ int ControlGrappleThrown::VFunc01() {
         atn::Vector3 rotation(mOwner->GetDirection());
         rotation.y += (float)M_PI / 112.0f;
         mOwner->SetRotation(rotation);
-        atn::Vector3 move(0.0f, -98.1f / (float)(Config::GetInstance()->mUnk030 * Config::GetInstance()->mUnk030),
+        atn::Vector3 move(0.0f, -98.1f / (float)(Config::Order()->mUnk030 * Config::Order()->mUnk030),
                           0.125f);
         move.fn_80011410(atn::EulerMatrix(mOwner->GetDirection()));
         atn::ColliEntry entry;

@@ -247,7 +247,7 @@ public:
     void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mUnkD18
     void fn_803750E4(int index);          // sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
-    bool fn_80375184() const;             // mUnk5638 == 0; 28 callers
+    bool IsBattle() const;                // mUnk5638 == 0; 28 callers
     void fn_80371320(PlayerTask* player);         // passes the value to the GamePauseTask
     bool fn_8036DAA8(CharaTask* chara);   // sets mUnk56D8 if nothing else is running
     void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770
@@ -272,7 +272,7 @@ public:
 
     static StageSelectData stageSelectData_;  // 0x807C8458
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
-    static GameTask* GetInstance() { return instance_; }
+    static GameTask* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     // Inlined in 0x803CDCA0, the names are descriptive.
     atn::FadeColor* GetFadeColor() { return mFadeColor; }
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }

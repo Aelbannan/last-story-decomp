@@ -291,11 +291,11 @@ static inline GXColor ToGXColor(unsigned int argb) {
 }
 
 void GraphicsDevice::fn_8007192C() {
-    if (sGamma != RenderConfig::GetInstance()->mDebugParam.mUnk034) {
-        sGamma = RenderConfig::GetInstance()->mDebugParam.mUnk034;
+    if (sGamma != RenderConfig::Order()->mDebugParam.mUnk034) {
+        sGamma = RenderConfig::Order()->mDebugParam.mUnk034;
         VISetGamma((VIGamma)sGamma);
     }
-    GXSetDispCopyGamma(RenderConfig::GetInstance()->mDebugParam.mUnk030);
+    GXSetDispCopyGamma(RenderConfig::Order()->mDebugParam.mUnk030);
     GXSetCopyClear(ToGXColor(mClearColor), mClearDepth);
     fn_80075DEC();
     GXInvalidateVtxCache();
@@ -336,14 +336,14 @@ void GraphicsDevice::fn_80071AFC() {
     GXSetDrawSync(sDrawToken);
 
     unsigned char filter[GX_VFILTER_SZ];
-    RenderConfig* config = RenderConfig::GetInstance();
+    RenderConfig* config = RenderConfig::Order();
     int sum = 0;
     for (int i = 0; i < GX_VFILTER_SZ; i++) {
         filter[i] = config->mVerticalFilter[i];
         sum += filter[i];
     }
     config->mVerticalFilterSum = sum;
-    GXSetCopyFilter(GX_FALSE, 0, RenderConfig::GetInstance()->mUnk3AC, filter);
+    GXSetCopyFilter(GX_FALSE, 0, RenderConfig::Order()->mUnk3AC, filter);
     GXCopyDisp(mDrawBuffer, GX_TRUE);
     GXFlush();
     sDrawToken++;
@@ -468,7 +468,7 @@ void GraphicsDevice::SetDefaultState() {
     const GXColor material1 = {255, 255, 255, 255};
     GXSetChanMatColor(GX_COLOR1A1, material1);
     GXInvalidateTexAll();
-    switch (RenderConfig::GetInstance()->mCacheMode) {
+    switch (RenderConfig::Order()->mCacheMode) {
     default:
         SetTextureCache(0);
         break;
@@ -852,7 +852,7 @@ void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
         angle = math::DegreeToRadian(light->mUnk1C);
         offset = light->mUnk30;
     }
-    GraphicsDevice::GetInstance()->fn_800763C0(map, texture);
+    GraphicsDevice::Order()->fn_800763C0(map, texture);
 
     Matrix3x4 matrix;
     Matrix3x4 rotation;
@@ -939,7 +939,7 @@ void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
         GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ADDHALF, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
     }
-    if (RenderConfig::GetInstance()->mDebugCoverage != 0) {
+    if (RenderConfig::Order()->mDebugCoverage != 0) {
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     }
@@ -959,7 +959,7 @@ void fn_80073A6C(TevState& state, int flags) {
     GXTevStageID stage2 = (GXTevStageID)state.AddStage();
     GXTevKColorSel konstSel = (GXTevKColorSel)(GX_TEV_KCSEL_K0 + konst);
     GXTevStageID stage3 = (GXTevStageID)-1;
-    if (RenderConfig::GetInstance()->mShadowDebug == 0) {
+    if (RenderConfig::Order()->mShadowDebug == 0) {
         stage3 = (GXTevStageID)state.AddStage();
     }
     GXTexMapID rampMap = (GXTexMapID)state.AddTexMap();
@@ -971,24 +971,24 @@ void fn_80073A6C(TevState& state, int flags) {
     GXSetTevSwapModeTable(rampSwap, GX_CH_RED, GX_CH_ALPHA, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(depthSwap, GX_CH_ALPHA, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 
-    Color color = RenderConfig::GetInstance()->mShadow.mColor;
+    Color color = RenderConfig::Order()->mShadow.mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
-    Scene* scene = RenderManager::GetInstance()->mScene;
+    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
         shadowColor = scene->mShadow.mColor;
         mode = scene->mShadow.mUnk04;
     }
-    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
+    if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
         shadowColor = red;
     }
     GXSetTevKColor(konst, shadowColor);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, rampMatrix);
     GXSetTexCoordGen2(depthCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, depthMatrix);
-    SetTexture(rampMap, &RenderManager::GetInstance()->mDepthRamp);
-    SetTexture(depthMap, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetDepthTexture());
-    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3]);
+    SetTexture(rampMap, &RenderManager::Order()->mDepthRamp);
+    SetTexture(depthMap, static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetDepthTexture());
+    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3]);
     GXLoadTexMtxImm(layer->GetRampMatrix().m, rampMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(layer->GetDepthMatrix().m, depthMatrix, GX_MTX_3x4);
 
@@ -1008,7 +1008,7 @@ void fn_80073A6C(TevState& state, int flags) {
     GXSetTevAlphaIn(stage1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 
-    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
+    if (RenderConfig::Order()->mShadowDebug != 0) {
         GXSetTevKColorSel(stage2, konstSel);
         GXSetTevOrder(stage2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
         GXSetTevColorIn(stage2, GX_CC_CPREV, GX_CC_KONST, GX_CC_C1, GX_CC_ZERO);
@@ -1073,15 +1073,15 @@ void fn_800742C8(TevState& state, int flags) {
     int shadowMatrix = GX_PTTEXMTX0 + shadowMap * 3;
     int rampMatrix = shadowMatrix + 3;
 
-    Color color = RenderConfig::GetInstance()->mShadow.mColor;
+    Color color = RenderConfig::Order()->mShadow.mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
-    Scene* scene = RenderManager::GetInstance()->mScene;
+    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
         shadowColor = scene->mShadow.mColor;
         mode = scene->mShadow.mUnk04;
     }
-    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
+    if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
         shadowColor = red;
     }
@@ -1090,7 +1090,7 @@ void fn_800742C8(TevState& state, int flags) {
     SetTexture(shadowMap, static_cast<LayerShadow*>(RenderManager::instance_->mLayers[3])->GetShadowTexture());
     SetTexture(rampMap, &RenderManager::instance_->mUnk530);
 
-    RenderManager* manager = RenderManager::GetInstance();
+    RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
     fn_800D5E18(projection, manager->mUnk318.GetTop(), manager->mUnk318.GetBottom(), manager->mUnk318.GetLeft(),
@@ -1141,9 +1141,9 @@ void fn_800748D8(TevState& state, int flags) {
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
-    SetTexture(map, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture());
+    SetTexture(map, static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetShadowTexture());
 
-    RenderManager* manager = RenderManager::GetInstance();
+    RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
     fn_800D5E18(projection, manager->mUnk318.GetTop(), manager->mUnk318.GetBottom(), manager->mUnk318.GetLeft(),
@@ -1151,8 +1151,8 @@ void fn_800748D8(TevState& state, int flags) {
     Matrix3x4 matrix = projection * (manager->mUnk318.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
-    int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
-    Scene* scene = RenderManager::GetInstance()->mScene;
+    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
         mode = scene->mShadow.mUnk04;
     }
@@ -1188,9 +1188,9 @@ void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags
         }
         texture = &sPetrify;
     }
-    GraphicsDevice::GetInstance()->fn_800763C0(map, texture);
+    GraphicsDevice::Order()->fn_800763C0(map, texture);
 
-    const Camera& camera = RenderManager::GetInstance()->mCamera;
+    const Camera& camera = RenderManager::Order()->mCamera;
     Matrix3x4 light;
     light.SetIdentity();
     fn_800D5E18(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
@@ -1225,7 +1225,7 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk80
     // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call
     static Unk800C16C0* sLight1;  // 0x8087EEEC
-    if (RenderConfig::GetInstance()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
+    if (RenderConfig::Order()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
         mMaterialFlags == flags && ((flags & 8) == 0 || sLight1 == light1) && ((flags & 4) == 0 || sLight0 == light0) &&
         (projection == 0 || (flags & 0x20) == 0 || mProjection == projection)) {
         return;
@@ -1383,7 +1383,7 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk80
                 mMaterialFlags &= ~2;
             }
         } else if (flags & 0x10) {
-            int effect = RenderConfig::GetInstance()->mSimpleProject != 0 ? TEV_EFFECT_SIMPLE_SHADOW
+            int effect = RenderConfig::Order()->mSimpleProject != 0 ? TEV_EFFECT_SIMPLE_SHADOW
                                                                           : TEV_EFFECT_RAMP_SHADOW;
             if (state.CanAdd(effect)) {
                 if (effect == TEV_EFFECT_SIMPLE_SHADOW) {
@@ -1553,7 +1553,7 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
     if (light == 0) {
         return;
     }
-    const Matrix3x4& view = RenderManager::GetInstance()->mCamera.mViewMtx;
+    const Matrix3x4& view = RenderManager::Order()->mCamera.mViewMtx;
     if (index == 0) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(4.0f, 4.0f, 4.0f);

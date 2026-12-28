@@ -389,7 +389,7 @@ void EnvSeBox::Draw() {
     if (EnvSeManager::instance_->mDebugLevel < 1) {
         return;
     }
-    atn::DrawHelper::instance_->fn_800629F0(lbl_807C7030, mBox.mHalfSize, 0.0f,
+    atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, mBox.mHalfSize, 0.0f,
                                             mPlaying ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMatrix);
     DrawName(mBox.mMatrix.GetTranslation());
 }

@@ -210,7 +210,7 @@ void Em206EggMonster::LoopExecute() {
                 if (GameTask::instance_->GetLocalFlag(0xF8) == 0) {
                     GameTask::instance_->SetLocalFlag(0xF8, 1);
                 }
-                BattleTask::GetInstance()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30,
+                BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30,
                                                -1, -1, 1.0f);
             }
             if (mModel.GetMotionFrame(0) >= 50.1f && mModel.GetMotionFrame(0) <= 51.0f &&
@@ -261,7 +261,7 @@ void Em206EggMonster::LoopExecute() {
             break;
         }
     }
-    if (PlayerManager::instance_->GetHead()->mUnk12A4_10) {
+    if (PlayerManager::instance_->GetCharaTop()->mUnk12A4_10) {
         if (GameTask::instance_->GetLocalFlag(0xFD) == 0) {
             GameTask::instance_->SetLocalFlag(0xFD, 1);
         }
@@ -465,7 +465,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
     if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        const GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
+        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mUnkC4);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;
@@ -794,7 +794,7 @@ void Em206EggMonster::StartWeb(CharaTask* target, atn::Vector3 position) {
 
 void Em206EggMonster::ControlEndNearTarget() {
     if ((mUnk1584->mPosition - mPosition).GetNormalize().fn_8000D3A4() < 70.0f ||
-        mUnk1584 == PlayerManager::instance_->GetHead()) {
+        mUnk1584 == PlayerManager::instance_->GetCharaTop()) {
         mActionMode = 0;
         if (mCtrlMode == 6 && mUnk560 == 4) {
             SetControlMode(3);
@@ -891,7 +891,7 @@ void Em206EggMonster::fn_802C4B70() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16A4, &mModel, 1.0f);
-    GameCamera* camera = &GameTask::GetInstance()->mCamera;
+    GameCamera* camera = &GameTask::Order()->mCamera;
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
     GameCamera::Param param = camera->mDefaultParam;
     camera->mTarget = this;
@@ -1002,7 +1002,7 @@ void Em206EggMonster::fn_802C5F5C() {
                 GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);
                 mUnk15CC = 45;
-                GameCamera& camera = GameTask::GetInstance()->GetCamera();
+                GameCamera& camera = GameTask::Order()->GetCamera();
                 atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
                 camera.fn_8037F6D8(position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -1015,7 +1015,7 @@ void Em206EggMonster::fn_802C5F5C() {
     }
     if (mUnk15CC >= 0) {
         mUnk15CC--;
-        GameCamera& camera = GameTask::GetInstance()->GetCamera();
+        GameCamera& camera = GameTask::Order()->GetCamera();
         if (mUnk15CC < 0) {
             camera.mUnk858 = 0;
             camera.mUnk838 = 0;
@@ -1078,7 +1078,7 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& position) {
         chara->mUnk574 = atn::Vector3(0.0f, -0.1f, 0.0f);
         chara->Update();
         chara->mAIData.mUnkC0 = 1;
-        chara->StartDropDown(lbl_807C7030);
+        chara->StartDropDown(atn::constant::VEC3_ZERO);
     }
 }
 
@@ -1116,7 +1116,7 @@ void Em206EggMonster::fn_802C6DF4() {
             position += front;
         }
         const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
-        BattleTask::instance_->Explode(this, skill, 2000, position, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, skill, 2000, position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::SE::Play("SE_EM206_035", 1.0f, 0, -1);
         GameTask::instance_->SetShake(10, 1.5f, 1.5f);
         mUnk14D0 = 0;

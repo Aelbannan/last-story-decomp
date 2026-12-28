@@ -325,7 +325,7 @@ void RotaryRoom::fn_80425878(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
-                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(lbl_807C7030, mUnk104);
+                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(atn::constant::VEC3_ZERO, mUnk104);
                 static_cast<MapPartsGimmickLoc*>(part)->Start();
             }
         }

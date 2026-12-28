@@ -227,7 +227,7 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
         if (mCurrent.mStartTime > 0) {
             startTime = mCurrent.mStartTime;
         }
-        unsigned int sound = atn::AudioDevice::GetInstance()->fn_80049B74(name);
+        unsigned int sound = atn::AudioDevice::Order()->fn_80049B74(name);
         if (GameSoundControl::instance_ != 0 && player->HasFlag(1)) {
             startTime = GameSoundControl::instance_->fn_803CE074(sound);
             if (startTime < 0) {
@@ -278,12 +278,12 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
     }
     unsigned int current = 0;
     unsigned int next = 0;
-    if (atn::AudioDevice::GetInstance() != 0 && atn::SoundManager::instance_ != 0) {
+    if (atn::AudioDevice::Order() != 0 && atn::SoundManager::instance_ != 0) {
         if (atn::IsNotEmpty(mCurrent.mName)) {
-            current = atn::AudioDevice::GetInstance()->fn_80049B74(mCurrent.mName);
+            current = atn::AudioDevice::Order()->fn_80049B74(mCurrent.mName);
         }
         if (atn::IsNotEmpty(fn_8037C71C(number))) {
-            next = atn::AudioDevice::GetInstance()->fn_80049B74(fn_8037C71C(number));
+            next = atn::AudioDevice::Order()->fn_80049B74(fn_8037C71C(number));
         }
     }
     if (current != next) {

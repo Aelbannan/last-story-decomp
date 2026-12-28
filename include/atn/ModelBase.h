@@ -199,7 +199,7 @@ public:
         mScene = scene;
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
-    Scene* GetScene() const { return mScene == 0 ? RenderManager::GetInstance()->fn_804923AC() : mScene; }
+    Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->fn_804923AC() : mScene; }
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C.

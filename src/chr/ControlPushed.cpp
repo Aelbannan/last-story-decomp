@@ -143,7 +143,7 @@ int ControlPushedDown::VFunc01() {
                 count = 0;
             }
             if (PlayerManager::instance_ != 0) {
-                PlayerTask* player = PlayerManager::instance_->fn_8000DCF4();
+                PlayerTask* player = PlayerManager::instance_->GetLeader();
                 if (player != 0 && (player->mPosition - mOwner->mPosition).GetSquareLength() >= 10000.0f) {
                     count = 0;
                 }
@@ -175,7 +175,7 @@ int ControlPushedDown::VFunc01() {
         model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
         model.mUnk34C = 1;
         model.SetMotionSpeed(0, 1.5f);
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->fn_8000DCF4() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetLeader() : 0;
         if (player != 0) {
             atn::Vector3 direction = player->GetPosition() - mOwner->GetPosition();
             if (!(atn::fn_80011220(direction.GetSquareLength()) < FLT_EPSILON)) {

@@ -12,7 +12,7 @@
 #include "HomeButtonMenu.h"
 #include "MemoryTag.h"
 #include "ResetShutdown.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "SetConfig.h"
 #include "Unk8087F534.h"
 #include "atn/AudioDevice.h"
@@ -146,7 +146,7 @@ void fn_8047A4C8() {
     Config::instance_->fn_80186520();
     OSReport("0.2\n");
     SetConfig::instance_->fn_8057EAF4();
-    SequenceRegister::Create(lbl_8087F530);
+    Sequence::Create(lbl_8087F530);
     lbl_8087F534 = new (MEMORY_TAG_1, "", "", 0) Unk8087F534;
     atn::ErrorMessage::fn_800696C8();
     atn::Loader::SetTask(lbl_8087F530);

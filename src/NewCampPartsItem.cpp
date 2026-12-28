@@ -190,7 +190,7 @@ void NewCampPartsItem::Draw() {
     }
     VFunc13(isActive);
 
-    atn::Vector3 offset = mUnk48->GetPage() == 8 ? sHintOffset : lbl_807C7030;
+    atn::Vector3 offset = mUnk48->GetPage() == 8 ? sHintOffset : atn::constant::VEC3_ZERO;
     mUnk128 = atn::Lerp(mUnk128, offset, 0.2f);
     for (int i = 0; i < mUnk4C; i++) {
         LayoutPart* part = &mUnk50[i];
@@ -347,7 +347,7 @@ void NewCampPartsItem::VFunc08() {
     mUnkD4.clear();
     SetState(STATE_CATEGORY);
     mUnkEC = 0;
-    mUnk128 = lbl_807C7030;
+    mUnk128 = atn::constant::VEC3_ZERO;
     mUnk96 = false;
 }
 
@@ -388,7 +388,7 @@ void NewCampPartsItem::fn_80517B40() {
     Entry entry;
     int lastOrder = Inventory::ITEM_MAX;
     mUnkD4.clear();
-    Inventory* inventory = Inventory::GetInstance();
+    Inventory* inventory = Inventory::Order();
     for (int i = 0; i < Inventory::ITEM_MAX; i++) {
         Inventory::ItemStruct* itemStruct = inventory->GetItemStructForIndex(i);
         if (itemStruct != 0 && itemStruct->mNum > 0) {
@@ -409,7 +409,7 @@ void NewCampPartsItem::fn_80517B40() {
         }
     }
     if (mUnkE0 == 6 || mUnkE0 == 1) {
-        int num = inventory->fn_8044D560();
+        int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
             entry.mItemId = inventory->fn_8044D500(i);
             entry.mOrder = lastOrder + num - i;
@@ -552,7 +552,7 @@ void NewCampPartsItem::fn_8051B548() {
         } else {
             MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
         }
-        if (Config::GetInstance()->mUI.mUnk18 != 0) {
+        if (Config::Order()->mUI.mUnk18 != 0) {
             lbl_8087F580->fn_804A7DD4(entry.mItemId);
         }
     }

@@ -420,15 +420,15 @@ void Dialog::fn_802297AC() {
     if (!mButton->IsFreezeTask() && mButton->GetTimerStep() < 0.0f && mButton->GetTimer() <= 1.0f) {
         mButton->FreezeTask();
     }
-    if (Config::GetInstance() != 0) {
-        atn::Vector4 uv = Config::GetInstance()->GetKeyInput().fn_80124C6C(0);
+    if (Config::Order() != 0) {
+        atn::Vector4 uv = Config::Order()->GetKeyInput().fn_80124C6C(0);
         mButton->SetVariableUv("btnUv", uv);
         mButton->SetVariableUv("btnUvMask", uv);
     }
     fn_80229414();
     atn::TextAnimation::instance_->fn_800D9560();
-    if (Config::GetInstance() != 0) {
-        Config::GetInstance()->GetKeyInput().fn_80122330(0);
+    if (Config::Order() != 0) {
+        Config::Order()->GetKeyInput().fn_80122330(0);
     }
     if (mFilterFrame >= 0) {
         mFilterFrame++;
@@ -445,7 +445,7 @@ void Dialog::fn_802297AC() {
             dof.mUnk2C = atn::Lerp(mDof.mUnk28, 0.8f, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 
-            atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::GetInstance()->GetColorMatrix();
+            atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::Order()->GetColorMatrix();
             cm.mEnabled = 1;
             cm.mUnk48 = 1;
             cm.mUnk4C = atn::Lerp(0.0f, 0.3f, rate);

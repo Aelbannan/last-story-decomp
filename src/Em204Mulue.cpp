@@ -510,7 +510,7 @@ void Em204Mulue::LoopExecute() {
         mUnk1614.SetTranslation(position);
     }
     if (mActionMode == 23) {
-        CharaTask* player = PlayerManager::instance_->GetHead();
+        CharaTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 difference = mPosition - player->mPosition;
         if (difference.fn_8000D3A4() < 50.0f && !player->mUnk12A7_40 && !player->mUnk12A4_80 &&
             (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
@@ -548,7 +548,7 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 22) {
         return;
     }
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !mStatus.fn_80267B30()) {
         info.mUnk48 = 1;
@@ -637,7 +637,7 @@ void Em204Mulue::fn_802A74A4() {
         float distance = difference.fn_8000D3A4();
         float angle = atn::NormalizeDegree(
             atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
-        CharaTask* player = PlayerManager::instance_->GetHead();
+        CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if (mUnk15E4 >= 60 && (player->fn_801789D8(156, 0) || player->fn_801789D8(160, 0))) {
             if (!GameTask::instance_->GetLocalFlag(220)) {
                 GameTask::instance_->SetLocalFlag(220, 1);
@@ -819,7 +819,7 @@ void Em204Mulue::fn_802A8BBC() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         CharaTask* target = 0;
         float minimum = 1.0e16f;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsUnkD()) {
                 continue;
             }
@@ -859,7 +859,7 @@ void Em204Mulue::fn_802A8BBC() {
             StartMotion(331, 0, 0.5f);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            if (PlayerManager::instance_->GetHead()->mUnk560 == 17) {
+            if (PlayerManager::instance_->GetCharaTop()->mUnk560 == 17) {
                 atn::swprintf(text, lbl_8087F1E4->GetText(114), mUnk60->mName);
                 BattleTask::instance_->fn_80109828(text);
             } else {
@@ -896,7 +896,7 @@ void Em204Mulue::fn_802A91D0() {
         status.fn_8012DF7C(damage, 0, 0);
         atn::Vector3 position = mUnk1644->fn_80148B0C(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        DamageResult result;
+        Battle::ApplyResult result;
         result.mKind = 1;
         result.mAmount = damage;
         BattleTask::instance_->fn_80108C10(result, position, this, mUnk1644, 0, 0);
@@ -909,11 +909,11 @@ void Em204Mulue::fn_802A94C8() {
         ResetAction();
     }
     if (mUnk1644 != 0 && mModel.GetMotionFrame(0) > 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
-        DamageResult result;
+        Battle::ApplyResult result;
         result.mKind = 1;
         const db::Skill* skill = db::GetSkill(1204);
         fn_80144710();
-        fn_8003EA3C(&result, skill, this, mUnk14B0, 0, &lbl_807C6B90, 0, 0);
+        Battle::ApplySkillChara(&result, skill, this, mUnk14B0, 0, Battle::gNullFactor, 0, 0);
         atn::Vector3 position = mUnk14B0->fn_80148B0C(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         BattleTask::instance_->fn_80108C10(result, position, this, mUnk1644, 0, 0);
@@ -954,10 +954,10 @@ void Em204Mulue::fn_802A97C8() {
             ResetAction();
         }
         if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
-            BattleTask::GetInstance()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
         if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-            BattleTask::GetInstance()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     }
 }
@@ -979,7 +979,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
     }
     if (aimed) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsUnkD() || (arg != 0 && player->mType == 3)) {
                 continue;
             }
@@ -1064,7 +1064,7 @@ void Em204Mulue::fn_802AA1B8() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     mUnk1538.SetPosition(mPosition);
 }
@@ -1077,7 +1077,7 @@ void Em204Mulue::fn_802AA534() {
             atn::EffectManager::instance_->GroupClear(this, 102, 0);
             if (mUnk1648 != 1 || mUnk14C0 > 70.0f) {
                 StartSpinEnd();
-                CharaTask* player = PlayerManager::instance_->GetHead();
+                CharaTask* player = PlayerManager::instance_->GetCharaTop();
                 if (player->fn_801789D8(156, 0) || player->fn_801789D8(160, 0)) {
                     if (!GameTask::instance_->GetLocalFlag(220)) {
                         GameTask::instance_->SetLocalFlag(220, 1);
@@ -1091,7 +1091,7 @@ void Em204Mulue::fn_802AA534() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mUnk1648 > 0 && mUnk14C0 <= 35.0f) {
         fn_802A9ADC(mUnk14C0 % 10 == 5, mUnk1648 >= 1);
@@ -1286,7 +1286,7 @@ void Em204Mulue::fn_802AB97C() {
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
     atn::eff::nbEffGroup(this, 103);
-    atn::EffectManager::instance_->PlayEfp(mUnk1654, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f), lbl_807C7030, 10.0f);
+    atn::EffectManager::instance_->PlayEfp(mUnk1654, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f), atn::constant::VEC3_ZERO, 10.0f);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);

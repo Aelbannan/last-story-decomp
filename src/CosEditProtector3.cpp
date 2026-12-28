@@ -192,7 +192,7 @@ struct WeaponNameLess {
 // Is the player wearing a dress, which covers the legs too. Inlined in both places; the name is descriptive. The weak
 // functions of Inventory at 0x801D80A0 show a function at this place that the linker removed.
 static int IsWearingDress(int playerType) {
-    return db::IsArmorDress(db::GetEquipParam(0, Inventory::GetInstance()->GetEquipment(playerType).mArmor[0].mNumber));
+    return db::IsArmorDress(db::GetEquipParam(0, Inventory::Order()->GetEquipment(playerType).mArmor[0].mNumber));
 }
 
 // 0x801D80BC
@@ -262,7 +262,7 @@ void CosEditProtector::fn_801D80BC() {
             }
         } else {
             CostumeEditChara* chara = fn_801CF334();
-            Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(chara->GetPlayerType());
+            Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(chara->GetPlayerType());
             if (mUnk1B98 == 3 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
                 fn_80117228(11);
             } else {
@@ -314,7 +314,7 @@ void CosEditProtector::fn_801D8560() {
                 fn_80117228(11);
                 return;
             }
-            Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+            Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
             if (mUnk1E4 == 1 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
                 MenuCommonTask::GetInstance()->fn_804A4294(lbl_8087F1E4->GetText(442));
                 fn_80117228(11);
@@ -333,7 +333,7 @@ void CosEditProtector::fn_801D8560() {
                     return;
                 }
                 int otherType = db::GetPlayerTypeFromCharaId(item->mCharaId);
-                Inventory::Equipment& current = Inventory::GetInstance()->GetEquipment(playerType);
+                Inventory::Equipment& current = Inventory::Order()->GetEquipment(playerType);
                 CharaTask* other = mUnk48->fn_80530388(otherType).mChara;
                 ArmorItem old;
                 old.mArmor = armor;
@@ -547,7 +547,7 @@ void CosEditProtector::fn_801D94D0() {
         int memberNum = mUnk48->GetMemberNum();
         for (int i = 0; i < memberNum; i++) {
             const NewCampTask::Member& member = mUnk48->GetMember(i);
-            Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(member.mPlayerType);
+            Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(member.mPlayerType);
             for (int j = 0; j < 2; j++) {
                 if (j == 1 && member.mPlayerType != 3) {
                     continue;
@@ -768,7 +768,7 @@ void CosEditProtector::fn_801D94D0() {
 // 0x801DC42C
 int CosEditProtector::fn_801DC42C(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take) {
     if (item != 0 && item->mNumber >= 0) {
-        Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         int slot = 0;
         if (item->mArmor->mCategory == 1 || item->mArmor->mCategory == 3) {
             slot = 1;
@@ -790,11 +790,11 @@ int CosEditProtector::fn_801DC42C(int playerType, CharaTask* chara, const ArmorI
         }
         if (giveBack) {
             const EquipParam* armor = fn_801CFAA8(playerType, slot);
-            Inventory::GetInstance()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
+            Inventory::Order()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
         }
         if (!wasDress && isDress) {
             const EquipParam* armor = fn_801CFAA8(playerType, 1);
-            Inventory::GetInstance()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
+            Inventory::Order()->AddItem(db::GetItemIdByArmor(armor), 1, 1, 0, 0, 0, 0);
         }
         Inventory::instance_->EquipProtectorByPlayerType(slot, item->mNumber, playerType * 4 + slot, playerType);
         if (slot == 0) {
@@ -808,7 +808,7 @@ int CosEditProtector::fn_801DC42C(int playerType, CharaTask* chara, const ArmorI
         }
         if (take) {
             const EquipParam* armor = db::GetEquipParam(slot, item->mNumber);
-            Inventory::GetInstance()->SubItem(db::GetItemIdByArmor(armor), 1);
+            Inventory::Order()->SubItem(db::GetItemIdByArmor(armor), 1);
         }
         CharaStatus& status = Inventory::instance_->mStatus[playerType];
         fn_801CEA98(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(slot), 14);
@@ -832,7 +832,7 @@ int CosEditProtector::fn_801DC42C(int playerType, CharaTask* chara, const ArmorI
 
 // 0x801DC8C8
 void CosEditProtector::fn_801DC8C8(int playerType, int category, int number) {
-    Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+    Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     int oldNumber = equipment.mArmor[category].mNumber;
     const EquipParam* oldArmor = db::GetEquipParam(category, oldNumber);
     const EquipParam* newArmor = db::GetEquipParam(category, number);
@@ -1075,7 +1075,7 @@ void CosEditProtector::fn_801DCF60(int playerType, CharaTask* chara, int slot, i
     if (item != 0) {
         fn_801CF3C0(playerType, chara, item, slot, useCurrent, 1);
     }
-    if (Inventory::GetInstance()->GetEquipment(playerType).mWeapon[slot].mNumber < 0 && !mUnk1C54.empty()) {
+    if (Inventory::Order()->GetEquipment(playerType).mWeapon[slot].mNumber < 0 && !mUnk1C54.empty()) {
         for (int i = mUnk1C54.size() - 1; i >= 0; i--) {
             const NewCampTask::Member* member = mUnk1C54[i];
             for (int j = 0; j < 2; j++) {
@@ -1143,13 +1143,13 @@ void CosEditProtector::fn_801DD26C(int playerType) {
     for (int i = 0; i < 2; i++) {
         mUnkB34[i].clear();
     }
-    Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
-    if (Inventory::GetInstance() != 0) {
+    Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
+    if (Inventory::Order() != 0) {
         for (int category = 0; category < 2; category++) {
             const EquipParam* current = fn_801CFAA8(playerType, category);
             for (int i = 0; i < mUnk48->GetMemberNum(); i++) {
                 const NewCampTask::Member& member = mUnk48->GetMember(i);
-                Inventory::Equipment& other = Inventory::GetInstance()->GetEquipment(member.mPlayerType);
+                Inventory::Equipment& other = Inventory::Order()->GetEquipment(member.mPlayerType);
                 int charaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
                 const EquipParam* armor = db::GetEquipParam(category, other.mArmor[category].mNumber);
                 ArmorItem entry;
@@ -1164,7 +1164,7 @@ void CosEditProtector::fn_801DD26C(int playerType) {
                 equipped[category].push_back(entry);
             }
             for (int i = 0; i < db::GetItemNum(); i++) {
-                if (Inventory::GetInstance() == 0) {
+                if (Inventory::Order() == 0) {
                     continue;
                 }
                 const db::Item* item = db::GetItemByIndex(i);
@@ -1196,7 +1196,7 @@ void CosEditProtector::fn_801DD26C(int playerType) {
                         mUnkB34[category].push_back(equipped[category][j]);
                     }
                 }
-                int num = Inventory::GetInstance()->GetItemNum(item->mId);
+                int num = Inventory::Order()->GetItemNum(item->mId);
                 for (int j = 0; j < num; j++) {
                     ArmorItem entry;
                     entry.mCategory = category;
@@ -1253,7 +1253,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
     const ArmsParam* current = fn_801CFA5C(playerType, slot);
     for (int i = 0; i < mUnk48->GetMemberNum(); i++) {
         const NewCampTask::Member& member = mUnk48->GetMember(i);
-        Inventory::GetInstance()->GetEquipment(member.mPlayerType);
+        Inventory::Order()->GetEquipment(member.mPlayerType);
         for (int j = 0; j < 4; j++) {
             const ArmsParam* weapon = fn_801CFA5C(member.mPlayerType, j);
             int id = fn_80206BE4(weapon);
@@ -1271,7 +1271,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
         }
     }
     for (int i = 0; i < db::GetItemNum(); i++) {
-        if (Inventory::GetInstance() == 0) {
+        if (Inventory::Order() == 0) {
             continue;
         }
         const db::Item* item = db::GetItemByIndex(i);
@@ -1297,7 +1297,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
                 mUnkB4C.push_back(mUnkB58[j]);
             }
         }
-        int num = Inventory::GetInstance()->GetItemNumByIndex(i);
+        int num = Inventory::Order()->GetItemNumByIndex(i);
         for (int j = 0; j < num; j++) {
             entry.mWeapon = weapon;
             entry.mItemId = item->mId;
@@ -1333,7 +1333,7 @@ void CosEditProtector::fn_801E6714() {
         mUnk88 = mUnk84 - mUnk8C;
     }
     int playerType = fn_801CF334()->mUnk4C;
-    Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+    Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     if (mUnk108[0].mUnk34 != 0) {
         atn::D2A_Task* task = mUnk108[0].mUnk34->GetModel();
         fn_801D4E74(fn_801CF334()->mUnk4C, task, mUnk1B98);
@@ -1535,7 +1535,7 @@ void CosEditProtector::fn_801E7098(const WeaponItem& item, int slot, int& cursor
 // 0x801E714C
 void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
     if (task != 0) {
-        Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         int cell;
         atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
         const ArmsParam* weapon = fn_801CFA5C(playerType, 0);
@@ -1603,7 +1603,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
         return;
     }
     atn::D2A_Task* task = part->mAnime->GetModel();
-    Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+    Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
     int values[5];
     values[0] = (int)param.mUnk00;

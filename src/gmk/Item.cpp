@@ -113,7 +113,7 @@ bool Item::Slot22() {
 }
 
 bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0 && PlayerManager::instance_->GetHead()->mCharaId != 700023) {
+    if (Slot22() && arg == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != 700023) {
         atn::Vector3 diff = mDropItem->mPosition - position;
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {

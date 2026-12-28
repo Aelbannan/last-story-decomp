@@ -108,7 +108,7 @@ void PBoneBasic::Update() {
     fn_8009ADA4(&param, mChildNodeNo, mModel->GetMotionBuffers(), mModel->GetNodeMatrix(childNode->mParentNo), 0);
 
     mLastPosition = pos;
-    mForce = lbl_807C7030;
+    mForce = constant::VEC3_ZERO;
 }
 
 void PBoneBasic::UpdateForce() {
@@ -140,7 +140,7 @@ void PBoneBasic::ResetDirection() {
     pos1 = mModel->GetNodeMatrix(mChildNodeNo)->GetTranslation();
     mLastPosition = pos0;
     mDirection = (pos1 - pos0).GetNormalize();
-    mVelocity = lbl_807C7030;
+    mVelocity = constant::VEC3_ZERO;
 }
 
 int PBoneBasic::Load(Model* model, CsvTab& csv) {

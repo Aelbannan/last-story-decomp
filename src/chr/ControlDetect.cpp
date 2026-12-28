@@ -9,7 +9,7 @@ namespace chr {
 ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
     mOwner->mUnk560 = 0x2F;
     if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
-        mOwner->mSightControl.fn_80129978(&mOwner->mAIData.mTarget->mModel, "neck", lbl_807C7030, 0.3f);
+        mOwner->mSightControl.fn_80129978(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     }
 }
 

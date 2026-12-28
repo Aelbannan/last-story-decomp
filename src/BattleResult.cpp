@@ -228,7 +228,7 @@ void BattleResult::fn_800F0D14(int type) {
         mLevelUp[i]->SetVariablePos("base_point", memberX, 4);
     }
 
-    const atn::static_vector<Inventory::Unk6020, 8>& members = Inventory::GetInstance()->GetUnk601C();
+    const atn::static_vector<Inventory::Unk6020, 8>& members = Inventory::Order()->GetUnk601C();
     mMemberNum = members.size();
     for (unsigned int i = 0; i < members.size(); i++) {
         mExp[i]->SetTimer(0.0f);

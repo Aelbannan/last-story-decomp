@@ -369,7 +369,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-        BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+        BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
     }
     if (vampireState->mActionMode != 15 && mActionMode == 15) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);

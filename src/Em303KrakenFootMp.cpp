@@ -272,7 +272,7 @@ inline void Em303KrakenFootMp::UpdateNormal() {
 void Em303KrakenFootMp::vfunc63() {
     mUnk14F4 = mAIData.mTarget;
     if (mUnk14F4 == 0) {
-        mUnk14F4 = PlayerManager::instance_->GetHead();
+        mUnk14F4 = PlayerManager::instance_->GetCharaTop();
         mAIData.mTarget = mUnk14F4;
     }
     mUnk14E0++;
@@ -304,14 +304,14 @@ void Em303KrakenFootMp::vfunc63() {
                     ChangeActionMode(0);
                 }
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 23.0f) {
-                BattleTask::GetInstance()->Attack(this, mSwingSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mSwingSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeActionMode(0);
             } else if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 28.0f) {
-                BattleTask::GetInstance()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
         case 10:

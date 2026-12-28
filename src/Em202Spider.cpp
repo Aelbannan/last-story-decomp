@@ -33,8 +33,8 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 // Middle of the player and the friends that are alive. Inlined, the registers show it; the name is descriptive.
 static inline void GetPartyCenter(atn::Vector3& position) {
     int count = 1;
-    position = lbl_807C7030;
-    position = PlayerManager::instance_->GetHead()->mPosition;
+    position = atn::constant::VEC3_ZERO;
+    position = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (!chara->IsUnkI()) {
             count++;
@@ -72,7 +72,7 @@ inline void Em202Spider::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk158C, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline void Em202Spider::StartRun(int pointId) {
@@ -108,7 +108,7 @@ inline void Em202Spider::StartRun(CharaTask* target) {
 }
 
 inline PlayerTask* Em202Spider::GetNearestPlayer() const {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     PlayerTask* nearest = 0;
     float minLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
@@ -125,7 +125,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
 
 // Action 7: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
-    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -138,7 +138,7 @@ inline void Em202Spider::RunToNeedlePoint() {
 
 // Action 8: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
-    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -404,7 +404,7 @@ void Em202Spider::Draw() {
 void Em202Spider::Damaged(AttackInfo& info, int a) {
     if (!mStatus.fn_80267B30() && mActionMode != 11) {
         if (mActionMode >= 4 && mActionMode <= 5) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
@@ -418,7 +418,7 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = lbl_807C7030;
+                info.mUnk10 = atn::constant::VEC3_ZERO;
                 info.mUnk48 = 1;
             }
         }
@@ -615,7 +615,7 @@ void Em202Spider::fn_8027F69C() {
                 played = true;
             }
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk1580, entry.mPosition, lbl_807C7030, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUnk1580, entry.mPosition, atn::constant::VEC3_ZERO, 1.0f);
         }
     }
 }
@@ -710,7 +710,7 @@ void Em202Spider::fn_80280184() {
             return;
         }
     } else {
-        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
+        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
         atn::Vector3 difference = mPosition - point->mPosition;
         difference.y = 0.0f;
         float squareLength = difference.GetSquareLength();
@@ -826,7 +826,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
         } else {
             // Middle of the player and the friends that are alive.
             atn::Vector3 position;
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player->mUnk12A4_10) {
                 position = player->mPosition;
             } else {

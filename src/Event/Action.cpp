@@ -130,7 +130,7 @@ const atn::Matrix3x4* Action::fn_805389BC(int index) const {
     Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
     const atn::Matrix3x4* result = 0;
     atn::Vector3 position;
-    position = lbl_807C7030;
+    position = atn::constant::VEC3_ZERO;
     const atn::ModelBase* model = actor->fn_80012A1C();
     if (model != 0) {
         result = model->fn_80012C3C(GetParamInt(index + 1));

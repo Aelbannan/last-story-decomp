@@ -211,7 +211,7 @@ bool Em203GreaterDaemonRed::Query() {
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC219;
         mStatus.mUnk18 |= 0x3800000;
-        GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
         if (mUnk1660.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk1660.GetBuffer(), mUnk1660.GetSize());
             do {
@@ -362,7 +362,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             mUnk14C4 = 6;
             PlayerTask* player = PlayerManager::instance_->fn_8054A340(1);
             if (player == 0) {
-                player = PlayerManager::instance_->GetHead();
+                player = PlayerManager::instance_->GetCharaTop();
             }
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(player, db::GetSkill(0x6C2), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
@@ -376,7 +376,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
     }
     mUnk14B0 = mAIData.mTarget;
     if (mUnk14B0 == 0) {
-        mUnk14B0 = PlayerManager::instance_->GetHead();
+        mUnk14B0 = PlayerManager::instance_->GetCharaTop();
     }
     mUnk14B8++;
     if (PlayerManager::instance_ != 0) {
@@ -518,7 +518,7 @@ void Em203GreaterDaemonRed::fn_802953C8() {
     const CharaTask* target = mUnk14B0;
     atn::Vector3 direction(target->mPosition.x - mPosition.x, 0.0f, target->mPosition.z - mPosition.z);
     if (direction.IsZero()) {
-        mRotation = lbl_807C7030;
+        mRotation = atn::constant::VEC3_ZERO;
         return;
     }
     atn::Vector3 rotation(atn::fn_80011034(direction));
@@ -538,7 +538,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
         return;
     }
     bool down = mStatus.fn_8029597C();
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     fn_80151448(info);
     DamagedSub(info);
@@ -863,7 +863,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             }
         } else if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) < 33.0f) {
             atn::eff::nbEffGroup(this, 1002);
-            atn::EffectManager::instance_->PlayEfp(mUnk15BC, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), lbl_807C7030, 2.0f);
+            atn::EffectManager::instance_->PlayEfp(mUnk15BC, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), atn::constant::VEC3_ZERO, 2.0f);
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
@@ -1417,7 +1417,7 @@ int Em203GreaterDaemonRed::fn_8029B704() {
         atn::Vector3 direction(0.0f, 0.0f, 30.0f);
         direction.fn_80011410(atn::EulerMatrix(mUnk1598));
         atn::Vector3 position(mUnk158C + direction * (mUnk1580 - 33));
-        BattleTask::GetInstance()->Explode(this, mBreathID[mUnk14C8], mUnk1588, position, mRotation, 0.0f, 0, 30, -1,
+        BattleTask::Order()->Explode(this, mBreathID[mUnk14C8], mUnk1588, position, mRotation, 0.0f, 0, 30, -1,
                                            -1, 1.0f);
         BreathHit hit;
         hit.mTime = mUnk1580 + 1;
@@ -1445,7 +1445,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         return;
     }
     int no = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         offset.fn_80011410(atn::EulerMatrix(mRotation));
@@ -1457,13 +1457,13 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         direction.fn_80011410(atn::RotMatrixZ(atn::math::DegreeToRadian(step * no)));
         direction.fn_80011410(atn::EulerMatrix(mRotation));
         HomingParam param;
-        if (PlayerManager::instance_->GetHead()->GetUnk12A4_10()) {
-            if (player != PlayerManager::instance_->GetHead()) {
+        if (PlayerManager::instance_->GetCharaTop()->GetUnk12A4_10()) {
+            if (player != PlayerManager::instance_->GetCharaTop()) {
                 continue;
             }
             param.mTarget = player;
         } else {
-            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetHead();
+            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetCharaTop();
         }
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;

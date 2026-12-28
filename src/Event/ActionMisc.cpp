@@ -74,7 +74,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             offset = sequence->fn_80541BDC(offset);
         }
         atn::Vector3 position = actor->fn_80010374() + offset;
-        atn::Vector3 rotation = lbl_807C7030;
+        atn::Vector3 rotation = atn::constant::VEC3_ZERO;
         rotation += angle;
         atn::ModelBase* model = actor->fn_8001296C();
         const atn::Matrix3x4* matrix = actor->fn_80012AC4(nodeId);
@@ -451,7 +451,7 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
         if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            const GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
+            const GameMessage* text = sequence->mMessages.GetMessage(action->GetParamInt(0));
             sequence->mMessageWindow->OpenChoice(text);
         }
         break;
@@ -492,7 +492,7 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
         if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            const GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
+            const GameMessage* text = sequence->mMessages.GetMessage(action->GetParamInt(0));
             GameMessageWindow* window = sequence->mMessageWindow;
             if (window->IsOpen()) {
                 window->OpenNext(*text, 0);
@@ -534,7 +534,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             x = lbl_807C8AB0[place].x;
             y = lbl_807C8AB0[place].y;
         }
-        const GameMessage* text = sequence->mMessages.Find(id);
+        const GameMessage* text = sequence->mMessages.GetMessage(id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
             GameUI::instance_->fn_803E3BE8(text, action->fn_8000D3A4(), 0.0f);
         } else {
@@ -588,10 +588,10 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                     }
                     work.mSound = 0;
                 } else {
-                    atn::AudioDevice* device = atn::AudioDevice::GetInstance();
+                    atn::AudioDevice* device = atn::AudioDevice::Order();
                     unsigned int number = device != 0 ? device->fn_80049B74(name->GetName().c_str()) : 0;
-                    if (number != 0 && (number == atn::AudioDevice::GetInstance()->fn_80049B74("SE_EV0605_001") ||
-                                        number == atn::AudioDevice::GetInstance()->fn_80049B74("SE_EV2527_001"))) {
+                    if (number != 0 && (number == atn::AudioDevice::Order()->fn_80049B74("SE_EV0605_001") ||
+                                        number == atn::AudioDevice::Order()->fn_80049B74("SE_EV2527_001"))) {
                         atn::SoundManager::instance_->mUnk34D0 = 5;
                     } else {
                         atn::SoundManager::instance_->mUnk34D0 = 3;
@@ -756,7 +756,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         if (name == 0 || name->GetName().length() == 0) {
             break;
         }
-        atn::AudioDevice* device = atn::AudioDevice::GetInstance();
+        atn::AudioDevice* device = atn::AudioDevice::Order();
         if (device != 0 && !device->HasSound(name->GetName().c_str())) {
             break;
         }
@@ -877,7 +877,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             int stopBgm = 1;
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
                 atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
-                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && bgm->mUnk08.fn_800CB4A4() == 0 &&
+                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && bgm->mUnk08.IsStreamSound() == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
@@ -1429,7 +1429,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
             int param4 = action->GetParamInt(4);
             int param5 = action->GetParamInt(5);
             float scale = 1.2f * action->GetParamFloat(6);
-            const GameMessage* message = sequence->mMessages.Find(id);
+            const GameMessage* message = sequence->mMessages.GetMessage(id);
             if (message != 0) {
                 wchar_t text[256];
                 wcscpy(text, message->mText);
@@ -1468,7 +1468,7 @@ int ActionCutAdjust::vfunc1(Action* action, int mode) {
         int start = action->mStartFrame;
         int length = action->mEndFrame - start;
         if (length == 0) {
-            int id = sequence->fn_80541214()->fn_8053B02C();
+            int id = sequence->GetCurrentCut()->fn_8053B02C();
             sequence->fn_80541524(sequence->GetCutIndex(sequence->FindCut(id)), 0);
             return 1;
         }

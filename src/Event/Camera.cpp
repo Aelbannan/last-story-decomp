@@ -61,10 +61,10 @@ void fn_80112220(const float& value, float& amount, float& sign) {
 Camera::Camera() : mUnk274(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mTargetPath(0, "", 0) {
     mUnk638 = 0.0f;
     mUnk63C = -1.0f;
-    mNewPosition = lbl_807C7030;
-    mNewTarget = lbl_807C7030;
-    mRotation = lbl_807C7030;
-    mRotationLimit = lbl_807C7030;
+    mNewPosition = atn::constant::VEC3_ZERO;
+    mNewTarget = atn::constant::VEC3_ZERO;
+    mRotation = atn::constant::VEC3_ZERO;
+    mRotationLimit = atn::constant::VEC3_ZERO;
     mNewRoll = 0.0f;
     mMode = 0;
     mUnk1F8 = 0;
@@ -74,7 +74,7 @@ Camera::Camera() : mUnk274(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mTargetPa
     mNextInterpolationFrames = 0;
     mInterpolationTime = 0.0f;
     mShakeTime = -1.0f;
-    mUnk3F0 = lbl_807C7030;
+    mUnk3F0 = atn::constant::VEC3_ZERO;
     mUnk1FC = atn::math::DegreeToRadian(60.0f);
     mUnk200 = 0.05f;
     SetPosition(200.0f, 200.0f, 200.0f);
@@ -122,7 +122,7 @@ void Camera::fn_801128C4(int reset) {
     mNextInterpolationFrames = 0;
     mUnk1F8Bit31 = 0;
     if (reset) {
-        mRotation = lbl_807C7030;
+        mRotation = atn::constant::VEC3_ZERO;
     }
 }
 
@@ -152,7 +152,7 @@ void Camera::FollowTarget(const atn::Vector3& target) {
 // 0x80112974
 void Camera::fn_80112974(float rate, float b, int enable) {
     mUnk1F8Bit29 = enable != 0;
-    mUnk3A4 = lbl_807C7030;
+    mUnk3A4 = atn::constant::VEC3_ZERO;
     mFollowTarget = rate;
     mUnk3B4 = b;
 }
@@ -354,7 +354,7 @@ void Camera::fn_8011462C(int enable, const atn::Vector3& width, const atn::Vecto
                          float speedRandom) {
     if (enable) {
         mShakeTime = 0.0f;
-        mUnk3F0 = lbl_807C7030;
+        mUnk3F0 = atn::constant::VEC3_ZERO;
         mCurrentShakeWidth = mShakeWidth = width;
         mShakeWidthRandom = widthRandom;
         mCurrentShakeSpeed = mShakeSpeed = speed;
@@ -505,9 +505,9 @@ void Camera::fn_801151A4() {
     atn::Quaternion yaw = atn::RotQuaternion(up, mRotation.y);
     atn::Quaternion rotation = pitch * yaw;
     atn::Matrix3x4 matrix = atn::fn_80147A08(rotation);
-    matrix.m[0][3] = lbl_807C7030.x;
-    matrix.m[1][3] = lbl_807C7030.y;
-    matrix.m[2][3] = lbl_807C7030.z;
+    matrix.m[0][3] = atn::constant::VEC3_ZERO.x;
+    matrix.m[1][3] = atn::constant::VEC3_ZERO.y;
+    matrix.m[2][3] = atn::constant::VEC3_ZERO.z;
     atn::Vector3 direction = mUnk274;
     direction.fn_80011410(matrix);
     direction.fn_800F7FF0();
@@ -701,7 +701,7 @@ void Camera::fn_801162A4(int active) {
         y *= sign;
     }
     float zoom = 0.0f;
-    if (Config::GetInstance()->GetKeyInput().fn_801240B4(7)) {
+    if (Config::Order()->GetKeyInput().fn_801240B4(7)) {
         zoom = 1.0f;
     }
     mUnk644.x += 0.075f * (x - mUnk644.x);
@@ -735,12 +735,12 @@ void Camera::fn_801162A4(int active) {
     }
     CalcMatrix();
     if (active && !fn_80116BC8()) {
-        atn::RenderManager::GetInstance()->SetCamera(*this);
-        if (atn::SoundManager::GetInstance()) {
+        atn::RenderManager::Order()->SetCamera(*this);
+        if (atn::SoundManager::Order()) {
             atn::Vector3 rotation(fn_80116E6C());
             rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
             atn::Vector3 position(GetPosition());
-            atn::SoundManager::GetInstance()->fn_80116E74(position, rotation);
+            atn::SoundManager::Order()->fn_80116E74(position, rotation);
         }
     }
     SetTarget(oldTarget);

@@ -653,9 +653,9 @@ int AudioDevice::fn_80049C3C(const char* name) {
 }
 
 // 0x80049CDC
-const char* AudioDevice::GetSoundName(unsigned int sound) {
+const char* AudioDevice::GetSoundName(unsigned int sound) const {
     if (mHasSoundRows != 0) {
-        NameMap::iterator it = mSoundNames.find(sound - 1);
+        NameMap::const_iterator it = mSoundNames.find(sound - 1);
         if (it != mSoundNames.end()) {
             return it->second;
         }

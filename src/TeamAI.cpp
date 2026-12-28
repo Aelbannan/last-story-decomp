@@ -603,7 +603,7 @@ void TeamAI::fn_805B1AA0(FlagCommand& command) {
 }
 
 // 0x805B1C88
-void TeamAI::fn_805B1C88(AimGimmickCommand& command) {
+void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
     switch (command.mType) {
         case 0:
         case 1:
@@ -734,7 +734,7 @@ void TeamAI::fn_805B2564() {
                 fn_805B1AA0(command->mData.mFlag);
                 break;
             case COMMAND_AIM_GIMMICK:
-                fn_805B1C88(command->mData.mAimGimmick);
+                ExecuteAimGimmick(command->mData.mAimGimmick);
                 break;
             case COMMAND_AIM_CHARA:
                 fn_805B1E60(command->mData.mAimChara);
@@ -899,7 +899,7 @@ void TeamAI::fn_805B27A4() {
                 break;
         }
     } else if (*state == 1) {
-        int index = BattleTask::instance_->GetCharaIndex(PlayerManager::instance_->GetHead());
+        int index = BattleTask::instance_->GetCharaIndex(PlayerManager::instance_->GetCharaTop());
         if (index >= 0) {
             rates[index] = 0.0f;
         }

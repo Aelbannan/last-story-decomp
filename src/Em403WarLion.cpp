@@ -164,7 +164,7 @@ void Em403WarLion::LoopExecute() {
                     mUnk14F8 = rand() % 3 + 4;
                     fn_8032C3CC(&mUnk14F8, mUnk14FC);
                     mUnk14D0 = 0;
-                    mUnk15F8 = BattleTask::GetInstance()->GetHitId();
+                    mUnk15F8 = BattleTask::Order()->GetHitId();
                 } else {
                     mUnk14DC = escapePosition;
                     mUnk14E8.Set(0.0f, escapeRotation, 0.0f);
@@ -246,13 +246,13 @@ void Em403WarLion::LoopExecute() {
             if ((mActionMode >= 8 && mActionMode <= 15) || (mActionMode >= 20 && mActionMode <= 21) || mActionMode == 2) {
                 mSightControl.fn_80129A48(0.3f);
             } else {
-                mSightControl.fn_80129978(mUnk14BC->GetModel(), "neck", lbl_807C7030, 0.3f);
+                mSightControl.fn_80129978(mUnk14BC->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
             SetUnk14A8_04(mActionMode != 20);
         }
     }
     for (PlayerTask* player = FriendManager::GetInstance()->GetFriendTop(); player != 0; player = player->GetNext()) {
-        BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(player);
+        BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(player);
         if (hate != 0) {
             int index = hate->fn_80108378(this);
             if (index >= 0) {
@@ -799,7 +799,7 @@ void Em403WarLion::fn_803267E8() {
         } else if (mUnk14CC == 1) {
             if (mUnk15E4 == 0) {
                 mUnk15E4 = 1;
-                GameTask::GetInstance()->SetLocalFlag(90, 3);
+                GameTask::Order()->SetLocalFlag(90, 3);
             }
             if (mUnk14F8 <= 0) {
                 mUnk14CC = 0;
@@ -810,7 +810,7 @@ void Em403WarLion::fn_803267E8() {
                 mUnk14F8--;
                 fn_8032A9F4(&mUnk1524, mUnk14FC, &mUnk14FC);
                 if (mUnk14F8 % 3 == 0) {
-                    mUnk15F8 = BattleTask::GetInstance()->GetHitId();
+                    mUnk15F8 = BattleTask::Order()->GetHitId();
                 }
                 fn_803272A8();
             }
@@ -1242,7 +1242,7 @@ bool Em403WarLion::fn_80329ED8(int* count, atn::Vector3* position, float* rotati
     float attackRotation = 0.0f;
     float length = 40.0f;
     atn::Vector3 attackPosition(0.0f, 0.0f, 0.0f);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsUnkA() || !player->IsAttackingFrame()) {
             continue;
         }
@@ -1318,10 +1318,10 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const a
 }
 
 atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
-    atn::Vector3 result = lbl_807C7030;
-    atn::Vector3 center = lbl_807C7030;
+    atn::Vector3 result = atn::constant::VEC3_ZERO;
+    atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 1;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkA()) {
             count++;
             center += player->mPosition;
@@ -1352,7 +1352,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
 }
 
 atn::Vector3 Em403WarLion::fn_8032A894(int id, int* nextId) {
-    atn::Vector3 result = lbl_807C7030;
+    atn::Vector3 result = atn::constant::VEC3_ZERO;
     int next = 0;
     for (int i = 0; i < 10; i++) {
         if (id == sJumpPoints[i].mId) {
@@ -1372,9 +1372,9 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* nextId) {
 bool Em403WarLion::fn_8032A9F4(Unk8032AF90* path, int id, int* lastId) {
     int last = 0;
     int middle = 0;
-    atn::Vector3 middlePosition = lbl_807C7030;
-    atn::Vector3 lastPosition = lbl_807C7030;
-    atn::Vector3 startPosition = lbl_807C7030;
+    atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;
+    atn::Vector3 lastPosition = atn::constant::VEC3_ZERO;
+    atn::Vector3 startPosition = atn::constant::VEC3_ZERO;
     for (int i = 0; i < 10; i++) {
         if (id == sJumpPoints[i].mId) {
             int next = i + 1;
@@ -1390,15 +1390,15 @@ bool Em403WarLion::fn_8032A9F4(Unk8032AF90* path, int id, int* lastId) {
             break;
         }
     }
-    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
     if (point != 0) {
         startPosition = point->mPosition;
     }
-    point = GameTask::GetInstance()->GetScene()->FindPoint(middle);
+    point = GameTask::Order()->GetScene()->FindPoint(middle);
     if (point != 0) {
         middlePosition = point->mPosition;
     }
-    point = GameTask::GetInstance()->GetScene()->FindPoint(last);
+    point = GameTask::Order()->GetScene()->FindPoint(last);
     if (point != 0) {
         lastPosition = point->mPosition;
     }

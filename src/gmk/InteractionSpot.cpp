@@ -115,7 +115,7 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
     CharaTask* best = 0;
     GameScene* scene = GameTask::instance_->mUnk10D8;
 
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc == exclude) {
             continue;
         }

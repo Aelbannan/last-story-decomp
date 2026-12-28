@@ -17,7 +17,7 @@ public:
         unsigned short mKey[8];     // +0x0A
     };
 
-    static Keyboard* GetInstance() { return instance_; }  // 0x802A49BC
+    static Keyboard* Order() { return instance_; }  // 0x802A49BC, name in LastWorld_tools.rso, assigned by elimination
 
     // 0x802A4968
     bool Press(Port port, unsigned short key) const {

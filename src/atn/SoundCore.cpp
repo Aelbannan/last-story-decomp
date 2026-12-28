@@ -39,10 +39,10 @@ inline const char* GetResultName(int result) {
 }
 
 inline void AddSoundError(int result, const char* name) {
-    if (ErrorMessage::GetInstance() != 0) {
+    if (ErrorMessage::Order() != 0) {
         char text[0x100];
         sprintf(text, "SoundError: %s [%s]", GetResultName(result), name);
-        ErrorMessage::GetInstance()->AddError(text);
+        ErrorMessage::Order()->AddError(text);
     }
 }
 
@@ -55,11 +55,11 @@ inline Matrix3x4 LookAtMatrix(const Vector3& position, const Vector3& target, co
 }  // namespace
 
 Sound3dListener::Sound3dListener() : mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f) {
-    AudioDevice::GetInstance()->m3dManager.AddListener(&mListener);
+    AudioDevice::Order()->m3dManager.AddListener(&mListener);
 }
 
 Sound3dListener::~Sound3dListener() {
-    AudioDevice::GetInstance()->m3dManager.RemoveListener(&mListener);
+    AudioDevice::Order()->m3dManager.RemoveListener(&mListener);
 }
 
 void Sound3dListener::Update(const Vector3& position, const Vector3& rotation) {
@@ -72,13 +72,13 @@ void Sound3dListener::Update(const Vector3& position, const Vector3& rotation) {
     mListener.SetMatrix((const nw4r::math::MTX34&)matrix);
 }
 
-inline Sound3dActor::Sound3dActor() : mActor(AudioDevice::GetInstance()->mPlayer, AudioDevice::GetInstance()->m3dManager) {}
+inline Sound3dActor::Sound3dActor() : mActor(AudioDevice::Order()->mPlayer, AudioDevice::Order()->m3dManager) {}
 
 Sound3dActor::~Sound3dActor() {}
 
 inline nw4r::snd::SoundStartable::StartResult Sound3dActor::StartSound(nw4r::snd::SoundHandle* handle,
                                                                        unsigned int sound) {
-    AudioDevice::GetInstance()->fn_80049E3C(sound);
+    AudioDevice::Order()->fn_80049E3C(sound);
     nw4r::snd::SoundStartable::StartInfo info;
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
@@ -91,7 +91,7 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::StartSound(nw4r::snd
 
 inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::snd::SoundHandle* handle,
                                                                          unsigned int sound) {
-    AudioDevice::GetInstance()->fn_80049E3C(sound);
+    AudioDevice::Order()->fn_80049E3C(sound);
     nw4r::snd::SoundStartable::StartInfo info;
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
@@ -138,7 +138,7 @@ void SoundCore::fn_800C82FC() {
 }
 
 void SoundCore::fn_800C8780(const char* name) {
-    unsigned int sound = AudioDevice::GetInstance()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
     if (sound != 0) {
         nw4r::snd::SoundStartable::StartInfo info;
         info.enableFlag = 0;
@@ -147,10 +147,10 @@ void SoundCore::fn_800C8780(const char* name) {
         info.startOffset = GetStartOffset();
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
-        AudioDevice::GetInstance()->fn_80049E3C(sound);
-        mUnk90 = AudioDevice::GetInstance()->fn_80049AE4(&mHandle, sound, &info);
+        AudioDevice::Order()->fn_80049E3C(sound);
+        mUnk90 = AudioDevice::Order()->fn_80049AE4(&mHandle, sound, &info);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -163,7 +163,7 @@ void SoundCore::fn_800C8780(const char* name) {
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->fn_80049B2C(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -172,13 +172,13 @@ void SoundCore::fn_800C8780(const char* name) {
 }
 
 void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
-    unsigned int sound = AudioDevice::GetInstance()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
     if (sound != 0) {
         fn_800CA7E8(position);
         mActor.mStartOffset = mStartOffset;
         mUnk90 = mActor.StartSound(&mHandle, sound);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -192,7 +192,7 @@ void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= 2;
-        if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->fn_80049B2C(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -208,10 +208,10 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
-    AudioDevice::GetInstance()->fn_80049E3C(sound);
-    mUnk90 = AudioDevice::GetInstance()->fn_80049AE4(&mHandle, sound, &info);
+    AudioDevice::Order()->fn_80049E3C(sound);
+    mUnk90 = AudioDevice::Order()->fn_80049AE4(&mHandle, sound, &info);
     if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+        AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -224,13 +224,13 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
-    if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+    if (AudioDevice::Order()->fn_80049B2C(sound)) {
         mFlags |= 8;
     }
 }
 
 void SoundCore::PrepareSound(const char* name) {
-    unsigned int sound = AudioDevice::GetInstance()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
     if (sound != 0) {
         nw4r::snd::SoundStartable::StartInfo info;
         info.enableFlag = 0;
@@ -239,10 +239,10 @@ void SoundCore::PrepareSound(const char* name) {
         info.startOffset = GetStartOffset();
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
-        AudioDevice::GetInstance()->fn_80049E3C(sound);
-        mUnk90 = AudioDevice::GetInstance()->fn_80049B08(&mHandle, sound, &info);
+        AudioDevice::Order()->fn_80049E3C(sound);
+        mUnk90 = AudioDevice::Order()->fn_80049B08(&mHandle, sound, &info);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -255,7 +255,7 @@ void SoundCore::PrepareSound(const char* name) {
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->fn_80049B2C(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -264,13 +264,13 @@ void SoundCore::PrepareSound(const char* name) {
 }
 
 void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
-    unsigned int sound = AudioDevice::GetInstance()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
     if (sound != 0) {
         fn_800CA7E8(position);
         mActor.mStartOffset = mStartOffset;
         mUnk90 = mActor.PrepareSound(&mHandle, sound);
         if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -284,7 +284,7 @@ void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= 2;
-        if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->fn_80049B2C(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -300,10 +300,10 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
-    AudioDevice::GetInstance()->fn_80049E3C(sound);
-    mUnk90 = AudioDevice::GetInstance()->fn_80049B08(&mHandle, sound, &info);
+    AudioDevice::Order()->fn_80049E3C(sound);
+    mUnk90 = AudioDevice::Order()->fn_80049B08(&mHandle, sound, &info);
     if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::GetInstance()->GetSoundName(sound));
+        AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -316,7 +316,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
-    if (AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+    if (AudioDevice::Order()->fn_80049B2C(sound)) {
         mFlags |= 8;
     }
 }
@@ -453,7 +453,7 @@ void SoundCore::fn_800CA7E8(const Vector3& position) {
 }
 
 const char* SoundCore::GetName() const {
-    return AudioDevice::GetInstance()->GetSoundName(mSoundId);
+    return AudioDevice::Order()->GetSoundName(mSoundId);
 }
 
 float SoundCore::fn_800CA844() const {

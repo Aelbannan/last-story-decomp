@@ -22,8 +22,8 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     param.mTarget.Set(0.0f, 10.0f, 5.0f);
     param.mAngleOfView = (float)M_PI / 4.0f;
     param.mPlayerOffset = 1;
-    GameTask::GetInstance()->mCamera.mFixProgramParam = param;
-    GameTask::GetInstance()->mCamera.SetMode(GameCamera::MODE_18);
+    GameTask::Order()->mCamera.mFixProgramParam = param;
+    GameTask::Order()->mCamera.SetMode(GameCamera::MODE_18);
 }
 
 int ControlBreakOpen::VFunc01() {

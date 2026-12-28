@@ -71,7 +71,7 @@ void CrossbowMenuTask::fn_801E9544() {
     if (arrowSet == 0 || arrowSet->mUnk04.size() == 0) {
         mItemIds.push_back(mUnk158);
         for (int i = 0; i < db::GetSkillNum(); i++) {
-            int itemId = Inventory::GetInstance()->fn_804446BC(5, db::GetSkillList()[i].mId);
+            int itemId = Inventory::Order()->fn_804446BC(5, db::GetSkillList()[i].mId);
             if (itemId != 0 && itemId != mUnk158) {
                 mItemIds.push_back(itemId);
                 mUnk160 = 0;
@@ -202,7 +202,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         atn::swprintf(nameBuf, L"%s", item->mName);
     }
     if (lbl_8087F610 != 0 && item->mId == 101) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
         if (player->mParam->mUnk11C == 3 || player->mCharaId == 700018) {
             const db::Skill* skill = db::GetSkill(player->mStatus.mUnk2CC[0].mUnk00[0]);

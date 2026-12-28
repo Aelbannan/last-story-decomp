@@ -144,7 +144,7 @@ void MotionObject::LoopExecute() {
     if (model != 0 && PlayerManager::instance_ != 0 && colli.mUnk00 != 0 && mUnk22A4[mState] != 0 &&
         model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
         atn::ColliSegment line;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::Vector3 pos = player->mPosition;
             line.mStart = pos;
             line.mEnd = pos;

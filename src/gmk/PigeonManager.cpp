@@ -157,7 +157,7 @@ void PigeonManager::Unit::fn_804050C0() {
             break;
         }
     }
-    fn_80405A14(PlayerManager::instance_->GetHead());
+    fn_80405A14(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk424 = false;
         if (rand() % 2 == 0) {
@@ -201,7 +201,7 @@ void PigeonManager::Unit::fn_804052EC() {
             mPosition = mUnk3F8;
         }
     }
-    fn_80405A14(PlayerManager::instance_->GetHead());
+    fn_80405A14(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk424 = false;
         if (rand() % 2 == 0) {
@@ -366,7 +366,7 @@ void PigeonManager::LoopExecute() {
             }
         }
         if (PlayerManager::instance_ != 0) {
-            float distance = (PlayerManager::instance_->GetHead()->mPosition - mPosition).fn_8000D3A4() - mArea.mRadius;
+            float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4() - mArea.mRadius;
             if (activeNum >= 2) {
                 if (distance < 50.0f) {
                     if (mSound.GetCore() == 0) {
@@ -384,7 +384,7 @@ void PigeonManager::LoopExecute() {
         Reset();
         mState2 = STATE_ACTIVE;
     }
-    float distance = (PlayerManager::instance_->GetHead()->mPosition - mArea.mCenter).fn_8000D3A4();
+    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).fn_8000D3A4();
     switch (mState2) {
     case STATE_ACTIVE:
         if (distance > 500.0f) {

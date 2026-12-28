@@ -141,7 +141,7 @@ bool HealPoint::Slot22() {
 
 inline void HealPoint::StartSkillEffect() {
     if (Slot22() && mUnk55C == 0) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && mSkill != 0 && SkillEffectManager::instance_ != 0) {
             mUnk55C = SkillEffectManager::instance_->fn_8059B670(
                 mSkill, player, player, mPosition, mRotation, 1.0f,

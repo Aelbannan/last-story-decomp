@@ -153,14 +153,14 @@ int PostFxGodRay::fn_800AEF4C() const {
 }
 
 void PostFxGodRay::fn_800AEF68() {
-    RenderManager* render = RenderManager::GetInstance();
-    mSettings = &RenderConfig::GetInstance()->GetGodRay();
+    RenderManager* render = RenderManager::Order();
+    mSettings = &RenderConfig::Order()->GetGodRay();
     const Scene* scene = render->fn_800C1424();
     if (scene->mUnk194 != 0) {
         mSettings = &scene->mGodRay;
     }
-    float width = GraphicsDevice::GetInstance()->GetWidth();
-    float height = GraphicsDevice::GetInstance()->GetHeight();
+    float width = GraphicsDevice::Order()->GetWidth();
+    float height = GraphicsDevice::Order()->GetHeight();
     const RenderConfig::GodRay* settings = mSettings;
     switch (settings->mUnk18) {
     case 0: {
@@ -171,21 +171,21 @@ void PostFxGodRay::fn_800AEF68() {
             if (direction.IsZero()) {
                 direction = Vector3(0.0f, 1.0f, 0.0f);
             }
-            position = RenderManager::GetInstance()->GetCamera().GetPosition() + direction.GetNormalize() * 800.0f;
+            position = RenderManager::Order()->GetCamera().GetPosition() + direction.GetNormalize() * 800.0f;
         }
         Sphere sphere;
         sphere.mCenter = position;
         sphere.mRadius = settings->mUnk44;
-        Vector3 screen = RenderManager::GetInstance()->GetScreenPosition(position);
+        Vector3 screen = RenderManager::Order()->GetScreenPosition(position);
         Vector2 screenPosition;
         screenPosition.x = screen.x / width;
         screenPosition.y = screen.y / height;
         mPosition = screenPosition;
         Vector3 toLight;
-        toLight = position - RenderManager::GetInstance()->GetCamera().GetPosition();
+        toLight = position - RenderManager::Order()->GetCamera().GetPosition();
         toLight.fn_800F7FF0();
         Vector3 view;
-        view = RenderManager::GetInstance()->GetCamera().GetDirection();
+        view = RenderManager::Order()->GetCamera().GetDirection();
         view.fn_800F7FF0();
         float dot = toLight.fn_801A03E8(view);
         if (dot < 0.01) {
@@ -209,7 +209,7 @@ void PostFxGodRay::fn_800AEF68() {
             direction = Vector3(0.0f, 1.0f, 0.0f);
         }
         direction.fn_800F7FF0();
-        Matrix3x4 matrix = GetRotationMatrix(RenderManager::GetInstance()->GetCamera().mViewMtx);
+        Matrix3x4 matrix = GetRotationMatrix(RenderManager::Order()->GetCamera().mViewMtx);
         PSMTXInverse(matrix.m, matrix.m);
         matrix.fn_80551E98();
         Vector3 view = matrix * direction;
@@ -238,8 +238,8 @@ void PostFxGodRay::Render(RenderManager* render) {
         return;
     }
     GXInvalidateTexAll();
-    int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
-    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+    int screenWidth = GraphicsDevice::Order()->GetWidth();
+    int screenHeight = GraphicsDevice::Order()->GetHeight();
     unsigned char* buffer0;
     int width = screenWidth >> settings->mUnk08;
     int height = screenHeight >> settings->mUnk08;

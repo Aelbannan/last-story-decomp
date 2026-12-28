@@ -94,10 +94,10 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mDispLocId(0),
       mUnk12AC(0),
       mUnk12D0(0.0f),
-      mUnk12D4(lbl_807C7030),
-      mUnk12E0(lbl_807C7030),
-      mUnk12EC(lbl_807C7030),
-      mUnk12F8(lbl_807C7030),
+      mUnk12D4(atn::constant::VEC3_ZERO),
+      mUnk12E0(atn::constant::VEC3_ZERO),
+      mUnk12EC(atn::constant::VEC3_ZERO),
+      mUnk12F8(atn::constant::VEC3_ZERO),
       mUnk1304(1),
       mUnk1308(0),
       mUnk133C(0),
@@ -112,8 +112,8 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mUnk134C.fn_80470364("/preload/camp.pk", 0, 0, 1);
     sFontConfs.clear();
     mUnk1344.VFunc01("database/camp/camp_font_conf.csv");
-    mUnk6C.SetAspectRate(atn::GraphicsDevice::GetInstance()->GetAspect());
-    if (atn::GraphicsDevice::GetInstance()->GetAspect() < 1.5f) {
+    mUnk6C.SetAspectRate(atn::GraphicsDevice::Order()->GetAspect());
+    if (atn::GraphicsDevice::Order()->GetAspect() < 1.5f) {
         mUnk136C = 1;
         mUnk6C.SetAspectRate(4.0f / 3.0f);
     }
@@ -150,7 +150,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
 NewCampTask::~NewCampTask() {}
 
 bool NewCampTask::Query() {
-    atn::Loader::GetInstance()->SetNowLoading(0);
+    atn::Loader::Order()->SetNowLoading(0);
     if (mUnk60 == 0) {
         mUnk60 = 1;
     } else if (mUnk60 == 1) {
@@ -175,9 +175,9 @@ bool NewCampTask::Query() {
             mUnk11E8->VFunc05(mUnk460);
             mUnk11E8->SetTaskPause(0);
             fn_8052DEF0(0);
-            atn::RenderConfig::GetInstance()->GetGamma().mEnabled = 0;
+            atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
             mUnk468.fn_8052E1A4();
-            atn::RenderConfig::GetInstance()->ResetEffects();
+            atn::RenderConfig::Order()->ResetEffects();
             fn_805303D4();
             fn_805305D4();
 
@@ -323,56 +323,56 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk1268.clear();
     Member member;
     member.mPlayerType = 0;
-    member.mChara = PlayerManager::GetInstance()->fn_8054A340(member.mPlayerType);
+    member.mChara = PlayerManager::Order()->fn_8054A340(member.mPlayerType);
     mUnk1224.push_back(member);
     mUnk1268.push_back(member);
 
-    const db::MemberTable* party = db::GetMember(GameTask::GetInstance()->GetSceneNo());
+    const db::MemberTable* party = db::GetMember(GameTask::Order()->GetSceneNo());
     if (party != 0) {
         for (unsigned int i = 1; i < Inventory::PARTY_MAX; i++) {
             int isAway = 0;
             switch (i) {
                 case 0:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(292);
+                    isAway = GameTask::Order()->GetGlobalFlag(292);
                     break;
                 case 1:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(293);
-                    if (GameTask::GetInstance()->GetSceneNo() <= 109000 &&
-                        GameTask::GetInstance()->GetGlobalFlag(1892) < 1) {
+                    isAway = GameTask::Order()->GetGlobalFlag(293);
+                    if (GameTask::Order()->GetSceneNo() <= 109000 &&
+                        GameTask::Order()->GetGlobalFlag(1892) < 1) {
                         isAway = 1;
                     }
                     break;
                 case 2:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(294);
+                    isAway = GameTask::Order()->GetGlobalFlag(294);
                     break;
                 case 3:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(295);
+                    isAway = GameTask::Order()->GetGlobalFlag(295);
                     break;
                 case 4:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(296);
+                    isAway = GameTask::Order()->GetGlobalFlag(296);
                     break;
                 case 5:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(298);
+                    isAway = GameTask::Order()->GetGlobalFlag(298);
                     break;
                 case 6:
-                    isAway = GameTask::GetInstance()->GetGlobalFlag(297);
+                    isAway = GameTask::Order()->GetGlobalFlag(297);
                     break;
             }
             if (party->mCampMembers[i] && isAway == 0) {
                 member.mPlayerType = i;
-                CharaTask* chara = PlayerManager::GetInstance()->FindByKey(i);
+                CharaTask* chara = PlayerManager::Order()->FindByKey(i);
                 if (chara == 0) {
                     int charaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
-                    for (NpcTask* npc = NpcManager::GetInstance()->GetHead(); npc != 0; npc = npc->GetNext()) {
+                    for (NpcTask* npc = NpcManager::GetInstance()->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
                         if (charaId == npc->GetCharaId() && npc->IsQueriedTask() && !npc->IsFreezeTask()) {
                             chara = npc;
                             break;
                         }
                     }
                 } else {
-                    Inventory::GetInstance()->GetStatus(member.mPlayerType).fn_8052C668(*chara->GetStatus());
-                    Inventory::GetInstance()->GetStatus(member.mPlayerType).SetOwner(0);
-                    Inventory::GetInstance()->GetStatus(member.mPlayerType).ClearUnk380();
+                    Inventory::Order()->GetStatus(member.mPlayerType).fn_8052C668(*chara->GetStatus());
+                    Inventory::Order()->GetStatus(member.mPlayerType).SetOwner(0);
+                    Inventory::Order()->GetStatus(member.mPlayerType).ClearUnk380();
                 }
                 if (chara != 0 && (!chara->IsQueriedTask() || chara->IsFreezeTask())) {
                     chara = 0;
@@ -386,8 +386,8 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
         }
     }
 
-    if (GameTask::GetInstance() != 0) {
-        GameTask::GetInstance()->StartFadeCapture(0xFFFFFFFF, 0, 0, 0, 10);
+    if (GameTask::Order() != 0) {
+        GameTask::Order()->StartFadeCapture(0xFFFFFFFF, 0, 0, 0, 10);
     }
     mUnk48 = option;
     mUnk11D0->VFunc07();
@@ -410,12 +410,12 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk6C.SetTarget(mUnk1208 + offset);
     mUnk6C.SetAngleOfView(mCamAng);
     mUnk6C.CalcMatrix();
-    atn::RenderManager::GetInstance()->SetCamera(mUnk6C);
+    atn::RenderManager::Order()->SetCamera(mUnk6C);
     mUnk260 = mUnk6C;
-    atn::RenderManager::GetInstance()->fn_8052C6C4();
-    atn::RenderManager::GetInstance()->SetUnk558(mUnk260);
+    atn::RenderManager::Order()->fn_8052C6C4();
+    atn::RenderManager::Order()->SetUnk558(mUnk260);
     mUnk1310.mEnabled = 1;
-    atn::RenderConfig::GetInstance()->SetUnk374(mUnk1310);
+    atn::RenderConfig::Order()->SetUnk374(mUnk1310);
     if (mUnk48.mUnk00 != 0) {
         fn_8052DEF0(mUnk48.mUnk00);
     } else {
@@ -481,11 +481,11 @@ void NewCampTask::fn_8052D46C() {
     direction += camera.GetPosition();
     camera.SetTarget(direction);
     camera.CalcMatrix();
-    atn::RenderManager::GetInstance()->SetUnk558(camera);
+    atn::RenderManager::Order()->SetUnk558(camera);
 
-    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::GetInstance()->GetMotionBlur();
+    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
     effect.mUnk00 = 0;
-    atn::RenderConfig::GetInstance()->SetMotionBlur(effect);
+    atn::RenderConfig::Order()->SetMotionBlur(effect);
 
     atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     atn::Pad* pad = atn::Pad::GetInstance();
@@ -503,8 +503,8 @@ void NewCampTask::fn_8052D46C() {
             mUnk12F8 = atn::Lerp(mUnk12F8, mUnk12E0, 0.3f);
         }
         if (mUnk11F8 == 0) {
-            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : lbl_807C7030;
-            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : lbl_807C7030;
+            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : atn::constant::VEC3_ZERO;
+            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : atn::constant::VEC3_ZERO;
             mUnk6C.SetPosition(mUnk11FC + mUnk12EC + offset + pageOffset);
             mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + pageOffset);
         } else if (mUnk11F8 == 1 && mUnk454 != 0) {
@@ -512,10 +512,10 @@ void NewCampTask::fn_8052D46C() {
             atn::XSCameraAnimation* anim = mUnk454->GetInstance(0);
             mUnk11FC = anim->GetPosition(mUnk458);
             mUnk1208 = anim->GetTarget(mUnk458);
-            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : lbl_807C7030;
-            atn::Vector3 lastOffset = mUnk136C != 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk64() : lbl_807C7030;
-            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : lbl_807C7030;
-            lastOffset += mUnk136C == 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk70() : lbl_807C7030;
+            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : atn::constant::VEC3_ZERO;
+            atn::Vector3 lastOffset = mUnk136C != 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk64() : atn::constant::VEC3_ZERO;
+            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : atn::constant::VEC3_ZERO;
+            lastOffset += mUnk136C == 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk70() : atn::constant::VEC3_ZERO;
             atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mUnk458 / anim->GetEndFrame());
             mUnk6C.SetPosition(mUnk11FC + mUnk12EC + offset + moveOffset);
             mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + moveOffset);
@@ -533,9 +533,9 @@ void NewCampTask::fn_8052D46C() {
                 }
             }
             if (isMoving) {
-                atn::RenderConfig::MotionBlur effect = atn::RenderConfig::GetInstance()->GetMotionBlur();
+                atn::RenderConfig::MotionBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
                 effect.mUnk00 = 0;
-                atn::RenderConfig::GetInstance()->SetMotionBlur(effect);
+                atn::RenderConfig::Order()->SetMotionBlur(effect);
             }
         }
     }
@@ -545,7 +545,7 @@ void NewCampTask::fn_8052D46C() {
     }
     mUnk6C.SetAngleOfView(mCamAng);
     mUnk6C.CalcMatrix();
-    atn::RenderManager::GetInstance()->SetCamera(mUnk6C);
+    atn::RenderManager::Order()->SetCamera(mUnk6C);
 }
 
 void NewCampTask::fn_8052DEF0(int page) {
@@ -618,14 +618,14 @@ void NewCampTask::fn_8052DEF0(int page) {
 }
 
 void NewCampTask::Unk468::fn_8052E1A4() {
-    mScene = *atn::RenderManager::GetInstance()->fn_800C16B4();
-    mCamera = atn::RenderManager::GetInstance()->mCamera;
-    mShadow = atn::RenderConfig::GetInstance()->mShadow;
-    mClearColor = atn::RenderConfig::GetInstance()->mClearColor;
-    mBloom = atn::RenderConfig::GetInstance()->mBloom;
-    mDof = atn::RenderConfig::GetInstance()->mDof;
-    mColorMatrix = atn::RenderConfig::GetInstance()->GetColorMatrix();
-    mGamma = atn::RenderConfig::GetInstance()->mGamma;
+    mScene = *atn::RenderManager::Order()->fn_800C16B4();
+    mCamera = atn::RenderManager::Order()->mCamera;
+    mShadow = atn::RenderConfig::Order()->mShadow;
+    mClearColor = atn::RenderConfig::Order()->mClearColor;
+    mBloom = atn::RenderConfig::Order()->mBloom;
+    mDof = atn::RenderConfig::Order()->mDof;
+    mColorMatrix = atn::RenderConfig::Order()->GetColorMatrix();
+    mGamma = atn::RenderConfig::Order()->mGamma;
 }
 
 void NewCampTask::Unk468::fn_8052FA48() {
@@ -649,10 +649,10 @@ void NewCampTask::fn_80530178() {
     mFreeCamera = 0;
     mDispLocId = 0;
     mUnk11F0 = 0;
-    mUnk12EC = lbl_807C7030;
-    mUnk12F8 = lbl_807C7030;
-    mUnk12D4 = lbl_807C7030;
-    mUnk12E0 = lbl_807C7030;
+    mUnk12EC = atn::constant::VEC3_ZERO;
+    mUnk12F8 = atn::constant::VEC3_ZERO;
+    mUnk12D4 = atn::constant::VEC3_ZERO;
+    mUnk12E0 = atn::constant::VEC3_ZERO;
     atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     mUnk6C.SetPosition(mUnk11FC + offset);
     mUnk6C.SetTarget(mUnk1208 + offset);

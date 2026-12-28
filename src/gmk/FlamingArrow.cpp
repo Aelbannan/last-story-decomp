@@ -25,7 +25,7 @@ namespace gmk {
 
 template <typename T>
 void fn_80417F40(atn::static_vector<CharaTask*, 16>& charas, T* manager) {
-    for (typename T::Chara* chara = manager->GetHead(); chara != 0; chara = chara->GetNext()) {
+    for (typename T::Chara* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsAlive()) {
             charas.push_back(chara);
             if (charas.size() >= 16) {
@@ -137,7 +137,7 @@ void FlamingArrow::LoopExecute() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mUnk3D0 == 1) {
-            mArrows[i].mUnk3E0.y += Config::GetInstance()->GetGravity();
+            mArrows[i].mUnk3E0.y += Config::Order()->GetGravity();
             atn::Vector3 start(mArrows[i].mUnk3D4);
             atn::Vector3 end(mArrows[i].mUnk3D4 + mArrows[i].mUnk3E0);
             atn::ColliEntry entry;
@@ -165,8 +165,8 @@ void FlamingArrow::LoopExecute() {
                     "SE_DG013_001_3",
                 };
                 atn::SoundHandle se = atn::SE::Play(sUnk80752F18[rand() % 3], mArrows[i].mUnk3D4, 1.0f, 0, -1);
-                if (atn::SoundManager::GetInstance() != 0) {
-                    se.SetPitch(atn::SoundManager::GetInstance()->GetRandomPitch(), 0);
+                if (atn::SoundManager::Order() != 0) {
+                    se.SetPitch(atn::SoundManager::Order()->GetRandomPitch(), 0);
                 }
             } else {
                 mArrows[i].mUnk3D4 = end;
@@ -204,16 +204,16 @@ void FlamingArrow::LoopExecute() {
         return;
     }
     const db::Skill* skill = db::GetSkill(mPoint->mIntParams[0]);
-    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mPoint->mIntParams[1]);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mPoint->mIntParams[1]);
     atn::Vector3 target;
     if (point != 0) {
         target = point->mPosition;
     } else {
         atn::static_vector<CharaTask*, 16> charas;
         if (mPoint->mIntParams[3] == 2) {
-            fn_80417F40(charas, EnemyManager::GetInstance());
+            fn_80417F40(charas, EnemyManager::Order());
         } else {
-            fn_80417F40(charas, PlayerManager::GetInstance());
+            fn_80417F40(charas, PlayerManager::Order());
         }
         if (charas.empty()) {
             return;
@@ -230,7 +230,7 @@ void FlamingArrow::LoopExecute() {
         direction.y = 0.0f;
         float time = direction.fn_8000D3A4() / speed;
         float height = mPoint->mPosition.y - target.y;
-        float y = time * (-0.5f * Config::GetInstance()->GetGravity()) - height / time;
+        float y = time * (-0.5f * Config::Order()->GetGravity()) - height / time;
         direction.fn_800F7FF0();
         direction *= speed;
         direction.y = y;

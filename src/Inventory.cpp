@@ -23,7 +23,7 @@
 #include "db/InitSetting.h"
 #include "db/ItemRare.h"
 #include "db/MapTable.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 
 // Item ids with their own rules. The names are descriptive.
 enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009, REWARD_MAX = 99999, MONEY_MAX = 999999 };
@@ -259,19 +259,19 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
 
 int Inventory::fn_80444020(int treasureId, int showMessage, int index, const PlayerTask* player, int force,
                            int* itemId, int* num, int* success) {
-    const TreasureTable* table = db::GetTreasureTable(treasureId);
-    if (table == 0) {
+    const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(treasureId);
+    if (boxParam == 0) {
         return 0;
     }
     int no;
     if (index < 0) {
         const Inventory* inventory = instance_;
-        no = fn_8021E5A4(table, inventory != 0 ? inventory->GetTreasureBoxItemPatternFlag() : 0);
+        no = boxParam->CalcPatternIndex(inventory != 0 ? inventory->GetTreasureBoxItemPatternFlag() : 0);
     } else {
         no = index;
     }
     if (no >= 0) {
-        const TreasureItem& treasure = table->mItems[no];
+        const TreasureItem& treasure = boxParam->mItems[no];
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {
@@ -281,11 +281,11 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                 int itemNum = treasure.mUnk04;
                 if (item->mUnkC0 == 3 || (item->mUnkAC & 0x100) == 0x100) {
                     // A trap: its skill hits the first player.
-                    PlayerTask* target = PlayerManager::instance_->GetHead();
+                    PlayerTask* target = PlayerManager::instance_->GetCharaTop();
                     const db::Skill* skill = item->mUnkC4 > 0 ? db::GetSkill(item->mUnkC4) : 0;
                     if (target != 0 && skill != 0) {
-                        DamageResult result;
-                        fn_8003EA3C(&result, skill, target, target, 0, &lbl_807C6B90, 0, 0);
+                        Battle::ApplyResult result;
+                        Battle::ApplySkillChara(&result, skill, target, target, 0, Battle::gNullFactor, 0, 0);
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 && (skill->mUnkAC & 0x80000) != 0x80000 &&
                             (lbl_8087F610 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
@@ -533,7 +533,7 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     int level = 0;
     int chapter = 0;
     if (player == 0) {
-        player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     }
     if (player != 0) {
         level = player->mStatus.mUnk28.mUnk78;
@@ -1103,7 +1103,7 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
     CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
     status->fn_801342D0(item, kind);
     status->CalcBaseParam();
-    if (GameTask::instance_ == 0 || !GameTask::instance_->fn_80375184()) {
+    if (GameTask::instance_ == 0 || !GameTask::instance_->IsBattle()) {
         status->ResetHpMp();
     }
 }
@@ -1186,7 +1186,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
     atn::static_vector<Unk6020, 8> members;
     members.clear();
     Unk6020 member;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkA() && !player->IsUnkJ() && player->mUnkC54 != 0 && player->fn_8016E484() &&
             !members.full()) {
             member.mPlayer = player;
@@ -1369,7 +1369,7 @@ int Inventory::fn_8044D530(int index) const {
     return mUnkDB2C[index];
 }
 
-int Inventory::fn_8044D560() const {
+int Inventory::GetAppraiseNum() {
     return mUnkDB2C.size();
 }
 

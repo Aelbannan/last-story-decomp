@@ -301,90 +301,90 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
         if (packet->mCondition80000 && !chara->mStatus.fn_8013A16C(0x80000)) {
             chara->mStatus.fn_80133130(0x80000, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107E58(chara->GetModel());
-                BattleTask* battle = BattleTask::GetInstance();
+                BattleTask::Order()->fn_80107E58(chara->GetModel());
+                BattleTask* battle = BattleTask::Order();
                 atn::Vector3 offset = chara->GetConditionEffOffset();
                 battle->fn_80107DA4(chara->GetModel(), chara->GetModel(), offset, chara->GetConditionEffScale());
             }
         } else if (!packet->mCondition80000 && chara->mStatus.fn_8013A16C(0x80000)) {
             chara->mStatus.ClearCondition(0x80000);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107E58(chara->GetModel());
+                BattleTask::Order()->fn_80107E58(chara->GetModel());
             }
         }
         if (packet->mCondition4 && !chara->mStatus.fn_8013A16C(4)) {
             chara->mStatus.fn_80133130(4, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107D94(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107CEC(chara->GetModel(), chara->GetModel(), chara->GetConditionEffScale());
+                BattleTask::Order()->fn_80107D94(chara->GetModel());
+                BattleTask::Order()->fn_80107CEC(chara->GetModel(), chara->GetModel(), chara->GetConditionEffScale());
             }
         } else if (!packet->mCondition4 && chara->mStatus.fn_8013A16C(4)) {
             chara->mStatus.ClearCondition(4);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107D94(chara->GetModel());
+                BattleTask::Order()->fn_80107D94(chara->GetModel());
             }
         }
         if (packet->mCondition2000000 && !chara->mStatus.fn_8013A16C(0x2000000)) {
             chara->mStatus.fn_80133130(0x2000000, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107FC8(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107F20(chara->GetModel(), chara->GetModel(), chara->GetConditionEffScale());
+                BattleTask::Order()->fn_80107FC8(chara->GetModel());
+                BattleTask::Order()->fn_80107F20(chara->GetModel(), chara->GetModel(), chara->GetConditionEffScale());
             }
         } else if (!packet->mCondition2000000 && chara->mStatus.fn_8013A16C(0x2000000)) {
             chara->mStatus.ClearCondition(0x2000000);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107FC8(chara->GetModel());
+                BattleTask::Order()->fn_80107FC8(chara->GetModel());
             }
         }
         if (packet->mCondition400000 && !chara->mStatus.fn_8013A16C(0x400000)) {
             chara->mStatus.fn_80133130(0x400000, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107F10(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107E68(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->fn_80107F10(chara->GetModel());
+                BattleTask::Order()->fn_80107E68(chara->GetModel(), chara->GetModel());
             }
         } else if (!packet->mCondition400000 && chara->mStatus.fn_8013A16C(0x400000)) {
             chara->mStatus.ClearCondition(0x400000);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107F10(chara->GetModel());
+                BattleTask::Order()->fn_80107F10(chara->GetModel());
             }
         }
         if (packet->mCondition1 && !chara->mStatus.fn_8013A16C(1)) {
             chara->mStatus.fn_80133130(1, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_801079B0(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107908(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->fn_801079B0(chara->GetModel());
+                BattleTask::Order()->fn_80107908(chara->GetModel(), chara->GetModel());
             }
         } else if (!packet->mCondition1 && chara->mStatus.fn_8013A16C(1)) {
             chara->mStatus.ClearCondition(1);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_801079B0(chara->GetModel());
+                BattleTask::Order()->fn_801079B0(chara->GetModel());
             }
         }
         if (packet->mCondition8000 && !chara->mStatus.fn_8013A16C(0x8000)) {
             chara->mStatus.fn_80133130(0x8000, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107BD8(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107380(chara);
-                BattleTask::GetInstance()->fn_80107B30(chara->GetModel(), chara->GetModel());
-                BattleTask::GetInstance()->fn_80107274(chara);
+                BattleTask::Order()->fn_80107BD8(chara->GetModel());
+                BattleTask::Order()->fn_80107380(chara);
+                BattleTask::Order()->fn_80107B30(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->fn_80107274(chara);
             }
         } else if (!packet->mCondition8000 && chara->mStatus.fn_8013A16C(0x8000)) {
             chara->mStatus.ClearCondition(0x8000);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107BD8(chara->GetModel());
-                BattleTask::GetInstance()->fn_80107380(chara);
+                BattleTask::Order()->fn_80107BD8(chara->GetModel());
+                BattleTask::Order()->fn_80107380(chara);
             }
         }
         if (packet->mCondition80 && !chara->mStatus.fn_8013A16C(0x80)) {
             chara->mStatus.fn_80133130(0x80, 100000, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107798(chara->GetModel(), 1);
-                BattleTask::GetInstance()->fn_801076D0(chara->GetModel(), chara->GetModel());
+                BattleTask::Order()->fn_80107798(chara->GetModel(), 1);
+                BattleTask::Order()->fn_801076D0(chara->GetModel(), chara->GetModel());
             }
         } else if (!packet->mCondition80 && chara->mStatus.fn_8013A16C(0x80)) {
             chara->mStatus.ClearCondition(0x80);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80107798(chara->GetModel(), 1);
+                BattleTask::Order()->fn_80107798(chara->GetModel(), 1);
             }
         }
     } else {
@@ -435,8 +435,8 @@ void fn_804D00B8(int flag, int value) {
 }
 
 bool fn_804D00DC(unsigned short key) {
-    if (atn::Keyboard::GetInstance() != 0) {
-        return atn::Keyboard::GetInstance()->On(atn::Keyboard::PORT_0, key);
+    if (atn::Keyboard::Order() != 0) {
+        return atn::Keyboard::Order()->On(atn::Keyboard::PORT_0, key);
     }
     return false;
 }
@@ -494,10 +494,10 @@ void fn_804D0164() {
     matrix.mRow[1].Set(0.1f, 0.9f, 0.1f, 0.0f);
     matrix.mRow[2].Set(0.1f, 0.1f, 0.9f, 0.0f);
     matrix.mRow[3].Set(0.0f, 0.0f, 0.0f, 0.0f);
-    atn::RenderConfig::GetInstance()->SetColorMatrix(matrix);
-    atn::RenderConfig::GetInstance()->mDof.mEnabled = 0;
-    atn::RenderConfig::GetInstance()->mBloom.mEnabled = 0;
-    fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));
+    atn::RenderConfig::Order()->SetColorMatrix(matrix);
+    atn::RenderConfig::Order()->mDof.mEnabled = 0;
+    atn::RenderConfig::Order()->mBloom.mEnabled = 0;
+    fn_804D0304(atn::RenderConfig::Order(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));
 }
 
 // Clear color of the renderer.
@@ -650,7 +650,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mUnk9770 = 0;
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[3] = {"GROUP_SYSTEM", "GROUP_PC001", "GROUP_MP_EM003"};
-    atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 3);
+    atn::AudioDevice::Order()->LoadBankStatic(groups, 3);
     if (GameBgm::instance_ == 0) {
         GameBgm::SetTask(this);
     }
@@ -690,8 +690,8 @@ static const int lbl_80759CA0[4] = {0, 1, 2};
 static const int lbl_80759CB0[] = {3, 4, 5, 6};
 
 Manager2::~Manager2() {
-    atn::AudioDevice::GetInstance()->ReleaseBankAll();
-    atn::AudioDevice::GetInstance()->ReleaseBankStatic();
+    atn::AudioDevice::Order()->ReleaseBankAll();
+    atn::AudioDevice::Order()->ReleaseBankStatic();
     atn::SoundManager::instance_->fn_800CE368();
     SetConfig::instance_->mUnk78.mUnk04 = 1;
     while (ManagerMP::Instance()->GetNetThread()->GetIdle() == 0) {
@@ -1079,7 +1079,7 @@ void Manager2::LoopExecute() {
         mState = 4;
         break;
     case 4:
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         if (ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) {
             mState = 5;
             SetUnk99BC(0);
@@ -1129,14 +1129,14 @@ void Manager2::LoopExecute() {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 0, 1, 0);
             }
         }
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         break;
     }
     case 7:
         if (D2AMpMenu::GetInstance()->GetUnkBC() == 7) {
             SetState(8);
         } else if (D2AMpMenu::GetInstance()->IsUnkBC14()) {
-            fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
+            fn_804D0304(atn::RenderConfig::Order(), atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
             DeleteTask();
         }
         break;
@@ -1422,7 +1422,7 @@ void Manager2::LoopExecute() {
             D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         if (fn_804DA2D4(0) == 1) {
-            atn::Loader::GetInstance()->SetNowLoading(0);
+            atn::Loader::Order()->SetNowLoading(0);
         }
         fn_804E9364();
         if (mRule.mUnk5AC != 0) {
@@ -1455,12 +1455,12 @@ void Manager2::LoopExecute() {
         break;
     }
     case 19:
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         fn_804E9364();
         if (!fn_804DF408()) {
             PlayerInfo* own = fn_804EB874();
             if (own != 0) {
-                own->mChara = PlayerManager::GetInstance()->fn_8000DCF4();
+                own->mChara = PlayerManager::Order()->GetLeader();
                 own->mChara->fn_804D63AC(1);
                 own->mLoaded = 1;
             }
@@ -1514,7 +1514,7 @@ void Manager2::LoopExecute() {
         }
         break;
     case 26:
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         D2AMpMenu::GetInstance()->fn_804AF520(15);
         fn_804E9364();
         fn_804E651C();
@@ -1531,7 +1531,7 @@ void Manager2::LoopExecute() {
         }
         break;
     case 27: {
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         fn_804E9364();
         if (IsUnk99B8Over() == 1) {
             fn_804FB474(158, 9);
@@ -1727,7 +1727,7 @@ void Manager2::LoopExecute() {
                 fn_804DA490(6);
                 mUnk9768 = 1;
             }
-            if (PlayerManager::GetInstance() != 0 && fn_804FB96C(PlayerManager::GetInstance()->fn_8000DCF4())) {
+            if (PlayerManager::Order() != 0 && fn_804FB96C(PlayerManager::Order()->GetLeader())) {
                 mUnk99F3 = 1;
             }
             break;
@@ -3334,7 +3334,7 @@ int Manager2::fn_804DE888() {
                     if ((player->mId & 0xF) == lbl_8087F628->GetMyId()) {
                         player->mChara->SetControlMode(2);
                         player->mChara->mActionMode = 0;
-                        player->mChara->fn_801546F4(0, lbl_807C7030, 0.0f);
+                        player->mChara->fn_801546F4(0, atn::constant::VEC3_ZERO, 0.0f);
                         player->mChara->fn_8015495C(0, 1, 1, 1);
                         player->mChara->mUnk12A7_04 = 0;
                     }
@@ -3800,8 +3800,8 @@ void Manager2::fn_804E4EB4() {
                 }
                 SendProtection(player, 1);
                 const db::Skill* skill = db::GetSkill(10001);
-                DamageResult result;
-                fn_8003EA3C(&result, skill, player->mChara, player->mChara, 0, &lbl_807C6B90, 0, 0);
+                Battle::ApplyResult result;
+                Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 player->mChara->fn_8015EFAC(10);
                 fn_804EAA88(player->mChara, 0, touched);
                 atn::net::Packet<PlayerLifeData> packet(0x103B);
@@ -3810,9 +3810,9 @@ void Manager2::fn_804E4EB4() {
                 ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x103B, packet.GetData(), 1);
             } else if (player->mChara->mType == 0) {
                 const db::Skill* skill = db::GetSkill(10001);
-                DamageResult result;
+                Battle::ApplyResult result;
                 EventHookList::GetInstance()->SetEnabled(0);
-                fn_8003EA3C(&result, skill, player->mChara, player->mChara, 0, &lbl_807C6B90, 0, 0);
+                Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 EventHookList::GetInstance()->SetEnabled(1);
                 player->mChara->fn_8015EFAC(10);
                 player->mChara->AddUnk54C(4);
@@ -4132,7 +4132,7 @@ void Manager2::fn_804E67A0() {
 // Sends the points of life and the score.
 void Manager2::fn_804E6DD4() {
     PlayerInfo* own = fn_804EB874();
-    PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
+    PlayerTask* chara = PlayerManager::Order()->GetLeader();
     {
         atn::net::Packet<StatusData> packet(0x1015);
         StatusData* data = packet.GetData();
@@ -4181,7 +4181,7 @@ void Manager2::fn_804E6DD4() {
 // Sends the state of the characters.
 void Manager2::fn_804E762C() {
     fn_804EB874();
-    PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
+    PlayerTask* chara = PlayerManager::Order()->GetLeader();
     {
         atn::net::Packet<CharaData> packet(0x1014);
         CharaData* data = packet.GetData();
@@ -4251,7 +4251,7 @@ void Manager2::fn_804E762C() {
 // Sends the positions and the motions.
 void Manager2::fn_804E7AC4() {
     fn_804EB874();
-    PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
+    PlayerTask* chara = PlayerManager::Order()->GetLeader();
     int set = fn_804CF424(chara->GetModel());
     if (chara->GetModel()->GetMotionNo(set) >= 0) {
         atn::net::Packet<PlayerMoveData> packet(0x1017);
@@ -4339,7 +4339,7 @@ int Manager2::fn_804E82C8(int no) {
     if (no < 0 || 10 <= no) {
         return 0;
     }
-    if (atn::AudioDevice::GetInstance() == 0 || GameVoice::instance_ == 0) {
+    if (atn::AudioDevice::Order() == 0 || GameVoice::instance_ == 0) {
         return 0;
     }
     if (mUnk2B70.fn_800CB58C()) {
@@ -4570,7 +4570,7 @@ void Manager2::fn_804E9C68() {
     int consoles = lbl_8087F628->GetMemberNum();
     int num = 0;
     mEntries.clear();
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (fn_804EB7C8(enemy) != 0) {
             continue;
         }
@@ -5900,7 +5900,7 @@ bool fn_804EE4F4(CharaSlot* slot, const MoveData* data) {
     chara->SetPosition(data->mPosition);
     atn::Vector3 move = data->mMove;
     if (move.GetSquareLength() > 900.0f) {
-        chara->SetUnk13D8(lbl_807C7030);
+        chara->SetUnk13D8(atn::constant::VEC3_ZERO);
     } else {
         chara->SetUnk13D8(move);
     }
@@ -6182,7 +6182,7 @@ void fn_804EFC98() {
         return;
     }
     EventHookList::GetInstance()->SetEnabled(0);
-    BattleTask::GetInstance()->fn_800FB1BC(chara, skill, data->mPosition, data->mDirection, 0, data->mUnk1C_8000, 1.0f);
+    BattleTask::Order()->fn_800FB1BC(chara, skill, data->mPosition, data->mDirection, 0, data->mUnk1C_8000, 1.0f);
     EventHookList::GetInstance()->SetEnabled(1);
 }
 
@@ -6239,7 +6239,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
             }
         }
     }
-    DamageResult result;
+    Battle::ApplyResult result;
     if (type == 10) {
         const db::Skill* skill = db::GetSkill(data->mSkill);
         if (skill != 0) {
@@ -6269,7 +6269,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     target->fn_80150460(attacker, data->mUnk0C);
                 }
                 result.mUnk10 = target->mUnkFE4;
-                SkillOption option;
+                Battle::ApplyFactor option;
                 option.mUnk00 = target->mUnkFE4;
                 option.mUnk04 = data->mUnk08;
                 if (target->mStatus.fn_8013A16C(0x20) && skill->mId != 10001) {
@@ -6280,10 +6280,10 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     damage = 0;
                 }
                 if (damage) {
-                    fn_8003EA3C(&result, skill, attacker, target, flags, &option, 0, 0);
+                    Battle::ApplySkillChara(&result, skill, attacker, target, flags, option, 0, 0);
                     if (MP::Manager2::Instance()->mMode540 == GAME_MODE_RAID && attacker != 0 &&
                         attacker->mStatus.fn_80133EE8(35) != 0 && !target->mStatus.fn_8013A16C(0x20)) {
-                        DamageResult extra;
+                        Battle::ApplyResult extra;
                         extra.mKind = 1;
                         int percent = attacker->mStatus.fn_80133F18(35, -1);
                         float rate = percent > 0 ? percent / 100.0f : 2.0f;
@@ -6644,7 +6644,7 @@ void fn_804F2454(unsigned char type) {
             chara->SetPosition(data->mPosition);
             atn::Vector3 move = data->mMove;
             if (move.GetSquareLength() > 900.0f) {
-                chara->SetUnk13D8(lbl_807C7030);
+                chara->SetUnk13D8(atn::constant::VEC3_ZERO);
             } else {
                 chara->SetUnk13D8(move);
             }
@@ -7517,7 +7517,7 @@ void Manager2::fn_804F8468() {
     wchar_t number[256];
     std::wstring net = L"Net: state=";
     // The game appends the length instead of the text.
-    wchar_t length = atn::Font::GetInstance()->ConvertUnicode(
+    wchar_t length = atn::Font::Order()->ConvertUnicode(
         number, lbl_8087F628->fn_8050B96C(lbl_8087F628->GetUnkC8()), 256);
     net.append(&length, 1);
     net += L", connect=";

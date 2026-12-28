@@ -111,7 +111,7 @@ void Bullet::fn_8010F018(const BulletParam& param, const atn::Vector3& position,
     if (param.mUnk10 > 0) {
         mFlags |= 0x40000;
     }
-    if (arg5 != 0 && GameTask::GetInstance()->mReplayBuffer != 0) {
+    if (arg5 != 0 && GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
         command.mType = ReplayBulletCommand::TYPE_FIRE;
         command.mParam = param;
@@ -189,9 +189,9 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
     atn::Vector3 rotation = atn::fn_80011034(direction);
     int hit = 0;
     if ((mFlags & 0x1000) == 0x1000) {
-        BattleTask::GetInstance()->fn_800FB1BC(mOwner, mParam.mSkill, position, rotation, 0, 0, 1.0f);
+        BattleTask::Order()->fn_800FB1BC(mOwner, mParam.mSkill, position, rotation, 0, 0, 1.0f);
     } else {
-        hit = BattleTask::GetInstance()->Explode(mOwner, mParam.mSkill, mUnk7C, position, rotation, mParam.mUnk00, 0, 30,
+        hit = BattleTask::Order()->Explode(mOwner, mParam.mSkill, mUnk7C, position, rotation, mParam.mUnk00, 0, 30,
                                                  -1, -1, mParam.mUnk18);
     }
     GameTask::instance_->fn_80373164(mOwner, position, hit);
@@ -491,15 +491,15 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
             if (mUnk9C != 0 && (mFlags & 0x80) != 0x80 && mParam.mSkill->mEffect.mUnk5C > 0) {
                 const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk5C);
-                int hitId = BattleTask::GetInstance()->GetHitId();
-                int no = BattleTask::GetInstance()->fn_800FC1D0(mOwner, mUnk9C, skill, hitId, position, 0, mUnk90);
-                BattleTask::GetInstance()->fn_800FDB20(mOwner, mUnk9C, no, skill, hitId, position,
+                int hitId = BattleTask::Order()->GetHitId();
+                int no = BattleTask::Order()->fn_800FC1D0(mOwner, mUnk9C, skill, hitId, position, 0, mUnk90);
+                BattleTask::Order()->fn_800FDB20(mOwner, mUnk9C, no, skill, hitId, position,
                                                        (mPosition - mUnk14).GetNormalize(), mParam.mUnk00, 10);
             }
         }
     } else {
         if (mUnk9C != 0 && (mFlags & 0x80) != 0x80) {
-            int no = BattleTask::GetInstance()->fn_800FC1D0(mOwner, mUnk9C, mParam.mSkill, mUnk7C, position, 0, mUnk90);
+            int no = BattleTask::Order()->fn_800FC1D0(mOwner, mUnk9C, mParam.mSkill, mUnk7C, position, 0, mUnk90);
             if (no >= 0) {
                 atn::Vector3 way = mPosition - mUnk14;
                 if (way.IsZero()) {
@@ -507,7 +507,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 } else {
                     way.fn_800F7FF0();
                 }
-                type = BattleTask::GetInstance()->fn_800FDB20(mOwner, mUnk9C, no, mParam.mSkill, mUnk7C, position, way,
+                type = BattleTask::Order()->fn_800FDB20(mOwner, mUnk9C, no, mParam.mSkill, mUnk7C, position, way,
                                                               mParam.mUnk00, 10);
             }
             if ((mParam.mSkill->mUnkAC & 0x8000) == 0x8000) {
@@ -520,9 +520,9 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         if (type >= 0) {
             atn::Vector3 angle = atn::fn_80011034(-direction);
             if (type == 0 && mUnk9C != 0 && mUnk9C->IsUnkI()) {
-                BattleTask::GetInstance()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, 1);
+                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, 1);
             } else {
-                BattleTask::GetInstance()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, type);
+                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, type);
             }
             if (mParam.mSkill != 0 && mParam.mSkill->mUnkB0 == 1466) {
                 atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
@@ -572,9 +572,9 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         }
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0 && mParam.mSkill->mId >= 328 && mParam.mSkill->mId <= 330 &&
-        GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() && mOwner != 0) {
+        GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && mOwner != 0) {
         atn::static_vector<CharaTask*, 16> charas;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (charas.full()) {
                 break;
             }
@@ -583,7 +583,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 charas.push_back(player);
             }
         }
-        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+        for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
             if (charas.full()) {
                 break;
             }
@@ -608,7 +608,7 @@ void Bullet::fn_801120B0() {
     }
     atn::ColliEntry entry;
     if (lbl_8087EE98->fn_8004ED34(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
-        BattleTask::GetInstance()->fn_800FB4B0(mOwner, mParam.mSkill, mUnk7C, mPosition, 0, 30, -1, 1);
+        BattleTask::Order()->fn_800FB4B0(mOwner, mParam.mSkill, mUnk7C, mPosition, 0, 30, -1, 1);
         vfunc1(1, 0);
     }
 }

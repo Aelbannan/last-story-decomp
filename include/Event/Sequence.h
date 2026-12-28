@@ -193,7 +193,7 @@ public:
             if (index >= 0 && index < (int)mPoints.size()) {
                 return mPoints[index];
             }
-            return lbl_807C7030;
+            return atn::constant::VEC3_ZERO;
         }
 
         void Clear() {  // 0x8048A290
@@ -283,7 +283,7 @@ public:
                 }
                 length -= mLengths[i];
             }
-            return lbl_807C7030;
+            return atn::constant::VEC3_ZERO;
         }
 
         // 0x8057C478 adds points to the list itself.
@@ -403,13 +403,13 @@ public:
     int GetCutIndex(const Cut* cut) const;  // 0x8054119C: -1 if it is not in the list
     // Goes to the last frame of the current cut. Inlined in 0x8047FCC0 and 0x80489C98, the name is descriptive.
     void SkipCurrentCut() {
-        Cut* cut = fn_80541214();
+        Cut* cut = GetCurrentCut();
         if (cut != 0) {
             fn_80541538(GetCutIndex(cut), cut->mUnk2C);
         }
     }
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
-    Cut* fn_80541214();                     // 0x80541214: the same again
+    Cut* GetCurrentCut();                   // 0x80541214: the same again
     void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
     void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15

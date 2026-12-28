@@ -218,7 +218,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     if (attacker == 0 || target == 0) {
         return 0;
     }
-    bool special = BattleTask::GetInstance() != 0 ? BattleTask::GetInstance()->fn_8010D770(skill) : false;
+    bool special = BattleTask::Order() != 0 ? BattleTask::Order()->fn_8010D770(skill) : false;
     int mode = attacker->GetCtrlMode();
     int subMode = attacker->GetUnk560();
     switch (sp.mUnk08) {
@@ -419,7 +419,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 22:
-        if (GameTask::instance_ == 0 || GameTask::instance_->fn_80375184()) {
+        if (GameTask::instance_ == 0 || GameTask::instance_->IsBattle()) {
             return 1;
         }
         break;

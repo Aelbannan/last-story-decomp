@@ -131,7 +131,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case 2:
-        mPlayer = PlayerManager::instance_->GetHead();
+        mPlayer = PlayerManager::instance_->GetCharaTop();
         if (mPlayer != 0) {
             mPlayer->fn_8016A814(mDamageRate);
         }

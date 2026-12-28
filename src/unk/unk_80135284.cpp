@@ -3,7 +3,7 @@
 CharaTask::Unk1394::Unk1394(CharaTask* owner)
     : mOwner(owner), mUnk3C(1.0f), mUnk40(0), mUnk44(0) {
     for (int i = 0; i < 5; i++) {
-        mUnk54[i] = lbl_807C7030;
+        mUnk54[i] = atn::constant::VEC3_ZERO;
     }
 }
 

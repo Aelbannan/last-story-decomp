@@ -294,7 +294,7 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
                 return true;
             }
         } else {
-            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (distSq < 144.0f && player != 0) {
                 atn::Vector3 playerDir(0.0f, 0.0f, 1.0f);
                 playerDir.fn_80011410(atn::RotMatrixY(player->mRotation.y));

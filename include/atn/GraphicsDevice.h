@@ -129,7 +129,7 @@ public:
     }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
-    static GraphicsDevice* GetInstance() { return instance_; }            // 0x803D71C4
+    static GraphicsDevice* Order() { return instance_; }                  // 0x803D71C4, name in LastWorld_tools.rso, assigned by elimination
     int GetWidth() const { return mWidth; }                               // 0x804A9E84
     int GetHeight() const { return mHeight; }                             // 0x804A9E8C
     int IsWide() const { return mIsWide; }  // inlined in 0x805363F8, the name is descriptive

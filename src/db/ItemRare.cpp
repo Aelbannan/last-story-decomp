@@ -42,7 +42,7 @@ int fn_80212F68(const char* name, int& type, int& kind, int& no) {
 void fn_802130BC() {
     atn::Csv csv;
     int size;
-    char* data = atn::Loader::GetInstance()->ReadFile(sFileName, &size, 0x20);
+    char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
     int num = 0;
     csv.SetData(data, size);
     while (csv.NextLine()) {
@@ -80,7 +80,7 @@ void fn_802130BC() {
             index++;
         }
     }
-    atn::Loader::GetInstance()->FreeFile(data);
+    atn::Loader::Order()->FreeFile(data);
 }
 
 const db::ItemRare* fn_80213B08(int mapType, int mapNo, int subNo) {

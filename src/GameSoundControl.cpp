@@ -143,7 +143,7 @@ void GameSoundControl::fn_803CDF84() {
     if (GameTask::instance_ == 0 || GameBgm::instance_ == 0 || EnvSeManager::instance_ == 0) {
         return;
     }
-    if (GameTask::instance_->fn_80375184() && GameTask::instance_->fn_803761FC() && BattleTask::instance_ != 0) {
+    if (GameTask::instance_->IsBattle() && GameTask::instance_->fn_803761FC() && BattleTask::instance_ != 0) {
         BattleTask::SITUATION_TYPE situation = BattleTask::instance_->mSituation;
         BattleTask::SITUATION_TYPE prevSituation = BattleTask::instance_->mPrevSituation;
         if (situation != prevSituation) {

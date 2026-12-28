@@ -51,7 +51,7 @@ bool Em006DarkMaster::Query() {
     }
     mUnk14A8_04 = 0;
     mUnk14D8.clear();
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->mUnk146C == 42) {
             Em312DarkServant* servant = static_cast<Em312DarkServant*>(enemy);
             mUnk14D8.push_back(servant);
@@ -110,7 +110,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
             mStatus.fn_8012DF7C(0, 4, info.mSkill);
         }
     }
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk48 = 0;
     info.mUnk90 = 0;
     info.mUnk64.mAmount = 0;

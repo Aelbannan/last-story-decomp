@@ -107,7 +107,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
         mUnk0D = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, lbl_807C7030, lbl_807C7030, 1.0f,
+            BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
@@ -141,14 +141,14 @@ int ControlOverdrive::VFunc01() {
         int time = (int)((float)skill->mEffect.mUnk48 * rate);
         mOwner->mStatus.mUnk2F4 = (float)time;
         mOwner->mStatus.mUnk2F8 = (float)time;
-        BattleTask::GetInstance()->fn_800FB4B0(mOwner, skill, BattleTask::GetInstance()->GetHitId(), mOwner->mPosition,
+        BattleTask::Order()->fn_800FB4B0(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
                                                0, 30, -1, 0);
         mOwner->mStatus.mUnk228 = 0.0f;
         if (AIManager::Instance() != 0 && AIManager::Instance()->fn_800185B4(mOwner, skill) != 0) {
             AIManager::Instance()->fn_80018608(mOwner, skill);
         }
         if (Config::instance_->mPlayer.mOverdriveExplosion != 0) {
-            BattleTask::GetInstance()->Explode(mOwner, db::GetSkill(0x1F6), BattleTask::GetInstance()->GetHitId(),
+            BattleTask::Order()->Explode(mOwner, db::GetSkill(0x1F6), BattleTask::Order()->GetHitId(),
                                                mOwner->mPosition, mOwner->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     }

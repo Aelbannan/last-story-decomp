@@ -26,7 +26,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
     float speed = homing.mSpeed;
     fn_8010F018(param, position, direction, homing.mHitId > 0 ? homing.mHitId : -1, flags, 0, speed);
     mUnkC4 = 0.0f;
-    if (GameTask::GetInstance()->mReplayBuffer != 0) {
+    if (GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
         command.mType = ReplayBulletCommand::TYPE_FIRE_HOMING;
         command.mParam = param;
@@ -35,7 +35,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
         command.mOwner = mOwner;
         command.mUnk3C = 0;
         command.mBullet = this;
-        GameTask::GetInstance()->mReplayBuffer->fn_805706C4(command);
+        GameTask::Order()->mReplayBuffer->fn_805706C4(command);
     }
     BulletEvent event;
     event.mOwner = owner;
@@ -51,11 +51,11 @@ void HomingBullet::vfunc1(int arg0, int arg1) {
     int isFirst = (mFlags & 4) == 0;
     Bullet::vfunc1(0, arg1);
     if (isFirst) {
-        if (GameTask::GetInstance()->mReplayBuffer != 0) {
+        if (GameTask::Order()->mReplayBuffer != 0) {
             ReplayBulletCommand command;
             command.mType = ReplayBulletCommand::TYPE_END_HOMING;
             command.mBullet = this;
-            GameTask::GetInstance()->mReplayBuffer->fn_805706C4(command);
+            GameTask::Order()->mReplayBuffer->fn_805706C4(command);
         }
     }
 }
@@ -171,7 +171,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
             }
             textPosition += atn::Vector3(0.0f, 15.0f, 0.0f);
             unsigned int flags = 0x80008;
-            DamageResult result;
+            Battle::ApplyResult result;
             result.mKind = 1;
             BattleTask::instance_->fn_80108C10(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
@@ -189,8 +189,8 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 mFlags |= 0x200000;
             } else if (type == 4) {
                 CharaTask* target = mOwner;
-                if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-                    target = PlayerManager::instance_->GetHead();
+                if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+                    target = PlayerManager::instance_->GetCharaTop();
                 }
                 if (target != 0) {
                     atn::Vector3 back = mVelocity;
@@ -226,7 +226,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                         } else if (mParam.mSkill->mUnk74[4] > 0.5f) {
                             skillId = 1520;
                         }
-                        BattleTask::GetInstance()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f, 1.0f);
+                        BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f, 1.0f);
                     }
                     if (chara->mUnk12A5_40 == 1 && GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(204) == 0) {
                         GameTask::instance_->SetLocalFlag(204, 1);

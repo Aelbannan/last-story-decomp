@@ -63,13 +63,13 @@ int ControlUseSkill::VFunc01() {
             } else if (skill->mType == 0) {
                 BattleTask::instance_->Attack(0, 0, mOwner, skill, BattleTask::instance_->GetHitId(), 0.0f, 30, -1);
             } else if ((skill->mUnkAC & 0x100000) == 0x100000) {
-                DamageResult damage;
-                fn_8003EA3C(&damage, skill, mOwner, mOwner, 0, &lbl_807C6B90, 0, 0);
+                Battle::ApplyResult damage;
+                Battle::ApplySkillChara(&damage, skill, mOwner, mOwner, 0, Battle::gNullFactor, 0, 0);
             } else {
                 BattleTask* battle = BattleTask::instance_;
                 battle->fn_800FB4B0(mOwner, skill, battle->GetHitId(), mOwner->mPosition, 0, 30, -1, 1);
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                 if (skill->mId == mOwner->mStatus.mUnk2CC[3].mUnk00[0]) {
                     if (mOwner->mType == 2) {
                         BattleTask::instance_->fn_801092C8(12, mOwner, skill->mId, 0);

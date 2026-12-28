@@ -191,7 +191,7 @@ public:
     bool IsFull() const { return mElements.full() ? true : false; }
     bool HasQueue() const { return mUnk954 && !IsFull(); }
 
-    static RenderManager* GetInstance() { return instance_; }
+    static RenderManager* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp
     int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
 

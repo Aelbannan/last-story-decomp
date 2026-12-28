@@ -431,9 +431,9 @@ void NewCampPartsMapSelect::LoopExecute() {
 
     if (mUnk1998 == STATE_NORMAL) {
         if (mUnkDC == 1) {
-            lbl_8087F580->fn_804A5E40(2, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(2, atn::constant::VEC3_ZERO, 0);
         } else {
-            lbl_8087F580->fn_804A5E40(1, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(1, atn::constant::VEC3_ZERO, 0);
         }
         mUnk1994->SetTimerStep(1.0f);
         if (mUnk1994->GetTimer() >= 5.0f) {
@@ -526,7 +526,7 @@ void NewCampPartsMapSelect::Draw() {
 
         atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
         atn::Vector3 position = matrix.GetTranslation();
-        position += atn::Lerp(mUnk1914[0].mUnk00, lbl_807C7030, mUnk19B8);
+        position += atn::Lerp(mUnk1914[0].mUnk00, atn::constant::VEC3_ZERO, mUnk19B8);
         matrix.SetTranslation(position);
         part->GetInstance()->fn_8009EE30(matrix);
         SetPartScale(&mUnk50[i], mUnk19CC[i].mUnk28);
@@ -604,7 +604,7 @@ void NewCampPartsMapSelect::Draw() {
             VFunc22(part, 0, 7, 0.0f);
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
             atn::Vector3 position = matrix.GetTranslation();
-            position += atn::Lerp(mUnk1914[i].mUnk00, lbl_807C7030, mUnk19B8);
+            position += atn::Lerp(mUnk1914[i].mUnk00, atn::constant::VEC3_ZERO, mUnk19B8);
             matrix.SetTranslation(position);
             part->GetInstance()->fn_8009EE30(matrix);
             VFunc19(part, "reference");
@@ -733,7 +733,7 @@ void NewCampPartsMapSelect::VFunc08() {
     mUnk19A8 = 0;
     mUnk19B0 = 0;
     mUnk19C0 = 0.0f;
-    mUnk48->fn_80530330(lbl_807C7030, lbl_807C7030);
+    mUnk48->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
     mUnk19B4 = 0;
     fn_8052190C(1);
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
@@ -902,7 +902,7 @@ void NewCampPartsMapSelect::fn_8051FD24() {
             mUnk48->fn_8052C9C8();
         } else {
             mUnk48->fn_8052DEF0(0);
-            mUnk48->fn_80530330(lbl_807C7030, lbl_807C7030);
+            mUnk48->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
             fn_80117228(8);
             mUnkDC = 0;
             fn_8051FB80(STATE_CLOSE);
@@ -1007,7 +1007,7 @@ int NewCampPartsMapSelect::fn_805201F0(int* id) {
             *id = 208;
         }
     } else if (mapType == 1 && TownTask::instance_ != 0) {
-        atn::Vector3 position = PlayerManager::instance_->GetHead()->mPosition;
+        atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
         int x = 0;
         int y = 0;
         TownTask::instance_->fn_805B8114(position, &x, &y);
@@ -1103,7 +1103,7 @@ void NewCampPartsMapSelect::fn_80520B08() {
             int value = state->mState;
             Unk19D0* param = FindParam(id);
             if (value == 2 && GameTask::instance_ != 0) {
-                if (GameTask::instance_->fn_80375184() || GameTask::instance_->mUnk54E4 == 3 ||
+                if (GameTask::instance_->IsBattle() || GameTask::instance_->mUnk54E4 == 3 ||
                     GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
                     value = 1;
                 }

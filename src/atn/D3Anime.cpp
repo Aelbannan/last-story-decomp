@@ -114,11 +114,11 @@ void D3Anime::Draw() {
 }
 
 void D3Anime::fn_80202460() {
-    float width = (float)GraphicsDevice::GetInstance()->GetWidth();
-    float height = (float)GraphicsDevice::GetInstance()->GetHeight();
+    float width = (float)GraphicsDevice::Order()->GetWidth();
+    float height = (float)GraphicsDevice::Order()->GetHeight();
 
     Matrix3x4 savedView = DrawHelper::GetInstance()->mUnkD4;
-    Matrix3x4 viewMtx = RenderManager::GetInstance()->GetCamera().mViewMtx;
+    Matrix3x4 viewMtx = RenderManager::Order()->GetCamera().mViewMtx;
     DrawHelper::GetInstance()->mUnkD4 = viewMtx;
 
     int savedLayer = DrawHelper::GetInstance()->mUnkA0;

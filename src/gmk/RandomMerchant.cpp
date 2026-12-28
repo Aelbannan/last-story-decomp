@@ -118,7 +118,7 @@ void RandomMerchant::LoopExecute() {
         }
     }
 
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0) {
         return;
     }

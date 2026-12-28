@@ -144,7 +144,7 @@ void Em315Coffin::Draw() {
 }
 
 int Em315Coffin::vfunc65(AttackInfo& info) {
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     return true;
 }
 
@@ -370,8 +370,8 @@ void Em315Coffin::vfunc64() {
                     } else if (speed > 1.2f * mUnk64->mUnk30) {
                         speed = 1.0f;
                         rotation = atn::fn_80011034(difference);
-                    } else if (Config::GetInstance()->GetSurround().mEnabled) {
-                        atn::Vector3 goal = BattleTask::GetInstance()->fn_80109950(this);
+                    } else if (Config::Order()->GetSurround().mEnabled) {
+                        atn::Vector3 goal = BattleTask::Order()->fn_80109950(this);
                         atn::Vector3 toGoal = goal - mPosition;
                         speed = toGoal.fn_8000D3A4();
                         if (speed > 0.0f) {
@@ -393,7 +393,7 @@ void Em315Coffin::vfunc64() {
                         } else {
                             rotation = atn::fn_80011034(toGoal);
                         }
-                        speedRate = Config::GetInstance()->GetSurround().mMoveSpeedRatio;
+                        speedRate = Config::Order()->GetSurround().mMoveSpeedRatio;
                     } else {
                         speed = 0.0f;
                         rotation = atn::fn_80011034(difference);
@@ -421,7 +421,7 @@ void Em315Coffin::vfunc64() {
                     atn::Vector3 direction = mUnk15F8 - hips;
                     mUnk1604 = atn::fn_80011034(direction);
                     mUnk1604.x -= (float)M_PI / 2;
-                    float step = atn::RenderConfig::GetInstance()->GetFrameStep() * GetStatus()->fn_8012DB04();
+                    float step = atn::RenderConfig::Order()->GetFrameStep() * GetStatus()->fn_8012DB04();
                     mPosition.y += step;
                     mRotation.y = mUnk1604.y;
                     mRotation.x += step * (0.15f * atn::NormalizeAngle(mUnk1604.x - mRotation.x));
@@ -435,8 +435,8 @@ void Em315Coffin::vfunc64() {
                     mPosition = atn::Lerp(mUnk1610, mUnk15F8, MIN(1.0f, (frame - 35.0f) / 4.0f));
                 }
                 if (frame >= 39.0f) {
-                    BattleTask::GetInstance()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mUnk0C,
-                                                       mColliCapsule.GetShape().mStart, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
+                    BattleTask::Order()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mUnk0C,
+                                                       mColliCapsule.GetShape().mStart, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
                     mAction.mState++;
                 }
                 if (mModel.GetMotionNo(0) != 322) {

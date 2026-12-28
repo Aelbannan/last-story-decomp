@@ -71,7 +71,7 @@ void SaveLoad::LoopExecute() {
             }
             mRequests.pop_front();
         }
-        atn::Loader::GetInstance()->SetNowLoading(0);
+        atn::Loader::Order()->SetNowLoading(0);
         break;
     case STATE_SAVE:
         if (!mSave->mUnk154) {
@@ -91,10 +91,10 @@ void SaveLoad::LoopExecute() {
 }
 
 void SaveLoad::fn_8050270C() {
-    mUnk48 = lbl_8087F460;
+    mUnk48 = GameLoadTask::saveData_;
     mSlot = GameLoadTask::saveDataIndex_;
     mVersion = GameLoadTask::saveDataVersion_;
-    lbl_8087F460 = 0;
+    GameLoadTask::saveData_ = 0;
 }
 
 void SaveLoad::fn_80502730() {

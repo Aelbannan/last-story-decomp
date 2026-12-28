@@ -769,7 +769,7 @@ void ShopBase::VFunc12(const char* text, unsigned int size) {
         if (entry.mUnk58 <= 0) {
             entry.mUnk58 = 1;
         }
-        atn::Font::GetInstance()->ConvertUnicode(entry.mName, csv.GetNextCell(), 32);
+        atn::Font::Order()->ConvertUnicode(entry.mName, csv.GetNextCell(), 32);
         int price = atn::atoi(csv.GetNextCell());
         if (price > 0) {
             entry.mPrice = entry.mUnk48 * (price * entry.mUnk58);
@@ -887,7 +887,7 @@ void ShopBase::fn_80581FDC() {
         entry.mUnk58 = fn_8021150C(entry.mItemId);
         mUnk32FC.push_back(entry);
     }
-    int num = Inventory::instance_->fn_8044D560();
+    int num = Inventory::instance_->GetAppraiseNum();
     for (int i = 0; i < num; i++) {
         const db::Item* item;
         int id = Inventory::instance_->fn_8044D500(i);

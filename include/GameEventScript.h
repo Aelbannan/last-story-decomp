@@ -325,7 +325,7 @@ public:
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
-        return mUnkDC != 0 ? PlayerManager::instance_->GetHead() : PlayerManager::instance_->FindByField50(1);
+        return mUnkDC != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByField50(1);
     }
     int GetFlag(int type, int index) const {
         if (GameTask::instance_ == 0) {
@@ -348,13 +348,13 @@ public:
     }
     // The player cannot act while the bit is set. The names of the two are descriptive.
     static void LockPlayer() {
-        PlayerTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->GetHead() : 0;
+        PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
             player->mUnk54C |= 0x10;
         }
     }
     static void UnlockPlayer() {
-        PlayerTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->GetHead() : 0;
+        PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
             player->mUnk54C &= ~0x10;
         }

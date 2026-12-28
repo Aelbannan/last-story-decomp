@@ -20,7 +20,7 @@ void Path::fn_80547EA4(Point* point) {
 
 atn::Vector3 Path::fn_80548570(float rate) const {
     if (mPoints.size() < 2) {
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     }
     return mOwner->fn_80541BDC(mCurve.GetPosition(rate));
 }

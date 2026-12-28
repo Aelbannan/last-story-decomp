@@ -46,7 +46,7 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk1598.LoadRequest("ef_sk043d.efp");
     mUnk15A4.LoadRequest("ef_sk043e.efp");
     mUnk15B0.LoadRequest("ef_uc066.efp");
-    mUnk14C8 = lbl_807C7030;
+    mUnk14C8 = atn::constant::VEC3_ZERO;
 }
 
 Em316LastLaser::~Em316LastLaser() {
@@ -115,7 +115,7 @@ inline void Em316LastLaser::UpdateColliCapsule() {
 
 // The names of the next three are descriptive.
 inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     PlayerTask* nearest = 0;
     float nearestLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
@@ -264,7 +264,7 @@ void Em316LastLaser::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
 void Em316LastLaser::vfunc57() {
     if (mUnk14C0 >= 120) {
         mStatus.ResetHpMp();
-        Appear(mUnk14C8, lbl_807C7030);
+        Appear(mUnk14C8, atn::constant::VEC3_ZERO);
     } else {
         mUnk14F0.y += mUnk14FC;
     }

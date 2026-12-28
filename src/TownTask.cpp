@@ -84,7 +84,7 @@ void TownTask::LoopExecute() {
     }
     if (GameTask::instance_ != 0 &&
         (GameTask::instance_->mCamera.mMode == 3 || GameTask::instance_->mCamera.mMode == 4)) {
-        mPosition = PlayerManager::instance_->GetHead()->mPosition;
+        mPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 8 && mUnk12C < 0) {
         fn_805B8DB8(0);

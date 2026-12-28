@@ -301,7 +301,7 @@ void NewCampPartsOption::fn_8052293C() {
     do {
         if (wcsncmp(csv.GetNextCell(), L"\0", 1) != 0) {
             std::string name;
-            atn::Font::GetInstance()->fn_8006F5E8(name, csv.GetNextCell());
+            atn::Font::Order()->fn_8006F5E8(name, csv.GetNextCell());
             command.mName = name.c_str();
             command.mTexts[0][0] = csv.GetNextCell();
             command.mTexts[0][1] = csv.GetNextCell();
@@ -627,10 +627,10 @@ void NewCampPartsOption::Draw() {
 
     if (isActive) {
         if (mUnkD8 == STATE_PAGE) {
-            lbl_8087F580->fn_804A5E40(4, lbl_807C7030, 0);
-            lbl_8087F580->fn_804A5E40(3, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(4, atn::constant::VEC3_ZERO, 0);
+            lbl_8087F580->fn_804A5E40(3, atn::constant::VEC3_ZERO, 0);
         } else if (mUnkD8 != STATE_BRIGHTNESS && mUnkD8 != STATE_DEFAULT) {
-            lbl_8087F580->fn_804A5E40(5, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(5, atn::constant::VEC3_ZERO, 0);
         }
     }
 }
@@ -1043,7 +1043,7 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
         }
         fn_805251D0();
         if (mUnkE8 == PAGE_CONTROLLER && mUnkE4 == 1 && item->mValue == 1) {
-            GameTask::GetInstance()->fn_803750E4(341);
+            GameTask::Order()->fn_803750E4(341);
         }
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {

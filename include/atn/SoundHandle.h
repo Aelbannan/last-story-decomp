@@ -39,7 +39,7 @@ public:
     void SetPosition(const Vector3& position);    // 0x800CB6E4
     unsigned int fn_800CB6F8() const;             // 0x800CB6F8: number of the sound (word +0x98 of the core)
 
-    int fn_800CB4A4() const;                      // 0x800CB4A4: a flag of the core, 0 without one
+    int IsStreamSound() const;                    // 0x800CB4A4: a flag of the core, 0 without one
 
     // Inlined where a handle is tested; the name is descriptive.
     SoundCore* GetCore() const { return mCore; }

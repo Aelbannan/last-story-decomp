@@ -59,7 +59,7 @@ void NpcTask::Unlink(NpcTask* task) {
 
 NpcTask* NpcTask::GetPrev() {
     if (NpcManager::instance_ != 0) {
-        NpcTask* task = NpcManager::instance_->GetHead();
+        NpcTask* task = NpcManager::instance_->GetCharaTop();
         if (task != 0) {
             if (this == task) {
                 while (task->mNext != 0) {

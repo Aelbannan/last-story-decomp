@@ -27,7 +27,7 @@
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/RandomItemTable.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "gmk/Leaf.h"
 #include "gmk/Visibility.h"
 
@@ -43,11 +43,11 @@ static inline bool CanCatch(int mode) {
 // Sphere around the first player, or around the camera if there is none.
 static inline atn::Sphere GetPlayerSphere() {
     atn::Sphere sphere;
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         sphere = player->mUnk614;
     } else {
-        sphere.mCenter = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
+        sphere.mCenter = atn::RenderManager::Order()->GetCamera().GetPosition();
         sphere.mRadius = 5.0f;
     }
     return sphere;
@@ -183,7 +183,7 @@ void WindyItem::LoopExecute() {
         }
     }
     UpdateUnits();
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     GameTask* game = GameTask::instance_;
     if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {
         float range = 600.0f;
@@ -325,7 +325,7 @@ void WindyItem::Draw() {
         }
     }
     for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        atn::DrawHelper::instance_->fn_800629F0(lbl_807C7030, mUnkF4[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
+        atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, mUnkF4[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
                                                 &mUnkF4[i].mBound.mMatrix);
     }
 }
@@ -438,11 +438,11 @@ void WindyItem::fn_80439574(Unk288* unit) {
     unit->mUnk184 = mUnkEF8;
     unit->mUnk8C = rand() % 5 * 30 - 75;
     atn::Vector3 playerPosition;
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         playerPosition = player->mPosition;
     } else {
-        playerPosition = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
+        playerPosition = atn::RenderManager::Order()->GetCamera().GetPosition();
     }
     atn::ColliSegment line;
     line.mStart = mUnkEF8->mPosition;
@@ -519,7 +519,7 @@ int WindyItem::fn_8043A530() const {
     if (mUnkEC8 <= 0 || mUnkEEC <= 0) {
         return 0;
     }
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player == 0) {
         return 0;
     }

@@ -164,7 +164,7 @@ void Em202ForestSpider::LoopExecute() {
         }
     }
     if (mUnk18F0 > 0) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && player->mSkill != 0) {
             if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
                 chr::ControlBase* control = player->mControl.get();
@@ -299,7 +299,7 @@ void Em202ForestSpider::Draw() {
 void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
     if (!mStatus.fn_80267B30() && mActionMode != 17) {
         if (mActionMode != 6) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
@@ -308,7 +308,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = lbl_807C7030;
+                info.mUnk10 = atn::constant::VEC3_ZERO;
                 info.mUnk48 = 1;
             }
         } else {
@@ -364,7 +364,7 @@ void Em202ForestSpider::vfunc60() {
             mUnk1454 = 0;
             break;
         default: {
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player->mUnk12A4_10) {
                 mUnk1454 = 0;
                 mUnk14D4 = player;
@@ -554,7 +554,7 @@ void Em202ForestSpider::vfunc66() {
     } else if (mUnk14DC == 15) {
         // The first thread is for the target.
         int next = 1;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsFreezeTask() && (player->IsAlive() || player->mStatus.mUnk224 > 0)) {
                 int index = next;
                 int isTarget = 0;
@@ -912,7 +912,7 @@ void Em202ForestSpider::vfunc89() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk192C, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 void Em202ForestSpider::vfunc74() {
@@ -960,7 +960,7 @@ void Em202ForestSpider::fn_80277BC0() {
                 played = true;
             }
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk1920, entry.mPosition, lbl_807C7030, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUnk1920, entry.mPosition, atn::constant::VEC3_ZERO, 1.0f);
         }
     }
 }
@@ -1017,8 +1017,8 @@ bool Em202ForestSpider::fn_8027819C() const {
 
 void Em202ForestSpider::fn_80278218(atn::Vector3& result) {
     int count = 1;
-    result = lbl_807C7030;
-    result = PlayerManager::instance_->GetHead()->mPosition;
+    result = atn::constant::VEC3_ZERO;
+    result = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (!chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
             count++;
@@ -1115,7 +1115,7 @@ void Em202ForestSpider::fn_802790A0(int index) {
     atn::EffectManager::instance_->GroupClear(thread, 102, 0);
     atn::EffectManager::instance_->GroupClear(thread, 103, 0);
     if (thread->mUnk04 != 0 && thread->mUnk88 != 0) {
-        if (thread->mUnk88 == PlayerManager::instance_->GetHead()) {
+        if (thread->mUnk88 == PlayerManager::instance_->GetCharaTop()) {
             if (!GameTask::instance_->GetLocalFlag(115)) {
                 GameTask::instance_->SetLocalFlag(115, 1);
             }
@@ -1162,7 +1162,7 @@ void Em202ForestSpider::fn_80279280() {
                 atn::Vector3 start = thread->mUnk28.GetTranslation();
                 atn::Vector3 end = start + thread->mUnk10;
                 // Gimmicks of kind 1 that the thread touches change their state.
-                for (GimmickCommon* gimmick = GimmickManager::GetInstance()->GetHead(); gimmick != 0;
+                for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                      gimmick = gimmick->GetNext()) {
                     if (gimmick->GetKind() == 1) {
                         atn::Vector3 a(start);

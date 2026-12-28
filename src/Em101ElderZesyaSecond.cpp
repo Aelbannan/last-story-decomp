@@ -37,7 +37,7 @@ inline void Em101ElderZesyaSecond::ResetAction() {
 inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position, float range) const {
     atn::Vector3 center(position);
     int count = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
             if ((player->mPosition - center).GetSquareLength() < range * range) {
                 count++;
@@ -137,7 +137,7 @@ inline atn::Color Em101ElderZesyaSecond::GetBarrierColor() const {
 }
 
 inline void Em101ElderZesyaSecond::PlayBarrierEfp() {
-    atn::EffectManager::GetInstance()->PlayEfp(mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk155C, &mModel, 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                GetBarrierColor(), -1, -1, 1);
 }
 
@@ -178,7 +178,7 @@ inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
 void Em101ElderZesyaSecond::LoopExecute() {
     mUnk14D0 = mAIData.mTarget;
     if (mUnk14D0 == 0) {
-        mAIData.mTarget = mUnk14D0 = PlayerManager::instance_->GetHead();
+        mAIData.mTarget = mUnk14D0 = PlayerManager::instance_->GetCharaTop();
     }
     mUnk14D8++;
     if (mActionMode != 10 && mActionMode != 11) {
@@ -264,7 +264,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->mType != 0 && player->IsUnkD()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {

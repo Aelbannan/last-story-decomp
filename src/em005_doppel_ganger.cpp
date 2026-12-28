@@ -172,7 +172,7 @@ bool Em005DoppelGanger::Query() {
                 } else if (strcmp(cell, "SrcCopyCharaId") == 0) {
                     mUnk1500 = ::atoi(csv.GetNextCell());
                     if (mUnk1500 < 0) {
-                        mUnk1504 = PlayerManager::instance_->GetHead();
+                        mUnk1504 = PlayerManager::instance_->GetCharaTop();
                     } else {
                         mUnk1504 = PlayerManager::instance_->FindByField58(mUnk1500);
                     }
@@ -221,7 +221,7 @@ bool Em005DoppelGanger::Query() {
 void Em005DoppelGanger::LoopExecute() {
     if (mUnk151C != 0) {
         mUnk151C = 0;
-        GameTask::GetInstance()->SetGlobalFlag(217, 3, 0);
+        GameTask::Order()->SetGlobalFlag(217, 3, 0);
         switch (db::GetPlayerTypeFromCharaId(mUnk1504->mCharaId)) {
         case 0:
         case 2:
@@ -241,7 +241,7 @@ void Em005DoppelGanger::LoopExecute() {
             break;
         }
     }
-    if (GameTask::GetInstance()->GetLocalFlag(201) == 1) {
+    if (GameTask::Order()->GetLocalFlag(201) == 1) {
         if (mUnk1528 != 0) {
             mPosition = mUnk1528->mPosition;
             mUnk1504->mPosition = mUnk1528->mPosition;
@@ -285,7 +285,7 @@ void Em005DoppelGanger::LoopExecute() {
         SkillEffectManager::GetInstance()->fn_8059C990(mUnk14FC);
     }
     if (mUnk14BC == 0) {
-        GameTask::GetInstance()->SetGlobalFlag(905, 1, 0);
+        GameTask::Order()->SetGlobalFlag(905, 1, 0);
         if (mUnk14FC != 0) {
             mUnk14FC->fn_80179AD0(0x20, 1);
             mUnk14FC->fn_80179AD0(0x10, 1);
@@ -326,11 +326,11 @@ void Em005DoppelGanger::LoopExecute() {
                         }
                     }
                     atn::eff::nbEffGroup(&mUnk1530, 0);
-                    atn::EffectManager::GetInstance()->PlayEfp(*efp, mUnk1530, lbl_807C7030, mUnk153C / 15.0f);
+                    atn::EffectManager::GetInstance()->PlayEfp(*efp, mUnk1530, atn::constant::VEC3_ZERO, mUnk153C / 15.0f);
                     atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 0x10);
                     atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 8);
-                    if (GameTask::GetInstance()->GetLocalFlag(230) == 0) {
-                        GameTask::GetInstance()->SetLocalFlag(230, 1);
+                    if (GameTask::Order()->GetLocalFlag(230) == 0) {
+                        GameTask::Order()->SetLocalFlag(230, 1);
                     }
                 }
             }
@@ -338,7 +338,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
     } else if (mUnk14BC == 1) {
         atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 0);
-        GameTask::GetInstance()->SetGlobalFlag(905, 0, 0);
+        GameTask::Order()->SetGlobalFlag(905, 0, 0);
         mUnk1540 = 0;
         if (mUnk14FC != 0 && mUnk14FC->IsVisible()) {
             mUnk14FC->fn_8016E4C4(0);
@@ -352,7 +352,7 @@ void Em005DoppelGanger::LoopExecute() {
             ChangeState(2);
         }
     } else if (mUnk14BC == 2) {
-        GameTask::GetInstance()->SetGlobalFlag(906, 1, 0);
+        GameTask::Order()->SetGlobalFlag(906, 1, 0);
         if (mUnk14FC != 0) {
             if (mUnk1520 < mUnk1524) {
                 if (!mUnk14FC->IsVisible()) {
@@ -374,7 +374,7 @@ void Em005DoppelGanger::LoopExecute() {
             mUnk14FC->fn_80179AD0(0x20, 0);
             mUnk14FC->fn_80179AD0(0x10, 0);
             mUnk14FC->fn_80179AD0(4, 0);
-            CharaStatus* status = PlayerManager::GetInstance()->GetHead()->GetStatus();
+            CharaStatus* status = PlayerManager::Order()->GetCharaTop()->GetStatus();
             if (!status->fn_8013A16C(2)) {
                 status->fn_80133130(0x200000, 999999999, 1);
             }
@@ -480,19 +480,19 @@ void Em005DoppelGanger::LoopExecute() {
     UpdateHate();
 
     if (lbl_8087F3D8 == 0) {
-        if (GameTask::GetInstance()->GetLocalFlag(234) == 0) {
+        if (GameTask::Order()->GetLocalFlag(234) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
                 SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
                 if (effect != 0 && effect->IsActive() && effect->fn_8059A268()) {
-                    GameTask::GetInstance()->SetLocalFlag(234, 1);
+                    GameTask::Order()->SetLocalFlag(234, 1);
                     break;
                 }
             }
         }
         lbl_8087F3D8 = 1;
     }
-    if (mUnk14BC != 0 && (mStatus.mUnk0C & 4) == 4 && GameTask::GetInstance()->GetLocalFlag(235) == 0) {
-        GameTask::GetInstance()->SetLocalFlag(235, 1);
+    if (mUnk14BC != 0 && (mStatus.mUnk0C & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
+        GameTask::Order()->SetLocalFlag(235, 1);
     }
 }
 
@@ -592,7 +592,7 @@ void Em005DoppelGanger::SetDead() {
 void Em005DoppelGanger::ControlAttackSetup() {
     if (mModel.mMotionSets[0].mMotionNo == 325) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_80158EF0(Config::GetInstance()->mUnk080);
+            fn_80158EF0(Config::Order()->mUnk080);
         }
     } else {
         ControlMove();
@@ -622,7 +622,7 @@ void Em005DoppelGanger::ControlThrow() {
             position.z = GetMirrorZ(position.z);
         }
         atn::Vector3 direction = atn::GetFront(mRotation);
-        BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
+        BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
     }
 }
 
@@ -634,9 +634,9 @@ void Em005DoppelGanger::PlayTargetOutEfp() {
 }
 
 void Em005DoppelGanger::UpdateHate() {
-    BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
+    BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
     if (hate != 0) {
-        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->fn_80108378(player);
             if (index >= 0) {
                 if (mUnk14BC == 0) {
@@ -782,7 +782,7 @@ void Em005DoppelGanger::fn_80253884() {
 void Em005DoppelGanger::fn_80253C9C() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::static_vector<CharaTask*, 8> targets;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             CharaTask* chara = player;
             if (chara->mType != 0 && chara->IsUnkD()) {
                 if (chara->mCtrlMode == 6) {
@@ -847,7 +847,7 @@ int ControlCall::VFunc01() {
         result = 1;
     }
     if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy != mOwner && enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000) {
                 atn::Vector3 direction = enemy->mPosition - effect->mPosition;
                 direction.y = 0.0f;

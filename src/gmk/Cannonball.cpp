@@ -136,8 +136,8 @@ void Cannonball::LoopExecute() {
     if (mPoint->mUnk7C == 0) {
         return;
     }
-    if (GameTask::GetInstance() != 0) {
-        switch (GameTask::GetInstance()->GetUnk54E4()) {
+    if (GameTask::Order() != 0) {
+        switch (GameTask::Order()->GetUnk54E4()) {
         case 8:
         case 9:
         case 10:
@@ -176,9 +176,9 @@ void Cannonball::LoopExecute() {
         } else if (mUnk4D0 < 150) {
             mUnk518 = atn::SE::Play(sSeNames[1], mPosition, 1.0f, 0, -1);
         }
-        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetCurrentMap() != 0 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mUnk4D0 <= 180) {
+        if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mUnk4D0 <= 180) {
             mUnk4D0 = 180;
         }
         if (mUnk4C8 != 0 && mUnk4C8->GetUnk12A7_04() != 0) {
@@ -186,11 +186,11 @@ void Cannonball::LoopExecute() {
         }
         if (mUnk4D0 <= 0) {
             if (mState == 2) {
-                fn_803FB870(mPosition, PlayerManager::GetInstance()->fn_8000DCF4(), 1);
+                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else if (mState == 6) {
-                fn_803FB870(mPosition, PlayerManager::GetInstance()->fn_8000DCF4(), 1);
+                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else {
-                fn_803FB870(mPosition, PlayerManager::GetInstance()->fn_8000DCF4(), 0);
+                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 0);
             }
             return;
         }
@@ -204,7 +204,7 @@ void Cannonball::LoopExecute() {
         mPosition = mModel.fn_80266154().GetTranslation();
     } else {
         if (mState == 3) {
-            mUnk4D4 += Config::GetInstance()->GetGravity();
+            mUnk4D4 += Config::Order()->GetGravity();
             mPosition.y += mUnk4D4;
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
@@ -216,7 +216,7 @@ void Cannonball::LoopExecute() {
             }
         } else if (mState == 5) {
             atn::Vector3 prevPos(mPosition);
-            mUnk4E4.y += Config::GetInstance()->GetGravity();
+            mUnk4E4.y += Config::Order()->GetGravity();
             prevPos -= mUnk4E4;
             mPosition += mUnk4E4;
             atn::Vector3 unused;
@@ -237,12 +237,12 @@ void Cannonball::LoopExecute() {
                         return;
                     }
                 } else if (mUnk4F0 != 0) {
-                    fn_803FB870(entry.mUnk04, PlayerManager::GetInstance()->fn_8000DCF4(), 0);
+                    fn_803FB870(entry.mUnk04, PlayerManager::Order()->GetLeader(), 0);
                     return;
                 }
             }
             if (mPosition.y - mPoint->mPosition.y < -500.0f) {
-                fn_803FB870(mPosition, PlayerManager::GetInstance()->fn_8000DCF4(), 0);
+                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 0);
                 return;
             }
             mUnk4CC = 0;
@@ -251,12 +251,12 @@ void Cannonball::LoopExecute() {
         } else if (mState == 6) {
             atn::Vector3 prevPos(mPosition);
             mPosition += mUnk4E4;
-            mUnk4E4.y += Config::GetInstance()->GetGravity() * 1.5f;
+            mUnk4E4.y += Config::Order()->GetGravity() * 1.5f;
             mRotation = atn::fn_80011034(mUnk4E4.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 7) {
             if (MP::Manager2::Instance() == 0 || MP::Manager2::fn_803FAEB4()) {
-                for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0;
+                for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
                     if (player->IsUnkD()) {
                         atn::Vector3 diff = player->GetPosition() - mPosition;
@@ -267,7 +267,7 @@ void Cannonball::LoopExecute() {
                         }
                     }
                 }
-                for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0;
+                for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
                      enemy = enemy->GetNext()) {
                     if (enemy->IsUnkD()) {
                         atn::Vector3 diff = enemy->GetPosition() - mPosition;
@@ -458,8 +458,8 @@ void Cannonball::fn_803FB870(const atn::Vector3& pos, CharaTask* attacker, int a
         if (mUnk4F0 != 0) {
             if (skill->mUnk02 == 3) {
                 if (attacker != 0) {
-                    DamageResult result;
-                    fn_8003F030(&result, skill, attacker, atn::Vector3(pos), lbl_807C7030, 0);
+                    Battle::ApplyResult result;
+                    Battle::ApplySkillGround(&result, skill, attacker, pos, atn::constant::VEC3_ZERO, 0);
                 }
             } else {
                 BattleTask::instance_->mUnk3E39C = 1;

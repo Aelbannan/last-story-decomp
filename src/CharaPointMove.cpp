@@ -58,11 +58,11 @@ void CharaPointMove::fn_8012539C() {
     mUnk40 = -1;
     mUnk48 = 0;
     mUnk90 = 0;
-    mUnk64 = lbl_807C7030;
+    mUnk64 = atn::constant::VEC3_ZERO;
     mUnk98 = 0;
     mUnk94 = 1;
     mUnk00 = mUnk04 = mUnk08 = mUnk0C = 0;
-    mUnk10 = lbl_807C7030;
+    mUnk10 = atn::constant::VEC3_ZERO;
     mUnk1C = 0;
     mUnk20 = 0;
     mTarget = 0;
@@ -306,7 +306,7 @@ void CharaPointMove::fn_80126214() {
         }
         break;
     case 6:
-        mUnk58 = lbl_807C7030;
+        mUnk58 = atn::constant::VEC3_ZERO;
         if ((mOwner->GetPosition() - mTarget->GetPosition()).GetSquareLength() >= mUnk28 * mUnk28 * 1.2f * 1.2f) {
             int no = scene->fn_803C1560(mTarget->GetPosition(), mOwner->fn_80179D44(), 0, mUnkA0, -1.0f, 1);
             if (no != mUnk08) {
@@ -369,7 +369,7 @@ float CharaPointMove::fn_801279E8() const {
 
 void CharaPointMove::fn_80127D8C(int a, int b, int c) {
     mUnk4C = mOwner->mPosition;
-    mUnk58 = lbl_807C7030;
+    mUnk58 = atn::constant::VEC3_ZERO;
     if (mOwner->IsUnkD()) {
         mOwner->fn_8016EB48(a, b, c);
     }

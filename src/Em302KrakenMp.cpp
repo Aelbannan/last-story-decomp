@@ -247,8 +247,8 @@ bool Em302KrakenMp::Query() {
         if (!(IsLoading() || mUnk1510.IsLoading() || mUnk1520.IsLoading() || mUnk152C.IsLoading() ||
               mUnk15CC.IsLoading() || mUnk1564.IsLoading() || mUnk1570.IsLoading() || mUnk157C.IsLoading() ||
               mUnk1630.IsLoading())) {
-            if (mUnk1630.GetBuffer() != 0 && GameTask::GetInstance() != 0 &&
-                GameTask::GetInstance()->GetScene() != 0) {
+            if (mUnk1630.GetBuffer() != 0 && GameTask::Order() != 0 &&
+                GameTask::Order()->GetScene() != 0) {
                 atn::Csv csv((const char*)mUnk1630.GetBuffer(), mUnk1630.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
@@ -256,7 +256,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                             if (point != 0) {
                                 mAppearPoint.push_back(point);
                             }
@@ -277,7 +277,7 @@ bool Em302KrakenMp::Query() {
                         do {
                             id = atn::atoi(csv.GetNextCell());
                             Em303KrakenFootMp* foot =
-                                static_cast<Em303KrakenFootMp*>(EnemyManager::GetInstance()->FindByField58(id));
+                                static_cast<Em303KrakenFootMp*>(EnemyManager::Order()->FindByField58(id));
                             if (id != 0 && foot != 0) {
                                 mFootChara.push_back(foot);
                             }
@@ -286,7 +286,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            CharaTask* chara = EnemyManager::GetInstance()->FindByField58(id);
+                            CharaTask* chara = EnemyManager::Order()->FindByField58(id);
                             if (id != 0 && chara != 0) {
                                 mReinforceChara.push_back(chara);
                             }
@@ -295,7 +295,7 @@ bool Em302KrakenMp::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                             if (id != 0 && point != 0) {
                                 mReinforcePoint.push_back(point);
                             }
@@ -318,7 +318,7 @@ bool Em302KrakenMp::Query() {
                         }
                     } else if (strcmp(cell, "charge_point") == 0) {
                         int id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mChargePoint = point;
                         }
@@ -395,15 +395,15 @@ void Em302KrakenMp::LoopExecute() {
     }
     if (!mUnk12A7_04) {
         if (mAIData.mTarget == 0) {
-            mAIData.mTarget = PlayerManager::instance_->GetHead();
+            mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
         if (IsUnkD() && mActionMode != 0 && mUnk14DC != 3 && !vfunc60()) {
             SetActionMode(0);
         }
         if (mUnk164C == 0 && mUnk1648 > 3) {
             mUnk164C = 1;
-            DamageResult result;
-            fn_8003EA3C(&result, db::GetSkill(625), this, this, 0, &lbl_807C6B90, 0, 0);
+            Battle::ApplyResult result;
+            Battle::ApplySkillChara(&result, db::GetSkill(625), this, this, 0, Battle::gNullFactor, 0, 0);
         }
         vfunc63();
         UpdatePosition();
@@ -686,7 +686,7 @@ int Em302KrakenMp::fn_802E0890() {
         return 1;
     }
     int count = 0;
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->mType == 2 && enemy != this && !enemy->IsFreezeTask()) {
             count++;
         }
@@ -719,10 +719,10 @@ void Em302KrakenMp::fn_802E094C() {
         mUnk1504.x += 0.3f;
         mUnk1504.z += 0.3f;
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::GetInstance()->Explode(this, db::GetSkill(1814), 0, mUnk1504 + sEffectOffsets[i], mRotation, 0.0f, 0,
+            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mUnk1504 + sEffectOffsets[i], mRotation, 0.0f, 0,
                                            30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(this, 500);
-            atn::EffectManager::instance_->PlayEfp(mUnk152C, mUnk1504, lbl_807C7030, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUnk152C, mUnk1504, atn::constant::VEC3_ZERO, 1.0f);
         }
     }
     if (mUnk14E8 == 30) {
@@ -809,10 +809,10 @@ void Em302KrakenMp::fn_802E10D8(int type) {
         mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
-    mUnk15A0 = lbl_807C7030;
+    mUnk15A0 = atn::constant::VEC3_ZERO;
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1520, position, lbl_807C7030, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUnk1520, position, atn::constant::VEC3_ZERO, 1.0f);
     if (lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(0);
     }
@@ -830,7 +830,7 @@ void Em302KrakenMp::fn_802E1290() {
     atn::SE::Play("SE_EM302_014", mUnk614.mCenter, 1.0f, 0, -1);
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk152C, position, lbl_807C7030, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUnk152C, position, atn::constant::VEC3_ZERO, 1.0f);
     if (mUnk14FC >= 150 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(1);
     }
@@ -849,7 +849,7 @@ void Em302KrakenMp::fn_802E1414() {
     atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mAngerEfp, &mModel, 1.0f);
-    mUnk15A0 = lbl_807C7030;
+    mUnk15A0 = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(155);
@@ -898,7 +898,7 @@ void Em302KrakenMp::fn_802E177C() {
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk15CC, &mModel, 1.0f);
     StopCharge();
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184() && mType == 2) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);

@@ -198,7 +198,7 @@ void FragileObject::LoopExecute() {
             if (BattleTask::instance_ != 0 && mUnkA50 > 0) {
                 CharaTask* attacker = 0;
                 if (mUnkA58 == 1) {
-                    attacker = PlayerManager::instance_->GetHead();
+                    attacker = PlayerManager::instance_->GetCharaTop();
                 }
                 BattleTask::instance_->fn_8013A19C(1);
                 BattleTask* battle = BattleTask::instance_;
@@ -583,7 +583,7 @@ void Unk803F3374::fn_803F42C8(atn::Model* model) {
     float minDistance = 1.0e16f;
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsFreezeTask() && player->mCtrlMode != 8) {
                 continue;
             }
@@ -597,7 +597,7 @@ void Unk803F3374::fn_803F42C8(atn::Model* model) {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsFreezeTask() && enemy->mCtrlMode != 8) {
                 continue;
             }

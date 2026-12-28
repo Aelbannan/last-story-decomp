@@ -24,5 +24,5 @@ atn::Vector3 AiTarget::fn_8003E950() const {
     if (mType == 2 && mSkillEffect != 0) {
         return mSkillEffect->mPosition + mUnk1C;
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }

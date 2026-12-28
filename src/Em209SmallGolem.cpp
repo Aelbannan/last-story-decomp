@@ -136,7 +136,7 @@ inline void Em209SmallGolem::ControlAppear() {
 void Em209SmallGolem::LoopExecute() {
     mUnk14B8 = mAIData.mTarget;
     if (IsUnkI() && mUnk1548 && mActionMode == 2 && GameTask::instance_->GetLocalFlag(201) == 1) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         float distance = (mPosition - player->mPosition).fn_8000D3A4();
         if (mUnk1549 && GameTask::instance_->GetLocalFlag(200) == 1) {
             StartRevive(0);
@@ -228,7 +228,7 @@ void Em209SmallGolem::LoopExecute() {
         mModel.fn_80094958("em209_core_light", mStoneColor, atn::Color(light->GetUnk20()), atn::Color(light->GetUnk1C()));
     }
     if (IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
-        const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             // It fell down.
             atn::Vector3 difference = mPosition - player->mPosition;

@@ -7,9 +7,9 @@ void AttackInfo::fn_800E2A24() {
     mTarget = 0;
     mSkill = 0;
     mUnk0C = 0;
-    mUnk1C = lbl_807C7030;
-    mUnk28 = lbl_807C7030;
-    mUnk10 = lbl_807C7030;
+    mUnk1C = atn::constant::VEC3_ZERO;
+    mUnk28 = atn::constant::VEC3_ZERO;
+    mUnk10 = atn::constant::VEC3_ZERO;
     mUnk34 = 0;
     mUnk38 = 0;
     mUnk3C = 3;

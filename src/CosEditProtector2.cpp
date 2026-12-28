@@ -68,7 +68,7 @@ void CosEditProtector::fn_801D54C0() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         CostumeEditChara* chara = fn_801CF334();
-        Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(chara->mUnk4C);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(chara->mUnk4C);
         switch (mUnk1BA0) {
             case 0:
             case 1:
@@ -209,7 +209,7 @@ void CosEditProtector::fn_801D5AB0() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = fn_801CF334()->mUnk4C;
-        Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->fn_804A4294(fn_80116FC0(1, 261));
             fn_80117228(11);
@@ -287,7 +287,7 @@ void CosEditProtector::fn_801D5F04() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = fn_801CF334()->mUnk4C;
-        Inventory::Equipment& equipment = Inventory::GetInstance()->GetEquipment(playerType);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->fn_804A4294(fn_80116FC0(1, 261));
             fn_80117228(11);
@@ -410,18 +410,18 @@ void CosEditProtector::fn_801D6754() {
         int isPossible = 0;
         switch (mUnk1BC0) {
             case 0:
-                if (Inventory::GetInstance()->GetUnk80444A50Num(0) > 0) {
+                if (Inventory::Order()->GetUnk80444A50Num(0) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 1:
-                if (Inventory::GetInstance()->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::Order()->GetUnk80444A50Num(1) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 2:
-                if (Inventory::GetInstance()->GetUnk80444A50Num(0) > 0 &&
-                    Inventory::GetInstance()->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::Order()->GetUnk80444A50Num(0) > 0 &&
+                    Inventory::Order()->GetUnk80444A50Num(1) > 0) {
                     isPossible = 1;
                 }
                 break;

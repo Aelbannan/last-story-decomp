@@ -38,7 +38,7 @@ void SoundHandle::Release() {
     }
 }
 
-int SoundHandle::fn_800CB4A4() const {
+int SoundHandle::IsStreamSound() const {
     return mCore != 0 ? (mCore->mFlags >> 3) & 1 : 0;
 }
 
@@ -122,7 +122,7 @@ void SoundHandle::fn_800CB6B0(float distance, int arg1) {
 }
 
 const Vector3& SoundHandle::fn_800CB6C4() const {
-    return mCore != 0 ? mCore->mActor.GetPosition() : lbl_807C7030;
+    return mCore != 0 ? mCore->mActor.GetPosition() : constant::VEC3_ZERO;
 }
 
 void SoundHandle::SetPosition(const Vector3& position) {

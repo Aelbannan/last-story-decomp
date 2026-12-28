@@ -109,8 +109,8 @@ Sequence::Sequence(atn::Task* parent)
     SetUnk98Bit24(0);
     SetUnk98Bit23(0);
     SetUnk98Bit22(0);
-    mUnk9C = lbl_807C7030;
-    mUnkA8 = lbl_807C7030;
+    mUnk9C = atn::constant::VEC3_ZERO;
+    mUnkA8 = atn::constant::VEC3_ZERO;
     mTransition.mType = 0;
     mTransition.mCut = 0;
     mTransition.mFrame = 0;
@@ -164,7 +164,7 @@ void Sequence::fn_8053E8D4() {
             }
             if ((entry->mFlags & 2) == 2 && EnemyManager::instance_ != 0) {
                 if (scene != 0) {
-                    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+                    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
                             GameTask::instance_->GetScene()->fn_803CCC84(2, enemy->mUnk58);
                             enemy->fn_8016E4C4(0);
@@ -180,15 +180,15 @@ void Sequence::fn_8053E8D4() {
                 CrowdManager::sInstance->FreezeTask();
             }
         }
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         for (; player != 0; player = player->GetNext()) {
             player->fn_8016E71C(0, 0);
         }
-        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0;
+        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         for (; enemy != 0; enemy = enemy->GetNext()) {
             enemy->fn_8016E71C(0, 0);
         }
-        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetHead() : 0;
+        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         for (; npc != 0; npc = npc->GetNext()) {
             npc->fn_8016E71C(0, 0);
         }
@@ -200,7 +200,7 @@ void Sequence::fn_8053E8D4() {
     if (mUnk98Bit28) {
         for (int i = 0; i < mActors.GetCount(); i++) {
             if (mActors[i].mUnk18Bit24 != 1) {
-                mActors[i].fn_8001282C(-1, 0);
+                mActors[i].Equip(-1, 0);
             }
         }
     }
@@ -231,7 +231,7 @@ void Sequence::fn_8053E8D4() {
             mDialog->fn_80228FD8();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player != 0) {
                 GameTask::instance_->GetCurrentMap()->fn_804A0580(1, player->mPosition);
             }
@@ -729,7 +729,7 @@ Cut* Sequence::fn_805411E0() const {
     return mCuts[mCurrentCutIndex].get();
 }
 
-Cut* Sequence::fn_80541214() {
+Cut* Sequence::GetCurrentCut() {
     if (mCurrentCutIndex < 0 || mCurrentCutIndex >= (short)mCuts.size()) {
         return 0;
     }

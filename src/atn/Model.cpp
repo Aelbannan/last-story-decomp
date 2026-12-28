@@ -271,7 +271,7 @@ int ModelBase::IsLoading() {
                         loading = 1;
                     }
                 }
-                if (loading || RenderManager::GetInstance()->mLists[1] != 0) {
+                if (loading || RenderManager::Order()->mLists[1] != 0) {
                     return 1;
                 }
                 for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
@@ -980,7 +980,7 @@ void ModelBase::fn_80091684(const Matrix3x4& view, const int* remap) {
     mUnk060 = view;
     mUnk05C = pose.mLodNo;
     const Lod* lod = &mLod[pose.mLodNo];
-    if (mUnk20F_10 && mUnk20F_20 && RenderManager::GetInstance()->GetKind() == 3) {
+    if (mUnk20F_10 && mUnk20F_20 && RenderManager::Order()->GetKind() == 3) {
         mUnk05C = -1;
         lod = &mUnk1C4;
     }
@@ -1887,7 +1887,7 @@ int Model::UpdateMotion(int step) {
         const Motion* motion;
         MotionSet* sets = mMotionSets;
         MotionBuffer* result = GetSharedBuffer(3);
-        float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
+        float frameStep = RenderConfig::Order()->GetFrameStep() * mUnk350;
         int lodNo = mUnk008.mLodNo;
         const ModelChunk* chunk = mLod[lodNo].mChunk;
         const int* remap = mLod[lodNo].mUnk10.GetData();
@@ -1990,7 +1990,7 @@ int Model::UpdateMotion(int step) {
 
 void Model::fn_80098698() {
     const Motion* motion;
-    float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
+    float frameStep = RenderConfig::Order()->GetFrameStep() * mUnk350;
     for (int i = 0; i < mUnk34C; i++) {
         MotionSet* set = &mMotionSets[i];
         motion = set->mMotion;
@@ -2149,7 +2149,7 @@ void Model::fn_80098DD8(int step) {
     const ModelChunk* chunk = mLod[mUnk008.mLodNo].mChunk;
     const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
     const Motion* motion = set->mMotion != 0 ? set->mMotion : set->mPrevMotion;
-    float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
+    float frameStep = RenderConfig::Order()->GetFrameStep() * mUnk350;
     int ending = 0;
     if (set->mMotion == 0) {
         if (step) {
@@ -2204,7 +2204,7 @@ void Model::fn_800991D0(int step) {
     const int* remap = mLod[lodNo].mUnk10.GetData();
     MotionBuffer buffer;
     MotionBuffer prevBuffer;
-    float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
+    float frameStep = RenderConfig::Order()->GetFrameStep() * mUnk350;
     for (int i = 4; i <= 5; i++) {
         MotionSet* set = &mMotionSets[i];
         const Motion* motion = set->mMotion;

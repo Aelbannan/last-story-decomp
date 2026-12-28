@@ -24,13 +24,14 @@ public:
     void AddChara(T* task);
     void RemoveChara(T* task);
     void DeleteAll();
-    T* GetLastChara();
+    T* GetCharaBottom();
     T* FindByField50(int value);
     T* FindByField58(int value);
     T* GetIndexChara(int index);
     T* FindByKey(int key);
 
-    T* GetHead() { return mHead; }
+    // The names of GetCharaTop and GetCharaBottom are in LastWorld_tools.rso.
+    T* GetCharaTop() { return mHead; }
     int GetCount() const { return mCount; }
 
     // Number for a new character, from 1 to 100000. Inlined in the constructors and SetTask functions

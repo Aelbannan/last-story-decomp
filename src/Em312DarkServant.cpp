@@ -313,7 +313,7 @@ void Em312DarkServant::vfunc63() {
             float scale = 0.75f + (float)(rand() % 1001) / 1000.0f;
             atn::EffectManager::instance_->PlayEfp(
                 mUnk1580, &mModel,
-                atn::Vector3(0.0f, -(0.5f * mUnk5B4 * ((float)(rand() % 1001) / 1000.0f)), 0.0f), lbl_807C7030, scale);
+                atn::Vector3(0.0f, -(0.5f * mUnk5B4 * ((float)(rand() % 1001) / 1000.0f)), 0.0f), atn::constant::VEC3_ZERO, scale);
         }
         if (mActionMode != 9 && mUnk14D8 == 0 && mUnk14D4 != 0) {
             mAIData.mPrevTarget = mAIData.mTarget = mUnk14D4->mAIData.mTarget;
@@ -422,7 +422,7 @@ void Em312DarkServant::vfunc63() {
 // The servant is visible while the leader has bit 0x10 of +0x12A4 or it uses the attack of action mode 11.
 void Em312DarkServant::fn_8030F380() {
     int visible = 0;
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         visible = player->GetUnk12A4_10();
     }
@@ -554,9 +554,9 @@ void Em312DarkServant::vfunc64() {
                         }
                         if (frame >= motion.mUnk04) {
                             int hitId = motion.mUnk08 >= 0 ? motion.mUnk08
-                                                                    : BattleTask::GetInstance()->GetHitId();
+                                                                    : BattleTask::Order()->GetHitId();
                             const db::Skill* skill = db::GetSkill(attack.mSkillId);
-                            BattleTask::GetInstance()->Attack(this, skill, hitId, 0.0f, 30, -1);
+                            BattleTask::Order()->Attack(this, skill, hitId, 0.0f, 30, -1);
                             mAction.mState++;
                         }
                     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -608,9 +608,9 @@ void Em312DarkServant::vfunc64() {
                     }
                     if (frame >= motion.mUnk04) {
                         int hitId = motion.mUnk08 >= 0 ? motion.mUnk08
-                                                                : BattleTask::GetInstance()->GetHitId();
+                                                                : BattleTask::Order()->GetHitId();
                         const db::Skill* skill = db::GetSkill(attack.mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, hitId, 0.0f, 30, -1);
+                        BattleTask::Order()->Attack(this, skill, hitId, 0.0f, 30, -1);
                         mAction.mState++;
                     }
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -650,7 +650,7 @@ void Em312DarkServant::vfunc64() {
 
 int Em312DarkServant::fn_8030FEAC(float radius) {
     int count = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!fn_8016F3D0(player, 1)) {
             atn::Vector3 difference = player->mPosition - mPosition;
             if (difference.GetSquareLength() < radius * radius) {
@@ -658,7 +658,7 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
             }
         }
     }
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!fn_8016F3D0(enemy, 1)) {
             atn::Vector3 difference = enemy->mPosition - mPosition;
             if (difference.GetSquareLength() < radius * radius) {

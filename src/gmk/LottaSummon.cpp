@@ -98,7 +98,7 @@ void LottaSummon::LoopExecute() {
         }
         if (mState == 2) {
             mUnk13C = 0;
-            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
                     if (GameTask::instance_ != 0) {
@@ -127,7 +127,7 @@ void LottaSummon::LoopExecute() {
         if (mUnk140 > 0) {
             if (--mUnk140 <= 0) {
                 if (PlayerManager::instance_ != 0) {
-                    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0;
+                    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
                         if (player->IsUnkD()) {
                             atn::Vector3 dir = player->mPosition - mPosition;

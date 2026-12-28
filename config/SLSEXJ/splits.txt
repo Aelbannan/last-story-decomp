@@ -1549,13 +1549,13 @@ db/RandomItemTable.cpp:
 	.sbss       start:0x8087F310 end:0x8087F328
 	.sdata2     start:0x80882FA0 end:0x80882FB0
 
-db/TreasureTable.cpp:
+db/TreasureBoxParam.cpp:
 	.text       start:0x8021E0B0 end:0x8021EB04
 	.rodata     start:0x80742708 end:0x80742740
 	.sbss       start:0x8087F328 end:0x8087F338
 	.sdata2     start:0x80882FB0 end:0x80882FD0
 
-db/TreasureBoxParam.cpp:
+db/TreasureTable.cpp:
 	.text       start:0x8021EB04 end:0x8021ED08
 	.rodata     start:0x80742740 end:0x80742760
 	.sbss       start:0x8087F338 end:0x8087F340
@@ -3465,7 +3465,7 @@ SelectMember.cpp:
 	.data       start:0x80795850 end:0x80795888
 	.sdata2     start:0x80888060 end:0x80888088
 
-SequenceRegister.cpp:
+Sequence.cpp:
 	.text       start:0x805727A8 end:0x80575F10
 	.ctors      start:0x8072D3E0 end:0x8072D3E4
 	.rodata     start:0x807600C8 end:0x80760D70

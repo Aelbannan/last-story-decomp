@@ -60,7 +60,7 @@ void Puppeteer<CharaTask>::LoopExecute() {
                 matrix = atn::EulerMatrixYXZ(mObject->GetDirection());
                 matrix.SetTranslation(translation);
                 translation = mLocalMatrix.GetTranslation();
-                mLocalMatrix = atn::EulerMatrixYXZ(lbl_807C7030);
+                mLocalMatrix = atn::EulerMatrixYXZ(atn::constant::VEC3_ZERO);
                 mLocalMatrix.SetTranslation(translation);
             }
             mMatrix = matrix * mLocalMatrix;
@@ -117,13 +117,13 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
     for (int i = 0; i < 3; i++) {
         mMotionActions[i] = 0;
     }
-    mUnkC4 = lbl_807C7030;
-    mUnkD0 = lbl_807C7030;
-    mUnkDC = lbl_807C7030;
-    mUnkE8 = lbl_807C7030;
-    mUnkF4 = lbl_807C7030;
-    mUnk100 = lbl_807C7030;
-    mUnk10C = lbl_807C7030;
+    mUnkC4 = atn::constant::VEC3_ZERO;
+    mUnkD0 = atn::constant::VEC3_ZERO;
+    mUnkDC = atn::constant::VEC3_ZERO;
+    mUnkE8 = atn::constant::VEC3_ZERO;
+    mUnkF4 = atn::constant::VEC3_ZERO;
+    mUnk100 = atn::constant::VEC3_ZERO;
+    mUnk10C = atn::constant::VEC3_ZERO;
     mUnk130 = -1;
     mUnk134 = -1;
     mUnk144 = 1;
@@ -135,14 +135,14 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
 
 // Finds a character by its kind and its model.
 CharaTask* fn_8000D8C0(int type, int charaId) {
-    if (PlayerManager::GetInstance() != 0) {
-        CharaTask* player = PlayerManager::GetInstance()->fn_8000D9F0();
+    if (PlayerManager::Order() != 0) {
+        CharaTask* player = PlayerManager::Order()->fn_8000D9F0();
         if (player != 0 && type == player->GetType() && charaId == player->GetCharaId()) {
             return player;
         }
     }
     if (NpcManager::instance_ != 0) {
-        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+        for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
             if (type == npc->GetType() && charaId == npc->GetCharaId()) {
                 return npc;
             }
@@ -156,7 +156,7 @@ CharaTask* fn_8000D8C0(int type, int charaId) {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (type == enemy->GetType() && charaId == enemy->GetCharaId()) {
                 return enemy;
             }
@@ -168,7 +168,7 @@ CharaTask* fn_8000D8C0(int type, int charaId) {
 // Finds a character of the map by its kind and its number.
 CharaTask* fn_8000DA00(int type, int no) {
     if (NpcManager::instance_ != 0) {
-        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+        for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
             if (type == npc->GetType() && no == npc->mUnk58) {
                 return npc;
             }
@@ -182,7 +182,7 @@ CharaTask* fn_8000DA00(int type, int no) {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (type == enemy->GetType() && no == enemy->mUnk58) {
                 return enemy;
             }
@@ -207,11 +207,11 @@ void Actor::fn_8000DB24(Sequence* owner, int type, int no) {
     mUnk18Bit25 = 1;
     CharaTask* chara = fn_8000DA00(type, no);
     if (chara == 0) {
-        CharaTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->fn_8000DCF4() : 0;
+        CharaTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetLeader() : 0;
         if (player != 0 && charaId == player->GetCharaId()) {
             chara = player;
         } else {
-            chara = Manager::GetInstance()->fn_8047FF70(type, charaId, lbl_807C7030, 0.0f);
+            chara = Manager::GetInstance()->fn_8047FF70(type, charaId, atn::constant::VEC3_ZERO, 0.0f);
             if (chara != 0) {
                 chara->fn_8000DCFC(no);
             }
@@ -242,7 +242,7 @@ void Actor::fn_8000E474(Sequence* owner, int type, int charaId) {
     mState = 1;
     CharaTask* chara = fn_8000D8C0(type, charaId);
     if (chara == 0) {
-        chara = Manager::GetInstance()->fn_8047FF70(type, charaId, lbl_807C7030, 0.0f);
+        chara = Manager::GetInstance()->fn_8047FF70(type, charaId, atn::constant::VEC3_ZERO, 0.0f);
     }
     if (chara == 0) {
         mState = 0;
@@ -319,7 +319,7 @@ void Actor::load() {
     }
     if (mName == "!player") {
         mState = 7;
-        mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, PlayerManager::GetInstance()->fn_8000D9F0());
+        mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, PlayerManager::Order()->fn_8000D9F0());
         atn::ModelChunk* chunk = mCharaPuppeteer->GetObject()->GetModel()->fn_8000DD04();
         if (chunk == 0) {
             return;
@@ -515,11 +515,11 @@ void Actor::fn_8000F1EC() {
     for (int i = 0; i < 3; i++) {
         mMotionActions[i] = 0;
     }
-    mUnkC4 = lbl_807C7030;
-    mUnkDC = lbl_807C7030;
-    mUnkE8 = lbl_807C7030;
-    mUnkF4 = lbl_807C7030;
-    mUnk100 = lbl_807C7030;
+    mUnkC4 = atn::constant::VEC3_ZERO;
+    mUnkDC = atn::constant::VEC3_ZERO;
+    mUnkE8 = atn::constant::VEC3_ZERO;
+    mUnkF4 = atn::constant::VEC3_ZERO;
+    mUnk100 = atn::constant::VEC3_ZERO;
     switch (mState) {
     case 7:
     case 1: {
@@ -745,7 +745,7 @@ void Actor::fn_8001011C(const atn::Vector3& position) {
 atn::Vector3 Actor::fn_80010374() const {
     switch (mState) {
     case 6:
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     case 7:
     case 1:
         if (mCharaPuppeteer != 0) {
@@ -764,7 +764,7 @@ atn::Vector3 Actor::fn_80010374() const {
             return mDummy->GetPosition();
         }
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 void Actor::fn_80010490(const atn::Vector3& rotation) {
@@ -792,7 +792,7 @@ void Actor::fn_80010490(const atn::Vector3& rotation) {
 atn::Vector3 Actor::fn_80010B68() const {
     switch (mState) {
     case 6:
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     case 7:
     case 1:
         if (mCharaPuppeteer != 0) {
@@ -815,7 +815,7 @@ atn::Vector3 Actor::fn_80010B68() const {
         }
         break;
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 void Actor::fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation,
@@ -848,7 +848,7 @@ atn::Vector3 Actor::fn_800112E0() const {
     case 4:
         return mDummy->GetDirection();
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 void Actor::fn_80011420(float angle) {
@@ -1136,7 +1136,7 @@ int Actor::fn_800127CC(int category, int number) const {
     return 0;
 }
 
-void Actor::fn_8001282C(int category, int number) {
+void Actor::Equip(int category, int number) {
     if (mState != 7 && mState != 1) {
         return;
     }
@@ -1307,7 +1307,7 @@ void Actor::fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vec
             direction.fn_80011410(atn::EulerMatrix(rotation));
             goal = eye->GetTranslation() + direction;
         }
-        if (offset != lbl_807C7030) {
+        if (offset != atn::constant::VEC3_ZERO) {
             atn::Vector3 origin = fn_80010374();
             atn::Vector3 way = goal - origin;
             way.fn_80011410(atn::EulerMatrix(offset));
@@ -1322,7 +1322,7 @@ void Actor::fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vec
         atn::Vector3 point(0.0f, 0.0f, 0.0f);
         if (isAngle) {
             atn::Vector3 way(0.0f, 0.0f, 0.0f);
-            if (position != lbl_807C7030) {
+            if (position != atn::constant::VEC3_ZERO) {
                 atn::Vector3 origin = fn_80010374();
                 way = matrix->GetTranslation() - origin;
                 way.fn_80011410(atn::EulerMatrix(position));
@@ -1333,7 +1333,7 @@ void Actor::fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vec
         } else {
             point += position;
         }
-        if (offset != lbl_807C7030) {
+        if (offset != atn::constant::VEC3_ZERO) {
             atn::Vector3 way(0.0f, 0.0f, 0.0f);
             atn::Vector3 origin = fn_80010374();
             way = matrix->GetTranslation() + point - origin;
@@ -1351,7 +1351,7 @@ void Actor::fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vec
             fn_800134B8(goal, speed);
         } else {
             goal += position;
-            if (offset != lbl_807C7030) {
+            if (offset != atn::constant::VEC3_ZERO) {
                 atn::Vector3 way = goal - origin;
                 way.fn_80011410(atn::EulerMatrix(offset));
                 goal = origin + way;

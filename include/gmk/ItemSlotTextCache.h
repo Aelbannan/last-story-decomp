@@ -6,7 +6,7 @@
 #include "Inventory.h"
 #include "MapTask.h"
 #include "atn/Task.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "gmk/DropItem.h"
 
 namespace gmk {
@@ -67,9 +67,9 @@ public:
             entry.mTableId = tableId;
             entry.mKind = kind;
             Inventory::CandidateList& result = entry.mList;
-            const TreasureTable* table = db::GetTreasureTable(tableId);
-            for (unsigned int i = 0; i < table->mItemNum; i++) {
-                const TreasureItem& item = table->mItems[i];
+            const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(tableId);
+            for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
+                const TreasureItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
                     if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {

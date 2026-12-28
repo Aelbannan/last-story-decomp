@@ -99,10 +99,10 @@ void GameSaveBanner::fn_803B9324() {
         } else if (wcscmp(cell, L"Comment") == 0) {
             mUnk104 = csv.GetNextCell();
         } else if (wcscmp(cell, L"Banner") == 0) {
-            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             mUnk58.VFunc01(name);
         } else if (wcscmp(cell, L"Icon") == 0) {
-            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             mUnk60[mUnkC0].VFunc01(name);
             cell = csv.GetNextCell();
             if (wcscmp(cell, L"FAST") == 0) {

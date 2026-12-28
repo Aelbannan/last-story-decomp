@@ -75,7 +75,7 @@ public:
     float GetRandomPitch() const { return 1.0f + (mUnk34CC * ((rand() % 1001) / 1000.0f) - 0.5f * mUnk34CC); }
 
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
-    static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
+    static SoundManager* Order() { return instance_; }  // weak at 0x80116E64, name in LastWorld_tools.rso, assigned by elimination
     // Weak at 0x80116E74.
     void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.Update(position, rotation); }
 

@@ -253,7 +253,7 @@ public:
     int GetUnk3E2F0() const { return mUnk3E2F0; }
     atn::Task* GetUnk3E2E0() const { return mUnk3E2E0; }
     atn::ColliBase* GetUnk3E2E8() { return mUnk3E2E8; }
-    static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
+    static BattleTask* Order() { return instance_; }  // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
 
     void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
@@ -297,7 +297,7 @@ public:
     void fn_80107574();
     // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
     // damage shows nothing.
-    void fn_80108C10(DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
+    void fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, const CharaTask* attacker,
                      const CharaTask* target, unsigned int flags, int skipZero);
     // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
     // number of an item, a weapon, a skill or a text, or plain numbers.

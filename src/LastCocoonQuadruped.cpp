@@ -303,10 +303,10 @@ void LastCocoonQuadruped::LoopExecute() {
             if (isSightOff) {
                 mSightControl.fn_80129A48(0.3f);
             } else {
-                mSightControl.fn_80129978(mUnk14B8->GetModel(), "neck", lbl_807C7030, 0.3f);
+                mSightControl.fn_80129978(mUnk14B8->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
-            MapTask* map = GameTask::GetInstance()->GetCurrentMap();
-            GameCamera& camera = GameTask::GetInstance()->GetCamera();
+            MapTask* map = GameTask::Order()->GetCurrentMap();
+            GameCamera& camera = GameTask::Order()->GetCamera();
             switch (mActionMode) {
                 case 6:
                     if (mModel.GetMotionNo(0) == 0x14A) {
@@ -798,7 +798,7 @@ void LastCocoonQuadruped::fn_80463174() {
                 atn::Vector3 position;
                 int no = 0;
                 if (mUnk1558 >= 0) {
-                    for (GimmickCommon* gimmick = GimmickManager::GetInstance()->GetHead(); gimmick != 0;
+                    for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetId() == 1109 && gimmick->Slot21()) {
                             position = gimmick->GetPosition();
@@ -890,7 +890,7 @@ void LastCocoonQuadruped::fn_80463610() {
             mUnk17A8.ClearFlags(1);
             mUnk12A6_80 = 1;
             fn_801765D8();
-            for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->mNext) {
+            for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->mNext) {
                 if (enemy->mUnk60->mUnk24 == 59) {
                     atn::Vector3 front(0.0f, 0.0f, 1.0f);
                     front.fn_80011410(atn::RotMatrixY(mRotation.y));
@@ -903,7 +903,7 @@ void LastCocoonQuadruped::fn_80463610() {
 
 // Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::fn_8045DF34; the name and body are not proven.
 void LastCocoonQuadruped::ControlThrust() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
     if (difference.fn_801C3910() < 30.0f && Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
         player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
@@ -1035,7 +1035,7 @@ void LastCocoonQuadruped::fn_80465294() {
         StartAction14();
     } else if (mUnk14C0 % 30 == 0) {
         float amount = 50.0f;
-        DamageResult result;
+        Battle::ApplyResult result;
         result.mAmount = amount;
         result.mKind = 1;
         mUnk1574->mStatus.fn_8012DF7C(result.mAmount, 0, 0);
@@ -1141,7 +1141,7 @@ void LastCocoonQuadruped::fn_80466370() {
         mPosition += mUnk15BC;
     } else if (20.0f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 24.0f && mUnk14BC == 0) {
         const db::Skill* skill = db::GetSkill(0x5B5);
-        BattleTask::GetInstance()->Explode(this, skill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
+        BattleTask::Order()->Explode(this, skill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
                                        1.0f);
         mUnk14BC = 1;
     }
@@ -1265,7 +1265,7 @@ bool LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* position, float*
     float attackRotation = 0.0f;
     float length = 40.0f;
     atn::Vector3 attackPosition(0.0f, 0.0f, 0.0f);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsUnkA() || !player->IsAttackingFrame()) {
             continue;
         }
@@ -1341,11 +1341,11 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, 
 }
 
 atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
-    atn::Vector3 result = lbl_807C7030;
-    atn::Vector3 center = lbl_807C7030;
+    atn::Vector3 result = atn::constant::VEC3_ZERO;
+    atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 0;
     center.Set(0.0f, 0.0f, 0.0f);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkA() || player->mType == 0) {
             count++;
             center += player->mPosition;
@@ -1376,7 +1376,7 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
 }
 
 atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
-    atn::Vector3 result = lbl_807C7030;
+    atn::Vector3 result = atn::constant::VEC3_ZERO;
     int next = 0;
     for (int i = 0; i < 10; i++) {
         if (id == sJumpPoints[i].mId) {
@@ -1396,9 +1396,9 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
 bool LastCocoonQuadruped::fn_80468B68(Unk8032AF90* path, int id, int* lastId, int a) {
     int last = 0;
     int middle = 0;
-    atn::Vector3 middlePosition = lbl_807C7030;
-    atn::Vector3 lastPosition = lbl_807C7030;
-    atn::Vector3 startPosition = lbl_807C7030;
+    atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;
+    atn::Vector3 lastPosition = atn::constant::VEC3_ZERO;
+    atn::Vector3 startPosition = atn::constant::VEC3_ZERO;
     for (int i = 0; i < 10; i++) {
         if (id == sJumpPoints[i].mId) {
             int next = i + 1;
@@ -1418,15 +1418,15 @@ bool LastCocoonQuadruped::fn_80468B68(Unk8032AF90* path, int id, int* lastId, in
             break;
         }
     }
-    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(id);
     if (point != 0) {
         startPosition = point->mPosition;
     }
-    point = GameTask::GetInstance()->GetScene()->FindPoint(middle);
+    point = GameTask::Order()->GetScene()->FindPoint(middle);
     if (point != 0) {
         middlePosition = point->mPosition;
     }
-    point = GameTask::GetInstance()->GetScene()->FindPoint(last);
+    point = GameTask::Order()->GetScene()->FindPoint(last);
     if (point != 0) {
         lastPosition = point->mPosition;
     }

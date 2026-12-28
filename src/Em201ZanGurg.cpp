@@ -160,8 +160,8 @@ void Em201ZanGurg::fn_80262E6C(const char* data, unsigned int size) {
 }
 
 void Em201ZanGurg::LoopExecute() {
-    mUnk14B8 = PlayerManager::instance_->GetHead();
-    mSightControl.fn_80129978(&mUnk14B8->mModel, "neck", lbl_807C7030, 0.3f);
+    mUnk14B8 = PlayerManager::instance_->GetCharaTop();
+    mSightControl.fn_80129978(&mUnk14B8->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;
     if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
         SetControlMode(3);

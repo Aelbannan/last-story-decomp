@@ -834,7 +834,7 @@ void Material::fn_80080048(float time) {
         if (texture == 0) {
             continue;
         }
-        x = texture->GetTransX() + animation.mTransX * RenderConfig::GetInstance()->GetFrameStep();
+        x = texture->GetTransX() + animation.mTransX * RenderConfig::Order()->GetFrameStep();
         width = texture->GetScaleX();
         if (animation.mHasWave) {
             animation.mTimeX = fmodf(animation.mTimeX + time, 6.2831855f / animation.mWaveX.y);
@@ -849,7 +849,7 @@ void Material::fn_80080048(float time) {
         }
         texture->SetTransX(x);
 
-        y = texture->GetTransY() + animation.mTransY * RenderConfig::GetInstance()->GetFrameStep();
+        y = texture->GetTransY() + animation.mTransY * RenderConfig::Order()->GetFrameStep();
         height = texture->GetScaleY();
         if (animation.mHasWave) {
             animation.mTimeY = fmodf(animation.mTimeY + time, 6.2831855f / animation.mWaveY.y);
@@ -865,7 +865,7 @@ void Material::fn_80080048(float time) {
         texture->SetTransY(y);
 
         if (animation.mHasInd) {
-            x = texture->GetIndTransX() + animation.mIndTransX * RenderConfig::GetInstance()->GetFrameStep();
+            x = texture->GetIndTransX() + animation.mIndTransX * RenderConfig::Order()->GetFrameStep();
             if (x < 0.0f) {
                 x += texture->GetIndScaleX();
             }
@@ -874,7 +874,7 @@ void Material::fn_80080048(float time) {
             }
             texture->SetIndTransX(x);
 
-            y = texture->GetIndTransY() + animation.mIndTransY * RenderConfig::GetInstance()->GetFrameStep();
+            y = texture->GetIndTransY() + animation.mIndTransY * RenderConfig::Order()->GetFrameStep();
             if (y < 0.0f) {
                 y += texture->GetIndScaleY();
             }

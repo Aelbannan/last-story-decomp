@@ -246,7 +246,7 @@ void LoadModel::fn_80474F0C(ModelChunk* chunk) {
 
         types[desc->mCount].attr = GX_VA_NULL;
         types[desc->mCount].type = GX_NONE;
-        mDescriptorNos[i] = GraphicsDevice::GetInstance()->fn_80076C44(VertexDescriptor(types, formats));
+        mDescriptorNos[i] = GraphicsDevice::Order()->fn_80076C44(VertexDescriptor(types, formats));
     }
 }
 

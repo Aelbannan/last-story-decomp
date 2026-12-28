@@ -342,7 +342,7 @@ int fn_8001B5B4(const atn::Vector3* position, int b) {
 int fn_8001B5DC(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int a = 0;
-    return lbl_8087EE68->fn_800197A4(&position, &a, chara, lbl_807C7030, 180.0f, 0);
+    return lbl_8087EE68->fn_800197A4(&position, &a, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
 }
 
 int fn_8001B634(const CharaTask* chara) {
@@ -547,7 +547,7 @@ int fn_8001C01C(const CharaTask* chara) {
 
 int fn_8001C038(const CharaTask* chara) {
     int result = 0;
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         result = player->mUnk12A4_10;
     }
@@ -581,7 +581,7 @@ void fn_8001C088() {
     ScriptCharas* charas = fn_8001C278();
     CharaTask* player = 0;
     if (PlayerManager::instance_ != 0) {
-        player = PlayerManager::instance_->GetHead();
+        player = PlayerManager::instance_->GetCharaTop();
     }
     charas->mPlayer = player;
     charas->mFound = 0;

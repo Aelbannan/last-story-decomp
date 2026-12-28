@@ -87,7 +87,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(csv.GetNextCell(), L"") != 0) {
             continue;
         }
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         if (strcmp(text, "") == 0) {
             continue;
         }
@@ -97,16 +97,16 @@ extern "C" void fn_80216CD0() {
         csv.GetNextCell();
         csv.GetNextCell();
         csv.GetNextCell();
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         textSize += strlen(text) + 2;
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         textSize += strlen(text) + 2;
         csv.GetNextCell();
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         textSize += strlen(text) + 2;
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         textSize += strlen(text) + 2;
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x40);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x40);
         textSize += strlen(text) + 2;
         sMapIdNum++;
     }
@@ -120,7 +120,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(csv.GetNextCell(), L"") != 0) {
             continue;
         }
-        atn::Font::GetInstance()->ConvertSjis(text, csv.GetNextCell(), 0x20);
+        atn::Font::Order()->ConvertSjis(text, csv.GetNextCell(), 0x20);
         if (strcmp(text, "") == 0) {
             continue;
         }

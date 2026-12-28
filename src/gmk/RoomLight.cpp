@@ -144,7 +144,7 @@ void RoomLight::Slot6() {
                 if (atn::Vector3(x, y, z).GetSquareLength() > 0.0001f) {
                     mUnkFC.mLight.mUnk24 = atn::Vector3(x, y, z).GetNormalize();
                 } else {
-                    mUnkFC.mLight.mUnk24 = lbl_807C7030;
+                    mUnkFC.mLight.mUnk24 = atn::constant::VEC3_ZERO;
                 }
             } else if (strcmp(token, "ROT") == 0) {
                 mUnkFC.mLight.mUnk1C = atn::atof(csv.GetNextCell());

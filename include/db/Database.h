@@ -11,7 +11,7 @@
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "db/VoiceTable.h"
 
 extern "C" {

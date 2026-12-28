@@ -25,7 +25,7 @@ public:
     void AddMessage(const char* text);    // 0x80069D48: the same in cyan
     void fn_80069E50(int isDraw);         // 0x80069E50, called every frame: draws the messages and removes the old ones
 
-    static ErrorMessage* GetInstance() { return instance_; }
+    static ErrorMessage* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     static ErrorMessage* instance_;  // 0x8087EEB8
 
     static_vector<MessageInfo, 64> mMessages;  // +0x00

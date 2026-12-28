@@ -75,7 +75,7 @@ void TodomeCountUp::Slot8() {
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
     case 0:
-        mUnkF8 = PlayerManager::instance_->GetHead();
+        mUnkF8 = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
         mUnkFC = mPoint->mIntParams[1];

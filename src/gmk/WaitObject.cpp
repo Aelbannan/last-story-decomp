@@ -407,7 +407,7 @@ bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const 
     if (angle <= 0.0f) {
         angle = M_PI;
     }
-    for (T* chara = manager->GetHead(); chara != 0; chara = chara->GetNext()) {
+    for (T* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsUnkD()) {
             atn::Vector3 direction = mPosition - chara->mPosition;
             float squareDistance = direction.GetSquareLength();
@@ -493,7 +493,7 @@ atn::Vector3 WaitObject::Slot19() const {
     if (colli != 0) {
         return colli->GetCenter();
     }
-    return lbl_807C7030;
+    return atn::constant::VEC3_ZERO;
 }
 
 float WaitObject::Slot20() const {

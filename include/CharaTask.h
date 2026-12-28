@@ -194,7 +194,7 @@ public:
     virtual void StartBombDead();                                           // slot 32 0x80168FCC
     virtual void StartDropDown(const atn::Vector3& a);                      // slot 33 0x80169C0C
     virtual float GetConditionEffScale() const { return 1.0f; }  // slot 34 0x800EF2AC
-    virtual atn::Vector3 GetConditionEffOffset() const { return lbl_807C7030; }  // slot 35 0x800EF370
+    virtual atn::Vector3 GetConditionEffOffset() const { return atn::constant::VEC3_ZERO; }  // slot 35 0x800EF370
     virtual void PlayModelEfp();                                            // slot 36 0x80176B68
     virtual void StopModelEfp(unsigned int a);                              // slot 37 0x80176D2C
     virtual float vfunc38() { return 2.443461f; }  // slot 38 0x800EF368, 140 degrees (GetSurroundZocAngle)

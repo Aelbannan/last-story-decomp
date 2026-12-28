@@ -568,7 +568,7 @@ void BookTask::LoadPages(const char* data, unsigned int size) {
             page.mRightLayout = atn::atoi(csv.GetNextCell());
             char name[0x100];
             memset(name, 0, sizeof(name));
-            atn::Font* font = atn::Font::GetInstance();
+            atn::Font* font = atn::Font::Order();
             font->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             if (name[0] != 0) {
                 strcat(name, ".texture");

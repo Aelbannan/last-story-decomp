@@ -332,7 +332,7 @@ void Em204MulueMp::Draw() {
 }
 
 void Em204MulueMp::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     fn_80151448(info);
     if (!mUnk12A7_04) {
@@ -364,7 +364,7 @@ void Em204MulueMp::vfunc61() {
 
 void Em204MulueMp::vfunc63() {
     if (mAIData.mTarget == 0) {
-        mAIData.mTarget = PlayerManager::instance_->GetHead();
+        mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
     if (mActionMode != 16 && mActionMode != 7) {
         mUnk14D4 = mAIData.mTarget;
@@ -496,7 +496,7 @@ void Em204MulueMp::UpdateSpin() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mUnk14E0 <= 35.0f) {
         fn_802B55B0(mUnk14E0 % 10 == 0, 0);
@@ -657,10 +657,10 @@ void Em204MulueMp::fn_802B52D8() {
             ResetAction();
         }
         if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
-            BattleTask::GetInstance()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
         if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-            BattleTask::GetInstance()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     }
 }
@@ -731,7 +731,7 @@ void Em204MulueMp::fn_802B596C() {
         atn::Vector3 direction = difference.GetNormalize();
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -768,7 +768,7 @@ void Em204MulueMp::fn_802B5DA4() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -841,7 +841,7 @@ void Em204MulueMp::fn_802B6104() {
         atn::Vector3 direction = difference.GetNormalize();
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 

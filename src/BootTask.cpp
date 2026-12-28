@@ -24,13 +24,13 @@ bool BootTask::Query() {
             break;
         }
         atn::Loader::sInstance->fn_8046EC7C();
-        atn::AudioDevice::GetInstance()->fn_80046EE0("/sound/LastWorld_xx.brsar");
-        atn::SoundManager::instance_->mUnk2A10 = atn::AudioDevice::GetInstance()->fn_800499D0();
+        atn::AudioDevice::Order()->fn_80046EE0("/sound/LastWorld_xx.brsar");
+        atn::SoundManager::instance_->mUnk2A10 = atn::AudioDevice::Order()->fn_800499D0();
         if (SetConfig::instance_ != 0) {
             SetConfig::instance_->fn_8057F0FC();
         }
         fn_802144A8();
-        atn::AudioDevice::GetInstance()->SetSoundHeap(fn_803CE148());
+        atn::AudioDevice::Order()->SetSoundHeap(fn_803CE148());
         mState = 1;
         /* fallthrough */
     case 1:

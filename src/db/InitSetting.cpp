@@ -24,7 +24,7 @@ void fn_80210244() {
         return;
     }
     int size;
-    char* data = atn::Loader::GetInstance()->ReadFile(sFileName, &size, 0x20);
+    char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);
     sSetting = new (MEMORY_TAG_12, "", "", 0) db::InitSetting;
 
@@ -141,7 +141,7 @@ void fn_80210244() {
             }
         }
     }
-    atn::Loader::GetInstance()->FreeFile(data);
+    atn::Loader::Order()->FreeFile(data);
 }
 
 const db::InitSetting* fn_80210AC4() { return sSetting; }

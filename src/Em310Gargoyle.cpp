@@ -197,24 +197,24 @@ void Em310Gargoyle::LoopExecute() {
     }
 
     if (mDebugDisp) {
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'K')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
             fn_8030CF84(1);
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'L')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             fn_8030D0D8();
         }
-        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M')) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
             GameTask::instance_->SetLocalFlag(102, 4);
         }
     }
 }
 
 void Em310Gargoyle::Draw() {
-    if (!GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk04)) {
+    if (!GameTask::Order()->GetLocalFlag(mUnk1510.mUnk04)) {
         return;
     }
     DrawRegister();
-    int riders = GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk08);
+    int riders = GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08);
     if (riders == 1) {
         if (!mUnk150C && mUnk1500[1] != 0 && mUnk1500[2] != 0) {
             mUnk1500[1]->DrawRegister();
@@ -228,7 +228,7 @@ void Em310Gargoyle::Draw() {
     if (mDebugDisp) {
         for (int i = 0; i < 3; i++) {
             char text[8];  // too short by one character in the game (stack slots 0x08 and 0x10 of 0x8030AF10)
-            sprintf(text, "flag::%d", GameTask::GetInstance()->GetLocalFlag(201 + i));
+            sprintf(text, "flag::%d", GameTask::Order()->GetLocalFlag(201 + i));
             atn::DrawHelper::GetInstance()->DrawFont(200.0f, 100.0f + i * 10, 10000.0f, 10.0f, 10.0f, text,
                                                      atn::Color(0.0f, 0.5f, 0.0f, 1.0f).ToArgb(), 1, 1, 0.0f, 0);
         }
@@ -252,7 +252,7 @@ void Em310Gargoyle::Draw() {
                                                  atn::Color(1.0f, 0.0f, 0.0f, 1.0f).ToArgb());
 
         for (int i = 0; i < 4; i++) {
-            GameScene* scene = GameTask::GetInstance()->GetScene();
+            GameScene* scene = GameTask::Order()->GetScene();
             atn::Color color(0.0f, 0.0f, 0.0f, 0.0f);
             color.Set(0.25f * i, 0.25f * i, 0.25f * i, 1.0f);
             atn::Vector3 rotation = atn::fn_80011034(mUnk1510.mUnk48[i]).GetNormalize();
@@ -407,11 +407,11 @@ void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction)
     rider->Update();
     rider->mAIData.mUnkC0 = 1;
     rider->mUnk12A7_08 = 0;
-    rider->StartDropDown(lbl_807C7030);
+    rider->StartDropDown(atn::constant::VEC3_ZERO);
 }
 
 void Em310Gargoyle::fn_8030C490() {
-    GameScene* scene = GameTask::GetInstance()->GetScene();
+    GameScene* scene = GameTask::Order()->GetScene();
     SetControlMode(3);
     fn_8030B92C();
     if (mUnk14F1) {
@@ -419,7 +419,7 @@ void Em310Gargoyle::fn_8030C490() {
         float minLength = 1e16f;
         int index = -1;
         for (int i = 0; i < 4; i++) {
-            GameScene* scene = GameTask::GetInstance()->GetScene();
+            GameScene* scene = GameTask::Order()->GetScene();
             atn::Vector3 position = mPosition + fn_8014052C() * 150.0f;
             atn::Vector3 distance = scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition - position;
             float length = distance.fn_8000D3A4();
@@ -442,7 +442,7 @@ void Em310Gargoyle::fn_8030C490() {
         mUnk14B8 = 1;
         mUnk14E4 = true;
         mUnk15F0 = true;
-        GameTask::GetInstance()->SetLocalFlag(208, 1);
+        GameTask::Order()->SetLocalFlag(208, 1);
     }
     if (mUnk14E0 > 60) {
         mUnk14D4 = 0;
@@ -459,7 +459,7 @@ void Em310Gargoyle::fn_8030C490() {
         matrix.fn_8010F668();
         atn::Vector3 direction(0.0f, -1.0f, 1.0f);
         direction.fn_80011410(matrix);
-        BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
+        BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
         mUnk14D0 = 0;
         mUnk14D4++;
     }
@@ -476,13 +476,13 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Matrix3x4 matrix = atn::fn_8030CA38(mRotation);
             // Fewer riders get down when many other enemies fight.
             int count = -3;
-            for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (enemy->IsUnkD() && enemy->GetAIData()->mUnkC0) {
                     count++;
                 }
             }
             // The game converts 45 degrees with the function for radians.
-            if (GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk08) == 1) {
+            if (GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08) == 1) {
                 if (mUnk1500[1] != 0 && mUnk1500[2] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Matrix3x4 rightMatrix(matrix);
@@ -499,7 +499,7 @@ void Em310Gargoyle::fn_8030C490() {
                         fn_8030C1A4(mUnk1500[2], right);
                     }
                 }
-            } else if (GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk08) == 2) {
+            } else if (GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08) == 2) {
                 if (mUnk1500[0] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -509,13 +509,13 @@ void Em310Gargoyle::fn_8030C490() {
                 }
             }
             mUnk150C = true;
-            GameTask::GetInstance()->SetLocalFlag(mUnk1510.mUnk10, 1);
+            GameTask::Order()->SetLocalFlag(mUnk1510.mUnk10, 1);
             mUnk14E4 = false;
             mUnk14B8 = 0;
         }
     }
 
-    int last = GameTask::GetInstance()->GetScene()->fn_803C17FC(mUnk1510.mUnk18);
+    int last = GameTask::Order()->GetScene()->fn_803C17FC(mUnk1510.mUnk18);
     atn::Vector3 lastPosition(scene->fn_8030C190(last)->mPosition);
     atn::Vector3 lastDistance = lastPosition - mPosition;
     if (lastDistance.fn_801C3910() < 20.0f) {

@@ -99,7 +99,7 @@ bool Em303KrakenFoot::fn_802E2328() const {
 
 float Em303KrakenFoot::fn_802E2360() {
     float shake = 0.0f;
-    float rate = (60.0f - (PlayerManager::instance_->GetHead()->mPosition - mPosition).fn_8000D3A4()) / 60.0f;
+    float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4()) / 60.0f;
     if (rate > 0.0f) {
         if (mActionMode == 2 && mModel.mMotionSets[0].mMotionNo == 47 && 10.0f < mModel.GetMotionFrame(0) &&
             mModel.GetMotionFrame(0) < 20.0f) {
@@ -210,21 +210,21 @@ void Em303KrakenFoot::LoopExecute() {
                     ChangeActionMode(0);
                 }
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 23.0f) {
-                BattleTask::GetInstance()->Attack(this, mSwingSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mSwingSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
         case 13:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeActionMode(0);
             } else if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 28.0f) {
-                BattleTask::GetInstance()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
         case 14:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeActionMode(0);
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                BattleTask::GetInstance()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
         case 15:
@@ -331,7 +331,7 @@ void Em303KrakenFoot::UpdateDamageSphere() {
 PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
     float minLength = 1e16f;
     PlayerTask* result = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkD() && (player->mUnk54C & 0x2000) != 0x2000) {
             float length = (player->mPosition - mPosition).GetSquareLength();
             if (length < minLength) {
@@ -348,7 +348,7 @@ void Em303KrakenFoot::fn_802E3604() {
     if (mActionMode == 8 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11) {
         mUnk1454 = 0;
     } else {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mUnk12A4_10 && !(player->mCtrlMode == 6 && player->mUnk560 == 17)) {
             mUnk1454 = 0;
             mUnk14CC = player;
@@ -520,9 +520,9 @@ void Em303KrakenFoot::fn_802E3EE8() {
                 if (GameTask::instance_ != 0 && !mUnk14D0->IsUnkG()) {
                     int value = mUnk14D0->IsPlayer() ? -1 : mUnk14D0->mUnk58;
                     if (mCatchNotifyFlagKind == 0) {
-                        GameTask::GetInstance()->SetLocalFlag(mCatchNotifyFlag, value);
+                        GameTask::Order()->SetLocalFlag(mCatchNotifyFlag, value);
                     } else if (mCatchNotifyFlagKind == 1) {
-                        GameTask::GetInstance()->SetGlobalFlag(mCatchNotifyFlag, value, 0);
+                        GameTask::Order()->SetGlobalFlag(mCatchNotifyFlag, value, 0);
                     }
                 }
                 if (GameVoice::instance_ != 0) {

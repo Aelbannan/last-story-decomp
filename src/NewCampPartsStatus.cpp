@@ -131,7 +131,7 @@ void NewCampPartsStatus::Draw() {
     }
     VFunc13(isActive);
 
-    atn::Vector3 target = mUnk48->GetPage() == 6 ? sHintOffset : lbl_807C7030;
+    atn::Vector3 target = mUnk48->GetPage() == 6 ? sHintOffset : atn::constant::VEC3_ZERO;
     mUnk5E4 = atn::Lerp(mUnk5E4, target, 0.2f);
     atn::Vector3 offset = mMoveOffset * mUnk5D4;
     for (int i = 0; i < mUnk4C; i++) {
@@ -246,7 +246,7 @@ void NewCampPartsStatus::VFunc07() {
     mUnk118 = 0;
     mUnk5D8 = 0;
     mUnk7C = STATE_MEMBER;
-    mUnk5E4 = lbl_807C7030;
+    mUnk5E4 = atn::constant::VEC3_ZERO;
     mUnk11C.clear();
     Member member;
     for (int i = 0; i < mUnk48->GetMemberNum(); i++) {
@@ -287,7 +287,7 @@ void NewCampPartsStatus::VFunc09() {
             fn_805289AC();
             if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1 && mUnk118 >= 0 && mUnk118 < mUnk11C.size() &&
                 !mUnk11C[mUnk118].mSkills.empty()) {
-                lbl_8087F580->fn_804A5E40(15, lbl_807C7030, 0);
+                lbl_8087F580->fn_804A5E40(15, atn::constant::VEC3_ZERO, 0);
             }
             break;
         case STATE_SKILL:
@@ -318,8 +318,8 @@ void NewCampPartsStatus::VFunc10() {
 }
 
 void NewCampPartsStatus::fn_8052793C() {
-    CharaTask* leader = PlayerManager::GetInstance()->fn_8054A340(0);
-    CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::GetInstance()->GetStatus(0);
+    CharaTask* leader = PlayerManager::Order()->fn_8054A340(0);
+    CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetStatus(0);
     for (unsigned int i = 0; i < mUnk11C.size(); i++) {
         Member* member = &mUnk11C[i];
         member->mSkills.clear();
@@ -328,11 +328,11 @@ void NewCampPartsStatus::fn_8052793C() {
         if (task == 0 || instance == 0) {
             continue;
         }
-        CharaTask* chara = PlayerManager::GetInstance()->fn_8054A340(member->mPlayerType);
+        CharaTask* chara = PlayerManager::Order()->fn_8054A340(member->mPlayerType);
         CharaStatus* status =
-            chara != 0 ? chara->GetStatus() : &Inventory::GetInstance()->GetStatus(member->mPlayerType);
+            chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetStatus(member->mPlayerType);
         const CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
-        Inventory::GetInstance()->GetEquipment(member->mPlayerType);
+        Inventory::Order()->GetEquipment(member->mPlayerType);
         GameUI::fn_803DD160(task, db::GetCharaParam(id->mParamName));
         task->SetVariableString("name", id->mShortName);
         task->SetVariableString("nameSub", id->mShortName);
@@ -610,7 +610,7 @@ void NewCampPartsStatus::fn_80528A94() {
     mUnk5D8 = mUnk80;
     const db::TutorialInfo* info = db::GetTutorialInfo(mUnk11C[mUnk118].mSkills[mUnk5D8].mTutorial);
     if (info != 0) {
-        lbl_8087F580->fn_804A5E40(8, lbl_807C7030, 0);
+        lbl_8087F580->fn_804A5E40(8, atn::constant::VEC3_ZERO, 0);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (info != 0) {

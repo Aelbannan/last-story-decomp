@@ -128,11 +128,11 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     } else {
         GameTask::instance_->SetUnk8A0(0);
     }
-    if (PlayerManager::instance_->GetHead()->mUnk12A4_10 && mUnk156C == 0) {
+    if (PlayerManager::instance_->GetCharaTop()->mUnk12A4_10 && mUnk156C == 0) {
         GameTask::instance_->SetLocalFlag(60, 1);
     }
     atn::Vector3 position = mPosition;
-    mUnk156C = PlayerManager::instance_->GetHead()->mUnk12A4_10;
+    mUnk156C = PlayerManager::instance_->GetCharaTop()->mUnk12A4_10;
     atn::Vector3 rotation = mRotation;
     fn_8014C540();
     if (IsUnkI() && mActionMode != 2) {
@@ -147,7 +147,7 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     mUnk14C4 = difference;
     if (mAIData.mTarget != 0) {
         mUnk12A4_01 = 0;
-        mSightControl.fn_80129978(&mAIData.mTarget->mModel, "neck", lbl_807C7030, 0.3f);
+        mSightControl.fn_80129978(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     } else {
         mUnk12A4_01 = 1;
     }
@@ -172,25 +172,25 @@ void Em401_01_WhiteLeoPard::Draw() {
 
 void Em401_01_WhiteLeoPard::fn_8031FAA4() {
     if (GameTask::instance_->GetLocalFlag(61) == 0) {
-        if (PlayerManager::instance_->GetHead()->mUnk12A4_10) {
+        if (PlayerManager::instance_->GetCharaTop()->mUnk12A4_10) {
             mAIData.mPrevTarget = mAIData.mTarget;
             mUnk1454 = 0;
-            mAIData.mTarget = PlayerManager::instance_->GetHead();
+            mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
             mUnk1454 = 1;
         }
     } else {
         CharaTask* target = 0;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->mStatus.fn_80134270() && player->mCtrlMode == 6 && player->mUnk560 >= 0x1D &&
                 player->mUnk560 <= 0x1F) {
                 target = player;
             }
         }
-        if (PlayerManager::instance_->GetHead()->mUnk12A4_10) {
+        if (PlayerManager::instance_->GetCharaTop()->mUnk12A4_10) {
             mAIData.mPrevTarget = mAIData.mTarget;
             mUnk1454 = 0;
-            mAIData.mTarget = PlayerManager::instance_->GetHead();
+            mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else if (target != 0) {
             mAIData.mPrevTarget = mAIData.mTarget;
             mUnk1454 = 0;
@@ -323,9 +323,9 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
     float speed = 0.0f;
     float rate = 1.0f;
     float distance = 1e16f;
-    GameScene* scene = GameTask::GetInstance()->GetScene();
+    GameScene* scene = GameTask::Order()->GetScene();
     atn::Vector3 rotation = mRotation;
-    atn::Vector3 difference = lbl_807C7030;
+    atn::Vector3 difference = atn::constant::VEC3_ZERO;
     if (mAIData.mTarget != 0) {
         difference = mAIData.mTarget->mPosition - mPosition;
         difference.y = 0.0f;

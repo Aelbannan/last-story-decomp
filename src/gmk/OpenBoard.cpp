@@ -72,7 +72,7 @@ void OpenBoard::LoopExecute() {
     atn::Matrix3x4 invMtx = atn::GetInverse(mModel.fn_80266154());
     float minDist = mUnk558;
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::Vector3 localPos = invMtx * player->mPosition;
             if (localPos.x < 1.5f * halfWidth) {
                 float dist = localPos.z;

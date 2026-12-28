@@ -3,7 +3,7 @@
 #include "GameLoadBackground.h"
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "atn/DrawHelper.h"
 #include "atn/File.h"
 #include "atn/Pad.h"
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
-GameSaveData* lbl_8087F460 = 0;
+GameSaveData* GameLoadTask::saveData_ = 0;
 GameSaveDataHeader GameLoadTask::backupHeader_;
 int GameLoadTask::saveDataIndex_ = -1;
 int GameLoadTask::saveDataVersion_ = -1;
@@ -82,18 +82,18 @@ void GameLoadTask::LoopExecute() {
                     if (mUnkDB4[mUnk48].IsEnable()) {
                         char filename[256];
                         sprintf(filename, "/test/savedata/savedata.dat");
-                        if (lbl_8087F460 != 0) {
-                            delete lbl_8087F460;
-                            lbl_8087F460 = 0;
+                        if (saveData_ != 0) {
+                            delete saveData_;
+                            saveData_ = 0;
                         }
-                        lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
+                        saveData_ = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
 
                         int offset;
                         char* buffer = ReadFile(filename);
                         GetSaveFilename(filename, offset, mUnk48);
-                        memcpy(lbl_8087F460, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
+                        memcpy(saveData_, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
                         atn::FileFreeBuffer(buffer, false);
-                        lbl_8087F460->fn_803BE850();
+                        saveData_->fn_803BE850();
                         mUnkD68 = 4;
                     }
                 } else if (mUnk4C[mUnk48].IsEnable()) {
@@ -102,7 +102,7 @@ void GameLoadTask::LoopExecute() {
             }
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                SequenceRegister::instance_->SetNext("Title");
+                Sequence::instance_->SetNextSequence("Title");
                 DeleteTask();
             }
             break;
@@ -115,22 +115,22 @@ void GameLoadTask::LoopExecute() {
 
         case 4:
             if (!mUnkDB0 && mUnk48 >= 0) {
-                if (lbl_8087F460 != 0) {
-                    delete lbl_8087F460;
-                    lbl_8087F460 = 0;
+                if (saveData_ != 0) {
+                    delete saveData_;
+                    saveData_ = 0;
                 }
 
-                lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
+                saveData_ = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
                 saveDataIndex_ = mUnk48;
                 saveDataVersion_ = mUnk4C[mUnk48].mVersion;
                 if (saveDataVersion_ < 4) {
-                    memcpy(lbl_8087F460, &mUnk1A00[0x38], sizeof(GameSaveData));
+                    memcpy(saveData_, &mUnk1A00[0x38], sizeof(GameSaveData));
                 } else {
-                    memcpy(lbl_8087F460, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
+                    memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
                 }
-                lbl_8087F460->fn_803BE850();
+                saveData_->fn_803BE850();
             }
-            SequenceRegister::instance_->SetNext(mUnkD6C.mSequence.c_str());
+            Sequence::instance_->SetNextSequence(mUnkD6C.mSequence.c_str());
             DeleteTask();
             break;
     }
@@ -141,20 +141,20 @@ void GameLoadTask::fn_803B2FBC(int slot) {
         return;
     }
 
-    if (lbl_8087F460 != 0) {
-        delete lbl_8087F460;
-        lbl_8087F460 = 0;
+    if (saveData_ != 0) {
+        delete saveData_;
+        saveData_ = 0;
     }
 
-    lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
+    saveData_ = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
     saveDataIndex_ = slot;
     saveDataVersion_ = mUnk4C[slot].mVersion;
     if (saveDataVersion_ < 4) {
-        memcpy(lbl_8087F460, &mUnk1A00[0x38], sizeof(GameSaveData));
+        memcpy(saveData_, &mUnk1A00[0x38], sizeof(GameSaveData));
     } else {
-        memcpy(lbl_8087F460, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
+        memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
     }
-    lbl_8087F460->fn_803BE850();
+    saveData_->fn_803BE850();
 }
 
 void GameLoadTask::Draw() {

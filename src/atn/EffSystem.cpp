@@ -321,7 +321,7 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
     switch (locator->mType) {
         case Locator::TYPE_CAMERA: {
             Matrix3x4 base;
-            const Camera& camera = RenderManager::GetInstance()->GetCamera();
+            const Camera& camera = RenderManager::Order()->GetCamera();
             if ((locator->mFlags & 1) != 0) {
                 base = TransMatrix(camera.GetPosition());
             } else {

@@ -171,7 +171,7 @@ public:
         void Clear() {
             mType = 0;
             mChara = 0;
-            mPosition = lbl_807C7030;
+            mPosition = atn::constant::VEC3_ZERO;
             mUnk14 = 0;
             mUnk18 = 0;
             mUnk1C = 0.0f;
@@ -271,7 +271,7 @@ public:
         return 0;
     }
 
-    static GameUI* GetInstance() { return instance_; }  // 0x80151210, weak
+    static GameUI* Order() { return instance_; }  // 0x80151210, weak, name in LastWorld_tools.rso, assigned by elimination
     // Inlined in 0x803EAC3C, the names are descriptive.
     CharaTask* GetUnk2658() const { return mUnk2658; }
     void SetUnk2658(CharaTask* a) { mUnk2658 = a; }

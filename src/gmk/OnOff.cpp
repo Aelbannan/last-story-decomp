@@ -413,7 +413,7 @@ void OnOff::fn_803F8F30(int on) {
         }
         atn::EffectManager::GetInstance()->PlayEx(&mUnk920, -1, 5, &mUnk938, 0, 0, 1.0f, 0, 0, -1, 1);
 
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if ((mUnk9AC & 0x10) == 0x10 && player != 0) {
             atn::EffectManager::instance_->PlayEfp(mUnk92C, player->GetModel(), 1.0f);
         } else if (GetCurrentModel() != 0) {

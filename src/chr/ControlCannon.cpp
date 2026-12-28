@@ -99,7 +99,7 @@ int ControlCannonLift::VFunc01() {
             mUnk08->ScriptTrigger(&param);
         }
     } else {
-        if (mOwner->IsPlayer() && Config::GetInstance()->GetKeyInput().fn_801240B4(0x20)) {
+        if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().fn_801240B4(0x20)) {
             mUnk0C = true;
         } else {
             mUnk0C = false;
@@ -158,10 +158,10 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, 
 int ControlCannonThrow::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= 10.0f && mOwner->mUnk1208 != 0) {
-        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetCurrentMap() != 0 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::GetInstance()->FindByField58(4);
+        if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->fn_802CCA0C()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
@@ -187,10 +187,10 @@ int ControlCannonThrow::VFunc01() {
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
-    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetCurrentMap() != 0 &&
-        GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 11 &&
-        GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 3) {
-        Em208Queen* queen = (Em208Queen*)EnemyManager::GetInstance()->FindByField58(4);
+    if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
+        GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+        GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
+        Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
         if (queen != 0 && queen->fn_802CCA0C()) {
             atn::Vector3 pos =
                 queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
@@ -221,10 +221,10 @@ int ControlCannonTarget::VFunc01() {
     if (mOwner->IsPlayer()) {
         bool hasQueen = false;
         ControlMoveCursor::UnkParam param;
-        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetCurrentMap() != 0 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::GetInstance()->FindByField58(4);
+        if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->fn_802CCA0C()) {
                 param.mUnk00 = queen->GetPosition();
                 param.mUnk0C = mUnk28;
@@ -237,10 +237,10 @@ int ControlCannonTarget::VFunc01() {
         } else {
             fn_801C3458(0, 30.0f, 450.0f, 2.0f * (float)M_PI);
         }
-        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetCurrentMap() != 0 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::GetInstance()->GetCurrentMap()->GetMapSubId() == 3) {
-            Em208Queen* queen = (Em208Queen*)EnemyManager::GetInstance()->FindByField58(4);
+        if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
+            Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->fn_802CCA0C()) {
                 atn::Vector3 pos =
                     queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
@@ -249,10 +249,10 @@ int ControlCannonTarget::VFunc01() {
                 }
             }
         }
-        if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x21)) {
+        if (Config::Order()->GetKeyInput().fn_801231D0(0x21)) {
             mUnk2C = 1;
             result = 1;
-        } else if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x1F)) {
+        } else if (Config::Order()->GetKeyInput().fn_801231D0(0x1F)) {
             mOwner->fn_801750FC();
             result = 1;
         }

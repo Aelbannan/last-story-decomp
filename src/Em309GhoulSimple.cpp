@@ -192,7 +192,7 @@ void Em309GhoulSimple::LoopExecute() {
     }
     if (mUnk1570 != 0) {
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->fn_80108378(player);
             hate->mUnk128[index] = player->mType == 0 ? 1.0f : 0.3f;
         }

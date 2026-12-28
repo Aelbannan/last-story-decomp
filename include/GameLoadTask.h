@@ -35,6 +35,8 @@ public:
     void fn_803B3270(int slot);  // 0x803B3270: reads the file of a slot
     void fn_803B3310(int slot);  // 0x803B3310: deletes a slot
 
+    static GameSaveData* saveData_;  // 0x8087F460, save data for the next GameTask; the name is in LastWorld_tools.rso
+
     int mUnkD68;                      // +0xD68, 0x803B28E8
     Option mUnkD6C;                   // +0xD6C, copied from the constructor argument
     bool mUnkDB0;                     // +0xDB0, 0x803B2930
@@ -46,7 +48,5 @@ public:
     GameLoadBackground* mUnk14F60;    // +0x14F60, 0x803B2958
     unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
 };
-
-extern GameSaveData* lbl_8087F460;       // save data for the next GameTask
 
 #endif  // GAMELOADTASK_H

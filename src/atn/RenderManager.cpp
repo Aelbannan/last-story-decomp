@@ -297,7 +297,7 @@ void RadixSort(T* keys, unsigned int count) {
 }
 
 void RenderManager::fn_800BDBC8() {
-    GraphicsDevice* device = GraphicsDevice::GetInstance();
+    GraphicsDevice* device = GraphicsDevice::Order();
 
     {
         SimpleVector<RenderNode*> nodes;

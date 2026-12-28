@@ -86,9 +86,9 @@ void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
             int mapType;
             int mapId;
             int mapSubId;
-            if (db::GetMapIdFromName(csv.GetNextCell(), mapType, mapId, mapSubId) && GameTask::GetInstance() != 0 &&
-                GameTask::GetInstance()->GetCurrentMap() != 0) {
-                MapTask* map = GameTask::GetInstance()->GetCurrentMap();
+            if (db::GetMapIdFromName(csv.GetNextCell(), mapType, mapId, mapSubId) && GameTask::Order() != 0 &&
+                GameTask::Order()->GetCurrentMap() != 0) {
+                MapTask* map = GameTask::Order()->GetCurrentMap();
                 if (mapType != map->GetMapType() || mapId != map->GetMapId() || mapSubId != map->GetMapSubId()) {
                     while (csv.NextLine()) {
                         cell = csv.GetNextCell();
@@ -246,7 +246,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                     } else {
                         position += gimmick->mPosition;
                     }
-                    atn::Vector3 playerPosition = PlayerManager::instance_->GetHead()->mPosition;
+                    atn::Vector3 playerPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
                     int shakeFrame = command.mOffset.z;
                     float distance = (position - playerPosition).fn_8000D3A4();
                     // Weaker the farther the player is away.
@@ -344,7 +344,7 @@ void GimmickStateCommand::LoopExecute() {
         int state = mGimmick->GetState();
         if (oldState != state) {
             fn_803F1A38(0);
-            GimmickManager* manager = GimmickManager::GetInstance();
+            GimmickManager* manager = GimmickManager::Order();
             for (unsigned int i = 0; i < manager->GetSeTable().size(); i++) {
                 const gmk::SeTable& table = manager->GetSeTable()[i];
                 if (table.mGimmickId == mGimmick->GetId() && table.mState == state &&

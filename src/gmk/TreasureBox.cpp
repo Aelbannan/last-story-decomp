@@ -151,7 +151,7 @@ void TreasureBox::Slot8() {
         mColli.ClearFlags(1);
     }
     ScriptParam param(1);
-    if (GameTask::instance_ != 0 && mParam != 0 && GameTask::instance_->GetGlobalFlag(mParam->mFlagNo) > 0) {
+    if (GameTask::instance_ != 0 && mTreasure != 0 && GameTask::instance_->GetGlobalFlag(mTreasure->mFlagNo) > 0) {
         param.mState = 4;
     }
     ScriptTrigger(&param);
@@ -186,21 +186,21 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         atn::SE::Play(sUnk80886388, mPosition, 1.0f, 0, -1);
-        const TreasureTable* table = 0;
+        const db::TreasureBoxParam* boxParam = 0;
         const db::Item* item = 0;
         int itemId = 0;
         int num = 0;
-        if (mParam != 0) {
-            table = db::GetTreasureTable(mParam->mUnk08);
+        if (mTreasure != 0) {
+            boxParam = db::GetTreasureBoxParam(mTreasure->mUnk08);
         }
-        if (table != 0) {
-            mUnk55C = fn_8021E5A4(
-                table, (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
+        if (boxParam != 0) {
+            mUnk55C = boxParam->CalcPatternIndex(
+                (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
             if (mUnk55C >= 0) {
-                const TreasureItem& entry = table->mItems[mUnk55C];
+                const TreasureItem& entry = boxParam->mItems[mUnk55C];
                 itemId = entry.mItemId;
                 num = entry.mUnk04;
-                mUnk654 = Unk8044D710::fn_80450B84(mParam->mUnk08, 0, 1);
+                mUnk654 = Unk8044D710::fn_80450B84(mTreasure->mUnk08, 0, 1);
                 if (Inventory::instance_ != 0) {
                     Inventory::instance_->CheckRandomDropItem(itemId, num, 1);
                 }
@@ -217,7 +217,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
                 }
             }
             mUnk560.fn_8044E418(mPosition + atn::Vector3(0.0f, 12.0f, 0.0f), 30, 15, item, num, showName,
-                                mParam != 0 ? mParam->mUnk08 : 0);
+                                mTreasure != 0 ? mTreasure->mUnk08 : 0);
         }
         break;
     }
@@ -273,7 +273,7 @@ int TreasureBox::Slot23(int arg) {
 
 void TreasureBox::Slot24(int arg0, int arg1) {
     if (arg0 == 0) {
-        mParam = db::GetTreasureBoxParam(arg1);
+        mTreasure = db::GetTreasureTable(arg1);
     } else {
         mUnk560.fn_80450778();
     }

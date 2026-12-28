@@ -435,7 +435,7 @@ void Em101LittleZesyaSecond::fn_80261A50() {
         if (mModel.GetMotionFrame(0) > 60.0f) {
             mUnk12CC = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-            for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
                 if (player->IsUnkD()) {
                     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                     atn::Vector3 direction = (target - position).GetNormalize();

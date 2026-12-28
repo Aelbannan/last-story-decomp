@@ -128,7 +128,7 @@ public:
     const char* fn_8046D194() const { return mUnk3F08.c_str(); }  // 0x8046D194
     const std::string& fn_8046D1C4() const { return mUnk4010; }   // 0x8046D1C4
 
-    static Loader* GetInstance() { return sInstance; }  // 0x8020A3E4
+    static Loader* Order() { return sInstance; }  // 0x8020A3E4, name in LastWorld_tools.rso, assigned by elimination
     static Loader* sInstance;  // 0x8087F518
 
     CoreList mCores;                 // +0x0048

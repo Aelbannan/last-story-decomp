@@ -7,7 +7,7 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 #include "db/Item.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 
 #include <extras.h>
 #include <string.h>
@@ -83,9 +83,9 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
             }
 
             char name[16];
-            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             message.mUnk0C = fn_80209120(name);
-            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             message.mUnk10 = name;
             message.mUnk30 = atn::atoi(csv.GetNextCell());
             message.mUnk34 = atn::atoi(csv.GetNextCell());
@@ -102,7 +102,7 @@ void GameMessageList::Destroy() {
     mFile.Release();
 }
 
-const GameMessage* GameMessageList::Find(int id) const {
+const GameMessage* GameMessageList::GetMessage(int id) const {
     if (GameTask::instance_ != 0) {
         for (unsigned int i = 0; i < sizeof(sUnk8074FC40) / sizeof(sUnk8074FC40[0]); i++) {
             const Unk8074FC40& entry = sUnk8074FC40[i];
@@ -186,9 +186,9 @@ bool fn_803B3D2C(std::wstring& text) {
             break;
         }
         case L'T': {
-            const TreasureTable* table = db::GetTreasureTable(value);
-            if (table != 0 && table->mItemNum != 0) {
-                const TreasureItem& item = table->mItems[0];
+            const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(value);
+            if (boxParam != 0 && boxParam->mItemNum != 0) {
+                const TreasureItem& item = boxParam->mItems[0];
                 wchar_t name[256];
                 memset(name, 0, sizeof(name));
                 int num = 1;

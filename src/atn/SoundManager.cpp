@@ -61,34 +61,34 @@ inline void SoundManager::StopCore(const SoundCore* core) {
 
 void SoundManager::OnChangePlayerParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (GetInstance() != 0) {
-        GetInstance()->SetPlayerMute(param->mId, param->mMute);
-        GetInstance()->fn_800D0240(param->mId, param->mVolume, 0);
-        GetInstance()->SetPlayerPitch(param->mId, param->mPitch);
-        GetInstance()->SetPlayerLpf(param->mId, param->mLpf);
-        GetInstance()->fn_800D0684(param->mId, param->mFxSend);
+    if (Order() != 0) {
+        Order()->SetPlayerMute(param->mId, param->mMute);
+        Order()->fn_800D0240(param->mId, param->mVolume, 0);
+        Order()->SetPlayerPitch(param->mId, param->mPitch);
+        Order()->SetPlayerLpf(param->mId, param->mLpf);
+        Order()->fn_800D0684(param->mId, param->mFxSend);
     }
 }
 
 void SoundManager::OnChangeCategoryParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (GetInstance() != 0) {
-        GetInstance()->SetCategoryMute(param->mId, param->mMute);
-        GetInstance()->fn_800D03AC(param->mId, param->mVolume, 0);
-        GetInstance()->SetCategoryPitch(param->mId, param->mPitch);
-        GetInstance()->SetCategoryLpf(param->mId, param->mLpf);
-        GetInstance()->SetCategoryFxSend(param->mId, param->mFxSend);
+    if (Order() != 0) {
+        Order()->SetCategoryMute(param->mId, param->mMute);
+        Order()->fn_800D03AC(param->mId, param->mVolume, 0);
+        Order()->SetCategoryPitch(param->mId, param->mPitch);
+        Order()->SetCategoryLpf(param->mId, param->mLpf);
+        Order()->SetCategoryFxSend(param->mId, param->mFxSend);
     }
 }
 
 void SoundManager::OnChangeScopeParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (GetInstance() != 0) {
-        GetInstance()->SetScopeMute(param->mId, param->mMute);
-        GetInstance()->fn_800D0518(param->mId, param->mVolume, 0);
-        GetInstance()->SetScopePitch(param->mId, param->mPitch);
-        GetInstance()->SetScopeLpf(param->mId, param->mLpf);
-        GetInstance()->SetScopeFxSend(param->mId, param->mFxSend);
+    if (Order() != 0) {
+        Order()->SetScopeMute(param->mId, param->mMute);
+        Order()->fn_800D0518(param->mId, param->mVolume, 0);
+        Order()->SetScopePitch(param->mId, param->mPitch);
+        Order()->SetScopeLpf(param->mId, param->mLpf);
+        Order()->SetScopeFxSend(param->mId, param->mFxSend);
     }
 }
 
@@ -119,8 +119,8 @@ SoundManager::SoundManager()
       mUnk34D0(0),
       mUnk34D8(0),
       mUnk34DC(0) {
-    mUnk2A10 = AudioDevice::GetInstance()->fn_800499D0();
-    mUnk2A14 = AudioDevice::GetInstance()->fn_80049A28();
+    mUnk2A10 = AudioDevice::Order()->fn_800499D0();
+    mUnk2A14 = AudioDevice::Order()->fn_80049A28();
     SetPlayerParam(SoundParam(0));
     SetPlayerParam(SoundParam(1));
     SetPlayerParam(SoundParam(2));
@@ -135,8 +135,8 @@ SoundManager::~SoundManager() {
 
 void SoundManager::fn_800CDF84() {
     StopAll(0, 0);
-    AudioDevice::GetInstance()->mUnk408 = mUnk34B0;
-    AudioDevice::GetInstance()->fn_80047C74();
+    AudioDevice::Order()->mUnk408 = mUnk34B0;
+    AudioDevice::Order()->fn_80047C74();
     for (int i = 0; i < PLAYER_MAX; i++) {
         mPlayerParamSave[i] = mPlayerParam[i];
     }
@@ -150,7 +150,7 @@ void SoundManager::fn_800CDF84() {
 
 void SoundManager::fn_800CE368() {
     StopAll(0, 0);
-    AudioDevice::GetInstance()->fn_80047D20();
+    AudioDevice::Order()->fn_80047D20();
     for (int i = 0; i < PLAYER_MAX; i++) {
         mPlayerParam[i].mId = mPlayerParamSave[i].mId;
         mPlayerParam[i].mVolume = mPlayerParamSave[i].mVolume;
@@ -175,9 +175,9 @@ void SoundManager::fn_800CE368() {
 }
 
 void SoundManager::fn_800CE6E0() {
-    AudioDevice::GetInstance()->fn_800499F4((nw4r::snd::OutputMode)mUnk2A10);
-    AudioDevice::GetInstance()->fn_80049AAC(mUnk2A14);
-    AudioDevice::GetInstance()->fn_8004A388(mUnk34BC);
+    AudioDevice::Order()->fn_800499F4((nw4r::snd::OutputMode)mUnk2A10);
+    AudioDevice::Order()->fn_80049AAC(mUnk2A14);
+    AudioDevice::Order()->fn_8004A388(mUnk34BC);
     mListener.mListener.SetMaxVolumeDistance(mUnk34A4);
     mListener.mListener.SetUnitDistance(mUnk34A8);
     mListener.mListener.SetInteriorSize(mUnk34AC);
@@ -204,7 +204,7 @@ void SoundManager::fn_800CE6E0() {
     }
 
     if (mUnk34DC > 0 && mUnk34DC != 7) {
-        AudioDevice::GetInstance()->fn_8004A660();
+        AudioDevice::Order()->fn_8004A660();
     }
 }
 
@@ -293,7 +293,7 @@ void SoundManager::fn_800CECF0() {
             if (core.fn_800C8278() || (core.mFlags & 2) != 2) {
                 continue;
             }
-            Vector3 screen = RenderManager::GetInstance()->GetScreenPosition(core.mActor.GetPosition());
+            Vector3 screen = RenderManager::Order()->GetScreenPosition(core.mActor.GetPosition());
             if (screen.z < 0.0f || 1.0f < screen.z) {
                 continue;
             }
@@ -342,14 +342,14 @@ void SoundManager::fn_800CECF0() {
         y = 20.0f;
         char text[256];
         unsigned int color = 0xFFFFFFFF;
-        const AudioDevice* device = AudioDevice::GetInstance();
+        const AudioDevice* device = AudioDevice::Order();
         for (unsigned int i = 0; i < device->mGroups.size(); i++) {
             sprintf(text, "%02d: %s\0", i, device->mGroups[i].mName);
             color = 0xFFFFFFFF;
             DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, color, true, 1, 0.0f, false);
             y += size;
         }
-        sprintf(text, "Reverb:%d <- %d\0", AudioDevice::GetInstance()->mReverbId, AudioDevice::GetInstance()->mLastReverbId);
+        sprintf(text, "Reverb:%d <- %d\0", AudioDevice::Order()->mReverbId, AudioDevice::Order()->mLastReverbId);
         DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, color, true, 1, 0.0f, false);
     }
     if (mUnk34DC == 6 || mUnk34DC == 7) {
@@ -575,10 +575,10 @@ void SoundManager::StopSoundStream(int category, int fadeFrames) {
 }
 
 SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
-    if (!AudioDevice::GetInstance()->IsOpen() || mUnk3498 == 0) {
+    if (!AudioDevice::Order()->IsOpen() || mUnk3498 == 0) {
         return 0;
     }
-    if (mUnk349C == 0 && AudioDevice::GetInstance()->fn_80049B2C(sound)) {
+    if (mUnk349C == 0 && AudioDevice::Order()->fn_80049B2C(sound)) {
         return 0;
     }
     SoundCore* core = 0;
@@ -602,7 +602,7 @@ SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
 }
 
 int SoundManager::fn_800D0C1C(SoundCore* core, float volume) {
-    if (core == 0 || !AudioDevice::GetInstance()->IsOpen()) {
+    if (core == 0 || !AudioDevice::Order()->IsOpen()) {
         return 0;
     }
     if (mUnk34C8 != 0) {

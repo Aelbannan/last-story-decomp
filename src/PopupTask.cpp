@@ -237,7 +237,7 @@ void PopupTask::LoopExecute() {
 // 0x8054B328
 void PopupTask::Draw() {
     float z = 150.0f;
-    PlayerTask* player = PlayerManager::GetInstance()->GetHead();
+    PlayerTask* player = PlayerManager::Order()->GetCharaTop();
     if (player != 0 && (player->GetUnk12A7_40() || (player->GetUnk12A4_80() && player->IsUnkM()))) {
         z = -5.0f;
     }
@@ -569,7 +569,7 @@ void PopupTask::Draw() {
             text->mUnk98->mTask->GetVars().SetVariablePos("basePoint", screen.x, 0);
             text->mUnk98->mTask->GetVars().SetVariablePos("basePoint", y, 1);
             text->mUnk98->mTask->GetVars().SetVariablePos("basePoint", z, 4);
-            float width = atn::Font::GetInstance()->GetFontSizeUnicode(
+            float width = atn::Font::Order()->GetFontSizeUnicode(
                 16.0f, text->mUnk98->mTask->GetVars().GetVariableString("string0007")->GetValue(0, 0).c_str(), true, 1,
                 0.0f);
             width /= 72.0f;
@@ -699,7 +699,7 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
     }
     bool isHeal = false;
     if (target != 0 && target->mType == 2 && type == 1) {
-        GameUI::GetInstance()->fn_803E6BF0(const_cast<CharaTask*>(target), atn::atoi(text));
+        GameUI::Order()->fn_803E6BF0(const_cast<CharaTask*>(target), atn::atoi(text));
         isHeal = true;
     }
 
@@ -707,7 +707,7 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
     param.mUnk10 = type;
     param.mUnk20 = text;
     param.mUnk60 = position;
-    param.mUnk6C = lbl_807C7030;
+    param.mUnk6C = atn::constant::VEC3_ZERO;
     param.mUnk78 = value;
     param.mUnk14 = flags;
     param.mUnk1C = arg9;

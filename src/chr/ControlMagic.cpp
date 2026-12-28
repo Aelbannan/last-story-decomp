@@ -314,8 +314,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     BattleTask::instance_->fn_80105B3C(mOwner);
                     mUnk1F = true;
                     if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, lbl_807C7030,
-                                                           lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                                           atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 case 1:
@@ -328,8 +328,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     }
                     mUnk1F = true;
                     if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, lbl_807C7030,
-                                                           lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                                           atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 default:
@@ -437,7 +437,7 @@ int ControlMagic::VFunc01() {
                 case 6042: {
                     atn::Vector3 position(mUnk1E ? mUnk08 : mUnk14->GetPosition());
                     BattleTask* task = BattleTask::instance_;
-                    task->Explode(mOwner, skill, task->GetHitId(), position, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
+                    task->Explode(mOwner, skill, task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
                     break;
                 }
                 case 6043:
@@ -497,7 +497,7 @@ int ControlMagic::VFunc01() {
         } else if (skill->mUnk02 == 8) {
             if (skill->mId >= 6042 && skill->mId <= 6046) {
                 atn::static_vector<CharaTask*, 16> targets;
-                for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+                for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                     if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
                         targets.push_back(enemy);
                         if (targets.size() >= 16) {
@@ -512,7 +512,7 @@ int ControlMagic::VFunc01() {
                 const char* nodes[] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < num; i++) {
                     HomingParam homing;
-                    homing.mTarget = targets.size() == 0 ? static_cast<CharaTask*>(PlayerManager::instance_->GetHead())
+                    homing.mTarget = targets.size() == 0 ? static_cast<CharaTask*>(PlayerManager::instance_->GetCharaTop())
                                                          : targets[rand() % targets.size()];
                     homing.mUnk10 = 0.1f * (float)M_PI;
                     atn::Vector3 way;
@@ -526,7 +526,7 @@ int ControlMagic::VFunc01() {
                 if (skill->mId == 6042) {
                     atn::Vector3 position(mUnk1E ? mUnk08 : mUnk14->GetPosition());
                     BattleTask* task = BattleTask::instance_;
-                    task->Explode(mOwner, db::GetSkill(6049), task->GetHitId(), position, lbl_807C7030, 0.0f, 0, 30,
+                    task->Explode(mOwner, db::GetSkill(6049), task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30,
                                   -1, -1, 1.0f);
                     model.SetMotionSpeed(0, 0.5f);
                 }
@@ -540,30 +540,30 @@ int ControlMagic::VFunc01() {
                 BattleTask* task = BattleTask::instance_;
                 task->fn_800FB4B0(mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             } else if (skill->mId == 6047) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
-                DamageResult result;
-                fn_8003EA3C(&result, skill, player, player, 0, &lbl_807C6B90, 0, 0);
+                PlayerTask* player = PlayerManager::instance_->GetCharaTop();
+                Battle::ApplyResult result;
+                Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
                 if (skill->mUnkB0 != 0) {
-                    BattleTask::instance_->fn_80107168(skill->mUnkB0, 0, 0, &player->mModel, lbl_807C7030,
-                                                       lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                    BattleTask::instance_->fn_80107168(skill->mUnkB0, 0, 0, &player->mModel, atn::constant::VEC3_ZERO,
+                                                       atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     BattleTask::instance_->fn_80107208(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
                 }
                 player->mStatus.mUnk08 = player->mStatus.mUnkE8.mUnk88;
             } else {
-                DamageResult result;
+                Battle::ApplyResult result;
                 if (!mUnk1E) {
-                    SkillOption option;
+                    Battle::ApplyFactor option;
                     atn::Vector3 position;
                     atn::Vector3 rotation;
                     if (mOwner->GetMagicApplyPosRot(position, rotation)) {
-                        fn_8003EA3C(&result, skill, mOwner, mUnk14, 0, &option, &position, &rotation);
+                        Battle::ApplySkillChara(&result, skill, mOwner, mUnk14, 0, option, &position, &rotation);
                     } else {
-                        fn_8003EA3C(&result, skill, mOwner, mUnk14, 0, &lbl_807C6B90, 0, 0);
+                        Battle::ApplySkillChara(&result, skill, mOwner, mUnk14, 0, Battle::gNullFactor, 0, 0);
                     }
                     BattleTask::instance_->fn_80108C10(result, mUnk14->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f),
                                                        mOwner, mUnk14, 0, 1);
                 } else {
-                    fn_8003F030(&result, skill, mOwner, atn::Vector3(mUnk08), mOwner->GetDirection(), 0);
+                    Battle::ApplySkillGround(&result, skill, mOwner, mUnk08, mOwner->GetDirection(), 0);
                 }
                 if (skill->mUnkB0 != 0) {
                     BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, 0, mOwner->GetPosition(),
@@ -600,7 +600,7 @@ int ControlMagic::VFunc01() {
                     break;
             }
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
             if (mOwner->mType == 2) {
                 BattleTask::instance_->fn_801092C8(12, mOwner, skill->mId, 0);
             } else {
@@ -676,7 +676,7 @@ atn::Vector3 ControlMagic::VFunc04() const {
     return direction;
 }
 
-ControlMagicEnd::ControlMagicEnd(CharaTask* owner) : ControlDropDown(owner, lbl_807C7030) {
+ControlMagicEnd::ControlMagicEnd(CharaTask* owner) : ControlDropDown(owner, atn::constant::VEC3_ZERO) {
     mOwner->SetUnk560(0x1F);
 }
 

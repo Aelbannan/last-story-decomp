@@ -103,7 +103,7 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
             }
         }
         position += offset;
-        atn::Vector3 rotation = lbl_807C7030;
+        atn::Vector3 rotation = atn::constant::VEC3_ZERO;
         atn::Vector3 direction = position - current;
         int isLookAt = action->fn_80551D34(11)->fn_80224610();
         if (isLookAt) {
@@ -456,7 +456,7 @@ extern "C" void fn_80553A78(Event::Action* action, float frame) {
     float rate = 1.0f;
     Event::Actor* target = sequence->fn_80551D24().Find(action->GetParamInt(0));
     unsigned int nodeId = action->GetParam(1)->fn_80551D8C();
-    atn::Vector3 position = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
+    atn::Vector3 position = atn::RenderManager::Order()->GetCamera().GetPosition();
     float limit = action->GetParamFloat(14);
     int fadeIn = action->fn_80223EB8();
     int fadeOut = action->fn_80223EC0();
@@ -469,7 +469,7 @@ extern "C" void fn_80553A78(Event::Action* action, float frame) {
     limit = atn::math::DegreeToRadian(limit);
     float rangeX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
     float rangeY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
-    atn::Vector3 offset = lbl_807C7030;
+    atn::Vector3 offset = atn::constant::VEC3_ZERO;
     offset.x = RandomRange(rangeX);
     offset.y = RandomRange(rangeY);
     actor->fn_80012D34(target, nodeId, position, 0, offset, 1, rate, limit);
@@ -522,7 +522,7 @@ extern "C" void fn_8055408C(Event::Action* action, int length, const atn::Vector
         angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
         angle.z = atn::math::DegreeToRadian(action->GetParamFloat(8));
         atn::Vector3 rotation;
-        rotation = lbl_807C7030;
+        rotation = atn::constant::VEC3_ZERO;
         rotation += angle;
         if (1.0f == rate) {
             rotation = angle;
@@ -532,7 +532,7 @@ extern "C" void fn_8055408C(Event::Action* action, int length, const atn::Vector
             atn::Vector3 turn = rotation - from;
             rotation = from + rate * turn;
         }
-        actor->fn_80012D34(target, nodeId, rotation, isAngle, lbl_807C7030, 0, speed, 0.0f);
+        actor->fn_80012D34(target, nodeId, rotation, isAngle, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
     } else {
         atn::Vector3 offset;
         offset.x = action->GetParamFloat(2);
@@ -568,7 +568,7 @@ extern "C" void fn_8055408C(Event::Action* action, int length, const atn::Vector
             position = from + distance * way;
             present = position;
         }
-        actor->fn_80012D34(target, nodeId, position, isAngle, lbl_807C7030, 0, speed, 0.0f);
+        actor->fn_80012D34(target, nodeId, position, isAngle, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
     }
 }
 
@@ -682,7 +682,7 @@ int ActionActorEyes::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
         if (action->GetParamInt(5) == 0) {
             actor->fn_80013530(1.0f);
-            actor->mEyeMotion.mUnk1C = lbl_807C7030;
+            actor->mEyeMotion.mUnk1C = atn::constant::VEC3_ZERO;
         } else {
             atn::Vector3 angle;
             angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
@@ -1002,7 +1002,7 @@ int ActionActorNode::vfunc1(Action* action, int mode) {
             int nodeNo = model->fn_800928B0(action->GetParamInt(0), 0);
             model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
             atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-            model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, lbl_807C7030, lbl_807C7030, scale, 0);
+            model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, scale, 0);
             actor->mUnk146 = 1;
         }
         break;
@@ -1150,7 +1150,7 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             break;
         case 2: {
             int number = action->GetParam(1)->mShort[1];
-            actor->fn_8001282C(number, action->GetParam(1)->mShort[0]);
+            actor->Equip(number, action->GetParam(1)->mShort[0]);
             break;
         }
         case 3: {

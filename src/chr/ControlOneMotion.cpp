@@ -25,7 +25,7 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int a, int b,
     mOwner->ClearUnk580();
     mOwner->ClearUnk12BC();
     mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(lbl_807C7030);
+    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
 }
 
 int ControlOneMotion::VFunc01() {
@@ -54,7 +54,7 @@ ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, c
     mOwner->ClearUnk580();
     mOwner->ClearUnk12BC();
     mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(lbl_807C7030);
+    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
 }
 
 int ControlOneMotionTarget::VFunc01() {
@@ -90,7 +90,7 @@ ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int mot
     mOwner->ClearUnk580();
     mOwner->ClearUnk12BC();
     mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(lbl_807C7030);
+    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
     mUnk08 = mOwner->mPosition;
 }
 

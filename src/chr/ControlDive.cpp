@@ -42,7 +42,7 @@ int ControlDive::VFunc01() {
         if (mOwner->mPrevCtrlMode == 2) {
             // compared with +0x20 of a MovePoint in 0x803C1560; the name is descriptive
             int group = mOwner->mAIData.mUnkB4;
-            GameScene* scene = GameTask::GetInstance()->GetScene();
+            GameScene* scene = GameTask::Order()->GetScene();
             mOwner->mAIData.mPointMove.mUnk00 =
                 scene->fn_803C1560(mOwner->GetPosition(), mOwner->fn_80179D44(), group,
                                    mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
@@ -118,7 +118,7 @@ int ControlCoverSlip::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::GetInstance()->GetScene()->fn_803C1560(
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
                 mOwner->GetPosition(), mOwner->fn_80179D44(), mOwner->mAIData.mUnkB4,
                 mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }
@@ -162,7 +162,7 @@ int ControlSwapPos::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         CharaTask* owner = mOwner;
         if (owner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::GetInstance()->GetScene()->fn_803C1560(
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
                 owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }
@@ -231,7 +231,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
 int ControlBackStep::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    mUnk20 -= atn::RenderConfig::GetInstance()->GetFrameStep();
+    mUnk20 -= atn::RenderConfig::Order()->GetFrameStep();
     float t = 0.0f > mUnk20 / 20.0f ? 0.0f : mUnk20 / 20.0f;
     mOwner->mPosition = atn::Lerp(mUnk08, mUnk14, t);
     if (mUnk20 <= 0.0f) {
@@ -239,7 +239,7 @@ int ControlBackStep::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::GetInstance()->GetScene()->fn_803C1560(
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
                 mOwner->GetPosition(), mOwner->fn_80179D44(), mOwner->mAIData.mUnkB4,
                 mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }

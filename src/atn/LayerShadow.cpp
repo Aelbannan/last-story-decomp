@@ -69,7 +69,7 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     float distance = 0.0f;
     box.fn_8006FAB0(&distance, center, direction);
 
-    Camera camera(RenderManager::GetInstance()->GetCamera());
+    Camera camera(RenderManager::Order()->GetCamera());
     camera.SetProjection(Camera::CAM_PROJECTION_1);
     Vector3 position = center + (2.0f * distance) * direction;
     Vector3 target = center;
@@ -103,12 +103,12 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
 
 void LayerShadow::vfunc2(RenderNode* list) {
     if (list == 0) {
-        RenderManager::GetInstance()->AddRender(0, 3, 0.0f);
+        RenderManager::Order()->AddRender(0, 3, 0.0f);
     }
-    mUnk074 = RenderManager::GetInstance()->GetCamera();
+    mUnk074 = RenderManager::Order()->GetCamera();
 
     Vector3 direction = -RenderConfig::instance_->mShadow.mDirection;
-    Scene* scene = RenderManager::GetInstance()->fn_800C1424();
+    Scene* scene = RenderManager::Order()->fn_800C1424();
     if (scene->mUnk234 != 0) {
         direction = -scene->mShadow.mDirection;
     }
@@ -146,10 +146,10 @@ void LayerShadow::vfunc2(RenderNode* list) {
                 mBounds = frustumBounds;
             }
         } else {
-            mBounds.mMin = Vector3(RenderConfig::GetInstance()->GetMinX(), RenderConfig::GetInstance()->GetMinY(),
-                                   RenderConfig::GetInstance()->GetMinZ());
-            mBounds.mMax = Vector3(RenderConfig::GetInstance()->GetMaxX(), RenderConfig::GetInstance()->GetMaxY(),
-                                   RenderConfig::GetInstance()->GetMaxZ());
+            mBounds.mMin = Vector3(RenderConfig::Order()->GetMinX(), RenderConfig::Order()->GetMinY(),
+                                   RenderConfig::Order()->GetMinZ());
+            mBounds.mMax = Vector3(RenderConfig::Order()->GetMaxX(), RenderConfig::Order()->GetMaxY(),
+                                   RenderConfig::Order()->GetMaxZ());
         }
     }
     if (RenderConfig::instance_->mShadowClamp != 0) {
@@ -160,7 +160,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     mBounds.mMin -= margins;
     mBounds.mMax += margins;
     mUnk268 = fn_800B7090(mBounds, direction);
-    RenderManager::GetInstance()->SetUnk318(mUnk268);
+    RenderManager::Order()->SetUnk318(mUnk268);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.fn_8006FE08(0xFFFFFF00);
@@ -222,16 +222,16 @@ void LayerShadow::vfunc2(RenderNode* list) {
 }
 
 void LayerShadow::vfunc5() {
-    int width = RenderConfig::GetInstance()->GetMapWidth();
-    int height = RenderConfig::GetInstance()->GetMapHeight();
+    int width = RenderConfig::Order()->GetMapWidth();
+    int height = RenderConfig::Order()->GetMapHeight();
     lbl_8087EFB0 = 1;
     mUnk45C = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGB565);
     GXInitTexObj(&mUnk460, mUnk45C, width, height, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk460, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXInitTexObj(&mUnk480, RenderManager::GetInstance()->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
+    GXInitTexObj(&mUnk480, RenderManager::Order()->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
     GXInitTexObjLOD(&mUnk480, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    RenderManager::GetInstance()->SetCamera(mUnk268);
+    RenderManager::Order()->SetCamera(mUnk268);
 
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
@@ -240,7 +240,7 @@ void LayerShadow::vfunc5() {
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
-    GXSetViewport(0.0f, 0.0f, RenderConfig::GetInstance()->GetMapWidth(), RenderConfig::GetInstance()->GetMapHeight(), 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, RenderConfig::Order()->GetMapWidth(), RenderConfig::Order()->GetMapHeight(), 0.0f, 1.0f);
 
     GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor);
     GXSetCopyClear(Color(0.0f, 0.0f, 0.0f, 1.0f), 0xFFFFFF);
@@ -267,10 +267,10 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
 
 void LayerShadow::vfunc6() {
     int keepsDepth = RenderConfig::instance_->mUnk134;
-    int width = RenderConfig::GetInstance()->GetMapWidth();
-    int height = RenderConfig::GetInstance()->GetMapHeight();
+    int width = RenderConfig::Order()->GetMapWidth();
+    int height = RenderConfig::Order()->GetMapHeight();
     if (keepsDepth == 0) {
-        unsigned char* buffer = RenderManager::GetInstance()->mDepthBuffer;
+        unsigned char* buffer = RenderManager::Order()->mDepthBuffer;
         GXSetTexCopySrc(0, 0, width, height);
         GXSetTexCopyDst(width, height, GX_TF_Z16, GX_FALSE);
         GXCopyTex(buffer, GX_FALSE);
@@ -284,11 +284,11 @@ void LayerShadow::vfunc6() {
     lbl_8087EFB0 = 0;
     GraphicsDevice::instance_->fn_80075DEC();
     GXSetColorUpdate(GX_TRUE);
-    RenderManager::GetInstance()->SetCamera(mUnk074);
+    RenderManager::Order()->SetCamera(mUnk074);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
-        int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
-        int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+        int screenWidth = GraphicsDevice::Order()->GetWidth();
+        int screenHeight = GraphicsDevice::Order()->GetHeight();
         DrawHelper::instance_->DrawD2((float)(screenWidth - screenWidth / 4) - 16.0f,
                                       (float)(screenHeight - screenHeight / 4) - 32.0f, 0.0f, screenWidth / 4.0f,
                                       screenHeight / 4.0f, 0xFFFFFFFF, &mUnk480, false);

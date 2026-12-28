@@ -138,8 +138,8 @@ void TutorialTask::Start(const atn::Camera& camera) {
         mPosition = mChara->GetPosition();
         mRotation = mChara->GetDirection();
     } else {
-        mPosition = lbl_807C7030;
-        mRotation = lbl_807C7030;
+        mPosition = atn::constant::VEC3_ZERO;
+        mRotation = atn::constant::VEC3_ZERO;
     }
     fn_805BA938();
 }
@@ -188,7 +188,7 @@ void TutorialTask::LoopExecute() {
     switch (mState) {
     case STATE_PAGE: {
         if (page.mMotion.IsLoaded() && mChara != 0) {
-            atn::RenderConfig::GetInstance()->fn_80366DF8(1);
+            atn::RenderConfig::Order()->fn_80366DF8(1);
             mTimer += 1.0f;
             float rate = 1.0f < mTimer / 15.0f ? 1.0f : mTimer / 15.0f;
             atn::Vector3 cameraPosition(page.mCameraPosition);
@@ -216,7 +216,7 @@ void TutorialTask::LoopExecute() {
             mNextCamera.SetTarget(cameraTarget);
             mNextCamera.SetAngleOfView(angleOfView);
             mNextCamera.CalcMatrix();
-            atn::RenderManager::GetInstance()->SetCamera(mNextCamera);
+            atn::RenderManager::Order()->SetCamera(mNextCamera);
 
             atn::Matrix3x4 world = atn::TransMatrix(position);
             world = matrix.fn_8008CD50(world);
@@ -268,10 +268,10 @@ void TutorialTask::LoopExecute() {
             }
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
-                    if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x25)) {
+                    if (Config::Order()->GetKeyInput().fn_801231D0(0x25)) {
                         SetConfig::GetInstance()->fn_80122280().mUnk04 = 0;
                     }
-                    if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x26)) {
+                    if (Config::Order()->GetKeyInput().fn_801231D0(0x26)) {
                         SetConfig::GetInstance()->fn_80122280().mUnk04 = 1;
                     }
                     mUnk5B4 = !SetConfig::GetInstance()->fn_801231B8();
@@ -279,30 +279,30 @@ void TutorialTask::LoopExecute() {
                 int close = 0;
                 if (page.mVideo != 0) {
                     if (mUnk5BC == 0) {
-                        if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x29)) {
+                        if (Config::Order()->GetKeyInput().fn_801231D0(0x29)) {
                             mUnk5BC = 1;
                         }
-                        if (atn::Keyboard::GetInstance() != 0 &&
-                            atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
+                        if (atn::Keyboard::Order() != 0 &&
+                            atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                             mUnk5BC = 1;
                         }
                     } else {
-                        if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x2A)) {
+                        if (Config::Order()->GetKeyInput().fn_801231D0(0x2A)) {
                             close = 1;
                         }
-                        if (atn::Keyboard::GetInstance() != 0 &&
-                            atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
+                        if (atn::Keyboard::Order() != 0 &&
+                            atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                             close = 1;
-                        } else if (Config::GetInstance()->GetKeyInput().fn_801231D0(1)) {
+                        } else if (Config::Order()->GetKeyInput().fn_801231D0(1)) {
                             mUnk5BC = 0;
                         }
                     }
                 } else {
-                    if (Config::GetInstance()->GetKeyInput().fn_801231D0(0)) {
+                    if (Config::Order()->GetKeyInput().fn_801231D0(0)) {
                         close = 1;
                     }
-                    if (atn::Keyboard::GetInstance() != 0 &&
-                        atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
+                    if (atn::Keyboard::Order() != 0 &&
+                        atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                         close = 1;
                     }
                 }
@@ -311,17 +311,17 @@ void TutorialTask::LoopExecute() {
                 }
                 if (mUnk5BC != 0 && MenuCommonTask::GetInstance() != 0) {
                     if (page.mVideo != 0) {
-                        MenuCommonTask::GetInstance()->fn_804A5E40(7, lbl_807C7030, 0);
+                        MenuCommonTask::GetInstance()->fn_804A5E40(7, atn::constant::VEC3_ZERO, 0);
                     } else {
-                        MenuCommonTask::GetInstance()->fn_804A5E40(6, lbl_807C7030, 0);
+                        MenuCommonTask::GetInstance()->fn_804A5E40(6, atn::constant::VEC3_ZERO, 0);
                     }
                 }
                 if (close != 0) {
-                    atn::RenderConfig::GetInstance()->fn_80366DF8(0);
+                    atn::RenderConfig::Order()->fn_80366DF8(0);
                     if (mUnk5B8 != 0) {
                         mUnk5B8->VFunc00(0x12);
                     } else {
-                        GameTask::GetInstance()->fn_805BB598(0x12);
+                        GameTask::Order()->fn_805BB598(0x12);
                     }
                     if (page.mVideo != 0 && page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();
@@ -336,7 +336,7 @@ void TutorialTask::LoopExecute() {
         if (mUnk5B8 != 0) {
             mUnk5B8->VFunc01(-1, 0xFFFFFF, 0, 0, 15);
         } else {
-            GameTask::GetInstance()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
+            GameTask::Order()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
         fn_805BBD80();
         break;
@@ -559,7 +559,7 @@ bool TutorialPopup::Query() {
             mUnkB0->SetLoop(0);
             mUnkB0->SetTimer(0.0f);
             mUnkB0->GetVars().SetVariablePos("basePoint", y, 1);
-            atn::Font* font = atn::Font::GetInstance();
+            atn::Font* font = atn::Font::Order();
             float width = font->GetFontSizeUnicode(15.0f, fn_80116FC0(0, 0x895472), true, 1, 0.0f);
             mUnkB0->GetVars().SetVariablePos("pos0011(1)", 445.0f - width, 0);
             mUnkB0->GetVars().SetVariablePos("pos0002(1)", 404.0f - width, 0);

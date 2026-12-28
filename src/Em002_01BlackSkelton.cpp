@@ -340,7 +340,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     fn_8016DA4C();
     mUnkFC0 = 0;
     mUnk1434 = 30;
-    if (damaged && GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+    if (damaged && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
     if (mUnkF54 != 0) {

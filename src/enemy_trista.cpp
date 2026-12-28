@@ -200,7 +200,7 @@ void EnemyTrista::LoopExecute() {
     if (mAIData.mUnkC0 != 0) {
         mUnk14B8++;
         if (mAIData.mTarget == 0) {
-            mAIData.mTarget = PlayerManager::instance_->GetHead();
+            mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
         if (mUnk14D0 >= 0) {
             const Unk1544& event = mUnk1540[mUnk14D0];

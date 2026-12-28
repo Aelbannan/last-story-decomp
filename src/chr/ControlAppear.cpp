@@ -52,7 +52,7 @@ boost::function<void()> ControlAppear::VFunc02() const {
     start.y += 3.0f;
     end.y -= 9.0f;
     if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) == 0) {
-        return boost::bind(&CharaTask::StartDropDown, mOwner, lbl_807C7030);
+        return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     } else {
         return boost::bind(&CharaTask::StartAppearEnd, mOwner, 0x2C, 0.0f);
     }

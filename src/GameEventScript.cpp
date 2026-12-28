@@ -43,7 +43,7 @@
 #include "NpcManager.h"
 #include "PlayerManager.h"
 #include "EquipItemData.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "SetConfig.h"
 #include "SkillEffectManager.h"
 #include "SongManager.h"
@@ -71,7 +71,7 @@
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
-#include "db/TreasureBoxParam.h"
+#include "db/TreasureTable.h"
 #include "gmk/ScriptParam.h"
 
 namespace {
@@ -950,7 +950,7 @@ static inline bool CanAct(const PlayerTask* player) {
 // Test of the page that the camera starts.
 static inline bool CanLook(const GameCamera* camera) {
     if (camera->mMode == 3 || camera->mMode == 1 || camera->mMode == 4) {
-        if (GameTask::GetInstance() == 0 || GameTask::GetInstance()->GetGlobalFlag(0xA1E) <= 0) {
+        if (GameTask::Order() == 0 || GameTask::Order()->GetGlobalFlag(0xA1E) <= 0) {
             return true;
         }
     }
@@ -970,8 +970,8 @@ static inline int IsLookKey(int checkTime) {
 }
 
 // First character of a manager. The friends are the players behind the first one.
-static inline NpcTask* GetTop(NpcManager* manager) { return manager->GetHead(); }
-static inline EnemyTask* GetTop(EnemyManager* manager) { return manager->GetHead(); }
+static inline NpcTask* GetTop(NpcManager* manager) { return manager->GetCharaTop(); }
+static inline EnemyTask* GetTop(EnemyManager* manager) { return manager->GetCharaTop(); }
 static inline PlayerTask* GetTop(FriendManager* manager) { return manager->GetFriendTop(); }
 
 // Class of the characters of a manager; the name is descriptive.
@@ -1070,7 +1070,7 @@ const gs::ScriptCommand* GameEventScript::FindLabel(gs::EventScript* page, int l
 void GameEventScript::CloseMessage(const gs::ScriptCommand* next) {
     if (!fn_8039CCD0(next)) {
         GameUI::instance_->mUnk263C->Close(0);
-        PlayerManager::instance_->GetHead()->SetControlMode(1);
+        PlayerManager::instance_->GetCharaTop()->SetControlMode(1);
     }
 }
 
@@ -1457,7 +1457,7 @@ void GameEventScript::fn_80395848(int init) {
     UpdatePages(mScene->mUnk80, mNpcs, mUnk364, NpcManager::instance_, TRIGGER_NPC, init, 0);
     UpdatePages(mScene->mUnk88, mEnemies, mUnk36C, EnemyManager::instance_, TRIGGER_ENEMY, init, 0);
     UpdatePages(mScene->mUnk90, mFriends, mUnk374, FriendManager::instance_, TRIGGER_FRIEND, init,
-                PlayerManager::instance_->GetHead());
+                PlayerManager::instance_->GetCharaTop());
     const atn::SimpleArray<gs::EventBox>& boxes = mScene->GetEventBoxList();
     for (unsigned int i = 0; i < boxes.size(); i++) {
         const gs::EventBox& box = boxes[i];
@@ -1468,7 +1468,7 @@ void GameEventScript::fn_80395848(int init) {
             if ((mBoxes[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
                 int no = GetPageNo(box);
                 if (box.mHasTreasure != 0) {
-                    const db::TreasureBoxParam* treasure = db::GetTreasureBoxParam(box.mTreasureNo);
+                    const db::TreasureTable* treasure = db::GetTreasureTable(box.mTreasureNo);
                     if (treasure != 0 && GameTask::instance_ != 0 &&
                         GameTask::instance_->GetGlobalFlag(treasure->mFlagNo) > 0) {
                         no = -1;
@@ -1581,7 +1581,7 @@ void GameEventScript::LoopExecute() {
     }
     fn_80395848(0);
     if (mUnkD0 != 0) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mPointMove.mUnk2C != 0) {
             player->SetControlMode(1);
             mUnkD0 = 0;
@@ -1638,7 +1638,7 @@ void GameEventScript::LoopExecute() {
 void GameEventScript::fn_80399148() {
     mUnk98 = 0;
     mUnk9C = TRIGGER_EVENT_BOX;
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventBox>& boxes = mScene->GetEventBoxList();
     GameUI::Unk764 help;
@@ -1755,7 +1755,7 @@ void GameEventScript::fn_80399148() {
 void GameEventScript::fn_80399734() {
     mUnk98 = 0;
     mUnk9C = TRIGGER_EVENT_SPHERE;
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventSphere>& spheres = mScene->GetEventSphereList();
     GameUI::Unk764 help;
@@ -1982,7 +1982,7 @@ void GameEventScript::fn_80399734() {
 
 // 0x8039AB10
 void GameEventScript::fn_8039AB10() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventBox>& list = mScene->GetEventBoxList();
     for (unsigned int i = 0; i < list.size(); i++) {
@@ -2015,7 +2015,7 @@ void GameEventScript::fn_8039AB10() {
 
 // 0x8039AF50
 void GameEventScript::fn_8039AF50() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventSphere>& list = mScene->GetEventSphereList();
     for (unsigned int i = 0; i < list.size(); i++) {
@@ -2041,7 +2041,7 @@ void GameEventScript::fn_8039AF50() {
 
 // 0x8039B2BC
 void GameEventScript::fn_8039B2BC() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere;
     playerSphere = player->mUnk614;
     atn::Sphere nearSphere = playerSphere;
@@ -2088,7 +2088,7 @@ void GameEventScript::fn_8039B2BC() {
 
 // 0x8039B7B0
 void GameEventScript::fn_8039B7B0() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere;
     playerSphere = player->mUnk614;
     atn::Sphere nearSphere = playerSphere;
@@ -2485,7 +2485,7 @@ void GameEventScript::fn_8039D178(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_8039D1E8(ExecResult& result, const gs::ScriptCommand* command) {
     const Com001* com = static_cast<const Com001*>(command);
     mUnkB4 = 0;
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (com->mType == 0 && mUnkD0 != 0) {
         player->SetControlMode(0);
     }
@@ -2498,7 +2498,7 @@ void GameEventScript::fn_8039D274(ExecResult& result, const gs::ScriptCommand* c
     const Com001* com = static_cast<const Com001*>(command);
     mUnkB4++;
     result.mWait = 1;
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (com->mType == 0) {
         if (mUnkB4 >= com->mTime) {
             result.mWait = 0;
@@ -2552,17 +2552,17 @@ void GameEventScript::fn_8039D4C4(ExecResult& result, const gs::ScriptCommand* c
     const Com003* com = static_cast<const Com003*>(command);
     const gs::WarpPoint* point = mScene->FindPoint(com->mPointId);
     if (com->mType == 0) {
-        Warp(PlayerManager::instance_->GetHead(), point);
+        Warp(PlayerManager::instance_->GetCharaTop(), point);
         GameTask::instance_->mCamera.StartRollBack(1, 1, -1.0f);
     } else if (com->mType == 1) {
-        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+        for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
             if (com->mId2 == npc->mUnk58) {
                 Warp(npc, point);
                 break;
             }
         }
     } else if (com->mType == 2) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (com->mId2 == enemy->mUnk58) {
                 Warp(enemy, point);
                 break;
@@ -2597,7 +2597,7 @@ void GameEventScript::fn_8039D99C(ExecResult& result, const gs::ScriptCommand* c
 // 0x8039D9B0: command 5, ゲームオーバー
 void GameEventScript::fn_8039D9B0(ExecResult& result, const gs::ScriptCommand* command) {
     GameTask::instance_->fn_80370C6C();
-    PlayerManager::instance_->GetHead()->SetControlMode(0);
+    PlayerManager::instance_->GetCharaTop()->SetControlMode(0);
     result.mNext = 0;
     result.mWait = 1;
 }
@@ -2617,7 +2617,7 @@ void GameEventScript::fn_8039DA10(ExecResult& result, const gs::ScriptCommand* c
 // 0x8039DA38: command 7, メッセージ
 void GameEventScript::fn_8039DA38(ExecResult& result, const gs::ScriptCommand* command) {
     const Com007* com = static_cast<const Com007*>(command);
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     const GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
     GameMessageWindow* window = GameUI::instance_->mUnk263C;
     if (message != 0) {
@@ -2674,7 +2674,7 @@ void GameEventScript::fn_8039E280(ExecResult& result, const gs::ScriptCommand* c
     const Com008* com = static_cast<const Com008*>(command);
     GameMessageWindow* window = GameUI::instance_->mUnk263C;
     const GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
-    CharaTask* player = PlayerManager::instance_->GetHead();
+    CharaTask* player = PlayerManager::instance_->GetCharaTop();
     if (message != 0) {
         window->OpenChoice(message);
         player->SetControlMode(5);
@@ -2764,16 +2764,16 @@ void GameEventScript::fn_8039E9C4(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x8039E9D4: command 13, 視点操作開始
 void GameEventScript::fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* command) {
-    PlayerManager::instance_->GetHead()->mUnk12AB_04 = 1;
-    PlayerManager::instance_->GetHead()->SetCrouch(1);
+    PlayerManager::instance_->GetCharaTop()->mUnk12AB_04 = 1;
+    PlayerManager::instance_->GetCharaTop()->SetCrouch(1);
     result.mNext = fn_8039CCB4(command);
     result.mWait = 0;
 }
 
 // 0x8039EA50: command 14, 視点操作終了
 void GameEventScript::fn_8039EA50(ExecResult& result, const gs::ScriptCommand* command) {
-    PlayerManager::instance_->GetHead()->mUnk12AB_04 = 0;
-    PlayerManager::instance_->GetHead()->SetCrouch(0);
+    PlayerManager::instance_->GetCharaTop()->mUnk12AB_04 = 0;
+    PlayerManager::instance_->GetCharaTop()->SetCrouch(0);
     result.mNext = fn_8039CCB4(command);
     result.mWait = 0;
 }
@@ -2784,7 +2784,7 @@ void GameEventScript::fn_8039EACC(ExecResult& result, const gs::ScriptCommand* c
     GameUI::instance_->mUnk263C->OpenChoice(com->mMessageId);
     fn_803935FC(1, 1.0f);
     if (Config::instance_->mUnk0B8 == 0 || !GameUI::instance_->mUnk263C->IsOpen()) {
-        PlayerManager::instance_->GetHead()->SetControlMode(5);
+        PlayerManager::instance_->GetCharaTop()->SetControlMode(5);
     }
     mUnkB8 = 0;
     mUnkBC = 20;
@@ -2827,7 +2827,7 @@ void GameEventScript::fn_8039EBB8(ExecResult& result, const gs::ScriptCommand* c
         if (Config::instance_->mUnk0B8 != 0) {
             CloseMessage(result.mNext);
         } else {
-            PlayerManager::instance_->GetHead()->SetControlMode(1);
+            PlayerManager::instance_->GetCharaTop()->SetControlMode(1);
         }
         result.mWait = 0;
         return;
@@ -2938,7 +2938,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 8: {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             value = (chara->mPosition - player->mPosition).fn_8000D3A4();
         }
@@ -3098,13 +3098,13 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
 // 0x803A0040: command 20, バトル設定
 void GameEventScript::fn_803A0040(ExecResult& result, const gs::ScriptCommand* command) {
     const Com020* com = static_cast<const Com020*>(command);
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     SetArmsVisible(player, com->mEnable);
     {
         int enable = com->mEnable;
         float range = com->mLength;
         float length = range * range;
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if ((enemy->mPosition - player->mPosition).GetSquareLength() < length) {
                 SetArmsVisible(enemy, enable);
             }
@@ -3195,7 +3195,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptComm
         CharaTask* chara6 = 0;
         CharaTask* chara9 = 0;
         CharaTask* other = 0;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsPlayer() && !player->IsFreezeTask() && !player->IsUnkJ()) {
                 switch (db::GetPlayerTypeFromCharaId(player->mCharaId)) {
                 case 4:
@@ -3302,7 +3302,7 @@ void GameEventScript::fn_803A0D10(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A0D74(ExecResult& result, const gs::ScriptCommand* command) {
     const Com035* com = static_cast<const Com035*>(command);
     if (com->mTeamId == 0) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             switch (com->mInfo) {
             case 4:
@@ -3356,7 +3356,7 @@ void GameEventScript::fn_803A0D74(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A0F4C(ExecResult& result, const gs::ScriptCommand* command) {
     const Com036* com = static_cast<const Com036*>(command);
     if (com->mTeamId == 0) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             switch (com->mInfo) {
             case 4:
@@ -3406,7 +3406,7 @@ static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, fl
 
 bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* info) {
     bool started = false;
-    GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->mUnk10D8 : 0;
+    GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->mUnk10D8 : 0;
     if (Event::Manager::s_Instance->fn_8047F420(id)) {
         if (Event::Manager::s_Instance->mSequence != 0) {
             Event::Manager::s_Instance->Stop(Event::Manager::s_Instance->mSequence->mUnk190, 0);
@@ -3414,7 +3414,7 @@ bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* i
         if (ChaseManager::sInstance != 0) {
             ChaseManager::sInstance->SetState3();
         }
-        GameTask::GetInstance()->StartEvent();
+        GameTask::Order()->StartEvent();
         if (id == 3781) {
             atn::RenderConfig::instance_->mUnk144 = 0;
         }
@@ -3424,14 +3424,14 @@ bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* i
         if (id == 9201) {
             EnemyTask* enemy = EnemyManager::instance_->FindByField58(400004);
             if (enemy != 0) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
+                PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 atn::Vector3 direction = enemy->mPosition - player->mPosition;
                 if (direction.GetSquareLength() > 0.01f) {
                     atn::DirectionToRotation(direction);
                     direction.x = 0.0f;
                     float side = rand() % 2 == 0 ? 1.0f : -1.0f;
                     direction.y = atn::NormalizeAngle((float)M_PI / 5.0f * side + direction.y);
-                    PlayerManager::instance_->GetHead()->SetRotation(direction);
+                    PlayerManager::instance_->GetCharaTop()->SetRotation(direction);
                 }
             }
         }
@@ -3439,7 +3439,7 @@ bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* i
     }
     atn::Vector3 position;
     float rotationY = 0.0f;
-    position = lbl_807C7030;
+    position = atn::constant::VEC3_ZERO;
     const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(pointId) : 0;
     if (point != 0) {
         position = point->mPosition;
@@ -3458,18 +3458,18 @@ bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* i
     Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFixType, info->mAutoLightFixRatio);
     Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mKeyIntensity, info->mAmbientIntensity);
     if (info->mStartType == 2) {
-        StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], GameTask::GetInstance()->mCamera.mCamera, 30.0f);
+        StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], GameTask::Order()->mCamera.mCamera, 30.0f);
     }
-    if (GameTask::GetInstance()->mFadeState == 1) {
+    if (GameTask::Order()->mFadeState == 1) {
         float depth = -9.0f;
-        GameTask::GetInstance()->fn_80370BD0(20, id == 507 ? 15 : 3, depth);
+        GameTask::Order()->fn_80370BD0(20, id == 507 ? 15 : 3, depth);
     }
     return started;
 }
 
 // 0x803A19B4
 bool fn_803A19B4(int id, int arg1, int arg2) {
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (arg1 != 0 && player != 0) {
         player->mUnk54C &= ~0x10;
     }
@@ -3492,7 +3492,7 @@ bool fn_803A19B4(int id, int arg1, int arg2) {
             atn::RenderManager::instance_->mLayers[4]->SetEnabled(1);
         }
         if (id == 1316) {
-            for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0; task != 0;
+            for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; task != 0;
                  task = task->GetNext()) {
                 task->fn_8016F634();
             }
@@ -3510,7 +3510,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
     mUnkB4 = 0;
     bool wait = false;
     const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (info != 0 && (info->mStartType == 1 || info->mStartType == 3)) {
         if ((com->mFlags & 2) != 2 && (com->mFlags & 0x40000000) != 0x40000000 &&
             Event::Manager::s_Instance->fn_8047F420(com->mEventId)) {
@@ -3569,7 +3569,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* command) {
     const Com037* com = static_cast<const Com037*>(command);
     const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     result.mWait = 1;
     result.mNext = fn_8039CCB4(com);
     if (mUnkB4 == -1) {
@@ -3634,7 +3634,7 @@ void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* c
         if (Event::Manager::s_Instance->mSequence->mUnk194 != 10) {
             GameTask::instance_->fn_80373118();
         } else if (com->mEventId == 804 || com->mEventId == 1248) {
-            for (PlayerTask* task = PlayerManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
+            for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
                 if (task->fn_8016E484() && (task->mStatus.mUnk0C & 0x20) == 0x20) {
                     task->mStatus.ResetHpMp();
                     task->mActionMode = 0;
@@ -3690,7 +3690,7 @@ void GameEventScript::fn_803A24A4(ExecResult& result, const gs::ScriptCommand* c
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
         if (GameUI::instance_ != 0) {
             GameUI::instance_->fn_803E58E4();
-            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 mUnkC0 = player->fn_8017C9A0();
                 player->mUnk54C |= 0x10;
@@ -3704,7 +3704,7 @@ void GameEventScript::fn_803A24A4(ExecResult& result, const gs::ScriptCommand* c
     result.mWait = 0;
     if (GameTask::instance_->GetCurrentMap() != 0 && GameTask::instance_->GetCurrentMap()->mType == 2 &&
         GameTask::instance_->GetCurrentMap()->mId == 54 && GameTask::instance_->GetCurrentMap()->mSubId == 1) {
-        SequenceRegister::instance_->SetNext("Title");
+        Sequence::instance_->SetNextSequence("Title");
         GameTask::instance_->DeleteTask();
     }
 }
@@ -3717,7 +3717,7 @@ void GameEventScript::fn_803A2600(ExecResult& result, const gs::ScriptCommand* c
             wait = 1;
         } else {
             wait = 0;
-            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if (mUnkC0 != 0) {
                     player->mUnk54C |= 0x10;
@@ -3801,7 +3801,7 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
             break;
         }
         case 4: {
-            GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
             if (scene != 0) {
                 atn::Vector3 position;
                 atn::Vector3 rotation;
@@ -3822,7 +3822,7 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
             if (!warp) {
                 chara->fn_8017039C(com->mPointId, 0);
             } else {
-                GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+                GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
                 const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
                 if (point != 0) {
                     chara->SetPosition(point->mPosition);
@@ -3832,7 +3832,7 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
             break;
         }
         case 6: {
-            GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - chara->GetPosition();
@@ -3850,7 +3850,7 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
             break;
         }
         case 7: {
-            GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+            GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
             const gs::AttentionPoint* point = scene != 0 ? scene->fn_803A2DD8(com->mPointId) : 0;
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - chara->GetPosition();
@@ -3919,7 +3919,7 @@ void GameEventScript::fn_803A2E20(ExecResult& result, const gs::ScriptCommand* c
                         break;
                     }
                     case 4: {
-                        GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
                         if (scene != 0) {
                             atn::Vector3 position;
                             atn::Vector3 rotation;
@@ -3932,7 +3932,7 @@ void GameEventScript::fn_803A2E20(ExecResult& result, const gs::ScriptCommand* c
                         break;
                     }
                     case 5: {
-                        GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
+                        GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
                         const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(com->mPointId) : 0;
                         if (point != 0) {
                             chara->SetPosition(point->mPosition);
@@ -3978,12 +3978,12 @@ void GameEventScript::fn_803A330C(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A3444(ExecResult& result, const gs::ScriptCommand* command) {
     const Com043* com = static_cast<const Com043*>(command);
     GameTask::instance_->mCamera.SetShake(90, 1.0f, 1.0f);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkD()) {
             player->fn_8016CDB8(90, com->mUnk08);
         }
     }
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsUnkD()) {
             enemy->fn_8016CDB8(90, com->mUnk08);
         }
@@ -4026,7 +4026,7 @@ void GameEventScript::fn_803A36D8(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A372C: command 45, 地形インタラクション
 void GameEventScript::fn_803A372C(ExecResult& result, const gs::ScriptCommand* command) {
     const Com045* com = static_cast<const Com045*>(command);
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0) {
         if ((com->mFlags & 1) != 1) {
             switch (com->mType) {
@@ -4312,7 +4312,7 @@ void GameEventScript::fn_803A48A8(ExecResult& result, const gs::ScriptCommand* c
     const Com056* com = static_cast<const Com056*>(command);
     int wait = 0;
     if (com->mUnk08 == 2) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         TeamAI* team = TeamAIManager::instance_->fn_805B4D94(com->mUnk08, com->mTeamId);
         if (team != 0) {
             CharaTask** members = team->mUnk250;
@@ -4367,8 +4367,8 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
                     CharaTask* chara = members[i];
                     if (chara->IsUnkD()) {
                         if (com->mType == 0) {
-                            DamageResult damage;
-                            fn_8003EA3C(&damage, skill, chara, chara, 0, &lbl_807C6B90, 0, 0);
+                            Battle::ApplyResult damage;
+                            Battle::ApplySkillChara(&damage, skill, chara, chara, 0, Battle::gNullFactor, 0, 0);
                         } else if (com->mType == 1) {
                             if (BattleTask::instance_ != 0) {
                                 BattleTask::instance_->mUnk3E39C = 1;
@@ -4743,7 +4743,7 @@ void GameEventScript::fn_803A5F14(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A5F88: command 67, パッド制御
 void GameEventScript::fn_803A5F88(ExecResult& result, const gs::ScriptCommand* command) {
     const Com067* com = static_cast<const Com067*>(command);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         if (com->mEnable == 0) {
             player->mUnk54C |= 0x10;
@@ -5170,7 +5170,7 @@ void GameEventScript::fn_803A7BB0(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A7C28: command 85, 海泳ぎ
 void GameEventScript::fn_803A7C28(ExecResult& result, const gs::ScriptCommand* command) {
     const Com085* com = static_cast<const Com085*>(command);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         if (com->mEnable != 0) {
             player->fn_8017A504();
@@ -5549,7 +5549,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A90E8: command 93, タイトルに戻る
 void GameEventScript::fn_803A90E8(ExecResult& result, const gs::ScriptCommand* command) {
     GameTask::instance_->fn_803712BC();
-    PlayerManager::instance_->GetHead()->SetControlMode(0);
+    PlayerManager::instance_->GetCharaTop()->SetControlMode(0);
     result.mNext = 0;
     result.mWait = 1;
 }
@@ -5564,7 +5564,7 @@ void GameEventScript::fn_803A9138(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A914C: command 94, wait
 void GameEventScript::fn_803A914C(ExecResult& result, const gs::ScriptCommand* command) {
     const Com094* com = static_cast<const Com094*>(command);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
     switch (mUnkB8) {
     case 0:
@@ -5580,15 +5580,15 @@ void GameEventScript::fn_803A914C(ExecResult& result, const gs::ScriptCommand* c
         if ((com->mFlags & 1) != 1 && player != 0 && player->mPointMove.mUnk2C == 0) {
             break;
         }
-        if ((com->mFlags & 0x40) != 0x40 && GameTask::GetInstance() != 0 &&
-            GameTask::GetInstance()->mCamera.IsModeChanged()) {
+        if ((com->mFlags & 0x40) != 0x40 && GameTask::Order() != 0 &&
+            GameTask::Order()->mCamera.IsModeChanged()) {
             break;
         }
         mUnkB8++;
         // fall through
     case 2:
-        if (GameTask::GetInstance() != 0 && (com->mFlags & 2) != 2) {
-            GameTask::GetInstance()->fn_80370B78(0xFF000000, mUnkC0 - 5, 5, -9.0f);
+        if (GameTask::Order() != 0 && (com->mFlags & 2) != 2) {
+            GameTask::Order()->fn_80370B78(0xFF000000, mUnkC0 - 5, 5, -9.0f);
         }
         if ((com->mFlags & 0x10) != 0x10) {
             fn_803935AC(sDoorOpenSeNames[com->mDoorType][com->mSide], 1.0f);
@@ -5597,9 +5597,9 @@ void GameEventScript::fn_803A914C(ExecResult& result, const gs::ScriptCommand* c
         mUnkB8++;
         // fall through
     case 3:
-        if (GameTask::GetInstance() != 0 && ((com->mFlags & 2) != 2 || (com->mFlags & 4) != 4)) {
+        if (GameTask::Order() != 0 && ((com->mFlags & 2) != 2 || (com->mFlags & 4) != 4)) {
             if ((com->mFlags & 4) != 4 && (com->mFlags & 0x20) != 0x20) {
-                GameTask* game = GameTask::GetInstance();
+                GameTask* game = GameTask::Order();
                 GameCamera::ProgramOffset offset;
                 float rate = (1.0f - cosf((float)M_PI * ((float)mUnkBC / mUnkC0) / 2.0f)) / 2.0f;
                 float move = game->mCamera.mCamera.fn_80385B40() / 3.0f;
@@ -5625,8 +5625,8 @@ void GameEventScript::fn_803A914C(ExecResult& result, const gs::ScriptCommand* c
         mUnkB8++;
         // fall through
     case 4:
-        if (GameTask::GetInstance() != 0) {
-            GameTask::GetInstance()->mCamera.ClearProgramOffset();
+        if (GameTask::Order() != 0) {
+            GameTask::Order()->mCamera.ClearProgramOffset();
         }
         if ((com->mFlags & 0x80) == 0x80) {
             UnlockPlayer();
@@ -5717,7 +5717,7 @@ void GameEventScript::fn_803A98C4(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A98EC: command 96, wait
 void GameEventScript::fn_803A98EC(ExecResult& result, const gs::ScriptCommand* command) {
     const Com096* com = static_cast<const Com096*>(command);
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
     switch (mUnkB8) {
     case 0:
@@ -5821,8 +5821,8 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
     if ((box == 0 || box->mHasTreasure == 0 || box->mTreasureNo <= 0) && (com->mFlags & 0x10) != 0x10) {
         box = mScene->FindEventBox(com->mNo);
     }
-    const db::TreasureBoxParam* treasure =
-        db::GetTreasureBoxParam(box != 0 && box->mHasTreasure != 0 ? box->mTreasureNo : -1);
+    const db::TreasureTable* treasure =
+        db::GetTreasureTable(box != 0 && box->mHasTreasure != 0 ? box->mTreasureNo : -1);
     int gimmickId = 0;
     int no = 0;
     if ((com->mFlags & 0x10) != 0x10) {
@@ -6246,7 +6246,7 @@ bool GameEventScript::fn_803ABFD4(const CharaTask* chara) {
 // 0x803AC088
 int GameEventScript::fn_803AC088() {
     PlayerTask* player;
-    if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetHead()) == 0 ||
+    if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetCharaTop()) == 0 ||
         GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {
         return 0;
     }
@@ -6266,7 +6266,7 @@ int GameEventScript::fn_803AC088() {
 // 0x803AC230
 int GameEventScript::fn_803AC230() {
     PlayerTask* player;
-    if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetHead()) == 0 ||
+    if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetCharaTop()) == 0 ||
         GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {
         return 0;
     }
@@ -6285,7 +6285,7 @@ int GameEventScript::fn_803AC230() {
 
 // 0x803AC3D8
 bool GameEventScript::fn_803AC3D8(const CharaTask* chara, atn::ColliSegment* result, int checkTime, float length) {
-    GameCamera* camera = &GameTask::GetInstance()->mCamera;
+    GameCamera* camera = &GameTask::Order()->mCamera;
     atn::ColliSegment line;
     line.mStart = camera->mCamera.GetPosition();
     line.mEnd = camera->mCamera.GetTarget();
@@ -6477,7 +6477,7 @@ CharaTask* GameEventScript::fn_803AD05C(int type, int id) {
 template <typename Manager>
 void GameEventScript::ShowMarks(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
                                 atn::SimpleArray<EventPageInfo>& infos, int type) {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     for (unsigned int i = 0; i < points.size(); i++) {
         const gs::NpcSetPoint& point = points[i];
         if (infos[i].mPage >= 0) {
@@ -6580,7 +6580,7 @@ int GameEventScript::CountCharas(const atn::SimpleArray<T>& points, atn::SimpleA
 template <typename Manager>
 void GameEventScript::FindKeyPage(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
                                   atn::SimpleArray<EventPageInfo>& infos, int type) {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 playerDirection = player->fn_8014052C();
     for (unsigned int i = 0; i < points.size(); i++) {
         const gs::NpcSetPoint& point = points[i];
@@ -6620,7 +6620,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                                  atn::SimpleArray<EventPageInfo>& infos, int type) {
     mUnk98 = 0;
     mUnk9C = type;
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 playerDirection = player->fn_8014052C();
     GameUI::Unk764 help;
     if (mUnkF8 <= 0) {

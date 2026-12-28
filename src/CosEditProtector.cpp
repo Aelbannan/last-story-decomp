@@ -434,7 +434,7 @@ void CosEditProtector::VFunc07() {
 }
 
 void CosEditProtector::VFunc08() {
-    mUnk1B84 = lbl_807C7030;
+    mUnk1B84 = atn::constant::VEC3_ZERO;
     mUnkB28 = 0.0f;
     for (int i = 0; i < mUnk4C; i++) {
         mUnk54[i].mUnk50 = 0.0f;
@@ -518,12 +518,12 @@ static bool HasOwnStatus(const CharaTask* chara) {
 }
 
 void CosEditProtector::VFunc23() {
-    atn::Vector3 target = lbl_807C7030;
+    atn::Vector3 target = atn::constant::VEC3_ZERO;
     if (fn_801D6A88()) {
         target = sColorPosition;
     }
     mUnk1B84 = atn::Lerp(mUnk1B84, target, 0.35f);
-    mUnk478 = lbl_807C7030;
+    mUnk478 = atn::constant::VEC3_ZERO;
     if (fn_801D6A88()) {
         switch (mUnk1BA0) {
             case 0:
@@ -784,7 +784,7 @@ void CosEditProtector::VFunc23() {
     int playerType = fn_801CF334() != 0 ? fn_801CF334()->mUnk4C : -1;
     CharaTask* chara = fn_801CF334() != 0 ? fn_801CF334()->mUnk48 : 0;
     if (chara == 0 && playerType < 0) {
-        chara = PlayerManager::instance_->GetHead();
+        chara = PlayerManager::instance_->GetCharaTop();
         playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
     }
     if (playerType >= 0) {

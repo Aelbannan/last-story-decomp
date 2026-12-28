@@ -111,7 +111,7 @@ bool AIManager::Query() {
 }
 
 void AIManager::LoopExecute() {
-    mUnk94 += atn::RenderConfig::GetInstance()->GetFrameStep();
+    mUnk94 += atn::RenderConfig::Order()->GetFrameStep();
     mUnk98 = 0;
     while (mUnk94 >= 1.0f) {
         mUnk94 -= 1.0f;
@@ -148,7 +148,7 @@ void AIManager::Draw() {
                             npc = npc->GetPrev();
                         }
                         if (npc == 0) {
-                            npc = NpcManager::instance_->GetLastChara();
+                            npc = NpcManager::instance_->GetCharaBottom();
                             while (npc != mUnk88 || npc->mUnk1428 == 0) {
                                 npc = npc->GetPrev();
                             }
@@ -161,7 +161,7 @@ void AIManager::Draw() {
                         if (mUnk8C->GetPrev() != 0) {
                             mUnk8C = mUnk8C->GetPrev();
                         } else {
-                            mUnk8C = EnemyManager::instance_->GetLastChara();
+                            mUnk8C = EnemyManager::instance_->GetCharaBottom();
                         }
                     }
                     break;
@@ -170,7 +170,7 @@ void AIManager::Draw() {
                         if (mUnk80->GetPrev() != 0) {
                             mUnk80 = mUnk80->GetPrev();
                         } else {
-                            mUnk80 = PlayerManager::instance_->GetLastChara();
+                            mUnk80 = PlayerManager::instance_->GetCharaBottom();
                         }
                     }
                     break;
@@ -181,7 +181,7 @@ void AIManager::Draw() {
                             npc = npc->GetPrev();
                         }
                         if (npc == 0) {
-                            npc = NpcManager::instance_->GetLastChara();
+                            npc = NpcManager::instance_->GetCharaBottom();
                             while ((npc != 0 && npc != mUnk84) || npc->mUnk1428 != 0) {
                                 npc = npc->GetPrev();
                             }
@@ -199,7 +199,7 @@ void AIManager::Draw() {
                             npc = npc->GetNext();
                         }
                         if (npc == 0) {
-                            npc = NpcManager::instance_->GetHead();
+                            npc = NpcManager::instance_->GetCharaTop();
                             while (npc->mUnk1428 == 0) {
                                 npc = npc->GetNext();
                             }
@@ -212,7 +212,7 @@ void AIManager::Draw() {
                         if (mUnk8C->GetNext() != 0) {
                             mUnk8C = mUnk8C->GetNext();
                         } else {
-                            mUnk8C = EnemyManager::instance_->GetHead();
+                            mUnk8C = EnemyManager::instance_->GetCharaTop();
                         }
                     }
                     break;
@@ -232,7 +232,7 @@ void AIManager::Draw() {
                             npc = npc->GetNext();
                         }
                         if (npc == 0) {
-                            npc = NpcManager::instance_->GetHead();
+                            npc = NpcManager::instance_->GetCharaTop();
                             while (npc != 0 && npc->mUnk1428 != 0) {
                                 npc = npc->GetNext();
                             }
@@ -533,7 +533,7 @@ void AIManager::Draw() {
 void AIManager::fn_80016888() {
     TeamAIManager::instance_->fn_805B3658();
     mUnk98 = 1;
-    fn_80017064(PlayerManager::instance_->GetHead());
+    fn_80017064(PlayerManager::instance_->GetCharaTop());
     for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
         if (!player->mAIData.mUnkE0_8000) {
             fn_80016A94(player, 0);
@@ -541,11 +541,11 @@ void AIManager::fn_80016888() {
         fn_80017064(player);
         player->mAIData.mUnk08 = player->mAIData.mPointMove.mUnk00;
     }
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         fn_80017064(npc);
         npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mUnk00;
     }
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->mAIData.mUnkE0_8000) {
             fn_80016A94(enemy, 0);
         }
@@ -555,10 +555,10 @@ void AIManager::fn_80016888() {
     fn_8001C1BC();
     SetTaskPause(0);
 
-    mUnk8C = EnemyManager::instance_->GetHead();
+    mUnk8C = EnemyManager::instance_->GetCharaTop();
     mUnk80 = FriendManager::instance_->GetFriendTop();
-    mUnk7C = PlayerManager::instance_->GetHead();
-    mUnk84 = NpcManager::instance_->GetHead();
+    mUnk7C = PlayerManager::instance_->GetCharaTop();
+    mUnk84 = NpcManager::instance_->GetCharaTop();
     while (mUnk84 != 0 && mUnk84->mUnk1428 != 0) {
         mUnk84 = mUnk84->GetNext();
     }
@@ -637,14 +637,14 @@ void AIManager::fn_80016FB4() {
     mUnk458.fn_8003E918();
     mUnk48C.clear();
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->mUnkF18 = player->mUnkF14;
             player->mUnkF14 = 0;
             player->mAIData.mUnkB8 = 0;
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             enemy->mUnkF18 = enemy->mUnkF14;
             enemy->mUnkF14 = 1;
             enemy->mAIData.mUnkB8 = 0;
@@ -1034,7 +1034,7 @@ void AIManager::fn_80018834() {
     }
     if (mUnk458.mType != 4) {
         SkillEffect* effect = mUnk458.mSkillEffect;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->fn_800EE794(effect);
         }
         mUnk458.fn_8003E918();

@@ -27,7 +27,7 @@
 #include "db/Item.h"
 #include "db/Skill.h"
 
-const SkillOption lbl_807C6B90;
+Battle::ApplyFactor Battle::gNullFactor;
 
 static CharaStatus* lbl_8087EE70;
 
@@ -40,9 +40,9 @@ static CharaStatus* GetEmptyStatus() {
 }
 
 // 0x8003EA3C
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, const atn::Vector3* position,
-                const atn::Vector3* rotation) {
+int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
+                            unsigned int flags, ApplyFactor& factor, const atn::Vector3* position,
+                            const atn::Vector3* rotation) {
     if (attacker != 0 && (flags & 8) != 8) {
         attacker->mStatus.fn_80133E24(0x40, 9);
         attacker->mStatus.fn_80133E24(0x23, 9);
@@ -56,9 +56,9 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
         }
     }
     if (attacker != 0) {
-        fn_80040B40(result, skill, attacker->GetStatus(), target->GetStatus(), flags, option);
+        fn_80040B40(result, skill, attacker->GetStatus(), target->GetStatus(), flags, &factor);
     } else {
-        fn_80040B40(result, skill, GetEmptyStatus(), target->GetStatus(), flags, option);
+        fn_80040B40(result, skill, GetEmptyStatus(), target->GetStatus(), flags, &factor);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
         if (BattleEffSe::GetLoopEfp(skill->mUnkB0)) {
@@ -110,19 +110,19 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
-    event.mUnk14 = option->mUnk04;
+    event.mUnk14 = factor.mUnk04;
     event.mDefeated = result->mUnk1C_80;
     EventHookList::GetInstance()->Call(7, attacker, &event);
     return result->mKind;
 }
 
 // 0x8003F030
-int fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacker, const atn::Vector3& position,
-                const atn::Vector3& rotation, unsigned int flags) {
+int Battle::ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* attacker, atn::Vector3 position,
+                             const atn::Vector3& rotation, unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B40(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &lbl_807C6B90);
+        fn_80040B40(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &Battle::gNullFactor);
     } else {
-        fn_80040B40(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &lbl_807C6B90);
+        fn_80040B40(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
         BattleTask::instance_->fn_800FB1BC(attacker, skill, position, rotation, flags, 1,
@@ -132,12 +132,12 @@ int fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 }
 
 // 0x8003F1E4
-int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
+int fn_8003F1E4(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                 unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B40(result, item, attacker->GetStatus(), target->GetStatus(), flags, &lbl_807C6B90);
+        fn_80040B40(result, item, attacker->GetStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
     } else {
-        fn_80040B40(result, item, GetEmptyStatus(), target->GetStatus(), flags, &lbl_807C6B90);
+        fn_80040B40(result, item, GetEmptyStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
     }
     if (item != 0 && result != 0 && result->IsDamage() && BattleEffSe::GetLoopEfp(item->mUnkB0)) {
         atn::Vector3 position = target->GetPosition();
@@ -219,7 +219,7 @@ static float GetHitRate(int num) {
 
 // 0x8003F538
 int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
-                const SkillOption* option) {
+                const Battle::ApplyFactor* option) {
     int result = 0;
     if (skill != 0) {
         int damage = attacker->mUnkE8.mUnk00 * skill->mEffect.mUnk14;
@@ -285,7 +285,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
                 int difference = attacker->mUnkE8.mUnk78 - target->fn_80133BD8(0);
-                damage *= Config::GetInstance()->fn_80187CC0(MAX(-5, MIN(5, difference)));
+                damage *= Config::Order()->fn_80187CC0(MAX(-5, MIN(5, difference)));
             }
         }
 
@@ -599,14 +599,14 @@ bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaS
 }
 
 // 0x80040B40
-int fn_80040B40(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const SkillOption* option) {
+int fn_80040B40(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+                unsigned int flags, const Battle::ApplyFactor* option) {
     return fn_80040B44(result, skill, attacker, target, flags, option);
 }
 
 // 0x80040B44
-int fn_80040B44(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const SkillOption* option) {
+int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+                unsigned int flags, const Battle::ApplyFactor* option) {
     result->mKind = 0;
     result->mAmount = 0;
     result->mUnk08 = 0;
@@ -640,8 +640,8 @@ int fn_80040B44(DamageResult* result, const db::SkillBase* skill, CharaStatus* a
     if (target->mOwner != 0 && !target->fn_8012E534()) {
         if (attacker->fn_80133EE8(0x10) != 0) {
             condition |= 0x20;
-            if (BattleTask::GetInstance() != 0) {
-                BattleTask::GetInstance()->fn_80108F38(target->mOwner->fn_801781B0(), 0x20);
+            if (BattleTask::Order() != 0) {
+                BattleTask::Order()->fn_80108F38(target->mOwner->fn_801781B0(), 0x20);
             }
         }
         if (attacker->fn_80133EE8(0x11) != 0) {

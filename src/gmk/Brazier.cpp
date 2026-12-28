@@ -86,10 +86,10 @@ inline bool Brazier::CheckCrush() {
     dir.y = 0.0f;
     atn::Vector3 start = mPosition + dir * mUnk954;
     start.y += mUnk954;
-    if (lbl_8087EE98->fn_8004D314(0, start, lbl_807C7030, 0.5f * mUnk954, 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, start, atn::constant::VEC3_ZERO, 0.5f * mUnk954, 0x80000000, 0, 0) != 0) {
         return true;
     }
-    if (lbl_8087EE98->fn_8004D314(0, mPosition, lbl_807C7030, 2.5f * mUnk954, 0x40000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mUnk954, 0x40000000, 0, 0) != 0) {
         return true;
     }
     return false;
@@ -238,7 +238,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 1:
     case 6:
-        mPosition = mPoint != 0 ? mPoint->mPosition : lbl_807C7030;
+        mPosition = mPoint != 0 ? mPoint->mPosition : atn::constant::VEC3_ZERO;
         mRotation = atn::Vector3(0.0f, mPoint != 0 ? mPoint->mRotationY : 0.0f, 0.0f);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mUnk4C4.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
@@ -287,7 +287,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::SE::Play(sUnk807528E0[1], mPosition, 1.0f, 0, -1);
         CharaTask* attacker = 0;
         if (PlayerManager::instance_ != 0) {
-            attacker = PlayerManager::instance_->GetHead();
+            attacker = PlayerManager::instance_->GetCharaTop();
         }
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_8013A19C(1);
@@ -349,7 +349,7 @@ void Brazier::fn_80407D24() {
 }
 
 bool Brazier::fn_80407E8C() {
-    if (GameTask::GetInstance() == 0) {
+    if (GameTask::Order() == 0) {
         return false;
     }
     if (mUnk95C <= 0) {
@@ -363,7 +363,7 @@ bool Brazier::fn_80407E8C() {
     atn::Vector3 pos(mPosition);
     atn::Vector3 pointPos(mPoint->mPosition);
     float dist = 10.0f;
-    const atn::Frustum& frustum = GameTask::GetInstance()->mCamera.mCamera.mFrustum;
+    const atn::Frustum& frustum = GameTask::Order()->mCamera.mCamera.mFrustum;
     sphere.mCenter = pos;
     sphere.mRadius = dist;
     if (frustum.fn_8004FF58(sphere) != 0) {
@@ -375,7 +375,7 @@ bool Brazier::fn_80407E8C() {
         return false;
     }
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsFreezeTask()) {
                 continue;
             }
@@ -388,7 +388,7 @@ bool Brazier::fn_80407E8C() {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (!enemy->IsUnkD()) {
                 continue;
             }

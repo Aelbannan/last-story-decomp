@@ -101,7 +101,7 @@ void fn_802150F0() {
     int size;
     char* data;
     if (sJumpLines == 0) {
-        data = atn::Loader::GetInstance()->ReadFile(sJumpFileName, &size, 0x20);
+        data = atn::Loader::Order()->ReadFile(sJumpFileName, &size, 0x20);
         csv.SetData(data, size);
         for (int i = 0; i < 3; i++) {
             csv.NextLine();
@@ -166,10 +166,10 @@ void fn_802150F0() {
                 index++;
             }
         }
-        atn::Loader::GetInstance()->FreeFile(data);
+        atn::Loader::Order()->FreeFile(data);
     }
     if (sDispLines == 0) {
-        data = atn::Loader::GetInstance()->ReadFile(sDispFileName, &size, 0x20);
+        data = atn::Loader::Order()->ReadFile(sDispFileName, &size, 0x20);
         csv.SetData(data, size);
         for (int i = 0; i < 3; i++) {
             csv.NextLine();
@@ -217,11 +217,11 @@ void fn_802150F0() {
                 index++;
             }
         }
-        atn::Loader::GetInstance()->FreeFile(data);
+        atn::Loader::Order()->FreeFile(data);
     }
     if (sNames == 0) {
         atn::CsvU csv;
-        data = atn::Loader::GetInstance()->ReadFile(sNameFileName, &size, 0x20);
+        data = atn::Loader::Order()->ReadFile(sNameFileName, &size, 0x20);
         csv.SetData((wchar_t*)data, size / 2);
         while (csv.NextLine()) {
             int c = csv.GetNextCell()[0];
@@ -245,7 +245,7 @@ void fn_802150F0() {
                 index++;
             }
         }
-        atn::Loader::GetInstance()->FreeFile(data);
+        atn::Loader::Order()->FreeFile(data);
     }
 }
 

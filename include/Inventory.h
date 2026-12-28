@@ -87,7 +87,7 @@ public:
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
     atn::static_vector<Unk6020, 8>& GetUnk601C() { return mUnk601C; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
-    static Inventory* GetInstance() { return instance_; }              // 0x801D80B4
+    static Inventory* Order() { return instance_; }                    // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     const Unk6020& GetUnkDF30() const { return mUnkDF30; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
@@ -141,7 +141,7 @@ public:
 
     static int fn_80444CF8(wchar_t* text, int id, int num, int showName);  // 0x80444CF8: message for a found item
     static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
-    unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db 0x8021E5A4
+    unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db::TreasureBoxParam::CalcPatternIndex
     void fn_804490E0(const db::Item* item, int no);  // 0x804490E0: uses a learned item on member no
     // 0x804491F4: calculates two rewards from a level. rate multiplies both, base is added to the first. The names
     // are descriptive.
@@ -168,7 +168,7 @@ public:
     void fn_8044D4F0();                     // 0x8044D4F0: removes all
     int fn_8044D500(int index) const;       // 0x8044D500: id of one, -1 if there is none
     int fn_8044D530(int index) const;       // 0x8044D530: the same
-    int fn_8044D560() const;                // 0x8044D560: their number
+    int GetAppraiseNum();                   // 0x8044D560: their number
     void FinishAppraise(int index);         // 0x8044D56C: gets one back
     void AddMoney(int money);               // 0x8044D678: adds money
     void fn_8044D6AC(int money);            // 0x8044D6AC: takes money

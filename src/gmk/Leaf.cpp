@@ -223,7 +223,7 @@ void Leaf::fn_8040161C() {
 
 void Leaf::fn_80401BF0() {
     if (PlayerManager::instance_ != 0) {
-        fn_80401E50(PlayerManager::instance_->GetHead());
+        fn_80401E50(PlayerManager::instance_->GetCharaTop());
     }
     if (FriendManager::instance_ != 0) {
         for (PlayerTask* p = FriendManager::instance_->GetFriendTop(); p != 0; p = p->GetNext()) {
@@ -233,14 +233,14 @@ void Leaf::fn_80401BF0() {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* p = EnemyManager::instance_->GetHead(); p != 0; p = p->GetNext()) {
+        for (EnemyTask* p = EnemyManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
             if (p->IsUnkD()) {
                 fn_80401E50(p);
             }
         }
     }
     if (NpcManager::instance_ != 0) {
-        for (NpcTask* p = NpcManager::instance_->GetHead(); p != 0; p = p->GetNext()) {
+        for (NpcTask* p = NpcManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
             if (p->IsUnkD()) {
                 fn_80401E50(p);
             }

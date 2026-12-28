@@ -34,7 +34,7 @@ SongManager::SongManager(atn::Task* parent)
     : atn::Task(parent),
       mState(0),
       mUnk4C(0),
-      mPosition(lbl_807C7030),
+      mPosition(atn::constant::VEC3_ZERO),
       mUnk90(300.0f),
       mUnkB0(0.1f),
       mUnkD0(1.0f),
@@ -103,7 +103,7 @@ void SongManager::LoopExecute() {
         mBgm->mUnk08.SetPosition(mPosition.mValue);
         mBgm->GetHandle().GetCore()->fn_800CA798(mUnk90.mValue, 1);
 
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player == 0) {
             return;
         }

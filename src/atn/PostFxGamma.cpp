@@ -75,10 +75,10 @@ PostFxGamma::PostFxGamma() : mLumFrameNum(0), mLumFrameNo(0) {
 void PostFxGamma::fn_800AD340() {
     bool isChanged = false;
     for (int i = 0; i < 8; i++) {
-        isChanged = isChanged || mSettings.mUnk0C[i] != RenderConfig::GetInstance()->GetGamma().mUnk0C[i];
+        isChanged = isChanged || mSettings.mUnk0C[i] != RenderConfig::Order()->GetGamma().mUnk0C[i];
     }
     if (isChanged) {
-        mSettings = RenderConfig::GetInstance()->GetGamma();
+        mSettings = RenderConfig::Order()->GetGamma();
         fn_800AD484();
     }
 }
@@ -139,8 +139,8 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
-    int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
-    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+    int screenWidth = GraphicsDevice::Order()->GetWidth();
+    int screenHeight = GraphicsDevice::Order()->GetHeight();
     unsigned char* buffers[8];
     int textureNum = 0;
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);

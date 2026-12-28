@@ -1,4 +1,4 @@
-#include "SequenceRegister.h"
+#include "Sequence.h"
 
 #include "BootTask.h"
 #include "Config.h"
@@ -10,7 +10,7 @@
 #include "StrapTask.h"
 #include "atn/SequenceControl.h"
 
-SequenceRegister* SequenceRegister::instance_;
+Sequence* Sequence::instance_;
 
 namespace {
 
@@ -130,20 +130,20 @@ StageEntry s_testStages[] = {
 
 }  // namespace
 
-void SequenceRegister::Create(atn::Task* parent) {
+void Sequence::Create(atn::Task* parent) {
     if (instance_ == 0) {
-        instance_ = new (MEMORY_TAG_1, "", "", 0) SequenceRegister(parent);
+        instance_ = new (MEMORY_TAG_1, "", "", 0) Sequence(parent);
     }
 }
 
-void SequenceRegister::SetNext(const char* name) {
+void Sequence::SetNextSequence(const char* name) {
     if (atn::SequenceControl::m_pSequenceControl != 0) {
         atn::SequenceControl::m_pSequenceControl->SetNextId(
             atn::SequenceControl::m_pSequenceControl->GetSequenceId(name));
     }
 }
 
-void SequenceRegister::AddSequences() {
+void Sequence::AddSequences() {
     mHolder->Add(atn::SequenceHolder::SequenceUnitParam1<const int>("Title", NewTitleTask::SetTask, -1));
     for (const StageEntry* entry = s_demoStages; entry->mName != 0; ++entry) {
         mHolder->Add(atn::SequenceHolder::SequenceUnitParam1<const GameTask::Option>(entry->mName, GameTask::SetTask,
@@ -160,7 +160,7 @@ void SequenceRegister::AddSequences() {
     mHolder->Add(atn::SequenceHolder::SequenceUnit("BootTask", BootTask::Create));
 }
 
-void SequenceRegister::AddDebugSequences() {
+void Sequence::AddDebugSequences() {
     mDebugHolder->Add(atn::SequenceHolder::SequenceUnitParam1<const int>("Title", NewTitleTask::SetTask, -1));
     for (const StageEntry* entry = s_stages; entry->mName != 0; ++entry) {
         mDebugHolder->Add(atn::SequenceHolder::SequenceUnitParam1<const GameTask::Option>(
@@ -175,7 +175,7 @@ void SequenceRegister::AddDebugSequences() {
 
 // Inlined in Create. Its place here, behind the functions that call Add(const SequenceUnit&), follows from the order
 // of the weak functions.
-SequenceRegister::SequenceRegister(atn::Task* parent) : mParent(parent) {
+Sequence::Sequence(atn::Task* parent) : mParent(parent) {
     mHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
     mDebugHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
     mUnk0C = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
@@ -187,5 +187,5 @@ SequenceRegister::SequenceRegister(atn::Task* parent) : mParent(parent) {
         AddSequences();
     }
     AddDebugSequences();
-    SetNext("BootTask");
+    SetNextSequence("BootTask");
 }

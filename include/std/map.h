@@ -474,6 +474,8 @@ public:
         }
 
     private:
+        friend class __tree;
+
         const node_base* mNode;
     };
 
@@ -540,6 +542,14 @@ public:
         iterator result = lower_bound(key, this->root(), this->end_node());
         if (result.mNode == this->end_node() || key_less(key, static_cast<node*>(result.mNode)->mValue.first)) {
             result = iterator(this->end_node());
+        }
+        return result;
+    }
+    template <class Key>
+    const_iterator find(const Key& key) const {
+        const_iterator result = lower_bound(key);
+        if (result.mNode == this->end_node() || key_less(key, static_cast<const node*>(result.mNode)->mValue.first)) {
+            result = const_iterator(this->end_node());
         }
         return result;
     }
@@ -735,6 +745,7 @@ public:
     ~__map_imp() {}
     // The iterators of the map are not those of the tree.
     iterator find(const Key& key) { return base::find(key); }
+    const_iterator find(const Key& key) const { return base::find(key); }
 };
 
 template <class Key, class T, class Compare = less<Key>, class Allocator = allocator<pair<const Key, T> > >
@@ -763,6 +774,7 @@ public:
     iterator begin() { return mImp.begin(); }
     iterator end() { return mImp.end(); }
     iterator find(const Key& key) { return mImp.find(key); }
+    const_iterator find(const Key& key) const { return mImp.find(key); }
     // Inlined in 0x800A1060.
     void erase(iterator position) { mImp.erase(position); }
     T& operator[](const Key& key) {

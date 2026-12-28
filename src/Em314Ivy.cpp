@@ -333,7 +333,7 @@ void Em314Ivy::SetActionMode(int mode) {
 
 void Em314Ivy::vfunc63() {
     mAction.mTimer++;
-    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() && (mActionMode == 8 || mActionMode == 10) &&
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && (mActionMode == 8 || mActionMode == 10) &&
         (mUnk137C & 0x400) == 0x400) {
         mUnk15A8 = 1;
     }
@@ -456,7 +456,7 @@ void Em314Ivy::vfunc64() {
                 mUnk150C = 0;
             }
             if (mAIData.mUnkC0 && IsUnkJ() && mUnk15A8 && GameTask::instance_ != 0 &&
-                GameTask::instance_->fn_80375184()) {
+                GameTask::instance_->IsBattle()) {
                 mUnk54C &= ~0x2000;
                 mUnk15A4 = 0;
                 mUnk15A8 = 0;
@@ -510,7 +510,7 @@ void Em314Ivy::vfunc64() {
                     }
                     if (mUnk14E4 != 0 && mUnk14E4->mType == 0 && mStrong && Inventory::instance_ != 0) {
                         Inventory::instance_->fn_8044D6AC(10);
-                        BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::Order()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                         BattleTask::instance_->fn_801092C8(4, 0, 10, 0);
                     }
                 }
@@ -567,7 +567,7 @@ void Em314Ivy::fn_80312EF8() {
     }
     mAIData.mTarget = 0;
     mUnk14E0 = 1e16f;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsUnkD() || player->IsUnkJ()) {
             continue;
         }
@@ -640,7 +640,7 @@ void Em314Ivy::fn_803132D0() {
         int amount = Inventory::instance_->mMoney / 3;
         Inventory::instance_->fn_8044D6AC(amount);
         for (int i = 0; i < 5; i++) {
-            BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            BattleTask::Order()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
         BattleTask::instance_->fn_801092C8(4, 0, amount, 0);
     }

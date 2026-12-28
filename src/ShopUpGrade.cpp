@@ -1027,7 +1027,7 @@ inline void ShopUpGrade::AddArmor(const int& playerType, const Inventory::Equipm
 }
 
 void ShopUpGrade::fn_8058DB14() {
-    Inventory* inventory = Inventory::GetInstance();
+    Inventory* inventory = Inventory::Order();
     mUnk260A4.clear();
 
     atn::static_vector<int, 8> members;
@@ -1070,7 +1070,7 @@ void ShopUpGrade::fn_8058DB14() {
     } else if (mUnk26088 == CATEGORY_ARMOR) {
         for (int i = 0; i < members.size(); i++) {
             const int& member = members[i];
-            const Inventory::Equipment* equipment = &Inventory::GetInstance()->GetEquipment(member);
+            const Inventory::Equipment* equipment = &Inventory::Order()->GetEquipment(member);
             for (int j = 0; j < 2; j++) {
                 AddArmor(member, equipment, j);
             }
@@ -1102,7 +1102,7 @@ void ShopUpGrade::fn_8058DB14() {
     }
 
     if (mUnk26088 == CATEGORY_WEAPON) {
-        int num = inventory->fn_8044D560();
+        int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
             fn_805969D8(inventory->fn_8044D500(i), -1, -1, 0);
         }

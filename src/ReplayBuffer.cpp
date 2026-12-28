@@ -135,16 +135,16 @@ Unk558C::Unk558C() : mCharaNum(0) {}
 Unk558C::~Unk558C() {}
 
 void Unk558C::fn_8056B3D8() {
-    mMatrix = atn::TransMatrix(PlayerManager::instance_->GetHead()->mPosition);
+    mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
-    for (PlayerTask* chara = PlayerManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
+    for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
         fn_8056B55C(chara, inverse);
     }
-    for (NpcTask* chara = NpcManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
+    for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
@@ -220,7 +220,7 @@ ReplayBuffer::ReplayBuffer()
 ReplayBuffer::~ReplayBuffer() {}
 
 void ReplayBuffer::fn_8056C3DC() {
-    mTime += atn::RenderConfig::GetInstance()->GetFrameStep();
+    mTime += atn::RenderConfig::Order()->GetFrameStep();
     if (mTime < 0.9999f) {
         return;
     }
@@ -228,9 +228,9 @@ void ReplayBuffer::fn_8056C3DC() {
     if (mIsPause == 0) {
         if (mIsRecord != 0) {
             ReplayFrame* frame = &mFrames[mFrameNo];
-            frame->mMatrix = atn::TransMatrix(PlayerManager::instance_->GetHead()->mPosition);
+            frame->mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
             atn::Matrix3x4 inverse = atn::GetInverse(frame->mMatrix);
-            frame->fn_8056CB24(PlayerManager::instance_->GetHead(), inverse);
+            frame->fn_8056CB24(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
                     (chara->mType == 2 && chara->IsUnkQ())) {
@@ -238,7 +238,7 @@ void ReplayBuffer::fn_8056C3DC() {
                 }
                 frame->fn_8056CB24(chara, inverse);
             }
-            for (EnemyTask* chara = EnemyManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
+            for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
                     (chara->mType == 2 && chara->IsUnkQ())) {
                     continue;
@@ -359,7 +359,7 @@ void ReplayBuffer::fn_8056D070() {
 }
 
 void ReplayBuffer::fn_8056D440(ReplayFrame* frame, const atn::Matrix3x4& inverse) {
-    for (GimmickCommon* gimmick = GimmickManager::GetInstance()->GetHead(); gimmick != 0;
+    for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
          gimmick = gimmick->GetNext()) {
         if (frame->mGimmickNum >= 60) {
             return;
@@ -645,16 +645,16 @@ void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
 void ReplayBuffer::fn_8056F5B8(int charaOnly) {
     mCurrent.mCharaNum = 0;
     mCurrent.mGimmickNum = 0;
-    mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetHead()->mPosition);
+    mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
-    mCurrent.fn_8056CB24(PlayerManager::instance_->GetHead(), inverse);
+    mCurrent.fn_8056CB24(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
         mCurrent.fn_8056CB24(chara, inverse);
     }
-    for (EnemyTask* chara = EnemyManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
+    for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }

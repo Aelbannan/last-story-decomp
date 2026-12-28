@@ -421,7 +421,7 @@ Manager::Manager(atn::Task* parent)
     mGradations[1]->SetTaskPause(1);
     mUnk0048 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_aspect_event.d2a", 0);
     mUnk0048->SetTaskPause(1);
-    mUnk004C = atn::Vector3(lbl_807C7030);
+    mUnk004C = atn::Vector3(atn::constant::VEC3_ZERO);
     mAcceptAnimeScale = 5.0f;
     mAcceptAnimeSpeed = 2.0f;
     mSeek = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_seek.d2a", 0);
@@ -463,8 +463,8 @@ void Manager::fn_8047E528() {
 }
 
 void Manager::StartPreloadVoice() {
-    if (Config::instance_->mPreloadEventVoice != 0 && atn::AudioDevice::GetInstance() != 0 &&
-        atn::AudioDevice::GetInstance()->IsOpen()) {
+    if (Config::instance_->mPreloadEventVoice != 0 && atn::AudioDevice::Order() != 0 &&
+        atn::AudioDevice::Order()->IsOpen()) {
         if (mSequence != 0 && mSequence->fn_8047E5D4() == 5406) {
             return;
         }
@@ -869,7 +869,7 @@ void Manager::fn_8047FCC0() {
         } else if (command == 0) {
             Sequence* sequence = fn_80112F54();
             if (sequence != 0 && sequence->mUnk50 == 1 && sequence->GetState() == 10) {
-                switch (sequence->fn_80541214()->mUnk10) {
+                switch (sequence->GetCurrentCut()->mUnk10) {
                 case 1: {
                     Sequence* current = fn_80112F54();
                     if (current != 0) {
@@ -884,7 +884,7 @@ void Manager::fn_8047FCC0() {
                     fn_8047FAD0();
                     break;
                 }
-                Cut* cut = sequence->fn_80541214();
+                Cut* cut = sequence->GetCurrentCut();
                 atn::SoundManager::instance_->StopCategory(3, 10, cut->mUnk10 == 3);
             }
         } else if (command == 1) {
@@ -894,8 +894,8 @@ void Manager::fn_8047FCC0() {
                 mSkip = 0;
                 Sequence* sequence = fn_80112F54();
                 if (strlen(mUnk1F38.c_str()) != 0) {
-                    if (sequence == 0 || sequence->mUnk190 != 5403 || sequence->fn_80541214() == 0 ||
-                        (sequence->fn_80541214()->mUnk0C != 7 && sequence->fn_80541214()->mUnk0C != 8)) {
+                    if (sequence == 0 || sequence->mUnk190 != 5403 || sequence->GetCurrentCut() == 0 ||
+                        (sequence->GetCurrentCut()->mUnk0C != 7 && sequence->GetCurrentCut()->mUnk0C != 8)) {
                         PrepareResumeMultiAudio(60);
                     }
                 }
@@ -1050,11 +1050,11 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
         } else {
             mUnk1A60.push_back((MapTask*)MapTask::SetTask(this, type, id, sub));
         }
-        if (atn::AudioDevice::GetInstance() != 0) {
-            atn::AudioDevice::GetInstance()->ReleaseBankStatic();
-            atn::AudioDevice::GetInstance()->ReleaseBankAll();
+        if (atn::AudioDevice::Order() != 0) {
+            atn::AudioDevice::Order()->ReleaseBankStatic();
+            atn::AudioDevice::Order()->ReleaseBankAll();
             const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-            atn::AudioDevice::GetInstance()->LoadBankStatic(groups, 2);
+            atn::AudioDevice::Order()->LoadBankStatic(groups, 2);
         }
         if (table != 0) {
             atn::SE::LoadBank(table->mUnk68);
@@ -1078,7 +1078,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             Inventory::Initialize();
         }
         PlayerManager::instance_->fn_80549F18(type);
-        fn_8047FF70(0, 1, lbl_807C7030, 0.0f);
+        fn_8047FF70(0, 1, atn::constant::VEC3_ZERO, 0.0f);
     }
     if (flags & 0x1000) {
         if (NpcManager::instance_ == 0) {
@@ -1140,7 +1140,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
 
 void Manager::fn_804814F8() {
     Sequence* sequence = fn_80112F54();
-    Cut* cut = sequence != 0 ? sequence->fn_80541214() : 0;
+    Cut* cut = sequence != 0 ? sequence->GetCurrentCut() : 0;
     if (cut != 0 && sequence->GetState() == 10) {
         if (cut->mUnk14 != 0 && mUnk1A7C->IsFreezeTask()) {
             if (mUnk1A7C->IsFreezeTask() != 0) {
@@ -1726,12 +1726,12 @@ void Manager::LoopExecute() {
     if (mUnk1AB0.mUnk001 != 0) {
         mUnk1AB0.mUnk004 -= 0.1f;
         if (mUnk1AB0.mUnk004 <= 0.0f) {
-            mUnk1AB0.mUnk120.Set(atn::RenderManager::GetInstance()->fn_800C16B4());
+            mUnk1AB0.mUnk120.Set(atn::RenderManager::Order()->fn_800C16B4());
             AreaRestore restore(&mUnk1AB0);
             MapManager::GetInstance()->fn_80491528(fn_804827D8, &restore);
             mUnk1AB0.mUnk001 = 0;
         } else {
-            mUnk1AB0.mUnk120.SetLerp(atn::RenderManager::GetInstance()->fn_800C16B4(), mUnk1AB0.mUnk004);
+            mUnk1AB0.mUnk120.SetLerp(atn::RenderManager::Order()->fn_800C16B4(), mUnk1AB0.mUnk004);
             AreaRestore restore(&mUnk1AB0, mUnk1AB0.mUnk004);
             MapManager::GetInstance()->fn_80491528(fn_804827D8, &restore);
         }
@@ -1778,7 +1778,7 @@ void Manager::LoopExecute() {
                 mUnk2434 = MAX(0.0f, mUnk2434 - 0.1f);
             } else {
                 mUnk2434 = MIN(1.0f, mUnk2434 + 0.1f);
-                const atn::Camera& camera = atn::RenderManager::GetInstance()->GetCamera();
+                const atn::Camera& camera = atn::RenderManager::Order()->GetCamera();
                 atn::Vector3 front = camera.GetDirection();
                 direction = mUnk1E94.mCenter - camera.GetPosition();
                 if (direction.IsZero()) {
@@ -1824,7 +1824,7 @@ void Manager::LoopExecute() {
     }
     if (!mUnk23B8.empty()) {
         Request23B8& request = mUnk23B8.front();
-        if (atn::SoundManager::GetInstance() == 0 || atn::SoundManager::GetInstance()->fn_800D089C(8, 0) <= 0) {
+        if (atn::SoundManager::Order() == 0 || atn::SoundManager::Order()->fn_800D089C(8, 0) <= 0) {
             request.mUnk04++;
         } else {
             request.mUnk04 = 0;
@@ -1835,7 +1835,7 @@ void Manager::LoopExecute() {
         }
     }
     if (mUnk1F6C > 0.0f) {
-        mUnk1F6C -= atn::RenderConfig::GetInstance()->GetFrameStep();
+        mUnk1F6C -= atn::RenderConfig::Order()->GetFrameStep();
         if (mUnk1F6C <= 0.0f) {
             mUnk1F6C = 0.0f;
         }
@@ -1963,17 +1963,17 @@ void Manager::fn_804881B8(Sequence* sequence, const char* name, float volume, in
         }
     }
     if ((flags & 0x10) == 0 && charas != 0) {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         while (player != 0) {
             player->mMotionCommand.mUnk11 = 0;
             player = player->GetNext();
         }
-        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0;
+        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         while (enemy != 0) {
             enemy->mMotionCommand.mUnk11 = 0;
             enemy = enemy->GetNext();
         }
-        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetHead() : 0;
+        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         while (npc != 0) {
             npc->mMotionCommand.mUnk11 = 0;
             npc = npc->GetNext();
@@ -2016,17 +2016,17 @@ void Manager::fn_80488534(Sequence* sequence, int frame) {
         if (ColliAttrManager::instance_ != 0) {
             ColliAttrManager::instance_->mEnableSe = 1;
         }
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         while (player != 0) {
             player->mMotionCommand.mUnk11 = 1;
             player = player->GetNext();
         }
-        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetHead() : 0;
+        EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         while (enemy != 0) {
             enemy->mMotionCommand.mUnk11 = 1;
             enemy = enemy->GetNext();
         }
-        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetHead() : 0;
+        NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         while (npc != 0) {
             npc->mMotionCommand.mUnk11 = 1;
             npc = npc->GetNext();
@@ -2076,8 +2076,8 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
 
 void Manager::fn_80488A74(const char* name, int frame, float volume) {
     if (mMultiAudio.mUnk08.GetCore() == 0 ||
-        (atn::AudioDevice::GetInstance() != 0 &&
-         mMultiAudio.GetSound() != atn::AudioDevice::GetInstance()->fn_80049B74(name))) {
+        (atn::AudioDevice::Order() != 0 &&
+         mMultiAudio.GetSound() != atn::AudioDevice::Order()->fn_80049B74(name))) {
         PrepareMultiAudio(mSequence, name, frame, 0);
     }
     mMultiAudio.Start(1.0f, 0);
@@ -2089,10 +2089,10 @@ void Manager::fn_80488A74(const char* name, int frame, float volume) {
 }
 
 void Manager::PrepareResumeMultiAudio(int frame) {
-    if (mSequence == 0 || mSequence->fn_80541214() == 0 || strlen(mUnk1F38.c_str()) == 0) {
+    if (mSequence == 0 || mSequence->GetCurrentCut() == 0 || strlen(mUnk1F38.c_str()) == 0) {
         return;
     }
-    Cut* cut = mSequence->fn_80541214();
+    Cut* cut = mSequence->GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -2123,7 +2123,7 @@ void Manager::StopMultiAudio(int frame) {
 
 void Manager::fn_80488DB8() {
     if (mUnk1F68 > 0.0f) {
-        mUnk1F68 -= atn::RenderConfig::GetInstance()->GetFrameStep();
+        mUnk1F68 -= atn::RenderConfig::Order()->GetFrameStep();
         if (mUnk1F68 <= 0.0f) {
             mUnk1F68 = 0.0f;
             mMultiAudio.mUnk08.SetPause(0, 4, 0);
@@ -2153,8 +2153,8 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                             if (name == 0 || name->GetName().empty()) {
                                 continue;
                             }
-                            if (atn::AudioDevice::GetInstance() != 0 &&
-                                !atn::AudioDevice::GetInstance()->HasSound(name->GetName().c_str())) {
+                            if (atn::AudioDevice::Order() != 0 &&
+                                !atn::AudioDevice::Order()->HasSound(name->GetName().c_str())) {
                                 continue;
                             }
                             if (!mVoiceActions.empty() && sequence->mUnk190 == 3609) {
@@ -2186,8 +2186,8 @@ void Manager::fn_80489A2C() {
 }
 
 void Manager::fn_80489A50(Action* action, int now) {
-    if (Config::instance_->mPreloadEventVoice == 0 || atn::AudioDevice::GetInstance() == 0 ||
-        !atn::AudioDevice::GetInstance()->IsOpen()) {
+    if (Config::instance_->mPreloadEventVoice == 0 || atn::AudioDevice::Order() == 0 ||
+        !atn::AudioDevice::Order()->IsOpen()) {
         return;
     }
     if (GameVoice::instance_ != 0 &&
@@ -2673,7 +2673,7 @@ void Manager::fn_8048F9B0(const Cut* cut) {
             Camera* camera = Manager::GetInstance()->fn_80484074();
             atn::Vector3 direction = fn_8047C1D8(camera->GetDirection(), mUnk1AB0.mUnk120.mLight.GetDirection(),
                                                  mAutoLightFix.mRatio);
-            atn::RenderManager::GetInstance()->fn_804848C4()->SetDirection(direction);
+            atn::RenderManager::Order()->fn_804848C4()->SetDirection(direction);
             AreaLightTurn turn(camera, &mUnk1AB0, mAutoLightFix.mType, mAutoLightFix.mRatio);
             MapManager::GetInstance()->fn_80491528(fn_8048F1DC, &turn);
             break;
@@ -2687,11 +2687,11 @@ void Manager::fn_8048F9B0(const Cut* cut) {
     }
     if (mAutoLightFix.mKeyIntensity != 1.0f || mAutoLightFix.mAmbientIntensity != 1.0f) {
         if (off.mUnk00 == 0 && off.mUnk01 == 0 && off.mUnk02 == 0) {
-            atn::RenderManager::GetInstance()->fn_804848C4()->SetColor(mUnk1AB0.mUnk120.mLight.GetColor() *
+            atn::RenderManager::Order()->fn_804848C4()->SetColor(mUnk1AB0.mUnk120.mLight.GetColor() *
                                                                        mAutoLightFix.mKeyIntensity);
         }
         if (off.mUnk03 == 0) {
-            atn::RenderManager::GetInstance()->fn_800C16B4()->GetAmbientLight() =
+            atn::RenderManager::Order()->fn_800C16B4()->GetAmbientLight() =
                 mUnk1AB0.mUnk120.mAmbient * mAutoLightFix.mAmbientIntensity;
         }
         AreaLightScale scale(&mUnk1AB0, mAutoLightFix.mKeyIntensity, mAutoLightFix.mAmbientIntensity, off);
@@ -2703,7 +2703,7 @@ void Manager::fn_8048FC7C() {
     switch (mAutoLightFix.mType) {
     case 1: {
         Camera* camera = Manager::GetInstance()->fn_80484074();
-        atn::RenderManager::GetInstance()->fn_804848C4()->SetDirection(mUnk1AB0.mUnk120.mLight.GetDirection());
+        atn::RenderManager::Order()->fn_804848C4()->SetDirection(mUnk1AB0.mUnk120.mLight.GetDirection());
         AreaLightTurn turn(camera, &mUnk1AB0, mAutoLightFix.mType, 0.0f);
         MapManager::GetInstance()->fn_80491528(fn_8048F1DC, &turn);
         break;

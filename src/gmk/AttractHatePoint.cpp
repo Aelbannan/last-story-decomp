@@ -86,7 +86,7 @@ void AttractHatePoint::LoopExecute() {
     if (mState == 1) {
         return;
     }
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mState == 2) {
         if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
             if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
@@ -148,7 +148,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         if (mUnk124 != 0) {
-            if (GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() && SetConfig::instance_->mUnk10 != 0) {
+            if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mUnk10 != 0) {
                 GameTask::instance_->fn_80376730();
             }
             mState = param->mState;

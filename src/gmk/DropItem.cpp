@@ -29,7 +29,7 @@
 #include "db/EquipParam.h"
 #include "db/Item.h"
 #include "db/Skill.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 
 namespace gmk {
 
@@ -100,7 +100,7 @@ void DropItem::LoopExecute() {
         mUnk2A0 = -1;
         break;
     case 4: {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player == 0 || !player->IsVisible() || player->mUnk12AB_02) {
             break;
         }
@@ -235,7 +235,7 @@ void DropItem::LoopExecute() {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, lbl_807C7030, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
@@ -437,7 +437,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         } else {
             mPosition = param->mUnk14;
             mPosition.y += 0.5f;
-            mRotation = lbl_807C7030;
+            mRotation = atn::constant::VEC3_ZERO;
             mUnk17C = 1;
         }
         if (mUnk180 != 0) {
@@ -469,7 +469,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, lbl_807C7030, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mUnkF4[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         } else {
@@ -487,7 +487,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         if (param->mUnk0C == 1) {
             mUnk19C.mUnkEC_04 = 0;
             atn::eff::nbEffGroup(this, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, lbl_807C7030, 1.0f, mColor);
+            atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
         }
         break;
     case 6:
@@ -513,12 +513,12 @@ void DropItem::fn_8040B200() {
     if (mUnk160 == 0) {
         return;
     }
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     const ArmsParam* weapon = db::GetWeaponByItemId(mUnk160->mId);
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     atn::SE::Play(sSeName, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 1);
-    atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, lbl_807C7030, 1.0f, mColor);
+    atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
     mUnk19C.fn_80450778();
     if (mUnk190 != 0 && player != 0 && weapon != 0) {
         player->fn_8014F698(weapon->mCategory, weapon->mNumber, 1);

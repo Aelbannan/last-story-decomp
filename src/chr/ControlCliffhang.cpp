@@ -139,7 +139,7 @@ int ControlCliffhang::VFunc01() {
 
 boost::function<void()> ControlCliffhang::VFunc02() const {
     if (mUnk94 != 0) {
-        return boost::bind(&CharaTask::StartDropDown, mOwner, lbl_807C7030);
+        return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     }
     return boost::bind(&CharaTask::fn_801696E0, mOwner);
 }

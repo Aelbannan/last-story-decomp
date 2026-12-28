@@ -93,10 +93,10 @@ inline void Em206CocoonMp::StartDead() {
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk191C, &mModel, 1.0f);
-    mUnk574 = lbl_807C7030;
+    mUnk574 = atn::constant::VEC3_ZERO;
     GameTask::instance_->SetLocalFlag(0x65, 1);
-    BattleTask* battle = BattleTask::GetInstance();
-    battle->Explode(PlayerManager::instance_->GetHead(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition, mRotation,
+    BattleTask* battle = BattleTask::Order();
+    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition, mRotation,
                     0.0f, 0, 30, -1, -1, 1.0f);
     mUnk1914 = 1;
 }
@@ -157,8 +157,8 @@ inline void Em206CocoonMp::StartCall() {
 }
 
 inline void Em206CocoonMp::ApplyRage() {
-    DamageResult damage;
-    fn_8003EA3C(&damage, db::GetSkill(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
+    Battle::ApplyResult damage;
+    Battle::ApplySkillChara(&damage, db::GetSkill(0x5C2), this, this, 0, Battle::gNullFactor, 0, 0);
 }
 
 inline void Em206CocoonMp::StartRage() {
@@ -394,7 +394,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
 void Em206CocoonMp::vfunc63() {
     mUnk14E0++;
     if (mAIData.mTarget == 0) {
-        mAIData.mTarget = PlayerManager::GetInstance()->fn_8000DCF4();
+        mAIData.mTarget = PlayerManager::Order()->GetLeader();
     }
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         if (mActionMode == 2) {
@@ -458,16 +458,16 @@ void Em206CocoonMp::vfunc63() {
         mUnk1918++;
         if (mUnk1918 > 120) {
             mUnk1918 = 0;
-            BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
+            BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
             std::vector<CharaTask*> targets;
-            for (CharaTask* chara = PlayerManager::GetInstance()->GetHead(); chara != 0;
+            for (CharaTask* chara = PlayerManager::Order()->GetCharaTop(); chara != 0;
                  chara = static_cast<PlayerTask*>(chara)->GetNext()) {
                 if (chara != mAIData.mTarget) {
                     targets.push_back(chara);
                 }
                 hate->mUnk128[hate->fn_80108378(chara)] = 0.2f;
             }
-            for (CharaTask* chara = EnemyManager::GetInstance()->GetHead(); chara != 0;
+            for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
                  chara = static_cast<EnemyTask*>(chara)->GetNext()) {
                 if (!chara->IsUnkG()) {
                     if (chara != mAIData.mTarget) {
@@ -483,11 +483,11 @@ void Em206CocoonMp::vfunc63() {
         }
     } else {
         mUnk1918 = 0;
-        BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
-        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+        BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
+        for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             hate->mUnk128[hate->fn_80108378(player)] = 1.0f;
         }
-        for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (!enemy->IsUnkG()) {
                 hate->mUnk128[hate->fn_80108378(enemy)] = 1.0f;
             }
@@ -861,7 +861,7 @@ void Em206CocoonMp::fn_802BE7EC() {
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mAIData.mTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
-            BattleTask::GetInstance()->Throw(this, db::GetSkill(0x5C5), position, direction, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, db::GetSkill(0x5C5), position, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -877,7 +877,7 @@ void Em206CocoonMp::fn_802BE9C8() {
             GameTask::instance_->SetLocalFlag(150, 1);
         }
         mUnk1520 = !mUnk1520;
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         mUnk1904 = 900;
     }
 }
@@ -1076,7 +1076,7 @@ void Em206CocoonMp::fn_802C0458() {
             mModel.SetMotion(0, 0x169, 0.0f, 0, 0, 0.1f, 1);
         }
         if (mUnk14DC == 0 && mModel.GetMotionFrame(0) >= 21.0f) {
-            BattleTask* battle = BattleTask::GetInstance();
+            BattleTask* battle = BattleTask::Order();
             battle->Explode(this, db::GetSkill(0x5C1), battle->GetHitId(), mUnk1514, mRotation, 0.0f, 0, 30, -1, -1,
                             1.0f);
             mUnk14DC++;
@@ -1104,7 +1104,7 @@ void Em206CocoonMp::StartDown() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.1f);
-    BattleTask::GetInstance()->fn_80108F38(GetChantCountPos(), 0x4000);
+    BattleTask::Order()->fn_80108F38(GetChantCountPos(), 0x4000);
 }
 
 void Em206CocoonMp::GetSyncState(SyncState* state) {
@@ -1138,7 +1138,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
             }
         }
         if (cocoonState->mActionMode == 15 && mActionMode != 15) {
-            BattleTask::GetInstance()->fn_80108F38(GetChantCountPos(), 0x4000);
+            BattleTask::Order()->fn_80108F38(GetChantCountPos(), 0x4000);
         }
     }
     mActionMode = cocoonState->mActionMode;

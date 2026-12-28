@@ -191,7 +191,7 @@ void Em204BigMulue::LoopExecute() {
         Update();
     }
     if (mActionMode == 14 && mAction.mState == 4) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if ((mPosition - player->mPosition).fn_8000D3A4() < 80.0f && !player->GetUnk12A7_40() &&
             !player->GetUnk12A4_80() &&
             (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
@@ -225,7 +225,7 @@ void Em204BigMulue::Draw() {
 }
 
 int Em204BigMulue::vfunc65(AttackInfo& info) {
-    info.mUnk10 = lbl_807C7030;
+    info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     if (mActionMode == 12 && mCollisionOnOff == 0) {
         mCollisionOnOff = 1;
@@ -625,7 +625,7 @@ void Em204BigMulue::vfunc64() {
                 }
                 if (mModel.GetMotionFrame(0) >= 22.0f && mModel.GetMotionFrame(0) <= 23.5f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("chin")->GetTranslation();
-                    BattleTask::GetInstance()->Explode(this, mBiteID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
+                    BattleTask::Order()->Explode(this, mBiteID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
                                                        1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 27.0f) {
@@ -647,18 +647,18 @@ void Em204BigMulue::vfunc64() {
                 if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
                     mCollisionOnOff = 0;
                     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
-                    BattleTask::GetInstance()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                     position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-                    BattleTask::GetInstance()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                     position = mModel.GetNodeMatrix("joint1")->GetTranslation();
-                    BattleTask::GetInstance()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-                    BattleTask::GetInstance()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
+                    BattleTask::Order()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
                                                        1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 24.0f) {
@@ -696,7 +696,7 @@ void Em204BigMulue::vfunc64() {
                             fn_802B1B50(mAction.mTimer % 10 == 0);
                         }
                         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-                        BattleTask::GetInstance()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30,
+                        BattleTask::Order()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30,
                                                            -1, -1, 1.0f);
                         break;
                     }
@@ -1044,7 +1044,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
         return;
     }
     atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkD()) {
             atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             ShootSting(target);

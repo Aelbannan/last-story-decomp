@@ -189,7 +189,7 @@ public:
             mUnk480C -= mUnk4800;
             mUnk19B0 = mUnk19A8 = param->mUnk10;
         } else {
-            mUnk480C = lbl_807C7030;
+            mUnk480C = atn::constant::VEC3_ZERO;
         }
     }
     void ResetUnkE0() {

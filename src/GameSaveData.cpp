@@ -166,7 +166,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
     }
     mCharaNum = num;
 
-    mPlayerId = PlayerManager::instance_->GetHead()->mUnk58;
+    mPlayerId = PlayerManager::instance_->GetCharaTop()->mUnk58;
     memcpy(mMapParts, script->mUnk154, sizeof(mMapParts));
 }
 
@@ -297,7 +297,7 @@ void GameSaveData::MapInfo::fn_803BA120(int type) {
 void GameSaveData::Unk4F5C::fn_803BA408() {
     Clear();
     int i = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mPlayers[i].mFlags |= FLAG_VALID;
         if (player->mStatus.fn_8013A16C(0x20)) {
             mPlayers[i].mFlags |= FLAG_DEAD;
@@ -350,7 +350,7 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
     if (PlayerManager::instance_ == 0) {
         return;
     }
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int index = -1;
         for (int i = 0; i < PLAYER_MAX; i++) {
             if (mPlayers[i].IsValid() && mPlayers[i].IsChara(player)) {
@@ -444,7 +444,7 @@ void GameSaveData::Unk539C::fn_803BAD6C() {
     if (PlayerManager::instance_ == 0) {
         return;
     }
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int no = GetMemberNo(player->mCharaId);
         if (0 <= no && no < Inventory::PARTY_MAX && (mUnkFC0 & (1 << no)) == 1 << no) {
             player->mStatus.fn_8052C668(mStatus[no]);
@@ -476,7 +476,7 @@ bool GameSaveData::Unk539C::fn_803BAE54(MP::EquipData& data, int charaId, int sl
 void GameSaveData::Unk6360::fn_803BAEF8() {
     Clear();
     Enemy* data = mEnemies;
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         data->mFlags |= FLAG_VALID;
         if (enemy->mStatus.fn_8013A16C(0x20)) {
             data->mFlags |= FLAG_DEAD;
@@ -507,7 +507,7 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
 // 0x803BB0E0
 void GameSaveData::Unk6360::fn_803BB0E0() {
     Enemy* data = mEnemies;
-    for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((data->mFlags & FLAG_VALID) == FLAG_VALID) {
             enemy->mAIData.mUnkC0 = data->mUnk02;
             enemy->mAIData.mUnkB4 = data->mUnk08;
@@ -1009,7 +1009,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mUnk80 = Config::instance_->mUnk194 != 0;
     int num = 0;
     mMembers.Clear();
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mMembers.mMembers[num].mCharaId = player->mCharaId;
         mMembers.mMembers[num].mLevel = player->mStatus.mUnkE8.mUnk78;
         num++;

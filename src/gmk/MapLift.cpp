@@ -124,7 +124,7 @@ bool MapLift::Query() {
                     Unit& locUnit = mUnits[unitNum];
                     locUnit.mType = 3;
                     locUnit.mGimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
-                    locUnit.mBasePos = lbl_807C7030;
+                    locUnit.mBasePos = atn::constant::VEC3_ZERO;
                     unitNum++;
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
@@ -307,7 +307,7 @@ void MapLift::fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos) {
             mUnits[i].mGimmick->SetPosition(mUnits[i].mBasePos + pos);
         } else if (mUnits[i].mType == 3) {
             atn::Vector3 diff = pos - prevPos;
-            mUnits[i].mGimmickLoc->fn_8049994C(diff, lbl_807C7030);
+            mUnits[i].mGimmickLoc->fn_8049994C(diff, atn::constant::VEC3_ZERO);
         }
     }
 }

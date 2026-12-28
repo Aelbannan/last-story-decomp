@@ -330,10 +330,10 @@ void Em306GurgBeast::SetActionMode(int mode) {
         mModel.SetMotion(0, 322, 0.0f, 1, 0, 0.1f, 1);
         break;
     case 15:
-        PlayerManager::instance_->GetHead()->fn_80163E70(this);
+        PlayerManager::instance_->GetCharaTop()->fn_80163E70(this);
         break;
     case 16:
-        mUnk152C = PlayerManager::instance_->GetHead();
+        mUnk152C = PlayerManager::instance_->GetCharaTop();
         if (mUnk152C != 0) {
             mUnk1530 = mModel.GetNodeMatrix("seatpoint");
             if (mUnk1530 != 0) {
@@ -366,11 +366,11 @@ void Em306GurgBeast::vfunc63() {
                 mUnk14D4 = mAIData.mTarget;
                 if (mUnk14E8 != 0 && mUnk14D4 != 0) {
                     if (mUnk14D4->GetModel()->GetNodeMatrix("neck") != 0) {
-                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "neck", lbl_807C7030, 0.3f);
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
                     } else if (mUnk14D4->GetModel()->GetNodeMatrix("head") != 0) {
-                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "head", lbl_807C7030, 0.3f);
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "head", atn::constant::VEC3_ZERO, 0.3f);
                     } else {
-                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), 0, lbl_807C7030, 0.3f);
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), 0, atn::constant::VEC3_ZERO, 0.3f);
                     }
                 }
                 SetActionMode(8);
@@ -417,7 +417,7 @@ void Em306GurgBeast::vfunc63() {
         break;
     case 14:
         if (mAction.mUnk10_80) {
-            CharaTask* player = PlayerManager::instance_->GetHead();
+            CharaTask* player = PlayerManager::instance_->GetCharaTop();
             atn::Vector3 difference = mPosition - player->mPosition;
             if (difference.fn_8000D3A4() < 20.0f && player->fn_8016DDB0(0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -446,7 +446,7 @@ void Em306GurgBeast::vfunc63() {
         vfunc64();
         break;
     case 15:
-        if (PlayerManager::instance_->GetHead()->mModel.GetMotionFrame(0) > 31.0f) {
+        if (PlayerManager::instance_->GetCharaTop()->mModel.GetMotionFrame(0) > 31.0f) {
             SetActionMode(16);
         }
         break;
@@ -500,8 +500,8 @@ void Em306GurgBeast::vfunc63() {
             // The beast throws its rider off.
             if (mUnk152C != 0) {
                 if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 &&
-                    PlayerManager::instance_->GetHead() != 0) {
-                    BattleTask::instance_->fn_80102824(this, PlayerManager::instance_->GetHead());
+                    PlayerManager::instance_->GetCharaTop() != 0) {
+                    BattleTask::instance_->fn_80102824(this, PlayerManager::instance_->GetCharaTop());
                 }
                 mUnk152C->SetControlMode(1);
                 mUnk152C->fn_801446F0();
@@ -619,7 +619,7 @@ void Em306GurgBeast::vfunc64() {
                         mAction.mUnk08 = 8;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 } else {
                     if (mUnk14D8.fn_801A03E8(direction) < -0.25881904f) {
@@ -630,7 +630,7 @@ void Em306GurgBeast::vfunc64() {
                         mAction.mUnk08 = 12;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 }
             }
@@ -643,7 +643,7 @@ void Em306GurgBeast::vfunc64() {
             if (frame <= 57.0f) {
                 // It slides on while it turns around in 57 frames.
                 float distance = 115.0f / 57.0f;
-                float step = atn::RenderConfig::GetInstance()->GetFrameStep();
+                float step = atn::RenderConfig::Order()->GetFrameStep();
                 atn::Vector3 move = mUnk14D8 * distance;
                 move *= step;
                 atn::ColliEntry entry;
@@ -652,7 +652,7 @@ void Em306GurgBeast::vfunc64() {
                 mPosition -= mUnk5A4;
                 mPosition.y -= mUnk614.mRadius;
                 if ((entry.mUnk3C & 1) != 1) {
-                    mUnk14D8.y += Config::GetInstance()->GetGravity();
+                    mUnk14D8.y += Config::Order()->GetGravity();
                 } else {
                     mUnk14D8.y = 0.0f;
                 }
@@ -833,8 +833,8 @@ void Em306GurgBeast::fn_802F1240(CharaTask* player) {
 
 void Em306GurgBeast::fn_802F1320(int release) {
     if (mUnk152C != 0) {
-        if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-            BattleTask::instance_->fn_80102824(this, PlayerManager::instance_->GetHead());
+        if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+            BattleTask::instance_->fn_80102824(this, PlayerManager::instance_->GetCharaTop());
         }
         if (!mUnk152C->IsUnkI()) {
             mUnk152C->SetControlMode(1);

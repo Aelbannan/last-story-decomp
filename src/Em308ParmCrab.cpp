@@ -95,7 +95,7 @@ inline void Em308ParmCrab::StartFreeze() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1600, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -241,7 +241,7 @@ void Em308ParmCrab::LoopExecute() {
         mUnk15BC = mAIData.mTarget;
     }
     if (mUnk15BC == 0) {
-        mUnk15BC = PlayerManager::instance_->GetHead();
+        mUnk15BC = PlayerManager::instance_->GetCharaTop();
     }
     mAIData.mTarget = mUnk15BC;
     mUnk14B0++;
@@ -317,11 +317,11 @@ void Em308ParmCrab::LoopExecute() {
             }
         }
         if (isOverWater) {
-            DamageResult result;
+            Battle::ApplyResult result;
             if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
                 SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
             } else {
-                fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &lbl_807C6B90);
+                fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
             }
         }
     }
@@ -362,7 +362,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
     bool isHelpless = mStatus.fn_80267B30();
     if (!isHelpless) {
         if (mActionMode == 8) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (!(atn::fn_80011220(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
             atn::Vector3 direction = (info.mUnk1C - mPosition).GetNormalize();
@@ -373,7 +373,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
                 float cosine = direction.fn_801A03E8(fn_8014052C());
                 if (cosine > (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
                     info.mUnk48 = 1;
-                    info.mUnk10 = lbl_807C7030;
+                    info.mUnk10 = atn::constant::VEC3_ZERO;
                 }
             }
         }

@@ -73,7 +73,7 @@ public:
     GimmickCommon* fn_803EEE10(int id, int no);            // 0x803EEE10, finds a gimmick
     atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
 
-    static GimmickManager* GetInstance() { return instance_; }  // 0x80279790, descriptive name
+    static GimmickManager* Order() { return instance_; }  // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
     const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive
     GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name unknown
 

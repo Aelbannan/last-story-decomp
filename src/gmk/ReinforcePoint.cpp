@@ -145,7 +145,7 @@ void ReinforcePoint::LoopExecute() {
         } else if (mPoint->mIntParams[4] == 2) {
             PlayerTask* target;
             if (mPoint->mIntParams[6] <= 0) {
-                target = PlayerManager::instance_->GetHead();
+                target = PlayerManager::instance_->GetCharaTop();
             } else {
                 target = PlayerManager::instance_->FindByField58(mPoint->mIntParams[6]);
             }

@@ -117,7 +117,7 @@ public:
     void fn_8001271C(int enable);                    // effects of the motions
     void fn_80012774(int enable);                    // sounds of the motions
     int fn_800127CC(int category, int number) const; // has the character such a weapon
-    void fn_8001282C(int category, int number);      // changes the weapon
+    void Equip(int category, int number);            // changes the weapon
     void ChangeProtector(int kind, const char* name);  // not in the game; the name is descriptive
     CharaTask* GetChara();                          // 0x800128FC, the name is in LastWorld_tools.rso
     const CharaTask* fn_80012934() const;            // the same
@@ -196,7 +196,7 @@ public:
                 return mUnk118[i].mValue;
             }
         }
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     }
     atn::Vector3 GetNodeRotation(int nodeNo) const {
         for (unsigned int i = 0; i < mUnk124.size(); i++) {
@@ -204,7 +204,7 @@ public:
                 return mUnk124[i].mValue;
             }
         }
-        return lbl_807C7030;
+        return atn::constant::VEC3_ZERO;
     }
     void SetNodeTranslation(int nodeNo, const atn::Vector3& value) {
         for (unsigned int i = 0; i < mUnk118.size(); i++) {

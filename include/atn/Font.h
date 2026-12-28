@@ -120,7 +120,7 @@ public:
     unsigned int fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
     int fn_8006F684(const char* data, unsigned int size);  // 0x8006F684: reads the table of the codes
 
-    static Font* GetInstance() { return instance_; }  // 0x803D716C, weak
+    static Font* Order() { return instance_; }  // 0x803D716C, weak, name in LastWorld_tools.rso, assigned by elimination
 
     void DrawVertices(int num, Texture* texture, unsigned int flags);
 

@@ -39,7 +39,7 @@ MapPartsArea* MapPartsArea::SetTask(atn::Task* parent, int type, const char* nam
 template <typename Manager>
 inline void RemoveScene(Manager* manager, atn::Scene* scene) {
     if (manager != 0) {
-        for (typename Manager::Chara* chara = manager->GetHead(); chara != 0; chara = chara->GetNext()) {
+        for (typename Manager::Chara* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
             if (chara->mModel.GetScene() == scene) {
                 chara->mModel.mScene = 0;
             }
@@ -314,9 +314,9 @@ void MapPartsArea::fn_80494354() {
             box.mMax.y = atn::atof(csv.GetNextCell());
             box.mMax.z = atn::atof(csv.GetNextCell());
             data.mBoxes.push_back(box);
-            data.mScene.GetFog() = atn::RenderManager::GetInstance()->fn_804923AC()->GetFog();
-            data.mScene.GetAmbientLight() = atn::RenderManager::GetInstance()->fn_804923AC()->GetAmbientLight();
-            data.mScene.AddLight(*atn::RenderManager::GetInstance()->fn_804848C4());
+            data.mScene.GetFog() = atn::RenderManager::Order()->fn_804923AC()->GetFog();
+            data.mScene.GetAmbientLight() = atn::RenderManager::Order()->fn_804923AC()->GetAmbientLight();
+            data.mScene.AddLight(*atn::RenderManager::Order()->fn_804848C4());
             data.mEffConfig = 0;
             data.mRain = 0;
             mAreas.push_back(newArea);

@@ -56,7 +56,7 @@ ShopIdentify::~ShopIdentify() {
 inline void ShopIdentify::MakeList() {
     mUnk25C28.clear();
     Inventory* inventory = Inventory::instance_;
-    int num = inventory->fn_8044D560();
+    int num = inventory->GetAppraiseNum();
     for (int i = 0; i < num; i++) {
         Entry entry;
         entry.mIndex = i;

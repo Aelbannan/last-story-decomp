@@ -594,7 +594,7 @@ void Em305Vampire::fn_802EB814() {
     if (mWeakenType != 0) {
         float frame = mModel.GetMotionFrame(0);
         if (80.0f <= frame && frame <= 83.0f) {
-            BattleTask::GetInstance()->Explode(this, mUnk1514, BattleTask::GetInstance()->GetHitId(), mPosition, mRotation,
+            BattleTask::Order()->Explode(this, mUnk1514, BattleTask::Order()->GetHitId(), mPosition, mRotation,
                                                0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->SetLocalFlag(5, 1);
             mWeakenType = 0;
@@ -717,7 +717,7 @@ void Em305Vampire::fn_802EC160() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 void Em305Vampire::fn_802EC280() {

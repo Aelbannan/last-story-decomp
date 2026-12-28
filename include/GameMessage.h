@@ -27,7 +27,7 @@ class GameMessageList {
 public:
     void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
     void Destroy();                                            // releases the messages and the file
-    const GameMessage* Find(int id) const;                     // 0x803B3B38: text with the number, or 0
+    const GameMessage* GetMessage(int id) const;               // 0x803B3B38: text with the number, or 0
     void LoadRequest(const char* name);                        // requests the file
     bool IsLoading();                                          // is it loading; reads the messages at the end
 

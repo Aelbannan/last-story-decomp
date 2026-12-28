@@ -17,5 +17,5 @@ FriendManager::~FriendManager() {
 }
 
 PlayerTask* FriendManager::GetFriendTop() {
-    return PlayerManager::instance_->GetHead()->GetNext();
+    return PlayerManager::instance_->GetCharaTop()->GetNext();
 }

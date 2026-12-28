@@ -63,8 +63,8 @@ void VideoTHP::Render(RenderManager* pParam) {
         case STATE_START:
             THPSimplePreLoad(1);
             THPSimpleAudioStart();
-            if (AudioDevice::GetInstance() != 0) {
-                THPSimpleSetOutputMode(AudioDevice::GetInstance()->fn_800499D0() != 3);
+            if (AudioDevice::Order() != 0) {
+                THPSimpleSetOutputMode(AudioDevice::Order()->fn_800499D0() != 3);
             }
             mUnk08 = STATE_PLAY;
             mFrame = 0;

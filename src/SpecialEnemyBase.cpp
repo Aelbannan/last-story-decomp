@@ -159,7 +159,7 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
     direction.fn_80011410(matrix);
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD() && (player->mUnk54C & 0x2000) != 0x2000 && !player->fn_8016F3D0(this, 1)) {
                 atn::Vector3 diff = player->mPosition - mPosition;
                 float length = diff.GetSquareLength();
@@ -177,7 +177,7 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000 && !enemy->fn_8016F3D0(this, 1)) {
                 atn::Vector3 diff = enemy->mPosition - mPosition;
                 float length = diff.GetSquareLength();

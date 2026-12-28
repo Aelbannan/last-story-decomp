@@ -43,7 +43,7 @@ void Bat::LoopExecute() {
                 return;
             }
         }
-        atn::Vector3 playerPos = PlayerManager::instance_->GetHead()->GetPosition();
+        atn::Vector3 playerPos = PlayerManager::instance_->GetCharaTop()->GetPosition();
         int nearest = -1;
         for (i = 0; i < mUnkF4; i++) {
             if (mUnits[i].mUnk0C == 1) {
@@ -219,7 +219,7 @@ void Bat::fn_80404290(int index) {
     mUnits[index].mUnk420 = atn::math::DegreeToRadian(20.0f * RANDOM_RATE() - 10.0f);
     mUnits[index].mUnk41C = 10.0f * RANDOM_RATE();
 
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 pos;
     pos = player->GetPosition();
     float height = 25.0f + player->GetPosition().y;

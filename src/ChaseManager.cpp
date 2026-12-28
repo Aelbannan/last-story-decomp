@@ -95,8 +95,8 @@ ChaseManager::ChaseManager(atn::Task* parent)
 
 ChaseManager::~ChaseManager() {
     sInstance = 0;
-    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-        PlayerManager::instance_->GetHead()->fn_8014C228();
+    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+        PlayerManager::instance_->GetCharaTop()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_80360780(1, 8, 60);
@@ -107,7 +107,7 @@ void ChaseManager::Start() {
     ResetFound();
     mFrame = 0;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
-        if (mPlayers[i] != PlayerManager::instance_->GetHead()) {
+        if (mPlayers[i] != PlayerManager::instance_->GetCharaTop()) {
             mPlayers[i]->fn_8015A184();
         }
     }
@@ -153,8 +153,8 @@ void ChaseManager::End() {
     mGuards.clear();
     mFrame = 0;
     mPlayers.clear();
-    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-        PlayerManager::instance_->GetHead()->fn_8014C228();
+    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+        PlayerManager::instance_->GetCharaTop()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_80360780(1, 8, 60);
@@ -167,15 +167,15 @@ bool ChaseManager::Query() {
 }
 
 void ChaseManager::LoopExecute() {
-    if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
+    if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetUnk8A0(0);
-        if (PlayerManager::instance_->GetHead()->mUnk484[3] != 31) {
-            PlayerManager::instance_->GetHead()->fn_8014C0B4(3, 31);
-            PlayerManager::instance_->GetHead()->fn_8014C0B4(2, 25);
+        if (PlayerManager::instance_->GetCharaTop()->mUnk484[3] != 31) {
+            PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(3, 31);
+            PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(2, 25);
         }
         mUnk4C = mUnk50 = mUnk54 = 0;
-        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && enemy->mUnk60->mUnk24 == 0x35) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
@@ -198,7 +198,7 @@ void ChaseManager::LoopExecute() {
         GameTask::instance_->SetUnk8A0(mFoundPlayer);
     }
 
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && GetTargetPointId() > 0 &&
         !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
@@ -208,7 +208,7 @@ void ChaseManager::LoopExecute() {
         if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }
-        atn::Vector3 offset = Config::GetInstance()->mChase.mUnk50;
+        atn::Vector3 offset = Config::Order()->mChase.mUnk50;
         atn::Vector3 rotation;
         atn::Vector3 axis;
         atn::Vector3 offsetRotation;
@@ -264,7 +264,7 @@ void ChaseManager::Draw() {}
 // The original appends without testing the capacity, unlike static_vector::push_back.
 void ChaseManager::AddPlayer(int id) {
     if (id == 0) {
-        mPlayers.push_back(PlayerManager::instance_->GetHead());
+        mPlayers.push_back(PlayerManager::instance_->GetCharaTop());
     } else {
         PlayerTask* player = PlayerManager::instance_->FindByField58(id);
         mPlayers.push_back(player);

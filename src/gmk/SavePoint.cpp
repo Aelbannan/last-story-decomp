@@ -96,7 +96,7 @@ void SavePoint::LoopExecute() {
     }
     if (mState >= 0 && mState <= 2) {
         if (GameTask::instance_ != 0 && mUnk32C != 0) {
-            if (GameTask::instance_->fn_80375184() || GameTask::instance_->mUnk5694 != 0) {
+            if (GameTask::instance_->IsBattle() || GameTask::instance_->mUnk5694 != 0) {
                 if (Slot22()) {
                     ScriptParam param(0);
                     ScriptTrigger(&param);
@@ -111,12 +111,12 @@ void SavePoint::LoopExecute() {
             }
         }
     }
-    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         float sqDist = (player->mPosition - mPosition).GetSquareLength();
         if (mState == 0) {
             if (sqDist < 8.0f * 8.0f) {
-                if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+                if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                     GameTask::instance_->fn_803750E4(0x145);
                 }
             }

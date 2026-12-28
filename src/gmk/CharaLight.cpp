@@ -68,7 +68,7 @@ void CharaLight::Slot8() {
     MapManager::instance_->fn_80491528(fn_804225E0, &mLight);
     switch (mPoint->mIntParams[0]) {
     case 0:
-        mUnk148 = PlayerManager::instance_->GetHead();
+        mUnk148 = PlayerManager::instance_->GetCharaTop();
         break;
     case 1:
         mUnk148 = NpcManager::instance_->FindByField58(mPoint->mIntParams[1]);

@@ -51,7 +51,7 @@ void PlayerTask::Unlink(PlayerTask* task) {
 
 PlayerTask* PlayerTask::GetPrev() {
     if (PlayerManager::instance_ != 0) {
-        PlayerTask* task = PlayerManager::instance_->GetHead();
+        PlayerTask* task = PlayerManager::instance_->GetCharaTop();
         if (task != 0) {
             if (this == task) {
                 while (task->mNext != 0) {

@@ -169,7 +169,7 @@ void AutomaticDoor::LoopExecute() {
         }
     }
     if (mUnk5F0 != 0 && mUnk5F4 != -1) {
-        atn::Scene* scene = atn::RenderManager::GetInstance()->fn_800C122C(mModel.fn_80094F98());
+        atn::Scene* scene = atn::RenderManager::Order()->fn_800C122C(mModel.fn_80094F98());
         if (scene != 0) {
             static int sUnk8087DF50 = 1;
             if (sUnk8087DF50 != 0) {
@@ -200,14 +200,14 @@ void AutomaticDoor::fn_803F53E0() {
         return;
     }
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
-    GameCamera& gameCam = GameTask::GetInstance()->mCamera;
-    if (GameUI::GetInstance()->mUnk10FC != 0 &&
+    GameCamera& gameCam = GameTask::Order()->mCamera;
+    if (GameUI::Order()->mUnk10FC != 0 &&
         (gameCam.GetMode() == GameCamera::MODE_CROUCH || gameCam.GetMode() == GameCamera::MODE_SHOOT)) {
         float left = -1.0f;
         float right = 1.0f;
         float bottom = -1.0f;
         float top = 1.0f;
-        atn::Vector3 camDir = atn::RenderManager::GetInstance()->GetCamera().GetDirection();
+        atn::Vector3 camDir = atn::RenderManager::Order()->GetCamera().GetDirection();
         atn::Vector3 pos = mPosition;
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
         dir.fn_80011410(atn::RotMatrixY(mRotation.y));
@@ -217,13 +217,13 @@ void AutomaticDoor::fn_803F53E0() {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             return;
         }
-        atn::Vector3 camPos = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
+        atn::Vector3 camPos = atn::RenderManager::Order()->GetCamera().GetPosition();
         float length = dir.x * (pos.x - camPos.x) + dir.y * (pos.y - camPos.y) + dir.z * (pos.z - camPos.z);
         atn::Vector3 hitPos = camPos - camDir * (length / dot);
         atn::Vector3 p0 = hitPos;
-        p0 = atn::RenderManager::GetInstance()->GetScreenPosition(p0);
+        p0 = atn::RenderManager::Order()->GetScreenPosition(p0);
         atn::Vector3 p1 = hitPos + atn::Vector3(0.0f, 1.0f, 0.0f);
-        p1 = atn::RenderManager::GetInstance()->GetScreenPosition(p1);
+        p1 = atn::RenderManager::Order()->GetScreenPosition(p1);
         if (p0.z < 0.0f || 1.0f < p0.z || p1.z < 0.0f || 1.0f < p1.z) {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             return;
@@ -231,7 +231,7 @@ void AutomaticDoor::fn_803F53E0() {
         float diff = atn::fn_80011220(p1.y - p0.y);
         float scale = 0.00001f;
         if (diff > 0.0f) {
-            scale = GameUI::GetInstance()->GetUnk1100() / diff;
+            scale = GameUI::Order()->GetUnk1100() / diff;
         }
         left *= scale;
         right *= scale;

@@ -98,7 +98,7 @@ public:
     // One more than the number of a sound, or 0 if there is none with this name. The name is unknown.
     unsigned int fn_80049B74(const char* name);
     int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
-    const char* GetSoundName(unsigned int sound);  // 0x80049CDC: name of a sound
+    const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
     unsigned int fn_80049D74(const char* name);     // 0x80049D74: like 0x80049B74 for a group
     int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
     float fn_80049E44(SoundCore* core);             // 0x80049E44
@@ -121,7 +121,7 @@ public:
     // Inlined in 0x8004AE84; the name is descriptive.
     bool IsOpen() const { return mIsOpen != 0; }
 
-    static AudioDevice* GetInstance() { return instance_; }
+    static AudioDevice* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
 
     // SoundManager and GameTask use some of the members below.
     typedef std::map<unsigned int, SoundRow> SoundRowMap;

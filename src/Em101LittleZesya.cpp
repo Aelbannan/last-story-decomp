@@ -151,8 +151,8 @@ inline void Em101LittleZesya::SetJumpPoint() {
         mUnk1590 = mHighJumpAttackPoint[GetNearestPoint(mReservation.mPosition)];
     } else {
         atn::Vector3 center;
-        center = lbl_807C7030;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        center = atn::constant::VEC3_ZERO;
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             center += player->mPosition;
         }
         center *= 1.0f / PlayerManager::instance_->GetCount();
@@ -258,7 +258,7 @@ void Em101LittleZesya::fn_8025CFF4() {
 void Em101LittleZesya::LoopExecute() {
     mUnk14B8 = mAIData.mTarget;
     if (mUnk14B8 == 0) {
-        mUnk14B8 = PlayerManager::instance_->GetHead();
+        mUnk14B8 = PlayerManager::instance_->GetCharaTop();
     }
     if (mAIData.mUnkC0 != 0 && mUnk14B8 != 0) {
         mUnk14D0++;
@@ -452,7 +452,7 @@ void Em101LittleZesya::fn_8025EAE4() {
     // function, and the compiler counts one more int to float conversion here than the code has. The name is a guess.
     float half = 0.5f * PlayerManager::instance_->GetCount();
     int no = 0;
-    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+    for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         offset.fn_80011410(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
@@ -462,13 +462,13 @@ void Em101LittleZesya::fn_8025EAE4() {
         direction.fn_80011410(atn::RotMatrix('z', (float)M_PI / 180.0f * (step * no)));
         direction.fn_80011410(atn::EulerMatrix(mRotation));
         HomingParam param;
-        if (PlayerManager::instance_->GetHead()->GetUnk12A4_10()) {
-            if (player != PlayerManager::instance_->GetHead()) {
+        if (PlayerManager::instance_->GetCharaTop()->GetUnk12A4_10()) {
+            if (player != PlayerManager::instance_->GetCharaTop()) {
                 continue;
             }
-            param.mTarget = PlayerManager::instance_->GetHead();
+            param.mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
-            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetHead();
+            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetCharaTop();
         }
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;

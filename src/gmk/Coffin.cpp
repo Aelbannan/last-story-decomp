@@ -251,7 +251,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case 3: {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player == 0) {
             return 0;
         }
@@ -278,7 +278,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         break;
     }
     case 4: {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player == 0) {
             return 0;
         }

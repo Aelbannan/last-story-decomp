@@ -62,7 +62,7 @@ void MeetingSpot::LoopExecute() {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
     }
     if (!cancel && mPoint->mIntParams[3] == 1 && mUnk108 < 7) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mCtrlMode == 6 && player->mUnk560 == 0x3D) {
             atn::Vector3 pos = player->mPosition;
             if ((pos - mPosition).GetSquareLengthXZ() < 49.0f) {
@@ -224,7 +224,7 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* exclude) {
     float bestDistSq = 0.0f;
     CharaTask* best = 0;
 
-    for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+    for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc == exclude) {
             continue;
         }

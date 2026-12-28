@@ -494,7 +494,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
     const CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
     atn::D2A_Task* base = mUnk25B6C;
     atn::D2A_Task* list = mUnk25B70[row];
-    Inventory::Equipment& equip = Inventory::GetInstance()->GetEquipment(playerType);
+    Inventory::Equipment& equip = Inventory::Order()->GetEquipment(playerType);
 
     list->MeltTask();
     sprintf(name, "list_point%d", row + 1);

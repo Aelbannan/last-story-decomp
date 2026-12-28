@@ -20,7 +20,7 @@
 #include "NewCampTask.h"
 #include "NpcManager.h"
 #include "PlayerManager.h"
-#include "SequenceRegister.h"
+#include "Sequence.h"
 #include "TacView.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -240,14 +240,14 @@ void NewCampPartsTop::VFunc09() {
                 case 0:
                 case 1:
                     mUnk48->fn_8052CA70();
-                    GameTask::instance_->fn_80370F8C(0, lbl_8087F460, 0);
+                    GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
                     if (GameTask::instance_->mUnk10D8 != 0) {
                         GameTask::instance_->mUnk10D8->FreezeTask();
                     }
                     break;
                 case 2:
                     GameTask::instance_->DeleteTask();
-                    SequenceRegister::instance_->SetNext("Title");
+                    Sequence::instance_->SetNextSequence("Title");
                     break;
                 case 3:
                     mUnk48->fn_8052CA70();
@@ -289,10 +289,10 @@ void NewCampPartsTop::VFunc09() {
                     isError = 1;
                 } else {
                     mUnk1C8->fn_803B2FBC(0);
-                    if (lbl_8087F460->fn_803BE854()) {
-                        if (lbl_8087F460 != 0) {
-                            delete lbl_8087F460;
-                            lbl_8087F460 = 0;
+                    if (GameLoadTask::saveData_->fn_803BE854()) {
+                        if (GameLoadTask::saveData_ != 0) {
+                            delete GameLoadTask::saveData_;
+                            GameLoadTask::saveData_ = 0;
                         }
                         isError = 1;
                     } else {

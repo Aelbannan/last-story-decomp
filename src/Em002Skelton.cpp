@@ -81,8 +81,8 @@ void Em002Skelton::vfunc58() {
         mModel.SetMotionSpeed(0, 0.0f);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mUnk14B4 < 0) {
-            DamageResult result;
-            fn_8003EA3C(&result, db::GetSkill(10002), this, this, 0, &lbl_807C6B90, 0, 0);
+            Battle::ApplyResult result;
+            Battle::ApplySkillChara(&result, db::GetSkill(10002), this, this, 0, Battle::gNullFactor, 0, 0);
             mUnk14B0--;
         }
         mUnk14B4--;

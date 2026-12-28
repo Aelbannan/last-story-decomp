@@ -224,7 +224,7 @@ bool Em308InvertCrab::Query() {
 void Em308InvertCrab::LoopExecute() {
     mUnk1580 = mAIData.mTarget;
     if (mUnk1580 == 0) {
-        mUnk1580 = PlayerManager::instance_->GetHead();
+        mUnk1580 = PlayerManager::instance_->GetCharaTop();
     }
     if (mUnk1584 == 0) {
         mUnk1584 = mUnk1580;
@@ -281,7 +281,7 @@ void Em308InvertCrab::LoopExecute() {
                 }
             } else {
                 ChangeActionMode(15);
-                mUnk574 = lbl_807C7030;
+                mUnk574 = atn::constant::VEC3_ZERO;
                 mModel.ClearMotion(0, 0.0f);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -321,14 +321,14 @@ void Em308InvertCrab::LoopExecute() {
         if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
             SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
         } else {
-            DamageResult result;
-            fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &lbl_807C6B90);
+            Battle::ApplyResult result;
+            fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
         }
     }
     fn_8014C540();
     Update();
     if (mActionMode == 17) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if ((mPosition - player->mPosition).fn_8000D3A4() < 40.0f && !player->GetUnk12A7_40() &&
             !player->GetUnk12A4_80() && (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
             if (GameUI::instance_ != 0) {
@@ -398,7 +398,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
     bool isHelpless = mStatus.fn_80267B30();
     if (!isHelpless) {
         if (mActionMode == 8) {
-            info.mUnk10 = lbl_807C7030;
+            info.mUnk10 = atn::constant::VEC3_ZERO;
         }
         if (!(atn::fn_80011220(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
             atn::Vector3 direction = (info.mUnk1C - mPosition).GetNormalize();
@@ -409,7 +409,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
                 float cosine = direction.fn_801A03E8(fn_8014052C());
                 if (cosine < (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
                     info.mUnk48 = 1;
-                    info.mUnk10 = lbl_807C7030;
+                    info.mUnk10 = atn::constant::VEC3_ZERO;
                 }
             }
         }
@@ -897,7 +897,7 @@ void Em308InvertCrab::fn_802F66CC() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     const atn::ModelBase* model = &player->mUnk648->mModel;
     const atn::Matrix3x4* node = model->GetNodeMatrix("hit_top");
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
@@ -910,7 +910,7 @@ void Em308InvertCrab::fn_802F66CC() {
     }
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEx(&mUnk15B8, &position, &player->mRotation, 1.0f);
-    mUnk6B8 = lbl_807C7030;
+    mUnk6B8 = atn::constant::VEC3_ZERO;
 }
 
 void Em308InvertCrab::fn_802F693C(CharaTask* target) {

@@ -234,7 +234,7 @@ void FinishCamera::fn_803792F0() {
     float angle = mAngleOfView;
     if (mUnk350 > 0) {
         if (mUnk350 == mUnk354) {
-            mUnk338 = PlayerManager::instance_->GetHead()->mModel.fn_80266154().GetTranslation();
+            mUnk338 = PlayerManager::instance_->GetCharaTop()->mModel.fn_80266154().GetTranslation();
             mUnk338.y += mOffsetY;
             mUnk344 = mUnk210->mModel.fn_80266154().GetTranslation();
             mUnk344.y += mOffsetY;
@@ -485,7 +485,7 @@ void FinishCamera::fn_803792F0() {
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
                 if (!mUnk3A4) {
                     mUnk3A4 = 1;
-                    GameUI::GetInstance()->fn_803E41AC(mUnk210);
+                    GameUI::Order()->fn_803E41AC(mUnk210);
                 }
             }
             mUnk3A8 = mUnk210;
@@ -524,19 +524,19 @@ void FinishCamera::fn_803792F0() {
                     Config::instance_->mUnk48C.fn_801231D0(0) && !lbl_8087F610) {
                     mUnk358 = endFrame - 5;
                 }
-                if (GameUI::GetInstance()->fn_803E43A4()) {
+                if (GameUI::Order()->fn_803E43A4()) {
                     if (mUnk358 == endFrame - 5) {
-                        if (GameUI::GetInstance()->fn_803E43A4()) {
+                        if (GameUI::Order()->fn_803E43A4()) {
                             if (Config::instance_->mUnk48C.fn_801231D0(0) || lbl_8087F610) {
                                 mUnk358 = endFrame - 5;
                             } else {
                                 mUnk358 = endFrame - 6;
-                                GameUI::GetInstance()->mUnk112C = 1;
-                                lbl_8087F580->fn_804A5E40(14, atn::Vector3(lbl_807C7030), 0);
+                                GameUI::Order()->mUnk112C = 1;
+                                lbl_8087F580->fn_804A5E40(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
                     } else if (mUnk358 < endFrame - 5) {
-                        GameUI::GetInstance()->mUnk112C = 1;
+                        GameUI::Order()->mUnk112C = 1;
                     }
                 }
             }
@@ -579,7 +579,7 @@ void FinishCamera::fn_803792F0() {
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
                 if (!mUnk3A4) {
                     mUnk3A4 = 1;
-                    GameUI::GetInstance()->fn_803E41AC(mUnk210);
+                    GameUI::Order()->fn_803E41AC(mUnk210);
                 }
             }
             for (unsigned int i = 0; i < mUnk214.size(); i++) {
@@ -609,9 +609,9 @@ void FinishCamera::fn_803792F0() {
     if (mUnk394) {
         mUnk368->fn_803903E0(target, mUnk368->mUnk8A0, 1);
         mUnk368->Update();
-        atn::RenderManager::GetInstance()->SetCamera(mUnk368->GetCamera());
+        atn::RenderManager::Order()->SetCamera(mUnk368->GetCamera());
     } else {
-        atn::RenderManager::GetInstance()->SetCamera(mCamera);
+        atn::RenderManager::Order()->SetCamera(mCamera);
     }
 }
 

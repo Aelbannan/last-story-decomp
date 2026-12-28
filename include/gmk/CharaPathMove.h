@@ -16,7 +16,7 @@ public:
     // sizeof 0x30 (allocation in 0x8043DE34). Name unknown.
     struct Unk124 {
         Unk124(CharaPathMove* owner)
-            : mOwner(owner), mUnk04(0), mChara(0), mUnk0C(lbl_807C7030), mUnk18(lbl_807C7030), mSpeed(0.2f),
+            : mOwner(owner), mUnk04(0), mChara(0), mUnk0C(atn::constant::VEC3_ZERO), mUnk18(atn::constant::VEC3_ZERO), mSpeed(0.2f),
               mUnk28(0), mUnk2C(0) {}
 
         // Descriptive name; inlined in Query (0x8043D940).

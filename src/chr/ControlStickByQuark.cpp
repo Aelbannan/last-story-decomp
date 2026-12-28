@@ -209,7 +209,7 @@ int ControlThrust::VFunc01() {
                 atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
                 param.mUnk00 = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(param);
-                atn::RenderConfig::GetInstance()->fn_80366E00(0.4f);
+                atn::RenderConfig::Order()->fn_80366E00(0.4f);
                 camera.SetTarget(mOwner);
                 camera.mUnk95C = 0.3f * ((model.GetMotionFrame(0) - 42.0f) / 35.0f) + 1.0f;
             } else {
@@ -415,7 +415,7 @@ int ControlThrustForQuarkStand::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         mOwner->mUnk570 = 0.0f;
-        mOwner->mUnk574 = lbl_807C7030;
+        mOwner->mUnk574 = atn::constant::VEC3_ZERO;
         return 1;
     }
     return 0;
@@ -449,7 +449,7 @@ int ControlThrustForGhoul::VFunc01() {
     if (frame <= 15.0001f) {
         float speed = atn::RenderConfig::instance_->mFrameStep - 0.05f;
         atn::RenderConfig::instance_->mFrameStep = 0.5f > speed ? 0.5f : speed;
-        atn::RenderConfig::GetInstance()->mMotionBlur.mUnk00 = 1;
+        atn::RenderConfig::Order()->mMotionBlur.mUnk00 = 1;
         float rate = model.GetMotionFrame(0) / 15.0f;
         atn::Vector3 target(mUnk08->GetPosition());
         atn::Vector3 position(atn::Lerp(mUnk28, target, rate));
@@ -513,7 +513,7 @@ int ControlThrustForGhoul::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         mOwner->mUnk570 = 0.0f;
-        mOwner->mUnk574 = lbl_807C7030;
+        mOwner->mUnk574 = atn::constant::VEC3_ZERO;
         return 1;
     }
     return 0;
@@ -837,7 +837,7 @@ int ControlMatHoldDamage::VFunc01() {
         mOwner->SetPosition(position);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        DamageResult result;
+        Battle::ApplyResult result;
         result.mAmount = 10000;
         result.mKind = 1;
         atn::Vector3 position(mOwner->mPosition);
@@ -1356,8 +1356,8 @@ int ControlAbsorbedHP::VFunc01() {
         mUnk18--;
         if (mUnk18 < 0) {
             mUnk18 = 30;
-            DamageResult result;
-            fn_8003EA3C(&result, mUnk20, mUnk1C, mOwner, 0, &lbl_807C6B90, 0, 0);
+            Battle::ApplyResult result;
+            Battle::ApplySkillChara(&result, mUnk20, mUnk1C, mOwner, 0, Battle::gNullFactor, 0, 0);
             atn::Vector3 position(mOwner->fn_80148B0C(0)->mPosition);
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             BattleTask::instance_->fn_80108C10(result, position, mUnk1C, mOwner, 0, 0);
@@ -1658,7 +1658,7 @@ int ControlReflectLaser::VFunc01() {
             forward.fn_80011410(atn::EulerMatrix(stick));
             float nearest = 1.0e16f;
             CharaTask* target = 0;
-            for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (enemy->IsUnkD()) {
                     atn::Vector3 direction(enemy->GetPosition() - position);
                     float length = direction.fn_8000D3A4();
@@ -1691,12 +1691,12 @@ int ControlReflectLaser::VFunc01() {
             entry.mOwner->fn_801A03F4()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (chara != 0 && chara->IsUnkG() && chara->IsUnkD()) {
-                BattleTask::GetInstance()->Explode(mOwner, db::GetSkill(0x76F), BattleTask::GetInstance()->GetHitId(),
-                                                   entry.mUnk04, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
+                BattleTask::Order()->Explode(mOwner, db::GetSkill(0x76F), BattleTask::Order()->GetHitId(),
+                                                   entry.mUnk04, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
             }
         }
     }
-    if (mOwner->IsPlayer() && !Config::GetInstance()->GetKeyInput().fn_801240B4(7)) {
+    if (mOwner->IsPlayer() && !Config::Order()->GetKeyInput().fn_801240B4(7)) {
         result = 1;
     }
     float length = 0.1f + mUnk48;

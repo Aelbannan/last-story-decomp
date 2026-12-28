@@ -338,7 +338,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     }
     from = goal;
     from.y += owner->mUnk614.mRadius;
-    if (atn::ColliList::GetInstance()->fn_8004D388(&entry, from, lbl_807C7030, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004D388(&entry, from, atn::constant::VEC3_ZERO, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
         goal.x = entry.mPosition.x;
         goal.z = entry.mPosition.z;
         goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk614.mRadius);
