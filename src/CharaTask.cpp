@@ -9857,7 +9857,7 @@ unsigned int CharaTask::GetColliMask() const {
             mask |= atn::ColliList::QUERY_NO_CHARA;
         }
         if (IsMpRaidMode() && mType == TYPE_ENEMY &&
-            GameTask::instance_->mOption.mMapId == db::DUNGEON_SARMANDLE_TAVERN &&
+            GameTask::instance_->mOption.mMapId == 3 &&
             GameTask::instance_->mOption.mMapSubId == 6) {
             mask |= atn::ColliList::QUERY_NO_CHARA;
         }

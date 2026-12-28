@@ -2191,7 +2191,7 @@ void BattleCharaTask::ControlDeadNpc() {
         if (mDragger == 0 && !IsCaughtByThread() &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHASE_HELD)) {
             if (mReviveTime > 0) {
-                if (GameTask::instance_ == 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NEW_MAP_FLASH) == 0) {
+                if (GameTask::instance_ == 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOW_GATHERING) == 0) {
                     mReviveTime--;
                 }
                 if (mReviveTime == 0) {

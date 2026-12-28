@@ -380,7 +380,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
         goal = start + owner->GetDirection() * 0.001f;
     }
     if (MP::IsVersusBattle()) {
-        if (GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_MOTHERS_TOMB &&
+        if (GameTask::instance_->GetCurrentMap()->GetMapId() == 1 &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 5) {
             atn::ColliResult entry;
             atn::Vector3 from(goal);

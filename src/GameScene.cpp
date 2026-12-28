@@ -1905,7 +1905,7 @@ void GameScene::CreateGimmicks() {
             GimmickCommon::SetTask(this, &mGimmickList[i]);
         }
         if (mMap->GetMapType() == MapTask::MAP_TYPE_TOWN && GameTask::instance_ != 0) {
-            if (mMap->GetMapId() != db::DUNGEON_SARMANDLE_TAVERN) {
+            if (mMap->GetMapId() != 3) {
                 GimmickCommon::SetTask(this, 60000, 1);
             }
             GimmickCommon::SetTask(this, 61000, 1);

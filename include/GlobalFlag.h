@@ -13,8 +13,8 @@ enum {
     GLOBAL_FLAG_FAVORABILITY_LEVEL = 2,            // -1 for less than -9 points
     GLOBAL_FLAG_ELZA_WALK_SPEED = 3,               // 「エルザの歩き速度」, 1 is slow, 0 normal
     GLOBAL_FLAG_MARK_EFFECT_OFF = 4,               // 「エルザ痣エフェクトＯＦＦ」
-    GLOBAL_FLAG_GATHERING_OFF = 5,                 // 「HATE集中、風魔法を使用不可にする」, switches off Gathering and Cure
-    GLOBAL_FLAG_SLASH_OFF = 6,                     // 「飛び出しぎり封印」
+    GLOBAL_FLAG_GATHERING_OFF = 5,                 // 「HATE集中」 of 「HATE集中、風魔法を使用不可にする」, also switches off Cure
+    GLOBAL_FLAG_WIND_OFF = 6,                      // 「風魔法」 of the same remark, also set with 「飛び出しぎり封印」
     GLOBAL_FLAG_GATHERING_FAR = 10,                // 「HATE集中範囲広げる」
     GLOBAL_FLAG_BATTLE_VOICE_OFF = 11,
     GLOBAL_FLAG_TIMER_ACTIVE = 13,
@@ -37,7 +37,7 @@ enum {
     GLOBAL_FLAG_COMMAND_MODE_OFF = 136,            // switches off SKILL_GROWTH_COMMAND_MODE
     GLOBAL_FLAG_APPRAISAL = 138,                   // 1: the drops are never appraised, 2: always
     GLOBAL_FLAG_PUSHED_NUM = 171,                  // how often a character was pushed, for the scripts
-    GLOBAL_FLAG_NEW_MAP_FLASH = 172,               // the sign for the mini map flashes
+    GLOBAL_FLAG_SHOW_GATHERING = 172,              // shows the sign to use Gathering until its button is pressed
     GLOBAL_FLAG_ARENA_CLEAR_NUM = 200,
     GLOBAL_FLAG_SEEK_COLLISION_OFF = 206,          // 「ZSEEKのコリジョンチェックOFF」
     GLOBAL_FLAG_CROUCH_OFF = 208,                  // no hiding, no aiming

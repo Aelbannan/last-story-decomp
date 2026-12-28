@@ -87,7 +87,7 @@ bool IsCrouchEnabled() {
 
 // 0x801222D4
 CharaPadData::CharaPadData()
-    : mGatheringButtonFrame(0), mWindButtonFrame(0), mAction3Frame(0), mCameraRotationY(0.0f), mKeepDirectionFrame(0),
+    : mCrouchButtonFrame(0), mWindButtonFrame(0), mAction3Frame(0), mCameraRotationY(0.0f), mKeepDirectionFrame(0),
       mGuardButtonFrame(0) {
     memset(mLocked, 0, sizeof(mLocked));
 }
@@ -95,15 +95,15 @@ CharaPadData::CharaPadData()
 // 0x80122330
 void CharaPadData::Update(int isReset) {
     if (isReset) {
-        mGatheringButtonFrame = 0;
+        mCrouchButtonFrame = 0;
         ResetCameraRotation();
         UpdateLocks();
         return;
     }
     if (On(ACTION_ROLL_BACK) && IsCrouchEnabled()) {
-        mGatheringButtonFrame++;
+        mCrouchButtonFrame++;
     } else {
-        mGatheringButtonFrame = 0;
+        mCrouchButtonFrame = 0;
     }
     if (OnKey(GetKey(ACTION_ATTRACT_HATE), 1) || ReleaseKey(GetKey(ACTION_ATTRACT_HATE), 1)) {
         mWindButtonFrame++;
@@ -304,9 +304,9 @@ int CharaPadData::Press(int id) const {
             return PressKey(GetKey(id), 1);
         case ACTION_CROUCH:
             if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mCrouchButtonFrame == 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mCrouchButtonFrame == 10;
         case ACTION_DIVE:
             switch (SetConfig::GetInstance()->GetController().mDiveType) {
                 case 0:
@@ -406,9 +406,9 @@ int CharaPadData::Repeat(int id) const {
             return RepeatKey(GetKey(id), 1);
         case ACTION_CROUCH:
             if (SetConfig::instance_->mController.mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mCrouchButtonFrame == 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mCrouchButtonFrame == 10;
         case 0x23:
             return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame == 8;
         case ACTION_EVENT_SKIP:
@@ -466,9 +466,9 @@ int CharaPadData::On(int id) const {
             return OnKey(GetKey(id), 1);
         case ACTION_CROUCH:
             if (SetConfig::instance_->mController.mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame >= 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mCrouchButtonFrame >= 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame >= 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mCrouchButtonFrame >= 10;
         case 0x23:
             return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame >= 8;
         case ACTION_EVENT_SKIP:

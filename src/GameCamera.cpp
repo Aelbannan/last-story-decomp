@@ -40,7 +40,7 @@ static inline bool HasCeiling() {
 static inline float GetBirdViewHeight() {
     if (GameTask::instance_ && GameTask::instance_->GetCurrentMap()) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->mId == db::DUNGEON_SARMANDLE_TAVERN) {
+        if (map->mId == 3) {
             return 10.0f;
         }
         if (map->mId == db::DUNGEON_SHIPWRECK && map->mSubId == 2) {

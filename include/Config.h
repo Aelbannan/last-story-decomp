@@ -79,7 +79,7 @@ struct CharaPadData {
     // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
     atn::Vector4 GetButtonUv(int id) const;
 
-    int mGatheringButtonFrame;    // +0x00, frames that the button of the action 0x11 is held
+    int mCrouchButtonFrame;       // +0x00, frames that ACTION_ROLL_BACK is held while crouching is allowed
     int mWindButtonFrame;         // +0x04, frames that the button of the action 8 is held
     int mAction3Frame;            // +0x08, frames that the button of the action 3 is held
     float mCameraRotationY;       // +0x0C, direction of the camera that the stick is relative to

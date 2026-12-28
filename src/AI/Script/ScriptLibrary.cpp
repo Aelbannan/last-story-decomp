@@ -567,7 +567,7 @@ void InitScriptState() {
     ScriptOutput* output = GetScriptOutput();
     output->mChanged = 0;
     output->mState = input->mState;
-    output->mSkillId = input->mSkillId;
+    output->mHidePoint = input->mHidePoint;
     output->mArmsNo = input->mArmsNo;
     output->mBattleMode = input->mBattleMode;
     // The limits are unsigned, which keeps the loops from being unrolled completely;

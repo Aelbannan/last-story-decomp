@@ -310,7 +310,7 @@ public:
     // 0x80375254, name descriptive: looks up mStrategyAiNo and mStrategyAiType, then 0 and mStrategyAiType
     const StrategyAi* GetStrategyAi() const;
     void SetMarkEffectEnabled(int enable);  // 0x80376194, name descriptive: flag 4 = !enable
-    bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0
+    bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0 (wind magic)
     bool IsGatheringEnabled() const;  // 0x803761BC, name descriptive: flag 5 is 0
     bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: flag 11 is 0
     // 0x803761DC, name descriptive: flag 2, made from the points in flag 1: a tenth of them, or -1 from -10 on

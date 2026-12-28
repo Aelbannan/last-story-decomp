@@ -745,7 +745,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mHpPercent = hp;
     input->mMpPercent = mp;
     input->mStartMovePoint = data->mStartMovePoint;
-    input->mSkillId = data->mPointMove.mHide;
+    input->mHidePoint = data->mPointMove.mHide;
     input->mArmsNo = chara->mArmsNo;
     input->mBattleMode = data->mBattleMode;
     // The limits of these two loops are unsigned, as the way they are unrolled shows;

@@ -32,7 +32,7 @@ struct ScriptInput {
     int mHpPercent;              // +0x58
     int mMpPercent;              // +0x5C
     int mStartMovePoint;         // +0x60, number of the MovePoint at the start
-    int mSkillId;                // +0x64, or the number of a hide point (SelectHidePoint)
+    int mHidePoint;              // +0x64, number of a HidePoint
     int mArmsNo;                 // +0x68, number of the arms
     int mBattleMode;             // +0x6C
     int mUnk70;                  // +0x70, never used
@@ -48,7 +48,7 @@ struct ScriptInput {
 struct ScriptOutput {
     int mChanged;             // +0x00
     int mState;               // +0x04
-    int mSkillId;             // +0x08
+    int mHidePoint;           // +0x08
     int mArmsNo;              // +0x0C
     int mBattleMode;          // +0x10
     int mVar[25];             // +0x14 (scripts use 1 to 20)

@@ -1909,7 +1909,7 @@ void GameUI::UpdateScreen() {
             mObjectLockHit->SetVariablePos("base_scale", 0.01f * size.y, 3);
         }
 
-        // Message that the map is new.
+        // Sign for a new tutorial or for Gathering.
         if (mNewMapType > 0 && mIsNewMapShown == 0) {
             mNewMapOpen->ResetTimer();
             mNewMapLoop->ResetTimer();
@@ -1923,11 +1923,11 @@ void GameUI::UpdateScreen() {
             wchar_t text[32];
             memset(text, 0, sizeof(text));
             switch (mShownNewMapType) {
-                case NEW_MAP_SHOW:
+                case NEW_MAP_TUTORIAL:
                     wcscpy(text, GameTextList::GetInstance()->GetText(ID_SHOW_NEWTUTORIAL));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE);
                     break;
-                case NEW_MAP_FLASH:
+                case NEW_MAP_GATHERING:
                     wcscpy(text, GameTextList::GetInstance()->GetText(ID_SHOW_GATHERING));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_ATTRACT_HATE);
                     break;
@@ -5120,7 +5120,7 @@ bool GameUI::HasNewSkill() const {
 
 void GameUI::ShowNewMap(int show, int) {
     if (show != 0) {
-        mNewMapType = NEW_MAP_SHOW;
+        mNewMapType = NEW_MAP_TUTORIAL;
         mIsNewMapShown = 0;
         mNewFlashCountMax = 8;
         atn::SE::Play(sSoundNames[3], 0.5f, 0, -1);
@@ -5131,9 +5131,9 @@ void GameUI::ShowNewMap(int show, int) {
     }
 }
 
-void GameUI::ShowNewMapFlash(int show, int) {
+void GameUI::ShowNewMapGathering(int show, int) {
     if (show != 0) {
-        mNewMapType = NEW_MAP_FLASH;
+        mNewMapType = NEW_MAP_GATHERING;
         mIsNewMapShown = 0;
         mNewFlashInfinity = 1;
         mNewFlashCountMax = 5;
@@ -5224,11 +5224,11 @@ void GameUI::ClearAll() {
     ClearAccessPoints();
     ClearCurrentAccessPoint();
     HidePlaceName();
-    if (mNewMapType == NEW_MAP_SHOW) {
+    if (mNewMapType == NEW_MAP_TUTORIAL) {
         ShowNewMap(0, -1);
     }
-    if (mNewMapType == NEW_MAP_FLASH) {
-        ShowNewMapFlash(0, -1);
+    if (mNewMapType == NEW_MAP_GATHERING) {
+        ShowNewMapGathering(0, -1);
     }
 }
 

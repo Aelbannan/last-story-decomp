@@ -1447,7 +1447,7 @@ void GameTask::Execute() {
         }
         break;
     case STATE_PLAY:
-        if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW &&
+        if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_TUTORIAL &&
             Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
             if (!mTutorialTaskQueue.empty()) {
                 StartTutorial(mTutorialTaskQueue.front());
@@ -1456,7 +1456,7 @@ void GameTask::Execute() {
             GameUI::instance_->HideNewMap();
             break;
         }
-        if (GameUI::instance_->mNewMapType != GameUI::NEW_MAP_SHOW && !mTutorialTaskQueue.empty()) {
+        if (GameUI::instance_->mNewMapType != GameUI::NEW_MAP_TUTORIAL && !mTutorialTaskQueue.empty()) {
             mTutorialTaskQueue.clear();
         }
         PlayerManager::instance_->GetCharaTop()->UpdateAimTarget();
@@ -2095,9 +2095,9 @@ void GameTask::UpdateCamera() {
     UpdateSpecialAttackCamera();
 
     if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_ATTRACT_HATE) != 0 &&
-        GameUI::instance_->mNewMapType == GameUI::NEW_MAP_FLASH) {
+        GameUI::instance_->mNewMapType == GameUI::NEW_MAP_GATHERING) {
         GameUI::instance_->HideNewMap();
-        SetGlobalFlag(GLOBAL_FLAG_NEW_MAP_FLASH, 0, 0);
+        SetGlobalFlag(GLOBAL_FLAG_SHOW_GATHERING, 0, 0);
         BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_ATTRACT_HATE);
         command.mDelay = 3;
         if (PlayerManager::instance_ != 0) {
@@ -2976,7 +2976,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     mOption.mMapSubId = mNextSceneInfo.mMapSubId;
     mOption.mPointId = mNextSceneInfo.mPointId;
 
-    mGlobalFlag[GLOBAL_FLAG_SLASH_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WIND_OFF] = 0;
     mGlobalFlag[GLOBAL_FLAG_LEAVE_DUNGEON] = 0;
     mGlobalFlag[GLOBAL_FLAG_CROSSBOW_ANYWHERE] = 0;
     mGlobalFlag[GLOBAL_FLAG_ELZA_WALK_SPEED] = 0;
@@ -3277,11 +3277,11 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
     }
     if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0 &&
         (index == GLOBAL_FLAG_COMMAND_MODE_OFF || index == GLOBAL_FLAG_GATHERING_BURST_OFF ||
-         index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_SLASH_OFF || index == GLOBAL_FLAG_CROUCH_OFF ||
+         index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_WIND_OFF || index == GLOBAL_FLAG_CROUCH_OFF ||
          index == GLOBAL_FLAG_GATHERING_OFF)) {
         return;
     }
-    if (Config::instance_->mIsDemo != 0 && (index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_SLASH_OFF)) {
+    if (Config::instance_->mIsDemo != 0 && (index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_WIND_OFF)) {
         return;
     }
     int oldValue = mGlobalFlag[index];
@@ -3335,8 +3335,8 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
             }
         }
     }
-    if (index == GLOBAL_FLAG_NEW_MAP_FLASH && value != 0) {
-        GameUI::instance_->ShowNewMapFlash(1, -1);
+    if (index == GLOBAL_FLAG_SHOW_GATHERING && value != 0) {
+        GameUI::instance_->ShowNewMapGathering(1, -1);
     }
     if (index == GLOBAL_FLAG_DEFAULT_ARROW && value != 0) {
         gCrossbowMenuTask->ResetCursor();
@@ -3827,7 +3827,7 @@ void GameTask::EndLevelUpView() {
         Inventory::instance_->mLearnResult.mPlayer = 0;
         Inventory::instance_->mLearnedSkill = 0;
     }
-    if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW && mGlobalFlag[207] != 0) {
+    if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_TUTORIAL && mGlobalFlag[207] != 0) {
         mCamera.Update();
         if (!mTutorialTaskQueue.empty()) {
             StartTutorial(mTutorialTaskQueue.front());
@@ -4677,7 +4677,7 @@ int GameTask::IsSlashEnabled() const {
 
 // 0x803761AC
 bool GameTask::IsChargeEnabled() const {
-    return GetGlobalFlag(GLOBAL_FLAG_SLASH_OFF) == 0;
+    return GetGlobalFlag(GLOBAL_FLAG_WIND_OFF) == 0;
 }
 
 // 0x803761BC

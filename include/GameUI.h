@@ -41,8 +41,8 @@ class GameUI : public atn::Task {
 public:
     // Bits of mSoundFlags, the indexes of sSoundNames. Names descriptive, from the places that set them.
     enum { SOUND_SEEK = 0x10, SOUND_BUTTON_R = 0x20, SOUND_CIRCLE_BREAK = 0x400, SOUND_TARGET = 0x2000 };
-    // Values of mNewMapType and mShownNewMapType. Names descriptive, from ShowNewMap and ShowNewMapFlash.
-    enum { NEW_MAP_NONE = 0, NEW_MAP_SHOW = 1, NEW_MAP_FLASH = 2 };
+    // Values of mNewMapType and mShownNewMapType: the signs for a new tutorial and for Gathering. Names descriptive.
+    enum { NEW_MAP_NONE = 0, NEW_MAP_TUTORIAL = 1, NEW_MAP_GATHERING = 2 };
     // Values of mEventIconState. Names descriptive, from what each value does.
     enum { EVENT_ICON_CLOSED = 0, EVENT_ICON_OPENING = 1, EVENT_ICON_OPEN = 2, EVENT_ICON_CLOSING = 3 };
     // Values of mTownState: the pictures of the town. Names descriptive, from what each value does.
@@ -295,7 +295,7 @@ public:
     void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
     float GetRotateRingSize() const { return mRotateRingSize; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == TOWN_CLOSED; }    // 0x803D6DE4, weak
-    bool IsNewMap() const { return mNewMapType == NEW_MAP_SHOW; }      // 0x803D71A8, name descriptive, weak
+    bool IsNewMap() const { return mNewMapType == NEW_MAP_TUTORIAL; }  // 0x803D71A8, name descriptive, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are descriptive.
     GameMessageWindow* GetMessageWindow() const { return mMessageWindow; }  // 0x8036E428, name descriptive
     GameTextMessageWindow* GetTextMessageWindow() const { return mTextMessageWindow; }  // 0x8036EE04, name descriptive
@@ -389,7 +389,7 @@ public:
     // 0x803E43A4, name descriptive, are there new skills
     bool HasNewSkill() const;
     void ShowNewMap(int show, int no);  // 0x803E43B8, name descriptive
-    void ShowNewMapFlash(int show, int);                                      // 0x803E4434, name descriptive
+    void ShowNewMapGathering(int show, int);                                  // 0x803E4434, name descriptive
     void HideNewMap();                                                 // 0x803E4478, name descriptive
     // 0x803E44C4, name descriptive, name of the place
     void ShowPlaceName(int show, int name, int time);
@@ -540,8 +540,8 @@ public:
     int mNewFlashInfinity;                                    // +0x0D80, debug label "NewFlashInfinity"
     int mIsNewMapShown;                                       // +0x0D84, 1 while mNewMapOpen/mNewMapLoop run
     int mShownNewMapType;                                     // +0x0D88, copy of mNewMapType when the message starts
-    int mNewMapType;                                          // +0x0D8C, 2 while a battle can be left with a button
-                                                              // (0x8036CC90)
+    int mNewMapType;                                          // +0x0D8C, NEW_MAP_GATHERING: the button of Gathering
+                                                              // removes the sign (0x8036CC90)
     InfoParam mInfo;                                          // +0x0D90
     int mInfoBarFrame;                                        // +0x0DB0, frames that mInfoBar stays without a text
     atn::D2A_Task* mInfoBar;                                  // +0x0DB4
