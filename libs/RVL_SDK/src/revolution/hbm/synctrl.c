@@ -63,16 +63,21 @@ typedef struct HBMSYNSAMPLE {
     u8 data[0x2E];
 } HBMSYNSAMPLE;
 
+// Region numbers of one program, one for every key
+typedef struct HBMSYNPROGRAM {
+    u16 regionIndex[128];
+} HBMSYNPROGRAM;
+
 typedef struct HBMSYNSYNTH {
     struct HBMSYNSYNTH* next;
     struct HBMSYNSYNTH* prev;
-    u32 baseValue;
+    HBMSYNPROGRAM* programs;
     void* instruments;
     void* regions;
     void* keygroups;
     void* samples;
     u8 _pad1[0x28 - 0x1C];
-    u32 instrPtr[16];
+    HBMSYNPROGRAM* instrPtr[16];
     u8 _pad2[0x6C - 0x68];
     u32 volume[16];
     s32 pan[16];
@@ -84,6 +89,43 @@ typedef struct HBMSYNSYNTH {
     HBMSYNVOICE* voiceTable[16][128];
 } HBMSYNSYNTH;
 
+#define MIDI_CC_VOLUME 7
+#define MIDI_CC_PAN 10
+#define MIDI_CC_EXPRESSION 11
+#define MIDI_CC_REVERB_SEND 91
+#define MIDI_CC_TREMOLO_DEPTH 92
+
+// The functions of the MIDI messages. They are inlined everywhere; names and structure follow the published source of
+// this library (github.com/robojumper/sdk_2009-12-11, sound/synctrl.cpp).
+static void __HBMSYNProgramChange(HBMSYNSYNTH* synth, u8 channel, u8 program)
+{
+    synth->instrPtr[channel] = &synth->programs[program];
+}
+
+void __HBMSYNSetController(HBMSYNSYNTH* synth, u8 channel, u8 function, u8 value)
+{
+    switch (function) {
+    case MIDI_CC_VOLUME:
+        synth->volume[channel] = __HBMSYNVolumeAttenuation[value];
+        break;
+    case MIDI_CC_PAN:
+        synth->ctrl[channel] = value;
+        break;
+    case MIDI_CC_REVERB_SEND:
+        synth->pan[channel] = __HBMSYNVolumeAttenuation[value];
+        break;
+    }
+}
+
+static void __HBMSYNResetController(HBMSYNSYNTH* synth, u8 channel)
+{
+    __HBMSYNSetController(synth, channel, MIDI_CC_VOLUME, 100);
+    __HBMSYNSetController(synth, channel, MIDI_CC_PAN, 64);
+    __HBMSYNSetController(synth, channel, MIDI_CC_EXPRESSION, 127);
+    __HBMSYNSetController(synth, channel, MIDI_CC_REVERB_SEND, 0);
+    __HBMSYNSetController(synth, channel, MIDI_CC_TREMOLO_DEPTH, 0);
+}
+
 extern "C" {
 
 //==============================================================================
@@ -91,22 +133,25 @@ extern "C" {
 //==============================================================================
 void __HBMSYNResetAllControllers(HBMSYNSYNTH* synth)
 {
-    u32 volAtt0;
-    u32 volAtt190;
-    u8 i;
+    u8 channel;
 
-    volAtt0 = __HBMSYNVolumeAttenuation[0];
-    volAtt190 = __HBMSYNVolumeAttenuation[0x190 / 4];
-
-    for (i = 0; i < 16; i++) {
-        synth->instrPtr[i] = synth->baseValue;
-        synth->volume[i] = volAtt190;
-        synth->ctrl[i] = 0x40;
-        synth->pan[i] = volAtt0;
+    for (channel = 0; channel < 16; channel++) {
+        __HBMSYNProgramChange(synth, channel, 0);
+        __HBMSYNResetController(synth, channel);
     }
 }
 
 } // extern "C"
+
+static void __HBMSYNNoteOff(HBMSYNSYNTH* synth, u8 channel, u8 key)
+{
+    HBMSYNVOICE* voice = synth->voiceTable[channel][key];
+
+    if (voice != NULL) {
+        __HBMSYNSetVoiceToRelease(voice);
+        synth->voiceTable[channel][key] = NULL;
+    }
+}
 
 //==============================================================================
 // __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc
@@ -141,7 +186,7 @@ void __HBMSYNNoteOn(HBMSYNSYNTH* synth, u8 channel, u8 key, u8 velocity)
             sv->key = key;
             sv->velocity = velocity;
 
-            iid = ((u16*)synth->instrPtr[channel])[key];
+            iid = synth->instrPtr[channel]->regionIndex[key];
             if (iid == 0xFFFF) {
                 ok = 0;
             } else {
@@ -197,14 +242,7 @@ void __HBMSYNNoteOn(HBMSYNSYNTH* synth, u8 channel, u8 key, u8 velocity)
             return;
         }
     } else {
-        // Note-off: release the voice bound to this channel/key slot.
-        HBMSYNVOICE* voice;
-
-        voice = synth->voiceTable[channel][key];
-        if (voice != NULL) {
-            __HBMSYNSetVoiceToRelease(voice);
-            synth->voiceTable[channel][key] = NULL;
-        }
+        __HBMSYNNoteOff(synth, channel, key);
     }
 }
 
@@ -213,45 +251,33 @@ void __HBMSYNNoteOn(HBMSYNSYNTH* synth, u8 channel, u8 key, u8 velocity)
 //==============================================================================
 void __HBMSYNMidiIn(HBMSYNSYNTH* synth, u8* msg)
 {
-    u8 d1;
-    u8 chan;
+    u8* p;
     u8 cmd;
+    u8 chan;
+    u8 d1;
+    u8 d2;
 
-    d1 = msg[1];
-    chan = msg[0] & 0xF;
-    cmd = msg[0] >> 4;
+    p = msg;
+    cmd = *p >> 4;
+    chan = *p & 0xF;
+    p++;
+    d1 = *p;
+    p++;
 
     switch (cmd) {
-    case 8: {
-        HBMSYNVOICE* voice;
-
-        voice = synth->voiceTable[chan][d1];
-        if (voice != NULL) {
-            __HBMSYNSetVoiceToRelease(voice);
-            synth->voiceTable[chan][d1] = NULL;
-        }
+    case 8:
+        __HBMSYNNoteOff(synth, chan, d1);
         break;
-    }
     case 9:
-        __HBMSYNNoteOn(synth, chan, d1, msg[2]);
+        d2 = *p;
+        __HBMSYNNoteOn(synth, chan, d1, d2);
         break;
-    case 11: {
-        u8 d2 = msg[2];
-        switch (d1) {
-        case 7:
-            synth->volume[chan] = __HBMSYNVolumeAttenuation[d2];
-            break;
-        case 10:
-            synth->ctrl[chan] = d2;
-            break;
-        case 91:
-            synth->pan[chan] = __HBMSYNVolumeAttenuation[d2];
-            break;
-        }
+    case 11:
+        d2 = *p;
+        __HBMSYNSetController(synth, chan, d1, d2);
         break;
-    }
     case 12:
-        synth->instrPtr[chan] = synth->baseValue + (d1 << 8);
+        __HBMSYNProgramChange(synth, chan, d1);
         break;
     }
 }

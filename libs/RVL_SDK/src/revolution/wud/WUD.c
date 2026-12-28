@@ -1471,13 +1471,15 @@ static BOOL WUDiIsStdDevice(BD_ADDR addr) {
     return FALSE;
 }
 
+// The loop headers and the jump into the else branch follow the published
+// source of this library (robojumper/sdk_2009-12-11, WUD.c).
 u8 __wudInitDevInfo(void) {
-    WUDDevInfo* pInfo;
     BD_ADDR zeroAddr;
-    int numRegist;
-    u8 count;
     int i;
     int j;
+    u32 numRegist;
+    u8 count;
+    WUDDevInfo* pInfo;
 
     memset(&_scArray, 0, sizeof(_scArray));
     memset(&_spArray, 0, sizeof(_spArray));
@@ -1487,10 +1489,9 @@ u8 __wudInitDevInfo(void) {
     SCGetBtCmpDevInfoArray(&_spArray);
 
     _wcb.syncType = WUD_SYNC_TYPE_STANDARD;
-    numRegist = _scArray.numRegist;
-    count = 0;
 
-    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+    for (i = 0, numRegist = _scArray.numRegist, count = 0;
+         i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
         if (numRegist == 0) {
             break;
         }
@@ -1500,37 +1501,32 @@ u8 __wudInitDevInfo(void) {
         }
 
         if (WUD_BDCMP(_scArray.regist[i].addr, zeroAddr) == 0) {
-            if (i >= WUD_MAX_DEV_ENTRY_FOR_STD - 1) {
-                continue;
-            }
-
-            for (j = i + 1; j < WUD_MAX_DEV_ENTRY_FOR_STD; j++) {
-                if (WUD_DEV_NAME_IS_CNT(_scArray.regist[j].info.devName)) {
-                    memcpy(&_scArray.regist[i], &_scArray.regist[j],
-                           sizeof(SCBtDeviceInfo));
-                    memset(&_scArray.regist[j], 0, sizeof(SCBtDeviceInfo));
-                    break;
+            if (i < WUD_MAX_DEV_ENTRY_FOR_STD - 1) {
+                for (j = i + 1; j < WUD_MAX_DEV_ENTRY_FOR_STD; j++) {
+                    if (WUD_DEV_NAME_IS_CNT(_scArray.regist[j].info.devName)) {
+                        memcpy(&_scArray.regist[i], &_scArray.regist[j],
+                               sizeof(SCBtDeviceInfo));
+                        memset(&_scArray.regist[j], 0, sizeof(SCBtDeviceInfo));
+                        goto have_entry;
+                    }
                 }
             }
+        } else {
+        have_entry:
+            pInfo = WUDiGetNewDevInfo();
 
-            if (j == WUD_MAX_DEV_ENTRY_FOR_STD) {
-                continue;
+            if (pInfo != NULL) {
+                WUD_BDCPY(pInfo->devAddr, _scArray.regist[i].addr);
+                memcpy(&pInfo->conf, &_scArray.regist[i].info, sizeof(SCDevInfo));
+
+                pInfo->status = 1;
+                pInfo->UNK_0x5B = 0;
+                pInfo->UNK_0x5C = 2;
+                WUDiSetHidDevInfo(pInfo);
+
+                count++;
+                numRegist--;
             }
-        }
-
-        pInfo = WUDiGetNewDevInfo();
-
-        if (pInfo != NULL) {
-            WUD_BDCPY(pInfo->devAddr, _scArray.regist[i].addr);
-            memcpy(&pInfo->conf, &_scArray.regist[i].info, sizeof(SCDevInfo));
-
-            pInfo->status = 1;
-            pInfo->UNK_0x5B = 0;
-            pInfo->UNK_0x5C = 2;
-            WUDiSetHidDevInfo(pInfo);
-
-            count++;
-            numRegist--;
         }
     }
 
@@ -1565,9 +1561,9 @@ u8 __wudInitDevInfo(void) {
     _scArray.numRegist = count;
 
     _wcb.syncType = WUD_SYNC_TYPE_SIMPLE;
-    numRegist = _spArray.numRegist;
 
-    for (i = WUD_MAX_DEV_ENTRY_FOR_SMP - 1; i >= 0; i--) {
+    for (i = WUD_MAX_DEV_ENTRY_FOR_SMP - 1, numRegist = _spArray.numRegist;
+         i >= 0; i--) {
         if (numRegist == 0) {
             break;
         }
@@ -2709,6 +2705,10 @@ static WUDDevInfo* WUDiGetUnusedStdDevInfo(void) {
     return pInfo;
 }
 
+static WUDDevInfo* WUDiGetNewSmpDevInfo(void) {
+    return _wcb.smpListTail->devInfo;
+}
+
 static WUDDevInfo* WUDiGetNewDevInfo(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
@@ -2717,7 +2717,7 @@ static WUDDevInfo* WUDiGetNewDevInfo(void) {
     if (p->syncType == WUD_SYNC_TYPE_STANDARD) {
         pInfo = WUDiGetUnusedStdDevInfo();
     } else {
-        pInfo = p->smpListTail->devInfo;
+        pInfo = WUDiGetNewSmpDevInfo();
     }
 
     OSRestoreInterrupts(enabled);
@@ -2877,14 +2877,11 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
     int i;
     BOOL enabled;
     WUDDevInfoList* pIt;
-    WUDDevInfoList* pList;
 
     enabled = OSDisableInterrupts();
 
     for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_SMP; i++) {
-        pList = &p->smpList[i];
-
-        if (WUD_BDCMP(pList->devInfo->devAddr, pInfo->devAddr) != 0) {
+        if (WUD_BDCMP(p->smpList[i].devInfo->devAddr, pInfo->devAddr) != 0) {
             continue;
         }
 
@@ -2893,7 +2890,7 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
                 continue;
             }
 
-            if (pIt->devInfo->status > 1) {
+            if (pIt->devInfo->status != 1 && pIt->devInfo->status != 0) {
                 continue;
             }
 
@@ -2914,14 +2911,14 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
                 p->smpList[i].prev = pIt->prev;
                 p->smpList[i].next = pIt;
 
-                pIt->prev->next = pList;
-                pIt->prev = pList;
+                pIt->prev->next = &p->smpList[i];
+                pIt->prev = &p->smpList[i];
             } else {
                 p->smpList[i].prev = pIt;
                 p->smpList[i].next = pIt->next;
 
-                pIt->next->prev = pList;
-                pIt->next = pList;
+                pIt->next->prev = &p->smpList[i];
+                pIt->next = &p->smpList[i];
             }
 
             break;
@@ -3016,14 +3013,11 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
     int i;
     BOOL enabled;
     WUDDevInfoList* pIt;
-    WUDDevInfoList* pList;
 
     enabled = OSDisableInterrupts();
 
     for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-        pList = &p->stdList[i];
-
-        if (WUD_BDCMP(pList->devInfo->devAddr, pInfo->devAddr) != 0) {
+        if (WUD_BDCMP(p->stdList[i].devInfo->devAddr, pInfo->devAddr) != 0) {
             continue;
         }
 
@@ -3033,7 +3027,7 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
             }
 
             // Only a connected balance board lets a standard device pass.
-            if (pIt->devInfo->status > 1) {
+            if (pIt->devInfo->status != 1 && pIt->devInfo->status != 0) {
                 if (WUD_DEV_NAME_IS_CNT(pIt->devInfo->conf.devName)) {
                     continue;
                 }
@@ -3060,14 +3054,14 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
                 p->stdList[i].prev = pIt->prev;
                 p->stdList[i].next = pIt;
 
-                pIt->prev->next = pList;
-                pIt->prev = pList;
+                pIt->prev->next = &p->stdList[i];
+                pIt->prev = &p->stdList[i];
             } else {
                 p->stdList[i].prev = pIt;
                 p->stdList[i].next = pIt->next;
 
-                pIt->next->prev = pList;
-                pIt->next = pList;
+                pIt->next->prev = &p->stdList[i];
+                pIt->next = &p->stdList[i];
             }
 
             break;

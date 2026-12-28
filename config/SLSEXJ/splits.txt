@@ -4779,20 +4779,20 @@ revolution/tpl/TPL.c:
 revolution/kpad/KPAD.c:
 	.text       start:0x80653EE0 end:0x80658DB0
 	.data       start:0x807B8960 end:0x807B8A28
-	.bss        start:0x80828318 end:0x80829DC0
+	.bss        start:0x80828318 end:0x80829DA8
 	.sdata      start:0x8087EB20 end:0x8087EBA8
-	.sbss       start:0x80880190 end:0x808801E8
-	.sdata2     start:0x80888898 end:0x80888938
+	.sbss       start:0x80880190 end:0x808801E4
+	.sdata2     start:0x80888898 end:0x80888934
 
 revolution/kpad/KMPLS.c:
 	.text       start:0x80658DB0 end:0x8065AED0
 	.data       start:0x807B8A28 end:0x807B8A70
-	.sbss       start:0x808801E8 end:0x808801F0
+	.sbss       start:0x808801E8 end:0x808801EC
 	.sdata2     start:0x80888938 end:0x808889C0
 
 revolution/kpad/KZMplsTestSub.c:
 	.text       start:0x8065AED0 end:0x8065B8E0 align:16
-	.data       start:0x807B8A70 end:0x807B8A98
+	.data       start:0x807B8A70 end:0x807B8A94
 	.sdata2     start:0x808889C0 end:0x808889D0
 
 revolution/usb/usb.c:
@@ -4805,7 +4805,7 @@ revolution/wpad/WPAD.c:
 	.text       start:0x8065CE30 end:0x80667E40
 	.rodata     start:0x807650B8 end:0x80765182
 	.data       start:0x807B92C8 end:0x807B9558
-	.bss        start:0x80829DC0 end:0x8082DDA0
+	.bss        start:0x80829DC0 end:0x8082DDA0 align:32
 	.sdata      start:0x8087EBB8 end:0x8087EBD0
 	.sbss       start:0x80880200 end:0x80880279
 	.sdata2     start:0x808889D0 end:0x808889D8

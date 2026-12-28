@@ -58,11 +58,13 @@ static inline void DWCi_ChangeFlag(DWCAccount* account, u32 flag, BOOL set) {
     DWCi_SetFlags(account, flags);
 }
 
-static void DWCi_SwapEndianArray(u32* dst, const u32* src, int count) {
-    int i;
+// This function and DWCi_CalcCheckValue follow the published source of dwc_account.c
+// (github.com/ACreTeam/cf-decomp, DWCi_Np_ToLE and DWC_Acc_CreateFriendKey).
+static void DWCi_SwapEndianArray(void* dst, const void* src, u32 size) {
+    u32 i;
 
-    for (i = 0; i < count; i++) {
-        dst[i] = DWCi_SwapEndian(src[i]);
+    for (i = 0; i < size / sizeof(u32); i++) {
+        ((u32*)dst)[i] = DWCi_SwapEndian(((const u32*)src)[i]);
     }
 }
 
@@ -72,14 +74,15 @@ static void DWCi_SwapEndianArray(u32* dst, const u32* src, int count) {
 
 // The high word of a friend key is a check value of the profile id and the game code.
 static int DWCi_CalcCheckValue(int profileId, u32 gameCode, int version) {
+    u32 code[2];
+    int value;
+    u32 data[2]; // code in little endian order
     u8 table[256];
     u8 digest[16];
-    u32 data[2];
-    int value;
 
-    data[0] = profileId;
-    data[1] = gameCode;
-    DWCi_SwapEndianArray(data, data, 2);
+    code[0] = profileId;
+    code[1] = gameCode;
+    DWCi_SwapEndianArray(data, code, sizeof(code));
 
     switch (version) {
         case 0:
@@ -236,7 +239,7 @@ void fn_806CF700(DWCUserData* userData, u32 gameCode) {
     fn_806CF960(&userData->mPseudo);
     DWCi_SetType(&userData->mAuthentic, DWC_ACCOUNT_NONE);
     fn_806A24DC(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, (const u32*)userData, USER_DATA_WORDS);
+    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
     userData->mCrc = fn_806A264C(table, data, CRC_SIZE);
     userData->mFlags |= 1;
 }
@@ -280,7 +283,7 @@ BOOL fn_806CFB40(const DWCUserData* userData) {
     u32 crc;
 
     fn_806A24DC(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, (const u32*)userData, USER_DATA_WORDS);
+    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
     crc = fn_806A264C(table, data, CRC_SIZE);
     return crc == userData->mCrc;
 }
@@ -313,7 +316,7 @@ void fn_806CFD00(DWCUserData* userData, const DWCAccount* account, int profileId
     userData->mAuthentic = *account;
     userData->mProfileId = profileId;
     fn_806A24DC(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, (const u32*)userData, USER_DATA_WORDS);
+    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
     userData->mCrc = fn_806A264C(table, data, CRC_SIZE);
     userData->mFlags |= 1;
 }
@@ -332,7 +335,7 @@ void fn_806CFEB0(DWCUserData* userData) {
 
     userData->mFlags &= ~1;
     fn_806A24DC(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, (const u32*)userData, USER_DATA_WORDS);
+    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
     userData->mCrc = fn_806A264C(table, data, CRC_SIZE);
 }
 

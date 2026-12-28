@@ -1486,17 +1486,31 @@ s32 KPADRead(s32 chan, KPADStatus* samples, u32 length) {
 // Value of buttons that the sample does not have
 #define BUTTONS_NONE 0xFFFF
 
+// Passes the samples on to KMPLS.c. This function and the use of the variables in KPADiRead follow a published source of
+// this library (github.com/robojumper/sdk_2009-12-11, KPAD.c).
+static void read_kpad_mpls(s32 chan, s32 idx, s32 count, f64 time) {
+    KPADInternal* kp = &inside_kpads[chan];
+    KPADStatus* sp = &kp->status;
+    KPADStatus mpls;
+
+    mpls.acc = kp->hard_acc;
+    mpls.pos = kp->hard_pos;
+    mpls.horizon = kp->obj_horizon;
+    mpls.dpd_valid_fg = kp->status.dpd_valid_fg;
+
+    fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
+    fn_8065AEB0(fn_80657230);
+    fn_8065AA80(chan, &sp->mpls, idx, count, &mpls, time);
+}
+
 s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5) {
     KPADInternal* kp = &inside_kpads[chan];
     s32 i;
-    KPADStatus* sp2;
     KPADStatus* sp;
-    KPADStatus* end;
     KPADUnifiedWpadStatus* uwp;
     BOOL enabled;
     KPADStatus saved;
-    KPADStatus mpls;
-    s32 count;
+    u32 count;
     u32 start;
     u32 total;
     f64 time;
@@ -1562,6 +1576,7 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
         if (count > length) {
             count = length;
         }
+        i = count;
         kp->kp_ex_new = 0;
 
         start = kp->ticks[0];
@@ -1579,10 +1594,10 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
         kp->unk_674 = kp->unk_675;
         kp->unk_675 = count;
         interval = time / total;
-        num = count;
-        end = samples + count;
+        num = i;
+        sp = samples + i;
 
-        idx = kp->kp_ex_idx - count;
+        idx = kp->kp_ex_idx - i;
         if (idx < 0) {
             idx += kp->kp_ex_count + 16;
         }
@@ -1594,19 +1609,18 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
                 uwp = &kp->kp_ex[idx];
             }
 
-            *(KPADUnifiedWpadStatus*)--end = *uwp;
+            *(KPADUnifiedWpadStatus*)--sp = *uwp;
 
             idx++;
             if (idx >= kp->kp_ex_count + 16) {
                 idx = 0;
             }
-        } while (--count > 0);
+        } while (--i > 0);
 
         OSRestoreInterrupts(enabled);
 
         i = num;
-        end = samples + num;
-        sp = end;
+        sp = samples + num;
 
         if (kp->btn_mode == 1) {
             do {
@@ -1740,9 +1754,9 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
             read_kpad_button(kp, dev_type, num, buttons, fs_buttons, cl_buttons);
 
             i = num;
-            sp2 = end;
+            sp = samples + num;
             do {
-                uwp = (KPADUnifiedWpadStatus*)--sp2;
+                uwp = (KPADUnifiedWpadStatus*)--sp;
                 kp->status.wpad_err = uwp->u.core.err;
                 kp->status.data_format = uwp->fmt;
 
@@ -1762,21 +1776,14 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
                     break;
                 }
 
-                *sp2 = kp->status;
+                *sp = kp->status;
             } while (--i > 0);
         }
 
         if (fn_80658F30()) {
-            kp->mpls_status = end;
+            kp->mpls_status = samples + num;
 
-            mpls.acc = kp->hard_acc;
-            mpls.pos = kp->hard_pos;
-            mpls.horizon = kp->obj_horizon;
-            mpls.dpd_valid_fg = kp->status.dpd_valid_fg;
-
-            fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
-            fn_8065AEB0(fn_80657230);
-            fn_8065AA80(chan, &kp->status.mpls, idx, num, &mpls, interval);
+            read_kpad_mpls(chan, idx, num, interval);
 
             samples[0] = kp->status;
         }

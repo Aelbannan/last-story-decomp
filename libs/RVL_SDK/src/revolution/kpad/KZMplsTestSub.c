@@ -91,27 +91,31 @@ void fn_8065AFB0(KPADMPDir* dir, f32 limit) {
     } while (sum < limit);
 }
 
-// Makes the rotation that turns one unit vector into another
+// Makes the rotation that turns one unit vector into another. The order of the products follows a
+// published source of this library (github.com/robojumper/sdk_2009-12-11, KZMplsTestSub.c).
 void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to) {
-    f32 yz, zx, xy, zy, xz, yx;
-    f32 length;
-    f32 scale;
     Vec axis;
     Vec side_from;
     Vec side_to;
+    f32 yz, zx, xy, zy, xz, yx;
+    f32 axis_xy, axis_xz, axis_yz;
+    f32 length;
+    f32 scale;
 
     yz = from->y * to->z;
     zy = from->z * to->y;
+    axis.x = yz - zy;
+
     zx = from->z * to->x;
     xz = from->x * to->z;
+    axis.y = zx - xz;
+
     xy = from->x * to->y;
     yx = from->y * to->x;
-
-    axis.x = yz - zy;
-    axis.y = zx - xz;
     axis.z = xy - yx;
+
     length = vec_length(&axis);
-    if (0.0f == length) {
+    if (length == 0.0f) {
         *out = lbl_807B8A70;
         return;
     }
@@ -124,17 +128,23 @@ void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to) {
     vec_cross(from, &axis, &side_from);
     vec_cross(to, &axis, &side_to);
 
-    out->X.x = side_to.x * side_from.x + axis.x * axis.x + to->x * from->x;
-    out->X.y = side_to.y * side_from.x + axis.y * axis.x + xy;
-    out->X.z = side_to.z * side_from.x + axis.z * axis.x + xz;
+    out->X.x = axis.x * axis.x + side_to.x * side_from.x + to->x * from->x;
 
-    out->Y.x = side_to.x * side_from.y + axis.x * axis.y + yx;
-    out->Y.y = side_to.y * side_from.y + axis.y * axis.y + to->y * from->y;
-    out->Y.z = side_to.z * side_from.y + axis.z * axis.y + yz;
+    axis_xy = axis.y * axis.x;
+    out->X.y = side_to.y * side_from.x + axis_xy + xy;
 
-    out->Z.x = side_to.x * side_from.z + axis.x * axis.z + zx;
-    out->Z.y = side_to.y * side_from.z + axis.y * axis.z + zy;
-    out->Z.z = side_to.z * side_from.z + axis.z * axis.z + to->z * from->z;
+    axis_xz = axis.z * axis.x;
+    out->X.z = side_to.z * side_from.x + axis_xz + xz;
+
+    out->Y.x = side_to.x * side_from.y + axis_xy + yx;
+    out->Y.y = axis.y * axis.y + side_to.y * side_from.y + to->y * from->y;
+
+    axis_yz = axis.z * axis.y;
+    out->Y.z = side_to.z * side_from.y + axis_yz + yz;
+
+    out->Z.x = side_to.x * side_from.z + axis_xz + zx;
+    out->Z.y = side_to.y * side_from.z + axis_yz + zy;
+    out->Z.z = axis.z * axis.z + side_to.z * side_from.z + to->z * from->z;
 }
 
 // Turns the axes of the second direction by the first one

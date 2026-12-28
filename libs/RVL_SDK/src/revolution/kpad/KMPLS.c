@@ -88,6 +88,9 @@ static s32 lbl_807B8A4C[3][3] = {{0x7FFFFF, 0x7FFFFF, 0x7FFFFF},
 
 static KMPLSWork* lbl_808801E8;
 
+static void set_mode(s32 chan, s32 mode);
+void fn_80658F50(s32 chan);
+
 static inline f32 vec_length(Vec* v) {
     f32 length = v->x * v->x + v->y * v->y + v->z * v->z;
 
@@ -146,10 +149,80 @@ void fn_80658DF0(s32 chan) {
     }
 }
 
-// Removed by the linker, inlined in fn_8065AA80. Its place and that it is not static follow from its
-// constants (0.0, 1.0, 360.0 and the conversion of an int, at 0x80888948) between those of fn_80658DF0
-// and fn_80658F50; the name is not proven.
-void set_mode(s32 chan, s32 mode) {
+// Removed by the linker, as KMPLSReset, KMPLSIsEnableZeroPlay and the functions around them below. Reconstructed from
+// the order of the constants: first those of set_mode (0.0, 1.0, 360.0 and the conversion of an int, at 0x80888948),
+// then 0.5, 0.03 and -1.0 (0x80888968, 0x8088896C, 0x80888970), all in front of those of fn_80658F50, and from the
+// missing setup of the work area. The published source of a later version of this library
+// (github.com/robojumper/sdk_2009-12-11, KMPLS.c) has these functions in this order with these constants; the names
+// and bodies follow it and are not proven for this version.
+void KMPLSInit(void* workarea) {
+    s32 chan;
+
+    lbl_808801E8 = workarea;
+    KMPLSInitLimitDamp();
+    lbl_808801E8->callback = NULL;
+
+    chan = WPAD_MAX_CONTROLLERS - 1;
+    do {
+        lbl_808801E8->channels[chan].calibrating = FALSE;
+        lbl_808801E8->channels[chan].aiming_mode = KPADIsEnableAimingMode(chan);
+        lbl_808801E8->channels[chan].sensor_height = KPADGetSensorHeight(chan);
+        fn_80658F50(chan);
+        set_mode(chan, 2);
+        KMPLSReset(chan);
+    } while (--chan >= 0);
+}
+
+BOOL fn_80658F30(void) {
+    return lbl_808801E8 != NULL;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSReset(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    int i;
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    p->zero_play = FALSE;
+    p->zero_drift = TRUE;
+    p->dir_revise = FALSE;
+    p->acc_revise = TRUE;
+    p->dpd_revise = TRUE;
+
+    KMPLSInitZeroPlayParam(chan);
+    KMPLSInitZeroDriftParam(chan);
+    KMPLSInitDirReviseParam(chan);
+    KMPLSInitAccReviseParam(chan);
+    KMPLSInitDpdReviseParam(chan);
+
+    KMPLSSetAngle(chan, 0.0f, 0.0f, 0.0f);
+    KMPLSSetDirection(chan, &lbl_807B8A70);
+    KMPLSSetDirReviseBase(chan, &lbl_807B8A70);
+
+    p->zero.x = p->zero.y = p->zero.z = 0.0f;
+    p->status.mpls = p->speed = p->zero;
+    p->error_x = p->error_y = p->error_z = 0;
+    p->zero_play_effect = p->zero_drift_effect = p->dir_revise_effect = p->acc_revise_effect =
+        p->dpd_revise_effect = 0.0f;
+    p->dir_scale = 1.0f;
+    p->smooth_scale[0] = 1.0f;
+    p->smooth_scale[1] = 1.0f;
+    p->smooth_scale[2] = 1.0f;
+
+    i = HISTORY_SIZE - 1;
+    do {
+        p->history_x[i] = p->history_y[i] = p->history_z[i] = 0;
+    } while (--i >= 0);
+    p->history_index = 0;
+    p->smooth[0] = p->smooth[1] = p->smooth[2] = 0.0;
+    p->fast_scale[0] = 0.0;
+    p->calibrating = FALSE;
+}
+
+// Inlined in fn_8065AA80
+static void set_mode(s32 chan, s32 mode) {
     KMPLSChannel* p = &lbl_808801E8->channels[chan];
 
     if (lbl_808801E8 == NULL) {
@@ -167,43 +240,86 @@ void set_mode(s32 chan, s32 mode) {
         1.0 / (360.0 / lbl_807B8A28[p->mode][2] * lbl_807B8A4C[p->mode][2]);
 }
 
-// Removed by the linker. Reconstructed from the constant 0.5 (0x80888968), which stands between those of set_mode
-// and start_calibration: nothing that is left in the game sets the work area or its damping factor. The
-// name and body are not proven.
-void set_workarea(void* workarea) {
-    KMPLSChannel* p;
-    s32 chan;
-
-    lbl_808801E8 = workarea;
+// Removed by the linker, see KMPLSInit.
+void KMPLSSetAngle(s32 chan, f32 x, f32 y, f32 z) {
     if (lbl_808801E8 == NULL) {
         return;
     }
-    memset(lbl_808801E8, 0, sizeof(KMPLSWork));
-    lbl_808801E8->damping = 0.5f;
-    for (chan = 0; chan < WPAD_MAX_CONTROLLERS; chan++) {
-        p = &lbl_808801E8->channels[chan];
-        p->status.dir = p->old_dir = p->base_dir = lbl_807B8A70;
-    }
+    lbl_808801E8->channels[chan].status.angle.x = x;
+    lbl_808801E8->channels[chan].status.angle.y = y;
+    lbl_808801E8->channels[chan].status.angle.z = z;
 }
 
-BOOL fn_80658F30(void) {
-    return lbl_808801E8 != NULL;
-}
-
-// Removed by the linker, inlined in fn_8065A8B0. Its place and that it is not static follow from its constant
-// (0.03, at 0x8088896C) between those of set_mode and fn_80658F50; the name is not proven.
-void start_calibration(s32 chan) {
-    KMPLSChannel* p = &lbl_808801E8->channels[chan];
-
+// Removed by the linker, see KMPLSInit.
+void KMPLSSetDirection(s32 chan, KPADMPDir* dir) {
     if (lbl_808801E8 == NULL) {
         return;
     }
-    p->calibrating = TRUE;
-    p->calib_radius = 0.03f;
-    restart_zero_drift(chan);
+    lbl_808801E8->channels[chan].status.dir = lbl_808801E8->channels[chan].old_dir = *dir;
 }
 
-// A removed function here used -1.0 (0x80888970); nothing shows what it did.
+// Removed by the linker, see KMPLSInit. Returns the effect of the zero play, or -1 if it is off.
+f32 KMPLSIsEnableZeroPlay(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return -1.0f;
+    }
+    if (lbl_808801E8->channels[chan].zero_play) {
+        return lbl_808801E8->channels[chan].zero_play_effect;
+    }
+    return -1.0f;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitZeroPlayParam(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].zero_play_radius = 0.005f;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitZeroDriftParam(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].zero_drift_radius = 0.01f;
+    lbl_808801E8->channels[chan].zero_drift_count = 200;
+    lbl_808801E8->channels[chan].zero_drift_weight = 0.02f;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitDirReviseParam(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].dir_revise_weight = 0.5f;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSSetDirReviseBase(s32 chan, KPADMPDir* dir) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].base_dir = *dir;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitAccReviseParam(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].acc_revise_weight = 0.03f;
+    lbl_808801E8->channels[chan].acc_revise_range = 0.4f;
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitDpdReviseParam(s32 chan) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->channels[chan].dpd_revise_weight = 0.05f;
+}
+
 // The calc_dpd_scale of KPAD.c
 void fn_80658F50(s32 chan) {
     f32 center_x = 0.0f;
@@ -237,6 +353,14 @@ void fn_80658F50(s32 chan) {
         y -= center_y;
     }
     lbl_808801E8->channels[chan].dpd_scale = length / (x < y ? x : y);
+}
+
+// Removed by the linker, see KMPLSInit.
+void KMPLSInitLimitDamp(void) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->damping = 0.6f;
 }
 
 // Moves one axis closer to the base, only while it already goes there
@@ -914,7 +1038,7 @@ void fn_8065A8B0(s32 chan) {
     p->slow_scale[2] = value / p->slow.rollScale;
 
     p->calib_state = 1;
-    start_calibration(chan);
+    KMPLSStartCalibration(chan);
 }
 
 void fn_8065AA50(s32 chan, KPADUnifiedWpadStatus* buffer,
@@ -952,8 +1076,9 @@ static inline f32 revise_dir(s32 chan) {
 
 // Reads the samples of the MotionPlus for KPADiRead
 void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
-                 KPADStatus* kpad_status, f64 time) {
+                 void* kpad_status, f64 time) {
     KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    KPADStatus* kp = kpad_status;
     s32 mode;
     u32 type;
     u8 mpls_mode;
@@ -996,13 +1121,13 @@ void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
         }
         if (p->acc_revise) {
             p->acc_revise_effect =
-                fn_80659220(chan, &p->status.dir, &kpad_status->acc);
+                fn_80659220(chan, &p->status.dir, &kp->acc);
         } else {
             p->acc_revise_effect = 0.0f;
         }
         if (p->dpd_revise) {
             p->dpd_revise_effect =
-                fn_806594D0(chan, &p->status.dir, kpad_status);
+                fn_806594D0(chan, &p->status.dir, kp);
         } else {
             p->dpd_revise_effect = 0.0f;
         }
@@ -1018,4 +1143,16 @@ void fn_8065AEB0(void (*callback)(s32 chan, KPADMPStatus* status)) {
         return;
     }
     lbl_808801E8->callback = callback;
+}
+
+// Removed by the linker, inlined in fn_8065A8B0. The name and the place follow the published source, see KMPLSInit.
+void KMPLSStartCalibration(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    p->calibrating = TRUE;
+    p->calib_radius = 0.03f;
+    restart_zero_drift(chan);
 }
