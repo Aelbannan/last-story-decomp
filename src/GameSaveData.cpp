@@ -221,8 +221,8 @@ void GameSceneSaveData::LoadMap() {
         }
         if ((mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_SET0) ==
             GameEventScript::MapPartsState::FLAG_SET0) {
-            scene->mMap->SetLocatorVisible(mMapParts[i].mName,
-                                           mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_VALUE0);
+            scene->mMap->SetPartsVisible(mMapParts[i].mName,
+                                         mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_VALUE0);
         }
         if ((mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_SET1) ==
             GameEventScript::MapPartsState::FLAG_SET1) {

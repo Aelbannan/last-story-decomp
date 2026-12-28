@@ -77,7 +77,7 @@ public:
     int IsLoadingSceneMotions();                         // 0x800EBE84, name descriptive: not 0 while the motions are loading
     bool fn_800EE180();
     void UpdateArmsEfp(Arms* arms);                      // 0x800EE5AC, name descriptive: starts or stops the effect of a weapon
-    bool IsTargetable(const CharaTask* target) const;    // 0x800EE640, name descriptive: can the character be a target
+    bool IsActiveFriend(const CharaTask* target) const;  // 0x800EE640, name descriptive: is it able to act, on the same side and in the same AI area
     int fn_800EE794(SkillEffect* effect);                // goes into the area of a magic circle or to a player
     bool IsLimitAttackers();                             // 0x800EEFDC, name descriptive: may the number of its attackers be limited
     void fn_800EE360();                                  // 28 calls

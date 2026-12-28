@@ -535,7 +535,7 @@ void CharaStatus::fn_8012DD70() {
         mOwner->fn_80167640();
     }
     if (CheckCondition(0x40)) {
-        mOwner->EndParalyzed();
+        mOwner->EndStone();
     }
     ClearCondition(0xFFFFFFFF);
     mCondition |= 0x20;
@@ -972,7 +972,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & 0x40) == 0x40 && (mCondition & 0x40) != 0x40) {
-        mOwner->EndParalyzed();
+        mOwner->EndStone();
     } else if ((before & 0x40) != 0x40 && (mCondition & 0x40) == 0x40) {
         if ((immune & 0x40) == 0) {
             if (a != 0) {

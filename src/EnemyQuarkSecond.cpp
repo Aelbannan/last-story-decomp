@@ -536,7 +536,7 @@ void EnemyQuarkSecond::SelectAction() {
         StartAction9();
         break;
     case 2:
-        StartAction14();
+        StartPierce();
         break;
     case 6:
         StartAction7();
@@ -548,7 +548,7 @@ void EnemyQuarkSecond::SelectAction() {
         StartAction8();
         break;
     case 7:
-        StartAction10();
+        StartBurst();
         break;
     case 3:
         StartAction15();
@@ -723,7 +723,7 @@ void EnemyQuarkSecond::UpdateLaser() {
 
 void EnemyQuarkSecond::UpdateShockWave() {
     if (mActionState == 0) {
-        StartJumpTo(1, mCenterPosition + atn::Vector3(0.0f, 0.0f, 1.0f), 90.0f);
+        UpdateJump(1, mCenterPosition + atn::Vector3(0.0f, 0.0f, 1.0f), 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             StartMotion(363, 0, 1.0f);
@@ -853,7 +853,7 @@ void EnemyQuarkSecond::UpdatePierce() {
     }
 }
 
-void EnemyQuarkSecond::StartJumpTo(int isHorizontal, const atn::Vector3& target, float height) {
+void EnemyQuarkSecond::UpdateJump(int isHorizontal, const atn::Vector3& target, float height) {
     float distance;
     if (isHorizontal) {
         distance = (mAttackWay.mTarget - mPosition).GetLengthXZ();
@@ -899,7 +899,7 @@ void EnemyQuarkSecond::StartJumpTo(int isHorizontal, const atn::Vector3& target,
 
 void EnemyQuarkSecond::UpdateHomingSword() {
     if (mActionState == 0) {
-        StartJumpTo(1, mCenterPosition, 90.0f);
+        UpdateJump(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mModel.SetMotion(0, 363, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -979,7 +979,7 @@ void EnemyQuarkSecond::UpdateHomingSword() {
 
 void EnemyQuarkSecond::UpdateBulletRain() {
     if (mActionState == 0) {
-        StartJumpTo(1, mCenterPosition, 90.0f);
+        UpdateJump(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             mModel.SetMotion(0, 363, 0.0f, 0, 0, 0.1f, 1);
@@ -1090,7 +1090,7 @@ void EnemyQuarkSecond::DrawInBullet(Bullet* bullet, const atn::Vector3& position
 
 void EnemyQuarkSecond::UpdateGatheringBurst() {
     if (mActionState == 0) {
-        StartJumpTo(1, mCenterPosition, 90.0f);
+        UpdateJump(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             mModel.SetMotion(0, 320, 0.0f, 1, 0, 0.1f, 1);
@@ -1359,7 +1359,7 @@ void EnemyQuarkSecond::StartAction9() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::StartAction10() {
+void EnemyQuarkSecond::StartBurst() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 14;
@@ -1370,7 +1370,7 @@ void EnemyQuarkSecond::StartAction10() {
     atn::EffectManager::GetInstance()->PlayEfp(mBs072fEfp, &mModel, 1.0f);
 }
 
-void EnemyQuarkSecond::StartAction14() {
+void EnemyQuarkSecond::StartPierce() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 10;

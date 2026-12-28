@@ -283,14 +283,14 @@ int MapLift::ScriptTrigger(ScriptParam* param) {
     if (mState < 0 || mState > 12) {
         mState = 0;
     }
-    SetState(mState);
+    SetMotionPosition(mState);
     return mState;
 }
 
 void MapLift::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
-    SetState(state);
+    SetMotionPosition(state);
 }
 
 void MapLift::MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos) {
@@ -312,7 +312,7 @@ void MapLift::MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos) {
     }
 }
 
-void MapLift::SetState(int state) {
+void MapLift::SetMotionPosition(int state) {
     switch (state) {
     case 0:
     case 1:

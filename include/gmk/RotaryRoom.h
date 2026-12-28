@@ -61,7 +61,7 @@ public:
     void ListUnits();              // 0x80424AD4, name descriptive: collects mUnits
     void TurnUnits(float rate);    // 0x80424FB4, name descriptive: turns mUnits
     void SelectRoomArea();         // 0x80425498, name descriptive: selects the area of the state
-    void StartMapGimmicks(int start);  // 0x80425878, name descriptive: starts or stops the effects of the map
+    void SetMapEffects(int start);  // 0x80425878, name descriptive: starts or stops the effects of the map
 
 private:
     void UpdateColli();  // inlined in Query and LoopExecute, the name is descriptive

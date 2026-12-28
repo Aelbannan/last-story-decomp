@@ -305,9 +305,9 @@ public:
     void StartRollBack(int immediate, int reset, float speed);                           // 0x8037EF30
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
-    void MoveTo(const atn::Vector3& position);       // 0x8037F690, name descriptive: moves the camera to a position, the target follows
+    void TurnTo(const atn::Vector3& position);       // 0x8037F690, name descriptive: turns the target of the camera to a position
     void fn_8037F6D8(const atn::Vector3& position);  // the same with mTurnOnly
-    void ChangeMovePosition(const atn::Vector3& position);  // 0x8037F724, name descriptive: changes the position of the movement
+    void ChangeTurnTarget(const atn::Vector3& position);  // 0x8037F724, name descriptive: changes mTurnTarget during the turn
     void Update();                                   // 0x8037F744
     void UpdateDefault(const CharaTask* player);     // 0x8037F9AC, name descriptive: default, chase, 16, 17
 
@@ -334,7 +334,7 @@ public:
     void UpdateMode15(const CharaTask* player);  // 0x8038952C, name descriptive: 15
     void UpdateFixProgram(const CharaTask* player);  // 0x80389678, name descriptive: 18, 19
     void UpdateMode20(const CharaTask* player);  // 0x803897EC, name descriptive: 20
-    // First frame of a mode (table at 0x8074E018).
+    // Change into a mode, called each frame until mPrevMode is mMode (table at 0x8074E018).
     void StartDefault(const CharaTask* player);  // 0x80389A00, name descriptive: DEFAULT, 16, 17
     void StartChaseRear(const CharaTask* player);  // 0x8038A1B8, name descriptive: CHASE_REAR
     void StartChase(const CharaTask* player);   // 0x8038A1D8, name descriptive: CHASE
@@ -466,7 +466,7 @@ public:
     int mModeFrame;                    // +0x808
     BackupParam mBackupParam;          // +0x80C
     CharaTask* mTarget;                // +0x834, character that the camera looks at
-    int mIsTurning;                    // +0x838, 1 = move from the values below (0x8037F690)
+    int mIsTurning;                    // +0x838, 1 = turn with the values below (0x8037F690)
     int mTurnFrame;                    // +0x83C
     atn::Vector3 mTurnTarget;          // +0x840
     atn::Vector3 mTurnStartTarget;     // +0x84C, target of mCamera when 0x8037F690 was called

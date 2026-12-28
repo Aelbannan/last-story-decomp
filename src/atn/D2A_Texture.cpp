@@ -43,7 +43,7 @@ D2A_Texture::~D2A_Texture() {
 }
 
 void D2A_Texture::AddVariables() {
-    AddParts();
+    AddCommonVariables();
     if (mData == 0) {
         return;
     }

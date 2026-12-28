@@ -833,7 +833,7 @@ void Em202ForestSpider::StartSwallow() {
     }
     GameTask::instance_->SetLocalFlag(121, id);
     if (mCaughtChara->mType == 0) {
-        GameTask::instance_->StartPause();
+        GameTask::instance_->RequestGameOver();
     }
 }
 

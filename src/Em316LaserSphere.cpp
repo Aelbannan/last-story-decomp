@@ -425,7 +425,7 @@ void Em316LaserSphere::TurnToTarget() {
 PlayerTask* Em316LaserSphere::FindAttackingPlayer() {
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (IsAttackedByPlayer(player)) {
-            StartMoveToPlayer(player);
+            StartMoveAside(player);
             return player;
         }
     }
@@ -699,7 +699,7 @@ inline int Em316LaserSphere::GetTurnSide(CharaTask* chara) {
     return atn::NormalizeAngle(charaAngle - targetAngle) > 0.0f ? 1 : -1;
 }
 
-void Em316LaserSphere::StartMoveToPlayer(PlayerTask* player) {
+void Em316LaserSphere::StartMoveAside(PlayerTask* player) {
     ClearCounter();
     mActionMode = 10;
     SetControlMode(3);

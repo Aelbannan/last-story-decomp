@@ -88,7 +88,7 @@ public:
     MapPartsBase* FindParts(int type, const char* fileName);                          // 0x804A06B4, name descriptive
     MapPartsBase* FindParts(int type, unsigned int nameCrc);                          // 0x804A0BCC, name descriptive
     void SetPartsVisible(const char* name, int visible);                              // 0x804A0E18, name descriptive
-    void SetLocatorVisible(unsigned int nameCrc, int visible);                        // 0x804A0E90, name descriptive
+    void SetPartsVisible(unsigned int nameCrc, int visible);                          // 0x804A0E90, name descriptive: the same by the CRC of the name
     void ChangeArea(MapPartsArea* area);                                              // 0x804A0EFC, name descriptive
     void ChangeArea(int index, float blend, float speed);                             // 0x804A0F58, name descriptive
     bool IsAreaBlendEnd() const { return mAreaBlend >= 1.0f; }  // inlined in 0x805363F8, the name is descriptive

@@ -288,7 +288,7 @@ public:
     bool IsCameraOnHiddenSphere();  // 0x803AC708, name descriptive: does the camera point at a sphere with a hidden page
     // 0x803AC978, name descriptive: has the character a page that the camera can start
     bool HasLookPage(const CharaTask* chara);
-    void EndStoppedEvent();              // 0x803ACD08, name descriptive: stops the event
+    void EndStoppedEvent();              // 0x803ACD08, name descriptive: ends the event that is stopped
     // Does the sphere touch the box or the event sphere with this index; with linked also those that belong to it.
     bool IsTouchingBox(int index, const atn::Sphere& sphere, int linked);  // 0x803ACE18, name descriptive
     bool IsTouchingSphere(int index, const atn::Sphere& sphere, int linked);  // 0x803ACF88, name descriptive

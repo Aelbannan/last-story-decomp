@@ -70,7 +70,7 @@ public:
     void WarpToRandomPoint(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function);
     // 0x80016C10, name descriptive: number of a random MovePoint, one of the area if that is not 0; -1 without one
     int GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function);
-    void ClearTargets();  // 0x80016FB4, name descriptive: drops all targets
+    void ClearTargets();  // 0x80016FB4, name descriptive: drops all targets, mTeam is 0 for players, 1 for enemies
     void fn_80017060();  // 0x80017060
 
     int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character

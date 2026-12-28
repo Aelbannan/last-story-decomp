@@ -68,7 +68,7 @@ public:
     void UpdateSwordAttack();                      // 0x8033D750, name descriptive: attack with the sword
     void UpdateBurst();                            // 0x8033DB8C, name descriptive: burst
     void UpdatePierce();                           // 0x8033E058, name descriptive: pierce
-    void StartJumpTo(int isHorizontal, const atn::Vector3& target, float height);  // 0x8033E8D4, name descriptive: jumps to a position
+    void UpdateJump(int isHorizontal, const atn::Vector3& target, float height);  // 0x8033E8D4, name descriptive: a frame of the jump to mAttackWay.mTarget
     void UpdateHomingSword();                      // 0x8033EF90, name descriptive: homing swords
     void UpdateBulletRain();                       // 0x8033F7FC, name descriptive: rain of bullets
     void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive: draws a bullet in
@@ -83,8 +83,8 @@ public:
     void StartAction7();  // 0x8034228C, name descriptive
     void StartAction8();  // 0x80342674, name descriptive
     void StartAction9();  // 0x80342BC8, name descriptive
-    void StartAction10();  // 0x80342FB4, name descriptive
-    void StartAction14();  // 0x8034315C, name descriptive
+    void StartBurst();  // 0x80342FB4, name descriptive: starts action 14
+    void StartPierce();  // 0x8034315C, name descriptive: starts action 10
     void StartAction15();  // 0x803435B8, name descriptive
     void StartAction16();  // 0x80343B0C, name descriptive
     void StartAction11();  // 0x80344060, name descriptive

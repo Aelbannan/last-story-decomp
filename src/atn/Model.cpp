@@ -1136,9 +1136,9 @@ Material* ModelBase::FindMaterialByCrc(unsigned int crc) const {
     return 0;
 }
 
-void ModelBase::SetAlpha(float alpha) {
+void ModelBase::SetReflectivity(float rate) {
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        mMaterialSet.mMaterials[i]->mReflectivity = 255.0f * alpha;
+        mMaterialSet.mMaterials[i]->mReflectivity = 255.0f * rate;
     }
 }
 

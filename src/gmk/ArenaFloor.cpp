@@ -122,7 +122,7 @@ void ArenaFloor::LoopExecute() {
                 mMoveFrame = mMoveTime;
                 ScriptParam param(4);
                 ScriptTrigger(&param);
-                StartMapGimmicks(1);
+                SetMapEffects(1);
             }
         } else {
             mMoveFrame -= step;
@@ -159,7 +159,7 @@ void ArenaFloor::MovePieces(float rate) {
     }
 }
 
-void ArenaFloor::StartMapGimmicks(int start) {
+void ArenaFloor::SetMapEffects(int start) {
     if (start != 0) {
         MapPartsBase* part = mMapTask->mParts;
         while (part != 0) {
@@ -224,17 +224,17 @@ int ArenaFloor::ScriptTrigger(ScriptParam* param) {
     case 3:
         mMoveFrame = 0.0f;
         MovePieces(1.0f);
-        StartMapGimmicks(0);
+        SetMapEffects(0);
         break;
     case 4:
         mMoveFrame = mMoveTime;
         MovePieces(0.0f);
-        StartMapGimmicks(1);
+        SetMapEffects(1);
         break;
     case 5:
         mMoveFrame = mMoveTime;
         MovePieces(0.0f);
-        StartMapGimmicks(0);
+        SetMapEffects(0);
         break;
     }
     return mState;

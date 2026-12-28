@@ -4160,7 +4160,7 @@ int AI_fr_buffer_pick01::State06() {
         if (skill == 4) {
             return Change(4);
         }
-        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+        if (IsInSlotRange(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
             if (HasEnoughMp(gScriptInput.mSelf, 0)) {
                 Order(7, 0, gScriptOutput.mChara[1]);
                 gScriptOutput.mChanged = 1;
@@ -4443,7 +4443,7 @@ int AI_fr_magic_pick02::State06() {
         if (skill == 4) {
             return Change(4);
         }
-        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+        if (IsInSlotRange(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
             if (HasEnoughMp(gScriptInput.mSelf, 0)) {
                 Order(7, 1, gScriptOutput.mChara[1]);
                 return Change(9);
@@ -5910,7 +5910,7 @@ int AI_magic_cure01::State09() {
 
 int AI_magic_cure01::State06() {
     if (CanCharaAct(gScriptOutput.mChara[1])) {
-        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+        if (IsInSlotRange(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
             if (HasEnoughMp(gScriptInput.mSelf, 0)) {
                 Order(7, 0, gScriptOutput.mChara[1]);
                 gScriptOutput.mChanged = 1;

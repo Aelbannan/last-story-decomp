@@ -319,7 +319,7 @@ void ShopUpGrade::Draw() {
         DrawItemPage();
         break;
     case 8:
-        DrawConfirmPage();
+        DrawUpgradePage();
         break;
     case 5:
         fn_80580584();
@@ -718,7 +718,7 @@ void ShopUpGrade::DrawItemPage() {
     }
 }
 
-void ShopUpGrade::DrawConfirmPage() {
+void ShopUpGrade::DrawUpgradePage() {
     char name[64];
 
     int showItems = 0;

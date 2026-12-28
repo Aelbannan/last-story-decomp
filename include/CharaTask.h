@@ -372,7 +372,7 @@ public:
     void ChangeChantSkill(const db::Skill* skill, CharaTask* target);  // 0x80160170, name descriptive: changes the skill of ControlChant
     void StartAttractHate(const AttractHateParam& param);           // 0x80164B00, name descriptive: starts to draw the hate
     void ReactToAttractHate(CharaTask* chara);                      // 0x80165284, name descriptive: reacts to a character that draws the hate
-    void EndParalyzed();                                            // 0x80166544, name descriptive: ends condition 6
+    void EndStone();                                                // 0x80166544, name descriptive: ends condition 0x40, stone
     // Inlined; without it 0x80167038 and 0x80167640 are too long to be inlined in 0x8014C540. The name is descriptive.
     void fn_80167038();                                             // ends condition 0x100
     void fn_80167640();                                             // ends condition 0x10000
@@ -384,7 +384,7 @@ public:
     int GetRestChantTime() const;                                   // 0x8016DAB0, name descriptive: frames that the chant still takes
     void SetPlayerTarget(CharaTask* chara, int silent);             // 0x8016DC14, name descriptive: sets the target of the player
     void SetType(int type);                                         // 0x8016DF3C, name descriptive: sets the type
-    void SetBodyVisible(int visible);                               // 0x8016E5F0, name descriptive: shows or hides it, the weapons stay hidden
+    void SetBodyVisible(int visible);                               // 0x8016E5F0, name descriptive: shows or hides it, hiding stops the effects
     float GetConditionMotionSpeed() const;                          // 0x8016E864, name descriptive: speed of the motions
     bool HasLowWallInFront();                                       // 0x8016F67C, name descriptive: is there a low wall in front of it
     void MoveToMovePoint(int id, int flags);                        // 0x8016F824, name descriptive: goes to a point of GameScene::mMovePointList
@@ -411,8 +411,8 @@ public:
     void StartSwim();                                               // 0x8017A504, name descriptive: starts to swim
     void SetAttractState(int enable);                               // 0x8017A5D8, name descriptive: starts or ends condition 0x800
     bool fn_8017A9A8() const;                                       // does the enemy use the AI for the attract state
-    void AddUsedTextures(atn::SimpleVector<unsigned int>& files,
-                         atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures);  // 0x8017AD44, name descriptive: adds the files (CRC of the name) and the textures of the character
+    void AddUsedFiles(atn::SimpleVector<unsigned int>& files,
+                      atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures);  // 0x8017AD44, name descriptive: adds the files (CRC of the name) and the textures of the character
     void fn_8017B1C4(const atn::SimpleVector<int>& points);         // sets mPathPoints
     void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mUnk12AB_02
     atn::Vector3 GetNearestViewRayPoint() const;                    // 0x8017C9AC, name descriptive: point on the view ray of the camera nearest to the character
@@ -518,7 +518,7 @@ public:
     atn::Vector3 fn_80158E1C();                          // slot 4 of mControl, (0, 0, 1) without one
     void ResetToDropDown();                              // 0x8016034C, name descriptive: as fn_8016DA4C, then StartDropDown
     void UpdateAttractHate();                            // 0x80164D24, name descriptive: counts the timers of mAttractHateParam down
-    int GetAttractHateTime() const;                      // 0x80164EF4, name descriptive: rest of the time of the attracted hate
+    int GetAttractHateTime() const;                      // 0x80164EF4, name descriptive: time that has passed since the hate is drawn
     void fn_80166760();                                  // starts the timer mStoneTime
     // Each forwards to the effect function of BattleTask, mostly with mModel as key and as model.
     void fn_80168170();
@@ -538,8 +538,8 @@ public:
     bool fn_8016D3F8() const;                            // mode 6, 0x63, or 0x27 with motion 0x8E
     bool CanAct() const;                                 // 0x8016DCD4, name descriptive: can it act
     bool IsNormalMode(int a) const;                      // 0x8016DDB0, name descriptive: is it in its normal mode; a leaves out CanAct
-    void SetArmsVisible(int visible, int stop);  // 0x8016E71C, name descriptive
-    void SetProtectorVisible(int stop);  // 0x8016E800, name descriptive
+    void SetArmsEffects(int visible, int stop);  // 0x8016E71C, name descriptive: starts or stops the effects of the equipment
+    void StopProtectorEffects(int stop);  // 0x8016E800, name descriptive: stops the effects of mProtectorParts
     bool IsSameSideType(int type) const;  // 0x8016F368, name descriptive: is that type on the same side
     // mAttackers: the characters that attack this one.
     bool HasAttacker(const CharaTask* chara) const;  // 0x8016F4D8, name descriptive: is it in the list

@@ -408,7 +408,7 @@ void SetScriptFlag(CharaTask* chara, int bit) {
     }
 }
 
-int IsTooFarForSlot(const CharaTask* chara, int slot, const CharaTask* target) {
+int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target) {
     int result = 1;
     if (chara != 0 && target != 0 && slot < 4) {
         float distance = (target->mPosition - chara->mPosition).GetLength();

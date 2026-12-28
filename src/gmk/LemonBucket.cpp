@@ -117,7 +117,7 @@ void LemonBucket::LoopExecute() {
         }
         UpdateAnime();
         if (mIsScattered == 0 && mModelAfter.GetMotionFrame(0) >= mScatterFrame) {
-            CreateLemon();
+            ScatterLemons();
         } else if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
             ScriptParam param(4);
             ScriptTrigger(&param);
@@ -128,7 +128,7 @@ void LemonBucket::LoopExecute() {
     }
 }
 
-void LemonBucket::CreateLemon() {
+void LemonBucket::ScatterLemons() {
     if (mIsScattered != 0) {
         return;
     }
@@ -264,7 +264,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        CreateLemon();
+        ScatterLemons();
         break;
     }
     return mState;

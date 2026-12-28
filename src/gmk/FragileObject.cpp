@@ -111,7 +111,7 @@ inline void FragileObject::LightMapBlend::Update() {
         isChanged = true;
     }
     if (isChanged) {
-        mModel->SetAlpha(1.0f - static_cast<float>(mTimer) / static_cast<float>(mDuration));
+        mModel->SetReflectivity(1.0f - static_cast<float>(mTimer) / static_cast<float>(mDuration));
     }
 }
 

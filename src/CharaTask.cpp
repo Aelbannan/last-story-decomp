@@ -4384,7 +4384,7 @@ void CharaTask::DrawRegister() {
         return;
     }
     if (mSurrounded && BattleTask::instance_ != 0) {
-        BattleTask::instance_->SetStunEffect(this);
+        BattleTask::instance_->SetSurroundEffect(this);
     }
     if (gManager2 == 0 || gManager2->IsUnkA()) {
         if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
@@ -6025,7 +6025,7 @@ void CharaTask::ClearConditionEffect() {
     }
     fn_80168048();
     fn_80168190();
-    EndParalyzed();
+    EndStone();
     EndBetobeto();
     fn_80168E60();
 }
@@ -7432,7 +7432,7 @@ void CharaTask::StartStone(int a) {
 }
 
 // 0x80166544
-void CharaTask::EndParalyzed() {
+void CharaTask::EndStone() {
     if (mActionMode == 3) {
         mActionMode = 0;
         SetControlMode(mPrevCtrlMode);
@@ -8012,7 +8012,7 @@ void CharaTask::SetVisible(int visible) {
         if (mSubArms != 0) {
             mSubArms->StopEfp(1);
         }
-        SetProtectorVisible(0);
+        StopProtectorEffects(0);
         if (mCurseEffectPlaying) {
             mCurseEffectPlaying = 0;
             BattleTask::instance_->fn_80107CA8(this, 0);
@@ -8028,12 +8028,12 @@ void CharaTask::SetBodyVisible(int visible) {
     } else {
         mUnk54C |= 8;
         StopModelEfp(0);
-        SetArmsVisible(visible, 1);
+        SetArmsEffects(visible, 1);
     }
 }
 
 // 0x8016E71C
-void CharaTask::SetArmsVisible(int visible, int stop) {
+void CharaTask::SetArmsEffects(int visible, int stop) {
     if (visible) {
         if (mMainArms != 0 && mMainArms->IsEffectActive(this)) {
             mMainArms->PlayEfp();
@@ -8045,7 +8045,7 @@ void CharaTask::SetArmsVisible(int visible, int stop) {
         if (mSubArms != 0) {
             mSubArms->StopEfp(stop);
         }
-        SetProtectorVisible(0);
+        StopProtectorEffects(0);
         if (mCurseEffectPlaying) {
             mCurseEffectPlaying = 0;
             BattleTask::instance_->fn_80107CA8(this, 0);
@@ -8054,7 +8054,7 @@ void CharaTask::SetArmsVisible(int visible, int stop) {
 }
 
 // 0x8016E800
-void CharaTask::SetProtectorVisible(int stop) {
+void CharaTask::StopProtectorEffects(int stop) {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0) {
@@ -8346,7 +8346,7 @@ int CharaTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& 
             return 0;
         }
     }
-    return GameTask::instance_->OpenDoor(position, direction, this);
+    return GameTask::instance_->UseFrontObject(position, direction, this);
 }
 
 // 0x801720AC
@@ -9885,8 +9885,8 @@ void CharaTask::fn_8017AC44(int clear) {
 }
 
 // 0x8017AD44
-void CharaTask::AddUsedTextures(atn::SimpleVector<unsigned int>& files,
-                                atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) {
+void CharaTask::AddUsedFiles(atn::SimpleVector<unsigned int>& files,
+                             atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) {
     mModel.GetFileCrcs(files, textures);
     for (unsigned int i = 0; i < mArms.size(); i++) {
         mArms[i]->mModel.GetFileCrcs(files, textures);

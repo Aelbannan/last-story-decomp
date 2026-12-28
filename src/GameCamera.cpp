@@ -520,7 +520,7 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
 }
 
 // 0x8037F690
-void GameCamera::MoveTo(const atn::Vector3& position) {
+void GameCamera::TurnTo(const atn::Vector3& position) {
     mIsTurning = 1;
     mTurnFrame = 0;
     mTurnTarget = position;
@@ -541,7 +541,7 @@ void GameCamera::fn_8037F6D8(const atn::Vector3& position) {
 }
 
 // 0x8037F724
-void GameCamera::ChangeMovePosition(const atn::Vector3& position) {
+void GameCamera::ChangeTurnTarget(const atn::Vector3& position) {
     mTurnTarget = position;
     mTurnChara = 0;
 }

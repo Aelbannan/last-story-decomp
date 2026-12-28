@@ -941,18 +941,18 @@ void GameTask::LoopExecute() {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (charaId == player->mCharaId) {
-                                player->AddUsedTextures(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
+                                player->AddUsedFiles(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
                             }
                         }
                         for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
                             if (charaId == npc->mCharaId) {
-                                npc->AddUsedTextures(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
+                                npc->AddUsedFiles(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
                             }
                         }
                         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0;
                              enemy = enemy->GetNext()) {
                             if (charaId == enemy->mCharaId) {
-                                enemy->AddUsedTextures(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
+                                enemy->AddUsedFiles(mNextSceneInfo.mSharedFiles, mNextSceneInfo.mSharedTextures);
                             }
                         }
                     }
@@ -1039,7 +1039,7 @@ void GameTask::LoopExecute() {
             }
             EnemyManager::instance_->DeleteAll();
             NpcManager::instance_->DeleteOtherNpcs();
-            mScene->StopEvent();
+            mScene->EndStoppedEvent();
             if (Event::Manager::s_Instance != 0) {
                 Event::Manager::s_Instance->DeleteSequences();
                 Event::Manager::s_Instance->RestoreBackup(0, 0);
@@ -2335,7 +2335,7 @@ int GameTask::fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara) {
 }
 
 // 0x8036DBC0
-int GameTask::OpenDoor(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara) {
+int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara) {
     if (mScene == 0) {
         return 0;
     }
@@ -3363,7 +3363,7 @@ bool GameTask::IsFadeFinished() const {
 }
 
 // 0x80370C6C
-void GameTask::StartPause() {
+void GameTask::RequestGameOver() {
     if (mScene->GetMap()->mType == 3 || mScene->GetMap()->mType == 4) {
         return;
     }

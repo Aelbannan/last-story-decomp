@@ -56,7 +56,7 @@ public:
     void Update();              // 0x800A5554, name descriptive: once per frame, calls WiiPad::Update
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
-    int Release(Port port, Key key) const;  // 0x800A5584, name descriptive, one of the other states of the key
+    int Release(Port port, Key key) const;  // 0x800A5584, name descriptive: up since this frame
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating
     int On(Port port, Key key) const;      // 0x800A55D4, held
     int Off(Port port, Key key) const;  // 0x800A55FC, name descriptive, not held

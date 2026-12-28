@@ -178,7 +178,7 @@ public:
     int FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
                          const atn::Vector3* move);  // 0x8036DB24, name descriptive: move is not used
     int fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara);
-    int OpenDoor(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // 0x8036DBC0, name descriptive: opens a door in front of chara
+    int UseFrontObject(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // 0x8036DBC0, name descriptive: an interaction, else a door in front of chara
     PlayerTask* FindFrontFriend();        // 0x8036DDD4, name descriptive: friend in front of the player, or 0
     GimmickCommon* FindUsableGimmick() const;  // 0x8036E098, name descriptive: gimmick that the player can use, or 0
     bool CanOpenMenu();                   // 0x8036E170, name descriptive: can a menu be opened
@@ -205,7 +205,7 @@ public:
     void StartFadeColor(int color, int duration, int start, float depth);  // 0x80370B78, name descriptive: fades to a color
     void StartFadeIn(int duration, int start, float depth);  // 0x80370BD0, name descriptive: fades in again
     bool IsFadeFinished() const;          // 0x80370C2C, name descriptive: is the fade finished
-    void StartPause();                    // 0x80370C6C, name descriptive: starts to pause the game, except in the areas 3 and 4
+    void RequestGameOver();               // 0x80370C6C, name descriptive: asks for the game over, except in the areas 3 and 4
     void StartGameOver();                 // 0x80370CD0, name descriptive: starts the GameOverTask
     void ContinueGame(int retry, GameSaveData* saveData, int arg3);  // 0x80370F8C, name descriptive: continues after a game over
     void ChangeMapAfterArena();           // 0x80371164, name descriptive: changes to the map after an arena
@@ -216,8 +216,8 @@ public:
     void StartMpResultCamera(CharaTask* chara);  // the same after a network battle, with the players of the other side
     void fn_803727DC();                   // ends the display of the members
     void StartReplay();                   // 0x803731E8, name descriptive: starts the view of the battlefield
-    void EndReplay();                     // 0x803737C0, name descriptive: ends the view of the battlefield
-    void UpdateReplay();                  // 0x80373AE8, name descriptive: its update
+    void EndReplay();                     // 0x803737C0, name descriptive: ends the replay
+    void UpdateReplay();                  // 0x80373AE8, name descriptive: moves the replay on
     void ForceReplay();                   // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
     void fn_80373FC4();
     void fn_803743AC();                   // ends the view of the battlefield at once

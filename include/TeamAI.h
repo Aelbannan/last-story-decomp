@@ -196,7 +196,7 @@ public:
     void ExecuteAimGimmick(AimGimmickCommand& command);
     void ExecAimCharaCommand(AimCharaCommand& command);  // 0x805B1E60, name descriptive
     void ExecSetInfoCommand(InfoCommand& command);  // 0x805B202C, name descriptive
-    void ExecCheckInfoCommand(InfoCommand& command);  // 0x805B2290, name descriptive
+    void ExecGetInfoCommand(InfoCommand& command);  // 0x805B2290, name descriptive: stores a value of the team in a flag
     void ExecCommands();                        // 0x805B2564, name descriptive: every frame
     void UpdateHate();                          // 0x805B27A4, name descriptive: what the members think of the characters of the other teams
 

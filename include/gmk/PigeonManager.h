@@ -30,7 +30,7 @@ public:
         void UpdateWait();                        // 0x804050C0, name descriptive: STATE_WAIT
         void UpdateWalk();                        // 0x804052EC, name descriptive: STATE_WALK
         void UpdateFly();                         // 0x804058A4, name descriptive: STATE_FLY
-        void ReactToChara(const CharaTask* chara);  // 0x80405A14, name descriptive: reacts to the character
+        void RunAway(const CharaTask* chara);  // 0x80405A14, name descriptive: flees if the character is near
         // The next ones are inlined, the names are descriptive.
         bool Place();
         void UpdateDirection();

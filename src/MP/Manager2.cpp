@@ -1452,7 +1452,7 @@ void Manager2::LoopExecute() {
     case 19:
         atn::Loader::Order()->SetNowLoading(0);
         RemoveLeftPlayers();
-        if (!IsGameTaskReady()) {
+        if (!IsGameTaskLoading()) {
             PlayerInfo* own = GetMyPlayerInfo();
             if (own != 0) {
                 own->mChara = PlayerManager::Order()->GetLeader();
@@ -3445,7 +3445,7 @@ void Manager2::InitSlots() {
 }
 
 // Whether something is still loading.
-int Manager2::IsGameTaskReady() {
+int Manager2::IsGameTaskLoading() {
     if (mGameTask->IsQueriedTask() && !mUnk96B4.IsLoading() && !mUnk96C0.IsLoading()) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers[i].mChara != 0 && !mPlayers[i].mChara->IsQueriedTask()) {

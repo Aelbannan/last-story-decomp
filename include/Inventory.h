@@ -159,7 +159,7 @@ public:
     static int GetItemMessage(wchar_t* text, int id, int num, int showName);  // 0x80444CF8, name descriptive: message for a found item
     static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
     unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db::TreasureBoxParam::CalcPatternIndex
-    void UseDoping(const db::Item* item, int no);  // 0x804490E0, name descriptive: uses a learned item on member no
+    void UseDoping(const db::Item* item, int no);  // 0x804490E0, name descriptive: uses a doping item on member no
     // 0x804491F4: calculates two rewards from a level. rate multiplies both, base is added to the first. The names
     // are descriptive.
     static void CalcReward(int& first, int& second, int level, int num, int base, float rate);

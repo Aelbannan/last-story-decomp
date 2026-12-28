@@ -58,7 +58,7 @@ private:
     void UpdateItemList();                                    // 0x8058CA48, name descriptive: state 7, choice of the item
     void UpdateLoading();                                     // 0x8058CF64, name descriptive: state 8, loads the new equipment
     void DrawItemPage();                                      // 0x8058D170, name descriptive: draws state 7
-    void DrawConfirmPage();                                   // 0x8058D45C, name descriptive: draws state 8
+    void DrawUpgradePage();                                   // 0x8058D45C, name descriptive: draws state 8, the effect of the upgrade
     void DrawTopMenu();                                       // 0x8058D6DC, name descriptive: draws the states 2 and 3
     int CheckUpGrade(Entry* entry);  // 0x8058D7FC, name descriptive: message why it is not possible, or 0
     // Makes an extra item of the item and adds it; inlined in 0x8058D998, the name is descriptive.

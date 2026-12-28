@@ -718,7 +718,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light);
 void fn_80073A6C(TevState& state, int flags);
 void fn_800742C8(TevState& state, int flags);
 void fn_800748D8(TevState& state, int flags);
-void AddPetrifyStages(TevState& state, const TextureProjectEffect* projection, int flags);  // 0x80074B24, name descriptive
+void AddProjectionStages(TevState& state, const TextureProjectEffect* projection, int flags);  // 0x80074B24, name descriptive
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
     : mFixedCoords(fixedCoords), mTexMapNum(0), mModelCoordNum(0), mCalcCoordNum(0),
@@ -1164,7 +1164,7 @@ void fn_800748D8(TevState& state, int flags) {
 }
 
 // 0x80074B24: mixes the result with a projected texture, the one of petrified characters if there is no other.
-void AddPetrifyStages(TevState& state, const TextureProjectEffect* projection, int flags) {
+void AddProjectionStages(TevState& state, const TextureProjectEffect* projection, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
@@ -1365,7 +1365,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     if (flags & ~1) {
         if (projection != 0 && (flags & 0x20)) {
             if (state.CanAdd(TEV_EFFECT_PROJECTION)) {
-                AddPetrifyStages(state, projection, mMaterialFlags);
+                AddProjectionStages(state, projection, mMaterialFlags);
             } else {
                 mMaterialFlags &= ~0x20;
             }

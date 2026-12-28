@@ -744,10 +744,10 @@ MapPartsBase* MapTask::FindParts(int type, unsigned int nameCrc) {
 }
 
 void MapTask::SetPartsVisible(const char* name, int visible) {
-    SetLocatorVisible(atn::crc32(name), visible);
+    SetPartsVisible(atn::crc32(name), visible);
 }
 
-void MapTask::SetLocatorVisible(unsigned int nameCrc, int visible) {
+void MapTask::SetPartsVisible(unsigned int nameCrc, int visible) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         part->SetVisibleByName(nameCrc, visible);
     }

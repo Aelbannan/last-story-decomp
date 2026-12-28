@@ -55,7 +55,7 @@ public:
     void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0
     void StartLaser();   // 0x80319C90, name descriptive: starts mode 9
     void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
-    void StartMoveToPlayer(PlayerTask* player);  // 0x8031A670, name descriptive: starts mode 7 to a place beside the target
+    void StartMoveAside(PlayerTask* player);  // 0x8031A670, name descriptive: starts mode 7 to a place beside the target, away from player
     void ClearCounter();
     void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
     void StartMove();                                           // mode 7

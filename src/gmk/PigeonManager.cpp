@@ -157,7 +157,7 @@ void PigeonManager::Unit::UpdateWait() {
             break;
         }
     }
-    ReactToChara(PlayerManager::instance_->GetCharaTop());
+    RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mMotionStarted = false;
         if (rand() % 2 == 0) {
@@ -201,7 +201,7 @@ void PigeonManager::Unit::UpdateWalk() {
             mPosition = mPrevPosition;
         }
     }
-    ReactToChara(PlayerManager::instance_->GetCharaTop());
+    RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mMotionStarted = false;
         if (rand() % 2 == 0) {
@@ -252,7 +252,7 @@ void PigeonManager::Unit::UpdateFly() {
     mPosition = position;
 }
 
-void PigeonManager::Unit::ReactToChara(const CharaTask* chara) {
+void PigeonManager::Unit::RunAway(const CharaTask* chara) {
     atn::Vector3 difference = mPosition - chara->mPosition;
     float sqLen = difference.GetSquareLength();
     if (sqLen < 15.0f * 15.0f) {

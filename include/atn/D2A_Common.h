@@ -50,9 +50,9 @@ public:
     void Noop();
     // 0x801ED928, name descriptive: placement and color of the part on the screen, with those of its parents
     void CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
-    // Adds the parts of this object to the lists of mData; called by the AddVariables overrides. The name is
+    // Adds the variables of this part to those of mData; called by the AddVariables overrides. The name is
     // descriptive.
-    void AddParts();  // 0x801EC784
+    void AddCommonVariables();  // 0x801EC784
 
     unsigned int GetCrc() const { return mField04; }  // inlined in 0x804A660C, name descriptive
 

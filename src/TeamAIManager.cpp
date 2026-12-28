@@ -236,7 +236,7 @@ void TeamAIManager::AddFlagCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::AddJoinCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::JoinTeam(const gs::ScriptCommand* command) {
     const Com030* com = static_cast<const Com030*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -313,7 +313,7 @@ void TeamAIManager::AddAimCharaCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::AddSetInfoCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::ExecSetInfoCommand(const gs::ScriptCommand* command) {
     const Com036* com = static_cast<const Com036*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {

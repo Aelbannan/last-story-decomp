@@ -2588,7 +2588,7 @@ void GameScene::ApplyFreezeParams() {
     mComEvFreezeParams.clear();
 }
 
-void GameScene::StopEvent() {
+void GameScene::EndStoppedEvent() {
     if (mEventScript != 0) {
         mEventScript->EndStoppedEvent();
     }

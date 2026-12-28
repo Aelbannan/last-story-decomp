@@ -686,7 +686,7 @@ void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
 }
 
 // 0x805B2290
-void TeamAI::ExecCheckInfoCommand(InfoCommand& command) {
+void TeamAI::ExecGetInfoCommand(InfoCommand& command) {
     int value;
     switch (command.mInfo) {
         case 0:
@@ -743,7 +743,7 @@ void TeamAI::ExecCommands() {
                 ExecSetInfoCommand(command->mData.mInfo);
                 break;
             case COMMAND_GET_INFO:
-                ExecCheckInfoCommand(command->mData.mInfo);
+                ExecGetInfoCommand(command->mData.mInfo);
                 break;
         }
         if (mWaitFlags & 1) {

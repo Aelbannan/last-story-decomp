@@ -412,7 +412,7 @@ public:
     void fn_804DA39C();
     void fn_804DA3F8();
     void SkipNotices();  // 0x804DA47C, name descriptive
-    void ShowNotice(int no);  // 0x804DA490, name descriptive: plays a track of the music
+    void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
     void fn_804DA4A4(int a);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
     void fn_804DA694();
@@ -452,7 +452,7 @@ public:
     int CreateGameTask();  // 0x804DE888, name descriptive
     void DeleteGameTask(bool a);  // 0x804DF120, name descriptive
     void InitSlots();  // 0x804DF314, name descriptive
-    int IsGameTaskReady();  // 0x804DF408, name descriptive
+    int IsGameTaskLoading();  // 0x804DF408, name descriptive: is the task or a player still loading
     void StoreResult();  // 0x804DF4BC, name descriptive
     void MakeResult();   // 0x804E4490, name descriptive
     void GiveResultItem();  // 0x804E49A8, name descriptive

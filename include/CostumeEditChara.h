@@ -32,9 +32,9 @@ public:
     void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mMoveTarget
     void SetPosition(atn::Vector3 position);                         // 0x801E917C, name descriptive: sets mMoveTarget and mMovePosition
     void SetRotation(atn::Vector3 rotation);                         // 0x801E91A0, name descriptive: sets mRotation
-    bool IsAtTarget();                                               // 0x801E91B4, name descriptive: is it at mMovePosition
+    bool IsAtTarget();                                               // 0x801E91B4, name descriptive: is it near mMoveTarget
     void Show(atn::Vector3 rotation, atn::Vector3 scale);            // 0x801E9218, name descriptive: shows it
-    void StartWalk(atn::Vector3 target, atn::Vector3 position);      // 0x801E92D4, name descriptive: lets it walk
+    void StartWalk(atn::Vector3 position, atn::Vector3 target);      // 0x801E92D4, name descriptive: lets it walk from position to target
 
     // Inlined in 0x801CE148, 0x801CD648 and 0x801D8CC4; the names are descriptive.
     CharaTask* GetChara() const { return mChara; }

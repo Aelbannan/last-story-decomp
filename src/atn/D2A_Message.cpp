@@ -31,7 +31,7 @@ D2A_Message::~D2A_Message() {
 }
 
 void D2A_Message::AddVariables() {
-    AddParts();
+    AddCommonVariables();
     if (mData == 0) {
         return;
     }

@@ -294,13 +294,13 @@ void OnOff::ParseFile() {
                 strcpy(name, csv.GetNextCell());
                 mInit = strcmp(name, "ON") == 0 ? STATE_ON : STATE_OFF;
             } else if (strcmp(token, "FLAG") == 0) {
-                ReadOptions(&csv);
+                ReadFlags(&csv);
             }
         }
     } while (csv.NextLine());
 }
 
-void OnOff::ReadOptions(atn::CsvTab* csv) {
+void OnOff::ReadFlags(atn::CsvTab* csv) {
     char* token = csv->GetNextCell();
     while (token != 0 && strcmp("", token) != 0) {
         if (strcmp(token, "FORCE_MODEL_ENABLE") == 0) {

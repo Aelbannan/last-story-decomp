@@ -66,7 +66,7 @@ D2A_Common::~D2A_Common() {
     }
 }
 
-void D2A_Common::AddParts() {
+void D2A_Common::AddCommonVariables() {
     if (mData == 0) {
         return;
     }
@@ -189,7 +189,7 @@ void D2A_Common::Slot2() {
 }
 
 void D2A_Common::AddVariables() {
-    AddParts();
+    AddCommonVariables();
 }
 
 } // namespace atn

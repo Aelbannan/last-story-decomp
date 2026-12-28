@@ -68,7 +68,7 @@ int FindMovePointForScript(const CharaTask* chara, int point, float angle, float
 
 int CheckScriptFlag(const CharaTask* chara, int bit);  // 0x8001BAA4, name descriptive: bit of CharaAIData::mActionFlag
 void SetScriptFlag(CharaTask* chara, int bit);  // 0x8001BADC, name descriptive
-int IsTooFarForSlot(const CharaTask* chara, int slot, const CharaTask* target);  // 0x8001BB04, name descriptive: is the target too far for the skills of the slot
+int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target);  // 0x8001BB04, name descriptive: is the target near enough for the skills of the slot
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int fn_8001BC80(const CharaTask* chara, int slot);
 int HasSkillInSlot(const CharaTask* chara, int slot);  // 0x8001BCB4, name descriptive: is there a skill

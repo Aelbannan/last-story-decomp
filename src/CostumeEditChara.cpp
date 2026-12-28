@@ -90,7 +90,7 @@ void CostumeEditChara::LoopExecute() {
             mShadowModel.CalcMatrixStack(0);
         }
         if (!IsAtTarget() || mVisible == 0) {
-            mChara->SetProtectorVisible(0);
+            mChara->StopProtectorEffects(0);
         }
     }
     if (mFaceLayout != 0) {
@@ -187,11 +187,11 @@ void CostumeEditChara::Show(atn::Vector3 rotation, atn::Vector3 scale) {
     }
 }
 
-void CostumeEditChara::StartWalk(atn::Vector3 target, atn::Vector3 position) {
+void CostumeEditChara::StartWalk(atn::Vector3 position, atn::Vector3 target) {
     SetTaskPause(0);
     MeltTask();
-    SetMovePosition(target);
-    SetMoveTarget(position);
+    SetMovePosition(position);
+    SetMoveTarget(target);
     if (mChara != 0) {
         mChara->mModel.SetMotionSpeed(0, 1.0f);
         mChara->mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);

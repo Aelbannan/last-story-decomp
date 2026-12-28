@@ -204,7 +204,7 @@ void RotaryRoom::LoopExecute() {
         mFrame++;
         if (mFrame >= mRotOffsetFrame) {
             mFrame = mRotOffsetFrame;
-            StartMapGimmicks(1);
+            SetMapEffects(1);
         }
     }
 }
@@ -321,7 +321,7 @@ void RotaryRoom::SelectRoomArea() {
     }
 }
 
-void RotaryRoom::StartMapGimmicks(int start) {
+void RotaryRoom::SetMapEffects(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
@@ -383,12 +383,12 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
     }
     if (1 <= param->mState && param->mState <= STATE_NUM) {
         ListUnits();
-        StartMapGimmicks(0);
+        SetMapEffects(0);
         mState = param->mState;
         mTurnRotation = sRotations[mState - 1] - mStateRotation;
         mStateRotation = sRotations[mState - 1];
         mFrame = mRotOffsetFrame;
-        StartMapGimmicks(1);
+        SetMapEffects(1);
     } else if (1000 <= param->mState && param->mState <= 1003) {
         ListUnits();
         mState = sNextStates[mState - 1][param->mState - 1000];
@@ -408,7 +408,7 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         }
         mStateRotation = sRotations[mState - 1];
         mFrame = 0;
-        StartMapGimmicks(0);
+        SetMapEffects(0);
     }
     return mState;
 }

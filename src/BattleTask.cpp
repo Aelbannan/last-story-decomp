@@ -980,7 +980,7 @@ void BattleTask::LoopExecute() {
     UpdateSituation();
     fn_8010C3E4();
     fn_80107584();
-    UpdateStunEffects();
+    UpdateSurroundEffects();
     for (atn::static_deque<AttackLog, 32>::iterator it = mAttackLog.begin(); it != mAttackLog.end();) {
         it->mFrame++;
         if (it->mFrame >= 60) {
@@ -3895,7 +3895,7 @@ float BattleTask::GetWeakenedHate(float hate) {
 // Removed by the linker. Reconstructed from its three inlined copies in 0x8010A4A8 and 0x8010A868 and from the place of
 // its 5.0f (0x8088159C), in front of the constants of 0x80103FD4; the name and body are not proven.
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-float BattleTask::GetStunEffectScale(const CharaTask* chara) const {
+float BattleTask::GetSurroundEffectScale(const CharaTask* chara) const {
     return MAX(1.0f, chara->mColliCapsule.mShape.mRadius / 5.0f);
 }
 
@@ -5387,7 +5387,7 @@ void BattleTask::fn_8010A308(const atn::Vector3& start, const atn::Vector3& end,
 }
 
 // 0x8010A4A8
-void BattleTask::SetStunEffect(CharaTask* chara) {
+void BattleTask::SetSurroundEffect(CharaTask* chara) {
     for (unsigned int i = 0; i < mSurroundMarks.size(); i++) {
         if (mSurroundMarks[i].mChara == chara) {
             mSurroundMarks[i].mTimer = 1;
@@ -5412,7 +5412,7 @@ void BattleTask::SetStunEffect(CharaTask* chara) {
         enemy = !enemy;
     }
     int no = enemy ? 0 : 1;
-    float scale = GetStunEffectScale(chara);
+    float scale = GetSurroundEffectScale(chara);
     atn::eff::nbEffGroup(chara, 1001);
     atn::EffectManager::instance_->PlayEfp(mSurroundEfp[no][0], chara->GetModel(), 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, scale,
                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
@@ -5436,12 +5436,12 @@ void BattleTask::SetStunEffect(CharaTask* chara) {
 }
 
 // 0x8010A868
-void BattleTask::UpdateStunEffects() {
+void BattleTask::UpdateSurroundEffects() {
     for (SurroundInfo* entry = mSurroundMarks.begin(); entry != mSurroundMarks.end();) {
         bool enemy = entry->IsEnemy();
         if (entry->mTimer <= 0) {
             int no = enemy ? 0 : 1;
-            float scale = GetStunEffectScale(entry->mChara);
+            float scale = GetSurroundEffectScale(entry->mChara);
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1001, 0);
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1002, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -5453,7 +5453,7 @@ void BattleTask::UpdateStunEffects() {
             entry->mTimer--;
             if (entry->mLoopStarted == 0 && !atn::EffectManager::instance_->GroupCheck(entry->mChara, 1001)) {
                 int no = enemy ? 0 : 1;
-            float scale = GetStunEffectScale(entry->mChara);
+            float scale = GetSurroundEffectScale(entry->mChara);
                 atn::eff::nbEffGroup(entry->mChara, 1002);
                 const atn::ModelBase* model = &entry->mChara->mModel;
                 atn::EffectManager::instance_->PlayEfp(mSurroundEfp[no][1], model, 0, atn::constant::VEC3_ZERO,

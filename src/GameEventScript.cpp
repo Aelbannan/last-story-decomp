@@ -1950,7 +1950,7 @@ void GameEventScript::StartSpherePages() {
                             isLockOn = true;
                             GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
                             start = true;
-                            camera->MoveTo(target.mCenter);
+                            camera->TurnTo(target.mCenter);
                             PlayEventSe(5, 1.0f);
                         }
                         if (!isLockOn && distance < 1200.0f) {
@@ -2597,7 +2597,7 @@ void GameEventScript::WaitComChangeMap(ExecResult& result, const gs::ScriptComma
 
 // 0x8039D9B0: command 5, ゲームオーバー
 void GameEventScript::ExecComGameOver(ExecResult& result, const gs::ScriptCommand* command) {
-    GameTask::instance_->StartPause();
+    GameTask::instance_->RequestGameOver();
     PlayerManager::instance_->GetCharaTop()->SetControlMode(0);
     result.mNext = 0;
     result.mWait = 1;
@@ -3266,7 +3266,7 @@ void GameEventScript::ExecComHideTeam(ExecResult& result, const gs::ScriptComman
 
 // 0x803A0B80: command 30, チーム合流
 void GameEventScript::ExecComJoinTeam(ExecResult& result, const gs::ScriptCommand* command) {
-    TeamAIManager::instance_->AddJoinCommand(command);
+    TeamAIManager::instance_->JoinTeam(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
@@ -3469,7 +3469,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
 }
 
 // 0x803A19B4, name descriptive
-bool StartEventById(int id, int arg1, int skip) {
+bool StopEventById(int id, int arg1, int skip) {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (arg1 != 0 && player != 0) {
         player->mUnk54C &= ~0x10;
@@ -3625,7 +3625,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Script
                 }
             }
         }
-        StartEventById(com->mEventId, mUnkC0 == 1, Config::instance_->mProcessSuccessiveEvent);
+        StopEventById(com->mEventId, mUnkC0 == 1, Config::instance_->mProcessSuccessiveEvent);
         if (Config::instance_->mProcessSuccessiveEvent != 0) {
             mEventId = com->mEventId;
         }
@@ -6821,7 +6821,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             if (isLockOn) {
                                 GameUI::instance_->StartAspectEvent(shape.mStart + corner0, shape.mEnd + corner1);
                                 start = true;
-                                camera->MoveTo((shape.mStart + shape.mEnd) * 0.5f);
+                                camera->TurnTo((shape.mStart + shape.mEnd) * 0.5f);
                                 PlayEventSe(5, 1.0f);
                             }
                             if (!isLockOn && distance < 1200.0f) {

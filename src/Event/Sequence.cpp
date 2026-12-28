@@ -183,15 +183,15 @@ void Sequence::StartEvent() {
         }
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         for (; player != 0; player = player->GetNext()) {
-            player->SetArmsVisible(0, 0);
+            player->SetArmsEffects(0, 0);
         }
         EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         for (; enemy != 0; enemy = enemy->GetNext()) {
-            enemy->SetArmsVisible(0, 0);
+            enemy->SetArmsEffects(0, 0);
         }
         NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         for (; npc != 0; npc = npc->GetNext()) {
-            npc->SetArmsVisible(0, 0);
+            npc->SetArmsEffects(0, 0);
         }
     }
     SetWaitingAction(0);

@@ -221,8 +221,8 @@ public:
     bool fn_803CCC4C() const;         // 0x803CCC4C
     void fn_803CCC70(int waitFrames);  // 0x803CCC70
     void AddFreezeParam(int type, int id);  // 0x803CCC84, name descriptive: adds a ComEvFreezeParam
-    void ApplyFreezeParams();         // 0x803CCCC0, name descriptive: uses all of them and clears the list
-    void StopEvent();                 // 0x803CCD98, name descriptive
+    void ApplyFreezeParams();         // 0x803CCCC0, name descriptive: makes the characters of the list visible, clears it
+    void EndStoppedEvent();           // 0x803CCD98, name descriptive: ends the event that is stopped
     // 0x803CCDAC, name descriptive: smallest box around the character, 0 if there is none
     const gs::BgmBox* FindBgmBox(const atn::SimpleArray<gs::BgmBox>& list, const CharaTask* chara);
 

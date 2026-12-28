@@ -45,7 +45,7 @@ public:
 
 private:
     void UpdateCollision();            // 0x803F8324
-    void ReadOptions(atn::CsvTab* csv);  // 0x803F8C98, name descriptive
+    void ReadFlags(atn::CsvTab* csv);  // 0x803F8C98, name descriptive: reads mOnOffFlags
     void SetOn(int on);  // 0x803F8F30, name descriptive
 
     atn::Model mModel;                // +0xF4

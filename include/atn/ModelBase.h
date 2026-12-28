@@ -235,7 +235,7 @@ public:
     void UpdateDrawMatrices(const Matrix3x4& view);  // 0x80091A90, name descriptive: the same if the view has changed
     void CopyNodeMatrices(const ModelBase& model, const int* nodes, int identity);  // 0x80091C10, name descriptive: copies the node matrices
     void AddCallbackNodeByCrc(unsigned int crc);               // 0x800920B8, name descriptive: the same by CRC
-    void SetAlpha(float alpha);                                // 0x80092A00, name descriptive: sets the alpha of all materials
+    void SetReflectivity(float rate);                          // 0x80092A00, name descriptive: sets mReflectivity of all materials
     void UpdateLod();                                          // 0x80092A4C, name descriptive: selects the level of detail
     void LoadShadowModel(const char* name);                    // 0x80092EC8, name descriptive: loads the model for the shadow
     void ReleaseLods();                                        // 0x80092F90, name descriptive: removes all but the first level of detail

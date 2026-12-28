@@ -1021,7 +1021,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
             camera.mIsTurning = 0;
         } else {
             atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-            camera.ChangeMovePosition(position);
+            camera.ChangeTurnTarget(position);
         }
     }
 }
@@ -1060,7 +1060,7 @@ void Em206EggMonster::CallEnemies() {
     order.mUnk10 = 4;
     order.mUnk18 = 1;
     order.mUnk14 = 0;
-    TeamAIManager::instance_->AddSetInfoCommand(&order);
+    TeamAIManager::instance_->ExecSetInfoCommand(&order);
     mEnemyGroupIndex++;
 }
 

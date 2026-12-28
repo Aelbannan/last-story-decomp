@@ -787,7 +787,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
             break;
         case 3:
             if (mCtrlMode != 6) {
-                EndParalyzed();
+                EndStone();
             }
             break;
         case 4:
@@ -2090,7 +2090,7 @@ void BattleCharaTask::ControlDead() {
             if (mStatus.mLife <= 0) {
                 SetTaskPause(1);
                 if (GameTask::instance_->GetGlobalFlag(102) == 0) {
-                    GameTask::instance_->StartPause();
+                    GameTask::instance_->RequestGameOver();
                 }
             } else {
                 mReviveTime = 30;
@@ -2541,7 +2541,7 @@ void BattleCharaTask::UpdateArmsEfp(Arms* arms) {
 }
 
 // 0x800EE640
-bool BattleCharaTask::IsTargetable(const CharaTask* target) const {
+bool BattleCharaTask::IsActiveFriend(const CharaTask* target) const {
     if (target == 0) {
         return false;
     }
@@ -2594,7 +2594,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         float min = 1e16f;
         for (int i = 0; i < 32; i++) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
-            if (IsTargetable(other->mOwner)) {
+            if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
                 if (skill != 0 && IsSkillType5(skill) && (skill->mFlags & 0x1000000) != 0x1000000) {
                     float length = (other->mPosition - mPosition).GetSquareLength();
@@ -2607,7 +2607,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         }
         for (int i = 0; i < 32; i++) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
-            if (IsTargetable(other->mOwner)) {
+            if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
                 if (skill != 0 && IsSkillType5(skill) && (skill->mFlags & 0x400000) == 0x400000 &&
                     (skill->mFlags & 0x1000000) != 0x1000000) {
@@ -2625,7 +2625,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         if (PlayerManager::instance_ != 0) {
             float min = 1e16f;
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (IsTargetable(player)) {
+                if (IsActiveFriend(player)) {
                     const db::Skill* skill =
                         player->mStatus.mSkillPacks[0].mSkillIds[0] > 0 ? db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]) : 0;
                     if (skill != 0 && IsSkillType5(skill)) {
@@ -2641,7 +2641,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 int keys[] = {5, 1, 4, 6};
                 for (unsigned int i = 0; i < 4; i++) {
                     PlayerTask* player = PlayerManager::instance_->FindByKey(keys[i]);
-                    if (IsTargetable(player)) {
+                    if (IsActiveFriend(player)) {
                         target = player;
                         break;
                     }
@@ -2651,7 +2651,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 float min = 1e16f;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
-                    if (IsTargetable(player) && (player->mParam->mJob == 2 || player->mParam->mJob == 3)) {
+                    if (IsActiveFriend(player) && (player->mParam->mJob == 2 || player->mParam->mJob == 3)) {
                         float length = (mPosition - player->mPosition).GetSquareLength();
                         if (length < min) {
                             min = length;

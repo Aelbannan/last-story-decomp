@@ -423,9 +423,9 @@ public:
     void UpdateBullets();
     void UpdateUnkCBAC();
     void fn_8010A308(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x8010A308
-    void SetStunEffect(CharaTask* chara);  // 0x8010A4A8, name descriptive
-    void UpdateStunEffects();  // 0x8010A868, name descriptive
-    float GetStunEffectScale(const CharaTask* chara) const;
+    void SetSurroundEffect(CharaTask* chara);  // 0x8010A4A8, name descriptive: the character is surrounded in this frame
+    void UpdateSurroundEffects();  // 0x8010A868, name descriptive: updates mSurroundMarks
+    float GetSurroundEffectScale(const CharaTask* chara) const;
     bool fn_8010B180(const CharaTask* a, const CharaTask* b);  // 0x8010B180
     float fn_8010B250(int power, const AttackInfo* info);  // 0x8010B250
     bool fn_8010B398(AttackInfo& info);  // 0x8010B398
