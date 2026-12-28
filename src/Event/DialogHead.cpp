@@ -93,7 +93,7 @@ bool DialogHead::Query() {
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
-            mProtectors[i]->SetVisible(mChara->GetProtector(i)->IsVisible());
+            mProtectors[i]->SetVisible(mChara->GetProtectorItem(i)->IsVisible());
         }
         mModel.SetPixelMode(4);
         for (unsigned int i = 0; i < 8; i++) {

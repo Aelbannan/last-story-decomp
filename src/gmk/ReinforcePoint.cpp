@@ -94,13 +94,13 @@ void ReinforcePoint::LoopExecute() {
         mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
-                mChara->AddCharaFlags(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
+                mChara->SetFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
                 mChara->mStatus.mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
             if (mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
-                mChara->ClearCharaFlags(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
+                mChara->ClearFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
                 mChara->mStatus.mGrowth.mLv -= 8.0f;
                 changed = true;
             }

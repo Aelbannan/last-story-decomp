@@ -49,7 +49,9 @@ int CanSell(const db::Item* item);  // 0x80211648, name descriptive
 int IsUnlimitedItem(const db::Item* item);          // 0x80211734, name descriptive: the id is 101 or mItemType is 0
 int fn_8021175C(const db::Item* item);              // the id is 101
 const wchar_t* MakeUpgradeItemName(int id, int index);  // 0x80211770, name descriptive: makes the name of an upgraded item; index -1: only for a moment
-int CreateUpgradeItem(const db::Item* item, int num);  // 0x80211940, name in LastWorld_tools.rso, likely this one: makes the record of an upgraded item, returns its id or 0
+namespace db {
+int CreateUpgradeItem(const Item* item, int num);  // 0x80211940, name in LastWorld_tools.rso: makes the record of an upgraded item, returns its id or 0
+}  // namespace db
 int CanMakeUpgradeItem(const db::Item* item, int num);  // 0x802124B4, name descriptive: is there such a record or room for one
 void ReleaseUpgradeItem(db::Item* item);            // 0x80212714, name descriptive: gives the record of an upgraded item back
 void ReleaseUpgradeItemAll();                       // 0x80212790, name descriptive: gives all of them back

@@ -50,9 +50,9 @@ void GameSaveTask::LoopExecute() {
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (!mHeaders[mCursor].IsEnable()) {
-                    mBuffer.GetData()->Save();
-                    mHeaders[mCursor].Create(*mBuffer.GetData(), atn::GetCalenderTime());
-                    memcpy(mBuffer.GetHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
+                    mBuffer.GetGameSaveData()->Save();
+                    mHeaders[mCursor].Create(*mBuffer.GetGameSaveData(), atn::GetCalenderTime());
+                    memcpy(mBuffer.GetGameSaveDataHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
                     if (mBackground != 0) {
                         mBackground->Start(mBuffer, mCursor, 1);
                     }
@@ -75,9 +75,9 @@ void GameSaveTask::LoopExecute() {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 mState = STATE_SELECT;
                 if (mOverwrite != 0) {
-                    mBuffer.GetData()->Save();
-                    mHeaders[mCursor].Create(*mBuffer.GetData(), atn::GetCalenderTime());
-                    memcpy(mBuffer.GetHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
+                    mBuffer.GetGameSaveData()->Save();
+                    mHeaders[mCursor].Create(*mBuffer.GetGameSaveData(), atn::GetCalenderTime());
+                    memcpy(mBuffer.GetGameSaveDataHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
                     if (mBackground != 0) {
                         mBackground->Start(mBuffer, mCursor, 1);
                     }
@@ -142,9 +142,9 @@ void GameSaveTask::StartSave(int slot) {
         return;
     }
 
-    mBuffer.GetData()->Save();
-    mHeaders[slot].Create(*mBuffer.GetData(), atn::GetCalenderTime());
-    memcpy(mBuffer.GetHeader(), &mHeaders[slot], sizeof(GameSaveDataHeader));
+    mBuffer.GetGameSaveData()->Save();
+    mHeaders[slot].Create(*mBuffer.GetGameSaveData(), atn::GetCalenderTime());
+    memcpy(mBuffer.GetGameSaveDataHeader(), &mHeaders[slot], sizeof(GameSaveDataHeader));
     if (mBackground != 0) {
         mBackground->Start(mBuffer, slot, 1);
     }

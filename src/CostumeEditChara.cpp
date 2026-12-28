@@ -137,7 +137,7 @@ void CostumeEditChara::Draw() {
                 }
             }
             for (unsigned int i = 0; i < 4; i++) {
-                EquipItemData* equip = mChara->GetProtector(i);
+                EquipItemData* equip = mChara->GetProtectorItem(i);
                 if (equip != 0 && equip->IsVisible()) {
                     equip->refresh();
                 }

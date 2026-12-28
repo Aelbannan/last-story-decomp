@@ -691,7 +691,7 @@ void CosEditProtector::DrawContents() {
     if (mEquipColorPalette != 0 && mEquipColorPalette->GetModel() != 0) {
         ColorIcon* icon = GetCursorColor();
         if (icon != 0) {
-            const db::ColorPalette* color = GetColorPalette(icon->mNumber);
+            const db::ColorPalette* color = db::GetColorPalette(icon->mNumber);
             int id = Inventory::instance_->GetColorItemId(icon->mNumber);
             const db::Item* item = db::GetItem(id);
             if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {

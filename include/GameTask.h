@@ -58,9 +58,9 @@ struct ReplayBulletCommand;
 struct GameSaveWriteBuffer {
     GameSaveWriteBuffer() { memset(this, 0, sizeof(*this)); }
 
-    // Inlined; the name is descriptive.
-    GameSaveData* GetData() { return (GameSaveData*)mData; }
-    GameSaveDataHeader* GetHeader() { return (GameSaveDataHeader*)mHeader; }
+    // Inlined; the names are in LastWorld_tools.rso.
+    GameSaveData* GetGameSaveData() { return (GameSaveData*)mData; }
+    GameSaveDataHeader* GetGameSaveDataHeader() { return (GameSaveDataHeader*)mHeader; }
 
     unsigned char mHeader[0xB8];                // +0x00, header
     unsigned char mData[sizeof(GameSaveData)];  // +0xB8, 0x80366454 frees the buffer without the destructor of the data
@@ -297,8 +297,8 @@ public:
     bool IsBattleBgmEnabled() const;             // 0x803761FC, name descriptive: flag 32 is not 0
     bool IsShootAreaEnabled() const;             // 0x80376210, name descriptive: flag 38 is not 0
     bool fn_80376224() const;             // flag 39 is not 0
-    bool IsTensionEnabled() const;             // 0x80376238, name descriptive: flag 44 is not 0
-    void SetTensionEnabled(int value);          // 0x8037624C, name descriptive: flag 44
+    bool IsEnableTension() const;              // 0x80376238, name in LastWorld_tools.rso: flag 44 is not 0
+    void SetEnableTension(bool enable);          // 0x8037624C, name in LastWorld_tools.rso: flag 44
     void StartTutorial(int no);           // 0x80376324, name descriptive: starts or queues a tutorial
     void ClearTutorialPopup();            // 0x803766E4, name descriptive: deletes the tutorial popup and empties its queue
 

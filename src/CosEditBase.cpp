@@ -535,12 +535,12 @@ Protector* CosEditBase::GetEditProtector(int category) {
     if (GetEditChara() == 0 || GetEditChara()->mChara == 0) {
         return 0;
     }
-    return GetEditChara()->mChara->GetProtectorParts(category);
+    return GetEditChara()->mChara->GetProtector(category);
 }
 
 // 0x801CE7E8
 db::CostumeEditInfo* CosEditBase::GetEditInfo(int category) {
-    return GetEditChara()->mChara->GetProtectorParts(category)->mEditInfo.get();
+    return GetEditChara()->mChara->GetProtector(category)->mEditInfo.get();
 }
 
 // 0x801CE87C
@@ -557,7 +557,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
     if (chara == 0) {
         return;
     }
-    Protector* protector = chara->GetProtectorParts(category);
+    Protector* protector = chara->GetProtector(category);
     DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, isColorChange, hide, loadSound);
 }
 

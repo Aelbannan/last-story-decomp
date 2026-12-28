@@ -200,7 +200,7 @@ public:
     CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
     ColorSet& GetSavedColors(int index) { return mSavedColors[index]; }
 
-    CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
+    CharaStatus& GetPlayerStatusInfo(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name in LastWorld_tools.rso
 
     // Map that the chances of an item are taken from in place of the current one. Inlined at 0x8043845C; the name is
     // descriptive.

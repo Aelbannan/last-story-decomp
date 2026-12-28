@@ -119,7 +119,7 @@ void SetPartColors(const Inventory::ColorSet* colors, const db::CostumeEditInfo&
             if (category == info.mColors[i].mCategory) {
                 atn::Color color;
                 int effectNo;
-                const db::ColorPalette* palette = GetColorPalette(colors->mColorNos[category]);
+                const db::ColorPalette* palette = db::GetColorPalette(colors->mColorNos[category]);
                 if (palette == 0) {
                     color = info.mColors[i].mColor;
                     effectNo = 0;

@@ -1457,7 +1457,7 @@ bool Em203GreaterDaemon::UpdateCharge() {
     return false;
 }
 
-atn::Vector3 Em203GreaterDaemon::GetPopupDefaultPos() {
+atn::Vector3 Em203GreaterDaemon::GetChantCountPos() const {
     return mModel.GetNodeMatrix("neck")->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f);
 }
 

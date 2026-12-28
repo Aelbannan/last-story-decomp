@@ -756,7 +756,7 @@ void CharaStatus::Update() {
                 }
                 if (result.mAmount > 0) {
                     if (BattleTask::Order() != 0) {
-                        BattleTask::Order()->PopupDamage(result, mOwner->GetChantCountPos(), 0, mOwner, 0, 0);
+                        BattleTask::Order()->PopupDamage(result, mOwner->GetPopupDefaultPos(), 0, mOwner, 0, 0);
                     }
                     if (mOwner == 0 || !mOwner->mRemote) {
                         ApplyDamage(result.mAmount, 0, 0);
@@ -905,7 +905,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     if ((before & COND_POISON) == COND_POISON && (mCondition & COND_POISON) != COND_POISON) {
         mOwner->EndPoison();
     } else if ((before & COND_POISON) != COND_POISON && (mCondition & COND_POISON) == COND_POISON) {
-        if ((immune & COND_POISON) == 0 && mOwner->GetBoss() != 1) {
+        if ((immune & COND_POISON) == 0 && mOwner->IsBoss() != 1) {
             if (instant != 0) {
                 SetConditionWithTime(COND_POISON, 1, permanent);
             } else {

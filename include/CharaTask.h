@@ -207,7 +207,7 @@ public:
     virtual void InitDamageSphere();                                        // slot 18 0x80148340
     virtual void UpdateDamageSphere();                                      // slot 19 0x801489CC
     // slot 20 0x800EF394, name in LastWorld_tools.rso
-    virtual atn::Vector3 GetPopupDefaultPos() { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }
+    virtual atn::Vector3 GetChantCountPos() const { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }
     virtual void SetComboParam(CharaTask* attacker);                        // slot 21 0x801501F0
     virtual float GetBetobetoScale() { return 1.0f; }  // slot 22 0x800EF38C, name in LastWorld_tools.rso
     virtual atn::Vector3 GetTargetPosition(int kind) const;                 // slot 23 0x80138D70
@@ -231,7 +231,8 @@ public:
         return false;
     }
     virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const { return -1; }  // slot 40 0x80041A20
-    virtual atn::Vector3 GetChantCountPos() const { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324
+    // slot 41 0x800EF324, name in LastWorld_tools.rso
+    virtual atn::Vector3 GetPopupDefaultPos() { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }
     virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C
     virtual boost::function<void()> GetSpecialWallSlashFunc(CharaTask* chara) {  // slot 43 0x800EF310
         return 0;
@@ -793,7 +794,7 @@ public:
     int GetType() const { return mType; }
     bool IsNpc() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60, name descriptive
     int GetAttractHate() const { return mAttractHate; }           // 0x800F5300
-    unsigned int GetBoss() const { return mBoss; }           // 0x803D70A8
+    unsigned int IsBoss() const { return mBoss; }           // 0x803D70A8, name in LastWorld_tools.rso
     int IsInactive() const { return mInactive; }                // inlined at 0x80246DA4 and 0x802474D8
     int GetActionMode() const { return mActionMode; }           // 0x80382A00
     int GetHideSide() const { return mHideSide; }                   // 0x8038B648
@@ -841,7 +842,7 @@ public:
     int GetAiNo() const { return mAiNo; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
     bool CheckFlag(unsigned int mask) const { return (mCharaFlags & mask) == mask; }  // 0x8013C404, name descriptive
-    void ClearCharaFlags(unsigned int mask) { mCharaFlags &= ~mask; }  // inlined in 0x803F9624, name descriptive
+    void ClearFlag(int flags) { mCharaFlags &= ~flags; }  // inlined in 0x803F9624, name in LastWorld_tools.rso
     float GetCollisionRadius() const { return mCollisionRadius; }                        // 0x8013C42C
     float GetCollisionHeight() const { return mCollisionHeight; }                        // inlined in 0x8017C4C4, name descriptive
     bool IsShootWaitEnd() const { return mShootWait <= 0; }  // 0x8013C444, name descriptive
@@ -922,9 +923,9 @@ public:
     // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
     int GetUpdateCount() const { return mUpdateCount + mUnique; }
     int GetUnique() const { return mUnique; }                            // inlined in 0x8001794C
-    Protector* GetProtectorParts(int index) const { return mProtectorParts[index]; }                // 0x804D63EC
+    Protector* GetProtector(int index) { return mProtectorParts[index]; }                // 0x804D63EC, name in LastWorld_tools.rso
     void SetIdTable(const db::CharaIdTable* table) { mIdTable = table; }           // 0x804D6488
-    const db::CharaIdTable* GetIdTable() const { return mIdTable; }                // 0x803D7100
+    const db::CharaIdTable* GetCharaIdTable() const { return mIdTable; }                // 0x803D7100, name in LastWorld_tools.rso
     void SetTeam(int team) {                                                   // 0x804D6490
         mPrevTeam = mTeam;
         mTeam = team;
@@ -940,7 +941,7 @@ public:
     void SetNetReferenceTranslation(const atn::Vector3& translation) { mNetReferenceTranslation = translation; }
     void SetAimDirection(const atn::Vector3& direction) { mAimDirection = direction; }
     const atn::Vector3& GetAimDirection() const { return mAimDirection; }                    // 0x804E81C8
-    void AddCharaFlags(int flags) { mCharaFlags |= flags; }  // 0x803396EC
+    void SetFlag(int flags) { mCharaFlags |= flags; }  // 0x803396EC, name in LastWorld_tools.rso
     void SetUntargetable(int enable) {                               // 0x80339F34, name descriptive, see IsUntargetable
         if (enable) {
             mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
@@ -994,10 +995,10 @@ public:
         return (mCharaFlags & CHARA_FLAG_UNTARGETABLE) == CHARA_FLAG_UNTARGETABLE;
     }
     int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }  // name descriptive
-    // Inlined in 0x803A4568, name in LastWorld_tools.rso. The version that is not const uses the operator[] at 0x80339F24:
+    // Inlined in 0x803A4568, name descriptive. The version that is not const uses the operator[] at 0x80339F24:
     // it stands in front of SetUntargetable behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
-    const EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
-    EquipItemData* GetProtector(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
+    const EquipItemData* GetProtectorItem(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
+    EquipItemData* GetProtectorItem(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 
     // Inlined in at least 7 places, always these two steps (0x8030C1F8, 0x80246D90, 0x802474C8, 0x802C68DC,
     // 0x802D6EFC, 0x802DD938, 0x802DDAF8). The name is descriptive.

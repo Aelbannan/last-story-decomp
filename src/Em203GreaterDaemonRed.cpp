@@ -1434,7 +1434,7 @@ int Em203GreaterDaemonRed::UpdateBreathBullet() {
     return 0;
 }
 
-atn::Vector3 Em203GreaterDaemonRed::GetPopupDefaultPos() {
+atn::Vector3 Em203GreaterDaemonRed::GetChantCountPos() const {
     return mModel.GetNodeMatrix("neck")->GetTranslation() + atn::Vector3(0.0f, 0.0f, 0.0f);
 }
 

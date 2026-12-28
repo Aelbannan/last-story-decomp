@@ -609,7 +609,7 @@ void CharaTask::ParseModelFile() {
             if (Inventory::instance_ != 0 && keep == 0) {
                 int flag = 0;
                 if (Inventory::instance_ != 0 && IsMainChara()) {
-                    const CharaStatus& status = Inventory::instance_->GetStatus(db::GetPlayerTypeFromCharaId(mCharaId));
+                    const CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(db::GetPlayerTypeFromCharaId(mCharaId));
                     flag = (status.mHiddenArmor & (1 << kind)) == (1 << kind);
                 }
                 EquipProtector(kind, Inventory::instance_->GetEquipProtector(kind, mCharaId), flag);
@@ -3727,7 +3727,7 @@ void CharaTask::UpdateCollision() {
         start.x = hips.x;
         start.z = hips.z;
     }
-    if (mType == TYPE_ENEMY && IsMpRaidMode() && GetRemote() && GetBoss() != 1) {
+    if (mType == TYPE_ENEMY && IsMpRaidMode() && GetRemote() && IsBoss() != 1) {
         radius += 1.0f;
     }
     mColliCapsule.Set(start, end, radius);
@@ -5108,7 +5108,7 @@ void CharaTask::EquipArms(int kind, int id, int slot) {
             int number = gManager2->GetPlayerWeapon(this, slot);
             if (number >= 0) {
                 if (number >= 1000 && GetArmsParam(0, number) == 0) {
-                    CreateUpgradeItem(db::GetItem(GetItemIdByWeapon(GetArmsParam(0, number % 1000))), number / 1000);
+                    db::CreateUpgradeItem(db::GetItem(GetItemIdByWeapon(GetArmsParam(0, number % 1000))), number / 1000);
                 }
                 id = number;
             }
@@ -5324,7 +5324,7 @@ void CharaTask::EquipProtector(int kind, int number, int hide) {
                 MP::Equip* info = gManager2->GetPlayerProtector(this, kind);
                 number = info->mNumber;
                 if (number >= 1000 && db::GetEquipParam(kind, number) == 0) {
-                    CreateUpgradeItem(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))), number / 1000);
+                    db::CreateUpgradeItem(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))), number / 1000);
                 }
                 colorNo = 0;
                 if (info->mHasColors) {

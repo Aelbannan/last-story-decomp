@@ -291,7 +291,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         if (battle != 0 &&
                             (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
                             (gManager2 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
-                            battle->PopupDamage(result, target->GetChantCountPos(), target, target, 0, 0);
+                            battle->PopupDamage(result, target->GetPopupDefaultPos(), target, target, 0, 0);
                         }
                     }
                     if (itemId != 0) {

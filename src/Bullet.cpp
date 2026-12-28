@@ -563,7 +563,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         mPosition = entry.mPosition;
     }
     if ((mFlags & 0x20) == 0x20) {
-        if (mHitChara != 0 && mHitChara->IsLiving() && mHitChara->GetBoss() != 1) {
+        if (mHitChara != 0 && mHitChara->IsLiving() && mHitChara->IsBoss() != 1) {
             atn::Vector3 way = mPosition - mLastPosition;
             if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
                 way.Set(0.0f, 0.0f, 0.1f);

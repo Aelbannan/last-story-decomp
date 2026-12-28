@@ -309,7 +309,7 @@ void NewCampPartsStatus::EnterPage() {
 
 void NewCampPartsStatus::SetMemberTexts() {
     CharaTask* leader = PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_ELZA);
-    CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetStatus(0);
+    CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetPlayerStatusInfo(0);
     for (unsigned int i = 0; i < mMembers.size(); i++) {
         Member* member = &mMembers[i];
         member->mSkills.clear();
@@ -320,7 +320,7 @@ void NewCampPartsStatus::SetMemberTexts() {
         }
         CharaTask* chara = PlayerManager::Order()->GetPlayerByType(member->mPlayerType);
         CharaStatus* status =
-            chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetStatus(member->mPlayerType);
+            chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetPlayerStatusInfo(member->mPlayerType);
         const db::CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
         Inventory::Order()->GetEquipInfo(member->mPlayerType);  // the result is not used
         GameUI::SetJobAttrIcons(task, db::GetCharaParam(id->mParamName));

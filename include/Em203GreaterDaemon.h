@@ -66,7 +66,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80289C98
     virtual void InitDamageSphere();                      // slot 18 0x8028A024
     virtual void UpdateDamageSphere();                    // slot 19 0x8028A5D4
-    virtual atn::Vector3 GetPopupDefaultPos();            // slot 20 0x80291440
+    virtual atn::Vector3 GetChantCountPos() const;        // slot 20 0x80291440
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x8028A97C
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80293730
     // slot 48 0x802936B4

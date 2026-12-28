@@ -898,7 +898,7 @@ void Em301LShade::UpdateAbsorb() {
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
             chara->mStatus.ApplyDamage(damage, 0, 0);
-            BattleTask::Order()->PopupDamage(result, chara->GetChantCountPos(), this, chara, 0, 0);
+            BattleTask::Order()->PopupDamage(result, chara->GetPopupDefaultPos(), this, chara, 0, 0);
             BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;

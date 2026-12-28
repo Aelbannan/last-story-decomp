@@ -13,6 +13,16 @@ namespace atn {
 class CsvTab;
 class MindowsFolder;
 
+// Fog of a scene, sizeof 0x1C. The name is in LastWorld_tools.rso.
+struct FogSettings {
+    FogSettings() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}  // inlined at 0x800BC8FC
+
+    int mMode;     // +0x00: 0 is off
+    float mStart;  // +0x04
+    float mEnd;    // +0x08
+    Color mColor;  // +0x0C
+};
+
 // Settings of the "Render" debug folder, sizeof 0x424 (0x800B95C4), constructor 0x800B9618.
 // The names of the nested types and of the Set functions are in LastWorld_tools.rso; which function belongs to which
 // type follows from the words of the map file (0x8049F4F4). The members have the names of the debug folder.
@@ -173,16 +183,6 @@ public:
         float mAngle;  // +0x18
         float mScale;  // +0x1C
         float mZoom;   // +0x20
-    };
-
-    // Fog of a scene, sizeof 0x1C.
-    struct Fog {
-        Fog() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}  // inlined at 0x800BC8FC
-
-        int mMode;     // +0x00: 0 is off
-        float mStart;  // +0x04
-        float mEnd;    // +0x08
-        Color mColor;  // +0x0C
     };
 
     // Debug folder "Rain".

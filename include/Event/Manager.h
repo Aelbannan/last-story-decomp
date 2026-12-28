@@ -90,7 +90,7 @@ public:
         void Set(atn::Scene* scene);                // 0x8047C88C, name descriptive
         void SetLerp(atn::Scene* scene, float rate);  // 0x8047CB74, name descriptive
 
-        atn::RenderConfig::Fog mFog;             // +0x000
+        atn::FogSettings mFog;                   // +0x000
         atn::Color mAmbient;              // +0x01C
         atn::Color mSurround;             // +0x02C, "light.surround"
         atn::Color mEffectColor;          // +0x03C

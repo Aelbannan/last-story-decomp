@@ -370,9 +370,9 @@ void NewCampTask::Open(const OpenOption& option) {
                         }
                     }
                 } else {
-                    Inventory::Order()->GetStatus(member.mPlayerType).Copy(*chara->GetStatus());
-                    Inventory::Order()->GetStatus(member.mPlayerType).SetOwner(0);
-                    Inventory::Order()->GetStatus(member.mPlayerType).ClearBuffSPs();
+                    Inventory::Order()->GetPlayerStatusInfo(member.mPlayerType).Copy(*chara->GetStatus());
+                    Inventory::Order()->GetPlayerStatusInfo(member.mPlayerType).SetOwner(0);
+                    Inventory::Order()->GetPlayerStatusInfo(member.mPlayerType).ClearBuffSPs();
                 }
                 if (chara != 0 && (!chara->IsQueriedTask() || chara->IsFreezeTask())) {
                     chara = 0;
@@ -782,7 +782,7 @@ void NewCampTask::RefreshPages() {
     mCosEditProtector->ResetFrameOn();
     mPartsHint->ResetFrameOn();
     atn::Scene& scene = mMap->GetCurrentArea()->mAreas[0]->mScene;
-    atn::RenderConfig::Fog& fog = scene.GetFog();
+    atn::FogSettings& fog = scene.GetFog();
     fog.mColor = atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);
     scene.GetFog() = fog;
 }

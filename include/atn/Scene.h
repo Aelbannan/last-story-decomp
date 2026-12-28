@@ -77,7 +77,7 @@ public:
     Color& GetAmbientLight() { return mAmbient; }  // 0x801856A4
     Color& GetLightSurround() { return mLightSurround; }  // 0x801856AC, name descriptive
     Color& GetEffectColor() { return mEffectColor; }  // 0x8047C778, name descriptive
-    RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
+    FogSettings& GetFog() { return mFog; }                       // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
     RenderConfig::Haze& GetHaze() { return mHaze; }            // 0x8047C848, name descriptive
     RenderConfig::Rain& GetRain() { return mRain; }        // inlined in 0x80495788, the name is descriptive
@@ -85,7 +85,7 @@ public:
     // The same for a const scene, inlined in 0x804A0F80.
     const Color& GetAmbientLight() const { return mAmbient; }
     const Color& GetLightSurround() const { return mLightSurround; }
-    const RenderConfig::Fog& GetFog() const { return mFog; }
+    const FogSettings& GetFog() const { return mFog; }
     const RenderConfig::GodRay& GetGodRay() const { return mGodRay; }
     const RenderConfig::Haze& GetHaze() const { return mHaze; }
     const RenderConfig::Rain& GetRain() const { return mRain; }
@@ -122,7 +122,7 @@ public:
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
     Color mLightSurround;          // +0x01C: "LS" in the debug menu
     Color mEffectColor;            // +0x02C: colour given to effects (0x80184188)
-    RenderConfig::Fog mFog;        // +0x03C
+    FogSettings mFog;              // +0x03C
     std::vector<Light> mLights;    // +0x058
     std::vector<Camera> mCameras;  // +0x064: the destructor destroys elements of 0x1F4 bytes
     int mCloudsEnabled;            // +0x070: 0, set while mCloudMapOverride or mCloudMap is used

@@ -1389,7 +1389,7 @@ void TacView::UpdateLayouts() {
                 mLayout.mHpFlash->GetVars().SetVariableFloat("fade", fade);
             }
 
-            const db::CharaIdTable* table = chara->GetIdTable();
+            const db::CharaIdTable* table = chara->GetCharaIdTable();
             if (table != 0) {
                 mLayout.mFace->MeltTask();
                 mLayout.mFace->GetVars().SetVariableString("chara_name", table->mShortName);

@@ -136,7 +136,7 @@ public:
     void CopyFrameBuffer(int clear);          // 0x800C0508, name descriptive: copies the frame buffer to mFrameBuffer
     void CopyDepth(int clear, int format);    // 0x800C0590, name descriptive: copies the depth buffer to mDepthTexture
 
-    void SetFog(const RenderConfig::Fog& fog);       // 0x800C06B0, name descriptive: sets the fog unless it is set already
+    void SetFog(const FogSettings& fog);             // 0x800C06B0, name descriptive: sets the fog unless it is set already
     void ClearFog();                                 // 0x800C08B0, name descriptive: turns it off
     // 0x800C0900, name descriptive: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
     Matrix3x4 GetTextureMatrix(int kind, int cameraNo, int unused, const Sphere* sphere) const;
@@ -160,7 +160,7 @@ public:
     void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }  // 0x8052C6D0; the name is descriptive
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
-    Light* GetFirstLight() const;  // 0x804848C4, name descriptive: first light of mScene; the body is in Event/Manager.cpp
+    Light* GetKeyLight();  // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
     int GetQueueEnabled() const { return mQueueEnabled; }
@@ -225,7 +225,7 @@ public:
     // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
-    RenderConfig::Fog mFog;        // +0x894: fog that is set
+    FogSettings mFog;              // +0x894: fog that is set
     FrameCallbackEntry mFrameBeginCallback;  // +0x8B0: called when a frame begins
     FrameCallbackEntry mLayersEndCallback;  // +0x8C8: called after the last layer
     FrameCallbackEntry mBeforeShowCallback;  // +0x8E0: called before the frame is shown

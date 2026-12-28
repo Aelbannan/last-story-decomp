@@ -222,7 +222,7 @@ void LoadColorPreset() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const db::ColorPalette* GetColorPalette(int no) {
+const db::ColorPalette* db::GetColorPalette(int no) {
     if (no < 0 || NUM_COLORS <= no) {
         return 0;
     }

@@ -399,9 +399,8 @@ public:
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive
     int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
-    // Both inlined in 0x803BD79C, which copies the values twice; the names are in LastWorld_tools.rso. With GetPlayer (a reference)
-    // one copy would be missing.
-    PlayerConfig GetPlayerConfig() const { return mPlayer; }
+    // Both inlined in 0x803BD79C; the names and the reference are in LastWorld_tools.rso.
+    const PlayerConfig& GetPlayerConfig() const { return mPlayer; }
     void SetPlayerConfig(const PlayerConfig& player) { mPlayer = player; }
     PlayerConfig& GetPlayer() { return mPlayer; }              // 0x801231B0, weak
     CharaPadData& GetKeyInput() { return mKeyInput; }  // 0x80116BAC

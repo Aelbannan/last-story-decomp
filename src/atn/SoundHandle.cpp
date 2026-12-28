@@ -23,7 +23,7 @@ void SoundHandle::Set(SoundCore* core) {
     }
 }
 
-void SoundHandle::Set(const SoundHandle& other) {
+void SoundHandle::Copy(SoundHandle& other) {
     Release();
     mCore = other.mCore;
     if (mCore != 0) {

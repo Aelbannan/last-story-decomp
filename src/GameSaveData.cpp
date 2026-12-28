@@ -426,7 +426,7 @@ void PlayerStatusSaveData::Save() {
             mStatus[i] = player->mStatus;
             mSavedMembers |= 1 << i;
         } else {
-            mStatus[i] = Inventory::instance_->GetStatus(i);
+            mStatus[i] = Inventory::instance_->GetPlayerStatusInfo(i);
             mSavedMembers |= 1 << i;
         }
     }
@@ -676,7 +676,7 @@ void InventorySaveData::Load() {
                 item->mFlags = mItems[i].mFlags;
             } else if (mItems[i].mId >= UNIT) {
                 const db::Item* base = db::GetItem(mItems[i].mId % UNIT);
-                int id = CreateUpgradeItem(base, mItems[i].mId / UNIT);
+                int id = db::CreateUpgradeItem(base, mItems[i].mId / UNIT);
                 if (id > 0) {
                     item = inventory->GetItemStructForIndex(GetItemIndex(id));
                     if (item != 0) {
@@ -717,12 +717,12 @@ void InventorySaveData::Load() {
                 db::GetEquipParam(j, mEquipInfos[i].mArmor[j].mNumber) == 0) {
                 const EquipParam* armor = db::GetEquipParam(j, mEquipInfos[i].mArmor[j].mNumber % 1000);
                 const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
-                CreateUpgradeItem(item, mEquipInfos[i].mArmor[j].mNumber / 1000);
+                db::CreateUpgradeItem(item, mEquipInfos[i].mArmor[j].mNumber / 1000);
             }
             if (mEquipInfos[i].mWeapon[j].mNumber >= 1000 && GetArmsParam(0, mEquipInfos[i].mWeapon[j].mNumber) == 0) {
                 const ArmsParam* weapon = GetArmsParam(0, mEquipInfos[i].mWeapon[j].mNumber % 1000);
                 const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
-                CreateUpgradeItem(item, mEquipInfos[i].mWeapon[j].mNumber / 1000);
+                db::CreateUpgradeItem(item, mEquipInfos[i].mWeapon[j].mNumber / 1000);
             }
         }
     }

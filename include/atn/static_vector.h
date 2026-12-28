@@ -7,10 +7,10 @@
 namespace atn {
 
 // The part that does not depend on the type: size, empty and clear are one function each for all instances (0x80372574,
-// 0x803D6EDC, 0x803CF734). The name is descriptive, like SimpleVectorBase.
-class static_vectorBase {
+// 0x803D6EDC, 0x803CF734). The name is in LastWorld_tools.rso.
+class static_container_base {
 public:
-    static_vectorBase() : mSize(0) {}
+    static_container_base() : mSize(0) {}
 
     unsigned int size() const { return mSize; }
     bool empty() const { return mSize == 0; }
@@ -21,9 +21,13 @@ protected:
 };
 
 // The elements. A class of its own explains the second test for null in the destructors of the classes that have a
-// static_vector (0x800CDD8C, 0x803334D0, 0x8001486C). The name is descriptive.
+// static_vector (0x800CDD8C, 0x803334D0, 0x8001486C). The name is in LastWorld_tools.rso, and so is full(), which
+// belongs to this class there.
 template <typename T, int N>
-class static_container : public static_vectorBase {
+class static_container : public static_container_base {
+public:
+    bool full() const { return mSize >= N; }
+
 protected:
     T mItems[N];  // +0x04
 };
@@ -35,7 +39,6 @@ class static_vector : public static_container<T, N> {
 public:
     static_vector() {}
 
-    bool full() const { return mSize >= N; }
     T* begin() { return &mItems[0]; }
     T* end() { return &mItems[mSize]; }
     const T* begin() const { return &mItems[0]; }
@@ -62,13 +65,15 @@ public:
         mItems[index] = value;
         mSize++;
     }
-    // Closes the gap (inlined in CharaStatus::RemoveWeaponSP and ClearBuffSP).
-    void erase(T* position) {
+    // Closes the gap (inlined in CharaStatus::RemoveWeaponSP and ClearBuffSP). It returns the position, as
+    // in LastWorld_tools.rso (static_vector<int, 10>). The index of its own is needed in 0x803D83A8.
+    T* erase(T* position) {
         int index = position - begin();
         for (int i = index; i < mSize - 1; i++) {
             mItems[i] = mItems[i + 1];
         }
         mSize--;
+        return position;
     }
     // Inlined in 0x8046E410. It copies the next element whatever the number of the erased ones is.
     void erase(T* first, T* last) {

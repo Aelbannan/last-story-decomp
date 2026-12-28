@@ -205,7 +205,7 @@ void D2AMpMenuCockpit::UpdateNames() {
             }
             const atn::Matrix3x4* matrix = player->mChara->GetModel()->GetNodeMatrix("neck");
             atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f)
-                : player->mChara->GetPopupDefaultPos();
+                : player->mChara->GetChantCountPos();
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                 screen.x < 50.0f + atn::GraphicsDevice::instance_->GetWidth() && -50.0f <= screen.y &&
@@ -227,7 +227,7 @@ void D2AMpMenuCockpit::UpdateNames() {
             if (member != 0 && player != 0 && team == player->mTeam) {
                 const atn::Matrix3x4* matrix = player->mChara->GetModel()->GetNodeMatrix("neck");
                 atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f)
-                    : player->mChara->GetPopupDefaultPos();
+                    : player->mChara->GetChantCountPos();
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
                 if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                     screen.x < 50.0f + atn::GraphicsDevice::instance_->GetWidth() && -50.0f <= screen.y &&

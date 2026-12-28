@@ -1823,7 +1823,7 @@ void GameUI::UpdateScreen() {
                 float hp = status->mHP;
                 float rate = hp / (float)status->mBaseParam.mMaxHP;
                 float mpRate = status->mBaseParam.mMaxMP > 0 ? status->mMP / status->mBaseParam.mMaxMP : 0.0f;
-                if (enemy->GetBoss()) {
+                if (enemy->IsBoss()) {
                     int isVisible = 1;
                     if (enemy->IsFreezeTask() || enemy->GetStatus()->IsDead() || enemy->IsUntargetable() ||
                         enemy->GetAIData()->mBattleMode == 0) {
@@ -1846,7 +1846,7 @@ void GameUI::UpdateScreen() {
                     if (isVisible) {
                         if (count == 0) {
                             mBossFrame->MeltTask();
-                            mBossFrame->SetVariableString("boss_name", enemy->GetIdTable()->mShortName);
+                            mBossFrame->SetVariableString("boss_name", enemy->GetCharaIdTable()->mShortName);
                             mBossFrame->SetVariableFloat("frameOn", 1.0f);
                         }
                         if (count == 1) {
@@ -2235,7 +2235,7 @@ void GameUI::UpdateScreen() {
             }
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (!enemy->GetStatus()->IsDead() && enemy->IsLiving() && !enemy->IsUntargetable() &&
-                    enemy->GetAIData()->mBattleMode != 0 && enemy->GetShowStatus() && !enemy->GetBoss() &&
+                    enemy->GetAIData()->mBattleMode != 0 && enemy->GetShowStatus() && !enemy->IsBoss() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsOwnSide(enemy))) {
                     enemyDistance = (center - enemy->GetPosition()).GetSquareLength();
                     enemyDistance *= enemy->GetInfoDistanceRate();
@@ -4416,7 +4416,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         const db::Skill* skill = chara->mSkill;
         if (skill != 0) {
             int hasFlag = (skill->mFlags >> 5) & 1;
-            atn::Vector3 center = chara->GetPopupDefaultPos();
+            atn::Vector3 center = chara->GetChantCountPos();
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
             if (chara->mType == CharaTask::TYPE_PLAYER) {
                 position = atn::Vector3(320.0f, 170.0f, 0.5f);
@@ -4450,7 +4450,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             }
         }
     } else if (gTacView != 0 && gTacView->mIsOpen != 0) {
-        atn::Vector3 center = chara->GetPopupDefaultPos();
+        atn::Vector3 center = chara->GetChantCountPos();
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
         if (0.0f < position.z && position.z < 1.0f && chara->mType != CharaTask::TYPE_ENEMY) {
             int count = 1;
@@ -5427,7 +5427,7 @@ void GameUI::StartRestChantTime(CharaTask* chara) {
         return;
     }
 
-    atn::Vector3 center = chara->GetPopupDefaultPos();
+    atn::Vector3 center = chara->GetChantCountPos();
     atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
     if (0.0f < position.z && position.z < 1.0f) {
         atn::D2A_Task* task = mMagic3;

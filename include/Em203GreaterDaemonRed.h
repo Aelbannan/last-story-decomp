@@ -51,7 +51,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80295988
     virtual void InitDamageSphere();                      // slot 18 0x80295BE4
     virtual void UpdateDamageSphere();                    // slot 19 0x80295DB8
-    virtual atn::Vector3 GetPopupDefaultPos();            // slot 20 0x8029BDC8
+    virtual atn::Vector3 GetChantCountPos() const;        // slot 20 0x8029BDC8
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80296160
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8029A564
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8029A580

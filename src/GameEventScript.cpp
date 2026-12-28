@@ -4028,7 +4028,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
         }
         if (wait != 0 && push) {
             mUnkB8 = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
-            chara->AddCharaFlags(CharaTask::CHARA_FLAG_PASS_WALLS);
+            chara->SetFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
         }
     }
     result.mNext = GetNextCommand(command);
@@ -4423,7 +4423,7 @@ void GameEventScript::ExecComOptionParts(ExecResult& result, const gs::Command* 
         memcpy(name, com->mName, sizeof(name));
         if (name[0] == '@') {
             if (strncmp(name, "@eq", 3) == 0) {
-                EquipItemData* protector = chara->GetProtector(atoi(&name[3]));
+                EquipItemData* protector = chara->GetProtectorItem(atoi(&name[3]));
                 if (protector != 0) {
                     protector->SetVisible(com->mHide == 0);
                 } else {

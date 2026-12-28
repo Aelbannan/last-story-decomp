@@ -118,7 +118,7 @@ bool EnemyQuarkStand::Query() {
         !mBd009aEfp.IsLoading() && !mBd009bEfp.IsLoading() && !mBs078cEfp.IsLoading() && !mBs080aEfp.IsLoading() &&
         !mBs049eEfp.IsLoading() && IsChildTaskAllQueried()) {
         CreateMindows();
-        AddCharaFlags(CHARA_FLAG_PASS_WALLS);
+        SetFlag(CHARA_FLAG_PASS_WALLS);
         SetTurnRate(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
         mUiDirectionL->SetTaskPause(0);

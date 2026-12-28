@@ -304,7 +304,7 @@ const wchar_t* MakeUpgradeItemName(int id, int index) {
     return name;
 }
 
-int CreateUpgradeItem(const db::Item* item, int num) {
+int db::CreateUpgradeItem(const db::Item* item, int num) {
     for (unsigned int i = 0; i < NUM_FREE_ITEMS; i++) {
         const db::Item* result = db::GetItemByIndex(db::sItemNum - NUM_FREE_ITEMS + i);
         if (result->mId == item->mId + num * UPGRADE_ITEM_ID) {

@@ -1105,7 +1105,7 @@ void Em206CocoonMp::StartDown() {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.1f);
-    BattleTask::Order()->PopupCondition(GetChantCountPos(), CharaStatus::COND_DIZZY);
+    BattleTask::Order()->PopupCondition(GetPopupDefaultPos(), CharaStatus::COND_DIZZY);
 }
 
 void Em206CocoonMp::GetSyncState(SyncState* state) {
@@ -1139,7 +1139,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
             }
         }
         if (cocoonState->mActionMode == ACTION_MODE_DOWN && mActionMode != ACTION_MODE_DOWN) {
-            BattleTask::Order()->PopupCondition(GetChantCountPos(), CharaStatus::COND_DIZZY);
+            BattleTask::Order()->PopupCondition(GetPopupDefaultPos(), CharaStatus::COND_DIZZY);
         }
     }
     mActionMode = cocoonState->mActionMode;

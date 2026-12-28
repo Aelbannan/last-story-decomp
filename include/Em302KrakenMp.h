@@ -72,9 +72,9 @@ public:
     virtual atn::Vector3 GetConditionEffOffset() const {  // slot 35 0x802E1D30
         return atn::Vector3(0.0f, 50.0f, 0.0f);
     }
-    virtual atn::Vector3 GetChantCountPos() const {       // slot 41 0x802E1CA0
+    virtual atn::Vector3 GetPopupDefaultPos() {           // slot 41 0x802E1CA0
         if (mDamageSpheres.empty()) {
-            return CharaTask::GetChantCountPos();
+            return CharaTask::GetPopupDefaultPos();
         }
         return mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
     }

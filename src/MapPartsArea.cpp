@@ -316,7 +316,7 @@ void MapPartsArea::ParseFile() {
             data.mBoxes.push_back(box);
             data.mScene.GetFog() = atn::RenderManager::Order()->GetScene()->GetFog();
             data.mScene.GetAmbientLight() = atn::RenderManager::Order()->GetScene()->GetAmbientLight();
-            data.mScene.AddLight(*atn::RenderManager::Order()->GetFirstLight());
+            data.mScene.AddLight(*atn::RenderManager::Order()->GetKeyLight());
             data.mEffConfig = 0;
             data.mRain = 0;
             mAreas.push_back(newArea);

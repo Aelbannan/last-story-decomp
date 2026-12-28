@@ -512,7 +512,7 @@ void RenderManager::CopyDepth(int clear, int format) {
     }
 }
 
-void RenderManager::SetFog(const RenderConfig::Fog& fog) {
+void RenderManager::SetFog(const FogSettings& fog) {
     if (RenderConfig::instance_->mDebugParam.mDisableFog != 0) {
         ClearFog();
         return;

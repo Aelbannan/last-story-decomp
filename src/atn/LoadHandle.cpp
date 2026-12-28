@@ -59,9 +59,9 @@ void LoadHandle::LoadRequestWait(const char* name) {
     }
 }
 
-void LoadHandle::operator=(const LoadHandle& other) {
+void LoadHandle::Copy(LoadHandle* other) {
     Release();
-    mCore = other.mCore;
+    mCore = other->mCore;
     if (mCore != 0) {
         mCore->AddRef();
     }

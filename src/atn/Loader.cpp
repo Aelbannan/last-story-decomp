@@ -40,7 +40,7 @@ std::string FindFilePath(const std::string& name) {
         GetFileList(list, Loader::Order()->GetTestDirectory(), extension.c_str(), 0x10001);
         int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
-            return list.GetName(index);
+            return list.GetStrings(index);
         }
     }
     if (Loader::Order() != 0 && !Loader::Order()->GetOverrideDirectory().empty()) {
@@ -111,7 +111,7 @@ void GetOpenPath(char* path, const char* name) {
         GetFileList(list, Loader::Order()->GetTestDirectory(), extension + 1, 0x10001);
         int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
-            strcpy(path, list.GetName(index));
+            strcpy(path, list.GetStrings(index));
             return;
         }
     }

@@ -371,7 +371,7 @@ void CosEditProtector::ExecPartsSelect() {
             int no = mPartsLines[0][mCursor].mNumber;
             db::CostumeEditInfo* info = GetEditInfo(category);
             CostumeEditParam* param = GetEditParam(category);
-            Protector* protector = GetEditChara()->mChara->GetProtectorParts(category);
+            Protector* protector = GetEditChara()->mChara->GetProtector(category);
             db::OptionList* list = GetOptionList(protector->mParam->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];
@@ -465,7 +465,7 @@ void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
         hideUpper = 0;
         hideLower = 0;
     }
-    CharaStatus& status = Inventory::instance_->GetStatus(playerType);
+    CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(playerType);
     if (hideUpper != status.IsHiddenArmor(0)) {
         DressProtector(playerType, chara, 0, 0, hideUpper, 16);
         DressProtector(playerType, chara, 2, 0, hideUpper, 16);
@@ -650,7 +650,7 @@ void CosEditProtector::SetPaletteColors(atn::D3Anime* anime) {
         for (int j = 0; j < 8; j++) {
             ColorIcon& icon = mColorTable[i][j];
             icon.mIsOwned = 0;
-            const db::ColorPalette* color = GetColorPalette(icon.mNumber);
+            const db::ColorPalette* color = db::GetColorPalette(icon.mNumber);
             if (icon.mIcon != 0 && icon.mIconNone != 0) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", j, i);
@@ -767,7 +767,7 @@ void CosEditProtector::SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeIn
         sprintf(name, "palette%02d", i);
         atn::D2ARect rect = anime->GetModel()->GetRect(name);
         icon->GetModel()->SetVariableRect("base_pos", rect);
-        const db::ColorPalette* color = GetColorPalette(colors->mColorNos[GetPaletteColorIndex(i)]);
+        const db::ColorPalette* color = db::GetColorPalette(colors->mColorNos[GetPaletteColorIndex(i)]);
         if (color != 0) {
             icon->GetModel()->SetVariableFloat("unlock", 1.0f);
             icon->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),

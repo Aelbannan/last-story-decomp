@@ -450,7 +450,7 @@ void ShopUpGrade::AcceptQuestion(int state) {
             } else {
                 if (newId == 0) {
                     DeleteUnusedUpgradeItems();
-                    newId = CreateUpgradeItem(item, 1);
+                    newId = db::CreateUpgradeItem(item, 1);
                 }
                 if (db::IsArmorItemId(newId)) {
                     const EquipParam* armor = db::GetArmorByItemId(newId);
@@ -814,7 +814,7 @@ int ShopUpGrade::CheckUpGrade(Entry* entry) {
 
 inline void ShopUpGrade::AddExtraItem(const db::Item* item, int& newId) {
     DeleteUnusedUpgradeItems();
-    int id = CreateUpgradeItem(item, 1);
+    int id = db::CreateUpgradeItem(item, 1);
     if (id >= 0) {
         Inventory::instance_->AddItem(id, 1, 1, 0, 0, 1, 1);
         newId = id;

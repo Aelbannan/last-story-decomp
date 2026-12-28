@@ -1489,8 +1489,8 @@ void Manager2::LoopExecute() {
                                 }
                             }
                             for (int j = 0; j < 5; j++) {
-                                if (player->mChara->GetParam()->mProtectorNumbers[j] >= 0 && player->mChara->GetProtectorParts(j) != 0) {
-                                    player->mChara->GetProtectorParts(j)->SetParam(
+                                if (player->mChara->GetParam()->mProtectorNumbers[j] >= 0 && player->mChara->GetProtector(j) != 0) {
+                                    player->mChara->GetProtector(j)->SetParam(
                                         db::GetEquipParam(j, player->mChara->GetParam()->mProtectorNumbers[j]));
                                 }
                             }
@@ -1618,7 +1618,7 @@ void Manager2::LoopExecute() {
                     const atn::net::Manager::Player* console =
                         ManagerMP::Instance()->GetPlayer(player->mId);
                     if (console != 0 && !IsComPlayerIndex(i)) {
-                        player->mIdTable = *player->mChara->GetIdTable();
+                        player->mIdTable = *player->mChara->GetCharaIdTable();
                         player->mIdTable.mName = console->mName;
                         player->mIdTable.mShortName = console->mName;
                         player->mChara->SetIdTable(&player->mIdTable);
@@ -1626,7 +1626,7 @@ void Manager2::LoopExecute() {
                     const CharaParam* own = player->mChara->GetParam();
                     if (own != 0 && own->mGrowthCurveId >= 0) {
                         char name[256];
-                        sprintf(name, "%s\0", player->mChara->GetIdTable()->mParamName);
+                        sprintf(name, "%s\0", player->mChara->GetCharaIdTable()->mParamName);
                         int length = strlen(name);
                         if (mGameMode == GAME_MODE_TEAM) {
                             name[length - 3] += 1;
@@ -2450,7 +2450,7 @@ void Manager2::AddScore(CharaTask* chara, int score) {
             if (old != player->mScore.GetScore()) {
                 PopupTask* popup = gPopupTask;
                 if (popup != 0) {
-                    popup->AddPopup(8, L"", player->mChara->GetPopupDefaultPos(), player->mScore.GetScore() - old,
+                    popup->AddPopup(8, L"", player->mChara->GetChantCountPos(), player->mScore.GetScore() - old,
                                     0, 1, 0, 0, 0, 1, -1, -1);
                 }
             }
@@ -3284,7 +3284,7 @@ int Manager2::AreAllAnswered(int* num, unsigned char* found) {
 int Manager2::CreateGameTask() {
     mGameTask = static_cast<GameTask*>(GameTask::SetTask(this, sStageOptions[mGameMode][mRule.mPlayStage]));
     mGameTask->SetBattleState(0);
-    mGameTask->SetTensionEnabled(0);
+    mGameTask->SetEnableTension(false);
     mGameTask->SetLocalFlag(252, mRule.mRandom % 10);
     mGameTask->SetLocalFlag(253, mRule.mRandom / 10 % 10);
     mGameTask->SetLocalFlag(254, mRule.mRandom / 100 % 10);
@@ -3831,7 +3831,7 @@ void Manager2::UpdateRespawns() {
                 Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 EventHookList::GetInstance()->SetEnabled(1);
                 player->mChara->StartRevival(10);
-                player->mChara->AddCharaFlags(CharaTask::CHARA_FLAG_INVINCIBLE);
+                player->mChara->SetFlag(CharaTask::CHARA_FLAG_INVINCIBLE);
                 player->mChara->RemoveArms(0);
                 player->mChara->mAIData.mBattleMode = 0;
                 player->mChara->SetUntargetable(1);
@@ -3950,7 +3950,7 @@ void Manager2::UpdatePlay() {
             if (phase == 2) {
                 for (int i = 0; i < (int)mEntries.size(); i++) {
                     CharaTask* chara = mEntries[i].mChara;
-                    if (chara != 0 && !chara->IsFreezeTask() && chara->GetBoss() == 1) {
+                    if (chara != 0 && !chara->IsFreezeTask() && chara->IsBoss() == 1) {
                         if (!chara->mStatus.CheckCondition(CharaStatus::COND_DEAD) ||
                             (!chara->GetDeadDone() && (!chara->IsRevivable() || chara->mStatus.mLife > 0))) {
                             won = 0;
@@ -6371,7 +6371,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                     (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
                     skill->mType != db::Skill::TYPE_SUPPORT_CIRCLE && skill->mType != db::Skill::TYPE_RECOVER_CIRCLE &&
                     skill->mType != db::Skill::TYPE_SUPPORT && skill->mId != 6004 && skill->mId != 20428) {
-                    battle->PopupDamage(result, target->GetChantCountPos(), attacker, 0, flags, 0);
+                    battle->PopupDamage(result, target->GetPopupDefaultPos(), attacker, 0, flags, 0);
                 }
             }
         }
@@ -7223,27 +7223,27 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
                     if (!IsEnemy(target)) {
                         own = 1;
-                        atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetIdTable()->mName,
-                                      target->mChara->GetIdTable()->mName);
+                        atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetCharaIdTable()->mName,
+                                      target->mChara->GetCharaIdTable()->mName);
                     } else {
-                        atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetIdTable()->mName,
-                                      target->mChara->GetIdTable()->mName);
+                        atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetCharaIdTable()->mName,
+                                      target->mChara->GetCharaIdTable()->mName);
                     }
                 }
             } else if (type == 1) {
                 PlayerInfo* attacker = FindPlayerById(no >> 8);
                 ListEntry* target = &mEntries[no & 0xFF];
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetIdTable()->mName,
-                                  target->mChara->GetIdTable()->mName);
+                    atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetCharaIdTable()->mName,
+                                  target->mChara->GetCharaIdTable()->mName);
                 }
             } else if (type == 2) {
                 ListEntry* attacker = &mEntries[no >> 8];
                 PlayerInfo* target = FindPlayerById(no & 0xFF);
                 own = 1;
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetIdTable()->mName,
-                                  target->mChara->GetIdTable()->mName);
+                    atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetCharaIdTable()->mName,
+                                  target->mChara->GetCharaIdTable()->mName);
                 }
             }
             if (text[0] != 0) {

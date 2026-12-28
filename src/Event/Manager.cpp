@@ -1508,7 +1508,7 @@ void Manager::SetSunLight(const atn::Vector3& direction, unsigned int argb) {
 }  // namespace Event
 
 // Not inline: the game has it between its neighbours in this file.
-atn::Light* atn::RenderManager::GetFirstLight() const {
+atn::Light* atn::RenderManager::GetKeyLight() {
     return mScene->GetLight(0);
 }
 
@@ -1523,7 +1523,7 @@ atn::Light Manager::GetCurrentLight() {
     if (area != 0) {
         return *area->mScene.GetLight(0);
     }
-    return *atn::RenderManager::instance_->GetFirstLight();
+    return *atn::RenderManager::instance_->GetKeyLight();
 }
 
 void Manager::SetAmbientLight(unsigned int argb) {
@@ -2683,7 +2683,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
             Camera* camera = Manager::GetInstance()->GetActiveCamera();
             atn::Vector3 direction = TurnDirection(camera->GetDirection(), mBackup.mMainScene.mLight.GetDirection(),
                                                    mAutoLightFix.mRatio);
-            atn::RenderManager::Order()->GetFirstLight()->SetDirection(direction);
+            atn::RenderManager::Order()->GetKeyLight()->SetDirection(direction);
             AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, mAutoLightFix.mRatio);
             MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
             break;
@@ -2697,7 +2697,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
     }
     if (mAutoLightFix.mKeyIntensity != 1.0f || mAutoLightFix.mAmbientIntensity != 1.0f) {
         if (info.mSun == 0 && info.mPoint == 0 && info.mSpot == 0) {
-            atn::RenderManager::Order()->GetFirstLight()->SetColor(mBackup.mMainScene.mLight.GetColor() *
+            atn::RenderManager::Order()->GetKeyLight()->SetColor(mBackup.mMainScene.mLight.GetColor() *
                                                                        mAutoLightFix.mKeyIntensity);
         }
         if (info.mAmbient == 0) {
@@ -2713,7 +2713,7 @@ void Manager::ResetAutoLightFix() {
     switch (mAutoLightFix.mType) {
     case 1: {
         Camera* camera = Manager::GetInstance()->GetActiveCamera();
-        atn::RenderManager::Order()->GetFirstLight()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
+        atn::RenderManager::Order()->GetKeyLight()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
         AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, 0.0f);
         MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
         break;

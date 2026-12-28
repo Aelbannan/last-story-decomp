@@ -110,7 +110,7 @@ bool EnemyQuarkSecond::Query() {
         !mParamFile.IsLoading() && !mBu040aEfp.IsLoading() && !mBu040hEfp.IsLoading() && !mBd008dEfp.IsLoading() &&
         !mBu047bEfp.IsLoading() && !mBu047cEfp.IsLoading() && !mBs079bEfp.IsLoading() && IsChildTaskAllQueried()) {
         CreateMindows();
-        AddCharaFlags(CHARA_FLAG_PASS_WALLS);
+        SetFlag(CHARA_FLAG_PASS_WALLS);
         SetTurnRate(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;

@@ -371,7 +371,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mSaveBuffer.reset(new (MEMORY_TAG_1, "", "", 0) GameSaveWriteBuffer);
     if (mOption.mSaveData != 0) {
         memcpy(mSaveBuffer->mData, mOption.mSaveData, sizeof(GameSaveData));
-        mOption.mSaveData = mSaveBuffer->GetData();
+        mOption.mSaveData = mSaveBuffer->GetGameSaveData();
         mOption.mSceneNo = mOption.mSaveData->mMap.mSceneNo;
         mOption.mMapType = mOption.mSaveData->mMap.mMapInfo.mType;
         mOption.mMapId = mOption.mSaveData->mMap.mMapInfo.mId;
@@ -3496,7 +3496,7 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) 
         if (saveData != 0) {
             instance_->ChangeMap(0, 0, 0, 0, 1, saveData, 18, 0);
         } else {
-            instance_->ChangeMap(0, 0, 0, 0, 1, mSaveBuffer->GetData(), 18, 0);
+            instance_->ChangeMap(0, 0, 0, 0, 1, mSaveBuffer->GetGameSaveData(), 18, 0);
         }
     } else if (mScene != 0) {
         mScene->MeltTask();
@@ -4695,13 +4695,13 @@ bool GameTask::fn_80376224() const {
 }
 
 // 0x80376238
-bool GameTask::IsTensionEnabled() const {
+bool GameTask::IsEnableTension() const {
     return GetGlobalFlag(44) != 0;
 }
 
 // 0x8037624C
-void GameTask::SetTensionEnabled(int value) {
-    mGlobalFlag[44] = value;
+void GameTask::SetEnableTension(bool enable) {
+    mGlobalFlag[44] = enable;
 }
 
 // 0x80376254
@@ -4809,8 +4809,8 @@ void GameTask::StartAutoSave() {
     if (Config::instance_->mIsDemo == 0 && mIsDungeonFinished == 0 && mSaveWait == 0) {
         GameSaveWriteBuffer* buffer = mSaveBuffer.get();
         if (buffer != 0 && !mGameSaveBackground->mIsRunning) {
-            buffer->GetData()->Save();
-            buffer->GetHeader()->Create(*buffer->GetData(), atn::GetCalenderTime());
+            buffer->GetGameSaveData()->Save();
+            buffer->GetGameSaveDataHeader()->Create(*buffer->GetGameSaveData(), atn::GetCalenderTime());
             if (mIsUnsaved != 0) {
                 mIsUnsaved = 0;
             }

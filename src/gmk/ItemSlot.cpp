@@ -505,7 +505,7 @@ void ItemSlot::GiveItem() {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->PopupDamage(result, player->GetChantCountPos(), 0, 0, 0, 1);
+                BattleTask::Order()->PopupDamage(result, player->GetPopupDefaultPos(), 0, 0, 0, 1);
             }
         }
     } else {

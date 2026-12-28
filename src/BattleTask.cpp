@@ -283,7 +283,7 @@ static inline bool IsNoHeadChara(const CharaTask* chara) {
     if (chara == 0) {
         return false;
     }
-    const db::CharaIdTable* table = chara->GetIdTable();
+    const db::CharaIdTable* table = chara->GetCharaIdTable();
     if (table == 0) {
         return false;
     }
@@ -1120,7 +1120,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", GetHateValue(hate.mChara, other.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID, other.mChara->GetIdTable()->mDebugName);
+                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID, other.mChara->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1138,7 +1138,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", GetHateValue(other.mChara, hate.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID, other.mChara->GetIdTable()->mDebugName);
+                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID, other.mChara->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1196,7 +1196,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mValues[k]);
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
                                                                   0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other->mScriptID, other->GetIdTable()->mDebugName);
+                            sprintf(buffer, "[%d: %s]", other->mScriptID, other->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -2402,7 +2402,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     if (info.mKind == AttackInfo::KIND_BULLET && attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
         const atn::Matrix3x4* head = target->GetModel()->GetNodeMatrix("head");
-        if (head != 0 && target->GetBoss() != 1 && !IsNoHeadChara(target)) {
+        if (head != 0 && target->IsBoss() != 1 && !IsNoHeadChara(target)) {
             float radius = target->GetCollisionHeight();
             radius *= 0.25f;
             if ((head->GetTranslation() - info.mHitPosition).GetSquareLength() < radius * radius) {
@@ -2430,7 +2430,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mIsStolen) {
                     unsigned int flags = 0x51;
-                    if (target->GetBoss() == 1) {
+                    if (target->IsBoss() == 1) {
                         flags |= 0x20;
                     }
                     int index = CalcTreasureBoxPatternIndex(treasureId, flags);
@@ -2446,7 +2446,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                                 hate->mIsStolen = true;
                                 AddWeaponSPLog(attacker->mStatus.FindWeaponSP(60), attacker);
                                 wchar_t text[256];
-                                const db::CharaIdTable* data = attacker->GetIdTable();
+                                const db::CharaIdTable* data = attacker->GetCharaIdTable();
                                 atn::swprintf(text, gGameTextList->GetText(15), data->mName, item->mName, num);
                                 if (Config::instance_->mLogMessageMode > 0 && LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);
@@ -2760,7 +2760,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         } else {
             target->mStatus.AddExplosion(0.5f * Config::instance_->mAttractHate.mExplsnAddDamage);
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->IsTensionEnabled()) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->IsEnableTension()) {
             float rate = 1.0f;
             float tension = 0.0f;
             if (attacker->mType == CharaTask::TYPE_PLAYER) {
@@ -2788,7 +2788,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             if (info.mResult.mDefeated) {
                 tension += mTensionDefeat;
             }
-            if (target->GetBoss() == 1) {
+            if (target->IsBoss() == 1) {
                 tension += mTensionBoss;
             }
             attacker->mStatus.AddTension(tension * rate);
@@ -5877,7 +5877,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
             }
         }
         for (int i = 0; i < 4; i++) {
-            const Protector* equip = chara->GetProtectorParts(i);
+            const Protector* equip = chara->GetProtector(i);
             if (equip == 0 || equip->mParam == 0) {
                 continue;
             }

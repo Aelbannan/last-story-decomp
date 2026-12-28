@@ -226,11 +226,11 @@ int FileList::Find(const char* name, int ignoreCase) {
     for (int i = 0; i < mCount; i++) {
         const char* entry;
         if (ignoreCase != 0) {
-            strcpy(upperEntry, GetName(i));
+            strcpy(upperEntry, GetStrings(i));
             fn_800DC978(upperEntry);
             entry = upperEntry;
         } else {
-            entry = GetName(i);
+            entry = GetStrings(i);
         }
         if (strstr(entry, text) != 0) {
             result = i;

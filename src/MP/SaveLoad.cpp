@@ -103,10 +103,10 @@ void SaveLoad::WriteSaveData() {
     }
     mSaveData->SetCrc();
     memcpy(mWriteBuffer->mData, mSaveData, sizeof(GameSaveData));
-    mWriteBuffer->GetHeader()->Create(*mWriteBuffer->GetData(), atn::GetCalenderTime());
-    mWriteBuffer->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
-    mWriteBuffer->GetHeader()->mVersion = mVersion;
-    mWriteBuffer->GetHeader()->SetCrc();
+    mWriteBuffer->GetGameSaveDataHeader()->Create(*mWriteBuffer->GetGameSaveData(), atn::GetCalenderTime());
+    mWriteBuffer->GetGameSaveDataHeader()->SetMembers(GameLoadTask::backupHeader_);
+    mWriteBuffer->GetGameSaveDataHeader()->mVersion = mVersion;
+    mWriteBuffer->GetGameSaveDataHeader()->SetCrc();
     mRequests.push_back(Request(REQUEST_SAVE_SLOT, mWriteBuffer.get(), mSlot));
 }
 

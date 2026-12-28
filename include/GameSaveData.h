@@ -128,9 +128,9 @@ struct PlayerStatusSaveData {
         if (Inventory::instance_ != 0) {
             for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
                 if ((mSavedMembers & (1 << i)) == 1 << i) {
-                    Inventory::instance_->GetStatus(i).Copy(mStatus[i]);
-                    Inventory::instance_->GetStatus(i).SetOwner(0);
-                    Inventory::instance_->GetStatus(i).ClearBuffSPs();
+                    Inventory::instance_->GetPlayerStatusInfo(i).Copy(mStatus[i]);
+                    Inventory::instance_->GetPlayerStatusInfo(i).SetOwner(0);
+                    Inventory::instance_->GetPlayerStatusInfo(i).ClearBuffSPs();
                 }
             }
         }
