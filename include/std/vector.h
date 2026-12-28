@@ -620,8 +620,8 @@ T* __vec_constructor<T, Allocator, IsPod>::insert(T* position, const T& value, _
         this->mData[index] = value;
         if (data != 0) {
             T* next = std::copy(data, data + index, this->mData);
-            T* end = data + this->mSize;
-            std::copy(data + index, end, next + 1);
+            // The end is the result of an inline function (registers of 0x800C507C); that it is addressof is inferred.
+            std::copy(addressof(data[index]), addressof(data[this->mSize]), next + 1);
             this->alloc().deallocate(data, oldCapacity);
         }
         ++this->mSize;

@@ -525,9 +525,9 @@ atn/SequenceHolder.cpp:
 
 atn/Shader.cpp:
 	.text       start:0x800C41D0 end:0x800C5644
-	.rodata     start:0x80733878 end:0x807338C8
-	.data       start:0x80779348 end:0x80779368
-	.sdata      start:0x8087D920 end:0x8087D930
+	.rodata     start:0x80733878 end:0x807338C4
+	.data       start:0x80779348 end:0x80779362
+	.sdata      start:0x8087D920 end:0x8087D929
 	.sdata2     start:0x80881140 end:0x80881150
 
 atn/ShaderManager.cpp:
@@ -2468,11 +2468,11 @@ gmk/FlamingArrow.cpp:
 
 gmk/Ocean.cpp:
 	.text       start:0x80418198 end:0x80418EAC
-	.rodata     start:0x80752FA8 end:0x80753038
+	.rodata     start:0x80752FA8 end:0x80753031
 	.data       start:0x8078DBA8 end:0x8078DC40
-	.sdata      start:0x8087DF88 end:0x8087DF90
-	.sbss       start:0x8087F4B8 end:0x8087F4C0
-	.sdata2     start:0x808864B8 end:0x808864F8
+	.sdata      start:0x8087DF88 end:0x8087DF8C
+	.sbss       start:0x8087F4B8 end:0x8087F4BC
+	.sdata2     start:0x808864B8 end:0x808864F4
 
 gmk/WaitObject.cpp:
 	.text       start:0x80418EAC end:0x8041B970

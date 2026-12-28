@@ -125,13 +125,19 @@ atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
     int x = (int)intX;
     int z = (int)intZ;
     int zOff = 4 - (z % 4);
-    int idx = (x % 4) + zOff;
+    int xOff = x % 4;
+
+    // The four corners of the cell. One row in z is three places further, which is one place back modulo 4.
+    int corner0 = xOff + zOff;
+    int corner1 = xOff + zOff + 1;
+    int corner2 = xOff + zOff + 3;
+    int corner3 = xOff + zOff + 4;
 
     float w[4] = {
-        table[idx % 4],
-        table[(idx + 1) % 4],
-        table[(idx + 3) % 4],
-        table[(idx + 4) % 4],
+        table[corner0 % 4],
+        table[corner1 % 4],
+        table[corner2 % 4],
+        table[corner3 % 4],
     };
 
     float rate = w[0] * ((1.0f - (float)fracX) * (1.0f - (float)fracZ)) +
