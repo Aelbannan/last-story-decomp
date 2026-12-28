@@ -48,19 +48,6 @@ enum CurveKind {
     CURVE_19 = 19
 };
 
-// Bits of EffectSub::mCurveFlags.
-enum CurveFlag {
-    CURVE_FLAG_POSITION = 1,
-    CURVE_FLAG_ROTATION = 2,
-    CURVE_FLAG_SIZE = 4,
-    CURVE_FLAG_VELOCITY = 8,
-    CURVE_FLAG_COLOR = 0x10,
-    CURVE_FLAG_ALPHA = 0x20,
-    CURVE_FLAG_40 = 0x40,
-    CURVE_FLAG_80 = 0x80,
-    CURVE_FLAG_100 = 0x100
-};
-
 // Random value with the given largest absolute value.
 inline float Random(const float& range) {
     if (0.0f != range) {
@@ -229,7 +216,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                     director->mUsedParticleNum++;
                 } else {
                     if ((particle->mFlags & NB_PTCL::FLAG_8) == NB_PTCL::FLAG_8 &&
-                        (emitter->mParam->mFlags & 0x20000) != 0 && sFullStep != 0) {
+                        (emitter->mParam->mFlags & EffectParam::FLAG_TRAIL) != 0 && sFullStep != 0) {
                         if (particle->mTrail.mPoints != 0) {
                             particle->mTrail.PushBack(particle->mPoint);
                         }
@@ -239,7 +226,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                     }
                     particle->mFlags = (particle->mFlags | NB_PTCL::FLAG_2) & ~NB_PTCL::FLAG_8;
                     director->mUsedParticleNum++;
-                    if ((emitter->mParam->mFlags & 0x20000) != 0) {
+                    if ((emitter->mParam->mFlags & EffectParam::FLAG_TRAIL) != 0) {
                         director->mTrailNum++;
                         int division = MAX((int)emitter->mParam->mSize.z, 1);
                         director->mVertexNum += division * particle->mTrail.mCount * 2;
@@ -254,18 +241,18 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
             emitter->mRadius = emitter->mNextRadius;
             emitter->mFlags |= Emitter::FLAG_8000;
             emitter->mFlags &= ~Emitter::FLAG_4000;
-            switch (emitter->mParam->mFlags & 0x30000000) {
-                case 0x10000000:
+            switch (emitter->mParam->mFlags & EffectParam::FLAG_LAYER_MASK) {
+                case EffectParam::FLAG_LAYER_1:
                     director->mUsedLayers |= 1;
                     break;
-                case 0x20000000:
+                case EffectParam::FLAG_LAYER_2:
                     director->mUsedLayers |= 2;
                     break;
-                case 0x30000000:
+                case EffectParam::FLAG_LAYER_MASK:
                     director->mUsedLayers |= 4;
                     break;
             }
-            if ((emitter->mFlags & Emitter::FLAG_8) == Emitter::FLAG_8) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT) == Emitter::FLAG_REFLECT) {
                 director->mUsedLayers |= 8;
             }
             director->mUsedEmitterNum++;
@@ -277,7 +264,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
         int freed = 0;
         Emitter* emitter = director->GetFirstEmitter();
         while (emitter != 0) {
-            if ((emitter->mFlags & 0x40) == 0x40) {
+            if ((emitter->mFlags & Emitter::FLAG_THIN_OUT) == Emitter::FLAG_THIN_OUT) {
                 NB_PTCL* particle = static_cast<NB_PTCL*>(emitter->mParticles);
                 int i = 0;
                 while (particle != 0) {
@@ -320,7 +307,7 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
         case Locator::TYPE_CAMERA: {
             Matrix3x4 base;
             const Camera& camera = RenderManager::Order()->GetCamera();
-            if ((locator->mFlags & 1) != 0) {
+            if ((locator->mFlags & Locator::FLAG_POSITION_ONLY) != 0) {
                 base = TransMatrix(camera.GetPosition());
             } else {
                 SetMatrix(base, camera.GetPosition(), camera.GetRotation());
@@ -329,7 +316,7 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
             break;
         }
         case Locator::TYPE_NODE: {
-            if ((locator->mFlags & 1) != 0) {
+            if ((locator->mFlags & Locator::FLAG_POSITION_ONLY) != 0) {
                 Matrix3x4 base =
                     TransMatrix(GetTranslation(static_cast<const LocatorNode*>(locator->mSource)->mMatrix));
                 *matrix = base * *local;
@@ -341,9 +328,9 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
         case Locator::TYPE_KEEP:
             break;
         case Locator::TYPE_MATRIX: {
-            if ((locator->mFlags & 1) != 0) {
+            if ((locator->mFlags & Locator::FLAG_POSITION_ONLY) != 0) {
                 Matrix3x4 base = TransMatrix(GetTranslation(*static_cast<const Matrix3x4*>(locator->mSource)));
-                if ((flags & 0x40) != 0) {
+                if ((flags & EffectParam::FLAG_LOCATOR_SCALE) != 0) {
                     Vector3 scale = GetScale(*static_cast<const Matrix3x4*>(locator->mSource));
                     float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
                     base.Scale(maxScale, maxScale, maxScale);
@@ -390,7 +377,7 @@ void NB_EFF_DIRECTOR::Update(float step) {
         float currentStep = sStep;
         while (emitter != 0) {
             sStep = currentStep * emitter->mStepScale;
-            if ((emitter->mFlags & Emitter::FLAG_2) == Emitter::FLAG_2 || emitter->mDelete != 0 ||
+            if ((emitter->mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || emitter->mDelete != 0 ||
                 ((emitter->mFlags & Emitter::FLAG_80) == Emitter::FLAG_80 &&
                  (emitter->mFlags & Emitter::FLAG_4000) != Emitter::FLAG_4000)) {
                 emitter = static_cast<Emitter*>(emitter->mNext);
@@ -420,7 +407,7 @@ void NB_EFF_DIRECTOR::Update(float step) {
 
 // 0x8022D328: is it drawn in the current layer.
 int IsDrawn(const Emitter* emitter, int drawGroup) {
-    if ((emitter->mFlags & Emitter::FLAG_4) == Emitter::FLAG_4 ||
+    if ((emitter->mFlags & Emitter::FLAG_HIDDEN) == Emitter::FLAG_HIDDEN ||
         (emitter->mFlags & Emitter::FLAG_8000) != Emitter::FLAG_8000) {
         return 0;
     }
@@ -428,42 +415,43 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
         return 0;
     }
     unsigned int flags = emitter->mParam->mFlags;
-    unsigned int layer = flags & 0x30000000;
+    unsigned int layer = flags & EffectParam::FLAG_LAYER_MASK;
     switch (RenderManager::instance_->mKind) {
         case 4:
-            if ((emitter->mFlags & Emitter::FLAG_8) != Emitter::FLAG_8) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT) != Emitter::FLAG_REFLECT) {
                 return 0;
             }
-            if ((flags & 0xC0000000) == 0x40000000 || (flags & 0xC0000000) == 0x80000000) {
+            if ((flags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_WARP ||
+                (flags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_BLUR) {
                 return 0;
             }
             break;
         case 6:
-            if ((emitter->mFlags & Emitter::FLAG_10) == Emitter::FLAG_10) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
-            if (layer != 0x10000000) {
+            if (layer != EffectParam::FLAG_LAYER_1) {
                 return 0;
             }
             break;
         case 18:
-            if ((emitter->mFlags & Emitter::FLAG_10) == Emitter::FLAG_10) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
-            if (layer != 0x20000000) {
+            if (layer != EffectParam::FLAG_LAYER_2) {
                 return 0;
             }
             break;
         case 19:
-            if ((emitter->mFlags & Emitter::FLAG_10) == Emitter::FLAG_10) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
-            if (layer != 0x30000000) {
+            if (layer != EffectParam::FLAG_LAYER_MASK) {
                 return 0;
             }
             break;
         default:
-            if ((emitter->mFlags & Emitter::FLAG_10) == Emitter::FLAG_10) {
+            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
             if (layer != 0) {
@@ -507,7 +495,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
         if (RenderManager::instance_->mKind == 4) {
             view = camera.mViewMtx * scene->mReflectMatrix;
             inverseView = GetInverse(view);
-        } else if ((emitter->mParam->mFlags & 4) == 4) {
+        } else if ((emitter->mParam->mFlags & EffectParam::FLAG_FOG) == EffectParam::FLAG_FOG) {
             // BUG: sceneSphere is never set in this case.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
@@ -608,7 +596,7 @@ NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter,
     particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
     particle->mPosition = particle->mBasePosition + particle->mMoved;
     ApplyOrbit(particle);
-    if ((param->mFlags & 0x20000) != 0) {
+    if ((param->mFlags & EffectParam::FLAG_TRAIL) != 0) {
         particle->mTrail.Init(mTrails.Alloc(), 64);
         particle->mPoint.Set(particle->mPosition, particle->mRotation.x, particle->mScale.x);
     } else {
@@ -622,21 +610,21 @@ NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter,
 void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene) {
     const EffectParam* param = emitter->mParam;
-    if ((param->mDistanceFlags & 2) != 0) {
+    if ((param->mDistanceFlags & EffectParam::DISTANCE_FLAG_HIDE) != 0) {
         Vector3 distance = GetTranslation(*inverseView) - particle->mPosition;
         if (distance.GetLength() > param->mDistanceStart + param->mDistanceRange) {
             return;
         }
     }
-    if ((emitter->mFlags & 0x20) == 0x20) {
-        particle->mDrawFlags |= 0x400000;
+    if ((emitter->mFlags & Emitter::FLAG_FADE_NEAR) == Emitter::FLAG_FADE_NEAR) {
+        particle->mDrawFlags |= DRAW_FADE_NEAR;
     } else {
-        particle->mDrawFlags &= ~0x400000;
+        particle->mDrawFlags &= ~DRAW_FADE_NEAR;
     }
-    if ((emitter->mFlags & 0x100) == 0x100) {
-        particle->mDrawFlags |= 0x800000;
+    if ((emitter->mFlags & Emitter::FLAG_FADE_FAR) == Emitter::FLAG_FADE_FAR) {
+        particle->mDrawFlags |= DRAW_FADE_FAR;
     } else {
-        particle->mDrawFlags &= ~0x800000;
+        particle->mDrawFlags &= ~DRAW_FADE_FAR;
     }
     const EffectEntry* entry = particle->mEntry;
     float centerX = entry->mCenter[0];
@@ -657,25 +645,25 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         position = particle->mPosition;
     }
     int billboard = 0;
-    if ((param->mFlags & 0x10) == 0) {
+    if ((param->mFlags & EffectParam::FLAG_KEEP_U) == 0) {
         rect.x += rect.z;
         rect.z = -rect.z;
     }
-    if ((param->mFlags & 0x20) == 0) {
+    if ((param->mFlags & EffectParam::FLAG_KEEP_V) == 0) {
         rect.y += rect.w;
         rect.w = -rect.w;
     }
     Matrix3x4 matrix;
-    if ((param->mFlags & 1) != 0) {
+    if ((param->mFlags & EffectParam::FLAG_FREE_ROTATION) != 0) {
         Matrix3x4 rotation;
-        if ((param->mFlags & 0x80000) != 0) {
+        if ((param->mFlags & EffectParam::FLAG_ROTATION_ZXY) != 0) {
             rotation = RotMatrixZXY(particle->mRotation);
-        } else if ((param->mFlags & 0x100000) != 0) {
+        } else if ((param->mFlags & EffectParam::FLAG_ROTATION_EULER) != 0) {
             rotation = EulerMatrix(particle->mRotation);
         } else {
             rotation = EulerMatrixYXZ(particle->mRotation);
         }
-        if ((param->mFlags & 0x800) != 0) {
+        if ((param->mFlags & EffectParam::FLAG_DIRECTION) != 0) {
             Vector3 direction = GetRotationFromDirection(particle->mDirection);
             Matrix3x4 directionMatrix = EulerMatrixYXZ(direction);
             rotation.PreMultiply(directionMatrix);
@@ -687,25 +675,25 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix = particle->mMatrix * rotation;
         matrix.SetTranslation(position.x, position.y, position.z);
         centerX = 1.0f - centerX;
-    } else if ((param->mFlags & 0x200) != 0) {
+    } else if ((param->mFlags & EffectParam::FLAG_UPRIGHT) != 0) {
         matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix.SetTranslation(position.x, position.y, position.z);
-        if ((param->mFlags & 0x40) != 0) {
+        if ((param->mFlags & EffectParam::FLAG_LOCATOR_SCALE) != 0) {
             Vector3 scale = GetScale(particle->mMatrix);
             float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
         }
-    } else if ((param->mFlags & 0x400) != 0) {
+    } else if ((param->mFlags & EffectParam::FLAG_UPRIGHT_LOCAL) != 0) {
         Matrix3x4 rotation = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix = particle->mMatrix * rotation;
         matrix.SetTranslation(position.x, position.y, position.z);
-    } else if ((param->mFlags & 0x20000) == 0) {
+    } else if ((param->mFlags & EffectParam::FLAG_TRAIL) == 0) {
         matrix = *inverseView;
-        if ((param->mFlags & 0x40) != 0) {
+        if ((param->mFlags & EffectParam::FLAG_LOCATOR_SCALE) != 0) {
             Vector3 scale = GetScale(particle->mMatrix);
             float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
@@ -723,7 +711,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
         AddModel(&matrix, particle->mModel, &color, particle->mDrawFlags, &particle->mTextureTransU, view, scene);
-    } else if ((param->mFlags & 0x20000) == 0x20000) {
+    } else if ((param->mFlags & EffectParam::FLAG_TRAIL) == EffectParam::FLAG_TRAIL) {
         if (particle->mTrail.mCount > 1) {
             int division = MAX((int)param->mSize.z, 1);
             Vertex* vertices = AllocVertices(division * particle->mTrail.mCount * 2);
@@ -735,7 +723,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
                 float width = 1.0f;
                 Vector3 side;
                 Vector3 axis;
-                if ((param->mFlags & 0x40) != 0) {
+                if ((param->mFlags & EffectParam::FLAG_LOCATOR_SCALE) != 0) {
                     Vector3 scale = GetScale(particle->mMatrix);
                     width = MAX(scale.x, MAX(scale.y, scale.z));
                 }
@@ -775,7 +763,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
                             side = center - oldPosition;
                         }
                         oldPosition = center;
-                        if ((param->mFlags & 1) != 0) {
+                        if ((param->mFlags & EffectParam::FLAG_FREE_ROTATION) != 0) {
                             axis = side;
                             side = side.Cross(Vector3(0.0f, 1.0f, 0.0f));
                             if (!axis.IsZero()) {
@@ -885,10 +873,10 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         }
         emitter->mFlags = 1;
         if (mUnk78 != 0) {
-            emitter->mFlags |= 0x20;
+            emitter->mFlags |= Emitter::FLAG_FADE_NEAR;
         }
         if (mUnk7C != 0) {
-            emitter->mFlags |= 0x100;
+            emitter->mFlags |= Emitter::FLAG_FADE_FAR;
         }
         emitter->mTime = 0.0f;
         emitter->mSub = sub;
@@ -946,7 +934,7 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
     int newTime = *time;
     int newInterval = *interval;
     int newNum = *num;
-    if ((param->mDistanceFlags & 1) != 0 && param->mDistanceStart > 0.0f) {
+    if ((param->mDistanceFlags & EffectParam::DISTANCE_FLAG_FEWER) != 0 && param->mDistanceStart > 0.0f) {
         float rate = 1.0f;
         float distance = (RenderManager::instance_->mCamera.mPosition - GetTranslation(*matrix)).GetLength();
         if (distance > param->mDistanceStart) {
@@ -1056,7 +1044,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         if (sub->mEntries[param->mEntry].mKind == 2) {
             particle->mTexture = &sub->mResults[param->mEntry].mTextures->mTexture0;
             particle->mTexture2 = &sub->mResults[param->mEntry].mTextures->mTexture1;
-            if ((param->mFlags & 0xC0000000) == 0x80000000) {
+            if ((param->mFlags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_BLUR) {
                 particle->mTexture = particle->mTexture2;
             }
         } else {
@@ -1084,7 +1072,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         position.z = particle->mPositionRatio[1] * position.x;
     }
     CalcCurveRotation(&particle->mRotation, particle, index, emitter);
-    if ((param->mFlags & 1) != 0) {
+    if ((param->mFlags & EffectParam::FLAG_FREE_ROTATION) != 0) {
         if (param->mRotationLock != 0) {
             particle->mRotation.y = particle->mRotationRatio[0] * particle->mRotation.x;
             particle->mRotation.z = particle->mRotationRatio[1] * particle->mRotation.x;
@@ -1102,7 +1090,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         particle->mScale.y = particle->mScaleRatio[0] * particle->mScale.x;
         particle->mScale.z = particle->mScaleRatio[1] * particle->mScale.x;
     }
-    if (HasCurve(emitter->mSub, index, CURVE_FLAG_40)) {
+    if (HasCurve(emitter->mSub, index, CURVE_FLAG_ORBIT_RADIUS)) {
         particle->mOrbitRadius = CalcCurve(CURVE_18, index, emitter->mSub, 0.0f, particle->mRandomCC, 0);
         particle->mOrbitRadius *= emitter->mScale;
     } else {
@@ -1127,7 +1115,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         particle->mColor.g = particle->mColorRatio[0] * particle->mColor.r;
         particle->mColor.b = particle->mColorRatio[1] * particle->mColor.r;
     }
-    if ((param->mFlags & 2) == 0) {
+    if ((param->mFlags & EffectParam::FLAG_NO_CLAMP) == 0) {
         ClampColor(particle->mColor);
     }
     const EffectSub* curves = emitter->mSub;
@@ -1138,32 +1126,32 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         particle->mTextureTransU = 0.0f;
         particle->mTextureTransV = 0.0f;
     }
-    if ((param->mFlags & 8) != 0) {
+    if ((param->mFlags & EffectParam::FLAG_LIGHT) != 0) {
         particle->mDrawFlags = 2;
     } else {
         particle->mDrawFlags = 6;
     }
-    if ((param->mFlags & 4) != 0) {
-        particle->mDrawFlags |= 0x10;
+    if ((param->mFlags & EffectParam::FLAG_FOG) != 0) {
+        particle->mDrawFlags |= DRAW_FOG;
     }
-    if ((param->mFlags & 0x02000000) == 0) {
-        particle->mDrawFlags |= 8;
+    if ((param->mFlags & EffectParam::FLAG_DEPTH_WRITE) == 0) {
+        particle->mDrawFlags |= DRAW_NO_DEPTH_WRITE;
     }
-    if ((param->mFlags & 0x04000000) != 0) {
-        particle->mDrawFlags |= 0x10000;
-    } else if ((param->mFlags & 0x08000000) != 0) {
-        particle->mDrawFlags |= 0x20000;
+    if ((param->mFlags & EffectParam::FLAG_FIRST) != 0) {
+        particle->mDrawFlags |= DRAW_FIRST;
+    } else if ((param->mFlags & EffectParam::FLAG_LAST) != 0) {
+        particle->mDrawFlags |= DRAW_LAST;
     }
-    if ((param->mFlags & 0x100) != 0) {
-        particle->mDrawFlags |= 0x80;
+    if ((param->mFlags & EffectParam::FLAG_NO_DEPTH_TEST) != 0) {
+        particle->mDrawFlags |= DRAW_NO_DEPTH_TEST;
     }
     particle->mDrawFlags |= 1;
-    switch (param->mFlags & 0xC0000000) {
-        case 0x40000000:
-            particle->mDrawFlags |= 0x40000;
+    switch (param->mFlags & EffectParam::FLAG_SCREEN_MASK) {
+        case EffectParam::FLAG_WARP:
+            particle->mDrawFlags |= DRAW_WARP;
             break;
-        case 0x80000000:
-            particle->mDrawFlags |= 0x80000;
+        case EffectParam::FLAG_BLUR:
+            particle->mDrawFlags |= DRAW_BLUR;
             break;
     }
     switch (param->mBlendType) {
@@ -1184,7 +1172,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
             break;
     }
     if (sub->mEntries[param->mEntry].mKind == 2) {
-        particle->mDrawFlags |= 0x200000;
+        particle->mDrawFlags |= DRAW_TEXTURE2;
     }
     particle->mStartOffset += position;
     particle->mTrail.mStart = 0;
@@ -1208,14 +1196,14 @@ void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
         size += scale * model->mBoundCenter.GetLength();
         switch (emitter->mLocator.mType) {
             case Locator::TYPE_NODE:
-                if ((emitter->mLocator.mFlags & 1) != 1) {
+                if ((emitter->mLocator.mFlags & Locator::FLAG_POSITION_ONLY) != Locator::FLAG_POSITION_ONLY) {
                     const LocatorNode* node = static_cast<const LocatorNode*>(emitter->mLocator.mSource);
                     Vector3 nodeScale = GetScale(node->mMatrix);
                     size *= MAX(1.0f, EFF_MAX_ABS(nodeScale));
                 }
                 break;
             case Locator::TYPE_MATRIX:
-                if ((emitter->mLocator.mFlags & 1) != 1) {
+                if ((emitter->mLocator.mFlags & Locator::FLAG_POSITION_ONLY) != Locator::FLAG_POSITION_ONLY) {
                     const Matrix3x4* matrix = static_cast<const Matrix3x4*>(emitter->mLocator.mSource);
                     Vector3 matrixScale = GetScale(*matrix);
                     size *= MAX(1.0f, EFF_MAX_ABS(matrixScale));
@@ -1223,7 +1211,7 @@ void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
                 break;
         }
         radius = (particle->mPosition - emitter->mPosition).GetLength() + Abs(size);
-    } else if ((param->mFlags & 0x20000) != 0) {
+    } else if ((param->mFlags & EffectParam::FLAG_TRAIL) != 0) {
         radius = 0.0f;
         for (unsigned int i = 0; i < particle->mTrail.mCount; i++) {
             const EffTraceInfo& point = particle->mTrail[i];
@@ -1318,7 +1306,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     float bounce;
     float rate = particle->mTime / particle->mLife;
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_ROTATION) != EffectSub::FIXED_ROTATION) {
         if (HasCurve(sub, index, CURVE_FLAG_ROTATION)) {
             int multiply = param->mRotationMul & 1;
             particle->mRotation.x =
@@ -1327,14 +1315,14 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
                 CalcCurve(CURVE_ROTATION + 1, index, sub, rate, particle->mRandomRotation.y, multiply);
             particle->mRotation.z =
                 CalcCurve(CURVE_ROTATION + 2, index, sub, rate, particle->mRandomRotation.z, multiply);
-        } else if ((param->mFlags & 1) == 0) {
+        } else if ((param->mFlags & EffectParam::FLAG_FREE_ROTATION) == 0) {
             particle->mRotation.z += sStep * param->mRotationAdd.z;
         } else {
             particle->mRotation.x += sStep * param->mRotationAdd.x;
             particle->mRotation.y += sStep * param->mRotationAdd.y;
             particle->mRotation.z += sStep * param->mRotationAdd.z;
         }
-        if ((param->mFlags & 1) != 0 && param->mRotationLock != 0) {
+        if ((param->mFlags & EffectParam::FLAG_FREE_ROTATION) != 0 && param->mRotationLock != 0) {
             particle->mRotation.y = particle->mRotationRatio[0] * particle->mRotation.x;
             particle->mRotation.z = particle->mRotationRatio[1] * particle->mRotation.x;
         }
@@ -1352,8 +1340,9 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     particle->mPosition += particle->mMoved;
     ApplyOrbit(particle);
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x20) != 0x20) {
-        if (HasCurve(sub, index, CURVE_FLAG_40)) {
+    if (sub->mFixedFlags == 0 ||
+        (sub->mFixedFlags[index] & EffectSub::FIXED_ORBIT_RADIUS) != EffectSub::FIXED_ORBIT_RADIUS) {
+        if (HasCurve(sub, index, CURVE_FLAG_ORBIT_RADIUS)) {
             particle->mOrbitRadius = CalcCurve(CURVE_18, index, sub, rate, particle->mRandomCC, 0);
             particle->mOrbitRadius *= emitter->mScale;
         } else {
@@ -1364,8 +1353,9 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x40) != 0x40) {
-        if (HasCurve(sub, index, CURVE_FLAG_80)) {
+    if (sub->mFixedFlags == 0 ||
+        (sub->mFixedFlags[index] & EffectSub::FIXED_ORBIT_ROTATION) != EffectSub::FIXED_ORBIT_ROTATION) {
+        if (HasCurve(sub, index, CURVE_FLAG_ORBIT_ROTATION)) {
             int multiply = param->mOrbitMul & 1;
             particle->mOrbitRotation.x = CalcCurve(CURVE_19, index, sub, rate, particle->mRandomOrbitRotation.x, multiply);
             particle->mOrbitRotation.y = CalcCurve(CURVE_19 + 1, index, sub, rate, particle->mRandomOrbitRotation.y,
@@ -1388,7 +1378,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 8) != 8) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_VELOCITY) != EffectSub::FIXED_VELOCITY) {
         if (HasCurve(sub, index, CURVE_FLAG_VELOCITY)) {
             int multiply = param->mVelocityMul & 1;
             particle->mVelocity.x =
@@ -1418,7 +1408,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
             float gravity = param->mGravity * emitter->mScale;
             float bottom = sStep * particle->mVelocity.y + particle->mPosition.y - radius;
             float ground = param->mGroundHeight;
-            if ((emitter->mLocator.mFlags & 2) == 2) {
+            if ((emitter->mLocator.mFlags & Locator::FLAG_GROUND) == Locator::FLAG_GROUND) {
                 ground += GetTranslation(*matrix).y;
             }
             if (bottom <= ground) {
@@ -1468,7 +1458,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 4) != 4) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_SIZE) != EffectSub::FIXED_SIZE) {
         if (HasCurve(sub, index, CURVE_FLAG_SIZE)) {
             int multiply = param->mSizeMul & 1;
             particle->mScale.x = CalcCurve(CURVE_SIZE, index, sub, rate, particle->mRandomScale.x, multiply);
@@ -1491,7 +1481,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x10) != 0x10) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_COLOR) != EffectSub::FIXED_COLOR) {
         int multiply = param->mColorMul & 1;
         switch (GetColorCurves(sub, index)) {
             case 0:
@@ -1528,7 +1518,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
             particle->mColor.g = particle->mColorRatio[0] * particle->mColor.r;
             particle->mColor.b = particle->mColorRatio[1] * particle->mColor.r;
         }
-        if ((param->mFlags & 2) == 0) {
+        if ((param->mFlags & EffectParam::FLAG_NO_CLAMP) == 0) {
             ClampColor(particle->mColor);
         }
     }
@@ -1537,10 +1527,10 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         particle->mTextureTransU = CalcCurve(CURVE_10, index, sub, rate, 0.0f, 0);
         particle->mTextureTransV = CalcCurve(CURVE_10 + 1, index, sub, rate, 0.0f, 0);
     }
-    if ((param->mFlags & 0x20000) != 0) {
+    if ((param->mFlags & EffectParam::FLAG_TRAIL) != 0) {
         particle->mPoint.Set(particle->mPosition, particle->mRotation.x, particle->mScale.x);
     }
-    if ((param->mFlags & 0x800) != 0 && particle->mPosition != *oldPosition) {
+    if ((param->mFlags & EffectParam::FLAG_DIRECTION) != 0 && particle->mPosition != *oldPosition) {
         particle->mDirection = particle->mPosition - *oldPosition;
         particle->mDirection.Normalize();
     }
@@ -1554,7 +1544,7 @@ void SetSkipSteps(int steps) {
 
 // 0x802328EC: lets an effect run ahead.
 void NB_EFF_DIRECTOR::SkipSteps(Emitter* emitter, int num) {
-    if (emitter == 0 || (emitter->mFlags & Emitter::FLAG_2) == Emitter::FLAG_2 || emitter->mDelete != 0) {
+    if (emitter == 0 || (emitter->mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || emitter->mDelete != 0) {
         return;
     }
     for (int i = 0; i < num; i++) {
@@ -1929,7 +1919,7 @@ void CalcCurveSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* e
 void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter) {
     const EffectSub* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
-    if (HasCurve(sub, index, CURVE_FLAG_80)) {
+    if (HasCurve(sub, index, CURVE_FLAG_ORBIT_ROTATION)) {
         value->x = CalcCurve(CURVE_19, index, sub, 0.0f, 0.0f, 0);
         value->y = CalcCurve(CURVE_19 + 1, index, sub, 0.0f, 0.0f, 0);
         value->z = CalcCurve(CURVE_19 + 2, index, sub, 0.0f, 0.0f, 0);

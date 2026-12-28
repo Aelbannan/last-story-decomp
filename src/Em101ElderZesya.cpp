@@ -226,9 +226,9 @@ void Em101ElderZesya::ReadParameter() {
                         chantPoint.mBarrier.mObjects[1][j]->LoadRequest("ef_col02n.hcb");
                         for (int i = 0; i < 3; i++) {
                             if (chantPoint.mBarrier.mObjects[i][j] != 0) {
-                                chantPoint.mBarrier.mObjects[i][j]->ClearFlags(1);
-                                chantPoint.mBarrier.mObjects[i][j]->SetFlags(2);
-                                chantPoint.mBarrier.mObjects[i][j]->SetFlags(0x40000000);
+                                chantPoint.mBarrier.mObjects[i][j]->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+                                chantPoint.mBarrier.mObjects[i][j]->SetFlags(atn::ColliBase::FLAG_CHARA);
+                                chantPoint.mBarrier.mObjects[i][j]->SetFlags(atn::ColliBase::FLAG_SOLID_CHARA);
                                 chantPoint.mBarrier.mObjects[i][j]->SetOwner(this);
                                 atn::Matrix3x4 matrix;
                                 matrix.SetIdentity();
@@ -274,7 +274,7 @@ void Em101ElderZesya::LoopExecute() {
             mActionMode = ACTION_MODE_WAIT;
             mActionTimer = 0;
             ClearChant();
-            mColliCapsule.SetFlags(1);
+            mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             mActionStopped = 1;
             mLittle->PauseAction();
             mStopPosition = mPosition;
@@ -364,9 +364,9 @@ void Em101ElderZesya::LoopExecute() {
                 matrix.m[2][3] = objectPosition.z;
                 barrier.mObjects[i][j]->SetMatrix(matrix);
                 if (IsLiving() && barrier.mState == i) {
-                    barrier.mObjects[i][j]->SetFlags(1);
+                    barrier.mObjects[i][j]->SetFlags(atn::ColliBase::FLAG_ACTIVE);
                 } else {
-                    barrier.mObjects[i][j]->ClearFlags(1);
+                    barrier.mObjects[i][j]->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 }
             }
         }
@@ -574,7 +574,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
         mDamageSpheres[1].mFlags = 0;
         if (barrier.mState == 2) {
             mDamageSpheres[1].mPosition.y += 10000.0f;
-            mDamageSpheres[1].mFlags |= 8;
+            mDamageSpheres[1].mFlags |= DamageSphere::FLAG_NO_TARGET;
         }
     }
 }
@@ -678,7 +678,8 @@ void Em101ElderZesya::UpdateLightSword() {
                     }
                     param.mStraightTime = rand() % 3 + 5;
                     param.mTurnAngleMax = 0.188495561f;
-                    BattleTask::instance_->Throw(this, skill, position, direction, &param, 0x44, 0, 0.0f, 1.0f);
+                    BattleTask::instance_->Throw(this, skill, position, direction, &param,
+                                                 Bullet::FLAG_STAY | Bullet::FLAG_CLEAR_EFFECT, 0, 0.0f, 1.0f);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlMagicEnd(this));
@@ -706,7 +707,7 @@ void Em101ElderZesya::UpdateThunder() {
         atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mThunderPosition = entry.mPosition;
         }
         mThunderPosition += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -763,7 +764,7 @@ void Em101ElderZesya::AppearAtNextPoint() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;

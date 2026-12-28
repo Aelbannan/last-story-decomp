@@ -52,9 +52,11 @@ bool SparkCube::Query() {
         ApplyLightMap(&mModel);
         ApplyLightMap(&mModelSpark);
         mColli.SetOwner(this);
-        mColli.SetFlags(8);
+        mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
         if (mId == 48000) {
-            mColli.SetAttribute(0xF8);
+            mColli.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliAttribute::FLAG_PASS_FRIEND |
+                                atn::ColliAttribute::FLAG_PASS_ENEMY);
         } else {
             mMatAlpha.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
             for (int i = 0; i < mModelSpark.mLod[0].mChunk->mMaterialCount; i++) {
@@ -73,7 +75,7 @@ void SparkCube::Start() {
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
     mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
-    mColli.SetFlags(1);
+    mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
@@ -220,7 +222,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->SetKind(0);
         }
         mVisible = 1;
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_CHARGE:
         if (mEfp[mState].mData != 0) {
@@ -229,7 +231,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         }
         mStateTime = mStateChangeFrame[mState] + mStateChangeFrameRand[mState] * RANDOM_RATE();
         mVisible = 1;
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_EXPLODED: {
         if (mEfp[mState].mData != 0) {
@@ -251,7 +253,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
                             0.0f, 0, 30, -1, -1, 1.0f);
         }
         mStateTime = mStateChangeFrame[mState] + mStateChangeFrameRand[mState] * RANDOM_RATE();
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     }
     case STATE_RETURN: {
@@ -268,7 +270,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
             }
         }
         mVisible = 1;
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     }
     }
@@ -293,7 +295,7 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
                 param->mSkill->mId == 1925) {
                 return 0;
             }
-            if ((param->mSkill->mFlags & 0x2000000) == 0x2000000) {
+            if ((param->mSkill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
                 return 0;
             }
             if (param->mSkill->mEffect.mPower < 2) {

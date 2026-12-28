@@ -140,7 +140,7 @@ bool BattleCharaTask::Query() {
         if (GetIdNameType() == 1 && GetIdNameNumber() / 10000 == 305) {
             mCharaFlags |= CHARA_FLAG_INVINCIBLE;
             for (unsigned int i = 0; i < mDamageSpheres.size(); i++) {
-                mDamageSpheres[i].mFlags |= 8;
+                mDamageSpheres[i].mFlags |= DamageSphere::FLAG_NO_TARGET;
             }
         }
     }
@@ -373,13 +373,13 @@ void BattleCharaTask::UpdateAimTarget() {
         start = position;
         atn::Vector3 end = position + direction * length;
         atn::ColliResult entry;
-        unsigned int mask = 4;
+        unsigned int mask = atn::ColliAttribute::FLAG_PASS_SHOT;
         if (scene != 0 && scene->mMap != 0 && scene->mMap->mType == MapTask::MAP_TYPE_TOWN) {
-            mask = 16;
+            mask = atn::ColliAttribute::FLAG_PASS_SIGHT;
         }
         bool hit = false;
         if (gColliList->FindSegmentHit(&entry, start, end, mask, &mColliCapsule, 0) != 0 && entry.mOwner != 0 &&
-            (entry.mOwner->GetFlags() & 2) == 2) {
+            (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
             CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
             enemy = 0;
             if (chara->IsSameSide(this, 1) == 0 && !chara->IsNpc()) {
@@ -712,7 +712,8 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                         ApplyItem(&result, items[i], this, target, 0);
                                         if (items[i]->mId != 400) {
                                             BattleTask::instance_->PopupDamage(
-                                                result, target->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, 0, 1,
+                                                result, target->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, 0,
+                                                AttackInfo::FLAG_HIDDEN,
                                                 0);
                                         }
                                     }
@@ -1531,10 +1532,13 @@ void BattleCharaTask::CheckAttractHateButton() {
                             homing.mTurnAngleMax = 0.4f * (float)M_PI;
                             homing.mStraightTime = 0.0f;
                             homing.mHitId = hitId;
-                            BattleTask::Order()->Throw(this, bullet, GetCapsuleCenter(), direction, &homing, 0x2006, 0,
+                            BattleTask::Order()->Throw(this, bullet, GetCapsuleCenter(), direction, &homing,
+                                                       Bullet::FLAG_ONLY_CHARAS | Bullet::FLAG_STAY |
+                                                       Bullet::FLAG_ONLY_TARGET, 0,
                                                              0.0f, 1.0f);
                         } else {
-                            BattleTask::Order()->Throw(this, bullet, GetCapsuleCenter(), direction, 0, 2, 0, 0.0f,
+                            BattleTask::Order()->Throw(this, bullet, GetCapsuleCenter(), direction, 0,
+                                                       Bullet::FLAG_ONLY_CHARAS, 0, 0.0f,
                                                        1.0f);
                         }
                     }
@@ -1871,7 +1875,8 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
             position = GetNearestViewRayPoint();
             if (mMainArms != 0 && mMainArms->mCategory != ArmsParam::CATEGORY_SWORD) {
                 atn::ColliResult entry;
-                if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f, 4, &mColliCapsule,
+                if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f,
+                                               atn::ColliAttribute::FLAG_PASS_SHOT, &mColliCapsule,
                                                  0) !=
                     0) {
                     if (fromArms != 0) {
@@ -1897,7 +1902,8 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
         position = GetNearestViewRayPoint();
         if (mMainArms != 0) {
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f, 4, &mColliCapsule,
+            if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f,
+                                           atn::ColliAttribute::FLAG_PASS_SHOT, &mColliCapsule,
                                              0) != 0) {
                 if (fromArms != 0) {
                     direction = entry.mContact - shot;
@@ -1986,7 +1992,7 @@ void BattleCharaTask::ExecNextAction() {
             }
         } else if (mAIData.mActMode == CharaAIData::ACT_NEAR_ATTACK && mAIData.mActModeSub == 2) {
             if (mType == TYPE_ENEMY && mModel.GetMotion(371) != 0 && Config::instance_->mAttackSetupTime > 0 &&
-                !mStatus.mBaseParam.CheckParamFlag(0x1000)) {
+                !mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_ATTACK_SETUP)) {
                 mActionMode = ACTION_MODE_ATTACK_SETUP;
                 StartAttackSetup(Config::instance_->mAttackSetupTime);
             } else {
@@ -2124,7 +2130,7 @@ void BattleCharaTask::ControlDead() {
         if (gManager2 != 0) {
             if (mReviveTime == 0) {
                 EventHookList::GetInstance()->Call(5, this, 0);
-                mColliCapsule.ClearFlags(1);
+                mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 SetTaskPause(1);
                 mReviveTime = 1;
             }
@@ -2140,7 +2146,7 @@ void BattleCharaTask::ControlDead() {
             }
         } else {
             EventHookList::GetInstance()->Call(5, this, 0);
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             if (mStatus.mLife <= 0) {
                 SetTaskPause(1);
                 if (GameTask::instance_->GetGlobalFlag(102) == 0) {
@@ -2162,7 +2168,7 @@ void BattleCharaTask::ControlDeadNpc() {
         mReviveTime = 0;
         return;
     }
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if (IsRevivable()) {
         if (mDragger == 0 && !IsCaughtByThread() &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHASE_HELD)) {
@@ -2364,7 +2370,7 @@ void BattleCharaTask::AddDefeatExp() {
         int color = 0;
         float rate = 1.0f;
         atn::Vector3 position = mColliCapsule.GetStart() + atn::Vector3(0.0f, 2.0f * mCollisionRadius, 0.0f);
-        if ((mAIData.mPick.mFlags & 4) == 4 ||
+        if ((mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE ||
             (!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE)) {
             color = 2;
             rate *= Config::instance_->mPlayer.mPickSucceedBounus;
@@ -2556,7 +2562,7 @@ void BattleCharaTask::NotifyDefeat() {
     if (mBoss != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(921) > 0) {
         return;
     }
-    if ((mParam->mFlags & 0x4000) == 0x4000) {
+    if ((mParam->mFlags & CharaParamBase::FLAG_BATTLE_RESULT) == CharaParamBase::FLAG_BATTLE_RESULT) {
         if (BattleResult::instance_ != 0) {
             BattleResult::instance_->AddChara(mParam->mTreasureId);
         }
@@ -2659,7 +2665,8 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
             if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
-                if (skill != 0 && IsRecoverCircle(skill) && (skill->mFlags & 0x1000000) != 0x1000000) {
+                if (skill != 0 && IsRecoverCircle(skill) &&
+                    (skill->mFlags & db::Skill::FLAG_AI_IGNORE) != db::Skill::FLAG_AI_IGNORE) {
                     float length = (other->mPosition - mPosition).GetSquareLength();
                     if (length < min) {
                         min = length;
@@ -2672,8 +2679,9 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
             if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
-                if (skill != 0 && IsRecoverCircle(skill) && (skill->mFlags & 0x400000) == 0x400000 &&
-                    (skill->mFlags & 0x1000000) != 0x1000000) {
+                if (skill != 0 && IsRecoverCircle(skill) &&
+                    (skill->mFlags & db::Skill::FLAG_REFLECT_SHOTS) == db::Skill::FLAG_REFLECT_SHOTS &&
+                    (skill->mFlags & db::Skill::FLAG_AI_IGNORE) != db::Skill::FLAG_AI_IGNORE) {
                     effect = other;
                     break;
                 }
@@ -2747,26 +2755,30 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
         atn::Vector3 end = start + atn::Vector3(0.0f, -400.0f, 0.0f);
         start.y += 10.0f;
         atn::ColliResult entry;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
             command.mPosition = entry.mContact;
         }
         start = position;
         end = command.mPosition;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
             command.mPosition = entry.mContact;
         }
         start = command.mPosition;
         end = command.mPosition;
         start.y += 10.0f;
         end.y -= 10.0f;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
             command.mPosition = entry.mContact;
         }
         start = command.mPosition;
         start.y += 5.0f;
-        if (atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), 5.0f, GetColliMask() | 0x80000000, 0,
+        if (atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), 5.0f,
+                                                         GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                       0) != 0) {
             command.mPosition = entry.mPosition;
             command.mPosition.y -= 5.0f;

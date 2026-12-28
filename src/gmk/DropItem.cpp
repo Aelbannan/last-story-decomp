@@ -436,7 +436,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         if (mFallToGround != 0) {
             atn::Vector3 hit;
             if (gColliList->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
-                                                     mPosition + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0)) {
+                                                     mPosition + atn::Vector3(0.0f, -200.0f, 0.0f),
+                                                     atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mPosition = hit;
                 mPosition.y += 0.5f;
             }

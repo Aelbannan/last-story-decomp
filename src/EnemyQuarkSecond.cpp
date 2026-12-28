@@ -471,8 +471,8 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         mBarrierHp -= info.mResult.mAmount;
         if (mBarrierHp <= 0 || info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
             mBarrierHp = 0;
-            info.mResultFlags &= ~0x100;
-            info.mResultFlags |= 2;
+            info.mResultFlags &= ~AttackInfo::FLAG_PROTECTED;
+            info.mResultFlags |= AttackInfo::FLAG_BARRIER_BROKEN;
             mBarrierState = 0;
             atn::EffectManager::GetInstance()->GroupClear(&mBu040aEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -813,7 +813,9 @@ void EnemyQuarkSecond::UpdateBurst() {
                     param.mStraightTime = 0.0f;
                     param.mHitId = hitId;
                     BattleTask::Order()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mSubSkillId), GetCapsuleCenter(), direction,
-                                                     &param, 0x2006, 0, 0.0f, 1.0f);
+                                                     &param,
+                                                     Bullet::FLAG_ONLY_CHARAS | Bullet::FLAG_STAY |
+                                                     Bullet::FLAG_ONLY_TARGET, 0, 0.0f, 1.0f);
                 }
             }
         }
@@ -960,7 +962,8 @@ void EnemyQuarkSecond::UpdateHomingSword() {
                     param.mHomingTime = 300.0f;
                     param.mTurnAngleMax = 0.62831855f;
                     param.mHitId = BattleTask::Order()->GetHitId();
-                    BattleTask::Order()->Throw(this, mSwordSkill, position, direction, &param, 0x104, 0, 0.0f,
+                    BattleTask::Order()->Throw(this, mSwordSkill, position, direction, &param,
+                                               Bullet::FLAG_STAY | Bullet::FLAG_GUARDABLE, 0, 0.0f,
                                                      1.0f);
                 }
             }
@@ -1038,7 +1041,7 @@ void EnemyQuarkSecond::UpdateBulletRain() {
                     direction.Normalize();
                     BattleTask::Order()->Throw(this, mRainSkill[rand() % 2],
                                                      position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
-                                                     0x1000000, 0, 0.0f, 1.0f);
+                                                     Bullet::FLAG_NO_HIT_EFFECT, 0, 0.0f, 1.0f);
                 }
             }
             if (mModel.GetMotionFrame(0) >= 70.0f) {
@@ -1067,7 +1070,7 @@ void EnemyQuarkSecond::UpdateBulletRain() {
 }
 
 void EnemyQuarkSecond::DrawInBullet(Bullet* bullet, const atn::Vector3& position) {
-    bullet->AddFlags(0x200000);
+    bullet->AddFlags(Bullet::FLAG_BOUNCED);
     atn::Vector3 bulletPosition = bullet->GetPosition();
     atn::Vector3 difference = position - bulletPosition;
     float distance = difference.GetLength();
@@ -1606,7 +1609,7 @@ atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* attacke
         start = position;
         start.y += 5.0f;
         atn::Vector3 end = start - offset * (5.0f + distance);
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             result = position - offset * distance;
             break;
         }

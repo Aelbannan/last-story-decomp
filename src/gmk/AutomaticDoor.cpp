@@ -75,8 +75,8 @@ void AutomaticDoor::Start() {
     }
     mColli.SetMatrix(mModel.GetMatrix());
     mCollisionAfter.SetMatrix(mModel.GetMatrix());
-    mColli.SetFlag(1, mHasCollisionBefore);
-    mCollisionAfter.ClearFlags(1);
+    mColli.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionBefore);
+    mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if (mLocData == 0) {
         mState = STATE_CLOSED;
         ScriptParam param(STATE_CLOSED);
@@ -122,51 +122,51 @@ void AutomaticDoor::LoopExecute() {
     UpdateProjectEffect();
     if (mIsColliImediate != 0) {
         if (mState == STATE_CLOSED) {
-            mColli.SetFlags(1);
-            mCollisionAfter.ClearFlags(1);
+            mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+            mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mIsOpen = 0;
         } else {
-            mColli.ClearFlags(1);
-            mCollisionAfter.SetFlags(1);
+            mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+            mCollisionAfter.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             mIsOpen = 1;
         }
     } else if (mState == STATE_CLOSED) {
         if (mModel.GetMotionSpeed(0) > 0.0f) {
             if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mCollisionBeforeFrame) {
-                mColli.ClearFlags(1);
+                mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             } else {
-                mColli.SetFlag(1, mHasCollisionBefore);
+                mColli.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionBefore);
                 mIsOpen = 0;
             }
             if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mCollisionAfterFrame) {
-                mCollisionAfter.SetFlag(1, mHasCollisionAfter);
+                mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionAfter);
             } else {
-                mCollisionAfter.ClearFlags(1);
+                mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             }
         } else {
             if (mModel.GetMotionFrame(0) < mCollisionBeforeFrame) {
-                mColli.SetFlag(1, mHasCollisionBefore);
+                mColli.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionBefore);
                 mIsOpen = 0;
             } else {
-                mColli.ClearFlags(1);
+                mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             }
             if (mModel.GetMotionFrame(0) < mCollisionAfterFrame) {
-                mCollisionAfter.ClearFlags(1);
+                mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             } else {
-                mCollisionAfter.SetFlag(1, mHasCollisionAfter);
+                mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionAfter);
             }
         }
     } else if (mState == STATE_OPEN) {
         if (mModel.GetMotionFrame(0) < mCollisionBeforeFrame) {
-            mColli.SetFlag(1, mHasCollisionBefore);
+            mColli.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionBefore);
         } else {
-            mColli.ClearFlags(1);
+            mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mIsOpen = 1;
         }
         if (mModel.GetMotionFrame(0) < mCollisionAfterFrame) {
-            mCollisionAfter.ClearFlags(1);
+            mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mCollisionAfter.SetFlag(1, mHasCollisionAfter);
+            mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionAfter);
         }
     }
     if (mHasReflectPlane != 0 && mReflectPlaneNode != -1) {
@@ -215,7 +215,7 @@ void AutomaticDoor::UpdateProjectEffect() {
         pos += dir * 11.5f;
         float dot = -dir.Dot(camDir);
         if (dot < 0.2f) {
-            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
             return;
         }
         atn::Vector3 camPos = atn::RenderManager::Order()->GetCamera().GetPosition();
@@ -226,7 +226,7 @@ void AutomaticDoor::UpdateProjectEffect() {
         atn::Vector3 p1 = hitPos + atn::Vector3(0.0f, 1.0f, 0.0f);
         p1 = atn::RenderManager::Order()->GetScreenPosition(p1);
         if (p0.z < 0.0f || 1.0f < p0.z || p1.z < 0.0f || 1.0f < p1.z) {
-            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
             return;
         }
         float diff = atn::Abs(p1.y - p0.y);
@@ -249,10 +249,10 @@ void AutomaticDoor::UpdateProjectEffect() {
         atn::TextureProjectEffect proj;
         proj.mCamera = camera;
         proj.mTexture = &mProjectEffect;
-        proj.mFlags = 3;
+        proj.mFlags = atn::TextureProjectEffect::FLAG_REPLACE_COLOR | atn::TextureProjectEffect::FLAG_ALPHA_TEST;
         mModel.SetTextureProjectEffect(proj);
     } else {
-        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
     }
 }
 

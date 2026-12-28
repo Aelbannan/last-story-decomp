@@ -94,7 +94,8 @@ void PickTask::LoopExecute() {
                         if (diff.Dot(chara->GetFront()) >= 0.5f &&
                             (!other->mHide || diff.Dot(other->GetFront()) > 0.0f)) {
                             if (gColliList->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
-                                                                     other->mColliCapsule.mShape.mEnd, 0x80000000, 0, 0) == 0) {
+                                                                     other->mColliCapsule.mShape.mEnd,
+                                                                     atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
                                 mFlags[i][j] |= FLAG_SEES;
                             }
                         }
@@ -195,7 +196,7 @@ void PickTask::LoopExecute() {
                     }
                     break;
                 case PickData::STATE_FOUND:
-                    if ((pick.mFlags & 4) != 4) {
+                    if ((pick.mFlags & PickData::FLAG_FOUND_SAFE) != PickData::FLAG_FOUND_SAFE) {
                         atn::SE::Play(sPickSe[1], 1.0f, 0, -1);
                     }
                     break;

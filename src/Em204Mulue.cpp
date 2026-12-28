@@ -50,11 +50,11 @@ static inline void StartAttention(GameCamera& camera, CharaTask* chara, const at
 }
 
 inline void Em204Mulue::SetCapsuleEnable(int enable) {
-    mLeftArmCapsule.SetFlag(1, enable);
-    mRightArmCapsule.SetFlag(1, enable);
-    mLeftLegCapsule.SetFlag(1, enable);
-    mRightLegCapsule.SetFlag(1, enable);
-    mTailCapsule.SetFlag(1, enable);
+    mLeftArmCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
+    mRightArmCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
+    mLeftLegCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
+    mRightLegCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
+    mTailCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
 }
 
 inline void Em204Mulue::StartMotion(int motionNo, int loop, float speed) {
@@ -233,16 +233,16 @@ bool Em204Mulue::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk015aEfp.IsLoading() &&
         !mSk002bEff.IsLoading() && !mSk008dEfp.IsLoading() && !mUc011Efp.IsLoading() && !mCm009Efp.IsLoading() &&
         !mSc012Efp.IsLoading() && !mParamFile.IsLoading()) {
-        mColliCapsule.ClearFlags(0x80000000);
-        mLeftArmCapsule.SetFlags(3);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
+        mLeftArmCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mLeftArmCapsule.SetOwner(this);
-        mRightArmCapsule.SetFlags(3);
+        mRightArmCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mRightArmCapsule.SetOwner(this);
-        mLeftLegCapsule.SetFlags(3);
+        mLeftLegCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mLeftLegCapsule.SetOwner(this);
-        mRightLegCapsule.SetFlags(3);
+        mRightLegCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mRightLegCapsule.SetOwner(this);
-        mTailCapsule.SetFlags(3);
+        mTailCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mTailCapsule.SetOwner(this);
         UpdatePartsColli();
         mTacklePoint.clear();
@@ -933,8 +933,8 @@ void Em204Mulue::UpdateThrow() {
         atn::Vector3 end = mCaughtPlayer->mPosition;
         end.y += 3.0f;
         atn::ColliResult entry;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) &&
-            (entry.mOwner->GetFlags() & 4) == 4) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+            (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) == atn::ColliBase::FLAG_TREE) {
             entry.mPosition += entry.mNormal;
             mCaughtPlayer->SetPosition(entry.mPosition);
         }
@@ -1111,7 +1111,7 @@ void Em204Mulue::UpdateSpinBack() {
 void Em204Mulue::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         SetCapsuleEnable(0);
         if (mDeadTime > 0) {
             mDeadTime--;

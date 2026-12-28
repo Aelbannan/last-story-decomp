@@ -19,7 +19,7 @@ int BehaviorFollow::Notify(Action* action, int mode) {
             Vector3 vec = action->GetActorPosition(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->SetPosition(vec, vec, 0.0f, 8);
+            pointMove->SetPosition(vec, vec, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = velocity;
             pointMove->Start();
             actor->SetHasArrived(0);
@@ -52,7 +52,7 @@ int BehaviorFollow::Update(Action* action) {
         Vector3 vec = action->GetActorPosition(1);
         float dist = action->GetParamFloat(5);
         if ((vec - actor->GetPosition()).GetSquareLength() > dist * dist) {
-            pointMove->SetPosition(vec, vec, 0.0f, 8);
+            pointMove->SetPosition(vec, vec, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = dist;
             pointMove->Start();
             actor->SetHasArrived(0);

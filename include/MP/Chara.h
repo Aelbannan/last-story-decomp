@@ -47,7 +47,7 @@ public:
                     mReviveTime = 0;
                 } else if (mReviveTime == 0) {
                     EventHookList::GetInstance()->Call(5, this, 0);
-                    mColliCapsule.ClearFlags(1);
+                    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                     SetTaskPause(1);
                     mIsDefeatEnded = 1;
                     mReviveTime = 1;

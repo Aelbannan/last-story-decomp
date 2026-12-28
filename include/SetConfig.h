@@ -15,8 +15,14 @@ public:
     struct CameraConfig {
         // Inlined in 0x8037F9AC; the name is descriptive.
         bool IsFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
-        bool IsReverseY() const { return (mFlags & 4) == 4; }                // 0x801156CC, name descriptive, weak
-        bool IsReverseX() const { return (mFlags & 8) == 8; }                // 0x801156F8, name descriptive, weak
+        // 0x801156CC, name descriptive, weak
+        bool IsReverseY() const {
+            return (mFlags & FLAG_REVERSE_Y) == FLAG_REVERSE_Y;
+        }
+        // 0x801156F8, name descriptive, weak
+        bool IsReverseX() const {
+            return (mFlags & FLAG_REVERSE_X) == FLAG_REVERSE_X;
+        }
         float GetRotSpeedRate() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, name descriptive, weak
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive

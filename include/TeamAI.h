@@ -31,6 +31,10 @@ struct TeamNode {
 // 0x805B1C88; the names of the members and of the nested types are descriptive.
 class TeamAI : public TeamNode {
 public:
+    // Bit of mWaitFlags. The name is descriptive.
+    enum {
+        WAIT_FLAG_MOVE = 1  // until a movement is over
+    };
     // Values of InfoCommand::mInfo and of mInfo of the script commands 35 and 36. Names descriptive, from the members.
     enum {
         INFO_HP_RATE = 0, INFO_MEMBER_RATE = 1, INFO_LEADER_HP_RATE = 2, INFO_AI_TYPE = 3, INFO_BATTLE_MODE = 4,
@@ -132,6 +136,10 @@ public:
     };
     // The members go to the points of a group.
     struct MoveCommand {
+        // Bit of mFlags. The name is descriptive.
+        enum {
+            FLAG_NO_LEADER = 4  // the leader stays
+        };
         union {                    // +0x00, a group of the type mPointType
             const gs::PointGroup<gs::MovePoint>* mMovePoints;
             const gs::PointGroup<gs::HidePoint>* mHidePoints;

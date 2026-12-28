@@ -28,7 +28,7 @@ static void StopSound(SoundCore& core, int fadeFrames, int keep) {
 }
 
 static void StopStreamSound(SoundCore& core, int fadeFrames) {
-    if ((core.mFlags & 8) == 8) {
+    if ((core.mFlags & SoundCore::FLAG_STREAM) == SoundCore::FLAG_STREAM) {
         core.Stop(fadeFrames);
     }
 }
@@ -275,7 +275,7 @@ void SoundManager::DrawDebug() {
             if (core.IsFree()) {
                 continue;
             }
-            if ((core.mFlags & 2) == 2) {
+            if ((core.mFlags & SoundCore::FLAG_3D) == SoundCore::FLAG_3D) {
                 Vector3 position = core.mActor.GetPosition();
                 sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core.GetName(), position.x,
                         position.y, position.z, core.CalcVolume(), core.GetPan(), core.GetSurroundPan());
@@ -290,7 +290,7 @@ void SoundManager::DrawDebug() {
         float fontSize = 12.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
-            if (core.IsFree() || (core.mFlags & 2) != 2) {
+            if (core.IsFree() || (core.mFlags & SoundCore::FLAG_3D) != SoundCore::FLAG_3D) {
                 continue;
             }
             Vector3 screen = RenderManager::Order()->GetScreenPosition(core.mActor.GetPosition());
@@ -359,7 +359,8 @@ void SoundManager::DrawDebug() {
         float width = 60.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
-            if (core.IsFree() || !core.mHandle.IsAttachedSound() || (core.mFlags & 8) != 8) {
+            if (core.IsFree() || !core.mHandle.IsAttachedSound() ||
+                (core.mFlags & SoundCore::FLAG_STREAM) != SoundCore::FLAG_STREAM) {
                 continue;
             }
             if (mDebugLevel == 6) {
@@ -562,7 +563,8 @@ int SoundManager::GetStreamSoundNum(int category, int active) const {
     int count = 0;
     for (int i = 0; i < SOUND_MAX; i++) {
         const SoundCore& core = mSounds[i];
-        if (core.mHandle.IsAttachedSound() && (core.mFlags & 8) == 8 && (param == 0 || core.mCategoryParam == param) &&
+        if (core.mHandle.IsAttachedSound() && (core.mFlags & SoundCore::FLAG_STREAM) == SoundCore::FLAG_STREAM &&
+            (param == 0 || core.mCategoryParam == param) &&
             (active == 0 || core.mPaused == 0)) {
             count++;
         }
@@ -752,7 +754,7 @@ void SoundManager::AddLog(SoundCore* core, float volume) {
     }
     char text[256];
     if (mDebugLevel > 0) {
-        if ((core->mFlags & 2) == 2) {
+        if ((core->mFlags & SoundCore::FLAG_3D) == SoundCore::FLAG_3D) {
             Vector3 position = core->mActor.GetPosition();
             sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core->GetName(), position.x,
                     position.y, position.z, volume, core->GetPan(), core->GetSurroundPan());

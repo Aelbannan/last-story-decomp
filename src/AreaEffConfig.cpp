@@ -31,7 +31,7 @@ bool AreaEffConfig::Query() {
     if (!mFile.IsLoading()) {
         ParseFile();
         mFile.Release();
-        mFlags |= 4;
+        mFlags |= TASK_FLAG_FREEZE;
         return true;
     }
     return false;

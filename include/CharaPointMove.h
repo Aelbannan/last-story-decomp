@@ -14,6 +14,17 @@ class CharaTask;
 // The names of the members are descriptive, unless a comment says something else.
 class CharaPointMove {
 public:
+    // Bits of mFlags. Names descriptive.
+    enum {
+        FLAG_KEEP = 1,                  // StopUnlessKept does not stop it
+        FLAG_EXACT_POINT = 2,           // goes to the points themselves, not to a random place near them
+        FLAG_NOT_STRAIGHT = 4,          // CanGoStraight is never true
+        FLAG_ANY_ROTATION = 8,          // ends without the turn at the destination
+        FLAG_BESIDE_WAY = 0x10,         // the random place lies beside the way
+        FLAG_NO_STUCK_TEST = 0x20,      // does not start again if it does not get on
+        FLAG_BEGIN_WITH_POINTS = 0x40,  // Start does not test the straight way
+        FLAG_NO_PUSH = 0x80             // pushes nobody with gs::NpcSetPoint::FLAG_NO_PUSH
+    };
     // Values of mMoveKind and mDestKind: what the character walks to. Names descriptive, from what each value does.
     enum {
         MOVE_NONE = -1,

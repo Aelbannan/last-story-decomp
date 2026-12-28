@@ -77,11 +77,13 @@ struct SkillBase {
         TYPE_RECOVER_CIRCLE = 5,
         TYPE_SUPPORT_CIRCLE = 6
     };
-    // Bits of mFlags (column of skill_param.csv), names descriptive from the uses. The other bits are not clear.
+    // Bits of mFlags (column 「特殊効果」 of skill_param.csv), names descriptive from the uses. The other bits are not clear.
     enum {
         FLAG_NO_DAMAGE = 0x1,               // while it works, hits do no damage to the character
+        FLAG_NO_MAGIC_RATE = 0x2,           // mParamRates[0] does not count for the magic attack
         FLAG_IGNORE_GUARD = 0x4,            // no guard and no reflection against it
         FLAG_DRAIN = 0x8,                   // the attacker gets half of the damage
+        FLAG_NO_DIFFUSE = 0x40,             // the magic circle cannot be diffused
         FLAG_RANDOM_CONDITION = 0x80,       // one of the conditions, by chance
         FLAG_INSTANT_CONDITION = 0x100,     // condition without the resistance time
         FLAG_PERMANENT_CONDITION = 0x200,   // condition without an end
@@ -93,10 +95,17 @@ struct SkillBase {
         FLAG_HIT_NPC = 0x20000,             // also hits characters that nothing else hits
         FLAG_USE_TENSION = 0x40000,         // costs the tension, not MP
         FLAG_NO_DAMAGE_POPUP = 0x80000,     // no number at the target
+        FLAG_AURA = 0x100000,               // the circle moves with its user and ends when the user is disabled
         FLAG_NO_CONDITION_POPUP = 0x200000, // no text for the condition
+        FLAG_REFLECT_SHOTS = 0x400000,      // the magic circle throws shots back
+        FLAG_TAKE_CIRCLES = 0x800000,       // takes over the magic circles of the enemies
+        FLAG_AI_IGNORE = 0x1000000,         // the AI does not walk to the magic circle
+        FLAG_DIFFUSION = 0x2000000,         // the skills 「拡散」 of skill_param.csv; weapon property 66 counts
         FLAG_COMBO = 0x4000000,             // hits always continue a combo, which lasts longer
+        FLAG_EXPLOSION_HIT_EFFECT = 0x8000000,  // the explosion plays the effect of a hit
         FLAG_IGNORE_NO_DAMAGE = 0x10000000, // works against FLAG_NO_DAMAGE
-        FLAG_GUARD_PUSH = 0x20000000        // a guard is pushed back faster
+        FLAG_GUARD_PUSH = 0x20000000,       // a guard is pushed back faster
+        FLAG_STRONG_ATTRIBUTE = 0x40000000  // sets AttackInfo::FLAG_STRONG_ATTRIBUTE
     };
 
     signed char mType;           // +0x01, column 5; see the tests below

@@ -17,6 +17,27 @@ class Task;
 // Kind of the surface of a triangle, sizeof 0x20. The name is in LastWorld_tools.rso, like those of the
 // shapes below and of ColliResult; all are assigned by elimination.
 struct ColliAttribute {
+    // Bits of mFlags. Names descriptive. A query leaves out the surfaces that have a bit of its mask; the FLAG_PASS
+    // names say who passes them. The bits 2 and 0x400 are not clear.
+    enum {
+        FLAG_PASS_SHOT = 4,
+        FLAG_PASS_CAMERA = 8,
+        FLAG_PASS_SIGHT = 0x10,     // lines that ask what is visible
+        FLAG_PASS_PLAYER = 0x20,
+        FLAG_PASS_FRIEND = 0x40,
+        FLAG_PASS_ENEMY = 0x80,
+        FLAG_STEEP = 0x100,         // the next ones become the ColliResult::HIT bits with these names
+        FLAG_NO_SEAT = 0x200,
+        FLAG_PASS_NPC = 0x800,
+        FLAG_EXPLOSION_A = 0x1000,
+        FLAG_EXPLOSION_B = 0x2000,
+        FLAG_EXPLOSION_C = 0x4000,
+        FLAG_CLIMB = 0x8000,
+        FLAG_PASS_WATER = 0x10000,  // characters in water
+        FLAG_PASS_BOSS = 0x20000,
+        FLAG_SEAT = 0x40000,
+        FLAG_PASS_CIRCLE = 0x80000  // magic circles
+    };
     ColliAttribute() {
         mId = 0;
         mFlags = 0;
@@ -110,6 +131,16 @@ struct ColliVec {
 };
 class ColliBase {
 public:
+    // Bits of mFlags. Names descriptive, from ColliList and from the places that set them.
+    enum {
+        FLAG_ACTIVE = 1,
+        FLAG_CHARA = 2,                 // belongs to a character
+        FLAG_TREE = 4,                  // a ColliTree
+        FLAG_GIMMICK = 8,
+        FLAG_BIRD_VIEW = 0x20,          // only for the bird view
+        FLAG_SOLID_CHARA = 0x40000000,  // ColliList::QUERY_NO_CHARA does not leave it out
+        FLAG_UPRIGHT = 0x80000000       // a capsule that ColliList::QUERY_UPRIGHT tests as if it stood upright
+    };
     ColliBase(int type = 1);
     virtual ~ColliBase();
     virtual int Collide1(ColliResult* entry, int count, Sphere* query,
@@ -166,6 +197,19 @@ protected:
 // Every live collision object, sizeof 0x9038 (0x8004C9B4). Member and class names are descriptive, not recovered.
 class ColliList {
 public:
+    // Bits of the mask of a query; the bits below are those of ColliAttribute::mFlags. Names descriptive. 0x10000000 is
+    // not clear.
+    enum {
+        QUERY_ATTRIBUTE_MASK = 0xFFFFFF,
+        QUERY_UPRIGHT = 0x800000,          // see ColliBase::FLAG_UPRIGHT
+        QUERY_STEPS = 0x1000000,           // a sphere moves in small steps
+        QUERY_RETRY_STEPS = 0x2000000,     // the same, only after a hit
+        QUERY_ATTRIBUTE = 0x4000000,       // the attribute bits of the caller count
+        QUERY_ONLY_BIRD_VIEW = 0x8000000,
+        QUERY_ONLY_TREE = 0x20000000,
+        QUERY_ONLY_CHARA = 0x40000000,
+        QUERY_NO_CHARA = 0x80000000
+    };
     ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mIsOffline(1) {}  // inlined in 0x8004C9B4
 
     static void CreateInstance();   // 0x8004C9B4, name descriptive: creates the one object

@@ -193,7 +193,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
         mFlareID[i] = 0;
         mThunderBoltID[i] = 0;
     }
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
 }
 
 Em203GreaterDaemonRed::~Em203GreaterDaemonRed() {}
@@ -828,7 +828,8 @@ void Em203GreaterDaemonRed::UpdateFlare() {
             direction.GetNormalize();  // BUG: Normalize was meant, the result is lost
             mStatus.mBaseParam.mSpread = 7.0f;
             mSpreadReduction = 0.0f;
-            BattleTask::instance_->Throw(this, mChargeSkill, position, direction, 0, 0x100, 0, 0.0f, 1.0f);
+            BattleTask::instance_->Throw(this, mChargeSkill, position, direction, 0, Bullet::FLAG_GUARDABLE, 0, 0.0f,
+                                         1.0f);
         }
     }
 }
@@ -1399,7 +1400,7 @@ void Em203GreaterDaemonRed::StartDeath() {
     atn::Vector3 end(mPosition);
     start.y += 5.0f;
     end.y -= 10000.0f;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
         mDeathEndPosition = entry.mPosition;
     }
 }
@@ -1468,7 +1469,8 @@ void Em203GreaterDaemonRed::ShootLasers() {
         param.mSpeedAddMax = mBulletSpeed;
         param.mHomingTime = mLaserID[mLvDown]->mEffect.mDuration;
         param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
-        BattleTask::instance_->Throw(this, mLaserID[mLvDown], position, direction, &param, 0x504, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(this, mLaserID[mLvDown], position, direction, &param,
+                                     Bullet::FLAG_STAY | Bullet::FLAG_GUARDABLE | Bullet::FLAG_REFLECT, 0, 0.0f, 1.0f);
         no++;
     }
 }

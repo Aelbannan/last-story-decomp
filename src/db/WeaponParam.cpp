@@ -130,22 +130,24 @@ void LoadArmsParam() {
 
         const char* user = csv.GetNextCell();
         if (*user == 0) {
-            weapon.mUserFlags = 0x1F;
+            weapon.mUserFlags = ArmsParam::USER_GROUP_ELZA_QUARK | ArmsParam::USER_GROUP_KANAN_YURIS |
+                                ArmsParam::USER_GROUP_MANAMIA | ArmsParam::USER_GROUP_JACKAL |
+                                ArmsParam::USER_GROUP_SEIREN;
         }
         if (strcmp(user, "elza") == 0) {
-            weapon.mUserFlags = 0x8000;
+            weapon.mUserFlags = ArmsParam::USER_ELZA;
         } else if (strcmp(user, "yuris") == 0) {
-            weapon.mUserFlags = 0x10000;
+            weapon.mUserFlags = ArmsParam::USER_YURIS;
         } else if (strcmp(user, "kanan") == 0) {
-            weapon.mUserFlags = 0x20000;
+            weapon.mUserFlags = ArmsParam::USER_KANAN;
         } else if (strcmp(user, "quark") == 0) {
-            weapon.mUserFlags = 0x40000;
+            weapon.mUserFlags = ArmsParam::USER_QUARK;
         } else if (strcmp(user, "seiren") == 0) {
-            weapon.mUserFlags = 0x80000;
+            weapon.mUserFlags = ArmsParam::USER_SEIREN;
         } else if (strcmp(user, "manamia") == 0) {
-            weapon.mUserFlags = 0x100000;
+            weapon.mUserFlags = ArmsParam::USER_MANAMIA;
         } else if (strcmp(user, "jackal") == 0) {
-            weapon.mUserFlags = 0x200000;
+            weapon.mUserFlags = ArmsParam::USER_JACKAL;
         } else {
             for (int i = 0; i < strlen(user); i++) {
                 if (user[i] != '-') {
@@ -293,7 +295,7 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
     int result = 0;
     switch (player) {
     case db::PLAYER_TYPE_ELZA:
-        if (weapon->mUserFlags & 0x8001) {
+        if (weapon->mUserFlags & (ArmsParam::USER_GROUP_ELZA_QUARK | ArmsParam::USER_ELZA)) {
             if (slot == 0) {
                 if (weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
                     result = 1;
@@ -309,32 +311,38 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
         }
         break;
     case db::PLAYER_TYPE_SEIREN:
-        if ((weapon->mUserFlags & 0x80010) && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_SEIREN | ArmsParam::USER_SEIREN)) &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_QUARK:
-        if ((weapon->mUserFlags & 0x40001) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_ELZA_QUARK | ArmsParam::USER_QUARK)) && slot == 0 &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_JACKAL:
-        if ((weapon->mUserFlags & 0x200008) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_JACKAL | ArmsParam::USER_JACKAL)) && slot == 0 &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_KANAN:
-        if ((weapon->mUserFlags & 0x20002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_KANAN_YURIS | ArmsParam::USER_KANAN)) && slot == 0 &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_MANAMIA:
-        if ((weapon->mUserFlags & 0x100004) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_MANAMIA | ArmsParam::USER_MANAMIA)) && slot == 0 &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_YURIS:
-        if ((weapon->mUserFlags & 0x10002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+        if ((weapon->mUserFlags & (ArmsParam::USER_GROUP_KANAN_YURIS | ArmsParam::USER_YURIS)) && slot == 0 &&
+            weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;

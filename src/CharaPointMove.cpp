@@ -22,10 +22,10 @@ static inline GameScene* GetCurrentScene() {
 
 inline atn::Vector3 CharaPointMove::GetPointPosition(int no) const {
     GameScene* scene = GetCurrentScene();
-    if (HasFlag(2)) {
+    if (HasFlag(FLAG_EXACT_POINT)) {
         return scene->mMovePointList[no - 1].mPosition;
     }
-    if (HasFlag(0x10)) {
+    if (HasFlag(FLAG_BESIDE_WAY)) {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         atn::Vector3 side = mMoveVector.Cross(up);
         if (0.0f == side.GetSquareLength()) {
@@ -98,7 +98,7 @@ bool CharaPointMove::IsValid() const {
 
 int CharaPointMove::Start() {
     if (mOwner->CheckFlag(CharaTask::CHARA_FLAG_NEAR)) {
-        mFlags |= 0x10;
+        mFlags |= FLAG_BESIDE_WAY;
     }
     if (IsValid()) {
         if (mOwner->mHide) {
@@ -109,7 +109,7 @@ int CharaPointMove::Start() {
         }
         GameScene* scene = GetCurrentScene();
         mDestKind = mMoveKind;
-        if (!HasFlag(0x40) && CanGoStraight()) {
+        if (!HasFlag(FLAG_BEGIN_WITH_POINTS) && CanGoStraight()) {
             GoToDestination();
         } else {
             switch (mMoveKind) {
@@ -269,7 +269,7 @@ void CharaPointMove::Update() {
         if (mMoveVector.GetSquareLength() < mGoalDistance * mGoalDistance) {
             const gs::WarpPoint* point = scene->FindPoint(mWarpPointId);
             float angle = atn::NormalizeAngle(point->mRotationY - mOwner->mRotation.y);
-            if (HasFlag(8) || fabsf(angle) < (float)M_PI / 15.0f) {
+            if (HasFlag(FLAG_ANY_ROTATION) || fabsf(angle) < (float)M_PI / 15.0f) {
                 Stop(0, 0, 0);
             } else {
                 mNextPosition = mOwner->GetPosition();
@@ -292,7 +292,7 @@ void CharaPointMove::Update() {
     case MOVE_POSITION:
         if (mMoveVector.GetSquareLength() < mGoalDistance * mGoalDistance) {
             float angle = atn::NormalizeAngle(mTargetRotationY - mOwner->mRotation.y);
-            if (HasFlag(8) || fabsf(angle) < (float)M_PI / 15.0f) {
+            if (HasFlag(FLAG_ANY_ROTATION) || fabsf(angle) < (float)M_PI / 15.0f) {
                 Stop(0, 0, 0);
             } else {
                 mNextPosition = mOwner->GetPosition();
@@ -328,7 +328,7 @@ void CharaPointMove::Update() {
         break;
     }
     mSection = FindSection(mNow, mNext);
-    if (!HasFlag(0x20)) {
+    if (!HasFlag(FLAG_NO_STUCK_TEST)) {
         if ((mLastPosition - mOwner->GetPosition()).GetSquareLength() < mOwner->mVelocity.GetSquareLength() * 0.25f) {
             if (++mStuckFrame > 30) {
                 Restart();
@@ -387,7 +387,7 @@ void CharaPointMove::Stop(int keepHide, int keepGuard, int keepChant) {
 }
 
 bool CharaPointMove::StopUnlessKept() {
-    bool isStopped = !HasFlag(1);
+    bool isStopped = !HasFlag(FLAG_KEEP);
     if (isStopped) {
         Stop(0, 0, 0);
         return true;
@@ -442,7 +442,7 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
                     atn::Vector3 offset(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = position + offset;
                     atn::Vector3 to = next->mPosition + offset;
-                    if (gColliList->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
+                    if (gColliList->FindSegmentHitPosition(0, from, to, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         mNext = mNow;
                     }
                 }
@@ -545,7 +545,7 @@ bool CharaPointMove::CanGoStraight() const {
     if (Config::instance_->mEnableGoStraight == 0) {
         return false;
     }
-    if (HasFlag(2) || HasFlag(4)) {
+    if (HasFlag(FLAG_EXACT_POINT) || HasFlag(FLAG_NOT_STRAIGHT)) {
         return false;
     }
     GameScene* scene = GetCurrentScene();
@@ -585,8 +585,8 @@ bool CharaPointMove::CanGoStraight() const {
     }
     side.Normalize();
     side *= mOwner->GetCollisionRadius();
-    if (gColliList->FindSegmentHitPosition(0, from + side, to + side, 0x80000000, 0, 0) ||
-        gColliList->FindSegmentHitPosition(0, from - side, to - side, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(0, from + side, to + side, atn::ColliList::QUERY_NO_CHARA, 0, 0) ||
+        gColliList->FindSegmentHitPosition(0, from - side, to - side, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         return false;
     }
     return true;
@@ -617,7 +617,7 @@ void CharaPointMove::GoToDestination() {
             mMoveVector = mNextPosition - mOwner->GetPosition();
         }
         if (mDestKind == MOVE_TARGET_DISTANCE) {
-            mFlags |= 0x20;
+            mFlags |= FLAG_NO_STUCK_TEST;
         }
         break;
     case MOVE_POSITION:

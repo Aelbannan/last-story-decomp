@@ -96,7 +96,7 @@ void CopyRobotTask::LoopExecute() {
             mModel.CalcMatrixStack(0);
             UpdateEquipModels((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
             UpdateCollision();
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             UpdateDamageSphere();
         }
         break;
@@ -127,7 +127,7 @@ void CopyRobotTask::LoopExecute() {
             dir = atn::Vector3(0.0f, 0.0f, 1.0f) * rot;
             mRotation = atn::GetRotationFromDirection(dir);
             Update();
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         break;
     case 2:
@@ -149,7 +149,7 @@ void CopyRobotTask::LoopExecute() {
             mPosition = mDoppelGanger->mPosition;
             mRotation = mDoppelGanger->mRotation;
             Update();
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         break;
     }
@@ -176,8 +176,8 @@ void CopyRobotTask::SetCopyMode(int mode) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mBu016Efp, &mModel, 1.0f);
         if (mCopyMode == 1) {
-            atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
-            atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
         }
     }
     atn::EffectManager::instance_->SetKind(0);

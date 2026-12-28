@@ -390,7 +390,9 @@ void NewCampPartsOption::Draw() {
     atn::Vector3 offset = mMoveOffset * mMoveRate;
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
-        UpdatePartMotion(part, 0, 7, 0.0f);
+        UpdatePartMotion(part, 0,
+                         atn::MotionBuffer::FLAG_TRANSLATION | atn::MotionBuffer::FLAG_ROTATION |
+                         atn::MotionBuffer::FLAG_SCALE, 0.0f);
         if (sIsPagePart[i] != 0 && part->GetInstance() != 0) {
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
             matrix.SetTranslation(matrix.GetTranslation() + offset);

@@ -150,10 +150,10 @@ void MapPartsGimmickLoc::LoopExecute() {
                 effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
                                 mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                 &mBeInfos[i].mColor, 0, -1, 1);
-                if ((mBeInfos[i].mFlags & 1) == 1) {
-                    effects->GroupSetFlag(&mBeInfos[i], 0, 8);
+                if ((mBeInfos[i].mFlags & BeInfo::FLAG_REFLECT) == BeInfo::FLAG_REFLECT) {
+                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_REFLECT);
                 }
-                effects->GroupSetFlag(&mBeInfos[i], 0, 0x40);
+                effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_THIN_OUT);
                 if (mBeInfos[i].mFrames > 0 || mBeInfos[i].mInterval > 0) {
                     int frames = mBeInfos[i].mFrames;
                     if (mBeInfos[i].mInterval > 0) {
@@ -179,10 +179,10 @@ void MapPartsGimmickLoc::LoopExecute() {
                                     mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                     &mBeInfos[i].mColor, 0, -1, 1);
                     effects->SetKind(0);
-                    if ((mBeInfos[i].mFlags & 1) == 1) {
-                        effects->GroupSetFlag(&mBeInfos[i], 0, 8);
+                    if ((mBeInfos[i].mFlags & BeInfo::FLAG_REFLECT) == BeInfo::FLAG_REFLECT) {
+                        effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_REFLECT);
                     }
-                    effects->GroupSetFlag(&mBeInfos[i], 0, 0x40);
+                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_THIN_OUT);
                     mBeInfos[i].mWait = mBeInfos[i].mFrames;
                     if (mBeInfos[i].mInterval > 0) {
                         mBeInfos[i].mWait += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
@@ -235,7 +235,7 @@ void MapPartsGimmickLoc::CreateGimmicks() {
                         case 10045:
                         case 10046:
                         case 10047:
-                            flags = 1;
+                            flags = gmk::SwingObjectInstance::FLAG_NO_SWING;
                             isSwing = 1;
                             break;
                         case 10013:
@@ -259,14 +259,14 @@ void MapPartsGimmickLoc::CreateGimmicks() {
                         case 10045:
                         case 10046:
                         case 10047:
-                            flags = 3;
+                            flags = gmk::SwingObjectInstance::FLAG_NO_SWING | gmk::SwingObjectInstance::FLAG_NO_EFFECT;
                             isSwing = 1;
                             break;
                         case 10013:
                         case 10019:
                         case 10020:
                         case 10021:
-                            flags = 2;
+                            flags = gmk::SwingObjectInstance::FLAG_NO_EFFECT;
                             isSwing = 1;
                             break;
                         }

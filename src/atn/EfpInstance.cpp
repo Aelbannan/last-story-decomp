@@ -86,7 +86,7 @@ int CalcEfpElement(const EffectSub* sub, const EffectEfpParam* param, float time
         color->b = CalcEfpCurve(EFP_CURVE_COLOR + 2, index, sub, ratio, 0.0f, 0);
         color->a = CalcEfpCurve(EFP_CURVE_COLOR + 3, index, sub, ratio, 0.0f, 0);
     }
-    if ((param->mFlags & 0x80000) != 0) {
+    if ((param->mFlags & EffectEfpParam::FLAG_NEGATIVE_COLOR) != 0) {
         color->r = -color->r;
         color->g = -color->g;
         color->b = -color->b;
@@ -114,11 +114,11 @@ EfpInstance::~EfpInstance() {}
 
 // 0x80238218
 void EfpInstance::Update(float step) {
-    if (mSub == 0 || (mFlags & 2) == 2 || mUnk8C != 0) {
+    if (mSub == 0 || (mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || mUnk8C != 0) {
         return;
     }
     mTime += step;
-    if ((mFlags & 4) == 4) {
+    if ((mFlags & Emitter::FLAG_HIDDEN) == Emitter::FLAG_HIDDEN) {
         return;
     }
     if (mTime > mEmitterSub->mEfps[mIndex].mKeys[2].mFrame && mEmitterSub->mEfps[mIndex].mKeys[2].mFrame != 0) {

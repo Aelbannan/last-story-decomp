@@ -169,7 +169,7 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[2]);
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[3]);
     texture.LoadTexture(file.c_str(), reader.GetContext()->mLoadTexture);
-    if ((texture.mFlags & 8) == 8) {
+    if ((texture.mFlags & D2A_Texture::FLAG_MASK) == D2A_Texture::FLAG_MASK) {
         texture.LoadMask(mask.c_str(), reader.GetContext()->mLoadTexture);
     }
 }

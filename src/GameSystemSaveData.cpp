@@ -14,7 +14,7 @@ void GameSystemSaveData::Save() {
     if (Config::instance_ != 0) {
         mSaveSlot = Config::instance_->mSaveSlot;
         if (Config::instance_->mSaveTutorialShown) {
-            mFlags |= 1;
+            mFlags |= FLAG_TUTORIAL_SHOWN;
         }
     }
 }

@@ -121,7 +121,7 @@ void ChaserGuard::UpdateState() {
     if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED) {
         mSeeFrame = 0;
     }
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     switch (mState) {
     case STATE_START:
         SetState(STATE_SEARCH);
@@ -252,13 +252,13 @@ void ChaserGuard::UpdateChase() {
             }
         }
     }
-    mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
+    mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
     mAIData.mPointMove.Start();
     MoveOnPath();
 }
 
 void ChaserGuard::UpdateCaught() {
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if (mTarget != 0) {
         if (IsCaught(mTarget)) {
             mLoseFrame++;
@@ -365,7 +365,7 @@ void ChaserGuard::UpdateSearch() {
     if (mAIData.mPointMove.mIsStopped != 0 && mPoints.size() != 0) {
         mIsReturning = 0;
         mPointIndex = (mPointIndex + 1) % mPoints.size();
-        mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, 8);
+        mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, CharaPointMove::FLAG_ANY_ROTATION);
         mAIData.mPointMove.Start();
     }
     TurnHead();
@@ -379,7 +379,7 @@ void ChaserGuard::SetState(State state) {
     mSightControl.ClearTarget(0.3f);
     switch (state) {
     case STATE_LOST: {
-        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
+        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
         mAIData.mPointMove.Start();
         mAIData.mBattleMode = 0;
         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
@@ -393,9 +393,10 @@ void ChaserGuard::SetState(State state) {
     }
     case STATE_SEARCH: {
         if (mPoints.size() != 0) {
-            mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, 8);
+            mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, CharaPointMove::FLAG_ANY_ROTATION);
         } else {
-            mAIData.mPointMove.SetPosition(mStartPosition, mPosition, mStartRotation, 8);
+            mAIData.mPointMove.SetPosition(mStartPosition, mPosition, mStartRotation,
+                                           CharaPointMove::FLAG_ANY_ROTATION);
         }
         mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
@@ -429,7 +430,7 @@ void ChaserGuard::SetState(State state) {
                     start.y += 5.0f;
                     end.y += 5.0f;
                     atn::ColliResult entry;
-                    if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                    if (!gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         mGatherPosition = position - direction * 5.0f;
                         break;
                     }
@@ -471,7 +472,7 @@ void ChaserGuard::SetState(State state) {
             player->mAIData.mBattleMode++;
             mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
-        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
+        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
         mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
@@ -507,7 +508,7 @@ bool ChaserGuard::CheckPlayer() {
         front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
             atn::ColliResult entry;
-            result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
+            result = !gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
             if (Config::instance_->mChase.mDrawDebugInfo != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);

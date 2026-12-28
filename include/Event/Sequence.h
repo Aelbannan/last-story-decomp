@@ -322,6 +322,13 @@ public:
 
     // Text on the screen, sizeof 0x24. The class name is in LastWorld_tools.rso.
     struct Text {
+        // Bits of mFlags. Names descriptive.
+        enum {
+            FLAG_OUTLINE = 1,
+            FLAG_SHADOW = 2,
+            FLAG_STAY = 0x01000000,       // until the next text
+            FLAG_NO_FADE_IN = 0x02000000  // after a text with FLAG_STAY
+        };
         void Clear() {  // 0x8053D488
             mMessage = 0;
             mStart = mLength = mY = 0.0f;

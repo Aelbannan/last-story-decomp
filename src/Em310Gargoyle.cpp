@@ -569,7 +569,7 @@ void Em310Gargoyle::UpdateDiveAttack() {
             mStatus.ResetHpMp();
             GameTask::instance_->SetLocalFlag(mBattleParam.mAppearFlag, 0);
             atn::EffectManager::instance_->GroupClear(this, 100, 0);
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();

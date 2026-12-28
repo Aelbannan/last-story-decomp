@@ -654,7 +654,8 @@ void LastCocoonEgg::UpdateShootAll() {
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
-                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0,
+                                           Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
             }
         }
         for (int i = 0; i < 6; i++) {
@@ -678,7 +679,8 @@ void LastCocoonEgg::UpdateShootAll() {
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
-                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0,
+                                           Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
             }
         }
         mSpreadReduction = 0.0f;

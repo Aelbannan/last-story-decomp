@@ -119,7 +119,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
             }
         }
     }
-    if ((skill->mFlags & 0x800000) == 0x800000) {
+    if ((skill->mFlags & db::Skill::FLAG_TAKE_CIRCLES) == db::Skill::FLAG_TAKE_CIRCLES) {
         SkillEffectManager::instance_->TakeEnemyCircles(mOwner);
     }
 }
@@ -229,7 +229,8 @@ void SkillEffect::Update(int isPaused) {
             if (mSkill->mLaunchKind == 5 || mSkill->mLaunchKind == 3) {
                 if (gColliList->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                          mPosition + atn::Vector3(0.0f, -12.0f,
-                                                                                  0.0f), 0x80000000, 0, 0) == 0) {
+                                                                                  0.0f), atn::ColliList::QUERY_NO_CHARA,
+                                                                                  0, 0) == 0) {
                     mState = STATE_END;
                 }
             }
@@ -293,7 +294,7 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
     if (IsSkillChanged()) {
         skill = &mChangedSkill;
     }
-    if ((skill->mFlags & 0x100000) == 0x100000) {
+    if ((skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
         const CharaStatus& status = mOwner->mStatus;
         if (status.CheckCondition(CharaStatus::COND_DEAD) || status.CheckCondition(CharaStatus::COND_SLEEP) ||
             status.CheckCondition(CharaStatus::COND_STONE) || status.CheckCondition(CharaStatus::COND_PARALYSIS) ||
@@ -388,7 +389,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
     end += dir * 0.001f;
     end.y -= 350.0f;
 
-    unsigned int mask = 0x80080000;
+    unsigned int mask = atn::ColliAttribute::FLAG_PASS_CIRCLE | atn::ColliList::QUERY_NO_CHARA;
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
         if (flag != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {

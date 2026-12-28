@@ -16,6 +16,10 @@ class ArenaTask : public atn::Task {
 public:
     // Element of mMembers, sizeof 0x14. The names of this and the next type are descriptive.
     struct Member {
+        // Bit of mFlag. The name is descriptive.
+        enum {
+            FLAG_NEEDS_START_POINT = 1  // until a new one has been selected
+        };
         Member() : mTask(0), mKillNum(0), mDeathNum(0), mFlag(0), mStartPoint(0) {}
 
         CharaTask* mTask;                              // +0x00

@@ -80,7 +80,7 @@ inline void Em202Spider::StartRun(int pointId) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mRunPointId = pointId;
-        MoveToWarpPoint(pointId, 2);
+        MoveToWarpPoint(pointId, CharaPointMove::FLAG_EXACT_POINT);
         mIsRunning = 1;
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -142,7 +142,7 @@ inline void Em202Spider::RunAway() {
     if (difference.GetSquareLength() < 100.0f) {
         if (mRunPointIndex < 2) {
             mRunPointId = mRunPoints[mRunPointIndex];
-            MoveToWarpPoint(mRunPointId, 2);
+            MoveToWarpPoint(mRunPointId, CharaPointMove::FLAG_EXACT_POINT);
             mRunPointIndex++;
         } else {
             mIsRunning = 0;
@@ -611,7 +611,7 @@ void Em202Spider::UpdateWallEffect() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -755,7 +755,7 @@ void Em202Spider::ControlDead() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -850,7 +850,7 @@ void Em202Spider::StartRunToNeedlePoint() {
         ResetAction();
         mActionMode = ACTION_MODE_RUN_TO_NEEDLE_POINT;
         mRunPointId = m1stNeedlePoint;
-        MoveToWarpPoint(mRunPointId, 2);
+        MoveToWarpPoint(mRunPointId, CharaPointMove::FLAG_EXACT_POINT);
         mStepTimer = 0;
         mIsRunning = 1;
         mModel.mActiveSetNum = 1;
@@ -868,14 +868,14 @@ void Em202Spider::StartRunAway() {
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -GetFront().x, 0.0f, 0.0f);
     end += GetPosition();
-    int side = gColliList->FindSegmentHit(&sideEntry, GetPosition(), end, 0x80000000, 0, 0);
-    if (side != 0 && (sideEntry.mOwner->GetFlags() & 4) != 4) {
+    int side = gColliList->FindSegmentHit(&sideEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
+    if (side != 0 && (sideEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {
         side = 0;
     }
     end = atn::Vector3(0.0f, 0.0f, 1000.0f * -GetFront().z);
     end += GetPosition();
-    int front = gColliList->FindSegmentHit(&frontEntry, GetPosition(), end, 0x80000000, 0, 0);
-    if (front != 0 && (frontEntry.mOwner->GetFlags() & 4) != 4) {
+    int front = gColliList->FindSegmentHit(&frontEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
+    if (front != 0 && (frontEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {
         front = 0;
     }
     atn::Vector3 wall;
@@ -955,7 +955,7 @@ void Em202Spider::StartRunAway() {
     }
     mRunPointIndex = 0;
     mRunPointId = mOuterPoint[outer]->mId;
-    MoveToWarpPoint(mRunPointId, 2);
+    MoveToWarpPoint(mRunPointId, CharaPointMove::FLAG_EXACT_POINT);
     ResetAction();
     mActionMode = ACTION_MODE_RUN_AWAY;
     mStepTimer = 0;

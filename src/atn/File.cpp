@@ -258,7 +258,7 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
             while (true) {
                 DVDDirEntry entry;
                 if (!DVDReadDir(&dir, &entry)) {
-                    if (flags & 1) {
+                    if (flags & FileList::LIST_RECURSIVE) {
                         DirectoryNode* node = directories;
                         while (node != 0) {
                             char directory[0x100];
@@ -285,14 +285,14 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                     continue;
                 }
                 if (entry.isDir) {
-                    if (flags & 0x10000) {
+                    if (flags & FileList::LIST_FULL_PATH) {
                         list.Add("%s/%s", path, name);
                     } else {
                         list.Add(name);
                     }
                     list.mStrings[list.mCount - 1].mType = 1;
                     count++;
-                    if (flags & 1) {
+                    if (flags & FileList::LIST_RECURSIVE) {
                         if ((*last = new (MEMORY_TAG_1, "", "", 0) DirectoryNode) == 0) {
                             break;
                         }
@@ -303,7 +303,7 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                     }
                 } else if (extension == 0 || strcmp(extension, "*") == 0 ||
                            strcmp(name + strlen(name) - strlen(extension), extension) == 0) {
-                    if (flags & 0x10000) {
+                    if (flags & FileList::LIST_FULL_PATH) {
                         list.Add("%s/%s", path, name);
                     } else {
                         list.Add(name);

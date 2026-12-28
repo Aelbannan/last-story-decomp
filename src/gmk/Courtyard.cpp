@@ -156,8 +156,8 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
             mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
             mModel.mMotionSets[0].mSpeed = 0.0f;
         }
-        mColli.SetFlags(1);
-        mColli2.ClearFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mColli2.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -169,14 +169,14 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
     case STATE_MOVE:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
-        mColli.SetFlags(1);
-        mColli2.ClearFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mColli2.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_AFTER:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
-        mColli.ClearFlags(1);
-        mColli2.SetFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mColli2.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -188,8 +188,8 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
         mModel.mMotionSets[0].mSpeed = -1.0f;
-        mColli.SetFlags(1);
-        mColli2.ClearFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mColli2.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     }
     return mState;

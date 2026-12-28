@@ -79,8 +79,8 @@ inline void Em005DoppelGanger::PlayTargetEfp() {
     if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mBs024aEfp, &mCopyRobot->mModel, 1.0f);
-        atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
-        atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
     }
 }
 
@@ -153,7 +153,7 @@ bool Em005DoppelGanger::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
         mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
-        mMissingMotionFlags |= 2;
+        mMissingMotionFlags |= CharaParamBase::FLAG_NO_KYORO;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -279,8 +279,8 @@ void Em005DoppelGanger::LoopExecute() {
     }
     if (mCopyRobotInArea != 0 && wasInArea == 0) {
         SkillEffectManager::GetInstance()->StartGroup11(mCopyRobot);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 0x10);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 8);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::Emitter::FLAG_REFLECT_ONLY);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::Emitter::FLAG_REFLECT);
     } else if (mCopyRobotInArea == 0 && wasInArea != 0) {
         SkillEffectManager::GetInstance()->StopGroup11(mCopyRobot);
     }
@@ -330,8 +330,10 @@ void Em005DoppelGanger::LoopExecute() {
                     atn::eff::nbEffGroup(&mMirrorAreaCenter, 0);
                     atn::EffectManager::GetInstance()->PlayEfp(*efp, mMirrorAreaCenter, atn::constant::VEC3_ZERO,
                                                                mMirrorAreaRadius / 15.0f);
-                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0, 0x10);
-                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0, 8);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0,
+                                                                    atn::eff::Emitter::FLAG_REFLECT_ONLY);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0,
+                                                                    atn::eff::Emitter::FLAG_REFLECT);
                     if (GameTask::Order()->GetLocalFlag(230) == 0) {
                         GameTask::Order()->SetLocalFlag(230, 1);
                     }
@@ -737,7 +739,7 @@ void Em005DoppelGanger::UpdateMirror() {
 void Em005DoppelGanger::ControlDeadNpc() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -874,7 +876,8 @@ int ControlCall::Execute() {
                     end.y += 10.0f;
                     atn::ColliResult entry;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
-                                                                  enemy->GetColliMask() | 0x80000000, 0, 0)) {
+                                                                  enemy->GetColliMask() |
+                                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         command.mPosition = entry.mContact;
                     }
                     start = command.mPosition;
@@ -882,14 +885,16 @@ int ControlCall::Execute() {
                     start.y += 10.0f;
                     end.y -= 10.0f;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
-                                                                  enemy->GetColliMask() | 0x80000000, 0, 0)) {
+                                                                  enemy->GetColliMask() |
+                                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         command.mPosition = entry.mContact;
                     }
                     start = command.mPosition;
                     start.y += 5.0f;
                     if (atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                                      5.0f,
-                                                                  enemy->GetColliMask() | 0x80000000, 0, 0)) {
+                                                                  enemy->GetColliMask() |
+                                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         command.mPosition = entry.mPosition;
                         command.mPosition.y -= 5.0f;
                     }

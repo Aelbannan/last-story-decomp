@@ -49,7 +49,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         if (v > z) {
             motionNo = 0x48;
             loop = 0;
-        } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                 0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
@@ -66,7 +67,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         motionNo = 0x11;
         loop = 1;
     } else if (kind == 2) {
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
@@ -76,7 +78,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
             loop = 0;
         }
     } else if (kind == 3) {
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);

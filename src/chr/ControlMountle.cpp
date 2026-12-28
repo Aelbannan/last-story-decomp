@@ -58,7 +58,7 @@ int ControlMountle::Execute() {
         end.y += 10.0f;
         start.y = end.y;
         end += mDirection * radius;
-        unsigned int mask = mOwner->GetColliMask() | 0x80000000;
+        unsigned int mask = mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
             position = entry.mContact - mDirection * radius;
             position.y = mOwner->GetPosition().y;
@@ -155,7 +155,9 @@ int ControlGuardMountle::Execute() {
             end.y += 10.0f;
             start.y = end.y;
             end += mDirection * radius;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                              mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                              0, 0) != 0) {
                 position = entry.mContact - mDirection * radius;
                 position.y = mOwner->GetPosition().y;
                 mOwner->SetPosition(position);
@@ -224,7 +226,8 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     atn::Vector3 end(position + direction);
     start.y = end.y;
     atn::Vector3 normal(-direction);
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0) {
         normal = entry.mNormal;
     }
@@ -243,7 +246,8 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     start = mGoalPosition;
     end = mGoalPosition;
     start.y += 35.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0) {
         mGoalPosition = entry.mContact;
     } else {
@@ -319,7 +323,8 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     end = start + direction * length;
     start.y -= 3.0f;
     end.y -= 3.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0 &&
         ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
          Config::instance_->mPlayer.mWallMountleTest != 0)) {
@@ -341,7 +346,8 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     end = start + direction * length;
     start.y += 3.0f;
     end.y += 3.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0 &&
         ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
          Config::instance_->mPlayer.mWallMountleTest != 0)) {

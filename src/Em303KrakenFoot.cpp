@@ -47,7 +47,7 @@ inline void Em303KrakenFoot::ReleaseTarget() {
         atn::Vector3 start = mPosition;
         start.y = end.y;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             entry.mPosition += entry.mNormal;
             mCaughtChara->mPosition = entry.mPosition;
         }
@@ -476,7 +476,7 @@ void Em303KrakenFoot::SelectAction() {
 void Em303KrakenFoot::AppearAtBasePoint() {
     ChangeActionMode(ACTION_MODE_APPEAR);
     SetVisible(1);
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     PlayModelEfp();
     if (mBasePoint != 0) {
         mPosition = mBasePoint->mPosition;
@@ -677,7 +677,7 @@ void Em303KrakenFoot::StartDeath(int type) {
 void Em303KrakenFoot::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
         } else {

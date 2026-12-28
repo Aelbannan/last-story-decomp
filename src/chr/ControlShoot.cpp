@@ -75,11 +75,13 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         }
     }
     if (mSkill->mId >= 0x148 && mSkill->mId <= 0x14A) {
-        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0xA00000, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, Bullet::FLAG_BOUNCED | Bullet::FLAG_RISE,
+                                     0, 0.0f, 1.0f);
         GameTask* game = GameTask::instance_;
         game->SetGlobalFlag(0xCF7, game->GetGlobalFlag(0xCF7) + 1, 0);
     } else if (mSkill->mId == 0x144) {
-        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0x40, 0, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, Bullet::FLAG_CLEAR_EFFECT, 0, 0.0f,
+                                     1.0f);
     } else if (mOwner->mCharaId == 700023) {
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
         {

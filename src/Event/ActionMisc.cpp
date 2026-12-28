@@ -539,9 +539,9 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
             GameUI::instance_->mTextMessageWindow != 0) {
             GameUI::instance_->OpenMessage(text, action->GetLength(), 0.0f);
         } else {
-            int flags = 1;
+            int flags = Sequence::Text::FLAG_OUTLINE;
             if (param7 != 0) {
-                flags |= 0x1000000;
+                flags |= Sequence::Text::FLAG_STAY;
             }
             float start = action->GetStartFrame();
             float length = action->GetLength();

@@ -76,7 +76,7 @@ inline void Em308ParmCrab::UpdateJump() {
         mTimer++;
         if (mTimer >= mAppearJumpTime) {
             StartWait();
-            mColliCapsule.SetFlags(1);
+            mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
             atn::Vector3 prevPosition = mPosition;
             mPosition += mAppearSpeed;
@@ -293,7 +293,7 @@ void Em308ParmCrab::LoopExecute() {
             if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
                 mCtrlMode = CONTROL_MODE_ACTION;
                 if (mActionMode == ACTION_MODE_ESCAPE) {
-                    MoveToWarpPoint(mFleePoint->mId, 8);
+                    MoveToWarpPoint(mFleePoint->mId, CharaPointMove::FLAG_ANY_ROTATION);
                 } else {
                     MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
                 }
@@ -311,7 +311,8 @@ void Em308ParmCrab::LoopExecute() {
         line.mEnd = mPosition;
         line.mEnd.y -= 5.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mAttribute != 0) {
+        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+            entry.mAttribute != 0) {
             unsigned int attribute = entry.mAttribute->mId;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
@@ -422,7 +423,7 @@ inline void Em308ParmCrab::StartJump(const atn::Vector3& position, const atn::Ve
     float gravity = -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mAppearSpeed.y -= 0.5f * (mAppearJumpTime * gravity);
     mTimer = 0;
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 
 void Em308ParmCrab::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
@@ -490,7 +491,7 @@ void Em308ParmCrab::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mRange;
@@ -712,7 +713,7 @@ void Em308ParmCrab::UpdateEscape() {
 void Em308ParmCrab::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -846,7 +847,7 @@ void Em308ParmCrab::StartEscape(CharaTask* target) {
             }
         }
         if (mEscapePoint != 0) {
-            MoveToWarpPoint(id, 8);
+            MoveToWarpPoint(id, CharaPointMove::FLAG_ANY_ROTATION);
         } else {
             StartWait();
         }

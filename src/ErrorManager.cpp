@@ -591,16 +591,16 @@ void ErrorManager::Update() {
 
     if (mError == ERROR_NONE) {
         if (mPauseFlags) {
-            if (atn::SequenceControl::m_pSequenceControl != 0 && (mPauseFlags & 1) == 1) {
+            if (atn::SequenceControl::m_pSequenceControl != 0 && (mPauseFlags & PAUSE_GAME) == PAUSE_GAME) {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(0);
             }
-            if (atn::SoundManager::instance_ != 0 && (mPauseFlags & 2) == 2) {
+            if (atn::SoundManager::instance_ != 0 && (mPauseFlags & PAUSE_SOUNDS) == PAUSE_SOUNDS) {
                 atn::SoundManager::instance_->SetPauseAll(0, 8, 9);
             }
-            if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & 4) == 4) {
+            if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & PAUSE_REVERB) == PAUSE_REVERB) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
-            if (gVideoTHP != 0 && gVideoTHP->GetState() == 5 && (mPauseFlags & 8) == 8) {
+            if (gVideoTHP != 0 && gVideoTHP->GetState() == 5 && (mPauseFlags & PAUSE_MOVIE) == PAUSE_MOVIE) {
                 gVideoTHP->Resume();
             }
             if (GameTask::instance_ != 0) {
@@ -620,19 +620,19 @@ void ErrorManager::Update() {
             if (atn::SequenceControl::m_pSequenceControl != 0 &&
                 !atn::SequenceControl::m_pSequenceControl->IsDeletedTask()) {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(1);
-                mPauseFlags |= 1;
+                mPauseFlags |= PAUSE_GAME;
             }
             if (atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseAll(1, 8, 0);
-                mPauseFlags |= 2;
+                mPauseFlags |= PAUSE_SOUNDS;
             }
             if (atn::AudioDevice::instance_ != 0) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
-                mPauseFlags |= 4;
+                mPauseFlags |= PAUSE_REVERB;
             }
             if (gVideoTHP != 0 && gVideoTHP->GetState() == 4) {
                 gVideoTHP->Pause();
-                mPauseFlags |= 8;
+                mPauseFlags |= PAUSE_MOVIE;
             }
         }
     }

@@ -1505,14 +1505,14 @@ void TacView::AddCommand(const CharaTask* chara, const db::Skill* skill) {
         ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && entry.mFlags != 0) {
             entry.mSkill = skill;
-            if ((entry.mFlags & 2) == 2) {
-                entry.mFlags |= 1;
-                entry.mFlags &= ~2;
+            if ((entry.mFlags & ActiveCommand::FLAG_STARTED) == ActiveCommand::FLAG_STARTED) {
+                entry.mFlags |= ActiveCommand::FLAG_NEW;
+                entry.mFlags &= ~ActiveCommand::FLAG_STARTED;
             }
             return;
         }
     }
-    mActiveCommands.push_back(ActiveCommand(chara, skill, 1));
+    mActiveCommands.push_back(ActiveCommand(chara, skill, ActiveCommand::FLAG_NEW));
 }
 
 bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const {
@@ -1543,9 +1543,10 @@ const db::Skill* TacView::GetCommandSkill(const CharaTask* chara) const {
 void TacView::NotifySkillStart(CharaTask* chara, const db::Skill* skill) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
         ActiveCommand& entry = mActiveCommands[i];
-        if (entry.mChara == chara && entry.mSkill == skill && (entry.mFlags & 2) != 2) {
+        if (entry.mChara == chara && entry.mSkill == skill &&
+            (entry.mFlags & ActiveCommand::FLAG_STARTED) != ActiveCommand::FLAG_STARTED) {
             entry.mFlags = 0;
-            entry.mFlags |= 2;
+            entry.mFlags |= ActiveCommand::FLAG_STARTED;
         }
     }
 }
@@ -1556,21 +1557,21 @@ void TacView::UpdateActiveCommands(const CharaTask* chara) {
         if (chara != 0 && entry.mChara != chara) {
             continue;
         }
-        if ((entry.mFlags & 1) == 1) {
+        if ((entry.mFlags & ActiveCommand::FLAG_NEW) == ActiveCommand::FLAG_NEW) {
             for (unsigned int j = 0; j < mActiveCommands.size(); j++) {
                 ActiveCommand& other = mActiveCommands[j];
                 if (other.mChara == entry.mChara && other.mFlags == 0) {
                     other.mSkill = entry.mSkill;
-                    entry.mFlags |= 4;
+                    entry.mFlags |= ActiveCommand::FLAG_REMOVE;
                     break;
                 }
             }
-        } else if ((entry.mFlags & 2) == 2) {
-            entry.mFlags |= 4;
+        } else if ((entry.mFlags & ActiveCommand::FLAG_STARTED) == ActiveCommand::FLAG_STARTED) {
+            entry.mFlags |= ActiveCommand::FLAG_REMOVE;
         }
     }
     for (ActiveCommand* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
-        if ((it->mFlags & 4) == 4) {
+        if ((it->mFlags & ActiveCommand::FLAG_REMOVE) == ActiveCommand::FLAG_REMOVE) {
             mActiveCommands.erase(it);
         } else {
             it++;
@@ -1590,11 +1591,11 @@ void TacView::RemoveActiveCommands(const CharaTask* chara) {
             continue;
         }
         if (entry.mFlags != 0) {
-            entry.mFlags |= 4;
+            entry.mFlags |= ActiveCommand::FLAG_REMOVE;
         }
     }
     for (ActiveCommand* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
-        if ((it->mFlags & 4) == 4) {
+        if ((it->mFlags & ActiveCommand::FLAG_REMOVE) == ActiveCommand::FLAG_REMOVE) {
             mActiveCommands.erase(it);
         } else {
             it++;

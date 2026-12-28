@@ -140,7 +140,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
     mParamFile.LoadRequest(fileName.c_str());
     mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
     mMoveDistance.Set(0.0f, 0.0f, 0.0f);
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
 }
 
 bool Em203GreaterDaemonRedMp::Query() {
@@ -1000,7 +1000,7 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
         }
     } else if (mActionState == 2) {
         if (mActionTimer >= 120) {
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mInactive = 1;
             mDeadDone = 1;
             SetTaskPause(1);
@@ -1275,7 +1275,8 @@ void Em203GreaterDaemonRedMp::ShootLasers(int leaderOnly) {
         param.mSpeedAddMax = mBulletSpeed;
         param.mHomingTime = mLaserID->mEffect.mDuration;
         param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
-        BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
+        BattleTask::Order()->Throw(this, mLaserID, position, direction, &param,
+                                   Bullet::FLAG_STAY | Bullet::FLAG_GUARDABLE, 0, 0.0f, 1.0f);
     }
 }
 

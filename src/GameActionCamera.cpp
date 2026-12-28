@@ -82,7 +82,7 @@ void GameActionCamera::Start(int frame) {
         position.Transform(
             atn::RotMatrixY(1.2f * (float)M_PI + mCharaRotation.y - 0.4f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (gColliList->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             position = hit;
         }
         break;
@@ -92,7 +92,7 @@ void GameActionCamera::Start(int frame) {
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (gColliList->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             position = hit;
         }
         break;
@@ -167,7 +167,8 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
     atn::ColliResult entry;
     atn::Vector3 start = target;
     atn::Vector3 end = position;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end,
+                                   atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact + entry.mNormal;
     }
     float step = (target - position).GetLength() / 4.0f;
@@ -180,7 +181,8 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
         move = (position - current).GetNormalize() * step;
         next = current + move;
         zero = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (gColliList->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f, 0x80000008, 0, 0)) {
+        if (gColliList->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f,
+                                      atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             current.x = entry.mPosition.x;
             current.y = (next.y + entry.mPosition.y) / 2.0f;
             current.z = entry.mPosition.z;
@@ -212,7 +214,8 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
         atn::Vector3 end;
         start = target;
         end = camera;
-        if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (!gColliList->FindSegmentHit(&entry, start, end,
+                                        atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             break;
         }
     }

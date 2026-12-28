@@ -208,16 +208,16 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_FALL:
         mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_SPLASH:
         ChangeWave(0, 1);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_FALLEN:
         ChangeWave(1, 0);
@@ -228,7 +228,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     }
 

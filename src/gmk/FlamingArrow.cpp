@@ -141,7 +141,9 @@ void FlamingArrow::LoopExecute() {
             atn::Vector3 start(mArrows[i].mPosition);
             atn::Vector3 end(mArrows[i].mPosition + mArrows[i].mVelocity);
             atn::ColliResult entry;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000004, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                              atn::ColliAttribute::FLAG_PASS_SHOT |
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
                 mArrows[i].mPosition = entry.mContact;
                 mArrows[i].mState = 2;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);

@@ -17,7 +17,7 @@ struct SkillPack;
 // menu code gives these fields. The names of the members are descriptive, unless a comment says something else.
 struct PickData {
     // Bits of mFlags. Names descriptive: the first makes it walk slowly, the second is tested by IsSafe.
-    enum { FLAG_SLOW_WALK = 1, FLAG_SAFE = 2 };
+    enum { FLAG_SLOW_WALK = 1, FLAG_SAFE = 2, FLAG_FOUND_SAFE = 0x4 };
     // Values of mState and mFirstState. Names descriptive, from SetState.
     enum {
         STATE_NONE = 0,
@@ -78,6 +78,11 @@ struct PickData {
 // The names of the members are descriptive, unless a comment says something else.
 class CharaAIData {
 public:
+    // Bits of mActionFlag. Names descriptive; the scripts also set bits by their number. Bit 4 is not clear.
+    enum {
+        ACTION_FLAG_NO_TARGET = 1,  // enemies do not choose it as a target
+        ACTION_FLAG_BASE_AREA = 2   // stays in the area mBaseAreaID
+    };
     // Values of mState. Names from the texts of the debug window (sStateName in AIManager.cpp, in this order).
     enum {
         STATE_INIT,         // "初期状態"

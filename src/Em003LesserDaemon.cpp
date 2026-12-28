@@ -636,7 +636,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
             info.mIsPopupShown = 1;
             info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
             info.mResult.mAmount = damage * 10;
-            info.mResultFlags |= 0x40000000;
+            info.mResultFlags |= AttackInfo::FLAG_SHIELD;
             return;
         }
     }
@@ -899,7 +899,7 @@ void Em003LesserDaemon::ControlDead() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -951,7 +951,8 @@ void Em003LesserDaemon::UpdateDash() {
         move.z *= MIN(distance, 5.0f);
         atn::ColliResult entry;
         atn::Sphere sphere = GetColliSphere(mPosition);
-        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                     atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mColliOffset;
@@ -1105,15 +1106,20 @@ bool Em003LesserDaemon::FindDashPosition() {
     direction.Normalize();
     end -= direction * 8.0f;
     atn::ColliResult entry;
-    if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         start = end;
         start.y += 5.0f;
         end.y -= 20.0f;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
             fabsf(entry.mContact.y - mPosition.y) < 5.0f) {
             start = entry.mContact;
             start.y += 0.5f + mColliSphere.mRadius;
-            int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mColliSphere.mRadius, GetColliMask() | 0x80000000, 0, 0);
+            int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                                                     mColliSphere.mRadius,
+                                                                     GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                     0);
             atn::Vector3 position = entry.mPosition;
             position.y -= 0.5f + mColliSphere.mRadius;
             if (!isHit) {
@@ -1124,7 +1130,8 @@ bool Em003LesserDaemon::FindDashPosition() {
             end = position;
             start.y += 10.0f;
             end.y += 10.0f;
-            if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+            if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                               GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mMoveGoal = position;
                 return true;
             }

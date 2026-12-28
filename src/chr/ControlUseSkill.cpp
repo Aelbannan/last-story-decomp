@@ -62,7 +62,7 @@ int ControlUseSkill::Execute() {
                 BattleTask::instance_->Throw(mOwner, skill, start, dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill->mType == db::Skill::TYPE_ATTACK) {
                 BattleTask::instance_->Attack(0, 0, mOwner, skill, BattleTask::instance_->GetHitId(), 0.0f, 30, -1);
-            } else if ((skill->mFlags & 0x100000) == 0x100000) {
+            } else if ((skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
                 Battle::ApplyResult damage;
                 Battle::ApplySkillChara(&damage, skill, mOwner, mOwner, 0, Battle::gNullFactor, 0, 0);
             } else {

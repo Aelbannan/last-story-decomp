@@ -412,7 +412,7 @@ void Em312DarkServant::UpdateActionMode() {
             UpdateAction();
             break;
         case ACTION_MODE_DEAD:
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mInactive = 1;
             UpdateDeadTime();
             break;

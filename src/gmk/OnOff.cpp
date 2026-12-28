@@ -135,14 +135,14 @@ void OnOff::Start() {
 
 void OnOff::LoopExecute() {
     if (mPoint != 0 && mPoint->mEnable == 0) {
-        if ((mColliBox.GetFlags() & 1) == 1) {
-            mColliBox.ClearFlags(1);
+        if ((mColliBox.GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
+            mColliBox.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
-        if ((mColliSphere.GetFlags() & 1) == 1) {
-            mColliSphere.ClearFlags(1);
+        if ((mColliSphere.GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
+            mColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
-        if ((mColliObject.GetFlags() & 1) == 1) {
-            mColliObject.ClearFlags(1);
+        if ((mColliObject.GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
+            mColliObject.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         return;
     }
@@ -369,23 +369,23 @@ void OnOff::SetOn(int on) {
     }
     if (mHasColliObject != 0) {
         if (colliOn != 0) {
-            mColliObject.SetFlags(1);
+            mColliObject.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mColliObject.ClearFlags(1);
+            mColliObject.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
     if (mHasColliBox != 0) {
         if (colliOn != 0) {
-            mColliBox.SetFlags(1);
+            mColliBox.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mColliBox.ClearFlags(1);
+            mColliBox.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
     if (mHasColliSphere != 0) {
         if (colliOn != 0) {
-            mColliSphere.SetFlags(1);
+            mColliSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mColliSphere.ClearFlags(1);
+            mColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
     if (mMap != 0) {
@@ -428,7 +428,7 @@ void OnOff::SetOn(int on) {
             atn::EffectManager::instance_->PlayEfp(mEfp, pos, rot, mScale.x);
         }
         if ((mOnOffFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
-            atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
+            atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
         }
         atn::EffectManager::instance_->SetKind(0);
     }

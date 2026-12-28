@@ -1219,7 +1219,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     GXSetTevColorOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(stage1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevDirect(stage1);
-    if (projection->mFlags & 1) {
+    if (projection->mFlags & TextureProjectEffect::FLAG_REPLACE_COLOR) {
         GXSetTevColorIn(stage1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevAlphaIn(stage1, GX_CA_ZERO, GX_CA_APREV, GX_CA_A2, GX_CA_ZERO);
     } else {
@@ -1234,8 +1234,9 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
     static CoverageMap* sLight1;  // 0x8087EEEC
     if (RenderConfig::Order()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
-        mMaterialFlags == flags && ((flags & 8) == 0 || sLight1 == light1) && ((flags & 4) == 0 || sLight0 == light0) &&
-        (projection == 0 || (flags & 0x20) == 0 || mProjection == projection)) {
+        mMaterialFlags == flags && ((flags & MATERIAL_FLAG_CLOUDS) == 0 || sLight1 == light1) &&
+        ((flags & MATERIAL_FLAG_COVERAGE) == 0 || sLight0 == light0) &&
+        (projection == 0 || (flags & MATERIAL_FLAG_PROJECTION) == 0 || mProjection == projection)) {
         return;
     }
     mMaterial = material;
@@ -1249,7 +1250,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         return;
     }
 
-    int fixedCoords = flags & 1;
+    int fixedCoords = flags & MATERIAL_FLAG_FIXED_COORDS;
     GXSetTevKColor(GX_KCOLOR3, material->mKonstColor);
 
     // Number of the coordinates that GX makes. Fixed coordinates begin at 0, 4 and 6.
@@ -1376,21 +1377,21 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     }
 
     TevState state(material, fixedCoords);
-    if (flags & ~1) {
-        if (projection != 0 && (flags & 0x20)) {
+    if (flags & ~MATERIAL_FLAG_FIXED_COORDS) {
+        if (projection != 0 && (flags & MATERIAL_FLAG_PROJECTION)) {
             if (state.CanAdd(TEV_EFFECT_PROJECTION)) {
                 AddProjectionStages(state, projection, mMaterialFlags);
             } else {
-                mMaterialFlags &= ~0x20;
+                mMaterialFlags &= ~MATERIAL_FLAG_PROJECTION;
             }
         }
-        if (flags & 2) {
+        if (flags & MATERIAL_FLAG_DEPTH_SHADOW) {
             if (state.CanAdd(TEV_EFFECT_DEPTH_SHADOW)) {
                 AddDepthShadowStages(state, mMaterialFlags);
             } else {
-                mMaterialFlags &= ~2;
+                mMaterialFlags &= ~MATERIAL_FLAG_DEPTH_SHADOW;
             }
-        } else if (flags & 0x10) {
+        } else if (flags & MATERIAL_FLAG_PROJECTED_SHADOW) {
             int effect = RenderConfig::Order()->mSimpleProject != 0 ? TEV_EFFECT_SIMPLE_SHADOW
                                                                           : TEV_EFFECT_RAMP_SHADOW;
             if (state.CanAdd(effect)) {
@@ -1400,21 +1401,21 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
                     AddProjectedShadowStages(state, mMaterialFlags);
                 }
             } else {
-                mMaterialFlags &= ~0x10;
+                mMaterialFlags &= ~MATERIAL_FLAG_PROJECTED_SHADOW;
             }
         }
-        if (flags & 4) {
+        if (flags & MATERIAL_FLAG_COVERAGE) {
             if (sLight0 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
                 AddCoverageStage(state, mMaterialFlags, sLight0);
             } else {
-                mMaterialFlags &= ~4;
+                mMaterialFlags &= ~MATERIAL_FLAG_COVERAGE;
             }
         }
-        if (flags & 8) {
+        if (flags & MATERIAL_FLAG_CLOUDS) {
             if (sLight1 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
                 AddCoverageStage(state, mMaterialFlags, sLight1);
             } else {
-                mMaterialFlags &= ~8;
+                mMaterialFlags &= ~MATERIAL_FLAG_CLOUDS;
             }
         }
     }

@@ -63,6 +63,16 @@ struct AutoLightFix {
 // tables of the actions, of a file name or of the debug texts; the other member names are descriptive.
 class Manager : public atn::Task {
 public:
+    // Bits of mPausedSounds. Names descriptive, from PauseSounds.
+    enum {
+        PAUSED_BGM = 1,
+        PAUSED_ENV_MUSIC = 2,
+        PAUSED_ENV_SOUND = 4,
+        PAUSED_ACTORS = 8,
+        PAUSED_CHARAS = 0x10,
+        PAUSED_BY_ACTION = 0x200000,  // they come back more slowly
+        PAUSED_ANY = 0x80000000       // set together with the others
+    };
     // Values of mFadeCaptureState. Names descriptive, from what each value does.
     enum {
         FADE_CAPTURE_NONE = 0,

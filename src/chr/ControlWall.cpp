@@ -94,7 +94,9 @@ int ControlWallUp::Execute() {
         atn::Vector3 end(mCursorPosition);
         end.y += 10.0f;
         atn::ColliResult entry;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          atn::ColliAttribute::FLAG_PASS_PLAYER |
+                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
             BattleTask::Order()->mAimEffColor = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
             BattleTask::Order()->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -127,7 +129,7 @@ int ControlWallUp::Execute() {
             atn::Vector3 bottom(mCursorPosition);
             top.y += 3.0f;
             bottom.y -= 100.0f;
-            unsigned int mask = mOwner->GetColliMask() | 0x80000000;
+            unsigned int mask = mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, top, bottom, mask, 0, 0) != 0) {
                 mCursorPosition.y = entry.mContact.y;
             }

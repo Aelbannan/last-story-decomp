@@ -237,7 +237,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if (!IsAbsorbed(skill, attacker, target, flags)) {
             damage *= GetHitRate(option->mComboCount);
         }
-        if ((flags & 0x20000) == 0x20000) {
+        if ((flags & AttackInfo::FLAG_DAMAGE_UP) == AttackInfo::FLAG_DAMAGE_UP) {
             damage = 1.5f * damage;
         }
         if (damage > 0 && target->mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE) &&
@@ -373,7 +373,8 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if (attacker->FindWeaponSP(0x41) != 0) {
             damage += attacker->CalcWeaponSPTotal(0x41, -1);
         }
-        if (attacker->FindWeaponSP(0x42) != 0 && (skill->mFlags & 0x2000000) == 0x2000000) {
+        if (attacker->FindWeaponSP(0x42) != 0 &&
+            (skill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
             int rate = attacker->CalcWeaponSPTotal(0x42, -1);
             damage = damage * (1.0f + rate / 100.0f);
         }
@@ -401,7 +402,9 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             result = 0;
         } else if (target->mOwner != 0) {
             const MP::PlayerInfo* player = gManager2->FindPlayerByChara(target->mOwner);
-            if (player != 0 && ((player->mProtectionFlags & 0x400) || (player->mProtectionFlags & 0x800))) {
+            if (player != 0 &&
+                ((player->mProtectionFlags & CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE) ||
+                 (player->mProtectionFlags & CharaParamBase::FLAG_NO_MAGIC_DAMAGE))) {
                 result = 0;
             }
         }
@@ -831,7 +834,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         start.y += 10.0f;
         atn::ColliList* list = gColliList;
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
-                                 target->GetColliMask() | 0x80000000, 0, 0)) {
+                                 target->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             front = attacker->IsInFront(target);
             rate += target->mBoss == 1 || gManager2 != 0 ? 0.05f : 0.3f;
         }

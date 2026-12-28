@@ -301,7 +301,8 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 9.5f;
         end.y += 9.5f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             result = true;
         }
     }
@@ -345,12 +346,16 @@ void EnemyTrista::UpdateWait() {
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
-                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                                   GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                   0)) {
                     StartDive(side);
                 } else {
                     side = GetFront().Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
-                    if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0,
+                    if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                                       0,
                                                                        0)) {
                         StartDive(side);
                     }
@@ -506,7 +511,7 @@ bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
     end.y += 4.0f;
     atn::ColliResult entry;
     atn::ColliList* list = gColliList;
-    if (!list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (!list->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mBackStepPosition = end;
         mBackStepPosition.y -= 4.0f;
         return true;

@@ -67,7 +67,7 @@ void SkeltonsMirror::Start() {
     }
     mState = 1;
     mColli.SetMatrix(mModel.mPose.mMtx);
-    mColli.ClearFlags(1);
+    mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 
 void SkeltonsMirror::LoopExecute() {
@@ -94,15 +94,15 @@ int SkeltonsMirror::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 1:
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case 2:
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         break;
     case 3:
         atn::eff::nbEffGroup(this, 1);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case 4:
         atn::eff::nbEffGroup(this, 1);

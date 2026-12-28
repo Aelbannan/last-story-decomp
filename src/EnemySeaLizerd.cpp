@@ -43,7 +43,7 @@ bool EnemySeaLizerd::Query() {
         ReadParameter();
         mThrowTimer = mThrowWaitTime / 2;
         mUseAttackedSpecial = 1;
-        mCharaFlags |= 0x400;
+        mCharaFlags |= CHARA_FLAG_SURVIVE_WATER;
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         return true;
     }
@@ -133,7 +133,8 @@ void EnemySeaLizerd::StartThrow() {
     atn::Vector3 end = mAIData.mTarget->mPosition;
     end.y += 11.0f;
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000006, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end,
+                                   atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliList::QUERY_NO_CHARA | 2, 0, 0)) {
         mThrowTimer -= 30;
     } else {
         mActionMode = ACTION_MODE_THROW;
@@ -201,7 +202,7 @@ void EnemySeaLizerd::StartJumpBehind() {
     end.y -= 20.0f;
     atn::ColliResult entry;
     atn::ColliList* list = gColliList;
-    if (list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (list->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mJumpEnd = entry.mContact;
     }
     atn::Vector3 direction = mJumpEnd - mPosition;

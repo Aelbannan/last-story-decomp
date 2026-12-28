@@ -151,10 +151,10 @@ void PassBoard::LoopExecute() {
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
     if (mDistanceIndex == 2) {
         UpdateColli();
-        mColli.SetFlags(1);
-        mColli.SetAttribute(0x4000);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mColli.SetAttribute(atn::ColliAttribute::FLAG_EXPLOSION_C);
     } else {
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 
     if (GetCurrentModel() != 0) {

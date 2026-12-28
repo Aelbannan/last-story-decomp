@@ -958,7 +958,7 @@ void Em302Kraken::UpdateThrustDamage() {
 void Em302Kraken::ControlDead() {
     if (mModel.GetMotionFrame(0) <= 0.0f) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         NotifyDefeat();
         mDeadDone = 1;
         Deactivate();

@@ -352,12 +352,12 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 16:
-        if ((flags & 0x10) == 0x10) {
+        if ((flags & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
             return 1;
         }
         break;
     case 17:
-        if ((flags & 0x80000000) == 0x80000000) {
+        if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
             return 1;
         }
         break;

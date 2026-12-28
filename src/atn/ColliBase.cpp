@@ -88,11 +88,11 @@ void ColliSphere::GetGridPos(const ColliVec* vec) {
 int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                            unsigned int attribute) {
     if (count > 0) {
-        if ((mFlags & 2) == 2 && 3.0f * mShape.mRadius < query->mRadius) {
+        if ((mFlags & FLAG_CHARA) == FLAG_CHARA && 3.0f * mShape.mRadius < query->mRadius) {
             return 0;
         }
         Capsule shape = mShape;
-        if ((mFlags & 0x80000000) == 0x80000000) {
+        if ((mFlags & FLAG_UPRIGHT) == FLAG_UPRIGHT) {
             Vector3 diff = shape.mEnd - shape.mStart;
             float length = diff.GetLength();
             shape.mEnd = shape.mStart;
@@ -112,7 +112,7 @@ int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigne
 
 int ColliCapsule::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask, unsigned int attribute) {
     if (count > 0) {
-        if ((mask & 0x800000) == 0x800000 && (mFlags & 0x80000000) == 0x80000000) {
+        if ((mask & ColliList::QUERY_UPRIGHT) == ColliList::QUERY_UPRIGHT && (mFlags & FLAG_UPRIGHT) == FLAG_UPRIGHT) {
             Capsule shape = mShape;
             float length = (shape.mEnd - shape.mStart).GetLength();
             shape.mEnd = shape.mStart;
@@ -414,7 +414,7 @@ void ColliObject::UpdateBound() {
 }
 
 ColliTree::ColliTree() : ColliBase(4), mColliData(0) {
-    mFlags |= 4;
+    mFlags |= FLAG_TREE;
     mMatrix.SetIdentity();
 }
 

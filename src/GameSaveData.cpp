@@ -232,9 +232,9 @@ void GameSceneSaveData::LoadMap() {
                 int flags = parts->GetModelFlags();
                 if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VALUE1) ==
                     GameEventScript::MapPartsInfo::FLAG_VALUE1) {
-                    flags |= 0x400;
+                    flags |= atn::ModelBase::ATTRIBUTE_REFLECT;
                 } else {
-                    flags &= ~0x400;
+                    flags &= ~atn::ModelBase::ATTRIBUTE_REFLECT;
                 }
                 parts->SetModelFlags(flags);
             }
@@ -489,11 +489,11 @@ void EnemySaveData::Save() {
         if ((enemy->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) == CharaTask::CHARA_FLAG_UNTARGETABLE) {
             data->mFlags |= FLAG_UNK8;
         }
-        if ((enemy->mPointFlags & 0x80) == 0x80 &&
+        if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES &&
             (enemy->mTexturesLoaded || enemy->mModel.mMaterialSet.HasValidTexture())) {
             data->mFlags |= FLAG_UNK10;
         }
-        if ((enemy->mPointFlags & 0x80) != 0x80 &&
+        if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) != gs::NpcSetPoint::FLAG_NO_TEXTURES &&
             (enemy->mReleaseTextures || !enemy->mModel.mMaterialSet.HasValidTexture())) {
             data->mFlags |= FLAG_UNK20;
         }

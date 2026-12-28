@@ -91,7 +91,7 @@ atn::Vector3 CharaAIData::GetTargetPosition(int kind) const {
 void CharaAIData::Clear() {
     ClearAction(1);
     mAreaID = 0;
-    mActionFlag &= ~1;
+    mActionFlag &= ~ACTION_FLAG_NO_TARGET;
     mBaseAreaID = 0;
     mUnk118 = 0;
     mStuckCount = 0;
@@ -199,7 +199,7 @@ void CharaAIData::StartMeleeAttack(CharaTask* chara) {
     }
     atn::Vector3 from = chara->mColliCapsule.GetEnd();
     atn::Vector3 to = mTarget->mColliCapsule.GetEnd();
-    if (gColliList->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(0, from, to, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mActModeSub = 0;
         mPointMove.SetTarget(mTarget, chara->mPosition, 0);
         mPointMove.Start();
@@ -435,7 +435,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                     if (length < 90.0f) {
                         mFlags |= FLAG_SLOW_WALK;
                     }
-                    chara->MoveToPosition(player->mPosition, 8, 0.0f, distance);
+                    chara->MoveToPosition(player->mPosition, CharaPointMove::FLAG_ANY_ROTATION, 0.0f, distance);
                 }
                 chara->mNoticeMarkTime = 10;
                 mApproachCount++;
@@ -477,11 +477,11 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
             }
             chara->mShowHateLine = 1;
             if ((GetFlags() & FLAG_SAFE) == FLAG_SAFE) {
-                mFlags |= 4;
+                mFlags |= FLAG_FOUND_SAFE;
             } else {
-                mFlags &= ~4;
+                mFlags &= ~FLAG_FOUND_SAFE;
             }
-            if ((mFlags & 4) != 4) {
+            if ((mFlags & FLAG_FOUND_SAFE) != FLAG_FOUND_SAFE) {
                 chara->mNoticeMarkTime = 10;
             }
             break;

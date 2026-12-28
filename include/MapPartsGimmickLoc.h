@@ -30,6 +30,10 @@ public:
     // The name is in the RSO, also for the elements of an atn::SimpleArray.
     class BeInfo {
     public:
+        // Bit of mFlags. The name is descriptive.
+        enum {
+            FLAG_REFLECT = 1  // sets eff::Emitter::FLAG_REFLECT
+        };
         // 0x80498354
         void UpdateMatrix() {
             mMatrix = atn::TransMatrix(mPosition);

@@ -23,10 +23,10 @@ bool DoorSeal::Query() {
         mState = STATE_SEALED;
         mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
         mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
-        mModel.mAttributes |= 0x100000;
+        mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_CLOUD_MAP;
         mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
         mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
-        mModelAfter.mAttributes |= 0x100000;
+        mModelAfter.mAttributes |= atn::ModelBase::ATTRIBUTE_CLOUD_MAP;
         ApplyLightMap(&mModel);
         ApplyLightMap(&mModelAfter);
         return true;
@@ -137,7 +137,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
         Update(mModelAfter, 1);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
@@ -146,13 +146,13 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
     case STATE_OPENING:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionSpeed(0, 1.0f);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
     case STATE_OPENED:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
@@ -165,7 +165,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mModelAfter.SetMotionSpeed(0, -1.0f);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
     }

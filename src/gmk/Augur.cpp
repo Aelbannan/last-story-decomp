@@ -69,7 +69,7 @@ void Augur::FindAugurChara() {
     }
     if (mAugurChara != 0) {
         mAugurChara->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
-        mAugurChara->mPointFlags |= 1;
+        mAugurChara->mPointFlags |= gs::NpcSetPoint::FLAG_NO_PUSH;
         mAugurChara->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
         mAugurChara->mPosition = mPosition;
         mAugurChara->mRotation = mRotation;
@@ -90,7 +90,7 @@ void Augur::LoopExecute() {
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
-                mCustomer->mPointFlags &= ~1;
+                mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
                 mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
             }
             mCustomer = 0;
@@ -231,7 +231,7 @@ void Augur::SetState(int state) {
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
-                mCustomer->mPointFlags &= ~1;
+                mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
                 mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
             }
             mCustomer = 0;
@@ -264,7 +264,7 @@ void Augur::SetState(int state) {
         mCustomer->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mCustomer->ClearTwist();
         if (mCustomer->IsNpc()) {
-            mCustomer->mPointFlags |= 1;
+            mCustomer->mPointFlags |= gs::NpcSetPoint::FLAG_NO_PUSH;
             mCustomer->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
         }
         break;
@@ -307,7 +307,7 @@ void Augur::SetState(int state) {
         mCustomer->ResetControl(0, 0, 0);
         if (mCustomer->IsNpc()) {
             mCustomer->mAIData.mIsAssigned = 0;
-            mCustomer->mPointFlags &= ~1;
+            mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
             mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
         }
         mCustomer = 0;

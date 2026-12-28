@@ -179,7 +179,7 @@ void Em201ZanGurg::LoopExecute() {
             break;
         case ACTION_MODE_DEAD:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mColliCapsule.ClearFlags(1);
+                mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 mInactive = 1;
                 mDeadDone = 1;
                 Deactivate();

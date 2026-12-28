@@ -123,25 +123,31 @@ public:
 
     // sizeof 0x78.
     struct HateLine {
+        // Bits of mFlags. Names descriptive.
+        enum {
+            FLAG_SHOWN = 1,      // in this frame
+            FLAG_WAS_SHOWN = 2,  // in the frame before
+            FLAG_ATTACK = 0x10   // the line of an attack
+        };
         HateLine() : mGrowTime(0), mType(0), mFlags(0) {}
 
         // Inlined in 0x801055A8; the name is descriptive.
         void Clear() {
-            if ((mFlags & 1) == 1) {
-                mFlags |= 2;
+            if ((mFlags & FLAG_SHOWN) == FLAG_SHOWN) {
+                mFlags |= FLAG_WAS_SHOWN;
             } else {
-                mFlags &= ~2;
+                mFlags &= ~FLAG_WAS_SHOWN;
             }
-            mFlags &= ~1;
+            mFlags &= ~FLAG_SHOWN;
         }
         // Inlined in 0x80103FD4; the name is descriptive.
         void Reset() {
-            bool shown = (mFlags & 1) != 0;
+            bool shown = (mFlags & FLAG_SHOWN) != 0;
             mGrowTime = 0;
             mFlags = 0;
             mType = 0;
             if (shown) {
-                mFlags |= 1;
+                mFlags |= FLAG_SHOWN;
             }
         }
 

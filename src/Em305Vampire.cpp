@@ -368,7 +368,7 @@ void Em305Vampire::UpdateCollision() {
         end += endOffset;
         mColliCapsule.Set(start, end, mCollisionRadius);
     }
-    mColliCapsule.SetAttribute(0x80);
+    mColliCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
 }
 
 void Em305Vampire::UpdateMove() {
@@ -488,7 +488,8 @@ void Em305Vampire::UpdateTackle() {
     } else if (mActionState == 1) {
         bool isHit = false;
         atn::ColliResult entry;
-        if (gColliList->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius,
+                                      atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
             isHit = true;
         }
         CalcBaseMatrix();
@@ -614,7 +615,7 @@ void Em305Vampire::UpdateStun() {
 void Em305Vampire::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         StopModelEfp(1);
         if (mDeadTime > 0) {
             mDeadTime--;

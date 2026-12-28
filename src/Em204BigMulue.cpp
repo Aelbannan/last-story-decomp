@@ -89,13 +89,13 @@ bool Em204BigMulue::Query() {
     mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP;
     mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
     mStatus.mImmuneCondition &= ~CharaStatus::COND_SLIP;
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
     UpdateCollision();
     for (int i = 0; i < mPartsColli.size(); i++) {
-        mPartsCapsules[i].ClearFlags(1);
+        mPartsCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mPartsCapsules[i].SetOwner(this);
-        mPartsCapsules[i].SetFlags(2);
-        mPartsCapsules[i].ClearFlags(0x80000000);
+        mPartsCapsules[i].SetFlags(atn::ColliBase::FLAG_CHARA);
+        mPartsCapsules[i].ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
     }
     mCharaFlags |= CHARA_FLAG_PASS_WALLS;
     InitDamageSphere();
@@ -106,7 +106,7 @@ bool Em204BigMulue::Query() {
     StartIdle();
     mExtraWaitFrame = 100;
     SetPartsColliEnable(0);
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mScale = atn::Vector3(5.1f, 5.1f, 5.1f);
     return true;
 }
@@ -812,7 +812,8 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
     end += mPosition;
     start.y += 15.0f;
     end.y += 15.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                      GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         length = (entry.mPosition - mPosition).GetSquareLength();
         if (length < minDistance) {
             result = -1;
@@ -882,7 +883,8 @@ int Em204BigMulue::GetWallCenter(atn::Vector3* center) {
         start.y += 20.0f;
         atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
         direction.Transform(matrix);
-        if (!gColliList->FindSphereHitPosition(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
+        if (!gColliList->FindSphereHitPosition(&hit, start, direction, shape.mRadius, atn::ColliList::QUERY_NO_CHARA, 0,
+                                               0)) {
             break;
         }
         points[i] = hit;
@@ -1014,9 +1016,9 @@ void Em204BigMulue::PlayActionEffect(int mode) {
 void Em204BigMulue::SetPartsColliEnable(int enable) {
     for (int i = 0; i < mPartsColli.size(); i++) {
         if (enable != 0) {
-            mPartsCapsules[i].SetFlags(1);
+            mPartsCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mPartsCapsules[i].ClearFlags(1);
+            mPartsCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
 }

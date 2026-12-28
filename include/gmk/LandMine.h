@@ -23,7 +23,9 @@ public:
     LandMine(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mPoint(point), mSkillId(0),
           mTriggerRadius(30.0f), mTimer(0), mHasModel(0), mColliRadius(0.001f) {
-        mColli.SetAttribute(0x800F8);
+        mColli.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+                            atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliAttribute::FLAG_PASS_FRIEND |
+                            atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliAttribute::FLAG_PASS_CIRCLE);
         mState = STATE_INIT;
     }
     virtual ~LandMine();

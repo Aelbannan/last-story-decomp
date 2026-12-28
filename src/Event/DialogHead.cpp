@@ -42,7 +42,7 @@ DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
     }
     mCamera.SetPosition(0.0f, 0.0f, 40.0f);
     mCamera.CalcMatrix();
-    mFadeParam.mFlags = 1;
+    mFadeParam.mFlags = atn::TextureProjectEffect::FLAG_REPLACE_COLOR;
     mFadeParam.mTexture = &atn::DrawHelper::instance_->mFadeTexture;
     memset(mFaces, 0, sizeof(mFaces));
     mModel.mScene = &Config::instance_->mDialog.mScenes[0][0];

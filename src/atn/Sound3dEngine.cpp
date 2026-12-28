@@ -91,7 +91,7 @@ float Sound3dEngine::CalcVolume(AudioDevice* device, SoundCore* core) {
         return 0.0f;
     }
     float volume = 1.0f;
-    if ((core->mFlags & 2) == 2) {
+    if ((core->mFlags & SoundCore::FLAG_3D) == SoundCore::FLAG_3D) {
         const nw4r::snd::Sound3DManager& manager = device->m3dManager;
         const nw4r::snd::Sound3DListener& listener = *manager.GetListenerList().GetBeginIter();
         nw4r::snd::SoundArchive::Sound3DParam archiveParam;

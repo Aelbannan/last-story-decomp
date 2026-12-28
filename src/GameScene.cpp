@@ -402,7 +402,7 @@ inline int CheckPageMode(const gs::NpcSetPoint& point) {
 }
 
 CharaTask* GameScene::CreateNpc(int index) {
-    int a = (mNpcSetPointList[index].mFlags & 0x800) == 0;
+    int a = (mNpcSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mNpcSetPointList[index], a)) &&
         CheckPageMode(mNpcSetPointList[index])) {
@@ -421,7 +421,7 @@ CharaTask* GameScene::CreateNpc(int index) {
             chara->mWaitMotionNo = mNpcSetPointList[index].mWaitMotionNo + 213;
         }
         chara->mPointFlags |= mNpcSetPointList[index].mFlags;
-        if ((chara->mPointFlags & 0x100) == 0x100) {
+        if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_MOTION_MOVE) == gs::NpcSetPoint::FLAG_MOTION_MOVE) {
             chara->SetMotionMoveFlags(1, 1, 1);
         }
         if (mSaveData != 0) {
@@ -431,7 +431,7 @@ CharaTask* GameScene::CreateNpc(int index) {
                 chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
-        } else if ((chara->mPointFlags & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES) {
             chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
@@ -441,7 +441,7 @@ CharaTask* GameScene::CreateNpc(int index) {
 }
 
 CharaTask* GameScene::CreateFriend(int index) {
-    int a = (mFriendSetPointList[index].mFlags & 0x800) == 0;
+    int a = (mFriendSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mFriendSetPointList[index], a)) &&
         CheckPageMode(mFriendSetPointList[index])) {
@@ -469,7 +469,7 @@ CharaTask* GameScene::CreateFriend(int index) {
                 chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
-        } else if ((chara->mPointFlags & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES) {
             chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
@@ -478,7 +478,7 @@ CharaTask* GameScene::CreateFriend(int index) {
 }
 
 CharaTask* GameScene::CreateEnemy(int index) {
-    int a = (mEnemySetPointList[index].mFlags & 0x800) == 0;
+    int a = (mEnemySetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mEnemySetPointList[index], a)) &&
         CheckPageMode(mEnemySetPointList[index])) {
@@ -502,7 +502,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
             chara->mWaitMotionNo = mEnemySetPointList[index].mWaitMotionNo + 213;
         }
         chara->mPointFlags |= mEnemySetPointList[index].mFlags;
-        if ((chara->mPointFlags & 0x20) == 0x20) {
+        if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_REVIVABLE) == gs::NpcSetPoint::FLAG_REVIVABLE) {
             chara->mIsRevivable = 1;
         }
         if (mSaveData != 0) {
@@ -511,7 +511,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
                 chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
-        } else if ((chara->mPointFlags & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES) {
             chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
@@ -619,7 +619,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
     for (int i = 0; i < 4; i++) {
         if (candidates[i].mNo != 0 && nearest > candidates[i].mLength) {
             if (checkWay == 0 || !gColliList->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
-                                                        colliMask | 0x80000000, 0, 0)) {
+                                                        colliMask | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 nearest = candidates[i].mLength;
                 result = candidates[i].mNo;
             }
@@ -2020,10 +2020,10 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
     wall->mEnd = to.mPosition;
     wall->mKind = from.mKind;
     wall->mFlags = 0;
-    wall->mFlags |= from.mIsEdge != 0 ? 1 : 0;
-    wall->mFlags |= to.mIsEdge != 0 ? 2 : 0;
+    wall->mFlags |= from.mIsEdge != 0 ? HideWall::FLAG_START_EDGE : 0;
+    wall->mFlags |= to.mIsEdge != 0 ? HideWall::FLAG_END_EDGE : 0;
     if (wall->mKind == 1 || wall->mKind == 2) {
-        wall->mFlags |= 4;
+        wall->mFlags |= HideWall::FLAG_LOOK_OVER;
     }
     wall->mStartNo = connect.mFrom + 1;
     wall->mEndNo = connect.mTo + 1;
@@ -2078,7 +2078,8 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
             if (pointNo < 0) {
                 atn::ColliResult entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(
-                        &entry, sphere.mCenter, nearest, chara->GetColliMask() | 0x80000000, 0, 0)) {
+                        &entry, sphere.mCenter, nearest, chara->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                        0)) {
                     hit = 1;
                 }
                 if (fabsf(nearest.y - chara->mPosition.y) > 8.0f) {

@@ -270,7 +270,7 @@ void Em314Ivy::SetActionMode(int mode) {
         break;
     case ACTION_MODE_APPEAR:
         SetVisible(1);
-        mColliCapsule.SetFlags(1);
+        mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         PlayModelEfp();
         PlayMotion(45, 1.0f, 1.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
@@ -341,7 +341,7 @@ void Em314Ivy::UpdateActionMode() {
         (mPointFlags & 0x400) == 0x400) {
         mResetInBattle = 1;
     }
-    if ((mSkillEffectFlags & 2) == 2 && !IsUntargetable()) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ENEMY_CIRCLE) == SKILL_EFFECT_ENEMY_CIRCLE && !IsUntargetable()) {
         mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
         if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_RELEASE) {
             mIsHit = 1;
@@ -451,7 +451,7 @@ void Em314Ivy::UpdateAction() {
             break;
         case ACTION_MODE_HIDDEN:
             SetVisible(0);
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             if (mModelEfpPlaying) {
                 StopModelEfp(1);
             }

@@ -121,6 +121,8 @@ public:
 
     // Command that is carried out, sizeof 0xC. The type name is descriptive.
     struct ActiveCommand {
+        // Bits of mFlags. Names descriptive.
+        enum { FLAG_NEW = 1, FLAG_STARTED = 2, FLAG_REMOVE = 4 };
         ActiveCommand() : mChara(0), mSkill(0), mFlags(0) {}
         ActiveCommand(const CharaTask* chara, const db::Skill* skill, unsigned int flags)
             : mChara(chara), mSkill(skill), mFlags(flags) {}

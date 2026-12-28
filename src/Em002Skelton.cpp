@@ -41,7 +41,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);
         SetDead();
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mDeadDone = 1;
         mRestLife = mParam->mMaxLife;
         Deactivate();
@@ -89,7 +89,7 @@ void Em002Skelton::ControlDeadNpc() {
         mReviveWait--;
     } else {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mInactive = 1;
             UpdateDeadTime();
@@ -99,7 +99,7 @@ void Em002Skelton::ControlDeadNpc() {
             Deactivate();
             NotifyDefeat();
         }
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 }
 

@@ -120,7 +120,7 @@ bool Em316LaserSphere::Query() {
             mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
             model.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
-            mAfterimageModels[i].mAttributes |= 0x10;
+            mAfterimageModels[i].mAttributes |= atn::ModelBase::ATTRIBUTE_10;
         }
         return true;
     }
@@ -506,14 +506,14 @@ void Em316LaserSphere::ControlDead() {
     if (mActionTimer >= 30) {
         atn::EffectManager::instance_->GroupClear(this, 1001, 0);
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mDeadDone = 1;
         Deactivate();
     } else {
         atn::ColliResult entry;
         atn::Sphere sphere = GetColliSphere(mPosition);
-        unsigned int mask = 0x80000000;
-        mask |= 0x80;
+        unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
+        mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
         int isHit = gColliList->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
                                                 &mColliCapsule, 0);
         mFallMove.y += mFallAcceleration;
@@ -595,7 +595,9 @@ void Em316LaserSphere::UpdateLaser() {
         atn::ColliResult entry;
         atn::Vector3 start(mPosition);
         atn::Vector3 target = start + mLaserDirection * 1000.0f;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, target, 0x80000004, 0, 0)) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, target,
+                                                          atn::ColliAttribute::FLAG_PASS_SHOT |
+                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             end = entry.mContact;
         } else {
             end = target;

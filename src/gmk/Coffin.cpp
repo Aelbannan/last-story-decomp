@@ -170,14 +170,14 @@ void Coffin::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
 
-    mColli.ClearFlags(1);
-    mColliAfter[0].ClearFlags(1);
-    mColliAfter[1].ClearFlags(1);
+    mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    mColliAfter[0].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    mColliAfter[1].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if (mState >= STATE_OPEN_START && mState <= STATE_OPENED_RIGHT) {
-        mColliAfter[mOpenSide].SetFlags(1);
+        mColliAfter[mOpenSide].SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mColliAfter[mOpenSide].SetMatrix(mModel.mPose.mMtx);
     } else {
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mColli.SetMatrix(mModel.mPose.mMtx);
     }
 

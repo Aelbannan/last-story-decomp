@@ -24,8 +24,8 @@ public:
             mState = 1;
             mPosition = pos;
             mVelocity = vel;
-            mColli.ClearFlags(1);
-            mColli.SetFlags(8);
+            mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+            mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
             mColli.SetOwner(mOwner);
         }
         void Start();

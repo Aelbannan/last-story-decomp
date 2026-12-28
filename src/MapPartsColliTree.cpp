@@ -16,7 +16,7 @@ MapPartsColliTree::MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab
     const char* name = csv.GetNextCell();
     mTree.LoadRequest(name);
     if (strstr(name, "_bird.") != 0 || strcmp(csv.GetNextCell(), "BIRDVIEW") == 0) {
-        mTree.SetFlags(0x20);
+        mTree.SetFlags(atn::ColliBase::FLAG_BIRD_VIEW);
     }
 }
 
@@ -24,7 +24,7 @@ bool MapPartsColliTree::Query() {
     if (mTree.IsLoading()) {
         return false;
     }
-    mTree.SetFlags(1);
+    mTree.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     return true;
 }
 

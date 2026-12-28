@@ -19,7 +19,7 @@ atn::Task* BootTask::Create(atn::Task* const parent) {
 bool BootTask::Query() {
     switch (mState) {
     case 0:
-        if ((atn::Loader::sInstance->GetFlags() & 2) != 2) {
+        if ((atn::Loader::sInstance->GetFlags() & TASK_FLAG_QUERIED) != TASK_FLAG_QUERIED) {
             break;
         }
         atn::Loader::sInstance->CreateLoadingTask();

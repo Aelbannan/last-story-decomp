@@ -75,7 +75,7 @@ inline void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
 inline void Em308InvertCrab::UpdateJump() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mColliCapsule.SetFlags(1);
+            mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             StartWait();
         } else {
             atn::Vector3 prevPosition = mPosition;
@@ -131,7 +131,7 @@ Em308InvertCrab::Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
     mMoveSpeed = 0.5f;
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
     mTackleSkill = db::GetSkill(1016);
     mNeedleSkill = db::GetSkill(1015);
     mBuildUpSkill = db::GetSkill(1024);
@@ -381,7 +381,8 @@ bool Em308InvertCrab::IsOverWater() {
     end = mPosition;
     end.y -= 100.0f;
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mAttribute != 0) {
+    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0) &&
+        entry.mAttribute != 0) {
         unsigned int attribute = entry.mAttribute->mId;
         if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
             result = true;
@@ -458,7 +459,7 @@ inline void Em308InvertCrab::StartJump(const atn::Vector3& position, const atn::
     mAppearSpeed = (end - mPosition) / time;
     mAppearSpeed.y -= 0.5f * (time * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
     mTackleTimer = 0;
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 
 void Em308InvertCrab::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
@@ -525,7 +526,7 @@ void Em308InvertCrab::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mRange;
@@ -764,7 +765,7 @@ void Em308InvertCrab::UpdateFall() {
 void Em308InvertCrab::UpdateFinished() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -785,7 +786,7 @@ void Em308InvertCrab::UpdateFinished() {
 void Em308InvertCrab::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {

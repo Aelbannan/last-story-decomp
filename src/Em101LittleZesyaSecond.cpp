@@ -448,7 +448,8 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
                     homing.mTarget = player;
                     homing.mTurnAngleMax = 1.2566371f;
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Throw(this, db::GetSkill(1511), start, direction, &homing, 0x24, 0, 0.0f, 1.0f);
+                    battle->Throw(this, db::GetSkill(1511), start, direction, &homing,
+                                  Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
                 }
             }
             mActionState = 1;
@@ -542,7 +543,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     }
     atn::ColliResult entry;
     atn::Vector3 end = atn::Vector3(0.0f, -200.0f, 0.0f) + position;
-    if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
     int no = GameTask::instance_->mScene->FindMovePoint(position, 0, 0, 0, -1.0f, 1);

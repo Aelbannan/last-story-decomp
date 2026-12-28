@@ -116,7 +116,8 @@ public:
 
     // Is there a wall between two points? Inlined at 0x80358360 and 0x80358870.
     int IsWall(const atn::Vector3& start, const atn::Vector3& end) const {
-        return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0);
+        return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                             GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0);
     }
 
     int mPhase;                               // +0x14D4, debug label "Phase"

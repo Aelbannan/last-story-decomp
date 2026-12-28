@@ -47,6 +47,37 @@ union EffectResource {
 // Values of one element, sizeof 0x26C (0x8022FBBC). The name is descriptive. The members ending in Random are the
 // largest difference in both directions (0x80233D74); the Add and Scale members are applied every frame (0x8023193C).
 struct EffectParam {
+    // Bits of mDistanceFlags. Names descriptive.
+    enum {
+        DISTANCE_FLAG_FEWER = 1,  // fewer particles far from the camera
+        DISTANCE_FLAG_HIDE = 2    // not drawn behind the range
+    };
+    // Bits of mFlags. Names descriptive, from EffSystem.cpp.
+    enum {
+        FLAG_FREE_ROTATION = 1,          // turned in space, not to the camera
+        FLAG_NO_CLAMP = 2,               // the color may leave the range from 0 to 1
+        FLAG_FOG = 4,
+        FLAG_LIGHT = 8,
+        FLAG_KEEP_U = 0x10,              // without it the texture is mirrored
+        FLAG_KEEP_V = 0x20,              // the same
+        FLAG_LOCATOR_SCALE = 0x40,       // the scale of the locator counts
+        FLAG_NO_DEPTH_TEST = 0x100,
+        FLAG_UPRIGHT = 0x200,            // turns to the camera only around the y axis
+        FLAG_UPRIGHT_LOCAL = 0x400,      // the same in the space of the locator
+        FLAG_DIRECTION = 0x800,          // turned to its way
+        FLAG_TRAIL = 0x20000,
+        FLAG_ROTATION_ZXY = 0x80000,     // order of the rotations, as in RotMatrixZXY
+        FLAG_ROTATION_EULER = 0x100000,  // as in EulerMatrix, else as in EulerMatrixYXZ
+        FLAG_DEPTH_WRITE = 0x2000000,
+        FLAG_FIRST = 0x4000000,          // DRAW_FIRST
+        FLAG_LAST = 0x8000000,           // DRAW_LAST
+        FLAG_LAYER_1 = 0x10000000,       // layer in which it is drawn
+        FLAG_LAYER_2 = 0x20000000,
+        FLAG_LAYER_MASK = 0x30000000,    // also the third layer
+        FLAG_WARP = 0x40000000,          // DRAW_WARP
+        FLAG_BLUR = 0x80000000,          // DRAW_BLUR
+        FLAG_SCREEN_MASK = 0xC0000000
+    };
     unsigned char mUnk00[0x40];   // +0x000, never used
     int mEntry;                   // +0x040: index into EffectSub::mEntries
     unsigned char mUnk44[4];      // +0x044, never used
@@ -138,6 +169,8 @@ struct EffectCurves {
 
 // Element that moves a locator (0x80237DA8), sizeof 0x110. The names are descriptive.
 struct EffectEfpParam {
+    // Bit of mFlags. The name is descriptive.
+    enum { FLAG_NEGATIVE_COLOR = 0x80000 };
     // sizeof 0x38; only the first and the third are used.
     struct Key {
         int mFrame;         // +0x00
@@ -161,8 +194,26 @@ struct EffectEfpCurves {
     EffectCurve mCurves[13];
 };
 
+// Bits of EffectSub::mCurveFlags.
+enum CurveFlag {
+    CURVE_FLAG_POSITION = 1,
+    CURVE_FLAG_ROTATION = 2,
+    CURVE_FLAG_SIZE = 4,
+    CURVE_FLAG_VELOCITY = 8,
+    CURVE_FLAG_COLOR = 0x10,
+    CURVE_FLAG_ALPHA = 0x20,
+    CURVE_FLAG_ORBIT_RADIUS = 0x40,
+    CURVE_FLAG_ORBIT_ROTATION = 0x80,
+    CURVE_FLAG_100 = 0x100
+};
+
 // Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
 struct EffectSub {
+    // Bits of mFixedFlags, the values that do not change. Names descriptive, from FindFixedValues.
+    enum {
+        FIXED_POSITION = 1, FIXED_ROTATION = 2, FIXED_SIZE = 4, FIXED_VELOCITY = 8, FIXED_COLOR = 0x10,
+        FIXED_ORBIT_RADIUS = 0x20, FIXED_ORBIT_ROTATION = 0x40
+    };
     unsigned int mParamNum;      // +0x00
     EffectParam* mParams;        // +0x04
     unsigned int mCount;         // +0x08

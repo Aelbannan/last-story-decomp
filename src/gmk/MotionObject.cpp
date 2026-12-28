@@ -88,10 +88,10 @@ void MotionObject::LoopExecute() {
             mMotionCommand.Stop(0);
         }
         if (prevColli.mObject != 0) {
-            prevColli.mObject->ClearFlags(1);
+            prevColli.mObject->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         if (colli.mObject != 0) {
-            colli.mObject->SetFlags(1);
+            colli.mObject->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
         if (efp.mEfp.mData != 0) {
@@ -105,17 +105,17 @@ void MotionObject::LoopExecute() {
                 atn::EffectManager::instance_->PlayEfp(efp.mEfp, mPosition, mRotation, mScale.x);
             }
             if ((efp.mFlags & EfpParam::FLAG_EFF_REFLECT) == EfpParam::FLAG_EFF_REFLECT) {
-                atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
+                atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
             }
             if (efp.mEfp.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
         if (prevColli.mColli != 0) {
-            prevColli.mColli->mColli.ClearFlags(1);
+            prevColli.mColli->mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         if (colli.mColli != 0) {
-            colli.mColli->mColli.SetFlags(1);
+            colli.mColli->mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         mPrevState = mState;
         mStateFrame = 0;
@@ -151,7 +151,7 @@ void MotionObject::LoopExecute() {
             line.mStart.y += 10.0f;
             line.mEnd.y -= 10.0f;
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
+            if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0 &&
                 entry.mOwner == colli.mObject) {
                 player->mPosition = entry.mContact;
                 player->CalcBaseMatrix();
@@ -276,12 +276,15 @@ void MotionObject::ParseFile() {
             colli->mBase.mCenter.z = atn::atof(csv.GetNextCell());
             colli->mBase.mRadius = atn::atof(csv.GetNextCell());
             colli->mColli.SetShape(colli->mBase);
-            unsigned int attribute = 0x808F8;
+            unsigned int attribute = atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                     atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliAttribute::FLAG_PASS_FRIEND |
+                                     atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliAttribute::FLAG_PASS_NPC |
+                                     atn::ColliAttribute::FLAG_PASS_CIRCLE;
             if (mId == 28120) {
                 attribute |= 6;
             }
             colli->mColli.SetAttribute(attribute);
-            colli->mColli.SetFlags(8);
+            colli->mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
             colli->mColli.SetOwner(this);
         } else if (strcmp(token, "EFP") == 0) {
             EfpParam& efp = mEfp[state];

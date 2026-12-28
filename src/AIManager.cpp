@@ -1080,7 +1080,7 @@ int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, flo
                                         int d) {
     if (chara != 0) {
         int baseAreaId = 0;
-        if ((chara->mAIData.mActionFlag & 2) == 2) {
+        if ((chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_BASE_AREA) == CharaAIData::ACTION_FLAG_BASE_AREA) {
             baseAreaId = chara->mAIData.mBaseAreaID;
         }
         return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength, maxLength, baseAreaId, minWeight,

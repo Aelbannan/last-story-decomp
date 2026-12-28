@@ -17,6 +17,8 @@ class FadeColor;
 // The names of the members are descriptive, unless a comment says something else.
 class ErrorManager {
 public:
+    // Bits of mPauseFlags, what is paused. Names descriptive.
+    enum { PAUSE_GAME = 1, PAUSE_SOUNDS = 2, PAUSE_REVERB = 4, PAUSE_MOVIE = 8 };
     // Numbers of the messages in the table. 1 to 6 are found by Update, the others are shown with ShowSaveError. The
     // names are descriptive.
     enum Error {

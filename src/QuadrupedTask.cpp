@@ -216,7 +216,7 @@ void QuadrupedTask::UpdateAction() {
         if (!IsControlEnd()) {
             UpdateMove();
         } else {
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mInactive = 1;
             UpdateDeadTime();
         }
@@ -406,7 +406,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
         velocity *= 2.0f;
     }
     // BUG: asks a new status, mStatus was meant.
-    if (!CharaStatus().mBaseParam.CheckParamFlag(1)) {
+    if (!CharaStatus().mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_GRAVITY)) {
         mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     velocity += mPushVelocity;
@@ -432,11 +432,11 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
-        mask |= 0x20;
+        mask |= atn::ColliAttribute::FLAG_PASS_PLAYER;
     } else if (mType == TYPE_FRIEND) {
-        mask |= 0x40;
+        mask |= atn::ColliAttribute::FLAG_PASS_FRIEND;
     } else if (mType == TYPE_ENEMY) {
-        mask |= 0x80;
+        mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
     int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;

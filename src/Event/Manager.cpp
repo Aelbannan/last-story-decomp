@@ -626,7 +626,7 @@ int Manager::Stop(int id, int skip) {
         if (mSequence == 0) {
             if (!skip) {
                 if (mHasMultiAudio != 0 || mPausedSounds != 0) {
-                    if (mPausedSounds & 0x200000) {
+                    if (mPausedSounds & PAUSED_BY_ACTION) {
                         ResumeSounds(sequence, 60);
                     } else {
                         ResumeSounds(sequence, 15);
@@ -710,7 +710,7 @@ int Manager::EndStoppedSequence() {
         Sequence* sequence = GetSequence(id);
         if (sequence != 0) {
             if (mHasMultiAudio != 0 || mPausedSounds != 0) {
-                if (mPausedSounds & 0x200000) {
+                if (mPausedSounds & PAUSED_BY_ACTION) {
                     ResumeSounds(sequence, 60);
                 } else {
                     ResumeSounds(sequence, 15);
@@ -938,7 +938,7 @@ CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& posit
     chara->mRotation = atn::Vector3(0.0f, rotation, 0.0f);
     chara->mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GRAVITY;
     chara->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
-    chara->mColliCapsule.SetFlags(1);
+    chara->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     mCharas.push_back(chara);
     return chara;
 }
@@ -1907,16 +1907,16 @@ void Manager::PauseSoundsForAction(Sequence* sequence, Action* action) {
     StringData* name = sequence->mSounds.Find(id);
     if (name != 0) {
         int frame = action->mFadeIn;
-        PauseSounds(sequence, name->GetName().c_str(), volume, frame, bgm, envSe, envSe2, actors, 0, 0x200000);
+        PauseSounds(sequence, name->GetName().c_str(), volume, frame, bgm, envSe, envSe2, actors, 0, PAUSED_BY_ACTION);
     }
 }
 
 void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int bgm, int envSe, int envSe2,
                           int actors, int charas, unsigned int flags) {
-    if ((mPausedSounds & 0x80000000) != 0 && mStoppedId > 0) {
+    if ((mPausedSounds & PAUSED_ANY) != 0 && mStoppedId > 0) {
         Sequence* last = GetSequence(mStoppedId);
         if (last != 0) {
-            if ((mPausedSounds & 0x200000) != 0) {
+            if ((mPausedSounds & PAUSED_BY_ACTION) != 0) {
                 ResumeSounds(last, 60);
             } else {
                 ResumeSounds(last, 15);
@@ -1927,31 +1927,31 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     if (frame <= 0) {
         frame = 60;
     }
-    if ((flags & 0x80000000) == 0) {
+    if ((flags & PAUSED_ANY) == 0) {
         mHasMultiAudio = 1;
         mPlayingAudioName.assign(name);
-        flags |= 0x80000000;
+        flags |= PAUSED_ANY;
         mEventTime = mMultiAudioTime = 0.0f;
     }
-    if ((flags & 1) == 0 && bgm != 0) {
+    if ((flags & PAUSED_BGM) == 0 && bgm != 0) {
         if (GameBgm::instance_ != 0) {
             GameBgm::instance_->SetPause(1, 4, frame);
         }
-        flags |= 1;
+        flags |= PAUSED_BGM;
     }
-    if ((flags & 2) == 0 && envSe != 0) {
+    if ((flags & PAUSED_ENV_MUSIC) == 0 && envSe != 0) {
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetMusicStopFlags(0, 4, frame);
         }
-        flags |= 2;
+        flags |= PAUSED_ENV_MUSIC;
     }
-    if ((flags & 4) == 0 && envSe2 != 0) {
+    if ((flags & PAUSED_ENV_SOUND) == 0 && envSe2 != 0) {
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetSoundStopFlags(0, 4, frame);
         }
-        flags |= 4;
+        flags |= PAUSED_ENV_SOUND;
     }
-    if ((flags & 8) == 0 && actors != 0) {
+    if ((flags & PAUSED_ACTORS) == 0 && actors != 0) {
         bool ready = true;
         for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
             if (sequence->GetActors()[i].GetState() == Event::Actor::STATE_NONE) {
@@ -1969,10 +1969,10 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
             if (ColliAttrManager::instance_ != 0) {
                 ColliAttrManager::instance_->mEnableSe = 0;
             }
-            flags |= 8;
+            flags |= PAUSED_ACTORS;
         }
     }
-    if ((flags & 0x10) == 0 && charas != 0) {
+    if ((flags & PAUSED_CHARAS) == 0 && charas != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         while (player != 0) {
             player->mMotionCommand.mSeEnabled = 0;
@@ -1991,7 +1991,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
         if (ColliAttrManager::instance_ != 0) {
             ColliAttrManager::instance_->mEnableSe = 0;
         }
-        flags |= 0x10;
+        flags |= PAUSED_CHARAS;
     }
     mPausedSounds = flags;
 }
@@ -2002,16 +2002,16 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
         return;
     }
     unsigned int flags = mPausedSounds;
-    if ((flags & 1) != 0 && GameBgm::instance_ != 0) {
+    if ((flags & PAUSED_BGM) != 0 && GameBgm::instance_ != 0) {
         GameBgm::instance_->SetPause(0, 4, frame);
     }
-    if ((flags & 2) != 0 && EnvSeManager::instance_ != 0) {
+    if ((flags & PAUSED_ENV_MUSIC) != 0 && EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->SetMusicStopFlags(1, 4, frame);
     }
-    if ((flags & 4) != 0 && EnvSeManager::instance_ != 0) {
+    if ((flags & PAUSED_ENV_SOUND) != 0 && EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->SetSoundStopFlags(1, 4, frame);
     }
-    if ((flags & 8) != 0) {
+    if ((flags & PAUSED_ACTORS) != 0) {
         if (ColliAttrManager::instance_ != 0) {
             ColliAttrManager::instance_->mEnableSe = 1;
         }
@@ -2022,7 +2022,7 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
             }
         }
     }
-    if ((flags & 0x10) != 0) {
+    if ((flags & PAUSED_CHARAS) != 0) {
         if (ColliAttrManager::instance_ != 0) {
             ColliAttrManager::instance_->mEnableSe = 1;
         }

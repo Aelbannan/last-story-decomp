@@ -55,7 +55,7 @@ private:
         pos.y += mColliBoxOffsetY;  // csv COLLI_BOX
         pos.z += mColliBoxOffsetZ;  // csv COLLI_BOX
         mColli.SetBox(pos, mRotation, mColliBoxHalfSize);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 
     atn::Model mModel;                 // +0xF4

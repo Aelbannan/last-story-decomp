@@ -40,7 +40,7 @@ inline void Em303KrakenFootMp::StartAppearAction() {
     ChangeActionMode(ACTION_MODE_APPEAR);
     SetVisible(1);
     mDeathStarted = false;
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     PlayModelEfp();
     if (mBasePoint != 0) {
         mPosition = mBasePoint->mPosition;
@@ -471,7 +471,7 @@ void Em303KrakenFootMp::StartDeath(int type) {
 void Em303KrakenFootMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
         } else {

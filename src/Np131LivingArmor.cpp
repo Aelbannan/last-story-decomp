@@ -212,7 +212,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mActionMode = ACTION_MODE_GIMMICK_ACTION;
         mStatus.ResetHpMp();
         mStatus.mLife = 0;
-        mColliCapsule.SetFlags(1);
+        mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         ClearAiAction(0, 1, 1, 1);
         mAIData.mBattleMode = 1;
         StartOneMotion(2, 0, 0, -1.0f, -1.0f);

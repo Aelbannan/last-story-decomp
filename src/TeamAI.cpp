@@ -358,7 +358,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     int count = 0;
     for (unsigned int i = 0; i < mMemberNum; i++) {
         const CharaTask* chara = mMembers[i];
-        if ((flags & 4) == 4 && chara == GetLeader()) {
+        if ((flags & MoveCommand::FLAG_NO_LEADER) == MoveCommand::FLAG_NO_LEADER && chara == GetLeader()) {
             continue;
         }
         if (IsPresent(chara)) {
@@ -398,7 +398,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     std::map<float, int> points;
     for (unsigned int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        if ((flags & 4) == 4 && chara == GetLeader()) {
+        if ((flags & MoveCommand::FLAG_NO_LEADER) == MoveCommand::FLAG_NO_LEADER && chara == GetLeader()) {
             continue;
         }
         if (IsAbsent(chara)) {
@@ -442,7 +442,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
 
 // 0x805AED78
 void TeamAI::ExecMoveCommand(MoveCommand& command) {
-    if (!(mWaitFlags & 1)) {
+    if (!(mWaitFlags & WAIT_FLAG_MOVE)) {
         if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
             if (command.mPointType == 0) {
                 MoveToPoints(command.mPointType, command.mMovePoints, command.mFlags, command.mSelect);
@@ -456,7 +456,8 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
             memset(mPointMemberNums, 0, sizeof(mPointMemberNums));
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
+                if ((command.mFlags & MoveCommand::FLAG_NO_LEADER) == MoveCommand::FLAG_NO_LEADER &&
+                    chara == GetLeader()) {
                     continue;
                 }
                 if (IsAbsent(chara)) {
@@ -480,7 +481,7 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
                 }
             }
         }
-        mWaitFlags |= 1;
+        mWaitFlags |= WAIT_FLAG_MOVE;
     } else if (IsMoveFinished(command.mWait)) {
         mWaitFlags = 0;
     }
@@ -488,7 +489,7 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
 
 // 0x805B191C
 void TeamAI::ExecHideCommand(MoveCommand& command) {
-    if (!(mWaitFlags & 1)) {
+    if (!(mWaitFlags & WAIT_FLAG_MOVE)) {
         if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
             MoveToPoints(command.mPointType, command.mHidePoints, command.mFlags, command.mSelect);
         } else {
@@ -496,7 +497,8 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
             memset(mPointMemberNums, 0, sizeof(mPointMemberNums));
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
+                if ((command.mFlags & MoveCommand::FLAG_NO_LEADER) == MoveCommand::FLAG_NO_LEADER &&
+                    chara == GetLeader()) {
                     continue;
                 }
                 if (IsAbsent(chara)) {
@@ -514,7 +516,7 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
                 }
             }
         }
-        mWaitFlags |= 1;
+        mWaitFlags |= WAIT_FLAG_MOVE;
     } else if (IsMoveFinished(command.mWait)) {
         mWaitFlags = 0;
     }
@@ -746,7 +748,7 @@ void TeamAI::ExecCommands() {
                 ExecGetInfoCommand(command->mData.mInfo);
                 break;
         }
-        if (mWaitFlags & 1) {
+        if (mWaitFlags & WAIT_FLAG_MOVE) {
             break;
         }
         mCommands.pop_back();

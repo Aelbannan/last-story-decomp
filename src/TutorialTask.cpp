@@ -491,7 +491,9 @@ void TutorialTask::FindFreePlace() {
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
             front.Transform(atn::RotMatrix('y', rotation.y + angle));
             atn::Vector3 end = point + front * 20.0f;
-            if (!atn::ColliList::GetInstance()->FindSegmentHit(0, point, end, 0x80000008, 0, 0)) {
+            if (!atn::ColliList::GetInstance()->FindSegmentHit(0, point, end,
+                                                               atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                               atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 break;
             }
             if (i >= 0) {

@@ -641,7 +641,9 @@ void CosEditProtector::DrawContents() {
         } else if (sBoardParams[i].mIsAnimated != 0 && IsActivePage() && mCampTask->mCameraFrame >= 25.0f) {
             step = 1.0f;
         }
-        UpdatePartMotion(part, motion, 7, step);
+        UpdatePartMotion(part, motion,
+                         atn::MotionBuffer::FLAG_TRANSLATION | atn::MotionBuffer::FLAG_ROTATION |
+                         atn::MotionBuffer::FLAG_SCALE, step);
         if (part->FindLocatorInstance() != 0 && sBoardParams[i].mMovesWithParts != 0) {
             atn::Vector3 position = part->FindLocatorInstance()->mMtx.GetTranslation();
             position += mPartsOffset;

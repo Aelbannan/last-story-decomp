@@ -274,9 +274,9 @@ bool Em206CocoonMp::Query() {
         mCollisionRadius = 17.5f;
         mCollisionHeight = 84.0f;
         for (int i = 0; i < 11; i++) {
-            mCapsules[i].SetFlags(3);
+            mCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
             mCapsules[i].SetOwner(this);
-            mCapsules[i].ClearFlags(0x80000000);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         }
         UpdateCollision();
         return true;
@@ -581,7 +581,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
     shape = mColliSphere;
-    unsigned int mask = 0x80000000;
+    unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -634,7 +634,7 @@ void Em206CocoonMp::UpdateCollision() {
     end.y += 15.0f;
     mColliCapsule.Set(start, end, radius);
     if (mActionMode == ACTION_MODE_THROW) {
-        attribute |= 4;
+        attribute |= atn::ColliAttribute::FLAG_PASS_SHOT;
     }
     mColliCapsule.SetAttribute(attribute);
     for (int i = 0; i < 11; i++) {
@@ -786,9 +786,9 @@ void Em206CocoonMp::UpdateMaterialColor() {
 void Em206CocoonMp::SetEnableExtraColli(int enable) {
     for (int i = 0; i < 11; i++) {
         if (enable != 0) {
-            mCapsules[i].SetFlags(1);
+            mCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mCapsules[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
 }
@@ -805,7 +805,7 @@ void Em206CocoonMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
         for (int i = 0; i < 11; i++) {
-            mCapsules[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         mDeadDone = 1;
         Deactivate();
@@ -939,7 +939,7 @@ void Em206CocoonMp::UpdateDash() {
     }
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
-    unsigned int mask = 0x80000000;
+    unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -1036,7 +1036,7 @@ void Em206CocoonMp::UpdateTurn() {
     atn::Vector3 oldPosition = position;
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
-    unsigned int mask = 0x80000000;
+    unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;

@@ -42,7 +42,8 @@ inline bool EnemyQuarkFirst::FindWarpPosition() {
         start.y += 3.0f;
         atn::Vector3 end = mMoveEnd;
         end.y += 3.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             return true;
         }
     }
@@ -833,7 +834,7 @@ bool EnemyQuarkFirst::SetDashPositions() {
         start.y += 5.0f;
         atn::Vector3 end = start;
         end += direction * (length - 12.0f);
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mMoveStart = mPosition;
             mMoveEnd = end;
             mMoveEnd.y = mPosition.y;

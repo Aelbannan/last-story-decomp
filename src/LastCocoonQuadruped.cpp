@@ -193,16 +193,17 @@ bool LastCocoonQuadruped::Query() {
             }
         }
         mTurnRate = 0.125f;
-        mColliCapsule.ClearFlags(0x80000000);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         for (int i = 0; i < 5; i++) {
             mCapsules[i].SetOwner(this);
-            mCapsules[i].SetFlags(3);
-            mCapsules[i].ClearFlags(0x80000000);
+            mCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         }
         mCharaFlags |= CHARA_FLAG_PASS_WALLS;
-        mDeathCapsule.SetAttribute(0x98);
-        mDeathCapsule.ClearFlags(1);
-        mDeathCapsule.SetFlags(2);
+        mDeathCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                   atn::ColliAttribute::FLAG_PASS_ENEMY);
+        mDeathCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mDeathCapsule.SetFlags(atn::ColliBase::FLAG_CHARA);
         mDeathCapsule.SetOwner(this);
         mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
@@ -624,11 +625,11 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
-        mask |= 0x20;
+        mask |= atn::ColliAttribute::FLAG_PASS_PLAYER;
     } else if (mType == TYPE_FRIEND) {
-        mask |= 0x40;
+        mask |= atn::ColliAttribute::FLAG_PASS_FRIEND;
     } else if (mType == TYPE_ENEMY) {
-        mask |= 0x80;
+        mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
     int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -852,7 +853,9 @@ void LastCocoonQuadruped::SelectAction() {
             start.y += 10.0f;
             atn::Vector3 end = target;
             end.y += 10.0f;
-            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000080, &mColliCapsule,
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end,
+                                                                      atn::ColliAttribute::FLAG_PASS_ENEMY |
+                                                                      atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
                                                                       0) == 0) {
                 mMoveState = 5;
                 StartCatch();
@@ -890,11 +893,11 @@ void LastCocoonQuadruped::UpdateDeath() {
             GameTask::instance_->SetLocalFlag(91, 1);
         } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mInactive = 1;
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             for (int i = 0; i < 5; i++) {
-                mCapsules[i].ClearFlags(1);
+                mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             }
-            mDeathCapsule.ClearFlags(1);
+            mDeathCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mDeadDone = 1;
             Deactivate();
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->mNext) {
@@ -945,7 +948,8 @@ void LastCocoonQuadruped::UpdateEscape() {
         atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);
-        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x20000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, atn::ColliList::QUERY_ONLY_TREE,
+                                       &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1012,7 +1016,9 @@ void LastCocoonQuadruped::UpdateCatch() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                  atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
+                                  0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1030,7 +1036,9 @@ void LastCocoonQuadruped::UpdateCatch() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                  atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
+                                  0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1116,7 +1124,8 @@ void LastCocoonQuadruped::UpdateShootFromGimmick() {
             homing.mTurnAngleMax = (float)M_PI / 25;
             homing.mStraightTime = 0.0f;
             homing.mHomingTime = distance / skill->mEffect.mBulletSpeed;
-            BattleTask::instance_->Throw(this, skill, position, direction, &homing, 0x100, 0, 0.0f, 1.0f);
+            BattleTask::instance_->Throw(this, skill, position, direction, &homing, Bullet::FLAG_GUARDABLE, 0, 0.0f,
+                                         1.0f);
         }
     } else if (mActionState == 2) {
         if (mModel.GetMotionFrame(3) >= mModel.GetMotionEndFrame(3)) {
@@ -1134,7 +1143,7 @@ void LastCocoonQuadruped::UpdateShootFromGimmick() {
         HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
         if (bullet.IsUsed() && bullet.GetParam().mSkill != 0 && bullet.GetParam().mSkill->mId == 0x5BA &&
             bullet.GetOwner() != this) {
-            bullet.AddFlags(0x800);
+            bullet.AddFlags(Bullet::FLAG_PASS_WALLS);
         }
     }
 }
@@ -1202,7 +1211,7 @@ void LastCocoonQuadruped::StartNormal() {
 void LastCocoonQuadruped::StartDeath() {
     ResetAction(ACTION_MODE_DEATH);
     SetMotion(0x14A, 0.0f, 0);
-    mDeathCapsule.SetFlags(1);
+    mDeathCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }
 
@@ -1292,7 +1301,8 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliResult entry;
                 if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
-                    (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
+                    (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA &&
+                    entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
                     attackRotation = atn::GetRotationFromDirection(direction).y;
                     length = 40.0f;
@@ -1334,7 +1344,8 @@ void LastCocoonQuadruped::FindSidePosition(atn::Vector3* position, float* rotati
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
+                                  &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

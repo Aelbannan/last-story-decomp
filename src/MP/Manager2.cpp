@@ -290,9 +290,9 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
         chara->mSurrounded = packet->mSurrounded == 1;
         chara->mHasChanted = packet->mHasChanted == 1;
         if (packet->mTransparent != 1) {
-            chara->mColliCapsule.SetFlags(1);
+            chara->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            chara->mColliCapsule.ClearFlags(1);
+            chara->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         int hide = 0;
         if (packet->mHasHideSide == 1) {
@@ -391,7 +391,7 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
             }
         }
     } else {
-        chara->mColliCapsule.ClearFlags(1);
+        chara->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     chara->SetTransparent(packet->mTransparent);
     if (packet->mTransparent == 1) {
@@ -426,9 +426,9 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
 // 0x804D0090, name descriptive: sets or clears the flag 0x80000000 of a collision object
 void SetColliEnabled(atn::ColliBase* colli, int enable) {
     if (enable) {
-        colli->SetFlags(1);
+        colli->SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
-        colli->ClearFlags(1);
+        colli->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 }
 
@@ -2476,8 +2476,9 @@ int Manager2::StartMatching() {
     ManagerMP::Instance()->ClearKeys();
     ManagerMP::Instance()->SetKey(0, list->GetKeyName(0), mGameMode, 0);
     ManagerMP::Instance()->SetKey(1, list->GetKeyName(1), mMatchGroup, 0);
-    ManagerMP::Instance()->SetKey(2, list->GetKeyName(2), mPlayerLevel, 1);
-    ManagerMP::Instance()->SetKey(3, list->GetKeyName(3), list->GetPenalty(), 1);
+    ManagerMP::Instance()->SetKey(2, list->GetKeyName(2), mPlayerLevel, atn::net::Manager::SessionKey::FLAG_NO_SEARCH);
+    ManagerMP::Instance()->SetKey(3, list->GetKeyName(3), list->GetPenalty(),
+                                  atn::net::Manager::SessionKey::FLAG_NO_SEARCH);
     int result = ManagerMP::Instance()->RequestJoin(0);
     SetState(STATE_WAIT_JOIN);
     return result;
@@ -3808,7 +3809,8 @@ void Manager2::UpdateRespawns() {
             if (!GetLifeRule() || player->mChara->mStatus.mLife > 0) {
                 player->mProtectionTime = 150;
                 if (player != 0 && player->mChara != 0) {
-                    player->mProtectionFlags |= 0xC00;
+                    player->mProtectionFlags |= CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE |
+                                                CharaParamBase::FLAG_NO_MAGIC_DAMAGE;
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
                         player->mChara->AddBufferedSkill(db::GetSkill(20417), 0, 9999, chara, 0);
@@ -3866,7 +3868,8 @@ void Manager2::UpdatePlay() {
         if (player != 0 && player->mProtectionTime > 0) {
             if (--player->mProtectionTime == 0) {
                 if (player != 0 && player->mChara != 0) {
-                    player->mProtectionFlags &= ~0xC00;
+                    player->mProtectionFlags &= ~(CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE |
+                                                  CharaParamBase::FLAG_NO_MAGIC_DAMAGE);
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
                         player->mChara->RemoveBufferedSkill(db::GetSkill(20417), chara);
@@ -5304,7 +5307,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         packet.mId = id;
         packet.mData.mSkill = event->mSkill;
-        packet.mData.mFlags = event->mFlags | 0x10000000;
+        packet.mData.mFlags = event->mFlags | AttackInfo::FLAG_REMOTE;
         packet.mData.mAttackPowerRate = event->mAttackPowerRate;
         packet.mData.mComboCount = event->mTarget != 0 ? event->mTarget->mComboCount : 1;
         if (event->mAttacker != 0) {
@@ -5324,7 +5327,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         atn::net::Packet<EnemyHitData> packet(MESSAGE_DAMAGED_ENEMY_SP);
         EnemyHitData* data = packet.GetData();
         data->mSkill = info->mSkill->mId;
-        data->mResultFlags = info->mResultFlags | 0x10000000;
+        data->mResultFlags = info->mResultFlags | AttackInfo::FLAG_REMOTE;
         data->mKind = info->mKind;
         data->mArmsCategory = info->mArmsCategory;
         data->mDamageSphereNo = info->mDamageSphereNo;
@@ -5398,7 +5401,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mDirection = event->mDirection;
         data->mPosition = event->mPosition;
         data->mTime = event->mTime;
-        data->mFlags = event->mFlags | 0x10000000;
+        data->mFlags = event->mFlags | AttackInfo::FLAG_REMOTE;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_HIT_FORCE, data, 0);
         break;
     }
@@ -5511,7 +5514,8 @@ int EvaluateMatch(int server, void* param) {
     for (int i = 0; i < 8; i++) {
         const atn::net::Manager::SessionKey& key = gNetManager->GetKey(i);
         if (key.mType == 1) {
-            if ((key.mFlags & 1) != 1) {
+            if ((key.mFlags & atn::net::Manager::SessionKey::FLAG_NO_SEARCH) !=
+                atn::net::Manager::SessionKey::FLAG_NO_SEARCH) {
                 const char* none = "notexiststring";
                 const char* value = DWC_GetMatchStringValue(server, key.mKey.c_str(), none);
                 if (strcmp(none, value) == 0 || strcmp(key.mString.c_str(), value) != 0) {
@@ -5519,7 +5523,8 @@ int EvaluateMatch(int server, void* param) {
                 }
             }
         } else if (key.mType == 2) {
-            if ((key.mFlags & 1) != 1) {
+            if ((key.mFlags & atn::net::Manager::SessionKey::FLAG_NO_SEARCH) !=
+                atn::net::Manager::SessionKey::FLAG_NO_SEARCH) {
                 int value = DWC_GetMatchIntValue(server, key.mKey.c_str(), 66666);
                 if (value == 66666 || value != key.mNumber) {
                     goto error;
@@ -6003,7 +6008,7 @@ void OnBullet() {
         return;
     }
     EventHookList::GetInstance()->SetEnabled(0);
-    bullet->Shoot(param, data->mPosition, data->mDirection, owner, -1, data->mFlags | 0x80, -1.0f);
+    bullet->Shoot(param, data->mPosition, data->mDirection, owner, -1, data->mFlags | Bullet::FLAG_NO_DAMAGE, -1.0f);
     EventHookList::GetInstance()->SetEnabled(1);
 }
 
@@ -6033,7 +6038,7 @@ void OnHomingBullet() {
     homing.mTargetNode = data->mTargetNode;
     HomingBullet* bullet = BattleTask::instance_->GetFreeHomingBullet();
     if (bullet != 0) {
-        bullet->Fire(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | 0x80);
+        bullet->Fire(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | Bullet::FLAG_NO_DAMAGE);
         EventHookList::GetInstance()->SetEnabled(1);
     }
 }
@@ -6175,15 +6180,17 @@ void OnDamage() {
     flags = data->mFlags;
     ball = chara->mCannonball;
     if (chara != 0 && chara->mType == CharaTask::TYPE_PLAYER) {
-        if ((flags & 8) != 8 && chara->mGuard) {
-            if (!chara->mStatus.IsDefenseDown() && (flags & 0x400000) != 0x400000) {
-                flags |= 8;
+        if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && chara->mGuard) {
+            if (!chara->mStatus.IsDefenseDown() &&
+                (flags & AttackInfo::FLAG_IGNORE_GUARD) != AttackInfo::FLAG_IGNORE_GUARD) {
+                flags |= AttackInfo::FLAG_GUARDED;
             }
         }
-        if ((flags & 0x400) != 0x400 && chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+        if ((flags & AttackInfo::FLAG_DIVING) != AttackInfo::FLAG_DIVING &&
+            chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
             (chara->mCtrlModeSub == CharaTask::CTRL_SUB_COVER_SLIP ||
              chara->mCtrlModeSub == CharaTask::CTRL_SUB_DIVE)) {
-            flags |= 0x400;
+            flags |= AttackInfo::FLAG_DIVING;
         }
     }
     EventHookList::GetInstance()->SetEnabled(0);
@@ -6277,15 +6284,17 @@ void OnHit(PlayerInfo* player, unsigned char type) {
         if (skill != 0) {
             unsigned int flags = data->mFlags;
             if (target != 0 && target->mType == CharaTask::TYPE_PLAYER) {
-                if ((flags & 8) != 8 && target->mGuard) {
-                    if (!target->mStatus.IsDefenseDown() && (flags & 0x400000) != 0x400000) {
-                        flags |= 8;
+                if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && target->mGuard) {
+                    if (!target->mStatus.IsDefenseDown() &&
+                        (flags & AttackInfo::FLAG_IGNORE_GUARD) != AttackInfo::FLAG_IGNORE_GUARD) {
+                        flags |= AttackInfo::FLAG_GUARDED;
                     }
                 }
-                if ((flags & 0x400) != 0x400 && target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                if ((flags & AttackInfo::FLAG_DIVING) != AttackInfo::FLAG_DIVING &&
+                    target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                     (target->GetCtrlModeSub() == CharaTask::CTRL_SUB_DIVE ||
                      target->GetCtrlModeSub() == CharaTask::CTRL_SUB_COVER_SLIP)) {
-                    flags |= 0x400;
+                    flags |= AttackInfo::FLAG_DIVING;
                 }
             }
             if ((skill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP &&
@@ -6347,7 +6356,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                     info.mKind = AttackInfo::KIND_ATTACK;
                     info.mFlags = flags;
                     info.mResultFlags = flags;
-                    if ((flags & 8) == 8) {
+                    if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED) {
                         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
                     } else {
                         info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
@@ -6922,14 +6931,15 @@ void OnProtection() {
     unsigned char on = data->mOn;
     if (player != 0 && player->mChara != 0) {
         if (on) {
-            player->mProtectionFlags |= 0xC00;
+            player->mProtectionFlags |= CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE | CharaParamBase::FLAG_NO_MAGIC_DAMAGE;
             CharaTask* chara = player->mChara;
             if (chara != 0) {
                 const db::Skill* skill = db::GetSkill(20417);
                 player->mChara->AddBufferedSkill(skill, 0, 9999, chara, 0);
             }
         } else {
-            player->mProtectionFlags &= ~0xC00;
+            player->mProtectionFlags &= ~(CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE |
+                                          CharaParamBase::FLAG_NO_MAGIC_DAMAGE);
             CharaTask* chara = player->mChara;
             if (chara != 0) {
                 const db::Skill* skill = db::GetSkill(20417);
@@ -8119,7 +8129,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
     cheat = cheat || status.mNakedParam.CheckParamFlag(CharaParamBase::FLAG_NO_MAGIC_DAMAGE);
     cheat = cheat || status.mNakedParam.CheckParamFlag(0x2000);
     cheat = cheat || status.mNakedParam.CheckParamFlag(CharaParamBase::FLAG_POISON_ATTACKER);
-    cheat = cheat || status.mNakedParam.CheckParamFlag(0x40000);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(CharaParamBase::FLAG_RESIST_CIRCLE);
     cheat = cheat || status.mNakedParam.CheckParamFlag(CharaParamBase::FLAG_NO_SILENCE);
     cheat = cheat || status.HasImmuneCondition(CharaStatus::COND_POISON);
     cheat = cheat || status.HasImmuneCondition(CharaStatus::COND_SILENCE);

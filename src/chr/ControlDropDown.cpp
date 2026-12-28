@@ -80,7 +80,9 @@ int ControlDropDown::Execute() {
                 atn::Vector3 end;
                 end = start = mOwner->mPosition;
                 end.y -= 500.0f;
-                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000,
+                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                                   mOwner->GetColliMask() |
+                                                                   atn::ColliList::QUERY_NO_CHARA,
                                                                    0, 0)) {
                     fell = true;
                     for (int i = 0; i < 4; i++) {
@@ -88,7 +90,8 @@ int ControlDropDown::Execute() {
                         end = start = mOwner->mPosition + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
                         end.y -= 500.0f;
                         if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                          mOwner->GetColliMask() | 0x80000000, 0, 0)) {
+                                                                          mOwner->GetColliMask() |
+                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                             fell = false;
                             break;
                         }
@@ -119,28 +122,32 @@ int ControlDropDown::Execute() {
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
                             if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
-                                                             mReturnPosition + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             mReturnPosition + forward * dist - (up * dist) * 2.0f,
+                                                             atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
-                                                             mReturnPosition - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             mReturnPosition - forward * dist - (up * dist) * 2.0f,
+                                                             atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
-                                                             mReturnPosition + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             mReturnPosition + side * dist - (up * dist) * 2.0f,
+                                                             atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
-                                                             mReturnPosition - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             mReturnPosition - side * dist - (up * dist) * 2.0f,
+                                                             atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);

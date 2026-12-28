@@ -240,7 +240,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
         animText.mEffect = 2;
         break;
     }
-    animText.mFlags = 1;
+    animText.mFlags = atn::TextAnimation::FLAG_OUTLINE;
     animText.mColor = atn::Color((unsigned int)color);
     animText.mSize = fontSize;
     animText.mSpeed = scale;

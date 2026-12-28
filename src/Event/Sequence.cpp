@@ -160,10 +160,12 @@ void Sequence::StartEvent() {
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(id);
         if (entry != 0) {
             GameScene* scene = GetGameScene();
-            if ((entry->mFlags & 1) == 1 && PlayerManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_PLAYER_FRIEND_OFF) ==
+                db::Event::Table::Entry::FLAG_PLAYER_FRIEND_OFF && PlayerManager::instance_ != 0) {
                 PlayerManager::instance_->FreezeTask();
             }
-            if ((entry->mFlags & 2) == 2 && EnemyManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_ENEMY_OFF) == db::Event::Table::Entry::FLAG_ENEMY_OFF &&
+                EnemyManager::instance_ != 0) {
                 if (scene != 0) {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
@@ -174,10 +176,12 @@ void Sequence::StartEvent() {
                 }
                 EnemyManager::instance_->FreezeTask();
             }
-            if ((entry->mFlags & 4) == 4 && NpcManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_TPC_OFF) == db::Event::Table::Entry::FLAG_TPC_OFF &&
+                NpcManager::instance_ != 0) {
                 NpcManager::instance_->FreezeTask();
             }
-            if ((entry->mFlags & 8) == 8 && CrowdManager::sInstance != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_CROWD_OFF) == db::Event::Table::Entry::FLAG_CROWD_OFF &&
+                CrowdManager::sInstance != 0) {
                 CrowdManager::sInstance->FreezeTask();
             }
         }
@@ -291,16 +295,20 @@ void Sequence::RestoreActors() {
             if (scene != 0) {
                 scene->ApplyFreezeParams();
             }
-            if ((entry->mFlags & 1) == 1 && PlayerManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_PLAYER_FRIEND_OFF) ==
+                db::Event::Table::Entry::FLAG_PLAYER_FRIEND_OFF && PlayerManager::instance_ != 0) {
                 PlayerManager::instance_->MeltTask();
             }
-            if ((entry->mFlags & 2) == 2 && EnemyManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_ENEMY_OFF) == db::Event::Table::Entry::FLAG_ENEMY_OFF &&
+                EnemyManager::instance_ != 0) {
                 EnemyManager::instance_->MeltTask();
             }
-            if ((entry->mFlags & 4) == 4 && NpcManager::instance_ != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_TPC_OFF) == db::Event::Table::Entry::FLAG_TPC_OFF &&
+                NpcManager::instance_ != 0) {
                 NpcManager::instance_->MeltTask();
             }
-            if ((entry->mFlags & 8) == 8 && CrowdManager::sInstance != 0) {
+            if ((entry->mFlags & db::Event::Table::Entry::FLAG_CROWD_OFF) == db::Event::Table::Entry::FLAG_CROWD_OFF &&
+                CrowdManager::sInstance != 0) {
                 CrowdManager::sInstance->MeltTask();
             }
         }
@@ -416,13 +424,13 @@ void Sequence::Draw() {
                 float frame = mFrame;
                 float start = mTexts[i].mStart;
                 float end = mTexts[i].mLength + mTexts[i].mStart;
-                if ((frame < start || end < frame) && !(mTexts[i].mFlags & 0x01000000)) {
+                if ((frame < start || end < frame) && !(mTexts[i].mFlags & Text::FLAG_STAY)) {
                     mTexts[i].Clear();
                 } else {
                     float alpha = 1.0f;
-                    if (frame < start + 5.0f && !(mTexts[i].mFlags & 0x02000000)) {
+                    if (frame < start + 5.0f && !(mTexts[i].mFlags & Text::FLAG_NO_FADE_IN)) {
                         alpha = (frame - start) / 5.0f;
-                    } else if (frame > end - 5.0f && !(mTexts[i].mFlags & 0x01000000)) {
+                    } else if (frame > end - 5.0f && !(mTexts[i].mFlags & Text::FLAG_STAY)) {
                         alpha = (end - frame) / 5.0f;
                     }
                     DrawText(mTexts[i].mMessage->mText, mTexts[i].mX, mTexts[i].mY, alpha, mTexts[i].mLayout,
@@ -806,8 +814,8 @@ void Sequence::SetText(int index, const GameMessage* message, int layout, int al
     mTexts[index].mLayout = layout;
     mTexts[index].mAlign = align;
     mTexts[index].mColor = color;
-    if (mTexts[index].mFlags & 0x01000000) {
-        flags |= 0x02000000;
+    if (mTexts[index].mFlags & Text::FLAG_STAY) {
+        flags |= Text::FLAG_NO_FADE_IN;
     }
     mTexts[index].mFlags = flags;
 }
@@ -854,7 +862,7 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
         }
         float lineTop = 20.0f * i++;
         float top = height * y + lineTop + offset;
-        if (flags & 1) {
+        if (flags & Text::FLAG_OUTLINE) {
             atn::DrawHelper::instance_->DrawFontU(left - 1.0f, top - 1.0f, -1.0f, 20.0f, 20.0f, line, shadowAlpha << 24,
                                                   true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFontU(left - 1.0f, top + 1.0f, -1.0f, 20.0f, 20.0f, line, shadowAlpha << 24,
@@ -863,7 +871,7 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
                                                   true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFontU(left + 1.0f, top - 1.0f, -1.0f, 20.0f, 20.0f, line, shadowAlpha << 24,
                                                   true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-        } else if (flags & 2) {
+        } else if (flags & Text::FLAG_SHADOW) {
             atn::DrawHelper::instance_->DrawFontU(left + 1.0f, top + 1.0f, -1.0f, 20.0f, 20.0f, line, shadowAlpha << 24,
                                                   true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         }

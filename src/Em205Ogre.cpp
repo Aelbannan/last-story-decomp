@@ -206,7 +206,8 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case ACTION_MODE_MOVE_TO_HEAL_CIRCLE:
             if (mHealCircle != 0) {
-                mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f, 8);
+                mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f,
+                                               CharaPointMove::FLAG_ANY_ROTATION);
                 mAIData.mPointMove.mGoalDistance = 0.75f * mHealCircle->GetRadius();
                 mAIData.mPointMove.Start();
                 mGoToHealCircle = 1;
@@ -246,7 +247,7 @@ inline bool Em205Ogre::IsHealCircleMove() const {
             return false;
         }
     } else {
-        if ((mSkillEffectFlags & 1) == 1) {
+        if ((mSkillEffectFlags & SKILL_EFFECT_HEAL) == SKILL_EFFECT_HEAL) {
             return false;
         }
         if (percent >= mHealCircleMoveHpMin) {

@@ -243,7 +243,8 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
         if (effect != 0) {
             effectSkill = effect->GetSkill();
         }
-        if (effect != 0 && effect->IsActive() && (effectSkill->mFlags & 0x40) != 0x40) {
+        if (effect != 0 && effect->IsActive() &&
+            (effectSkill->mFlags & db::Skill::FLAG_NO_DIFFUSE) != db::Skill::FLAG_NO_DIFFUSE) {
             atn::Vector3 diff = effect->mPosition - position;
             float range = effect->GetRadius() + 0.3f * skill->mEffect.mRadius;
             if (diff.GetSquareLength() < range * range) {
@@ -353,7 +354,9 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
                     continue;
                 }
             }
-            if (chara->mBoss == 1 && (chara->GetSkillBuffFlags(effect->mSkill, 0) & 0x100) == 0x100) {
+            if (chara->mBoss == 1 &&
+                (chara->GetSkillBuffFlags(effect->mSkill,
+                                          0) & CharaTask::SKILL_EFFECT_AURA) == CharaTask::SKILL_EFFECT_AURA) {
                 continue;
             }
             chara->AddBufferedSkillOfEffect(effect, 0);

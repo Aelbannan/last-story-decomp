@@ -69,9 +69,9 @@ void EquipItemData::ParseModel() {
             }
         } else if (strcmp(cell, "COPY_MOTION") == 0) {
             mCopyMotion = 1;
-            mModel.mAttributes &= ~1;
+            mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_1;
         } else if (strcmp(cell, "MOTION") == 0) {
-            if ((mModel.mAttributes & 1) != 1) {
+            if ((mModel.mAttributes & atn::ModelBase::ATTRIBUTE_1) != atn::ModelBase::ATTRIBUTE_1) {
                 char name[256];
                 strcpy(name, csv.GetNextCell());
                 mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);

@@ -71,15 +71,15 @@ void Table::Load() {
         entry.mStartType = GetScreenType(csv.GetNextCell());
         entry.mEndType = GetScreenType(csv.GetNextCell());
         entry.mFlags = 0;
-        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? 1 : 0;
-        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? 2 : 0;
-        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? 4 : 0;
-        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? 8 : 0;
+        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_PLAYER_FRIEND_OFF : 0;
+        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_ENEMY_OFF : 0;
+        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_TPC_OFF : 0;
+        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_CROWD_OFF : 0;
         entry.mAutoLightFixType = GetBlendType(csv.GetNextCell());
         entry.mAutoLightFixRatio = atn::atof(csv.GetNextCell());
         entry.mKeyIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCell());
         entry.mAmbientIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCell());
-        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? 16 : 0;
+        entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_PLAYER_STOP : 0;
         mEntries[index] = entry;
         index++;
     }

@@ -26,7 +26,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int pointId, int flags, flo
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
     }
-    if ((mFlags & 2) == 2) {
+    if ((mFlags & FLAG_OTHER_MOTIONS) == FLAG_OTHER_MOTIONS) {
         mStep = 0;
         mUseOtherMotions = 1;
     }
@@ -64,7 +64,7 @@ int ControlCliffhang::Execute() {
                     if (motionNo >= 0) {
                         mMoving = 1;
                         model->SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
-                        if ((mFlags & 8) == 8) {
+                        if ((mFlags & FLAG_FAST) == FLAG_FAST) {
                             model->SetMotionSpeed(0, 1.5f);
                         }
                         mMoveLength = mMotionLengths[dir];
@@ -147,7 +147,7 @@ boost::function<void()> ControlCliffhang::GetNextFunc() const {
 void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
     atn::Model* model = mOwner->GetModel();
     if (!LoadPoint(pointId)) {
-        if ((mFlags & 4) == 4) {
+        if ((mFlags & FLAG_CLIMB_UP) == FLAG_CLIMB_UP) {
             mStep = 2;
             model->SetMotion(0, mUseOtherMotions != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
@@ -242,7 +242,8 @@ int ControlCliffhang::LoadPoint(int pointId) {
         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
             side.Normalize();
         }
-        if (gColliList->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f, 0x80000000, 0,
+        if (gColliList->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f,
+                                               atn::ColliList::QUERY_NO_CHARA, 0,
                                                  0) != 0) {
             normal = side;
         } else {
@@ -335,7 +336,7 @@ int ControlCliffhang::GetInputDirection() {
         if (up != 0 && mRate < 1.0f) {
             result = 1;
             mMoveForward = 1;
-        } else if (down != 0 && (mFlags & 0x10) == 0x10) {
+        } else if (down != 0 && (mFlags & FLAG_DROP_DOWN) == FLAG_DROP_DOWN) {
             mDropDown = 1;
         }
     } else if (mDirection == 2) {

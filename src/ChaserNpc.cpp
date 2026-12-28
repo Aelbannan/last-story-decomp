@@ -149,7 +149,8 @@ void ChaserNpc::UpdateRun() {
     }
     mRunFrame++;
     if (distance > config->mChaseNpc.mRunToWalkDistance &&
-        gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
+        gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition,
+                                   atn::ColliList::QUERY_NO_CHARA, 0,
                                      0)) {
         if (++mLostFrame > config->mChaseNpc.mRunToWalkFrames) {
             SetState(STATE_WALK);
@@ -289,7 +290,7 @@ void ChaserNpc::ChooseNextPoint() {
         i = (i + 1) % mPoints.size();
     }
     mPointIndex = index;
-    mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, 8);
+    mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, CharaPointMove::FLAG_ANY_ROTATION);
     mAIData.mPointMove.Start();
 }
 
@@ -304,7 +305,7 @@ void ChaserNpc::MoveOnPath() {
             int index = mPointIndex;
             mPosition = scene->FindPoint(mPoints[index])->mPosition;
         }
-        mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, 8);
+        mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, CharaPointMove::FLAG_ANY_ROTATION);
         mAIData.mPointMove.Start();
     }
     pointMove->Update();
@@ -336,7 +337,7 @@ bool ChaserNpc::CheckPlayer() {
         front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliResult entry;
-            result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
+            result = !gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
             if (Config::instance_->mChaseNpc.mDrawDebugInfo != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);

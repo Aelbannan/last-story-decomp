@@ -113,7 +113,7 @@ void Em002_01BlackSkelton::LoopExecute() {
             break;
         case ACTION_MODE_PARALYZED:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mColliCapsule.ClearFlags(1);
+                mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 if (mDeadTime > 0) {
                     mDeadTime--;
                     if (mDeadTime == 15) {
@@ -265,7 +265,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
             ControlActionSub(speed, rotation, 1.0f, 0);
         } else {
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             ChangeAction(3);
             gmk::ScriptParam param(gmk::Coffin::STATE_OPENING);
             mCoffin->ScriptTrigger(&param);
@@ -315,7 +315,7 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     ChangeAction(1);
     mDragTargetPlayer = chara;
     mCoffin = gimmick;
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     mDeadDone = 0;
     mInactive = 0;
     mStatus.ResetHpMp();

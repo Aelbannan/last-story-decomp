@@ -22,7 +22,9 @@ inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float 
         line.mEnd *= length - radius;
         line.mEnd += line.mStart;
     }
-    return gColliList->FindSegmentHitPosition(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
+    return gColliList->FindSegmentHitPosition(0, line.mStart, line.mEnd,
+                                              atn::ColliAttribute::FLAG_PASS_SIGHT | atn::ColliList::QUERY_NO_CHARA, 0,
+                                              0) == 0;
 }
 
 }  // namespace gmk

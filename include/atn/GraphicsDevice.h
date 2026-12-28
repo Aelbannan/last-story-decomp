@@ -77,6 +77,17 @@ public:
 // Member names without a source in their comment are descriptive.
 class GraphicsDevice {
 public:
+    // Bits of mMaterialFlags and of the flags of SetMaterialStages and DeferredMeshCommand. Names descriptive, after
+    // the stages that they add.
+    enum {
+        MATERIAL_FLAG_FIXED_COORDS = 1,         // a mesh of several matrices
+        MATERIAL_FLAG_DEPTH_SHADOW = 2,
+        MATERIAL_FLAG_COVERAGE = 4,
+        MATERIAL_FLAG_CLOUDS = 8,
+        MATERIAL_FLAG_PROJECTED_SHADOW = 0x10,
+        MATERIAL_FLAG_PROJECTION = 0x20,
+        MATERIAL_FLAG_SHADOW_LOD = 0x40         // only for the shadow
+    };
     static void CreateInstance();          // 0x80071220, name descriptive: creates instance_
     GraphicsDevice();                      // 0x80071274
     int Create(int width, int height);  // 0x800713D4, name descriptive: starts GX and VI, returns 1

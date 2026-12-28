@@ -745,7 +745,8 @@ void EnemyQuarkStand::UpdateHomingSword() {
                 param.mHomingTime = 300.0f;
                 param.mTurnAngleMax = 0.62831855f;
                 param.mHitId = BattleTask::Order()->GetHitId();
-                BattleTask::Order()->Throw(this, mHomingSkill, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, mHomingSkill, position, direction, &param,
+                                           Bullet::FLAG_STAY | Bullet::FLAG_GUARDABLE, 0, 0.0f, 1.0f);
             }
             atn::SE::Play("SE_EM211_012", 1.0f, 0, -1);
             mActionState++;
@@ -984,7 +985,7 @@ void EnemyQuarkStand::UpdateBulletRain() {
                     direction.Normalize();
                     BattleTask::Order()->Throw(this, mRainSkill[rand() % 2],
                                                        position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
-                                                       0x1000000, 0, 0.0f, 1.0f);
+                                                       Bullet::FLAG_NO_HIT_EFFECT, 0, 0.0f, 1.0f);
                 }
             }
             if (mModel.GetMotionFrame(0) >= 70.0f) {
@@ -1389,7 +1390,7 @@ void EnemyQuarkStand::StartStickAttack() {
     } else {
         end = start - mAttackWay.mDirection.GetNormalize().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 20.0f;
     }
-    if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mStickDirection = !mStickDirection;
     }
     atn::eff::nbEffGroup(&mBs078cEfp, 0);

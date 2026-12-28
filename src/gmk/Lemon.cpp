@@ -191,7 +191,9 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
     if (velocity.GetSquareLength() > 0.25f * (radius * radius)) {
         atn::ColliResult entry;
         atn::Vector3 end = velocity + start;
-        if (gColliList->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
+        if (gColliList->FindSegmentHit(&entry, start, end,
+                                       atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliAttribute::FLAG_PASS_CAMERA | 2,
+                                       0, 0) != 0) {
             velocity = entry.mContact - start;
             velocity += (entry.mContactNormal * radius) * 0.5f;
         }
@@ -201,7 +203,9 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
         atn::Vector3 last;
         last = sphere.mCenter;
         sphere.mCenter += velocity;
-        int count = gColliList->FindSphereHits(entries, 0x100, &sphere, 0xE, 0, 0);
+        int count = gColliList->FindSphereHits(entries, 0x100, &sphere,
+                                               atn::ColliAttribute::FLAG_PASS_SHOT |
+                                               atn::ColliAttribute::FLAG_PASS_CAMERA | 2, 0, 0);
         if (count == 0) {
             break;
         }

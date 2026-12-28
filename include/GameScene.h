@@ -57,6 +57,12 @@ public:
     // Two points of a HidePointConnectCenter as a character uses them, sizeof 0x40; filled by 0x803CAED0. The name is
     // descriptive.
     struct HideWall {
+        // Bits of mFlags and CharaTask::mHideFlags. Names descriptive.
+        enum {
+            FLAG_START_EDGE = 1,  // one can look around the first point
+            FLAG_END_EDGE = 2,    // the same at the second one
+            FLAG_LOOK_OVER = 4    // one can look over the wall
+        };
         atn::Vector3 mDirection;  // +0x00, from the first point to the second one, length 1
         atn::Vector3 mNormal;     // +0x0C
         atn::Vector3 mStart;      // +0x18, position of the first point

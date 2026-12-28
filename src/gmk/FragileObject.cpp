@@ -53,12 +53,15 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
       mFlags(0) {
     mState = STATE_INIT;
     memset(&mTarget, 0, sizeof(mTarget));
-    unsigned int attribute = 0x808F8;
+    unsigned int attribute = atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+                             atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliAttribute::FLAG_PASS_FRIEND |
+                             atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliAttribute::FLAG_PASS_NPC |
+                             atn::ColliAttribute::FLAG_PASS_CIRCLE;
     if (mId == 1110) {
         attribute |= 6;
     }
     if (gManager2 != 0) {
-        attribute |= 4;
+        attribute |= atn::ColliAttribute::FLAG_PASS_SHOT;
     }
     mTargetCollision.SetAttribute(attribute);
 }
@@ -68,9 +71,9 @@ FragileObject::~FragileObject() {}
 bool FragileObject::Query() {
     if (CheckCommonState() == 0) {
         mTargetCollision.SetOwner(this);
-        mTargetCollision.SetFlags(8);
+        mTargetCollision.SetFlags(atn::ColliBase::FLAG_GIMMICK);
         if (mTarget.mIsNoneActive != 0) {
-            mTargetCollision.ClearFlags(1);
+            mTargetCollision.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         ApplyLightMap(&mModelBefore);
         ApplyLightMap(&mModelAfter);
@@ -189,8 +192,9 @@ void FragileObject::LoopExecute() {
         }
     } else if (STATE_CRUSHING <= mState && mState < STATE_CRUSHED) {
         float frame = mModelAfter.GetMotionFrame(0);
-        if ((mCollisionBefore.GetFlags() & 1) == 1 && mCollisionBeforeFrame < frame) {
-            mCollisionBefore.ClearFlags(1);
+        if ((mCollisionBefore.GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE &&
+            mCollisionBeforeFrame < frame) {
+            mCollisionBefore.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mState = STATE_CRUSHING_OPEN;
             atn::Vector3 position = mModelBefore.mPose.mMtx.GetTranslation();
             position.y += 15.0f;
@@ -206,8 +210,9 @@ void FragileObject::LoopExecute() {
                 BattleTask::instance_->SetDisableSP(0);
             }
         }
-        if ((mCollisionAfter.GetFlags() & 1) != 1 && mCollisionAfterFrame < frame) {
-            mCollisionAfter.SetFlag(1, mHasCollisionAfter);
+        if ((mCollisionAfter.GetFlags() & atn::ColliBase::FLAG_ACTIVE) != atn::ColliBase::FLAG_ACTIVE &&
+            mCollisionAfterFrame < frame) {
+            mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionAfter);
         }
         if (frame >= mModelAfter.GetMotionEndFrame(0)) {
             mState = STATE_CRUSHED;
@@ -436,9 +441,9 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         UpdateMotion(&mModelAfter);
         Update(mModelAfter, 1);
         mModelAfter.SetMotionFrame(0, 0.0f);
-        mCollisionBefore.SetFlag(1, mHasCollisionBefore);
-        mCollisionAfter.ClearFlags(1);
-        mTargetCollision.SetFlag(1, mHasTarget != 0 && mTarget.mIsNoneActive == 0);
+        mCollisionBefore.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasCollisionBefore);
+        mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mTargetCollision.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasTarget != 0 && mTarget.mIsNoneActive == 0);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (mEfpWait.mData != 0) {
             atn::eff::nbEffGroup(this, 0);
@@ -452,7 +457,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case STATE_CRACKED:
         mState = param->mState;
         mTarget.mHP = 0;
-        mTargetCollision.ClearFlags(1);
+        mTargetCollision.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -467,7 +472,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         mState = param->mState;
         mCrushTimer = 0;
         mTarget.mHP = 0;
-        mTargetCollision.ClearFlags(1);
+        mTargetCollision.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -482,9 +487,9 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case STATE_CRUSHED:
     case STATE_REMOVED:
         mState = param->mState;
-        mTargetCollision.ClearFlags(1);
-        mCollisionBefore.ClearFlags(1);
-        mCollisionAfter.SetFlag(1, mState != STATE_REMOVED ? mHasCollisionAfter : 0);
+        mTargetCollision.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mCollisionBefore.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mState != STATE_REMOVED ? mHasCollisionAfter : 0);
         mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {

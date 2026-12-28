@@ -38,6 +38,8 @@ struct SkillGrowth;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
+    // Bits of mSoundFlags, the indexes of sSoundNames. Names descriptive, from the places that set them.
+    enum { SOUND_SEEK = 0x10, SOUND_BUTTON_R = 0x20, SOUND_CIRCLE_BREAK = 0x400, SOUND_TARGET = 0x2000 };
     // Values of mNewMapType and mShownNewMapType. Names descriptive, from ShowNewMap and ShowNewMapFlash.
     enum { NEW_MAP_NONE = 0, NEW_MAP_SHOW = 1, NEW_MAP_FLASH = 2 };
     // Values of mEventIconState. Names descriptive, from what each value does.

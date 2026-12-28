@@ -39,9 +39,9 @@ void MapPartsModel::ParseOption(atn::CsvTab& csv) {
         } else if (strcmp(option, "SHADOW_RECEIVER") == 0) {
             mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(option, "NO_CLOUD_MAP") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_200000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_NO_CLOUD_MAP);
         } else if (strcmp(option, "CLOUD_MAP") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_100000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_CLOUD_MAP);
         } else if (strcmp(option, "HIDE_BIRDVIEW") == 0) {
             mHideBirdView = 1;
             mHideY = 1e16f;

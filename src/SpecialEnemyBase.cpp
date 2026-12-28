@@ -99,7 +99,7 @@ void SpecialEnemyBase::UpdateDead() {
             return;
         }
     }
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mInactive = 1;
     UpdateDeadTime();
 }

@@ -476,18 +476,18 @@ int Manager::SearchSession() {
         text[0] = '\0';
         if (condition.mType == 1) {
             DWC_AddMatchKeyString(0, condition.mKey.c_str(), condition.mString.c_str());
-            if ((condition.mFlags & 1) != 1) {
+            if ((condition.mFlags & SessionKey::FLAG_NO_SEARCH) != SessionKey::FLAG_NO_SEARCH) {
                 sprintf(text, "%s = %s\0", condition.mKey.c_str(), condition.mString.c_str());
             }
         } else if (condition.mType == 2) {
             DWC_AddMatchKeyInt(0, condition.mKey.c_str(), &condition.mNumber);
-            if ((condition.mFlags & 1) != 1) {
+            if ((condition.mFlags & SessionKey::FLAG_NO_SEARCH) != SessionKey::FLAG_NO_SEARCH) {
                 sprintf(text, "%s = %d\0", condition.mKey.c_str(), condition.mNumber);
             }
         } else {
             break;
         }
-        if ((condition.mFlags & 1) != 1) {
+        if ((condition.mFlags & SessionKey::FLAG_NO_SEARCH) != SessionKey::FLAG_NO_SEARCH) {
             strcat(mFilter, " and ");
             strcat(mFilter, text);
         }

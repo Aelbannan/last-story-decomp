@@ -893,8 +893,8 @@ inline void GameTask::StopMotionBlur() {
 
 // Advances the game without drawing it; the tasks see bit 4 of mFlags in this time.
 inline void GameTask::UpdateTasks(int num) {
-    mFlags |= 0x10;
-    int pause = mFlags & 1;
+    mFlags |= TASK_FLAG_ROOT;
+    int pause = mFlags & TASK_FLAG_PAUSE;
     SetTaskPause(0);
     while (num > 0) {
         ExecuteRoot();
@@ -902,7 +902,7 @@ inline void GameTask::UpdateTasks(int num) {
         atn::EffectManager::instance_->UpdateEff();
         num--;
     }
-    mFlags &= ~0x10;
+    mFlags &= ~TASK_FLAG_ROOT;
     SetTaskPause(pause);
 }
 
@@ -3674,7 +3674,9 @@ void GameTask::StartLevelUpView() {
                         start.y += 5.0f;
                         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                         direction.Transform(atn::RotMatrixY(rotation.y));
-                        if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, start + direction * 20.0f, 0x80000008, 0, 0) == 0) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, start + direction * 20.0f,
+                                                                          atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
                             break;
                         }
                         rotation.y = atn::NormalizeAngle(rotation.y + (float)M_PI / 2);
@@ -3835,7 +3837,9 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
             direction.Transform(atn::RotMatrixY(rotation.y));
             atn::Vector3 end = start + direction * 20.0f;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, 0x80000008, 0, 0) == 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                              atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
                 break;
             }
             rotation.y = atn::NormalizeAngle((float)M_PI / 2 + rotation.y);

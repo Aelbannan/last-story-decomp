@@ -81,7 +81,7 @@ boost::function<void()> ControlCaught::GetNextFunc() const {
 }
 
 ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mDead(0) {
-    mDead = (mOwner->mStatus.mCondition >> 5) & 1;
+    mDead = mOwner->mStatus.IsDead();
     if (mDead != 0) {
         if (motionNo < 0) {
             motionNo = 0x2E;

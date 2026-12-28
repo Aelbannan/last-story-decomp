@@ -596,7 +596,7 @@ inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
     if ((skill->mFlags & 0x20) == 0x20) {
         attack = 0.0f;
     }
-    if ((skill->mFlags & 2) == 2) {
+    if ((skill->mFlags & db::Skill::FLAG_NO_MAGIC_RATE) == db::Skill::FLAG_NO_MAGIC_RATE) {
         magic = 0.0f;
     }
     mBaseParam.mAtk += mBaseParam.mAtk * attack;
@@ -614,7 +614,7 @@ void CharaStatus::ApplyBufferedSkill(const db::SkillBase* skill) {
         return;
     }
     if (skill->mParamRates[2] < 0.0f) {
-        if (mOwner->GetParam()->CheckParamFlag(0x40000)) {
+        if (mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_RESIST_CIRCLE)) {
             mBaseParam.mHPRecovery -= 0.0001f;
         } else if (GetStrongestResistance(skill->mAttributes, this, 0) <= 0.0f) {
             mBaseParam.mHPRecovery += skill->mParamRates[2] / 100.0f;

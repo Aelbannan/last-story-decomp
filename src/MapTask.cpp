@@ -624,7 +624,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                     }
                     mAreas.push_back(area);
                 }
-                mFlags &= ~2;
+                mFlags &= ~TASK_FLAG_QUERIED;
             }
             if (update != 0 && old != 0) {
                 DeleteParts(old);

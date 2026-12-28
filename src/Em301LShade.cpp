@@ -514,8 +514,10 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
     if (isHit == 0 && info.mAttacker != 0 && info.mSkill->mType == db::Skill::TYPE_ATTACK &&
         info.mAttacker->HasSwordArms()) {
         unsigned int attribute = info.mAttacker->GetBufferedSkillFlags();
-        if ((attribute & 0x20) == 0x20 || (attribute & 0x40) == 0x40 || (attribute & 0x200) == 0x200 ||
-            (attribute & 0x400) == 0x400) {
+        if ((attribute & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
             isHit = 1;
         }
     }
@@ -848,7 +850,8 @@ void Em301LShade::UpdateShadesAttack() {
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliResult entry;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mAttackPosition, end, 0x80000000, 0, 0)) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mAttackPosition, end, atn::ColliList::QUERY_NO_CHARA,
+                                                          0, 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition += mTarget->GetFront();
@@ -992,7 +995,7 @@ void Em301LShade::ControlDead() {
     mRotation.y = atn::GetRotationFromDirection(direction).y;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         GameTask::instance_->SetGlobalFlag(208, 0, 0);
         NotifyDefeat();
         mDeadDone = 1;

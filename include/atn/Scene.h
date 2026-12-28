@@ -24,6 +24,11 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 // Member names without a source in their comment are descriptive.
 class Scene {
 public:
+    // Bits of mCloudTargets. Names descriptive: what the shadow of the clouds falls on.
+    enum {
+        CLOUD_TARGET_CHARA = 1,  // models with ATTRIBUTE_COVERAGE_RECEIVER
+        CLOUD_TARGET_MAP = 2     // models with ATTRIBUTE_SHADOW_RECEIVER
+    };
     Scene();                                         // 0x800C1A1C
     ~Scene();                                        // 0x800C1FB4
     Light* GetLight(int index);                      // 0x800C2448: first the lights of the file, then mLights

@@ -596,7 +596,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
     if (material == 0) {
         return;
     }
-    if (sDepthPass && !HasFlag(material->mFlags, 2)) {
+    if (sDepthPass && !HasFlag(material->mFlags, Material::FLAG_Z_PRE_PASS)) {
         return;
     }
     const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
@@ -607,52 +607,54 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
 
     int flags = 0;
     if (mesh->mMatrixNo == -1) {
-        flags |= 1;
+        flags |= GraphicsDevice::MATERIAL_FLAG_FIXED_COORDS;
     }
     const RenderConfig* config = RenderConfig::instance_;
     if (config->mForceCoverage) {
-        flags |= 4;
+        flags |= GraphicsDevice::MATERIAL_FLAG_COVERAGE;
     } else if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && config->mShadow.mEnabled) ||
                config->mSelfShadow) {
         if (hasShadow) {
             if (config->mForceDepth) {
-                flags |= 2;
+                flags |= GraphicsDevice::MATERIAL_FLAG_DEPTH_SHADOW;
             } else if (config->mForceProject) {
-                flags |= 0x10;
-            } else if (TestAttribute(ModelBase::ATTRIBUTE_SHADOW_PROJ) || HasFlag(material->mFlags, 1)) {
-                flags |= 0x10;
+                flags |= GraphicsDevice::MATERIAL_FLAG_PROJECTED_SHADOW;
+            } else if (TestAttribute(ModelBase::ATTRIBUTE_SHADOW_PROJ) ||
+                       HasFlag(material->mFlags, Material::FLAG_PROJECT_SHADOW)) {
+                flags |= GraphicsDevice::MATERIAL_FLAG_PROJECTED_SHADOW;
             } else {
-                flags |= 2;
+                flags |= GraphicsDevice::MATERIAL_FLAG_DEPTH_SHADOW;
             }
         }
         if (config->mNoDepth) {
-            flags &= ~2;
+            flags &= ~GraphicsDevice::MATERIAL_FLAG_DEPTH_SHADOW;
         }
     } else if (TestAttribute(ModelBase::ATTRIBUTE_COVERAGE_RECEIVER) && config->mEnableCoverage) {
-        flags |= 4;
+        flags |= GraphicsDevice::MATERIAL_FLAG_COVERAGE;
     }
     if (config->mCloudsEnabled) {
         // The shadow of the clouds, on characters or on the background.
-        bool hasClouds = (HasFlag(mScene->mCloudTargets, 1) &&
+        bool hasClouds = (HasFlag(mScene->mCloudTargets, Scene::CLOUD_TARGET_CHARA) &&
                           TestAttribute(ModelBase::ATTRIBUTE_COVERAGE_RECEIVER)) ||
-                         (HasFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER)) ||
-                         TestAttribute(ModelBase::ATTRIBUTE_100000);
-        hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_200000);
+                         (HasFlag(mScene->mCloudTargets, Scene::CLOUD_TARGET_MAP) &&
+                          TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER)) ||
+                         TestAttribute(ModelBase::ATTRIBUTE_CLOUD_MAP);
+        hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_NO_CLOUD_MAP);
         if (hasClouds) {
             if (mScene->GetCloudMap() != 0) {
-                flags |= 8;
+                flags |= GraphicsDevice::MATERIAL_FLAG_CLOUDS;
             }
         }
     }
-    if (TestAttribute(ModelBase::ATTRIBUTE_80000)) {
-        flags |= 0x20;
-        if ((flags & 8) && (flags & 4)) {
-            flags &= ~4;
+    if (TestAttribute(ModelBase::ATTRIBUTE_TEXTURE_PROJECT)) {
+        flags |= GraphicsDevice::MATERIAL_FLAG_PROJECTION;
+        if ((flags & GraphicsDevice::MATERIAL_FLAG_CLOUDS) && (flags & GraphicsDevice::MATERIAL_FLAG_COVERAGE)) {
+            flags &= ~GraphicsDevice::MATERIAL_FLAG_COVERAGE;
         }
     }
     flags &= layer->GetFlagMask();
     if (mIsShadowLod) {
-        flags |= 0x40;
+        flags |= GraphicsDevice::MATERIAL_FLAG_SHADOW_LOD;
     }
 
     const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetStreamArrays(displayList->mMeshNo);
@@ -666,7 +668,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
         const LayerShadow* shadow = static_cast<const LayerShadow*>(RenderManager::instance_->mLayers[3]);
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
-    if (flags & 4) {
+    if (flags & GraphicsDevice::MATERIAL_FLAG_COVERAGE) {
         command.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
@@ -721,12 +723,13 @@ void DrawMeshCommand(const DeferredMeshCommand* command, float distance) {
         command->mSwapParamPack.mBeginFunc(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
     }
     if (gIsDepthOnly) {
-        SetShadowMaterial(mesh, material, shader, (flags & 0x40) != 0, distance);
+        SetShadowMaterial(mesh, material, shader, (flags & GraphicsDevice::MATERIAL_FLAG_SHADOW_LOD) != 0, distance);
     } else if (RenderConfig::instance_->mShowMips) {
         SetMipmapMaterial(material);
     } else {
         SetMaterial(mesh, material, scene, command->mColor);
-        if ((flags & 0x20) == 0x20 && (command->mProjection->mFlags & 2)) {
+        if ((flags & GraphicsDevice::MATERIAL_FLAG_PROJECTION) == GraphicsDevice::MATERIAL_FLAG_PROJECTION &&
+            (command->mProjection->mFlags & TextureProjectEffect::FLAG_ALPHA_TEST)) {
             GraphicsDevice* device = GraphicsDevice::instance_;
             device->SetRenderState(STATE_TYPE_ALPHA_TEST, 1);
             device->SetRenderState(STATE_TYPE_ALPHA_FUNC, GX_GREATER);

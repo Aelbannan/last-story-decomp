@@ -364,6 +364,8 @@ struct Com044 : gs::Command {  // バトル状態
     int mBattleState;  // +0x08
 };
 struct Com045 : gs::Command {  // 地形インタラクション
+    // Bits of mFlags, also the flags of ControlCliffhang. Names descriptive, from what the command does.
+    enum { FLAG_END = 1, FLAG_FROM_SECOND = 0x20 };
     int mType;  // +0x08
     int mId;  // +0x0C
     unsigned int mFlags;  // +0x10
@@ -736,6 +738,8 @@ struct Com103 : gs::Command {  // マップエリア設定
     int mFrame;  // +0x10
 };
 struct Com104 : gs::Command {  // マップ名表示
+    // Bit of mFlags. The name is descriptive.
+    enum { FLAG_HIDE = 1 };
     int mPlaceName;  // +0x08
     unsigned int mFlags;  // +0x0C
 };
@@ -1060,7 +1064,7 @@ static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
             atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, sphere.mCenter,
                                                               sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f),
-                                                              0x80000000, 0, 0)) {
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 sphere.mCenter = entry.mPosition + atn::Vector3(0.0f, sphere.mRadius, 0.0f);
             }
         }
@@ -1159,12 +1163,12 @@ static inline void Warp(CharaTask* chara, const gs::WarpPoint* point) {
     }
     chara->SetPosition(point->mPosition);
     chara->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
-    bool flag = chara->mColliCapsule.GetFlags() & 1;
+    bool flag = chara->mColliCapsule.GetFlags() & atn::ColliBase::FLAG_ACTIVE;
     chara->Update();
     if (flag) {
-        chara->mColliCapsule.SetFlags(1);
+        chara->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
-        chara->mColliCapsule.ClearFlags(1);
+        chara->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 }
 
@@ -1266,7 +1270,7 @@ bool GameEventScript::HasPage(const T& place) {
 // The pages of a character also need their conditions for global flags, if a flag of the character asks for it.
 template <>
 bool GameEventScript::HasPage(const gs::NpcSetPoint& point) {
-    int onlyChapter = (point.mFlags & 0x800) != 0x800;
+    int onlyChapter = (point.mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) != gs::NpcSetPoint::FLAG_ALL_CONDITIONS;
     for (unsigned int i = 0; i < point.mPages.size(); i++) {
         gs::EventScript* page = FindPage(point.mPages[i]);
         if (page != 0) {
@@ -1577,10 +1581,10 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                 }
             }
             if (chara != 0 && !chara->IsFreezeTask() && page != 0) {
-                if ((page->mFlags & 8) == 8) {
-                    chara->mCharaFlags |= 0x400000;
+                if ((page->mFlags & gs::EventScript::FLAG_OTHER_SIDE) == gs::EventScript::FLAG_OTHER_SIDE) {
+                    chara->mCharaFlags |= CharaTask::CHARA_FLAG_OTHER_SIDE;
                 } else {
-                    chara->mCharaFlags &= ~0x400000;
+                    chara->mCharaFlags &= ~CharaTask::CHARA_FLAG_OTHER_SIDE;
                 }
             }
             if (no != infos[i].mPage) {
@@ -1626,13 +1630,16 @@ void GameEventScript::UpdateAllPages(int init) {
                     mBoxes[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
                     mBoxes[i].mPage = no;
                     gs::EventScript* page = no >= 0 ? FindPage(box.mPages[no]) : 0;
-                    if (page != 0 && (page->mFlags & 1) == 1) {
-                        mColliBoxes[i].SetFlags(1);
+                    if (page != 0 &&
+                        (page->mFlags & gs::EventScript::FLAG_COLLISION) == gs::EventScript::FLAG_COLLISION) {
+                        mColliBoxes[i].SetFlags(atn::ColliBase::FLAG_ACTIVE);
                         mColliBoxes[i].SetAttribute(box.mAttribute);
                         mColliBoxes[i].SetAttributeId(box.mAttributeId);
-                        mColliBoxes[i].SetFlag(0x20, (page->mFlags & 4) == 4);
+                        mColliBoxes[i].SetFlag(atn::ColliBase::FLAG_BIRD_VIEW,
+                                               (page->mFlags & gs::EventScript::FLAG_BIRD_VIEW) ==
+                                               gs::EventScript::FLAG_BIRD_VIEW);
                     } else {
-                        mColliBoxes[i].ClearFlags(1);
+                        mColliBoxes[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                     }
                 }
                 if (mWriteLog != 0) {
@@ -3072,7 +3079,7 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::Command* command)
         value = chara->mAIData.mAreaID;
         break;
     case CHARA_INFO_ACTION_FLAG:
-        value = chara->mAIData.mActionFlag & 1;
+        value = chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_NO_TARGET;
         break;
     case CHARA_INFO_HAS_ARMS:
         value = chara->mArmsNo >= 0;
@@ -3180,9 +3187,9 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
         break;
     case CHARA_INFO_ACTION_FLAG:
         if (value != 0) {
-            chara->mAIData.mActionFlag |= 1;
+            chara->mAIData.mActionFlag |= CharaAIData::ACTION_FLAG_NO_TARGET;
         } else {
-            chara->mAIData.mActionFlag &= ~1;
+            chara->mAIData.mActionFlag &= ~CharaAIData::ACTION_FLAG_NO_TARGET;
         }
         break;
     case CHARA_INFO_HAS_ARMS:
@@ -3672,7 +3679,8 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
             GameTask::instance_->mFadeCaptureType = 18;
             GameTask::instance_->DelayFade();
             wait = true;
-            if ((info->mFlags & 0x10) == 0x10 && player != 0) {
+            if ((info->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
+                db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
                 mUnkC4 = player->GetControlLock();
                 player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
             }
@@ -3684,7 +3692,8 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
         } else if ((com->mFlags & Com037::FLAG_STOP) != Com037::FLAG_STOP) {
             if (info != 0) {
                 wait = StartEventAtPoint(com->mEventId, com->mNotifyFlag, com->mPointId, info);
-                if ((info->mFlags & 0x10) == 0x10 && player != 0) {
+                if ((info->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
+                    db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
                     mUnkC4 = player->GetControlLock();
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 }
@@ -3770,7 +3779,8 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
                 GameTask::instance_->mCamera.StartRollBack(1, 1, -1.0f);
                 break;
             }
-            if ((endInfo->mFlags & 0x10) == 0x10 && player != 0) {
+            if ((endInfo->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
+                db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
                 if (mUnkC4 != 0) {
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 } else {
@@ -4183,14 +4193,14 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Co
     const Com045* com = static_cast<const Com045*>(command);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0) {
-        if ((com->mFlags & 1) != 1) {
+        if ((com->mFlags & Com045::FLAG_END) != Com045::FLAG_END) {
             switch (com->mType) {
             case gs::InteractionPoint::KIND_CLIFFHANG:
                 player->StartCliffhang(com->mId, com->mRate, com->mFlags);
                 break;
             case gs::InteractionPoint::KIND_LADDER: {
                 const gs::InteractionPoint* place = mScene->FindInteractionPoint(com->mId);
-                if ((com->mFlags & 0x20) != 0x20) {
+                if ((com->mFlags & Com045::FLAG_FROM_SECOND) != Com045::FLAG_FROM_SECOND) {
                     const gs::InteractionPoint* other = mScene->FindConnectSecond(place);
                     player->StartLadder(place->mPosition, other->mPosition);
                 } else {
@@ -5140,7 +5150,8 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
                 MapPartsLocatorSet* parts = static_cast<MapPartsLocatorSet*>(map->FindParts(4, name));
                 if (parts != 0) {
                     int flags = parts->GetModelFlags();
-                    parts->SetModelFlags(value != 0 ? flags | 0x400 : flags & ~0x400);
+                    parts->SetModelFlags(value != 0 ? flags | atn::ModelBase::ATTRIBUTE_REFLECT
+                                                    : flags & ~atn::ModelBase::ATTRIBUTE_REFLECT);
                 }
                 if (info != 0) {
                     if (value != 0) {
@@ -5550,7 +5561,8 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if ((com->mFlags & Com092::FLAG_MOVE) == Com092::FLAG_MOVE) {
                     if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 12.0f + height,
-                                                     gimmick->mPosition + height, 0x80000000, 0, 0)) {
+                                                     gimmick->mPosition + height, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                     0)) {
                         position = entry.mPosition + direction * distance;
                     }
                     position.y = chara->mPosition.y;
@@ -5559,7 +5571,8 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 }
                 position += side;
                 height.Set(0.0f, 12.0f, 0.0f);
-                if (gColliList->FindSegmentHit(&entry, position + height, position - height * 2.0f, 0x80000000, 0,
+                if (gColliList->FindSegmentHit(&entry, position + height, position - height * 2.0f,
+                                               atn::ColliList::QUERY_NO_CHARA, 0,
                                                  0)) {
                     position = entry.mPosition;
                 }
@@ -5567,7 +5580,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 if (!front) {
                     rotationY += (float)M_PI;
                 }
-                chara->MoveToPosition(position, 0x80, (float)M_PI + rotationY, 3.0f);
+                chara->MoveToPosition(position, CharaPointMove::FLAG_NO_PUSH, (float)M_PI + rotationY, 3.0f);
             }
             mComFrame = 0;
         }
@@ -6027,7 +6040,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
                 atn::ColliResult entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 20.0f + height,
-                                                 gimmick->mPosition + height, 0x80000000, 0, 0)) {
+                                                 gimmick->mPosition + height, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                     position = entry.mPosition + direction * distance;
                 }
                 position.y = chara->mPosition.y;
@@ -6246,7 +6259,7 @@ void GameEventScript::ExecComSetMapArea(ExecResult& result, const gs::Command* c
 // 0x803AAD58: command 104, マップ名表示
 void GameEventScript::ExecComShowMapName(ExecResult& result, const gs::Command* command) {
     const Com104* com = static_cast<const Com104*>(command);
-    GameUI::instance_->ShowPlaceName((com->mFlags & 1) != 1, com->mPlaceName, 45);
+    GameUI::instance_->ShowPlaceName((com->mFlags & Com104::FLAG_HIDE) != Com104::FLAG_HIDE, com->mPlaceName, 45);
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
 }
@@ -6411,7 +6424,9 @@ bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radi
         line.mEnd += line.mStart;
     }
     if (length > 1.5f * radius &&
-        atn::ColliList::GetInstance()->FindSegmentHitPosition(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0) {
+        atn::ColliList::GetInstance()->FindSegmentHitPosition(0, line.mStart, line.mEnd,
+                                                              atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
         return true;
     }
     return false;
@@ -6509,7 +6524,8 @@ bool GameEventScript::IsCameraOnHiddenSphere() {
         const EventPageInfo& info = mSpheres[no];
         if (info.mPage >= 0) {
             gs::EventScript* page = FindPage(spheres[no].mPages[info.mPage]);
-            if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_LOOK_LONG && (page->mFlags & 8) == 8) {
+            if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_LOOK_LONG &&
+                (page->mFlags & gs::EventScript::FLAG_OTHER_SIDE) == gs::EventScript::FLAG_OTHER_SIDE) {
                 atn::Sphere sphere;
                 sphere.mCenter = place.mPosition;
                 sphere.mRadius = place.mRadius;
@@ -6727,7 +6743,9 @@ int GameEventScript::CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleA
                     }
                     if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position + direction * offset,
                                                                               place.mPosition - direction * place.mRadius * 1.2f,
-                                                                              0x80000010, 0, 0) == 0 ||
+                                                                              atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                                                              atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                              0) == 0 ||
                         (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                         count++;
                     }
@@ -6752,7 +6770,9 @@ int GameEventScript::CountCharas(const atn::SimpleArray<T>& points, atn::SimpleA
                 if (chara != 0 && chara->IsLiving()) {
                     atn::Vector3 end = chara->mColliCapsule.GetEnd();
                     if ((end - position).GetSquareLength() < length * length &&
-                        (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position, end, 0x80000010, 0,
+                        (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position, end,
+                                                                               atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                                                               atn::ColliList::QUERY_NO_CHARA, 0,
                                                                                0) == 0 ||
                          (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0))) {
                         count++;

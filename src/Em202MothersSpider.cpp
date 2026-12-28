@@ -483,7 +483,7 @@ void Em202MothersSpider::StartMoveSpitOut() {
     mActionMode = ACTION_MODE_MOVE_SPIT_OUT;
     mIsReinforceMove = 1;
     if (mSpitOutPoint != 0) {
-        MoveToWarpPoint(mSpitOutPoint->mId, 2);
+        MoveToWarpPoint(mSpitOutPoint->mId, CharaPointMove::FLAG_EXACT_POINT);
     } else {
         StartSpitOut();
     }

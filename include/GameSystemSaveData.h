@@ -6,6 +6,10 @@
 // files are linked by name, and this one is between GameSoundControl and GameTimer.
 // The names of the members are descriptive, unless a comment says something else.
 struct GameSystemSaveData {
+    // Bit of mFlags. The name is descriptive.
+    enum {
+        FLAG_TUTORIAL_SHOWN = 1  // Config::mSaveTutorialShown
+    };
     GameSystemSaveData();  // 0x803CE3B8
     void Save();           // 0x803CE408, name descriptive: copies the values of GameTask and Config
     void fn_803CE448();    // empty

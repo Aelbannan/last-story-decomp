@@ -42,6 +42,11 @@ void FileFreeBuffer(char* buffer, bool direct);                           // 0x8
 // List of file names, sizeof 0x14 (constructor 0x8006BBCC). Vtable 0x80777BC0.
 class FileList {
 public:
+    // Bits of the flags of GetFileList and PackFile::ListFiles. Names descriptive.
+    enum {
+        LIST_RECURSIVE = 1,       // also the files of the directories
+        LIST_FULL_PATH = 0x10000  // the names begin with the path
+    };
     struct WorkStr {
         int mType;          // +0x00: 1 directory, 2 file
         std::string mName;  // +0x04

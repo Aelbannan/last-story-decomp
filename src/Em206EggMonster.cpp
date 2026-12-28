@@ -139,11 +139,11 @@ bool Em206EggMonster::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_LEVEL_DOWN;
         mMissingMotionFlags &= ~0x2000;
-        mNeckSphere.SetFlags(3);
+        mNeckSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mNeckSphere.SetOwner(this);
         mTailCapsule.SetOwner(this);
-        mTailCapsule.SetFlags(3);
-        mTailCapsule.ClearFlags(0x80000000);
+        mTailCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
+        mTailCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         UpdateParts();
         mPointMove.mMovePointType = 1;
         mTurnRate = 0.03f;
@@ -430,8 +430,8 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
         }
     }
     if (info.mDamageSphereNo == 1) {
-        info.mFlags = 0x80000000;
-        info.mResultFlags = 0x80000000;
+        info.mFlags = AttackInfo::FLAG_HEAD_SHOT;
+        info.mResultFlags = AttackInfo::FLAG_HEAD_SHOT;
     }
     info.mHitPosition = mDamageSpheres[info.mDamageSphereNo].mPosition;
     info.mHitPosition += info.mDirection * mDamageSpheres[info.mDamageSphereNo].mRadius;
@@ -649,7 +649,7 @@ int Em206EggMonster::SelectAction() {
         atn::Vector3 end = mTarget->mPosition;
         start.y += 20.0f;
         end.y += 20.0f;
-        bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, 0x80000000, 0, 0);
+        bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
         switch (mPhase) {
         case 0:
             if (distance < 60.0f && mCanAttack != 0) {
@@ -811,7 +811,8 @@ void Em206EggMonster::UpdateJump() {
         move.Transform(atn::RotMatrix('y', mRotation.y));
         atn::ColliResult entry;
         atn::Sphere shape = GetColliSphere(mPosition);
-        gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, atn::ColliList::QUERY_NO_CHARA,
+                                  &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mColliOffset;
@@ -836,9 +837,9 @@ void Em206EggMonster::ControlDead() {
             isEnd = mModel.GetMotionFrame(0) >= 2.0f * mModel.GetMotionEndFrame(0);
         }
         if (isEnd) {
-            mColliCapsule.ClearFlags(1);
-            mNeckSphere.ClearFlags(1);
-            mTailCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+            mNeckSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+            mTailCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mInactive = 1;
             mDeadDone = 1;
             Deactivate();
@@ -939,13 +940,13 @@ void Em206EggMonster::InitDamageSphere() {
     sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     sphere.mPosition.y += 3.0f;
     sphere.mRadius = mCollisionRadius;
-    sphere.mFlags = 4;
-    sphere.mFlags |= 8;
+    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
+    sphere.mFlags |= DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mColliOffset;
     sphere.mRadius = mCollisionRadius;
-    sphere.mFlags = 4;
-    sphere.mFlags |= 10;
+    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
+    sphere.mFlags |= DamageSphere::FLAG_NO_MAGIC | DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     mHasBodyDamageSphere = 0;
 }
@@ -1149,9 +1150,11 @@ void Em206EggMonster::UpdateThrownObject() {
         atn::Vector3 start = mWebMatrix.GetTranslation();
         atn::Vector3 end = start + mWebMove;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, 6, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_SHOT | 2, &mColliCapsule,
+                                       0)) {
             CharaTask* chara = 0;
-            if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
+            if (entry.mOwner != 0 &&
+                (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
                 chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             }
             if (chara == this) {

@@ -43,7 +43,7 @@ void HealPoint::Start() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
-    mColli.SetFlags(1);
+    mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     mRestartTimer = 0;
     ScriptParam param(STATE_ON);
     if (mLocData == 1) {

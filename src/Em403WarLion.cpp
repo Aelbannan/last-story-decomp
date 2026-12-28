@@ -529,11 +529,11 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = ignoreChara ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
-        mask |= 0x20;
+        mask |= atn::ColliAttribute::FLAG_PASS_PLAYER;
     } else if (mType == TYPE_FRIEND) {
-        mask |= 0x40;
+        mask |= atn::ColliAttribute::FLAG_PASS_FRIEND;
     } else if (mType == TYPE_ENEMY) {
-        mask |= 0x80;
+        mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
     int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -713,7 +713,7 @@ void Em403WarLion::UpdateCollision() {
         end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
     }
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
     mHateLinePosition = atn::GetTranslation(*mModel.GetNodeMatrix("neck"));
     mHateLineRadius = 5.0f;
 }
@@ -765,7 +765,8 @@ void Em403WarLion::SelectAction() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                             entry.mContact -= difference.GetNormalize() * mColliSphere.mRadius;
                             if ((entry.mContact - start).GetLength() > 80.0f) {
                                 mMoveGoal = entry.mContact;
@@ -785,7 +786,8 @@ void Em403WarLion::SelectAction() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                             entry.mContact -= difference.GetNormalize() * mColliSphere.mRadius;
                             if ((entry.mContact - start).GetLength() > 60.0f) {
                                 mMoveGoal = entry.mContact;
@@ -837,7 +839,8 @@ void Em403WarLion::SelectAction() {
                 start.y += 10.0f;
                 atn::Vector3 end = target;
                 end.y += 10.0f;
-                if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000000, &mColliCapsule,
+                if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA,
+                                                                          &mColliCapsule,
                                                                           0) == 0) {
                     mMoveState = 4;
                     StartLeap();
@@ -853,7 +856,8 @@ void Em403WarLion::SelectAction() {
 // Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
 int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
-    return gColliList->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
+    return gColliList->FindSegmentHit(entry, position, down + position, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
+                                      0);
 }
 
 void Em403WarLion::StartNormalAttack(int fast) {
@@ -1075,7 +1079,8 @@ void Em403WarLion::UpdateEscape() {
         atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
-        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, atn::ColliList::QUERY_NO_CHARA,
+                                       &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1150,7 +1155,7 @@ void Em403WarLion::UpdateRush() {
     start.y += 15.0f;
     atn::Vector3 end = mPosition;
     end.y -= 15.0f;
-    if (gColliList->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mPosition.y = hit.y;
     }
 }
@@ -1237,7 +1242,7 @@ void Em403WarLion::UpdateDizzy() {
 void Em403WarLion::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         StopModelEfp(1);
         mDeadDone = 1;
         NotifyDefeat();
@@ -1275,7 +1280,8 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliResult entry;
                 if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
-                    (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
+                    (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA &&
+                    entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
                     attackRotation = atn::GetRotationFromDirection(direction).y;
                     length = 40.0f;
@@ -1317,7 +1323,8 @@ void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, co
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
+                                  &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

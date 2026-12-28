@@ -59,23 +59,23 @@ MapPartsLocatorSet::MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab&
         } else if (strcmp(word, "LMAP") == 0) {
             mLightMapName = csv.GetNextCell();
         } else if (strcmp(word, "REFLECT") == 0) {
-            mModelFlags |= 0x400;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_REFLECT;
         } else if (strcmp(word, "REFRACT") == 0) {
-            mModelFlags |= 0x800;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_REFRACT;
         } else if (strcmp(word, "FORCE_REFLECT") == 0) {
-            mModelFlags |= 0x1400;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_REFLECT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT;
         } else if (strcmp(word, "FORCE_REFRACT") == 0) {
-            mModelFlags |= 0x1800;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_REFRACT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT;
         } else if (strcmp(word, "NO_SHADOW") == 0) {
-            mModelFlags &= ~0x8;
+            mModelFlags &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
         } else if (strcmp(word, "SHADOW_RECEIVER") == 0) {
-            mModelFlags |= 0x8;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
         } else if (strcmp(word, "NO_CLOUD_MAP") == 0) {
-            mModelFlags |= 0x200000;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_NO_CLOUD_MAP;
         } else if (strcmp(word, "CLOUD_MAP") == 0) {
-            mModelFlags |= 0x100000;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_CLOUD_MAP;
         } else if (strcmp(word, "PROJECTED_SHADOW") == 0) {
-            mModelFlags |= 0x8000;
+            mModelFlags |= atn::ModelBase::ATTRIBUTE_SHADOW_PROJ;
         }
         word = csv.GetNextCell();
     } while (word != 0 && strcmp("", word) != 0);

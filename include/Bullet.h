@@ -49,6 +49,31 @@ struct BulletEvent {
 // The names of the members are descriptive, unless a comment says something else.
 class Bullet {
 public:
+    // Bits of mFlags and of the flags of BattleTask::Throw. Names descriptive, from Bullet.cpp.
+    enum {
+        FLAG_ONLY_CHARAS = 2,
+        FLAG_STAY = 4,                    // stays for a while after the hit
+        FLAG_SPHERE = 0x10,               // tested as a sphere
+        FLAG_STICK = 0x20,                // sticks to what it hits
+        FLAG_CLEAR_EFFECT = 0x40,
+        FLAG_NO_DAMAGE = 0x80,            // copy of the bullet of another console
+        FLAG_GUARDABLE = 0x100,
+        FLAG_NO_CHARAS = 0x200,
+        FLAG_REFLECT = 0x400,
+        FLAG_PASS_WALLS = 0x800,
+        FLAG_EXPLODE_NO_DAMAGE = 0x1000,
+        FLAG_ONLY_TARGET = 0x2000,
+        FLAG_USED = 0x10000,
+        FLAG_HIT = 0x20000,
+        FLAG_WAIT = 0x40000,
+        FLAG_NODE_DIRECTION = 0x80000,    // with FLAG_STICK: turns with the node
+        FLAG_EXPLODE = 0x100000,          // explodes at the end of the wait
+        FLAG_BOUNCED = 0x200000,          // hits nothing more
+        FLAG_END_AT_TARGET = 0x400000,
+        FLAG_RISE = 0x800000,
+        FLAG_NO_HIT_EFFECT = 0x1000000,
+        FLAG_ENDED = 0x2000000
+    };
     Bullet();                                       // 0x8010ED4C
     virtual ~Bullet();                              // slot 0 0x8010EE38
     // The names of the slots are descriptive.
@@ -56,7 +81,7 @@ public:
     virtual void Execute();                         // slot 2 0x8010F720, checks what the bullet hits
     // Moves the bullet by one frame. Only the version of HomingBullet reads the matrix.
     virtual void Move(const atn::Matrix3x4* matrix);    // slot 3 0x8010FF74
-    virtual void ClearUsed() { mFlags &= ~0x10000; }  // slot 4 0x80101330, clears the in-use flag
+    virtual void ClearUsed() { mFlags &= ~FLAG_USED; }  // slot 4 0x80101330, clears the in-use flag
 
     // Called at 0x80110990 with the character that is hit. Does the bullet go on after it?
     virtual int HitChara(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80112218
@@ -80,7 +105,7 @@ public:
     // Inlined at 0x8018D840, the names are descriptive.
     const atn::Vector3& GetPosition() const { return mPosition; }
     CharaTask* GetOwner() const { return mOwner; }
-    bool IsUsed() const { return (mFlags & 0x10000) == 0x10000; }  // inlined at 0x801010A0, the name is descriptive
+    bool IsUsed() const { return (mFlags & FLAG_USED) == FLAG_USED; }  // inlined at 0x801010A0, the name is descriptive
 
     // Inlined at 0x803402C0 and 0x804662A0, the names are descriptive.
     void AddFlags(unsigned int flags) { mFlags |= flags; }
@@ -91,13 +116,13 @@ public:
     // Inlined in 0x80101340, the names are descriptive.
     void ClearEnded() {  // inlined in 0x800F3EF4, name descriptive
         if (IsEnded()) {
-            mFlags &= ~0x2000000;
+            mFlags &= ~FLAG_ENDED;
         }
     }
     // Inlined in 0x804096D4 and 0x800F3EF4, the names are descriptive.
-    bool IsEnded() const { return (mFlags & 0x2000000) == 0x2000000; }  // name descriptive: flag that only End sets
-    bool IsBounced() const { return (mFlags & 0x200000) == 0x200000; }  // name descriptive
-    bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }
+    bool IsEnded() const { return (mFlags & FLAG_ENDED) == FLAG_ENDED; }  // name descriptive: flag that only End sets
+    bool IsBounced() const { return (mFlags & FLAG_BOUNCED) == FLAG_BOUNCED; }  // name descriptive
+    bool IsHit() const { return (mFlags & FLAG_HIT) == FLAG_HIT; }
     CharaTask* GetHitChara() const { return mHitChara; }
 
 protected:

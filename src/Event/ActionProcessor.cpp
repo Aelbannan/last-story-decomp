@@ -312,7 +312,7 @@ void Sequence::ExecTransition(int stopActions) {
                 if (strlen(Manager::GetInstance()->mMultiAudioName.c_str()) != 0) {
                     if (Manager::GetInstance()->GetMultiAudioResumeDelayed() != 0) {
                         Manager::GetInstance()->SetMultiAudioResumeDelayed(0);
-                    } else if (Manager::GetInstance()->HasSoundFlags(0x80000000)) {
+                    } else if (Manager::GetInstance()->HasSoundFlags(Manager::PAUSED_ANY)) {
                         Manager::GetInstance()->ResumeMultiAudio();
                     }
                 }

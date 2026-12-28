@@ -36,7 +36,7 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
         position = target->mPosition + difference.GetNormalize() * 40.0f;
         atn::ColliResult entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
-        if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
             position = entry.mPosition;
         }
     }
@@ -181,7 +181,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
-    mParam->mFlags |= 0x1000;
+    mParam->mFlags |= CharaParamBase::FLAG_NO_ATTACK_SETUP;
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -277,7 +277,7 @@ void Em101LittleZesya::PauseAction() {
 }
 
 void Em101LittleZesya::RestartAction() {
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     ClearChant();
     EndAction();
     SetControlMode(CONTROL_MODE_ACTION);
@@ -476,7 +476,8 @@ void Em101LittleZesya::ShootLightSwords() {
         param.mSpeedAddMax = 2.5f;
         param.mHomingTime = mLightSword->mEffect.mDuration;
         param.mTurnAngleMax = (float)M_PI / 6.0f;
-        BattleTask::instance_->Throw(this, mLightSword, position, direction, &param, 0x24, 30, 0.0f, 1.0f);
+        BattleTask::instance_->Throw(this, mLightSword, position, direction, &param,
+                                     Bullet::FLAG_STAY | Bullet::FLAG_STICK, 30, 0.0f, 1.0f);
         no++;
     }
 }

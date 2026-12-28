@@ -43,6 +43,11 @@ struct LocatorNode {
 
 // What an effect is attached to. sizeof 0x10, copied as a whole at 0x802383D8.
 struct Locator {
+    // Bits of mFlags. Names descriptive.
+    enum {
+        FLAG_POSITION_ONLY = 1,
+        FLAG_GROUND = 2          // EffectParam::mGroundHeight begins at the height of the locator
+    };
     enum Type {
         TYPE_NONE = 0,
         TYPE_CAMERA = 1,
@@ -225,11 +230,14 @@ class NB_EFF_DIRECTOR;
 // Member names without a source in their comment are descriptive.
 struct Emitter : NB_LINK {
     enum Flag {
-        FLAG_2 = 2,       // stopped
-        FLAG_4 = 4,       // hidden
-        FLAG_8 = 8,
-        FLAG_10 = 0x10,
+        FLAG_STOPPED = 2,
+        FLAG_HIDDEN = 4,
+        FLAG_REFLECT = 8,          // also drawn for the reflections
+        FLAG_REFLECT_ONLY = 0x10,  // not drawn for the other layers
+        FLAG_FADE_NEAR = 0x20,     // sets DRAW_FADE_NEAR
+        FLAG_THIN_OUT = 0x40,      // may lose every third particle
         FLAG_80 = 0x80,   // stopped while FLAG_4000 is not set
+        FLAG_FADE_FAR = 0x100,     // sets DRAW_FADE_FAR
         FLAG_4000 = 0x4000,  // set by drawing
         FLAG_8000 = 0x8000
     };

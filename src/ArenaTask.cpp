@@ -88,7 +88,7 @@ void ArenaTask::LoopExecute() {
     if (mRule == 0) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
-            if ((member.mFlag & 1) == 1) {
+            if ((member.mFlag & Member::FLAG_NEEDS_START_POINT) == Member::FLAG_NEEDS_START_POINT) {
                 if (member.mTask->IsReviving()) {
                     if (mStartPoints.size() != 0) {
                         const gs::WarpPoint** pointIt = &mStartPoints[rand() % mStartPoints.size()];
@@ -100,7 +100,7 @@ void ArenaTask::LoopExecute() {
                         member.mStartPoint = point;
                         mStartPoints.erase(pointIt);
                     }
-                    member.mFlag &= ~1;
+                    member.mFlag &= ~Member::FLAG_NEEDS_START_POINT;
                 }
             }
 
@@ -229,7 +229,7 @@ void ArenaTask::NotifyDefeat(int type, CharaTask* attacker, CharaTask* target) {
         if (targetMember != 0) {
             targetMember->mDeathNum++;
             if (mRule == 0) {
-                targetMember->mFlag |= 1;
+                targetMember->mFlag |= Member::FLAG_NEEDS_START_POINT;
             }
         }
         mFlashTimer = 15;

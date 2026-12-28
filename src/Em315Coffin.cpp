@@ -414,7 +414,8 @@ void Em315Coffin::UpdateAction() {
                 start.y += 1.0f;
                 atn::Vector3 end = start;
                 end.y -= 20.0f;
-                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                  0)) {
                     mJumpEnd.y = entry.mContact.y;
                 }
                 if (mJumpEnd.y - mPosition.y >= 35.0f) {
@@ -551,7 +552,7 @@ void Em315Coffin::UpdateColliCapsule() {
     offset.Transform(matrix);
     end += offset;
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
-    mColliCapsule.SetAttribute(0x80);
+    mColliCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
 }
 
 void Em315Coffin::StartRayEffect() {

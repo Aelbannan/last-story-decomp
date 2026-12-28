@@ -95,7 +95,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
         }
         model->mMotionSets[i] = set;
     }
-    model->mAttributes &= ~0x40;
+    model->mAttributes &= ~atn::ModelBase::ATTRIBUTE_40;
     model->UpdateMotion(1);
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];

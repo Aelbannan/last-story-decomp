@@ -68,7 +68,7 @@ Brazier::Brazier(atn::Task* parent, int id, int no)
       mPoint(0),
       mIsEnabled(1) {
     mState = STATE_INIT;
-    mColli.SetFlags(8);
+    mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
     mColli.SetOwner(this);
     mHelpAction = 6;
     mHelpGimmickAction = 0;
@@ -86,11 +86,13 @@ inline bool Brazier::CheckCrush() {
     dir.y = 0.0f;
     atn::Vector3 start = mPosition + dir * mRadius;
     start.y += mRadius;
-    if (gColliList->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius, 0x80000000, 0,
+    if (gColliList->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius,
+                                          atn::ColliList::QUERY_NO_CHARA, 0,
                                             0) != 0) {
         return true;
     }
-    if (gColliList->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius, 0x40000000, 0,
+    if (gColliList->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius,
+                                          atn::ColliList::QUERY_ONLY_CHARA, 0,
                                             0) != 0) {
         return true;
     }
@@ -101,7 +103,7 @@ void Brazier::LoopExecute() {
     if (mPoint != 0) {
         if (mIsEnabled != mPoint->mEnable) {
             if (mIsEnabled != 0) {
-                mColli.ClearFlags(1);
+                mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 atn::EffectManager::instance_->GroupClear(this, 1, 0);
             } else {
                 Start();
@@ -251,7 +253,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mModel.SetMotionFrame(0, 0.0f);
         mModelCrush.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.mPose.mMtx);
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         atn::eff::nbEffGroup(this, 1);
@@ -272,7 +274,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         } else {
             mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         }
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpRoll, &mModel, 1.0f);

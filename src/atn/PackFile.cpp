@@ -158,7 +158,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
                 list->Add(name);
                 count++;
                 list->mStrings[list->mCount - 1].mType = 1;
-                if (flags & 1) {
+                if (flags & FileList::LIST_RECURSIVE) {
                     char subPath[0x100];
                     sprintf(subPath, "%s/%s", path, name);
                     count += ListFiles(list, subPath, extension, flags);

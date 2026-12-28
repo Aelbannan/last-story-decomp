@@ -209,7 +209,9 @@ void Cannonball::LoopExecute() {
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
             atn::Vector3 hit;
-            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition,
+                                                                      atn::ColliAttribute::FLAG_PASS_PLAYER |
+                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
                 mState = STATE_ON_GROUND;
                 SetUserPlayerId(0xFF);
                 mPosition = hit;
@@ -222,7 +224,7 @@ void Cannonball::LoopExecute() {
             atn::Vector3 unused;
             unsigned int mask = 2;
             if (mPoint->mIntParams[0] == 1) {
-                mask |= 0x80000000;
+                mask |= atn::ColliList::QUERY_NO_CHARA;
             }
             atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0) != 0) {

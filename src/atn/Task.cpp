@@ -66,7 +66,7 @@ void Task::DeleteTask() {
     if (!IsDeleteRequestedTask()) {
         mDeleteDelay = 1;
         sDeleteRequested = 1;
-        mFlags |= 0xDEAD0000;
+        mFlags |= TASK_FLAG_DELETE;
     }
 }
 
@@ -87,15 +87,15 @@ void Task::Destroy() {
 
 void Task::SetTaskPause(int pause) {
     if (pause != 0) {
-        mFlags |= 1;
+        mFlags |= TASK_FLAG_PAUSE;
     } else {
-        mFlags &= ~1;
+        mFlags &= ~TASK_FLAG_PAUSE;
     }
 }
 
 void Task::ExecuteRoot() {
     CheckTask(this);
-    if (mParent != 0 && (mFlags & 0x10) == 0) {
+    if (mParent != 0 && (mFlags & TASK_FLAG_ROOT) == 0) {
         return;
     }
     if (IsDeleteRequestedTask()) {
@@ -113,16 +113,16 @@ void Task::QueryChildren() {
     if (task != 0) {
         do {
             unsigned int flags = task->GetFlags();
-            if ((flags & 0xDEAD0000) == 0xDEAD0000 || (flags & 4)) {
+            if ((flags & TASK_FLAG_DELETE) == TASK_FLAG_DELETE || (flags & TASK_FLAG_FREEZE)) {
                 continue;
             }
-            if (!(flags & 2)) {
+            if (!(flags & TASK_FLAG_QUERIED)) {
                 if (task->Query()) {
-                    task->mFlags |= 2;
+                    task->mFlags |= TASK_FLAG_QUERIED;
                 }
                 flags = task->GetFlags();
             }
-            if (!(flags & 0xDEAD0004)) {
+            if (!(flags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {
                 task->QueryChildren();
             }
         } while ((task = GetNext(task)) != 0);
@@ -138,20 +138,21 @@ void Task::ExecuteChildren() {
     if (task != 0) {
         do {
             unsigned int flags = task->GetFlags();
-            if ((flags & 0xDEAD0000) == 0xDEAD0000 || (flags & 4)) {
+            if ((flags & TASK_FLAG_DELETE) == TASK_FLAG_DELETE || (flags & TASK_FLAG_FREEZE)) {
                 continue;
             }
-            if (!(flags & 2)) {
+            if (!(flags & TASK_FLAG_QUERIED)) {
                 if (task->Query()) {
-                    task->mFlags |= 2;
+                    task->mFlags |= TASK_FLAG_QUERIED;
                 }
                 flags = task->GetFlags();
             }
-            if ((flags & 0xDEAD0007) == 2) {
+            if ((flags & (TASK_FLAG_DELETE | TASK_FLAG_PAUSE | TASK_FLAG_QUERIED |
+                          TASK_FLAG_FREEZE)) == TASK_FLAG_QUERIED) {
                 task->LoopExecute();
-                task->mFlags |= 0x20;
+                task->mFlags |= TASK_FLAG_EXECUTED;
             }
-            if (!(task->mFlags & 0xDEAD0004)) {
+            if (!(task->mFlags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {
                 if (!task->IsDeletedTask()) {
                     task->ExecuteChildren();
                 } else {
@@ -164,7 +165,7 @@ void Task::ExecuteChildren() {
 
 void Task::DrawRoot() {
     CheckTask(this);
-    if (mParent != 0 && (mFlags & 0x10) == 0) {
+    if (mParent != 0 && (mFlags & TASK_FLAG_ROOT) == 0) {
         return;
     }
     if (IsDeleteRequestedTask() || IsFreezeTask()) {
@@ -177,11 +178,12 @@ void Task::DrawChildren() {
     Task* task = GetFirstChild();
     if (task != 0) {
         do {
-            if (!(task->mFlags & 0xDEAD0004)) {
-                if ((task->mFlags & 0x22) == 0x22) {
+            if (!(task->mFlags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {
+                if ((task->mFlags & (TASK_FLAG_QUERIED | TASK_FLAG_EXECUTED)) == (TASK_FLAG_QUERIED |
+                                                                                  TASK_FLAG_EXECUTED)) {
                     task->Draw();
                 }
-                if (!(task->mFlags & 0xDEAD0004)) {
+                if (!(task->mFlags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {
                     task->DrawChildren();
                 }
             }
@@ -192,7 +194,7 @@ void Task::DrawChildren() {
 
 void Task::DestroyDeletedRoot() {
     CheckTask(this);
-    if (mParent != 0 && (mFlags & 0x10) == 0) {
+    if (mParent != 0 && (mFlags & TASK_FLAG_ROOT) == 0) {
         return;
     }
     if (sDeleteRequested != 0) {

@@ -37,7 +37,8 @@ std::string FindFilePath(const std::string& name) {
     if (Loader::Order() != 0 && Loader::Order()->IsUseTestDirectory()) {
         std::string leaf = FileGetLeaf(path);
         FileList list;
-        GetFileList(list, Loader::Order()->GetTestDirectory(), extension.c_str(), 0x10001);
+        GetFileList(list, Loader::Order()->GetTestDirectory(), extension.c_str(),
+                    FileList::LIST_RECURSIVE | FileList::LIST_FULL_PATH);
         int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
             return list.GetStrings(index);
@@ -108,7 +109,8 @@ void GetOpenPath(char* path, const char* name) {
     if (loader != 0 && Loader::Order()->IsUseTestDirectory()) {
         std::string leaf = FileGetLeaf(name);
         FileList list;
-        GetFileList(list, Loader::Order()->GetTestDirectory(), extension + 1, 0x10001);
+        GetFileList(list, Loader::Order()->GetTestDirectory(), extension + 1,
+                    FileList::LIST_RECURSIVE | FileList::LIST_FULL_PATH);
         int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
             strcpy(path, list.GetStrings(index));

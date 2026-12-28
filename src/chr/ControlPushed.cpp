@@ -347,7 +347,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     }
     mStartPosition = mOwner->mPosition;
     mUnk20 = mOwner->mRotation;
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mStep = 0;
 }
 
@@ -403,7 +403,7 @@ int ControlPushedAvoid::Execute() {
         float distance = direction.GetLength();
         if (distance < 0.01f) {
             result = 1;
-            mOwner->mColliCapsule.SetFlags(1);
+            mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
             if (distance > 0.8f) {
                 direction.Normalize();
@@ -428,7 +428,7 @@ int ControlPushedAvoid::Execute() {
     return result;
 }
 
-void ControlPushedAvoid::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlPushedAvoid::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 boost::function<void()> ControlPushedAvoid::GetNextFunc() const {
     if (mWasFollowing != 0) {

@@ -85,7 +85,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vec
     atn::Vector3 end(mBasePosition);
     start.y += 5.0f;
     end.y -= 60.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
         mBasePosition = entry.mContact;
     }
     if (startsCharged != 0) {
@@ -277,7 +277,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     direction.Normalize();
     atn::ColliResult entry;
-    unsigned int mask = owner->GetColliMask() | 0x80000000;
+    unsigned int mask = owner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
     atn::Vector3 from(start);
     atn::Vector3 to(goal);
     atn::Vector3 offset;
@@ -388,7 +388,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
             atn::Vector3 to(goal);
             from.y += 3.0f;
             to.y -= 100.0f;
-            unsigned int mask = owner->GetColliMask() | 0x80000000;
+            unsigned int mask = owner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
                 goal.y = entry.mContact.y;
             }
@@ -470,7 +470,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
             atn::Vector3 end(start);
             end.y -= 30.0f;
             atn::ColliResult entry;
-            unsigned int mask = mOwner->GetColliMask() | 0x80000000;
+            unsigned int mask = mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;
             }
@@ -574,7 +574,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
             atn::Vector3 end(start);
             end.y -= 30.0f;
             atn::ColliResult entry;
-            unsigned int mask = mOwner->GetColliMask() | 0x80000000;
+            unsigned int mask = mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;
             }

@@ -300,7 +300,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         if (!IsControlEnd()) {
             UpdateMove();
         } else {
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mInactive = 1;
             UpdateDeadTime();
         }
@@ -479,11 +479,11 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = ignoreChara ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
-        mask |= 0x20;
+        mask |= atn::ColliAttribute::FLAG_PASS_PLAYER;
     } else if (mType == TYPE_FRIEND) {
-        mask |= 0x40;
+        mask |= atn::ColliAttribute::FLAG_PASS_FRIEND;
     } else if (mType == TYPE_ENEMY) {
-        mask |= 0x80;
+        mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
     int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -733,7 +733,8 @@ void Em401_01_WhiteLeoPard::UpdateDash() {
     atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(mPosition);
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius,
+                              atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
     mPosition = entry.mPosition;
     mPosition -= mColliOffset;
     mPosition.y -= shape.mRadius;

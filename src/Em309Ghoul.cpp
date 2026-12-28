@@ -469,21 +469,21 @@ void Em309Ghoul::InitDamageSphere() {
     sphere.mRadius = 10.0f;
     sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
-    sphere.mFlags = 4;
+    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
     mDamageSpheres.push_back(sphere);
 
     sphere.mRadius = mHeadSpeareRadius;
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     sphere.mPosition.y += mHeadSpeareOfs;
-    sphere.mFlags = 2;
-    sphere.mFlags |= 9;
+    sphere.mFlags = DamageSphere::FLAG_NO_MAGIC;
+    sphere.mFlags |= DamageSphere::FLAG_NO_ATTACK | DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
 
     sphere.mRadius = 0.7f * mHeadSpeareRadius;
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     sphere.mPosition.y += 0.7f * mHeadSpeareOfs;
-    sphere.mFlags = 1;
-    sphere.mFlags |= 12;
+    sphere.mFlags = DamageSphere::FLAG_NO_ATTACK;
+    sphere.mFlags |= DamageSphere::FLAG_NO_SKILL_203 | DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     mHasBodyDamageSphere = 0;
 }
@@ -902,7 +902,7 @@ void Em309Ghoul::StartRollWait() {
 
 void Em309Ghoul::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mInactive = 1;
         if (mDeadTime > 0) {
             mDeadTime--;
@@ -974,7 +974,8 @@ void Em309Ghoul::ControlDead() {
     position.Transform(matrix);
     target.Transform(matrix);
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, target, position,
+                                   atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
@@ -1195,14 +1196,15 @@ void Em309Ghoul::UpdateDamageRolling() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
+        if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
+                                      &mColliCapsule, 0) &&
             (entry.mFlags & atn::ColliResult::HIT_WALL) == atn::ColliResult::HIT_WALL) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mRollMove.GetNormalize() * 50.0f;
             atn::ColliResult wall;
-            if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 direction = mRollMove;
                 direction.y = 0.0f;
                 direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));

@@ -1508,7 +1508,7 @@ void GameUI::UpdateScreen() {
             isChanged = 1;
             memcpy(&mButtonRCloseHelp, &mLastButtonRHelp, sizeof(mButtonRCloseHelp));
             if (mButtonRHelp.mAction == 6 && mButtonRHelp.mGimmickAction == 2) {
-                mSoundFlags |= 0x20;
+                mSoundFlags |= SOUND_BUTTON_R;
             }
         }
         if (mButtonRHelp.mAction >= 0 && mButtonRHelp.mGimmickAction != 12 && mButtonRHelp.mGimmickAction != 13) {
@@ -1542,7 +1542,7 @@ void GameUI::UpdateScreen() {
                         if (GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0 &&
                             GameTask::Order()->GetScene()->IsQueriedTask() &&
                             GameTask::Order()->GetScene()->CountSeekTargets() > 0) {
-                            mSoundFlags |= 0x10;
+                            mSoundFlags |= SOUND_SEEK;
                             mSeekSoundStep = 1;
                         }
                     }
@@ -1723,7 +1723,9 @@ void GameUI::UpdateScreen() {
                 mPlayerHp->SetVariableFloat("hpColG", 208.0f);
                 mPlayerHp->SetVariableFloat("hpColB", 80.0f);
                 unsigned int flags = chara->GetBufferedSkillFlags();
-                if ((flags & 1) == 1 || (flags & 4) == 4 || (flags & 8) == 8) {
+                if ((flags & CharaTask::SKILL_EFFECT_HEAL) == CharaTask::SKILL_EFFECT_HEAL ||
+                    (flags & CharaTask::SKILL_EFFECT_SUPPORT) == CharaTask::SKILL_EFFECT_SUPPORT ||
+                    (flags & CharaTask::SKILL_EFFECT_ATTACK_UP) == CharaTask::SKILL_EFFECT_ATTACK_UP) {
                     mPlayerHp->SetVariableFloat("heal", 1.0f);
                 } else {
                     mPlayerHp->ResetTimer();
@@ -2325,7 +2327,8 @@ void GameUI::UpdateScreen() {
                             }
                         }
                         unsigned int flags = charas[i]->GetBufferedSkillFlags();
-                        if ((flags & 1) == 1 || (flags & 4) == 4) {
+                        if ((flags & CharaTask::SKILL_EFFECT_HEAL) == CharaTask::SKILL_EFFECT_HEAL ||
+                            (flags & CharaTask::SKILL_EFFECT_SUPPORT) == CharaTask::SKILL_EFFECT_SUPPORT) {
                             mHp[i]->SetVariableFloat("heal", 1.0f);
                         } else {
                             mHp[i]->ResetTimer();
@@ -2539,7 +2542,7 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targ
         effect->mMoveRate = 0.0f;
     } else if (targetChanged != 0) {
         effect->mMoveRate = 1.0f;
-        mSoundFlags |= 0x2000;
+        mSoundFlags |= SOUND_TARGET;
     }
     float width = 0.5f;
     if (effect->mMoveRate > 0.0f) {
@@ -2835,7 +2838,7 @@ void GameUI::UpdateBattleLayouts() {
             mDiffuseParams.erase(mDiffuseParams.begin());
             if (mDiffuseParams.size() != 0) {
                 mCircleBreak->SetTimer(0.0f);
-                mSoundFlags |= 0x400;
+                mSoundFlags |= SOUND_CIRCLE_BREAK;
             }
         }
     }
@@ -3127,7 +3130,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                             float radius = 6.0f + area.mRadius;
                             float distance = (area.mCenter - position).GetSquareLength();
                             if (other->GetRadius() > 15.0f && distance < radius * radius && distance < nearest &&
-                                (other->mSkill->mFlags & 0x100000) != 0x100000) {
+                                (other->mSkill->mFlags & db::Skill::FLAG_AURA) != db::Skill::FLAG_AURA) {
                                 effect = other;
                                 nearest = distance;
                             }
@@ -3141,7 +3144,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                     if (effect->IsSkillChanged()) {
                         skill = &effect->mChangedSkill;
                     }
-                    if (skill == 0 || (skill->mFlags & 0x40) == 0x40) {
+                    if (skill == 0 || (skill->mFlags & db::Skill::FLAG_NO_DIFFUSE) == db::Skill::FLAG_NO_DIFFUSE) {
                         isMarked = 0;
                     }
                 } else {
@@ -3842,7 +3845,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
 
     atn::Vector3 position = effect->mPosition;
     const db::SkillBase* skill = effect->GetSkill();
-    if (effect->mOwner != 0 && skill != 0 && (skill->mFlags & 0x100000) == 0x100000) {
+    if (effect->mOwner != 0 && skill != 0 && (skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
         const atn::Matrix3x4* head = effect->mOwner->GetModel()->GetNodeMatrix("head");
         position = head != 0 ? head->GetTranslation() : effect->mOwner->mColliCapsule.GetEnd();
     }
@@ -3983,10 +3986,10 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
             break;
         }
     }
-    if (effect != 0 && skill != 0 && (skill->mFlags & 0x40) == 0x40) {
+    if (effect != 0 && skill != 0 && (skill->mFlags & db::Skill::FLAG_NO_DIFFUSE) == db::Skill::FLAG_NO_DIFFUSE) {
         return gGameTextList->GetText(306);
     }
-    if (skill != 0 && (skill->mFlags & 0x100000) == 0x100000) {
+    if (skill != 0 && (skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
         return gGameTextList->GetText(308);
     }
     return gGameTextList->GetText(307);

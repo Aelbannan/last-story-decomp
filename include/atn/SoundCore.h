@@ -142,6 +142,11 @@ private:
 // Member names without a source in their comment are descriptive.
 class SoundCore {
 public:
+    // Bits of mFlags. Names descriptive, from the functions that start a sound.
+    enum {
+        FLAG_3D = 2,     // it has a position
+        FLAG_STREAM = 8  // AudioDevice::IsStreamSound
+    };
     SoundCore();           // 0x800C8078
     virtual ~SoundCore();  // 0x800C81CC
 

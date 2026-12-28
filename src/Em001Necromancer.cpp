@@ -242,7 +242,7 @@ void Em001Necromancer::LoopExecute() {
         case ACTION_MODE_PUSHED_DEAD:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mInactive = 1;
-                mColliCapsule.ClearFlags(1);
+                mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 if (mDeadTime > 0) {
                     mDeadTime--;
                     if (mDeadTime == 40) {
@@ -458,7 +458,7 @@ void Em001Necromancer::StartAttackedSpecialType(int type, CharaTask* attacker) {
 void Em001Necromancer::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mDeadDone = 1;
         Deactivate();
         if (mNecroType != 2) {
@@ -587,7 +587,7 @@ void Em001Necromancer::StartWarpIn() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;
@@ -647,7 +647,7 @@ void Em001Necromancer::CallReinforce() {
             start.y += 10.0f;
             atn::Vector3 end = position;
             end.y -= 10.0f;
-            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 position = entry.mContact;
             }
             chara->mDeadDone = 0;

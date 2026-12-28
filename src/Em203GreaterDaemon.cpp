@@ -291,7 +291,7 @@ void Em203GreaterDaemon::LoopExecute() {
         if (mArganan != 0) {
             mArganan->SetTaskPause(1);
             mArganan->Update();
-            mArganan->mColliCapsule.ClearFlags(1);
+            mArganan->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         mActionTimer++;
         if (mTarget != 0) {
@@ -417,7 +417,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         info.mKind == AttackInfo::KIND_EXPLOSION) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mLaunchKind != 7) {
-            info.mResultFlags |= 0x20000000;
+            info.mResultFlags |= AttackInfo::FLAG_NO_EFFECT;
             atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
             if (mCenterPoint != 0) {
                 atn::Vector3 direction(position - mCenterPoint->mPosition);
@@ -832,7 +832,8 @@ void Em203GreaterDaemon::UpdateFlare() {
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 direction(mTarget->GetPosition() - position);
             direction.GetNormalize();  // BUG: Normalize was meant, the result is lost
-            BattleTask::Order()->Throw(this, mChargeSkill, position, direction, 0, 0x100, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, mChargeSkill, position, direction, 0, Bullet::FLAG_GUARDABLE, 0, 0.0f,
+                                       1.0f);
             mActionState = 2;
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 2.0f) {
@@ -896,7 +897,8 @@ void Em203GreaterDaemon::UpdateBreath() {
                 start = position;
                 end = start + direction * 1000.0f;
                 atn::ColliResult entry;
-                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                  0)) {
                     atn::Vector3 hit(entry.mContact);
                     BattleTask::Order()->Explode(this, mBreathID, mBreathHitId, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
@@ -983,7 +985,8 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             param.mSpeedAddMax = mBulletSpeed;
             param.mHomingTime = mLaserID->mEffect.mDuration;
             param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
-            BattleTask::Order()->Throw(mArganan, mAbsorbSkill, position, direction, &param, 4, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(mArganan, mAbsorbSkill, position, direction, &param, Bullet::FLAG_STAY, 0, 0.0f,
+                                       1.0f);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBs034cEfp, &mArganan->mModel, 1.0f);
             mAbsorbCount++;
@@ -1409,7 +1412,8 @@ void Em203GreaterDaemon::ShootLasers() {
         param.mSpeedAddMax = mBulletSpeed;
         param.mHomingTime = mLaserID->mEffect.mDuration;
         param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
-        BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x504, 0, 0.0f, 1.0f);
+        BattleTask::Order()->Throw(this, mLaserID, position, direction, &param,
+                                   Bullet::FLAG_STAY | Bullet::FLAG_GUARDABLE | Bullet::FLAG_REFLECT, 0, 0.0f, 1.0f);
         no++;
     }
 }
@@ -1430,7 +1434,7 @@ void Em203GreaterDaemon::ShootSpecialBreath(CharaTask* target, float angle) {
     param.mSpeedAddMax = mBulletSpeed;
     param.mHomingTime = mLaserID->mEffect.mDuration;
     param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
-    BattleTask::Order()->Throw(this, mSpecialBreathID, position, direction, &param, 4, 0, 0.0f, 1.0f);
+    BattleTask::Order()->Throw(this, mSpecialBreathID, position, direction, &param, Bullet::FLAG_STAY, 0, 0.0f, 1.0f);
 }
 
 bool Em203GreaterDaemon::SetChargeSkill(const db::Skill* skill) {

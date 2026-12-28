@@ -11,6 +11,13 @@ namespace chr {
 // Vtable 0x8077FB68.
 class ControlCliffhang : public ControlBase {
 public:
+    // Bits of mFlags, those of the event command 45. Names descriptive.
+    enum {
+        FLAG_OTHER_MOTIONS = 2,
+        FLAG_CLIMB_UP = 4,       // behind the last point
+        FLAG_FAST = 8,
+        FLAG_DROP_DOWN = 0x10    // the player can let go
+    };
     ControlCliffhang(CharaTask* owner, int pointId, int flags, float rate);  // 0x801AAB64
     virtual int Execute();  // slot 1, 0x801AAC48
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AB294

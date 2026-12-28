@@ -6,6 +6,8 @@ namespace atn {
 
 // Block of an xsf file: a tree, stored in the order parent, children, next block. The name is descriptive.
 struct XSFBlock {
+    // Bit of mFlags. The name is descriptive.
+    enum { FLAG_NAME = 1 };
     unsigned int mSize;        // +0x00: to the next block, 0 at the end of the file
     unsigned short mDepth;     // +0x04
     unsigned short mFlags;     // +0x06: 1 the block has a name

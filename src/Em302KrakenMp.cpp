@@ -788,7 +788,7 @@ void Em302KrakenMp::ControlDead() {
     mDeathTimer--;
     if (mModel.GetMotionFrame(0) <= 0.0f || mDeathTimer < 0) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         NotifyDefeat();
         mDeadDone = 1;
         Deactivate();

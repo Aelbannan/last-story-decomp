@@ -123,7 +123,7 @@ void Rain::InitDrop(Drop* drop, bool init) {
     Vector3 start = Vector3(x, y, z) - mDirection * 250.0f;
     Vector3 end = Vector3(x, y, z) + mDirection * 1000.0f;
     Vector3 hit;
-    if (gColliList->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0) == 0) {
+    if (gColliList->FindSegmentHitPosition(&hit, start, end, ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
         drop->mGroundY = mBox.mMin.y;
     } else {
         drop->mGroundY = Max(hit.y, mBox.mMin.y);

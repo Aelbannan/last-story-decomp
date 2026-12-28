@@ -79,7 +79,7 @@ void D2A_Texture::Draw() {
     if (mTexture.IsLoading() != 0) {
         return;
     }
-    if ((mFlags & 8) == 8 && mMask.IsLoading() != 0) {
+    if ((mFlags & FLAG_MASK) == FLAG_MASK && mMask.IsLoading() != 0) {
         return;
     }
 
@@ -107,8 +107,8 @@ void D2A_Texture::Draw() {
     unsigned int shadowArgb = shadowColor.ToArgb();
     Texture* white = DrawHelper::instance_->GetWhiteTexture();
 
-    if ((mFlags & 1) != 1) {
-        if ((mFlags & 8) != 8) {
+    if ((mFlags & FLAG_ROTATE) != FLAG_ROTATE) {
+        if ((mFlags & FLAG_MASK) != FLAG_MASK) {
             if (param.mBlend >= 0) {
                 DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY, rect.mZ, rect.mWidth,
                                                 rect.mHeight, uv.x, uv.y, uv.z, uv.w, argb, &mTexture, param.mBlend,
@@ -324,7 +324,7 @@ void D2A_Texture::Draw() {
             }
         }
     } else {
-        if ((mFlags & 8) != 8) {
+        if ((mFlags & FLAG_MASK) != FLAG_MASK) {
             if (param.mBlend >= 0) {
                 DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY, rect.mZ, rect.mWidth,
                                                       rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x,
@@ -622,7 +622,7 @@ int D2A_Texture::IsLoading() {
     if (mTexture.IsLoading() != 0) {
         return 1;
     }
-    if ((mFlags & 8) == 8) {
+    if ((mFlags & FLAG_MASK) == FLAG_MASK) {
         if (mMask.IsLoading() != 0) {
             return 1;
         }

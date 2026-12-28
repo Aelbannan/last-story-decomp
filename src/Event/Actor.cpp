@@ -539,11 +539,13 @@ void Actor::SaveState() {
             mCharaPuppeteer->GetObject()->SetProgramControl(0);
         }
         mSavedFreeze = mCharaPuppeteer->GetObject()->IsFreezeTask();
-        mSavedPause = (mCharaPuppeteer->GetObject()->GetFlags() & 1) == 1;
+        mSavedPause = (mCharaPuppeteer->GetObject()->GetFlags() & atn::Task::TASK_FLAG_PAUSE) ==
+            atn::Task::TASK_FLAG_PAUSE;
         mSavedVisible = mCharaPuppeteer->GetObject()->IsVisible() ? 1 : 0;
         mSavedColli = !mCharaPuppeteer->GetObject()->IsFreezeTask() &&
-                      (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
-        mSavedParamFlag = mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(1);
+                      (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & atn::ColliBase::FLAG_ACTIVE);
+        mSavedParamFlag =
+            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_GRAVITY);
         mSavedModelEffect = mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
         mSavedMotionEffect = mCharaPuppeteer->GetObject()->mMotionCommand.IsEnabled() != 0;
         mSavedState.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
@@ -559,7 +561,7 @@ void Actor::SaveState() {
         mCharaPuppeteer->GetObject()->FreezeTask();
         mCharaPuppeteer->GetObject()->SetTaskPause(1);
         mCharaPuppeteer->GetObject()->SetBodyVisible(1);
-        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlags(1);
+        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         mCharaPuppeteer->GetObject()->StopMove();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
@@ -632,9 +634,9 @@ void Actor::RestoreState() {
         }
         mCharaPuppeteer->GetObject()->SetTaskPause(mSavedPause);
         mCharaPuppeteer->GetObject()->SetVisible(mSavedVisible);
-        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlag(1, mSavedColli == 1);
+        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, mSavedColli == 1);
         if (mSavedParamFlag == 1) {
-            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.SetParamFlag(1);
+            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GRAVITY);
         } else {
             mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         }
@@ -1065,7 +1067,7 @@ void Actor::SetVisible(int visible) {
 
 void Actor::SetCollision(int enable) {
     if (mState == STATE_PLAYER || mState == STATE_CHARA) {
-        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlag(1, enable);
+        mCharaPuppeteer->GetObject()->mColliCapsule.SetFlag(atn::ColliBase::FLAG_ACTIVE, enable);
     }
 }
 

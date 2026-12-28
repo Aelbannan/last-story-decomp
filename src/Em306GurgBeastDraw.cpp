@@ -647,7 +647,8 @@ void Em306GurgBeast::UpdateAction() {
                 atn::Vector3 move = mRushDirection * distance;
                 move *= step;
                 atn::ColliResult entry;
-                atn::ColliList::GetInstance()->FindSphereHit(&entry, mColliSphere.mCenter, move, mColliSphere.mRadius, 0x80, &mColliCapsule, 0);
+                atn::ColliList::GetInstance()->FindSphereHit(&entry, mColliSphere.mCenter, move, mColliSphere.mRadius,
+                                                             atn::ColliAttribute::FLAG_PASS_ENEMY, &mColliCapsule, 0);
                 mPosition = entry.mPosition;
                 mPosition -= mColliOffset;
                 mPosition.y -= mColliSphere.mRadius;
@@ -729,7 +730,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     }
     int rotate = 1;
     if (mRidingPlayer != 0) {
-        mRidingPlayer->mColliCapsule.ClearFlags(1);
+        mRidingPlayer->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     atn::Vector3 prevPosition(position);
     atn::ColliResult entry;
@@ -744,7 +745,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     }
     mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mId : -1;
     if (mRidingPlayer != 0) {
-        mRidingPlayer->mColliCapsule.SetFlags(1);
+        mRidingPlayer->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     mNoCollisionCount = 0;
     if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {

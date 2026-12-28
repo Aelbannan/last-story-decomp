@@ -59,7 +59,7 @@ XSFNode::XSFNode(const XSFBlock* block) : mBlock(block) {}
 // 0x805BEC74
 bool XSFNode::HasName() const {
     unsigned short flags = mBlock != 0 ? mBlock->mFlags : 0;
-    if (flags & 1) {
+    if (flags & XSFBlock::FLAG_NAME) {
         return true;
     }
     return false;

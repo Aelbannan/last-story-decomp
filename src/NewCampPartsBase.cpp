@@ -260,13 +260,14 @@ void NewCampPartsBase::UpdatePartMotion(LayoutPart* part, PartMotion* motion, un
             motion->mMotion.CalcNodeByCrc(&motion->mPose, motion->mNodeCrc, motion->mLastFrames, motion->mFrame);
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
-            if ((flags & 2) == 2 && 0.0f != motion->mPose.mRotation.w) {
+            if ((flags & atn::MotionBuffer::FLAG_ROTATION) == atn::MotionBuffer::FLAG_ROTATION &&
+                0.0f != motion->mPose.mRotation.w) {
                 matrix = atn::QuatMatrix(motion->mPose.mRotation);
             }
-            if ((flags & 4) == 4) {
+            if ((flags & atn::MotionBuffer::FLAG_SCALE) == atn::MotionBuffer::FLAG_SCALE) {
                 matrix.Scale(motion->mPose.mScale);
             }
-            if ((flags & 1) == 1) {
+            if ((flags & atn::MotionBuffer::FLAG_TRANSLATION) == atn::MotionBuffer::FLAG_TRANSLATION) {
                 matrix.SetTranslation(motion->mPose.mTranslation);
             }
             matrix = part->mBaseMatrix * matrix;

@@ -86,7 +86,7 @@ void LogMessageTask::Draw() {
             float y = 30.0f + lineHeight * (float)(maxLine - i) + lineHeight * rate;
             atn::Color color(0xFFCCCCCC);
 
-            if ((msg.mFlags & 1) != 1) {
+            if ((msg.mFlags & LogMessage::FLAG_NO_FLASH) != LogMessage::FLAG_NO_FLASH) {
                 if (10 <= time && time < 40) {
                     int frame = time - 10;
                     if (frame < 5) {
@@ -144,7 +144,7 @@ void LogMessageTask::AddMessage(const wchar_t* text, int color, unsigned int fla
         return;
     }
 
-    if ((flags & 2) == 2 && mAlpha > 0.25f) {
+    if ((flags & LogMessage::FLAG_NO_REPEAT) == LogMessage::FLAG_NO_REPEAT && mAlpha > 0.25f) {
         bool isSame = !mMessages.empty() && mMessages.back().IsSameText(text);
         if (isSame) {
             return;

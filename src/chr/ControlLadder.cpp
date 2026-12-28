@@ -155,7 +155,8 @@ int ControlLadder::Execute() {
                 atn::Vector3 end(position + mOwner->GetFront() * 8.0f);
                 start.y -= 5.0f;
                 end.y -= 5.0f;
-                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                  0) != 0) {
                     position.x = entry.mContact.x;
                     position.z = entry.mContact.z;
                     rotation = atn::GetRotationFromDirection(-entry.mNormal);
@@ -334,12 +335,13 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotatio
     end += direction * 15.0f;
     atn::ColliResult entry;
     mGoalPosition = mOwner->GetPosition() + direction * 10.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
         start = mOwner->GetPosition();
         start.y = entry.mContact.y - 2.0f;
         end = start;
         end += direction * 15.0f;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0) != 0) {
             mGoalPosition = entry.mContact;
             mGoalPosition.y += 2.0f;
             mGoalPosition += direction * 4.0f;

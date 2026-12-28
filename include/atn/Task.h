@@ -14,6 +14,15 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class Task : public TaskBase {
 public:
+    // Bits of mFlags. Names descriptive, from the functions below and from Task.cpp.
+    enum {
+        TASK_FLAG_PAUSE = 1,           // SetTaskPause
+        TASK_FLAG_QUERIED = 2,         // Query has returned true
+        TASK_FLAG_FREEZE = 4,          // FreezeTask
+        TASK_FLAG_ROOT = 0x10,         // stays out of the list of its parent
+        TASK_FLAG_EXECUTED = 0x20,     // LoopExecute has run once, Draw needs it
+        TASK_FLAG_DELETE = 0xDEAD0000  // DeleteTask, all of these bits
+    };
     explicit Task(Task* parent);
     virtual ~Task();
     virtual bool Query();

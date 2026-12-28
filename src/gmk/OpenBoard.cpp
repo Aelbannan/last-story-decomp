@@ -40,7 +40,7 @@ void OpenBoard::Start() {
     atn::Matrix3x4 mtx = atn::RotMatrixY(mRotation.y);
     mtx.SetTranslation(mPosition);
     mColli.SetMatrix(mtx);
-    mColli.SetFlags(1);
+    mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
 
     mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 0.0f);

@@ -97,13 +97,13 @@ void ModelNodeVariation::Set(const char* name, const Vector3& translation, const
     mScale = scale;
     mFlags = flags;
     if (!(fabsf(translation.x) < FLT_EPSILON && fabsf(translation.y) < FLT_EPSILON && fabsf(translation.z) < FLT_EPSILON)) {
-        mFlags |= 1;
+        mFlags |= FLAG_TRANSLATION;
     }
     if (!(fabsf(rotation.x) < FLT_EPSILON && fabsf(rotation.y) < FLT_EPSILON && fabsf(rotation.z) < FLT_EPSILON)) {
-        mFlags |= 2;
+        mFlags |= FLAG_ROTATION;
     }
     if (!(fabsf(scale.x - 1.0f) < FLT_EPSILON && fabsf(scale.y - 1.0f) < FLT_EPSILON && fabsf(scale.z - 1.0f) < FLT_EPSILON)) {
-        mFlags |= 4;
+        mFlags |= FLAG_SCALE;
     }
 }
 
@@ -1627,7 +1627,7 @@ void ModelBase::SetBoundNodes(int nodeNo0, int nodeNo1) {
 void ModelBase::SetTextureProjectEffect(TextureProjectEffect& data) {
     if (mProjectEffect) {
         *mProjectEffect = data;
-        SetAttribute(ATTRIBUTE_80000);
+        SetAttribute(ATTRIBUTE_TEXTURE_PROJECT);
     }
 }
 
@@ -2050,8 +2050,8 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
                        float rate) {
     float rest = 1.0f - rate;
     for (unsigned int i = 0; i < count; i++) {
-        if (a->mFlags & 1) {
-            if (b->mFlags & 1) {
+        if (a->mFlags & MotionBuffer::FLAG_TRANSLATION) {
+            if (b->mFlags & MotionBuffer::FLAG_TRANSLATION) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mTranslation = a->mTranslation;
                 } else if (rate == 1.0f) {
@@ -2064,13 +2064,13 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mTranslation = a->mTranslation;
             }
-        } else if (b->mFlags & 1) {
+        } else if (b->mFlags & MotionBuffer::FLAG_TRANSLATION) {
             out->mTranslation = b->mTranslation;
         } else {
             out->mTranslation.Set(0.0f, 0.0f, 0.0f);
         }
-        if (a->mFlags & 2) {
-            if (b->mFlags & 2) {
+        if (a->mFlags & MotionBuffer::FLAG_ROTATION) {
+            if (b->mFlags & MotionBuffer::FLAG_ROTATION) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mRotation = a->mRotation;
                 } else if (rate == 1.0f) {
@@ -2084,7 +2084,7 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mRotation = a->mRotation;
             }
-        } else if (b->mFlags & 2) {
+        } else if (b->mFlags & MotionBuffer::FLAG_ROTATION) {
             out->mRotation = b->mRotation;
         } else {
             out->mRotation.x = 0.0f;
@@ -2092,8 +2092,8 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             out->mRotation.z = 0.0f;
             out->mRotation.w = 1.0f;
         }
-        if (a->mFlags & 4) {
-            if (b->mFlags & 4) {
+        if (a->mFlags & MotionBuffer::FLAG_SCALE) {
+            if (b->mFlags & MotionBuffer::FLAG_SCALE) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mScale = a->mScale;
                 } else if (rate == 1.0f) {
@@ -2106,7 +2106,7 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mScale = a->mScale;
             }
-        } else if (b->mFlags & 4) {
+        } else if (b->mFlags & MotionBuffer::FLAG_SCALE) {
             out->mScale = b->mScale;
         } else {
             out->mScale.Set(1.0f, 1.0f, 1.0f);
@@ -2187,17 +2187,17 @@ void Model::UpdateUpperBodyMotion(int step) {
 }
 
 void CompleteMotionBuffer(MotionBuffer* buffer, const NodeChunk* node) {
-    if ((buffer->mFlags & 1) != 1) {
+    if ((buffer->mFlags & MotionBuffer::FLAG_TRANSLATION) != MotionBuffer::FLAG_TRANSLATION) {
         buffer->mTranslation = node->GetTranslation();
-        buffer->mFlags |= 1;
+        buffer->mFlags |= MotionBuffer::FLAG_TRANSLATION;
     }
-    if ((buffer->mFlags & 2) != 2) {
+    if ((buffer->mFlags & MotionBuffer::FLAG_ROTATION) != MotionBuffer::FLAG_ROTATION) {
         buffer->mRotation = RotQuaternion(node->GetRotation());
-        buffer->mFlags |= 2;
+        buffer->mFlags |= MotionBuffer::FLAG_ROTATION;
     }
-    if ((buffer->mFlags & 4) != 4) {
+    if ((buffer->mFlags & MotionBuffer::FLAG_SCALE) != MotionBuffer::FLAG_SCALE) {
         buffer->mScale = node->GetScale();
-        buffer->mFlags |= 4;
+        buffer->mFlags |= MotionBuffer::FLAG_SCALE;
     }
 }
 

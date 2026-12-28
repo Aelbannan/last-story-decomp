@@ -401,7 +401,7 @@ void Em202_01_BSpider::ControlDead() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -507,7 +507,7 @@ void Em202_01_BSpider::StartMoveToPoint() {
     }
     sPointUsed[index] = 1;
     mPointIndex = index;
-    MoveToMovePoint(POINT_IDS[index], 2);
+    MoveToMovePoint(POINT_IDS[index], CharaPointMove::FLAG_EXACT_POINT);
     mActionMode = ACTION_MODE_MOVE_TO_POINT;
     mNeedleChargeFrame = 0;
     mMoveSpeed = 1.0f;

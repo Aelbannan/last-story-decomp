@@ -243,8 +243,10 @@ int ControlKnockdown::Execute() {
             end += start;
             atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
-                                                          mOwner->GetColliMask() | 0x80000000, 0, 0)) {
-                if ((entry.mOwner->GetFlags() & 8) == 8 && mHitGimmick != 0) {
+                                                          mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0)) {
+                if ((entry.mOwner->GetFlags() & atn::ColliBase::FLAG_GIMMICK) == atn::ColliBase::FLAG_GIMMICK &&
+                    mHitGimmick != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
                     if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT && gimmick->IsDamageable() != 0) {
                         gmk::ScriptParam param;
@@ -282,7 +284,9 @@ int ControlKnockdown::Execute() {
             atn::Vector3 end(mOwner->mPosition);
             start.y += 3.0f;
             end.y -= 3.0f;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                              mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                              0,
                                                               0)) {
                 model.SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mStepFrame = 0;
@@ -330,7 +334,8 @@ int ControlKnockdown::Execute() {
             }
             atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
-                                                          mOwner->GetColliMask() | 0x80000000, 0, 0) &&
+                                                          mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0) &&
                 entry.mAttribute != 0) {
                 if ((entry.mAttribute->mId >= 20 && entry.mAttribute->mId <= 21) ||
                     (entry.mAttribute->mId >= 28 && entry.mAttribute->mId <= 29)) {
@@ -373,7 +378,7 @@ boost::function<void()> ControlKnockdown::GetNextFunc() const {
 
 void ControlKnockdown::Cancel() {
     if (mOwner->IsLiving()) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     mOwner->SetMotionMoveFlags(0, 0, 0);
 }
@@ -415,7 +420,7 @@ ControlRevival::ControlRevival(CharaTask* owner, int time) : ControlBase(owner),
 int ControlRevival::Execute() {
     int result = 0;
     if (--mTimer < 0) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mOwner->ClearAiAction(0, 1, 1, 1);
         result = 1;
     }
@@ -430,7 +435,7 @@ boost::function<void()> ControlRevival::GetNextFunc() const {
     return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
-void ControlRevival::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlRevival::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 void ControlRevival::UpdateMotionCallback() {
     mOwner->mModel.mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation.Set(0.0f, 0.0f, 0.0f);
@@ -449,7 +454,7 @@ ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : Contr
 int ControlRevivalSkelton::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mOwner->ClearAiAction(0, 1, 1, 1);
         result = 1;
     }
@@ -460,7 +465,7 @@ boost::function<void()> ControlRevivalSkelton::GetNextFunc() const {
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
-void ControlRevivalSkelton::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlRevivalSkelton::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation) : ControlBase(owner) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_FALL_DEAD;
@@ -497,8 +502,10 @@ int ControlFallDead::Execute() {
         end.y += mOwner->mVelocity.y;
         atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
-                                                          mOwner->GetColliMask() | 0x80000000, 0, 0) &&
-            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A) {
+                                                          mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0) &&
+            (mOwner->mCharaFlags & CharaTask::CHARA_FLAG_SURVIVE_WATER) == CharaTask::CHARA_FLAG_SURVIVE_WATER &&
+            entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A) {
             mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }

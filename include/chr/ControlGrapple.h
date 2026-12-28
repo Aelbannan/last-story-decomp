@@ -26,7 +26,7 @@ public:
     // Only inlined in the game.
     ControlGrapple(CharaTask* owner, CharaTask* heldChara) : ControlBase(owner), mHeldChara(heldChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE);
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);

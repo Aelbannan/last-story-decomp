@@ -244,7 +244,7 @@ int CanSell(const db::Item* item) {
         return 0;
     }
     if (db::IsWeaponItemId(item->mId)) {
-        if ((db::GetWeaponByItemId(item->mId)->mFlags & 2) == 2) {
+        if ((db::GetWeaponByItemId(item->mId)->mFlags & ArmsParam::FLAG_NO_SELL) == ArmsParam::FLAG_NO_SELL) {
             return 0;
         }
         if (item->mId == 100621 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) == 0) {

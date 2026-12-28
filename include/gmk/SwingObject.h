@@ -104,6 +104,8 @@ private:
 // The same is true for the functions, apart from those that the RSO names.
 class SwingObjectInstance {
 public:
+    // Bits of mFlags. Names descriptive.
+    enum { FLAG_NO_SWING = 1, FLAG_NO_EFFECT = 2 };
     SwingObjectInstance(int id, int no, const atn::LocatorNode* locator, int flags);  // 0x803FFD10
 
     int QuerySwing();    // 0x803FFF40, name descriptive: 1 once everything is loaded

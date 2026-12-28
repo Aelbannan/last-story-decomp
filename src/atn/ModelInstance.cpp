@@ -38,7 +38,8 @@ ModelInstance::~ModelInstance() {
 void ModelInstance::AddRender(int drawFlag) {
     const Sphere& sphere = mSphere;
     PushScene(mEntry->mModel);
-    mEntry->mModel.mAttributes &= 0x42030;
+    mEntry->mModel.mAttributes &= (ModelBase::ATTRIBUTE_10 | ModelBase::ATTRIBUTE_20 | ModelBase::ATTRIBUTE_2000 |
+                                   ModelBase::ATTRIBUTE_40000);
     mEntry->mModel.SetAttribute(mAttributes);
 
     mFlag.mInView = 1;

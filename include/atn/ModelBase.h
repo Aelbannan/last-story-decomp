@@ -50,6 +50,11 @@ inline bool HasFlag(unsigned int flags, unsigned int flag) {
 // LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
 class TextureProjectEffect {
 public:
+    // Bits of mFlags. Names descriptive.
+    enum {
+        FLAG_REPLACE_COLOR = 1,  // the texture takes the place of the color
+        FLAG_ALPHA_TEST = 2
+    };
     TextureProjectEffect() : mFlags(0) {}
 
     int mFlags;      // +0x00, 1: the texture takes the place of the color, 2: alpha test
@@ -86,9 +91,9 @@ public:
         ATTRIBUTE_10000 = 0x10000,
         ATTRIBUTE_20000 = 0x20000,
         ATTRIBUTE_40000 = 0x40000,
-        ATTRIBUTE_80000 = 0x80000,
-        ATTRIBUTE_100000 = 0x100000,
-        ATTRIBUTE_200000 = 0x200000,
+        ATTRIBUTE_TEXTURE_PROJECT = 0x80000,
+        ATTRIBUTE_CLOUD_MAP = 0x100000,
+        ATTRIBUTE_NO_CLOUD_MAP = 0x200000,
         ATTRIBUTE_400000 = 0x400000,
         ATTRIBUTE_800000 = 0x800000,
         ATTRIBUTE_1000000 = 0x1000000,

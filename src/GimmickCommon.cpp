@@ -423,11 +423,11 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
         } else if (strcmp(cell, "SHADOW_CASTER_OFF") == 0) {
             model->ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         } else if (strcmp(cell, "SHADOW_RECEIVER") == 0) {
-            model->SetAttribute(8);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(cell, "SHADOW_RECEIVER_OFF") == 0) {
             model->ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(cell, "CLOUDMAP") == 0) {
-            model->SetAttribute(0x100000);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_CLOUD_MAP);
         }
         cell = csv->GetNextCell();
     }

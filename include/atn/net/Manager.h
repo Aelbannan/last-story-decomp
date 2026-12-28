@@ -285,6 +285,10 @@ public:
 
     // Condition for the search of a session, sizeof 0x24. The name is descriptive.
     struct SessionKey {
+        // Bit of mFlags. The name is descriptive.
+        enum {
+            FLAG_NO_SEARCH = 1  // not part of the search
+        };
         SessionKey() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
         SessionKey(const char* key, int number, int flags)  // inlined in 0x804DB478
             : mKey(key), mType(2), mNumber(number), mFlags(flags) {}

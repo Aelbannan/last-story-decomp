@@ -14,6 +14,23 @@ namespace gs {
 // GameScene::GetEnemySetPointList(): GameScene +0x88, from which 0x803C0C2C makes the enemies.
 // The names of the members are descriptive, unless a comment says something else.
 struct NpcSetPoint : public BaseLocation {
+    // Bits of mFlags, also of CharaTask::mPointFlags. Names descriptive, from the uses in CharaTask and GameScene. The
+    // bits 0x40, 0x400 and 0x2000 are not clear.
+    enum {
+        FLAG_NO_PUSH = 1,             // others do not push it away
+        FLAG_FALL_DEAD = 2,           // a hit makes it fall to its death (CharaTask::StartFallDead)
+        FLAG_LOOK = 4,                // looks at its target also without an AI
+        FLAG_NO_SHADOW = 8,
+        FLAG_REVIVABLE = 0x20,        // CharaTask::mIsRevivable
+        FLAG_NO_TEXTURES = 0x80,      // begins without its textures
+        FLAG_MOTION_MOVE = 0x100,     // CharaTask::SetMotionMoveFlags
+        FLAG_KEEP_AI = 0x200,         // the AI does not change with the hate
+        FLAG_ALL_CONDITIONS = 0x800,  // all conditions of the pages count, not only the chapter
+        FLAG_ATTRACT_FAR = 0x1000,    // its hate is attracted from any distance
+        FLAG_COLLI_AT_HIPS = 0x4000,  // the collision object follows the hips
+        FLAG_HEAVY = 0x8000,          // a friend that is hard to push
+        FLAG_NO_SLIP = 0x10000
+    };
     int mNumber;                     // +0x10, number in the file
     float mRotationY;                // +0x14
     int mUnk18;                      // +0x18, never read

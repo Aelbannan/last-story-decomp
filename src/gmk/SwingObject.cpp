@@ -338,7 +338,7 @@ int SwingObjectInstance::QuerySwing() {
         }
         mLoadStep = 2;
         mInstance.SetMatrix(mInstance.mMtx);
-        if ((mFlags & 1) != 1 || (mFlags & 2) != 2) {
+        if ((mFlags & FLAG_NO_SWING) != FLAG_NO_SWING || (mFlags & FLAG_NO_EFFECT) != FLAG_NO_EFFECT) {
             int nodeNum = mInstance.mEntry->mModel.GetChunk()->mNodeCount;
             mMatrices.reset(new (MEMORY_TAG_6, "", "", 0) atn::Matrix3x4[nodeNum]);
             mNodeMatrix0 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[0], 0);
@@ -346,7 +346,7 @@ int SwingObjectInstance::QuerySwing() {
             mNodeMatrix2 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[2], 0);
             mInstance.mNodeMtx = mMatrices.get();
         }
-        if ((mFlags & 2) != 2) {
+        if ((mFlags & FLAG_NO_EFFECT) != FLAG_NO_EFFECT) {
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,

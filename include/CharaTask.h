@@ -86,6 +86,23 @@ class Cannonball;
 // BattleCharaTask.cpp).
 class CharaTask : public atn::Task {
 public:
+    // Bits of mSkillEffectFlags, BufferedSkill::mFlags and the result of GetSkillBuffFlags: what the skills do that
+    // work on the character. Names descriptive. SkillEffectManager has one group of effects for each.
+    enum {
+        SKILL_EFFECT_HEAL = 1,
+        SKILL_EFFECT_ENEMY_CIRCLE = 2,
+        SKILL_EFFECT_SUPPORT = 4,
+        SKILL_EFFECT_ATTACK_UP = 8,
+        SKILL_EFFECT_HASTE = 0x10,
+        SKILL_EFFECT_ATTRIBUTE_0 = 0x20,        // the weapon has the element of a circle
+        SKILL_EFFECT_ATTRIBUTE_1 = 0x40,
+        SKILL_EFFECT_OWN_AURA = 0x80,           // db::Skill::FLAG_AURA of the character itself
+        SKILL_EFFECT_AURA = 0x100,              // the same of another character
+        SKILL_EFFECT_ATTRIBUTE_4 = 0x200,
+        SKILL_EFFECT_ATTRIBUTE_3 = 0x400,
+        SKILL_EFFECT_REFLECT_SHOTS = 0x800,
+        SKILL_EFFECT_STRONG_ATTRIBUTE = 0x1000
+    };
     // Bits of mCharaFlags. Names descriptive except for "invincible", a debug label. The other bits are not clear.
     enum {
         CHARA_FLAG_ABOVE_ZERO = 0x2,             // does not go below the height 0
@@ -96,6 +113,7 @@ public:
         CHARA_FLAG_STEEP = 0x80,                 // the ground is steep, the character is slower
         CHARA_FLAG_EDGE = 0x100,                 // at an edge, StartOttotto or StartFallDead follows
         CHARA_FLAG_PASS_WALLS = 0x200,           // moves without a test for walls
+        CHARA_FLAG_SURVIVE_WATER = 0x400,        // a fall into water does not defeat it
         CHARA_FLAG_UNTARGETABLE = 0x2000,
         CHARA_FLAG_ONE_MOTION_SET = 0x4000,      // mMotionSetEx is not loaded
         CHARA_FLAG_EXPLOSION_A = 0x20000,        // has touched something that explodes: skill 2014
@@ -122,6 +140,13 @@ public:
     };
 
     struct DamageSphere {
+        // Bits of mFlags. Names descriptive, from IsGuardSphere in BattleTask.cpp.
+        enum {
+            FLAG_NO_ATTACK = 1,     // attacks do not hit it
+            FLAG_NO_MAGIC = 2,      // magic does not hit it
+            FLAG_NO_SKILL_203 = 4,  // the skill 203 does not hit it
+            FLAG_NO_TARGET = 8      // nobody aims at it
+        };
         DamageSphere() : mFlags(0), mPosition(atn::Vector3(0.0f, 0.0f, 0.0f)), mRadius(5.0f) {}
 
         atn::Sphere GetSphere() const {
@@ -1022,7 +1047,9 @@ public:
 
     // The same check as IsLiving, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
     // descriptive.
-    bool IsTaskActive() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
+    bool IsTaskActive() const {
+        return (mFlags & TASK_FLAG_FREEZE) != TASK_FLAG_FREEZE && (mFlags & TASK_FLAG_PAUSE) != TASK_FLAG_PAUSE;
+    }
     bool IsActiveChara() const { return IsTaskActive() && !IsDead() && !IsReviving(); }
 
     // The members are public because code outside the class hierarchy (the chr controls,

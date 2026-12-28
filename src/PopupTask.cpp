@@ -266,7 +266,7 @@ void PopupTask::Draw() {
         unsigned int color;
         int value;
         unsigned int alpha = 0xFF000000;
-        if ((text->mFlags & 0x40000) == 0x40000) {
+        if ((text->mFlags & AttackInfo::FLAG_POPUP_ON_SCREEN) == AttackInfo::FLAG_POPUP_ON_SCREEN) {
             // The text stays inside a circle around the middle of the screen.
             atn::Vector3 center(atn::GraphicsDevice::instance_->GetWidth() * 0.5f,
                                 atn::GraphicsDevice::instance_->GetHeight() * 0.5f, 0.0f);
@@ -293,7 +293,7 @@ void PopupTask::Draw() {
         switch (text->mType) {
         case 0:
         case 1:
-            if ((text->mFlags & 8) != 8) {
+            if ((text->mFlags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
                 float fade = 1.0f;
                 if (text->mFrame < 10.0f) {
                     fade = text->mFrame / 10.0f;
@@ -602,7 +602,7 @@ void PopupTask::Draw() {
             y -= 20.0f;
         }
 
-        if ((text->mFlags & 0x400) == 0x400) {
+        if ((text->mFlags & AttackInfo::FLAG_DIVING) == AttackInfo::FLAG_DIVING) {
             wcscpy(buffer, gGameTextList->GetText(53));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
@@ -614,13 +614,16 @@ void PopupTask::Draw() {
                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
         }
 
-        if ((text->mFlags & 1) != 1 && ((text->mFlags & 8) == 8 || (text->mFlags & 0x8000) == 0x8000 ||
-                                        (text->mFlags & 0x40000000) == 0x40000000 || (text->mFlags & 0x100) == 0x100)) {
-            if ((text->mFlags & 0x8000) == 0x8000) {
+        if ((text->mFlags & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN &&
+            ((text->mFlags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
+             (text->mFlags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE ||
+                                        (text->mFlags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD ||
+                                        (text->mFlags & AttackInfo::FLAG_PROTECTED) == AttackInfo::FLAG_PROTECTED)) {
+            if ((text->mFlags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
                 wcscpy(buffer, gGameTextList->GetText(57));
-            } else if ((text->mFlags & 0x40000000) == 0x40000000) {
+            } else if ((text->mFlags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
                 wcscpy(buffer, gGameTextList->GetText(65));
-            } else if ((text->mFlags & 0x100) == 0x100) {
+            } else if ((text->mFlags & AttackInfo::FLAG_PROTECTED) == AttackInfo::FLAG_PROTECTED) {
                 wcscpy(buffer, gGameTextList->GetText(66));
             } else {
                 wcscpy(buffer, gGameTextList->GetText(55));
@@ -653,7 +656,7 @@ void PopupTask::Draw() {
                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
         }
 
-        if ((text->mFlags & 0x200000) == 0x200000) {
+        if ((text->mFlags & AttackInfo::FLAG_GUARD_BREAK) == AttackInfo::FLAG_GUARD_BREAK) {
             wcscpy(buffer, gGameTextList->GetText(59));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
@@ -725,7 +728,8 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         case 0:
             param.mEndFrame = 30.0f;
             if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND)) {
-                if ((flags & 8) == 8 || (flags & 0x40000000) == 0x40000000) {
+                if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
+                    (flags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
                     param.mDamage = GetLayout(mDamage[9]);
                 } else {
                     param.mDamage = GetLayout(mDamage[8]);
@@ -752,7 +756,8 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
                     break;
                 }
             } else {
-                if ((flags & 8) == 8 || (flags & 0x40000000) == 0x40000000) {
+                if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
+                    (flags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
                     param.mDamage = GetLayout(mDamage[1]);
                 } else {
                     param.mDamage = GetLayout(mDamage[0]);
@@ -803,15 +808,15 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
                 sound.SetPitch(pitch, 0);
             }
         }
-        if ((flags & 0x200) == 0x200) {
+        if ((flags & AttackInfo::FLAG_STOLEN) == AttackInfo::FLAG_STOLEN) {
             param.mSkill = GetSkillLayout(2, attacker, target);
-        } else if ((flags & 0x2000000) == 0x2000000) {
+        } else if ((flags & AttackInfo::FLAG_WEAPON_SP) == AttackInfo::FLAG_WEAPON_SP) {
             param.mSkill = GetSkillLayout(0, attacker, target);
         }
-        if ((flags & 0x80000000) == 0x80000000) {
+        if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
             param.mHeadshot = GetSkillLayout(1, attacker, target);
         }
-        if ((flags & 0x80) == 0x80) {
+        if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
         if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 && elementColor >= 0) {

@@ -71,12 +71,14 @@ struct AttackInfo {
     // Names descriptive from the damage formula and from the places that set them; the other bits are not clear.
     enum {
         FLAG_HIDDEN = 0x1,                  // the target hides behind something
+        FLAG_BARRIER_BROKEN = 0x2,          // the hit has ended the barrier of the target
         FLAG_STRONG_ATTRIBUTE = 0x4,        // with a weapon attribute: 1.2 times the damage in place of 1.1
         FLAG_GUARDED = 0x8,
         FLAG_BACK = 0x10,                   // from behind
         FLAG_AVOIDED = 0x20,                // no damage and no condition
         FLAG_SURROUNDED = 0x40,
         FLAG_CRITICAL = 0x80,
+        FLAG_PROTECTED = 0x100,             // a skill or a barrier protects the target
         FLAG_STOLEN = 0x200,                // the hit has stolen an item
         FLAG_DIVING = 0x400,                // the target dives
         FLAG_NO_DEFENSE = 0x800,            // the defense does not count
@@ -84,6 +86,8 @@ struct AttackInfo {
         FLAG_GUARD_COUNTER = 0x2000,        // guarded at the right moment: no damage and a counter
         FLAG_NO_DAMAGE = 0x8000,
         FLAG_FORCE = 0x10000,               // CharaParamBase::FLAG_NO_..._DAMAGE do not count
+        FLAG_DAMAGE_UP = 0x20000,           // 1.5 times the damage, CharaTask::mCircleDamageUp
+        FLAG_POPUP_ON_SCREEN = 0x40000,     // the text of the hit does not leave the screen
         FLAG_MAGIC_GUARD = 0x80000,         // guard against magic, with another rate
         FLAG_NO_ATTRIBUTE = 0x100000,
         FLAG_GUARD_BREAK = 0x200000,        // the hit has ended the guard (COND_GUARD_BREAK)
@@ -93,6 +97,9 @@ struct AttackInfo {
         FLAG_WEAPON_SP = 0x2000000,         // a special property of the weapon was used
         FLAG_ATTRIBUTE_4 = 0x4000000,
         FLAG_ATTRIBUTE_3 = 0x8000000,
+        FLAG_REMOTE = 0x10000000,           // the hit comes from another console
+        FLAG_NO_EFFECT = 0x20000000,        // BattleTask::PlayExplosion plays no effect
+        FLAG_SHIELD = 0x40000000,           // the shield of the target has taken the hit
         FLAG_HEAD_SHOT = 0x80000000         // Config::PlayerConfig::mHeadShootDamage
     };
 

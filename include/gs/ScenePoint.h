@@ -173,6 +173,10 @@ struct AttentionPoint : public BaseLocation {
 
 // Box that changes the area or the camera of the map, section "CameraBox". sizeof 0x58.
 struct CameraBox : public BaseLocation {
+    // Bit of mFlags. The name is descriptive.
+    enum {
+        FLAG_DEPTH_OF_FIELD = 1  // the box has its own
+    };
     int mNumber;                      // +0x10, number in the file
     float mRotationY;                 // +0x14
     atn::Vector3 mSize;               // +0x18, half of the size

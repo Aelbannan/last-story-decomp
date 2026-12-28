@@ -186,14 +186,16 @@ BattleTask* BattleTask::instance_;
 static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     bool result = false;
     if (skill->mId == 203) {
-        if ((flags & 4) == 4) {
+        if ((flags & CharaTask::DamageSphere::FLAG_NO_SKILL_203) == CharaTask::DamageSphere::FLAG_NO_SKILL_203) {
             result = true;
         }
     } else {
-        if (skill->mType == db::Skill::TYPE_MAGIC && (flags & 2) == 2) {
+        if (skill->mType == db::Skill::TYPE_MAGIC &&
+            (flags & CharaTask::DamageSphere::FLAG_NO_MAGIC) == CharaTask::DamageSphere::FLAG_NO_MAGIC) {
             result = true;
         }
-        if (skill->mType == db::Skill::TYPE_ATTACK && (flags & 1) == 1) {
+        if (skill->mType == db::Skill::TYPE_ATTACK &&
+            (flags & CharaTask::DamageSphere::FLAG_NO_ATTACK) == CharaTask::DamageSphere::FLAG_NO_ATTACK) {
             result = true;
         }
     }
@@ -268,7 +270,7 @@ static inline atn::Vector3 GetDamagePosition(CharaTask* chara, int no) {
 // Force of a hit on a character with the effect 0x400000. Inlined in 0x800FC410, 0x800FCD24 and 0x800FDB20;
 // descriptive name.
 static inline int GetReducedPower(const CharaTask* attacker, const CharaTask* target, int power) {
-    if (attacker != 0 && target != 0 && target->HasBufferedSkill(0, 0x400000)) {
+    if (attacker != 0 && target != 0 && target->HasBufferedSkill(0, db::Skill::FLAG_REFLECT_SHOTS)) {
         if (power <= 4) {
             power = MAX(power - 2, 0);
         } else {
@@ -1332,7 +1334,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     HateLine& line = mHateLine[index];
     bool changed = false;
     int type = 0;
-    line.mFlags |= 1;
+    line.mFlags |= HateLine::FLAG_SHOWN;
     if (mUnk389C0 != 0 || (target->IsPlayer() && target->GetAttractHate()) || MP::Manager2::Instance() != 0) {
         type = 1;
     } else if (PlayerManager::Order()->GetLeader()->GetAttractHate()) {
@@ -1351,9 +1353,9 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         atn::EffectManager::GetInstance()->GroupClear(&line, 0, 0);
         atn::EffectManager::GetInstance()->SetDisableCallback(0);
         line.mGrowTime = 12;
-        line.mFlags &= ~0x10;
+        line.mFlags &= ~HateLine::FLAG_ATTACK;
     } else if (chara->IsAboutToAttack()) {
-        if ((line.mFlags & 0x10) != 0x10) {
+        if ((line.mFlags & HateLine::FLAG_ATTACK) != HateLine::FLAG_ATTACK) {
             atn::EffectManager::GetInstance()->SetDisableCallback(1);
             atn::EffectManager::GetInstance()->SetGroup(&line, 0);
             atn::EffectManager::GetInstance()->PlayEx(&mHateLineAttackEff.mLineEff, -1, 5, &line.mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
@@ -1365,9 +1367,9 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
             }
             atn::EffectManager::GetInstance()->SetDisableCallback(0);
         }
-        line.mFlags |= 0x10;
+        line.mFlags |= HateLine::FLAG_ATTACK;
     } else {
-        line.mFlags &= ~0x10;
+        line.mFlags &= ~HateLine::FLAG_ATTACK;
     }
 
     atn::Vector3 start = chara->GetHateLinePosition();
@@ -1875,7 +1877,7 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
             atn::SoundManager::instance_->mRefuseSilent = 1;
         }
     }
-    if ((flags & 0x20000000) != 0x20000000) {
+    if ((flags & AttackInfo::FLAG_NO_EFFECT) != AttackInfo::FLAG_NO_EFFECT) {
         const db::Skill* effectSkill = useOwnSkill != 0 ? skill : db::GetSkill(skill->mEffect.mSubSkillId);
         if (effectSkill != 0 && effectSkill->mId != 0) {
             SkillEffectManager::instance_->Play(effectSkill, attacker, 0, position, rotation, scale,
@@ -2207,7 +2209,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
         power = MAX(power - 1, 1);
     }
     power = GetReducedPower(attacker, target, power);
-    if (skill != 0 && (skill->mFlags & 0x400000) == 0x400000) {
+    if (skill != 0 && (skill->mFlags & db::Skill::FLAG_REFLECT_SHOTS) == db::Skill::FLAG_REFLECT_SHOTS) {
         power = skill->mEffect.mPower;
     }
     mAttackInfo.mAttackPowerRate = attacker->mAttackPowerRate;
@@ -2238,7 +2240,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
         Battle::ApplyResult damage;
         damage.mAmount = 0;
         damage.mKind = Battle::ApplyResult::KIND_HIT;
-        PopupDamage(damage, position, attacker, target, 0x108, 0);
+        PopupDamage(damage, position, attacker, target, AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_PROTECTED, 0);
         return;
     }
     mAttackInfo.Clear();
@@ -2296,7 +2298,7 @@ int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::
     mAttackInfo.mSkill = skill;
     mAttackInfo.mFlags = 0;
     if (flag != 0) {
-        mAttackInfo.mFlags |= 0x40000;
+        mAttackInfo.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
     if (attacker != 0) {
@@ -2333,7 +2335,7 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
         Battle::ApplyResult damage;
         damage.mAmount = 0;
         damage.mKind = Battle::ApplyResult::KIND_HIT;
-        PopupDamage(damage, position, attacker, target, 0x108, 0);
+        PopupDamage(damage, position, attacker, target, AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_PROTECTED, 0);
         return 4;
     }
     mAttackInfo.Clear();
@@ -2412,8 +2414,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         }
     }
     if (target->HasBufferedSkill(20320, 0)) {
-        info.mFlags |= 0x100;
-        info.mResultFlags |= 0x100;
+        info.mFlags |= AttackInfo::FLAG_PROTECTED;
+        info.mResultFlags |= AttackInfo::FLAG_PROTECTED;
     }
     if (skill->mId >= 506 && skill->mId <= 508) {
         info.mFlags &= ~AttackInfo::FLAG_HEAD_SHOT;
@@ -2429,9 +2431,10 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             if (treasureId > 0) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mIsStolen) {
-                    unsigned int flags = 0x51;
+                    unsigned int flags = db::TreasureBoxParam::FLAG_ALWAYS | db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0 |
+                                         db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6;
                     if (target->IsBoss() == 1) {
-                        flags |= 0x20;
+                        flags |= db::TreasureBoxParam::FLAG_NO_WEAPON;
                     }
                     int index = CalcTreasureBoxPatternIndex(treasureId, flags);
                     if (index >= 0) {
@@ -2471,19 +2474,19 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if (attacker != 0 &&
         ((skill->mType == db::Skill::TYPE_ATTACK && info.mKind == AttackInfo::KIND_ATTACK) || IsWeaponSkill(skill))) {
         unsigned int flags = attacker->GetBufferedSkillFlags();
-        if ((flags & 0x20) == 0x20) {
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_0) == CharaTask::SKILL_EFFECT_ATTRIBUTE_0) {
             info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_0;
         }
-        if ((flags & 0x40) == 0x40) {
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_1) == CharaTask::SKILL_EFFECT_ATTRIBUTE_1) {
             info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_1;
         }
-        if ((flags & 0x200) == 0x200) {
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_4) == CharaTask::SKILL_EFFECT_ATTRIBUTE_4) {
             info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_4;
         }
-        if ((flags & 0x400) == 0x400) {
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_3) == CharaTask::SKILL_EFFECT_ATTRIBUTE_3) {
             info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_3;
         }
-        if ((flags & 0x1000) == 0x1000) {
+        if ((flags & CharaTask::SKILL_EFFECT_STRONG_ATTRIBUTE) == CharaTask::SKILL_EFFECT_STRONG_ATTRIBUTE) {
             info.mFlags |= AttackInfo::FLAG_STRONG_ATTRIBUTE;
         }
         info.mResultFlags |= info.mFlags & (AttackInfo::FLAG_STRONG_ATTRIBUTE | AttackInfo::FLAG_ATTRIBUTE_0 |
@@ -2531,10 +2534,10 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     if ((attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) ||
         (target != 0 && target->mType == CharaTask::TYPE_PLAYER)) {
-        info.mFlags |= 0x40000;
+        info.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
     if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
-        info.mFlags |= 0x40000;
+        info.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
     if (attacker != 0 && attacker->mStatus.FindWeaponSP(64) != 0) {
         info.mFlags |= AttackInfo::FLAG_NO_DAMAGE;
@@ -2887,7 +2890,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
     float limit = cos(0.5f * theta);
     float nearest = 1e16f;
     CharaTask* result = 0;
-    bool isNear = chara->HasBufferedSkill(0, 0x440000);
+    bool isNear = chara->HasBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
     atn::Vector3 position = chara->mPosition;
@@ -2925,7 +2928,8 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
             range *= 0.5f;
         }
         for (unsigned int j = 0; j < target->mDamageSpheres.size(); j++) {
-            if ((target->mDamageSpheres[j].mFlags & 8) == 8) {
+            if ((target->mDamageSpheres[j].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
+                CharaTask::DamageSphere::FLAG_NO_TARGET) {
                 continue;
             }
             atn::Vector3 diff = target->mDamageSpheres[j].mPosition - position;
@@ -3005,7 +3009,8 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
     for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
-        if ((target->mDamageSpheres[i].mFlags & 8) == 8) {
+        if ((target->mDamageSpheres[i].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
+            CharaTask::DamageSphere::FLAG_NO_TARGET) {
             continue;
         }
         atn::Vector3 diff = target->mDamageSpheres[i].mPosition - position;
@@ -3311,7 +3316,7 @@ void BattleTask::PlayAttackHitEff(const AttackInfo& info) {
     if (info.mKind == AttackInfo::KIND_ATTACK) {
         enable = true;
     } else if (info.mKind == AttackInfo::KIND_EXPLOSION && info.mSkill != 0 &&
-               (info.mSkill->mFlags & 0x8000000) == 0x8000000) {
+               (info.mSkill->mFlags & db::Skill::FLAG_EXPLOSION_HIT_EFFECT) == db::Skill::FLAG_EXPLOSION_HIT_EFFECT) {
         enable = true;
     }
     if (!enable) {
@@ -3503,9 +3508,9 @@ void BattleTask::SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick) {
     mReticleOnGimmick = gimmick;
     mReticleOnEnemy = enemy;
     if (colli != 0) {
-        if ((colli->GetFlags() & 2) == 2) {
+        if ((colli->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
             mReticleChara = colli->GetOwner();
-        } else if ((colli->GetFlags() & 8) == 8) {
+        } else if ((colli->GetFlags() & atn::ColliBase::FLAG_GIMMICK) == atn::ColliBase::FLAG_GIMMICK) {
             mReticleGimmick = colli->GetOwner();
         }
     }
@@ -3866,7 +3871,8 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
     if (checkRate && mHate[targetIndex].mHatedRate <= 0.0f) {
         return false;
     }
-    if (target->mAIData.mBattleMode <= 0 || (target->mAIData.mActionFlag & 1) == 1) {
+    if (target->mAIData.mBattleMode <= 0 ||
+        (target->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_NO_TARGET) == CharaAIData::ACTION_FLAG_NO_TARGET) {
         return false;
     }
     if (target->mAIData.mPick.HasState() && !target->mAIData.mPick.fn_8011D21C()) {
@@ -4018,7 +4024,8 @@ void BattleTask::UpdateHate() {
                         if (hate.mChara != 0 &&
                             (hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE) {
                             if (hate.mDistance[j] < mHateAttRange || hate.mChara->mAIData.mTarget == target ||
-                                (hate.mChara->mPointFlags & 0x1000) == 0x1000 || GameTask::instance_->GetGlobalFlag(10) > 0) {
+                                (hate.mChara->mPointFlags & gs::NpcSetPoint::FLAG_ATTRACT_FAR) ==
+                                gs::NpcSetPoint::FLAG_ATTRACT_FAR || GameTask::instance_->GetGlobalFlag(10) > 0) {
                                 attracted = target;
                             }
                         } else {
@@ -4257,7 +4264,8 @@ void BattleTask::UpdateHateLines(int a) {
     }
     for (unsigned int i = 0; i < CHARA_MAX; i++) {
         HateLine& line = mHateLine[i];
-        if ((line.mFlags & 2) == 2 && (line.mFlags & 1) != 1) {
+        if ((line.mFlags & HateLine::FLAG_WAS_SHOWN) == HateLine::FLAG_WAS_SHOWN &&
+            (line.mFlags & HateLine::FLAG_SHOWN) != HateLine::FLAG_SHOWN) {
             atn::EffectManager::instance_->mDisableCallback = 1;
             atn::EffectManager::instance_->GroupClear(&line, 0, 0);
             atn::EffectManager::instance_->mDisableCallback = 0;
@@ -4991,8 +4999,8 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER && type != 1) {
         g = 0;
     }
-    if ((flags & 0x200000) == 0x200000) {
-        flags &= ~8;
+    if ((flags & AttackInfo::FLAG_GUARD_BREAK) == AttackInfo::FLAG_GUARD_BREAK) {
+        flags &= ~AttackInfo::FLAG_GUARDED;
         if (target != 0 && target->mType == CharaTask::TYPE_PLAYER) {
             g = 0;
         }
@@ -5214,7 +5222,7 @@ void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
         atn::swprintf(text, format, chara->mIdTable->mName, name);
     }
     if (text[0] != 0) {
-        LogMessageTask::instance_->AddMessage(text, 0xFFCCCCCC, 2, 0);
+        LogMessageTask::instance_->AddMessage(text, 0xFFCCCCCC, LogMessageTask::LogMessage::FLAG_NO_REPEAT, 0);
     }
 }
 
@@ -5411,7 +5419,7 @@ void BattleTask::UpdateEnemyNotice() {
 // 0x8010A308
 void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius) {
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && entry.mAttribute != 0 &&
+    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) && entry.mAttribute != 0 &&
         entry.mAttribute->mId == 27) {
         enum { SMALL, LARGE, WATER } type;
         if (radius < 6.0f) {
@@ -5685,7 +5693,8 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     if (status->FindBuffSP(63) != 0 && (kind == 0 || fn_8010D770(skill))) {
         status->AddSP(*status->FindBuffSP(63)->mSP);
     }
-    if (status->FindBuffSP(66) != 0 && skill != 0 && (skill->mFlags & 0x2000000) == 0x2000000) {
+    if (status->FindBuffSP(66) != 0 && skill != 0 &&
+        (skill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
         status->AddSP(*status->FindBuffSP(66)->mSP);
     }
     if (targetStatus->FindBuffSP(64) != 0) {
@@ -5806,7 +5815,8 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
         if (sp.mType == 60) {
             enable = false;
         }
-        if (sp.mType == 66 && (info.mSkill == 0 || (info.mSkill->mFlags & 0x2000000) != 0x2000000)) {
+        if (sp.mType == 66 &&
+            (info.mSkill == 0 || (info.mSkill->mFlags & db::Skill::FLAG_DIFFUSION) != db::Skill::FLAG_DIFFUSION)) {
             enable = false;
         }
         if (sp.mCondition == 26) {

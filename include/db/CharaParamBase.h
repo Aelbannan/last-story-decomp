@@ -48,20 +48,26 @@ public:
         : mLv(1), mLevelAdd(0), mUnk80(0), mMaxHP(0), mMaxMP(0),
           mHPRecovery(0.0f), mMPRecovery(0.0f), mAgi(0), mMaxLife(0), mFlags(0) {}
 
-    // Bits of mFlags (column of the character table), names descriptive from the uses. The other bits are not clear.
+    // Bits of mFlags (column 「特殊フラグ」 of chara_param.csv), names descriptive from the uses. The others are not clear.
     enum {
         FLAG_NO_GRAVITY = 0x1,           // does not fall
         FLAG_NO_KYORO = 0x2,             // does not look around (CharaTask::IsEnableKyoro)
+        FLAG_NO_COUNTER = 0x4,           // a guard against its attack does not become a counter
         FLAG_NO_OTTOTTO = 0x8,           // does not sway at an edge (CharaTask::StartOttotto)
         FLAG_NO_GUARD_MOTION = 0x10,     // no reaction when it guards or avoids
         FLAG_NO_FALL = 0x20,             // does not start to fall without a floor
         FLAG_CEILING = 0x40,             // hangs from the ceiling: everything upside down
+        FLAG_NO_SWAP = 0x80,             // CharaTask::CanSwap refuses it
+        FLAG_HIT_IN_MAGIC = 0x100,       // attacks also hit it during CTRL_SUB_MAGIC (CharaTask::IsIgnoreHit)
         FLAG_NO_WATER_EFFECT = 0x200,    // no effects of steps in water
         FLAG_NO_PHYSICAL_DAMAGE = 0x400,
         FLAG_NO_MAGIC_DAMAGE = 0x800,
+        FLAG_NO_ATTACK_SETUP = 0x1000,   // no ACTION_MODE_ATTACK_SETUP
+        FLAG_BATTLE_RESULT = 0x4000,     // BattleCharaTask::NotifyDefeat gives it to BattleResult
         FLAG_POISON_ATTACKER = 0x8000,   // who hits it gets COND_WEAK_POISON
         FLAG_NO_SILENCE = 0x10000,       // immune to COND_SILENCE
-        FLAG_BOSS_LEVEL = 0x20000        // level like that of a boss
+        FLAG_BOSS_LEVEL = 0x20000,       // level like that of a boss
+        FLAG_RESIST_CIRCLE = 0x40000     // the circles of the enemies take hardly any HP
     };
 
     // Weak function in the game, name descriptive.

@@ -15,6 +15,15 @@
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78. The names of the members are
 // descriptive.
 struct ArmsParam : public ParamCommon {
+    // Bit of mFlags, column 「フラグ」 of weapon_param.csv. The name is descriptive, from CanSell.
+    enum { FLAG_NO_SELL = 2 };
+    // Bits of mUserFlags for weapons: who can equip it (CanEquipWeapon). The last seven have their names from the texts
+    // of LoadWeaponParam; the first five are the letters of the text for several users, their names are descriptive.
+    enum {
+        USER_GROUP_ELZA_QUARK = 1, USER_GROUP_KANAN_YURIS = 2, USER_GROUP_MANAMIA = 4, USER_GROUP_JACKAL = 8,
+        USER_GROUP_SEIREN = 0x10, USER_ELZA = 0x8000, USER_YURIS = 0x10000, USER_KANAN = 0x20000, USER_QUARK = 0x40000,
+        USER_SEIREN = 0x80000, USER_MANAMIA = 0x100000, USER_JACKAL = 0x200000
+    };
     // Values of mCategory, also of Arms::mCategory. Names descriptive, from HasSwordArms and HasCrossbow.
     enum {
         CATEGORY_SWORD = 0,     // "ws"

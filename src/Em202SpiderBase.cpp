@@ -105,14 +105,14 @@ inline void Em202SpiderBase::StartJump(const atn::Vector3& position, const atn::
     float gravity = -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mAppearSpeed.y -= 0.5f * (mAppearJumpTime * gravity);
     mTimer = 0;
-    mColliCapsule.ClearFlags(1);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 
 inline void Em202SpiderBase::UpdateJump() {
     mTimer++;
     if (mTimer >= mAppearJumpTime) {
         StartWait();
-        mColliCapsule.SetFlags(1);
+        mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
         atn::Vector3 prevPosition(mPosition);  // not used
         mPosition += mAppearSpeed;
@@ -450,7 +450,7 @@ void Em202SpiderBase::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             if (distance < GetTackleDistance()) {
                 SetControlMode(CONTROL_MODE_ACTION);
                 if (!StartTurn(mTarget, 11)) {
@@ -662,7 +662,7 @@ void Em202SpiderBase::UpdateEscape() {
 void Em202SpiderBase::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 29) {
@@ -800,7 +800,7 @@ void Em202SpiderBase::StartEscape(CharaTask* target) {
         }
     }
     if (mEscapePoint != 0) {
-        MoveToWarpPoint(id, 8);
+        MoveToWarpPoint(id, CharaPointMove::FLAG_ANY_ROTATION);
     } else {
         StartWait();
     }

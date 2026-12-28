@@ -45,7 +45,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mPullSpeedMax = 0.8f;
-    mColliMask = 0x40000000;
+    mColliMask = atn::ColliList::QUERY_ONLY_CHARA;
     Event::String path("database/chara/special/");
     Event::String name("db_em202_02_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -481,7 +481,7 @@ void Em202ForestSpider::UpdateIdle() {
 void Em202ForestSpider::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
-        mColliCapsule.ClearFlags(1);
+        mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         if (mDeadTime > 0) {
             mDeadTime--;
         } else {
@@ -886,7 +886,7 @@ void Em202ForestSpider::StartMoveReinforce() {
     ResetAction();
     mActionMode = ACTION_MODE_MOVE_REINFORCE;
     mIsReinforceMove = 1;
-    MoveToWarpPoint(mReinforceCenter, 2);
+    MoveToWarpPoint(mReinforceCenter, CharaPointMove::FLAG_EXACT_POINT);
 }
 
 void Em202ForestSpider::StartMoveThread() {
@@ -895,7 +895,7 @@ void Em202ForestSpider::StartMoveThread() {
     mIsReinforceMove = 1;
     mGoalPoint = FindThreadPoint();
     if (mGoalPoint != 0) {
-        MoveToWarpPoint(mGoalPoint->mId, 2);
+        MoveToWarpPoint(mGoalPoint->mId, CharaPointMove::FLAG_EXACT_POINT);
     } else if (!StartTurn(9)) {
         StartThread();
     }
@@ -953,7 +953,7 @@ void Em202ForestSpider::PlayLegHits() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -1048,7 +1048,7 @@ int Em202ForestSpider::CanSeeChara(CharaTask* chara) {
     atn::Vector3 start = mModel.GetNodeMatrix("head")->GetTranslation();
     atn::Vector3 end = chara->GetModel()->GetNodeMatrix("waist")->GetTranslation();
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         return 0;
     }
     return 1;

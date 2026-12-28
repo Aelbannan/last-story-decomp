@@ -63,6 +63,12 @@ struct EventBootCondition {
 // belongs to this record is inferred.
 // The names of the members are descriptive, unless a comment says something else.
 struct EventScript {
+    // Bits of mFlags. Names descriptive.
+    enum {
+        FLAG_COLLISION = 1,  // the box is a collision object
+        FLAG_BIRD_VIEW = 4,  // atn::ColliBase::FLAG_BIRD_VIEW of the box
+        FLAG_OTHER_SIDE = 8  // CharaTask::CHARA_FLAG_OTHER_SIDE of the character
+    };
     // What starts a page.
     enum {
         TRIGGER_KEY = 0,    // the key of the action (0x80399358)

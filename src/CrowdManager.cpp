@@ -226,12 +226,16 @@ void CrowdManager::AddNpc() {
         atn::Vector3 start = pos;
         start.y += 18.0f;
         atn::Vector3 hit;
-        if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end, npc->GetColliMask() | 0x80000000, 0,
+        if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end,
+                                                                  npc->GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                                  0,
                                                                   0) != 0) {
             pos.y = hit.y;
         } else {
             start.y += 18.0f;
-            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end, npc->GetColliMask() | 0x80000000, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end,
+                                                                      npc->GetColliMask() |
+                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
                 pos.y = hit.y;
             }
         }
@@ -268,7 +272,7 @@ void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->RemoveChara(npc);
     }
-    npc->mColliCapsule.ClearFlags(1);
+    npc->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     npc->DeleteTask();
 }
 

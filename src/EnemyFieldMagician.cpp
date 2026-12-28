@@ -23,8 +23,8 @@ static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_S
 
 // The shapes of the whole and of the weak field.
 inline void EnemyFieldMagician::SetFieldColli(bool field, bool weak) {
-    mFieldColli[0].SetFlag(1, field);
-    mFieldColli[1].SetFlag(1, weak);
+    mFieldColli[0].SetFlag(atn::ColliBase::FLAG_ACTIVE, field);
+    mFieldColli[1].SetFlag(atn::ColliBase::FLAG_ACTIVE, weak);
 }
 
 // Plays an effect of the field in front of the magician.
@@ -69,9 +69,9 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
     mFieldEfps[3].LoadRequest("ef_sk051d.efp");
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mFieldColli[0].LoadRequest("ef_col00n.hcb");
-    mFieldColli[0].ClearFlags(1);
+    mFieldColli[0].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mFieldColli[1].LoadRequest("ef_col01n.hcb");
-    mFieldColli[1].ClearFlags(1);
+    mFieldColli[1].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mModel.LoadMotion(319, "na000_skn00a_04.motion");
     mModel.LoadMotion(320, "na000_skn00b_04.motion");
     mBu040g01Eff.LoadRequest("ef_bu040g_01.eff");
@@ -233,7 +233,7 @@ void EnemyFieldMagician::UpdateField() {
         }
     }
     for (int i = 0; i < 2; i++) {
-        if ((mFieldColli[i].GetFlags() & 1) == 1) {
+        if ((mFieldColli[i].GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
             atn::Matrix3x4 matrix = mModel.mPose.mMtx;
             matrix.Translate(0.0f, 15.0f, 10.0f);
             mFieldColli[i].SetMatrix(matrix);

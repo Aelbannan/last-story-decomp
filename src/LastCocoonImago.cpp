@@ -95,7 +95,8 @@ static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3&
         segment.mEnd *= length - radius;
         segment.mEnd += segment.mStart;
     }
-    return gColliList->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, 0x80000000, 0, 0) == 0;
+    return gColliList->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, atn::ColliList::QUERY_NO_CHARA, 0,
+                                              0) == 0;
 }
 
 inline void LastCocoonImago::ResetAction(int action) {
@@ -304,11 +305,11 @@ bool LastCocoonImago::Query() {
         mCollisionRadius = 25.0f;
         mCollisionHeight = 120.0f;
         for (int i = 0; i < 11; i++) {
-            mCapsules[i].SetFlags(3);
+            mCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
             mCapsules[i].SetOwner(this);
-            mCapsules[i].ClearFlags(0x80000000);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         }
-        mGimmickSphere.SetFlags(3);
+        mGimmickSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mGimmickSphere.SetOwner(this);
         UpdateCollision();
         InitSphereState();
@@ -444,7 +445,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
                     mGimmickFallTimer = 1;
                 }
                 mGimmick28060->ScriptTrigger(&param);
-                mGimmickSphere.ClearFlags(1);
+                mGimmickSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             } else {
                 gmk::ScriptParam param;
                 param.mState = mGimmickHitCount % 2 == 0 ? 2 : 6;
@@ -631,7 +632,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
     shape = mColliSphere;
-    unsigned int mask = 0x80000000;
+    unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
@@ -900,9 +901,9 @@ void LastCocoonImago::UpdateMaterialColor() {
 void LastCocoonImago::SetEnableExtraColli(int enable) {
     for (int i = 0; i < 11; i++) {
         if (enable != 0) {
-            mCapsules[i].SetFlags(1);
+            mCapsules[i].SetFlags(atn::ColliBase::FLAG_ACTIVE);
         } else {
-            mCapsules[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
 }
@@ -916,7 +917,7 @@ void LastCocoonImago::ControlDead() {
     }
     if (mActionTimer == 120) {
         for (int i = 0; i < 11; i++) {
-            mCapsules[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         SetFlagOnce(205);
     } else {
@@ -947,7 +948,7 @@ void LastCocoonImago::UpdateThrustDamage() {
         atn::RenderManager::Order()->SetCamera(camera);
     } else {
         for (int i = 0; i < 11; i++) {
-            mCapsules[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 30.0f) {
@@ -1108,7 +1109,8 @@ void LastCocoonImago::ControlThrow() {
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mThrowTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
-            BattleTask::Order()->Throw(this, db::GetSkill(0x5B7), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, db::GetSkill(0x5B7), position, direction, 0,
+                                       Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAttribute(0);

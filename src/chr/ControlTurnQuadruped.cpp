@@ -60,7 +60,9 @@ int ControlTurnQuadruped::Execute() {
 
     atn::ColliResult entry;
     atn::Sphere sphere = mOwner->GetColliSphere(mOwner->mPosition);
-    gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
+    gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                              atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA,
+                              mOwner->GetColliCapsule(), 0);
     CharaTask* owner = mOwner;
     entry.mPosition -= owner->mColliOffset;
     entry.mPosition.y -= sphere.mRadius;

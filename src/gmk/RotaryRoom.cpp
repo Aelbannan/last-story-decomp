@@ -88,12 +88,12 @@ inline void RotaryRoom::UpdateColli() {
         Room& room = mRooms[i];
         if (room.mTree != 0) {
             if (i == mState) {
-                if ((room.mTree->GetFlags() & 1) != 1) {
-                    room.mTree->SetFlags(1);
+                if ((room.mTree->GetFlags() & atn::ColliBase::FLAG_ACTIVE) != atn::ColliBase::FLAG_ACTIVE) {
+                    room.mTree->SetFlags(atn::ColliBase::FLAG_ACTIVE);
                 }
             } else {
-                if ((room.mTree->GetFlags() & 1) == 1) {
-                    room.mTree->ClearFlags(1);
+                if ((room.mTree->GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
+                    room.mTree->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 }
             }
         }

@@ -82,7 +82,7 @@ void Bullet::ShootFromType(const BulletParam& param, const atn::Vector3& positio
 
 void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                        int hitId, unsigned int flags, int record, float speed) {
-    mFlags = flags | 0x10000;
+    mFlags = flags | FLAG_USED;
     mParam = param;
     if (speed > 0.0f) {
         mSpeed = speed;
@@ -109,7 +109,7 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
     mEndTime = -1.0f;
     mWaitFrame = param.mWaitFrame;
     if (param.mWaitFrame > 0) {
-        mFlags |= 0x40000;
+        mFlags |= FLAG_WAIT;
     }
     if (record != 0 && GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
@@ -134,8 +134,8 @@ void Bullet::PlayBulletEffect(const BulletParam& param) {
 }
 
 void Bullet::End(int record, int unused) {
-    mFlags &= ~0x30000;
-    mFlags |= 0x2000000;
+    mFlags &= ~(FLAG_USED | FLAG_HIT);
+    mFlags |= FLAG_ENDED;
     StopBulletEffect();
     if (record != 0 && GameTask::instance_->mReplayBuffer != 0) {
         ReplayBulletCommand command;
@@ -147,7 +147,7 @@ void Bullet::End(int record, int unused) {
 
 void Bullet::StopBulletEffect() {
     atn::EffectManager::GetInstance()->SetKind(3);
-    int clear = (mFlags & 0x40) != 0;
+    int clear = (mFlags & FLAG_CLEAR_EFFECT) != 0;
     atn::EffectManager::GetInstance()->GroupClear(this, 0, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 10, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 1, 1);
@@ -156,9 +156,9 @@ void Bullet::StopBulletEffect() {
 }
 
 void Bullet::UpdateMatrix() {
-    if (mEndTime >= 0.0f && (mFlags & 0x20) == 0x20 && mHitChara != 0) {
+    if (mEndTime >= 0.0f && (mFlags & FLAG_STICK) == FLAG_STICK && mHitChara != 0) {
         const atn::Matrix3x4* matrix = mHitChara->GetModel()->GetNodeMatrix("spine");
-        if ((mFlags & 0x80000) == 0x80000) {
+        if ((mFlags & FLAG_NODE_DIRECTION) == FLAG_NODE_DIRECTION) {
             atn::Vector3 translation = matrix->GetTranslation();
             atn::Matrix3x4 rotation(*matrix);
             rotation.ClearTranslation();
@@ -189,7 +189,7 @@ void Bullet::UpdateMatrix() {
 inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& direction) {
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     int hit = 0;
-    if ((mFlags & 0x1000) == 0x1000) {
+    if ((mFlags & FLAG_EXPLODE_NO_DAMAGE) == FLAG_EXPLODE_NO_DAMAGE) {
         BattleTask::Order()->PlayExplosion(mOwner, mParam.mSkill, position, rotation, 0, 0, 1.0f);
     } else {
         hit = BattleTask::Order()->Explode(mOwner, mParam.mSkill, mHitId, position, rotation, mParam.mForce, 0, 30,
@@ -201,11 +201,11 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
 void Bullet::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mEndTime >= 0.0f) {
-        mFlags |= 0x20000;
+        mFlags |= FLAG_HIT;
         UpdateMatrix();
         mEndTime -= step;
         if (mEndTime <= 0.0f) {
-            if ((mFlags & 0x100000) == 0x100000 && mParam.mExplodeEfp != 0) {
+            if ((mFlags & FLAG_EXPLODE) == FLAG_EXPLODE && mParam.mExplodeEfp != 0) {
                 atn::Vector3 position = mHitChara != 0 ? atn::GetTranslation(mMatrix) : mPosition;
                 atn::Vector3 direction =
                     mHitChara != 0 ? atn::GetRotationMatrix(mMatrix) * atn::Vector3(0.0f, 0.0f, 1.0f) : mVelocity;
@@ -236,17 +236,18 @@ void Bullet::Execute() {
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
     if ((mParam.mSkill->mLaunchKind == 1 || mParam.mSkill->mLaunchKind == 5) &&
-        ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP || (mFlags & 0x10) != 0x10)) {
+        ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP ||
+         (mFlags & FLAG_SPHERE) != FLAG_SPHERE)) {
         mVelocity.y += step * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
-    if ((mFlags & 0x800000) == 0x800000) {
+    if ((mFlags & FLAG_RISE) == FLAG_RISE) {
         if (mVelocity.y < 0.0f) {
             mVelocity.y *= 0.8f;
         }
         mVelocity.y += 5.0f * (step * -(-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
     }
     UpdateMatrix();
-    if ((mFlags & 0x200000) != 0x200000) {
+    if ((mFlags & FLAG_BOUNCED) != FLAG_BOUNCED) {
         if (mOwnerKind == 0) {
             if (mParam.mSkill->mLaunchKind == 6) {
                 CheckMapHit();
@@ -302,7 +303,7 @@ void Bullet::CheckHits() {
                 velocity += mVelocity.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * (RANDOM_RATE() * 0.4f - 0.2f);
                 velocity.Normalize();
                 velocity *= mVelocity.GetLength();
-                if ((mFlags & 0x400) == 0x400) {
+                if ((mFlags & FLAG_REFLECT) == FLAG_REFLECT) {
                     Reflect(effect->mOwner, entry.mPosition, velocity);
                     End(1, 0);
                 } else {
@@ -319,15 +320,15 @@ void Bullet::CheckHits() {
             }
         }
     }
-    unsigned int mask = 6;
-    if ((mFlags & 2) == 2) {
-        mask |= 0x40000000;
+    unsigned int mask = atn::ColliAttribute::FLAG_PASS_SHOT | 2;
+    if ((mFlags & FLAG_ONLY_CHARAS) == FLAG_ONLY_CHARAS) {
+        mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
-    if ((mFlags & 0x200) == 0x200) {
-        mask |= 0x80000000;
+    if ((mFlags & FLAG_NO_CHARAS) == FLAG_NO_CHARAS) {
+        mask |= atn::ColliList::QUERY_NO_CHARA;
     }
     if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_FRIEND && mDistance <= 4.0f * mSpeed) {
-        mask |= 0x40000000;
+        mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
     const atn::ColliBase* ignore = &mOwner->mColliCapsule;
@@ -335,17 +336,17 @@ void Bullet::CheckHits() {
         ignore = 0;
     }
     int hit;
-    if ((mFlags & 0x10) == 0x10) {
+    if ((mFlags & FLAG_SPHERE) == FLAG_SPHERE) {
         hit = gColliList->FindSphereHit(&entry, mLastPosition, mPosition - mLastPosition, mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
     } else {
         hit = gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, ignore, 0);
     }
-    if (hit != 0 && (mFlags & 0x800) == 0x800 &&
+    if (hit != 0 && (mFlags & FLAG_PASS_WALLS) == FLAG_PASS_WALLS &&
         (entry.mFlags & atn::ColliResult::HIT_GROUND) != atn::ColliResult::HIT_GROUND &&
         (entry.mFlags & atn::ColliResult::HIT_CHARA) != atn::ColliResult::HIT_CHARA) {
         hit = 0;
     }
-    if (hit != 0 && (mFlags & 0x2000) == 0x2000 &&
+    if (hit != 0 && (mFlags & FLAG_ONLY_TARGET) == FLAG_ONLY_TARGET &&
         (entry.mFlags & atn::ColliResult::HIT_CHARA) == atn::ColliResult::HIT_CHARA &&
         entry.mOwner->GetOwner() != GetTarget()) {
         hit = 0;
@@ -387,14 +388,16 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
     direction = move.GetNormalize();
     int hit = 1;
     int type = 2;
-    if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
+    if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
         type = 0;
         mHitChara = (CharaTask*)entry.mOwner->GetOwner();
         if (HitChara(mHitChara, entry.mPosition) != 0) {
             return;
         }
-    } else if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 8) == 8) {
-        if ((mFlags & 0x80) != 0x80 && (mParam.mExplodeEfp == 0 || (mParam.mExplodeEfp != 0 && mParam.mSkill->mEffect.mExplodeDelay == 0))) {
+    } else if (entry.mOwner != 0 &&
+               (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_GIMMICK) == atn::ColliBase::FLAG_GIMMICK) {
+        if ((mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE &&
+            (mParam.mExplodeEfp == 0 || (mParam.mExplodeEfp != 0 && mParam.mSkill->mEffect.mExplodeDelay == 0))) {
             int damage = mParam.mSkill->mEffect.mMagicDamage;
             if (mOwner != 0) {
                 damage += (int)(mParam.mSkill->mEffect.mAtkRate * mOwner->mStatus.mBaseParam.mAtk);
@@ -444,12 +447,12 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
     atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mNormal);
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
         if (mHitChara == 0) {
-            if ((mFlags & 0x10) == 0x10) {
+            if ((mFlags & FLAG_SPHERE) == FLAG_SPHERE) {
                 return;
             }
             if (entry.mNormal.y > 0.9f) {
                 mPosition = entry.mContact + entry.mNormal;
-                mFlags |= 0x12;
+                mFlags |= FLAG_ONLY_CHARAS | FLAG_SPHERE;
                 mVelocity.Set(0.0f, 0.0f, 1e-9f);
                 mSpeed = 1.0f;
                 mDistance = mParam.mSkill->mEffect.mDistance - 15.0f * (30.0f * mSpeed);
@@ -457,8 +460,8 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 atn::EffectManager::GetInstance()->SetKind(3);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 0, 1);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 10, 1);
-                atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, 2);
-                atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, 2);
+                atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
+                atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
                 atn::EffectManager::GetInstance()->SetKind(0);
             } else {
                 atn::Vector3 normal = entry.mNormal.Dot(mVelocity) * entry.mNormal;
@@ -469,9 +472,9 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             }
             return;
         }
-        mFlags |= 0x200000;
-        mFlags &= ~0x10;
-        mFlags &= ~2;
+        mFlags |= FLAG_BOUNCED;
+        mFlags &= ~FLAG_SPHERE;
+        mFlags &= ~FLAG_ONLY_CHARAS;
         mVelocity.y = 0.0f;
         if (mVelocity.GetSquareLength() > 1.0f) {
             mVelocity *= -1.0f;
@@ -485,17 +488,18 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         mDistance = mParam.mSkill->mEffect.mDistance - 30.0f * mSpeed;
         type = -1;
         atn::EffectManager::GetInstance()->SetKind(3);
-        atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
-        atn::EffectManager::instance_->GroupClrFlag(this, 10, 2);
+        atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
+        atn::EffectManager::instance_->GroupClrFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
         atn::EffectManager::GetInstance()->SetKind(0);
     }
-    if (mParam.mExplodeEfp != 0 && (mFlags & 0x80) != 0x80) {
+    if (mParam.mExplodeEfp != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
         if (mParam.mSkill->mEffect.mExplodeDelay == 0) {
             Explode(position, entry.mNormal);
         } else {
-            mFlags |= 0x100024;
+            mFlags |= FLAG_STAY | FLAG_STICK | FLAG_EXPLODE;
             atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
-            if (mHitChara != 0 && (mFlags & 0x80) != 0x80 && mParam.mSkill->mEffect.mNextSkillId > 0) {
+            if (mHitChara != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE &&
+                mParam.mSkill->mEffect.mNextSkillId > 0) {
                 const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mNextSkillId);
                 int hitId = BattleTask::Order()->GetHitId();
                 int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, skill, hitId, position, 0,
@@ -505,7 +509,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             }
         }
     } else {
-        if (mHitChara != 0 && (mFlags & 0x80) != 0x80) {
+        if (mHitChara != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
             int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, mParam.mSkill, mHitId, position, 0, mOwnerType);
             if (no >= 0) {
                 atn::Vector3 way = mPosition - mLastPosition;
@@ -521,7 +525,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 type = -1;
             }
         }
-        if (type != 0 && (mFlags & 0x1000000) == 0x1000000) {
+        if (type != 0 && (mFlags & FLAG_NO_HIT_EFFECT) == FLAG_NO_HIT_EFFECT) {
             type = -1;
         }
         if (type >= 0) {
@@ -542,15 +546,15 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             }
         }
         const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mSubSkillId);
-        if (skill != 0 && IsMagicCircle(skill) != 0 && (mFlags & 0x80) != 0x80) {
+        if (skill != 0 && IsMagicCircle(skill) != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
             SkillEffectManager::instance_->Play(skill, mOwner, mHitChara, position, rotation, 1.0f,
                                                 0);
         }
         GameTask::instance_->SetActionCameraHit(mOwner, entry.mContact, hit);
     }
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mLaunchKind != 9) {
-        if ((mFlags & 4) == 4) {
-            if ((mFlags & 0x20) == 0x20) {
+        if ((mFlags & FLAG_STAY) == FLAG_STAY) {
+            if ((mFlags & FLAG_STICK) == FLAG_STICK) {
                 mEndTime = (float)mParam.mSkill->mEffect.mExplodeDelay;
             } else {
                 mEndTime = 30.0f;
@@ -562,7 +566,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
     if (mParam.mSkill->mLaunchKind != 9) {
         mPosition = entry.mPosition;
     }
-    if ((mFlags & 0x20) == 0x20) {
+    if ((mFlags & FLAG_STICK) == FLAG_STICK) {
         if (mHitChara != 0 && mHitChara->IsLiving() && mHitChara->IsBoss() != 1) {
             atn::Vector3 way = mPosition - mLastPosition;
             if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
@@ -610,9 +614,9 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
 }
 
 void Bullet::CheckMapHit() {
-    unsigned int mask = 0x80000006;
-    if ((mFlags & 2) == 2) {
-        mask |= 0x40000000;
+    unsigned int mask = atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliList::QUERY_NO_CHARA | 2;
+    if ((mFlags & FLAG_ONLY_CHARAS) == FLAG_ONLY_CHARAS) {
+        mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
@@ -622,9 +626,9 @@ void Bullet::CheckMapHit() {
 }
 
 void Bullet::CheckMapHitEffect() {
-    unsigned int mask = 0x80000006;
-    if ((mFlags & 2) == 2) {
-        mask |= 0x40000000;
+    unsigned int mask = atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliList::QUERY_NO_CHARA | 2;
+    if ((mFlags & FLAG_ONLY_CHARAS) == FLAG_ONLY_CHARAS) {
+        mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {

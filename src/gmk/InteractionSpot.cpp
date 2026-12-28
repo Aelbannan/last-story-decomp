@@ -71,7 +71,9 @@ void InteractionSpot::LoopExecute() {
         }
         if (mChara[0] != 0) {
             mPointIndex = GetNearestPoint(mChara[0]);
-            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
+            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition,
+                                      CharaPointMove::FLAG_ANY_ROTATION | CharaPointMove::FLAG_BEGIN_WITH_POINTS,
+                                      mRotation.y, 3.0f);
             mChara[0]->mAIData.mIsAssigned = 1;
             SetState(2);
         }
@@ -81,13 +83,17 @@ void InteractionSpot::LoopExecute() {
             SetState(11);
         } else if (mChara[0]->mPointMove.mIsStopped != 0) {
             mPointIndex = !mPointIndex;
-            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
+            mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition,
+                                      CharaPointMove::FLAG_ANY_ROTATION | CharaPointMove::FLAG_BEGIN_WITH_POINTS,
+                                      mRotation.y, 3.0f);
             SetState(3);
         } else {
             int nearest = GetNearestPoint(mChara[0]);
             if (mPointIndex != nearest) {
                 mPointIndex = nearest;
-                mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
+                mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition,
+                                          CharaPointMove::FLAG_ANY_ROTATION | CharaPointMove::FLAG_BEGIN_WITH_POINTS,
+                                          mRotation.y, 3.0f);
             }
         }
         break;

@@ -30,8 +30,8 @@ bool Em002_02SkeltonKing::Query() {
         const atn::Matrix3x4* node = mModel.GetNodeMatrix("neck");
         atn::Vector3 position = node != 0 ? node->GetTranslation() : atn::constant::VEC3_ZERO;
         mKingColliSphere.Set(position, 5.0f);
-        mKingColliSphere.ClearFlags(1);
-        mKingColliSphere.SetFlags(2);
+        mKingColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mKingColliSphere.SetFlags(atn::ColliBase::FLAG_CHARA);
         mKingColliSphere.SetOwner(this);
         mCharaFlags |= CHARA_FLAG_NO_SLIP;
         return true;
@@ -40,9 +40,9 @@ bool Em002_02SkeltonKing::Query() {
 }
 
 void Em002_02SkeltonKing::LoopExecute() {
-    mKingColliSphere.ClearFlags(1);
+    mKingColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
-        mKingColliSphere.SetFlags(1);
+        mKingColliSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     switch (mActionMode) {
     case ACTION_MODE_APPROACH_ENEMY:
@@ -208,7 +208,7 @@ void Em002_02SkeltonKing::UpdateCollision() {
     end = neck->GetTranslation();
     end.y -= 10.0f;
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
-    mColliCapsule.ClearFlags(0x80000000);
+    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
     atn::Vector3 position = neck != 0 ? neck->GetTranslation() : end;
     mKingColliSphere.Set(position, 4.8f);
 }

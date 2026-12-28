@@ -67,7 +67,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
     : ControlBase(owner), mTimer(60), mStep(0) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_COFFIN_GET_UP);
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -99,7 +99,7 @@ int ControlGmkCoffinGetUp::Execute() {
         }
     } else if (mStep == 1) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            mOwner->mColliCapsule.SetFlags(1);
+            mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             mOwner->ClearAiAction(0, 1, 1, 1);
             atn::Model& model2 = mOwner->mModel;
             model2.mActiveSetNum = 1;

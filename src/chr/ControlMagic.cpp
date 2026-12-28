@@ -94,7 +94,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     atn::Vector3 end(mOwner->GetPosition());
     start.y += 5.0f;
     end.y -= 60.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
         mBasePosition = entry.mContact;
     }
     GameUI::instance_->PlayOneshotIcon(0, mOwner);
@@ -195,10 +195,13 @@ int ControlChant::Execute() {
                     atn::Vector3 direction(end - start);
                     float length = direction.GetLength();
                     direction.Normalize();
-                    unsigned int mask = 0x80000002;
+                    unsigned int mask = atn::ColliList::QUERY_NO_CHARA | 2;
                     float range = skill != 0 ? skill->mEffect.mRadius : 1.0f;
                     end -= direction * range * 0.8f;
-                    if (length > range && atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000002, 0, 0) != 0) {
+                    if (length > range &&
+                        atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end,
+                                                                              atn::ColliList::QUERY_NO_CHARA | 2, 0,
+                                                                              0) != 0) {
                         atn::Vector3 side(direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)));
                         end = mCursorPosition - side * range * 0.8f;
                         direction = end - start;
@@ -476,9 +479,9 @@ int ControlMagic::Execute() {
                         if (distance > 0.0f) {
                             way.Normalize();
                         }
-                        unsigned int flags = 0x2002;
+                        unsigned int flags = Bullet::FLAG_ONLY_CHARAS | Bullet::FLAG_ONLY_TARGET;
                         if (i < 3) {
-                            flags |= 0x1000;
+                            flags |= Bullet::FLAG_EXPLODE_NO_DAMAGE;
                         }
                         BattleTask::instance_->Throw(mOwner, skill, start, way, 0, flags, i * 15, distance, 1.0f);
                     }
@@ -491,7 +494,8 @@ int ControlMagic::Execute() {
                         homing.mTurnAngleMax = 0.04f * (float)M_PI;
                         homing.mStraightTime = 0.0f;
                         homing.mHomingTime = length / skill->mEffect.mBulletSpeed;
-                        BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0x100, 0, 0.0f, 1.0f);
+                        BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, Bullet::FLAG_GUARDABLE,
+                                                     0, 0.0f, 1.0f);
                     } else {
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mExplodeScale);
                     }
@@ -524,7 +528,8 @@ int ControlMagic::Execute() {
                     way.Transform(atn::RotMatrix(mOwner->GetFront(), (float)M_PI / 4.0f * rate));
                     homing.mStraightTime = rand() % 5 + 15;
                     homing.mTargetNode = atn::crc32(nodes[i]);
-                    BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, 2, 0, 0.0f, 1.0f);
+                    BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, Bullet::FLAG_ONLY_CHARAS, 0, 0.0f,
+                                                 1.0f);
                 }
                 if (skill->mId == 6042) {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());

@@ -179,7 +179,7 @@ bool NewTitleTask::Query() {
             GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
             info->fn_803CE448();
             if (!info->IsBroken() && Config::instance_ != 0) {
-                Config::instance_->mSaveTutorialShown = info->mFlags & 1;
+                Config::instance_->mSaveTutorialShown = info->mFlags & GameSystemSaveData::FLAG_TUTORIAL_SHOWN;
                 Config::instance_->mSaveSlot = info->mSaveSlot;
             }
             // The title changes with the progress of the last game.

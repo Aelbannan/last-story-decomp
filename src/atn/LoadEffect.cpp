@@ -208,38 +208,45 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
             const EffectParam* param = &sub->mParams[i];
             sub->mFixedFlags[i] = 0;
-            if ((sub->mCurveFlags[i] & 1) != 1 && 0.0f == param->mEmitterSpeed.x && 0.0f == param->mEmitterSpeed.y &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_POSITION) != CURVE_FLAG_POSITION && 0.0f == param->mEmitterSpeed.x &&
+                0.0f == param->mEmitterSpeed.y &&
                 0.0f == param->mEmitterSpeed.z && 1.0f == param->mEmitterSpeedScale.x &&
                 1.0f == param->mEmitterSpeedScale.y && 1.0f == param->mEmitterSpeedScale.z) {
-                sub->mFixedFlags[i] |= 1;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_POSITION;
             }
-            if ((sub->mCurveFlags[i] & 2) != 2 && 0.0f == param->mRotationAdd.x && 0.0f == param->mRotationAdd.y &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION && 0.0f == param->mRotationAdd.x &&
+                0.0f == param->mRotationAdd.y &&
                 0.0f == param->mRotationAdd.z && 1.0f == param->mRotationScale.x && 1.0f == param->mRotationScale.y &&
                 1.0f == param->mRotationScale.z) {
-                sub->mFixedFlags[i] |= 2;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_ROTATION;
             }
-            if ((sub->mCurveFlags[i] & 4) != 4 && 0.0f == param->mSizeAdd.x && 0.0f == param->mSizeAdd.y &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_SIZE) != CURVE_FLAG_SIZE && 0.0f == param->mSizeAdd.x &&
+                0.0f == param->mSizeAdd.y &&
                 0.0f == param->mSizeAdd.z && 1.0f == param->mSizeScale.x && 1.0f == param->mSizeScale.y &&
                 1.0f == param->mSizeScale.z) {
-                sub->mFixedFlags[i] |= 4;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_SIZE;
             }
-            if ((sub->mCurveFlags[i] & 8) != 8 && param->mGround == 0 && 0.0f == param->mVelocityAdd.x &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_VELOCITY) != CURVE_FLAG_VELOCITY && param->mGround == 0 &&
+                0.0f == param->mVelocityAdd.x &&
                 0.0f == param->mVelocityAdd.y && 0.0f == param->mVelocityAdd.z && 1.0f == param->mVelocityScale.x &&
                 1.0f == param->mVelocityScale.y && 1.0f == param->mVelocityScale.z) {
-                sub->mFixedFlags[i] |= 8;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_VELOCITY;
             }
-            if ((sub->mCurveFlags[i] & 0x10) != 0x10 && 0.0f == param->mColorAdd.r && 0.0f == param->mColorAdd.g &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_COLOR) != CURVE_FLAG_COLOR && 0.0f == param->mColorAdd.r &&
+                0.0f == param->mColorAdd.g &&
                 0.0f == param->mColorAdd.b && 0.0f == param->mColorAdd.a && 1.0f == param->mColorScale.r &&
                 1.0f == param->mColorScale.g && 1.0f == param->mColorScale.b && 1.0f == param->mColorScale.a) {
-                sub->mFixedFlags[i] |= 0x10;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_COLOR;
             }
-            if ((sub->mCurveFlags[i] & 0x40) != 0x40 && 0.0f == param->mOrbitRadiusAdd && 1.0f == param->mOrbitRadiusScale) {
-                sub->mFixedFlags[i] |= 0x20;
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_ORBIT_RADIUS) != CURVE_FLAG_ORBIT_RADIUS &&
+                0.0f == param->mOrbitRadiusAdd && 1.0f == param->mOrbitRadiusScale) {
+                sub->mFixedFlags[i] |= EffectSub::FIXED_ORBIT_RADIUS;
             }
-            if ((sub->mCurveFlags[i] & 0x80) != 0x80 && 0.0f == param->mOrbitRotationAdd.x && 0.0f == param->mOrbitRotationAdd.y &&
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_ORBIT_ROTATION) != CURVE_FLAG_ORBIT_ROTATION &&
+                0.0f == param->mOrbitRotationAdd.x && 0.0f == param->mOrbitRotationAdd.y &&
                 0.0f == param->mOrbitRotationAdd.z && 1.0f == param->mOrbitRotationScale.x && 1.0f == param->mOrbitRotationScale.y &&
                 1.0f == param->mOrbitRotationScale.z) {
-                sub->mFixedFlags[i] |= 0x40;
+                sub->mFixedFlags[i] |= EffectSub::FIXED_ORBIT_ROTATION;
             }
         }
     } else {

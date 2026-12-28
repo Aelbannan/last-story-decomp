@@ -378,7 +378,8 @@ bool EnemyJill::IsTargetFar() {
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             result = true;
         }
     }
@@ -410,7 +411,8 @@ bool EnemyJill::FindMovePosition() {
         atn::Vector3 end = mPosition + direction * 50.0f;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mBackStepPosition = end;
             mBackStepPosition.y -= 10.0f;
             result = true;

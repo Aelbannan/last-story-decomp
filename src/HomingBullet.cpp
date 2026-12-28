@@ -48,7 +48,7 @@ void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, 
 }
 
 void HomingBullet::End(int record, int unused) {
-    int isFirst = (mFlags & 4) == 0;
+    int isFirst = (mFlags & FLAG_STAY) == 0;
     Bullet::End(0, unused);
     if (isFirst) {
         if (GameTask::Order()->mReplayBuffer != 0) {
@@ -110,7 +110,7 @@ void HomingBullet::Execute() {
                 mVelocity = direction * mSpeed;
                 mTurnAngle = MIN(mHoming.mTurnAngleMax, mTurnAngle + mHoming.mTurnAngleMax * 0.1f);
             }
-            if ((mFlags & 0x400000) == 0x400000 && distance < 1.5f * speed) {
+            if ((mFlags & FLAG_END_AT_TARGET) == FLAG_END_AT_TARGET && distance < 1.5f * speed) {
                 End(1, 0);
                 return;
             }
@@ -123,7 +123,7 @@ void HomingBullet::Execute() {
         }
     }
     UpdateMatrix();
-    if ((mFlags & 0x200000) != 0x200000) {
+    if ((mFlags & FLAG_BOUNCED) != FLAG_BOUNCED) {
         if (mOwnerKind == 0) {
             if (mParam.mSkill->mLaunchKind == 6) {
                 CheckMapHit();
@@ -152,12 +152,13 @@ void HomingBullet::HitBack(const atn::Vector3& direction, CharaTask* owner, Char
     mDistance = 0.0f;
     mHoming.mHomingTime = 300.0f;
     mHoming.mStraightTime = 5.0f;
-    mFlags &= ~0x200000;
+    mFlags &= ~FLAG_BOUNCED;
     UpdateMatrix();
 }
 
 int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
-    if ((mFlags & 0x100) == 0x100 && chara->IsLiving() && (chara->mGuard || chara->mType != CharaTask::TYPE_PLAYER)) {
+    if ((mFlags & FLAG_GUARDABLE) == FLAG_GUARDABLE && chara->IsLiving() &&
+        (chara->mGuard || chara->mType != CharaTask::TYPE_PLAYER)) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
         direction.Normalize();
@@ -170,7 +171,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 textPosition = chara->mPosition;
             }
             textPosition += atn::Vector3(0.0f, 15.0f, 0.0f);
-            unsigned int flags = 0x80008;
+            unsigned int flags = AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
             Battle::ApplyResult result;
             result.mKind = Battle::ApplyResult::KIND_HIT;
             BattleTask::instance_->PopupDamage(result, textPosition, mOwner, chara, flags, 0);
@@ -186,7 +187,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 mPosition.y += 13.0f;
                 mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
-                mFlags |= 0x200000;
+                mFlags |= FLAG_BOUNCED;
             } else if (type == 4) {
                 CharaTask* target = mOwner;
                 if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
@@ -249,7 +250,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 back *= mVelocity.GetLength();
                 mVelocity = back;
                 mPosition = position;
-                mFlags |= 0x200;
+                mFlags |= FLAG_NO_CHARAS;
                 mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
                 if (type == 1) {

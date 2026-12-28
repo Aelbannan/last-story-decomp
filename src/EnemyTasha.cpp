@@ -978,7 +978,7 @@ bool EnemyTasha::PrepareWarpAttack() {
         start.y += 5.0f;
         atn::Vector3 end = start;
         end += direction * (distance - 12.0f);
-        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) == 0) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
             mMoveStart = mPosition;
             mMoveEnd = end;
             mMoveEnd.y = mPosition.y;

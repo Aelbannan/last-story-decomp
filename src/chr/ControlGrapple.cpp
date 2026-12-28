@@ -17,7 +17,7 @@ namespace chr {
 ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target)
     : ControlBase(owner), mStartPosition(position), mTarget(target) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_AT);
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -147,7 +147,8 @@ int ControlGrappleThrown::Execute() {
         move.Transform(atn::EulerMatrix(mOwner->GetDirection()));
         atn::ColliResult entry;
         atn::Sphere sphere = mOwner->GetColliSphere(mOwner->GetPosition());
-        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
+        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                     atn::ColliList::QUERY_NO_CHARA,
                                    mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;

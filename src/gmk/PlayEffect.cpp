@@ -156,7 +156,7 @@ void PlayEffect::UpdateEffect(int mode) {
         atn::EffectManager::instance_->PlayEfp(elem->mEfp, mPosition, mRotation, 1.0f);
     }
     if ((mEffectFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
-        atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
+        atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
     }
     if (mode == 0) {
         atn::EffectManager::instance_->mDirector.mKind = 0;

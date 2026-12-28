@@ -10,6 +10,11 @@ namespace atn {
 // Picture of a layout, with an optional mask.
 class D2A_Texture : public D2A_Common {
 public:
+    // Bits of mFlags of a texture. Names descriptive.
+    enum {
+        FLAG_ROTATE = 1,  // drawn with DrawD2UVRotate
+        FLAG_MASK = 8     // mMask is used
+    };
     D2A_Texture(D2A_Data* data, int index);  // 0x801F94F4
     virtual ~D2A_Texture();
     virtual void AddVariables();

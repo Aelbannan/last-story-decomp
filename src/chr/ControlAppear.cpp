@@ -9,7 +9,7 @@ namespace chr {
 ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& offset)
     : ControlBase(owner), mStartPosition(position), mMove(offset) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -25,7 +25,7 @@ int ControlAppear::Execute() {
     atn::Vector3 rotation(mOwner->mRotation);
     atn::Model& model = mOwner->mModel;
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         return 1;
     }
     atn::Vector3 start(mPrevColliEnd);
@@ -51,18 +51,20 @@ boost::function<void()> ControlAppear::GetNextFunc() const {
     atn::Vector3 end(start);
     start.y += 3.0f;
     end.y -= 9.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000, 0, 0) == 0) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                      0) == 0) {
         return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     } else {
         return boost::bind(&CharaTask::StartAppearEnd, mOwner, 0x2C, 0.0f);
     }
 }
 
-void ControlAppear::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlAppear::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR_END;
-    mOwner->mColliCapsule.SetFlags(1);
+    mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -89,7 +91,7 @@ boost::function<void()> ControlAppearEnd::GetNextFunc() const {
 ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mStep(0), mTimer(0x37) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;
     mOwner->mSkillPlace.mStart = position;
@@ -110,7 +112,7 @@ int ControlAppearSkelton::Execute() {
             mTimer--;
         }
     } else if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         return 1;
     }
     return 0;
@@ -119,7 +121,7 @@ int ControlAppearSkelton::Execute() {
 boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
@@ -127,14 +129,14 @@ boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
 void ControlAppearSkelton::Cancel() {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 }
 
 ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mTimer(0x3C) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;
     mOwner->mSkillPlace.mStart = position;
@@ -142,7 +144,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
 
 int ControlAppearCoffin::Execute() {
     if (mTimer <= 0) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mOwner->SetVisible(1);
         return 1;
     }

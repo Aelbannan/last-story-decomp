@@ -54,8 +54,8 @@ int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsi
 
 int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                                 int attribute, const ColliGridPos& position) {
-    unsigned int attributes = mask & 0xFFFFFF;
-    if ((mask & 0x04000000) != 0x04000000) {
+    unsigned int attributes = mask & QUERY_ATTRIBUTE_MASK;
+    if ((mask & QUERY_ATTRIBUTE) != QUERY_ATTRIBUTE) {
         attribute = -1;
     }
     int total = 0;
@@ -64,26 +64,31 @@ int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, un
         if (colli == ignore) {
             continue;
         }
-        if ((mask & 0x80000000) == 0x80000000 && (colli->GetFlags() & 2) == 2 &&
-            (colli->GetFlags() & 0x40000000) != 0x40000000) {
+        if ((mask & QUERY_NO_CHARA) == QUERY_NO_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_SOLID_CHARA) != ColliBase::FLAG_SOLID_CHARA) {
             continue;
         }
-        if ((mask & 0x80000000) == 0x80000000 && (colli->GetFlags() & 0x10) == 0x10) {
+        if ((mask & QUERY_NO_CHARA) == QUERY_NO_CHARA && (colli->GetFlags() & 0x10) == 0x10) {
             continue;
         }
-        if ((mask & 0x40000000) == 0x40000000 && (colli->GetFlags() & 2) != 2) {
+        if ((mask & QUERY_ONLY_CHARA) == QUERY_ONLY_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
             continue;
         }
-        if ((mask & 0x20000000) == 0x20000000 && (colli->GetFlags() & 4) != 4) {
+        if ((mask & QUERY_ONLY_TREE) == QUERY_ONLY_TREE &&
+            (colli->GetFlags() & ColliBase::FLAG_TREE) != ColliBase::FLAG_TREE) {
             continue;
         }
         if ((mask & 0x10000000) == 0x10000000 && (colli->GetFlags() & 0x10) != 0x10) {
             continue;
         }
-        if ((mask & 0x08000000) == 0x08000000 && (colli->GetFlags() & 0x20) != 0x20) {
+        if ((mask & QUERY_ONLY_BIRD_VIEW) == QUERY_ONLY_BIRD_VIEW &&
+            (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) != ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        if ((mask & 0x08000000) != 0x08000000 && (colli->GetFlags() & 0x20) == 0x20) {
+        if ((mask & QUERY_ONLY_BIRD_VIEW) != QUERY_ONLY_BIRD_VIEW &&
+            (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
         if ((attributes & colli->GetAttribute()) != 0) {
@@ -108,8 +113,8 @@ int ColliBase::Collide1(ColliResult*, int, Sphere*, unsigned int, unsigned int) 
 
 int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, unsigned int mask,
                                  const ColliBase* ignore, int attribute, const ColliGridPos& position) {
-    unsigned int attributes = mask & 0xFFFFFF;
-    if ((mask & 0x04000000) != 0x04000000) {
+    unsigned int attributes = mask & QUERY_ATTRIBUTE_MASK;
+    if ((mask & QUERY_ATTRIBUTE) != QUERY_ATTRIBUTE) {
         attribute = -1;
     }
     int total = 0;
@@ -118,26 +123,31 @@ int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, 
         if (colli == ignore) {
             continue;
         }
-        if ((mask & 0x80000000) == 0x80000000 && (colli->GetFlags() & 2) == 2 &&
-            (colli->GetFlags() & 0x40000000) != 0x40000000) {
+        if ((mask & QUERY_NO_CHARA) == QUERY_NO_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_SOLID_CHARA) != ColliBase::FLAG_SOLID_CHARA) {
             continue;
         }
-        if ((mask & 0x80000000) == 0x80000000 && (colli->GetFlags() & 0x10) == 0x10) {
+        if ((mask & QUERY_NO_CHARA) == QUERY_NO_CHARA && (colli->GetFlags() & 0x10) == 0x10) {
             continue;
         }
-        if ((mask & 0x40000000) == 0x40000000 && (colli->GetFlags() & 2) != 2) {
+        if ((mask & QUERY_ONLY_CHARA) == QUERY_ONLY_CHARA &&
+            (colli->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
             continue;
         }
-        if ((mask & 0x20000000) == 0x20000000 && (colli->GetFlags() & 4) != 4) {
+        if ((mask & QUERY_ONLY_TREE) == QUERY_ONLY_TREE &&
+            (colli->GetFlags() & ColliBase::FLAG_TREE) != ColliBase::FLAG_TREE) {
             continue;
         }
         if ((mask & 0x10000000) == 0x10000000 && (colli->GetFlags() & 0x10) != 0x10) {
             continue;
         }
-        if ((mask & 0x08000000) == 0x08000000 && (colli->GetFlags() & 0x20) != 0x20) {
+        if ((mask & QUERY_ONLY_BIRD_VIEW) == QUERY_ONLY_BIRD_VIEW &&
+            (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) != ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        if ((mask & 0x08000000) != 0x08000000 && (colli->GetFlags() & 0x20) == 0x20) {
+        if ((mask & QUERY_ONLY_BIRD_VIEW) != QUERY_ONLY_BIRD_VIEW &&
+            (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
         if ((attributes & colli->GetAttribute()) != 0) {
@@ -185,14 +195,15 @@ void ColliList::UpdateActives() {
     mGrid.mIsEnabled = 0;
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
-        if ((colli->GetFlags() & 1) == 1 && (colli->GetFlags() & 4) == 4) {
+        if ((colli->GetFlags() & ColliBase::FLAG_ACTIVE) == ColliBase::FLAG_ACTIVE &&
+            (colli->GetFlags() & ColliBase::FLAG_TREE) == ColliBase::FLAG_TREE) {
             static_cast<ColliTree*>(colli)->InitGrid(&mGrid);
         }
     }
     mActives.clear();
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
-        if ((colli->GetFlags() & 1) == 1) {
+        if ((colli->GetFlags() & ColliBase::FLAG_ACTIVE) == ColliBase::FLAG_ACTIVE) {
             mActives.push_back(colli);
             if (mGrid.mIsEnabled) {
                 colli->GetGridPos(&mGrid);
@@ -208,13 +219,13 @@ void ColliBase::GetGridPos(const ColliVec*) {}
 void ColliList::DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView) {
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
-        if ((colli->GetFlags() & 1) != 1) {
+        if ((colli->GetFlags() & ColliBase::FLAG_ACTIVE) != ColliBase::FLAG_ACTIVE) {
             continue;
         }
-        if (drawBirdView && (colli->GetFlags() & 0x20) != 0x20) {
+        if (drawBirdView && (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) != ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        if (!drawBirdView && (colli->GetFlags() & 0x20) == 0x20) {
+        if (!drawBirdView && (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
         colli->Update(unused1, color, attrColor, unused2);
@@ -246,7 +257,7 @@ static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffli
                                            Vector3* point) {
     unsigned int flags = 0;
     if (entry.mAttribute != 0) {
-        if ((entry.mAttribute->GetFlags() & 0x100) == 0x100) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_STEEP) == ColliAttribute::FLAG_STEEP) {
             flags |= ColliResult::HIT_STEEP;
             if (isOffline) {
                 flags |= ColliResult::HIT_GROUND;
@@ -255,25 +266,25 @@ static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffli
                 flags |= ColliResult::HIT_STEEP_FRONT;
             }
         }
-        if ((entry.mAttribute->GetFlags() & 0x200) == 0x200) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_NO_SEAT) == ColliAttribute::FLAG_NO_SEAT) {
             flags |= ColliResult::HIT_NO_SEAT;
         }
-        if ((entry.mAttribute->GetFlags() & 0x1000) == 0x1000) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_EXPLOSION_A) == ColliAttribute::FLAG_EXPLOSION_A) {
             flags |= ColliResult::HIT_EXPLOSION_A;
             *point = entry.mContact;
         }
-        if ((entry.mAttribute->GetFlags() & 0x2000) == 0x2000) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_EXPLOSION_B) == ColliAttribute::FLAG_EXPLOSION_B) {
             flags |= ColliResult::HIT_EXPLOSION_B;
             *point = entry.mContact;
         }
-        if ((entry.mAttribute->GetFlags() & 0x4000) == 0x4000) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_EXPLOSION_C) == ColliAttribute::FLAG_EXPLOSION_C) {
             flags |= ColliResult::HIT_EXPLOSION_C;
             *point = entry.mContact;
         }
-        if ((entry.mAttribute->GetFlags() & 0x8000) == 0x8000) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_CLIMB) == ColliAttribute::FLAG_CLIMB) {
             flags |= ColliResult::HIT_CLIMB;
         }
-        if ((entry.mAttribute->GetFlags() & 0x40000) == 0x40000) {
+        if ((entry.mAttribute->GetFlags() & ColliAttribute::FLAG_SEAT) == ColliAttribute::FLAG_SEAT) {
             flags |= ColliResult::HIT_SEAT;
         }
     }
@@ -305,7 +316,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
     if (moveLength > 0.25f * (radius * radius)) {
         ColliResult entry;
         Vector3 end = velocity + start;
-        if (FindSegmentHit(&entry, start, end, mask | 0x800000, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | QUERY_UPRIGHT, ignore, flag)) {
             velocity = entry.mContact - start;
             float length = velocity.GetLength();
             if (length > 0.01f) {
@@ -315,18 +326,19 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                 if (entry.mAttribute != 0) {
                     colliAttribute = entry.mAttribute;
                 }
-                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                    state |= 1;
+                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_GROUND;
                 }
             } else if (entry.mNormal.Dot(up) < -0.70710677f) {
-                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                    state |= 0x100;
+                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_CEILING;
                 }
-            } else if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                state |= 0x20;
+            } else if (entry.mOwner != 0 &&
+                       (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_WALL;
             }
-            if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
-                state |= 2;
+            if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_CHARA;
                 owner = entry.mOwner;
             }
             state |= GetSurfaceFlags(entry, mIsOffline, direction, &point);
@@ -334,10 +346,10 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
     }
 
     maxHits = 4;
-    if ((mask & 0x20) == 0x20) {
+    if ((mask & ColliAttribute::FLAG_PASS_PLAYER) == ColliAttribute::FLAG_PASS_PLAYER) {
         maxHits = 8;
     }
-    if ((mask & 0x01000000) == 0x01000000) {
+    if ((mask & QUERY_STEPS) == QUERY_STEPS) {
         steps = MIN(8, MAX(1, (int)(velocity.GetLength() / (0.2f * radius))));
     } else {
         steps = 1;
@@ -361,7 +373,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
             unsigned int nearestType = 4;
             for (int i = 0; i < count; i++) {
                 if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400) {
-                    state |= 4;
+                    state |= ColliResult::HIT_STEEP;
                     continue;
                 }
                 if (nearestType >= entries[i].mHitType) {
@@ -432,7 +444,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                             entries[second] = hits[other];
                         }
                     }
-                } else if ((mask & 0x20) != 0x20) {
+                } else if ((mask & ColliAttribute::FLAG_PASS_PLAYER) != ColliAttribute::FLAG_PASS_PLAYER) {
                     break;
                 }
             }
@@ -480,7 +492,8 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                 }
             }
             if (isSliding) {
-                if (upDot > 0.5f && entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2 &&
+                if (upDot > 0.5f && entries[index].mOwner != 0 &&
+                    (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA &&
                     entries[index].mHitType == 1) {
                     // On the ground it only moves up.
                     float distance = (float)sqrt(nearest);
@@ -505,18 +518,22 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                 if (entries[index].mAttribute != 0) {
                     colliAttribute = entries[index].mAttribute;
                 }
-                if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                    state |= 1;
+                if (entries[index].mOwner != 0 &&
+                    (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_GROUND;
                 }
             } else if (upDot < -0.70710677f) {
-                if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                    state |= 0x100;
+                if (entries[index].mOwner != 0 &&
+                    (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_CEILING;
                 }
-            } else if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                state |= 0x20;
+            } else if (entries[index].mOwner != 0 &&
+                       (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_WALL;
             }
-            if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) == 2) {
-                state |= 2;
+            if (entries[index].mOwner != 0 &&
+                (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_CHARA;
                 owner = entries[index].mOwner;
             }
             state |= GetSurfaceFlags(entries[index], mIsOffline, direction, &point);
@@ -530,24 +547,25 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
         way.Normalize();
         ColliResult entry;
         Vector3 end = sphere.mCenter + way * radius;
-        if (FindSegmentHit(&entry, start, end, mask | 0x80000000, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | QUERY_NO_CHARA, ignore, flag)) {
             sphere.mCenter = entry.mContact + entry.mContactNormal * radius;
             if (entry.mNormal.Dot(up) > 0.70710677f) {
                 if (entry.mAttribute != 0) {
                     colliAttribute = entry.mAttribute;
                 }
-                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                    state |= 1;
+                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_GROUND;
                 }
             } else if (entry.mNormal.Dot(up) < -0.70710677f) {
-                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                    state |= 0x100;
+                if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                    state |= ColliResult::HIT_CEILING;
                 }
-            } else if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
-                state |= 0x20;
+            } else if (entry.mOwner != 0 &&
+                       (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_WALL;
             }
-            if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
-                state |= 2;
+            if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA) {
+                state |= ColliResult::HIT_CHARA;
                 owner = entry.mOwner;
             }
             state |= GetSurfaceFlags(entry, mIsOffline, direction, &point);
@@ -575,11 +593,11 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
         }
     }
 
-    if (result != 0 && isHit && (isMoved || (state & 2) == 2)) {
-        if ((mask & 0x02000000) == 0x02000000 && (mask & 0x01000000) != 0x01000000) {
+    if (result != 0 && isHit && (isMoved || (state & ColliResult::HIT_CHARA) == ColliResult::HIT_CHARA)) {
+        if ((mask & QUERY_RETRY_STEPS) == QUERY_RETRY_STEPS && (mask & QUERY_STEPS) != QUERY_STEPS) {
             velocity = sphere.mCenter - start;
             if (velocity.GetSquareLength() > 0.04f * (radius * radius)) {
-                FindSphereHit(result, start, velocity, radius, mask | 0x81000000, ignore, flag);
+                FindSphereHit(result, start, velocity, radius, mask | QUERY_STEPS | QUERY_NO_CHARA, ignore, flag);
                 result->mAttribute = colliAttribute;
                 result->mFlags = state;
                 result->mOwner = owner;
@@ -643,18 +661,22 @@ int ColliList::FindSegmentHit(ColliResult* result, const Vector3& start, const V
                     *result = entries[index];
                     float dot = entries[index].mNormal.Dot(Vector3(0.0f, 1.0f, 0.0f));
                     if (dot > 0.70710677f) {
-                        if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                            result->mFlags |= 1;
+                        if (entries[index].mOwner != 0 &&
+                            (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                            result->mFlags |= ColliResult::HIT_GROUND;
                         }
                     } else if (dot < -0.70710677f) {
-                        if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                            result->mFlags |= 0x100;
+                        if (entries[index].mOwner != 0 &&
+                            (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                            result->mFlags |= ColliResult::HIT_CEILING;
                         }
-                    } else if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                        result->mFlags |= 0x20;
+                    } else if (entries[index].mOwner != 0 &&
+                               (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA) {
+                        result->mFlags |= ColliResult::HIT_WALL;
                     }
-                    if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) == 2) {
-                        result->mFlags |= 2;
+                    if (entries[index].mOwner != 0 &&
+                        (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) == ColliBase::FLAG_CHARA) {
+                        result->mFlags |= ColliResult::HIT_CHARA;
                         result->mOwner = entries[index].mOwner;
                     }
                     result->mFlags |= GetSurfaceFlags(entries[index], mIsOffline, direction, &result->mSurfacePoint);

@@ -93,9 +93,9 @@ void TreasureBox::LoopExecute() {
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
     if (mState != STATE_REMOVED) {
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     if (mState == STATE_OPENING || mState == STATE_OPENED) {
         mItemSlot.Update();
@@ -146,9 +146,9 @@ void TreasureBox::Start() {
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
     if (mState != STATE_REMOVED) {
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     ScriptParam param(STATE_CLOSED);
     if (GameTask::instance_ != 0 && mTreasure != 0 && GameTask::instance_->GetGlobalFlag(mTreasure->mFlagNo) > 0) {

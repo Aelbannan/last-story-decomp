@@ -14,6 +14,15 @@ namespace Event {
 class Table {
 public:
     struct Entry {
+        // Bits of mFlags: who is frozen during the event. The names are the titles of the columns of
+        // event_id_table.csv, FLAG_PLAYER_STOP is a translation.
+        enum {
+            FLAG_PLAYER_FRIEND_OFF = 1,  // column 「Player&Friend OFF」
+            FLAG_ENEMY_OFF = 2,          // column 「Enemy OFF」
+            FLAG_TPC_OFF = 4,            // column 「TPC OFF」
+            FLAG_CROWD_OFF = 8,          // column 「Crowd OFF」
+            FLAG_PLAYER_STOP = 0x10      // column 「プレイヤー停止」: locked until the event begins
+        };
         int mId;                              // +0x00, column 1
         atn::static_string<64, char> mName;   // +0x04, column 3
         // The names below are descriptive. 1 "CAPTURE" and 3 "TV" wait until the picture is dark, 2 "CAMERA" starts from

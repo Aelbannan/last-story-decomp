@@ -226,7 +226,7 @@ inline void PigeonManager::Unit::CalcFlyPosition(atn::Vector3& position) const {
     atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
     atn::Vector3 move;
     move = mDirection * mSpeed;
-    if (gColliList->FindSphereHitPosition(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
+    if (gColliList->FindSphereHitPosition(&position, start, move, 5.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
         position = start;
     }
 }

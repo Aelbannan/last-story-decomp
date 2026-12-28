@@ -13,6 +13,8 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class ModelNodeVariation {
 public:
+    // Bits of mFlags, the parts that are used. Names descriptive.
+    enum { FLAG_TRANSLATION = 1, FLAG_ROTATION = 2, FLAG_SCALE = 4 };
     ModelNodeVariation() {}  // 0x8000FAE4
     ModelNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
         Set(name, translation, rotation, scale, flags);

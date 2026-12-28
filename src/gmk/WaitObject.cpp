@@ -73,9 +73,15 @@ bool WaitObject::Query() {
         ApplyLightMap(&mModel);
         for (int i = 0; i < 7; i++) {
             if (mStateParam[i].mColli != 0) {
-                mStateParam[i].mColli->SetFlags(8);
+                mStateParam[i].mColli->SetFlags(atn::ColliBase::FLAG_GIMMICK);
                 mStateParam[i].mColli->SetOwner(this);
-                mStateParam[i].mColli->SetAttribute(0x808F8);
+                mStateParam[i].mColli->SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                    atn::ColliAttribute::FLAG_PASS_SIGHT |
+                                                    atn::ColliAttribute::FLAG_PASS_PLAYER |
+                                                    atn::ColliAttribute::FLAG_PASS_FRIEND |
+                                                    atn::ColliAttribute::FLAG_PASS_ENEMY |
+                                                    atn::ColliAttribute::FLAG_PASS_NPC |
+                                                    atn::ColliAttribute::FLAG_PASS_CIRCLE);
             }
         }
         mStartPosition = mPosition;
@@ -302,11 +308,11 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
         }
         for (int i = 0; i < 7; i++) {
             if (mStateParam[i].mColli != 0) {
-                mStateParam[i].mColli->ClearFlags(1);
+                mStateParam[i].mColli->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             }
         }
         if (IsDamageable() && state.mColli != 0) {
-            state.mColli->SetFlags(1);
+            state.mColli->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         for (unsigned int i = 0; i < mTrigger.size(); i++) {
             Trigger& row = mTrigger[i];

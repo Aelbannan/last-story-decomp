@@ -122,9 +122,9 @@ bool Em101ElderZesyaSecond::Query() {
         shape.mRadius = 20.0f;
         shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
         mBarrierSphere.SetShape(shape);
-        mBarrierSphere.SetFlags(3);
+        mBarrierSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mBarrierSphere.SetOwner(this);
-        mBarrierSphere.SetAttribute(0x80);
+        mBarrierSphere.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -197,7 +197,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
             case ACTION_MODE_DEAD:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mInactive = 1;
-                    mColliCapsule.ClearFlags(1);
+                    mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                     mDeadDone = 1;
                     Deactivate();
                     NotifyDefeat();
@@ -454,7 +454,7 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
         atn::Vector3 start = mExplodePosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mExplodePosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mExplodePosition = entry.mPosition;
         }
         mExplodePosition += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -503,7 +503,7 @@ void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;

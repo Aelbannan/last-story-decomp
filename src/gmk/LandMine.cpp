@@ -72,18 +72,18 @@ void LandMine::Start() {
     shape.mCenter = mPosition;
     shape.mRadius = mColliRadius;
     mColli.SetShape(shape);
-    mColli.SetFlags(8);
+    mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
     mColli.SetOwner(this);
 }
 
 void LandMine::LoopExecute() {
     if (mState == STATE_OFF) {
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         return;
     }
     switch (mState) {
     case STATE_READY:
-        mColli.SetFlags(1);
+        mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                 player->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
@@ -100,7 +100,7 @@ void LandMine::LoopExecute() {
         }
         break;
     case STATE_EXPLODED:
-        mColli.ClearFlags(1);
+        mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mTimer++;
         if (mTimer > mPoint->mIntParams[0]) {
             mTimer = 0;

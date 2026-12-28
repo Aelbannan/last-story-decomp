@@ -123,7 +123,7 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(333, 0);
     PlayModelEfp();
-    mColliCapsule.SetFlags(1);
+    mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     SetEnableExtraColli(1);
     mWakeUpPlayer = chara;
 }

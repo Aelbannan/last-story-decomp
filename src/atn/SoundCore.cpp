@@ -164,7 +164,7 @@ void SoundCore::StartSound(const char* name) {
         SetStartOffset(0);
         mSoundId = sound;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
-            mFlags |= 8;
+            mFlags |= FLAG_STREAM;
         }
     } else {
         AddSoundError(nw4r::snd::SoundStartable::START_ERR_INVALID_LABEL_STRING, name);
@@ -191,9 +191,9 @@ void SoundCore::StartSound(const char* name, const Vector3& position) {
         SetSound3d(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        mFlags |= 2;
+        mFlags |= FLAG_3D;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
-            mFlags |= 8;
+            mFlags |= FLAG_STREAM;
         }
     } else {
         AddSoundError(nw4r::snd::SoundStartable::START_ERR_INVALID_LABEL_STRING, name);
@@ -225,7 +225,7 @@ void SoundCore::StartSound(unsigned int sound) {
     SetStartOffset(0);
     mSoundId = sound;
     if (AudioDevice::Order()->IsStreamSound(sound)) {
-        mFlags |= 8;
+        mFlags |= FLAG_STREAM;
     }
 }
 
@@ -256,7 +256,7 @@ void SoundCore::PrepareSound(const char* name) {
         SetStartOffset(0);
         mSoundId = sound;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
-            mFlags |= 8;
+            mFlags |= FLAG_STREAM;
         }
     } else {
         AddSoundError(nw4r::snd::SoundStartable::START_ERR_INVALID_LABEL_STRING, name);
@@ -283,9 +283,9 @@ void SoundCore::PrepareSound(const char* name, const Vector3& position) {
         SetSound3d(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        mFlags |= 2;
+        mFlags |= FLAG_3D;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
-            mFlags |= 8;
+            mFlags |= FLAG_STREAM;
         }
     } else {
         AddSoundError(nw4r::snd::SoundStartable::START_ERR_INVALID_LABEL_STRING, name);
@@ -317,7 +317,7 @@ void SoundCore::PrepareSound(unsigned int sound) {
     SetStartOffset(0);
     mSoundId = sound;
     if (AudioDevice::Order()->IsStreamSound(sound)) {
-        mFlags |= 8;
+        mFlags |= FLAG_STREAM;
     }
 }
 
@@ -526,7 +526,7 @@ void SoundCore::SetStreamTrackVolume(int track, float volume, int frame) {
 }
 
 float SoundCore::GetPlayBufferRate() const {
-    if (IsFree() || (mFlags & 8) != 8) {
+    if (IsFree() || (mFlags & FLAG_STREAM) != FLAG_STREAM) {
         return 0.0f;
     }
     nw4r::snd::StrmSoundHandle strm(&mHandle);

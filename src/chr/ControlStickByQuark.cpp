@@ -482,17 +482,17 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             atn::Vector3 end(start + move);
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 move = mOwner->GetFront() * -25.0f;
                 move.Transform(atn::RotMatrixY(0.9424779f));
                 mGoalPosition = mOwner->GetPosition() + move;
                 end = start + move;
-                if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                     move = mOwner->GetFront() * -25.0f;
                     move.Transform(atn::RotMatrixY(-0.9424779f));
                     mGoalPosition = mOwner->GetPosition() + move;
                     end = start + move;
-                    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         move = mOwner->GetFront() * -20.0f;
                         mGoalPosition = mOwner->GetPosition() + move;
                     }
@@ -502,7 +502,7 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             end = mGoalPosition;
             end.y -= 10.0f;
-            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mGoalPosition = entry.mContact;
             }
             mStartPosition = mOwner->GetPosition();
@@ -834,7 +834,8 @@ int ControlMatHoldDamage::Execute() {
         move.Transform(atn::EulerMatrix(owner->mRotation));
         atn::ColliResult entry;
         atn::Sphere sphere(mOwner->GetColliSphere(mOwner->mPosition));
-        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, mOwner->GetColliCapsule(), 0);
+        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                     atn::ColliList::QUERY_NO_CHARA, mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mOwner->GetColliOffset();
@@ -1138,7 +1139,7 @@ ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int
         mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     }
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THREAD_CATCH);
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->ClearChant();
     mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
@@ -1185,7 +1186,7 @@ int ControlThreadCatch::Execute() {
             }
         }
         if (mHoldStrength <= 0) {
-            mOwner->mColliCapsule.SetFlags(1);
+            mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             return 1;
         }
         mHoldSound.SetPosition(mOwner->mPosition);
@@ -1193,7 +1194,7 @@ int ControlThreadCatch::Execute() {
     return 0;
 }
 
-void ControlThreadCatch::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlThreadCatch::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 boost::function<void()> ControlThreadCatch::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlThreadRelease(mOwner));
@@ -1201,7 +1202,7 @@ boost::function<void()> ControlThreadCatch::GetNextFunc() const {
 
 ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : ControlBase(owner), mUnk08(enemy) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THREAD_DEAD);
-    mOwner->mColliCapsule.ClearFlags(1);
+    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -1214,13 +1215,13 @@ ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : Contr
 
 int ControlThreadDead::Execute() {
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
-        mOwner->mColliCapsule.SetFlags(1);
+        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         return 1;
     }
     return 0;
 }
 
-void ControlThreadDead::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlThreadDead::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 ControlThreadRelease::ControlThreadRelease(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = *mOwner->GetModel();
@@ -1692,7 +1693,8 @@ int ControlReflectLaser::Execute() {
         atn::ColliResult entry;
         atn::Vector3 start(position);
         atn::Vector3 goal(position + mDirection * 1000.0f);
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, goal, 6, mOwner->GetColliCapsule(), 0) && entry.mOwner != 0 &&
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, goal, atn::ColliAttribute::FLAG_PASS_SHOT | 2,
+                                                          mOwner->GetColliCapsule(), 0) && entry.mOwner != 0 &&
             entry.mOwner->IsCharaColli()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (chara != 0 && chara->IsEnemy() && chara->IsLiving()) {

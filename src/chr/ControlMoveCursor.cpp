@@ -105,7 +105,9 @@ void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* raisedArea, float m
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->GetNearestViewRayPoint();
     atn::ColliResult entry;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * maxLength, 4, mOwner->GetColliCapsule(), 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * maxLength,
+                                                      atn::ColliAttribute::FLAG_PASS_SHOT, mOwner->GetColliCapsule(),
+                                                      0)) {
         mCursorPosition = entry.mContact;
     } else {
         mCursorPosition = position + direction * maxLength;
@@ -120,7 +122,9 @@ bool ControlMoveCursor::IsOverheadClear() const {
     atn::Vector3 end = mOwner->mPosition;
     start.y += 5.0f;
     end.y += 23.0f;
-    return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000, 0, 0) == 0;
+    return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                         mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
+                                                         0) == 0;
 }
 
 }  // namespace chr

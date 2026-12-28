@@ -531,7 +531,8 @@ void Em208Queen::UpdateJump() {
             move.y += Config::instance_->GetGravity();
             atn::ColliResult entry;
             atn::Sphere sphere = GetColliSphere(mPosition);
-            gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x20000000, &mColliCapsule, 0);
+            gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, atn::ColliList::QUERY_ONLY_TREE,
+                                      &mColliCapsule, 0);
             mPosition = entry.mPosition;
             mPosition -= mColliOffset;
             mPosition.y -= sphere.mRadius;
@@ -698,7 +699,8 @@ void Em208Queen::UpdateSpitOut() {
             atn::Vector3 end = mMouthChara->mPosition;
             end.y += 3.0f;
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && (entry.mOwner->GetFlags() & 4) == 4) {
+            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+                (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) == atn::ColliBase::FLAG_TREE) {
                 entry.mPosition += entry.mNormal;
                 mMouthChara->mPosition = entry.mPosition;
             }
@@ -815,7 +817,7 @@ void Em208Queen::UpdateTackle() {
         atn::Vector3 end = mTackleGoal;
         end.y += 10.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
             mHungry = 1;
             StartJump(1, mTackleGoal);
             mNowHungryRate -= mHungryJump;
@@ -829,7 +831,7 @@ void Em208Queen::ControlDead() {
         if (mDeadTime > 0) {
             mDeadTime--;
         } else {
-            mColliCapsule.ClearFlags(1);
+            mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mDeadDone = 1;
             Deactivate();
             NotifyDefeat();
@@ -859,7 +861,7 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
         atn::Vector3 end = target;
         start.y += 10.0f;
         end.y -= 1000.0f;
-        gColliList->FindSegmentHitPosition(&target, start, end, 0x20000000, &mColliCapsule, 0);
+        gColliList->FindSegmentHitPosition(&target, start, end, atn::ColliList::QUERY_ONLY_TREE, &mColliCapsule, 0);
     }
     mJumpMove = (target - mPosition) / 20.0f;
 }
