@@ -143,6 +143,40 @@ static inline Matrix3x4 ZeroMatrix() {
     return result;
 }
 
+// Removed by the linker. Reconstructed from the empty GXVtxAttrFmtList at 0x807316B8, which no code uses. It is the
+// first constant of this file: 0x800761A8 takes its address as the start of .rodata. LoadModel::SetupMeshes clears its
+// lists in the same way. The name and body are not proven.
+VertexDescriptor::VertexDescriptor() {
+    for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+        GXVtxAttrFmtList format = {GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0};
+        mFormats[i] = format;
+    }
+    for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+        mTypes[i].attr = GX_VA_NULL;
+        mTypes[i].type = GX_NONE;
+    }
+}
+
+VertexDescriptor::VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFmtList* formats) {
+    SetFormats(formats);
+    SetTypes(types);
+}
+
+int VertexDescriptor::IsSame(const VertexDescriptor* other) const {
+    for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+        if (mFormats[i].attr != other->mFormats[i].attr || mFormats[i].compCnt != other->mFormats[i].compCnt ||
+            mFormats[i].compType != other->mFormats[i].compType || mFormats[i].shift != other->mFormats[i].shift) {
+            return 0;
+        }
+    }
+    for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+        if (mTypes[i].attr != other->mTypes[i].attr || mTypes[i].type != other->mTypes[i].type) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void GraphicsDevice::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_6, "", "", 0) GraphicsDevice;

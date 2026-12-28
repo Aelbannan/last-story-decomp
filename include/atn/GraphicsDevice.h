@@ -47,6 +47,7 @@ struct ChangedStates {
 // Formats of the vertex attributes, sizeof 0x288 (0x80076C44). The name is in LastWorld_tools.rso.
 class VertexDescriptor {
 public:
+    VertexDescriptor();
     VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFmtList* formats);  // 0x80070E14
     // Inlined in 0x80076C44.
     VertexDescriptor(const VertexDescriptor& other) {

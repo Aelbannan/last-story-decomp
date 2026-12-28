@@ -699,7 +699,6 @@ config.libs.append({
         Object(Matching, "atn/AABB.cpp"),
         Object(NonMatching, "atn/GraphicsDevice.cpp"),
         Object(Matching, "atn/Keyboard.cpp"),
-        Object(Matching, "atn/VertexDescriptor.cpp"),
         Object(Matching, "atn/D3Anime.cpp"),
         Object(Matching, "atn/D3AnimeInstance.cpp"),
         Object(Matching, "atn/DxtCompress.cpp"),
