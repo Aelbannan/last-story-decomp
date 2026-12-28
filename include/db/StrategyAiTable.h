@@ -2,7 +2,7 @@
 #ifndef DB_STRATEGYAITABLE_H
 #define DB_STRATEGYAITABLE_H
 
-// Record of /boot/strategy_ai_table.csv, sizeof 0x20: an db::AITable::mNumber for every kind of character (0x801546F4).
+// Record of /boot/strategy_ai_table.csv, sizeof 0x20: a db::AITable::mNumber for every kind of character (0x801546F4).
 // The name is descriptive.
 struct StrategyAi {
     // Index in mAiNumbers, translations of the column titles of strategy_ai_table.csv.

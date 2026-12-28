@@ -19,7 +19,7 @@ void LoadMarketPrice() {
     sPrices = new (MEMORY_TAG_1, "", "", 0) MarketPrice[NUM_MARKET_ITEMS];
     int line = 0;
     do {
-        if (line >= NUM_MARKET_CHAPTERS) {
+        if (line >= NUM_MARKET_TIMES) {
             break;
         }
         for (int i = 0; i < NUM_MARKET_ITEMS; i++) {
@@ -34,8 +34,8 @@ void LoadMarketPrice() {
 int GetMarketItemNum() { return NUM_MARKET_ITEMS; }
 
 float GetMarketRate(int column, int line) {
-    if (0 <= column && column < NUM_MARKET_ITEMS && 0 <= line && line < NUM_MARKET_CHAPTERS) {
+    if (0 <= column && column < NUM_MARKET_ITEMS && 0 <= line && line < NUM_MARKET_TIMES) {
         return sPrices[column].mRates[line];
     }
-    return 1.0f;
+    return 1.0f;  // BUG: the rates are percentages, 100.0f is meant
 }

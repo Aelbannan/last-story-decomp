@@ -14,7 +14,7 @@ struct OptionName {
     int mNo;                                  // +0x00, column 3
     unsigned int mNameCrcs[3];                // +0x04, checksums of columns 4 to 6 for 0x8020D608, 0: none
     atn::static_string<32, wchar_t> mName;    // +0x10, from option_parts_name_xx.u16
-    int mFree;                                // +0x50, 1 if column 7 begins with "FREE"; the others are not in the menu
+    int mFree;                                // +0x50, 1 if column 8 begins with "FREE"; the others are not in the menu
                                               // (0x801D6B50)
 };
 
@@ -42,7 +42,7 @@ void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, 
 // 0x8020D608, name descriptive: index of a part or -1
 int GetOptionIndex(const db::CostumeEditInfo* info, unsigned int crc);
 void LoadOptionParts();  // 0x8020D688, name descriptive: reads database/cosedit/option/option_parts.csv and its names
-db::OptionList* GetOptionList(int category, int place);  // 0x8020DB18, name descriptive
+db::OptionList* GetOptionList(int type, int place);  // 0x8020DB18, name descriptive
 void LoadOptionLevel();  // 0x8020DB58, name descriptive: reads database/cosedit/option/pc_set_%c_level.csv
 // 0x8020DE0C, name descriptive: shows the parts of the level in the name
 void ShowLevelOptions(db::CostumeEditInfo& info, const char* name);

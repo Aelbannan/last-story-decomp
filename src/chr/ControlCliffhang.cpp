@@ -92,23 +92,23 @@ int ControlCliffhang::Execute() {
                         StartPoint(mNextPointId, 0, 0.0f);
                     } else if (model->GetMotionFrame(0) + model->GetMotionSpeed(0) >= model->GetMotionEndFrame(0)) {
                         int motionNo = -1;
-                        float speed = 0.0f;
+                        float length = 0.0f;
                         if (mRate >= 1.0f) {
                             StartPoint(mNextPointId, 0, 0.0f);
                         } else {
                             if (mAutoMove != 0) {
                                 motionNo = mMotionNos[mDirection];
-                                speed = mMotionLengths[mDirection];
+                                length = mMotionLengths[mDirection];
                             } else {
                                 int dir = GetInputDirection();
                                 if (dir >= 0) {
                                     motionNo = mMotionNos[dir];
-                                    speed = mMotionLengths[dir];
+                                    length = mMotionLengths[dir];
                                 }
                             }
                             if (motionNo >= 0) {
                                 model->SetMotion(0, motionNo, 0.0f, 0, 1, 0.1f, 1);
-                                mMoveLength = speed;
+                                mMoveLength = length;
                             } else {
                                 mMoving = 0;
                                 model->SetMotion(0, mMotionNos[0], 0.0f, 1, 0, 0.1f, 1);

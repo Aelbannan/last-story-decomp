@@ -89,24 +89,24 @@ void SavePoint::Execute() {
         return;
     }
     if (prevEnabled == 0) {
-        int prevClosedByBattle = mIsClosedByBattle;
+        int prevFollowsBattle = mFollowsBattle;
         ScriptParam param(mState);
         ScriptTrigger(&param);
-        mIsClosedByBattle = prevClosedByBattle;
+        mFollowsBattle = prevFollowsBattle;
     }
     if (mState >= STATE_CLOSED && mState <= STATE_NEAR) {
-        if (GameTask::instance_ != 0 && mIsClosedByBattle != 0) {
+        if (GameTask::instance_ != 0 && mFollowsBattle != 0) {
             if (GameTask::instance_->IsBattle() || GameTask::instance_->mIsDungeonFinished != 0) {
                 if (IsActive()) {
                     ScriptParam param(STATE_CLOSED);
                     ScriptTrigger(&param);
-                    mIsClosedByBattle = 1;
+                    mFollowsBattle = 1;
                 }
             } else {
                 if (!IsActive()) {
                     ScriptParam param(STATE_OPEN);
                     ScriptTrigger(&param);
-                    mIsClosedByBattle = 1;
+                    mFollowsBattle = 1;
                 }
             }
         }
@@ -218,7 +218,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         PlayEffect(mEfp[param->mState]);
-        mIsClosedByBattle = 0;
+        mFollowsBattle = 0;
         break;
     case STATE_OPEN:
         if (mState == STATE_CLOSED) {
@@ -231,7 +231,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
             }
         }
         PlayEffect(mEfp[param->mState]);
-        mIsClosedByBattle = 1;
+        mFollowsBattle = 1;
         mNearTimer = 0.0f;
         break;
     case STATE_NEAR:

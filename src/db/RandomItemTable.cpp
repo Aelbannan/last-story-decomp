@@ -69,10 +69,10 @@ void LoadRandomItemTable() {
                         break;
                     }
                     for (int i = 0; i < NUM_RANDOM_ITEM_LISTS; i++) {
-                        int itemId = atoi(csv.GetNextCell());
-                        if (itemId > 0 && !table->mLists[i].full()) {
+                        int treasureId = atoi(csv.GetNextCell());
+                        if (treasureId > 0 && !table->mLists[i].full()) {
                             RandomItemEntry entry;
-                            entry.mItemId = itemId;
+                            entry.mTreasureId = treasureId;
                             entry.mName = csv.GetNextCell();
                             entry.mRate = atoi(csv.GetNextCell());
                             table->mLists[i].push_back(entry);
@@ -96,10 +96,10 @@ void LoadRandomItemTable() {
                         break;
                     }
                     for (int i = 0; i < NUM_RANDOM_ITEM_LISTS; i++) {
-                        int itemId = atoi(csv.GetNextCell());
-                        if (itemId > 0 && !table->mLists[i].full()) {
+                        int treasureId = atoi(csv.GetNextCell());
+                        if (treasureId > 0 && !table->mLists[i].full()) {
                             RandomItemEntry entry;
-                            entry.mItemId = itemId;
+                            entry.mTreasureId = treasureId;
                             entry.mName = csv.GetNextCell();
                             entry.mRate = atoi(csv.GetNextCell());
                             table->mLists[i].push_back(entry);
@@ -126,9 +126,9 @@ const RandomItemTable* GetRandomItemTable(int chapter, int type) {
     return 0;
 }
 
-int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level) {
+int DrawRandomItem(const RandomItemTable* table, int* treasureId, char* name, int takenIndex) {
     // BUG: the highest index is NUM_RANDOM_ITEM_LISTS - 1.
-    int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
+    int no = MIN(MAX(takenIndex, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();
     for (int i = 0; i < num; i++) {
@@ -140,7 +140,7 @@ int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int le
     int value = rand() % total;
     for (int i = 0; i < num; i++) {
         if (value < table->mLists[no][i].mRate) {
-            *itemId = table->mLists[no][i].mItemId;
+            *treasureId = table->mLists[no][i].mTreasureId;
             if (name != 0) {
                 sprintf(name, "%s", table->mLists[no][i].mName.c_str());
             }
@@ -161,9 +161,9 @@ const WindyItemTable* GetWindyItemTable(int chapter) {
     return 0;
 }
 
-int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int level) {
+int DrawRandomItem(const WindyItemTable* table, int* treasureId, char* name, int takenIndex) {
     // BUG: the highest index is NUM_RANDOM_ITEM_LISTS - 1.
-    int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
+    int no = MIN(MAX(takenIndex, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();
     for (int i = 0; i < num; i++) {
@@ -175,7 +175,7 @@ int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int lev
     int value = rand() % total;
     for (int i = 0; i < num; i++) {
         if (value < table->mLists[no][i].mRate) {
-            *itemId = table->mLists[no][i].mItemId;
+            *treasureId = table->mLists[no][i].mTreasureId;
             sprintf(name, "%s", table->mLists[no][i].mName.c_str());
             return 1;
         }

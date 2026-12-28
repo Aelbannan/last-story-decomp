@@ -110,12 +110,12 @@ void PassBoard::Execute() {
         }
     }
 
-    int prevState = mDistanceIndex;
+    int prevIndex = mDistanceIndex;
     mDistanceIndex = 4;
     for (int i = 0; i < 4; i++) {
         if (minY < mDistance[i]) {
             mDistanceIndex = i;
-            if (prevState != i && i == 2) {
+            if (prevIndex != i && i == 2) {
                 atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
                 sePos.Transform(atn::EulerMatrix(mRotation));
                 PlaySE(sePos);
@@ -183,12 +183,12 @@ void PassBoard::ParseFile() {
             mModel.LoadRequest(csv.GetNextCell(), 0);
             ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "COLLI_BOX") == 0) {
-            mUnk83C = atn::atof(csv.GetNextCell());
-            mUnk840 = atn::atof(csv.GetNextCell());
-            mUnk844 = atn::atof(csv.GetNextCell());
-            mUnk848 = atn::atof(csv.GetNextCell());
-            mUnk84C = atn::atof(csv.GetNextCell());
-            mUnk850 = atn::atof(csv.GetNextCell());
+            mColliBoxOffsetX = atn::atof(csv.GetNextCell());
+            mColliBoxOffsetY = atn::atof(csv.GetNextCell());
+            mColliBoxOffsetZ = atn::atof(csv.GetNextCell());
+            mColliBoxRotationX = atn::atof(csv.GetNextCell());
+            mColliBoxRotationY = atn::atof(csv.GetNextCell());
+            mColliBoxRotationZ = atn::atof(csv.GetNextCell());
             mColliBoxHalfSize.x = atn::atof(csv.GetNextCell());
             mColliBoxHalfSize.y = atn::atof(csv.GetNextCell());
             mColliBoxHalfSize.z = atn::atof(csv.GetNextCell());

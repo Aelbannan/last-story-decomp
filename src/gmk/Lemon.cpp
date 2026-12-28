@@ -183,7 +183,7 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
     int hitCount = 0;
     atn::ColliResult* entries = gColliList->GetEntries();
     atn::ColliAttribute* colliAttribute = 0;
-    unsigned int state = 0;
+    unsigned int flags = 0;
     sphere.mCenter = start;
     sphere.mRadius = radius;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -235,7 +235,7 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
         result->mPosition = sphere.mCenter;
         result->mContact = sphere.mCenter;
         result->mAttribute = colliAttribute;
-        result->mFlags = state;
+        result->mFlags = flags;
     }
     return isHit;
 }

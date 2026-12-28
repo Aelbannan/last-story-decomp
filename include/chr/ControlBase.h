@@ -16,7 +16,7 @@ class ControlBase {
 public:
     ControlBase(CharaTask* owner) : mOwner(owner) {}
     virtual ~ControlBase() {}                       // slot 0
-    // The names of the slots are descriptive, slots 15 to 17 are not understood.
+    // The names of the slots are descriptive, slots 15 and 16 are not understood.
     virtual int Execute() = 0;                      // slot 1, per-frame update; non-zero when finished
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80192758: what the owner does next
     virtual atn::Vector3 GetPosition() const;             // slot 3, 0x80192578: the owner's position

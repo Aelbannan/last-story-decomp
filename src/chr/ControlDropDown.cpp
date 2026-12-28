@@ -43,8 +43,8 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
 }
 
 int ControlDropDown::Execute() {
-    float a = 0.0f;
-    float b = 1.0f;
+    float move = 0.0f;
+    float speed = 1.0f;
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetModel()->GetMotionNo(0) == 104) {
         mFallTime++;
@@ -188,11 +188,11 @@ int ControlDropDown::Execute() {
             }
             return 1;
         }
-        a = 0.3f * mAcceleration.GetLength();
+        move = 0.3f * mAcceleration.GetLength();
     }
 
     atn::Vector3 prevPos(mOwner->GetPosition());
-    mOwner->ControlActionSub(a, mOwner->GetRotation(), b, mStuck);
+    mOwner->ControlActionSub(move, mOwner->GetRotation(), speed, mStuck);
 
     float diffY = prevPos.y - mOwner->GetPosition().y;
     mFallSpeed = mFallSpeed + (diffY - mFallSpeed) * 0.4f;
@@ -216,8 +216,8 @@ ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::
     : ControlDropDown(owner, velocity) {}
 
 int ControlDropDownQuadruped::Execute() {
-    float a = 0.0f;
-    float b = 1.6f;
+    float move = 0.0f;
+    float speed = 1.6f;
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetModel()->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
@@ -235,10 +235,10 @@ int ControlDropDownQuadruped::Execute() {
         v.y += mAcceleration.y;
         v.z += mAcceleration.z;
         owner->mVelocity = v;
-        a = 1.0f;
+        move = 1.0f;
     }
     atn::Vector3 position(mOwner->GetPosition());  // the original makes this copy and does not use it
-    mOwner->ControlActionSub(a, mOwner->GetRotation(), b, 0);
+    mOwner->ControlActionSub(move, mOwner->GetRotation(), speed, 0);
     return 0;
 }
 

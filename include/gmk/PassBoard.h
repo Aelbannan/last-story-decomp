@@ -47,12 +47,12 @@ public:
 private:
     atn::Model mModel;               // +0xF4
     atn::ColliBox mColli;            // +0x4C4
-    float mUnk83C;                   // +0x83C, never read
-    float mUnk840;                   // +0x840, never read
-    float mUnk844;                   // +0x844, never read
-    float mUnk848;                   // +0x848, never read
-    float mUnk84C;                   // +0x84C, never read
-    float mUnk850;                   // +0x850, never read
+    float mColliBoxOffsetX;          // +0x83C, csv COLLI_BOX, never read
+    float mColliBoxOffsetY;          // +0x840, csv COLLI_BOX, never read
+    float mColliBoxOffsetZ;          // +0x844, csv COLLI_BOX, never read
+    float mColliBoxRotationX;        // +0x848, csv COLLI_BOX, never read
+    float mColliBoxRotationY;        // +0x84C, csv COLLI_BOX, never read
+    float mColliBoxRotationZ;        // +0x850, csv COLLI_BOX, never read
     atn::Vector3 mColliBoxHalfSize;  // +0x854, csv COLLI_BOX
     int mDistanceIndex;              // +0x860
     Blade mBlades[5];                // +0x864

@@ -207,6 +207,7 @@ void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, 
     unsigned int textureNum = 0;
     for (int i = 0; i < info.mColorNum; i++) {
         TextureInfo* texture = 0;
+        // BUG: only the first 6 of the 32 textures are searched, so a later one gets an entry for each of its colours.
         for (unsigned int j = 0; j < 6; j++) {
             if (info.mColors[i].mTexture == textures[j].mName) {
                 texture = &textures[j];

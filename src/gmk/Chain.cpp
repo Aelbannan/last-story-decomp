@@ -31,6 +31,7 @@ Chain* Chain::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     if (parent != 0) {
         new (MEMORY_TAG_12, "", "", 0) Chain(parent, point);
     }
+    // BUG: the other gimmicks return the object; nothing uses it.
     return 0;
 }
 

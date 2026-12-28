@@ -22,7 +22,7 @@ private:
     atn::Vector3 mStartPosition;  // +0x14, position at the start, the owner walks back to it
     atn::Vector3 mStartRotation;  // +0x20, rotation at the start
     int mReturnToStart;           // +0x2C, constructor argument heavy: goes back to the start in the end
-    int mEndFallEarly;            // +0x30, constructor argument a: the fall ends after 30 frames
+    int mEndFallEarly;            // +0x30, constructor argument endFallEarly: the fall ends after 30 frames
     int mPlayVoice;               // +0x34, constructor argument playVoice: says something
     int mStep;                    // +0x38, step: 0 falls, 1 turns to the player, 2 is angry, 3 goes back
 };

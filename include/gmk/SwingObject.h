@@ -94,7 +94,7 @@ private:
     Swing mSwings[2];                  // +0x314
     Swing* mSwing;                     // +0x35C, points to an element of mSwings
     Work mWork;                        // +0x360
-    bool mIsFarCalculated;             // +0x394, was the object calculated since it is far away
+    bool mIsFarCalculated;             // +0x394, the model is calculated, a far one needs no more
     atn::EfpFile mEffect;              // +0x398
     unsigned char mUnk3A4[4];          // +0x3A4, never used
 };

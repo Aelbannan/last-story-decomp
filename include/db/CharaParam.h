@@ -309,7 +309,7 @@ enum {
     CHARA_ID_MP_KRAKEN = 700104
 };
 
-// Types of the players. CanEquipWeapon tests the bits that LoadWeaponParam sets for the texts "elza", "yuris", "kanan",
+// Types of the players. CanEquipWeapon tests the bits that LoadArmsParam sets for the texts "elza", "yuris", "kanan",
 // "quark", "seiren", "manamia" and "jackal"; the names from 7 on are descriptive, after the character ids of
 // GetCharaIdFromPlayerType.
 enum {
@@ -332,7 +332,7 @@ void LoadAITable();
 void LoadCharaMotionParam();
 const db::MotionAttack* FindMotionAttack(const char* motionName);  // 0x802097C4, name descriptive: 0 if there is none
 const db::MotionSpeed* FindMotionSpeed(const char* motionName);  // 0x802096A8, name descriptive: 0 if there is none
-// 0x80208748, name descriptive: kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
+// 0x80208748, name descriptive: kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5 others
 int GetCharaTypeFromName(const char* name);
 // 0x802088A4, name descriptive: converts to Shift-JIS, returns the length
 int ConvertToSjis(char* dest, const wchar_t* text, int size);

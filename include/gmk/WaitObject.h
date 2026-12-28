@@ -38,20 +38,20 @@ public:
 
         State()
             : mMotionNo(0),
-              mFrame(0.0f),
+              mBlend(0.0f),
               mLoop(1),
               mForce(1),
-              mSpeedFrame(0.0f),
+              mStartFrame(0.0f),
               mFlags(0),
               mColli(0),
               mMove(0.0f, 0.0f, 0.0f),
               mMoveTime(0.0f) {}
 
         int mMotionNo;             // +0x00
-        float mFrame;              // +0x04
+        float mBlend;              // +0x04, start of the blend with the last motion
         bool mLoop;                // +0x08
         bool mForce;               // +0x09
-        float mSpeedFrame;         // +0x0C, frame at which the motion starts
+        float mStartFrame;         // +0x0C, frame at which the motion starts
         unsigned int mFlags;       // +0x10, FLAG_ bits
         atn::ColliSphere* mColli;  // +0x14, owned
         atn::Vector3 mMove;        // +0x18, the object moves by this

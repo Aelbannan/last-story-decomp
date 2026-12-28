@@ -135,6 +135,7 @@ void Fireworks::Execute() {
             mLaunchTimer = 0;
             bool launch = true;
             if (mLaunchNum > 0) {
+                // BUG: mLaunchCount is never set to mLaunchNum, so with a number nothing is launched.
                 mLaunchCount--;
             }
             if (mLaunchNum > 0 && mLaunchCount <= 0) {
@@ -178,12 +179,12 @@ void Fireworks::ParseFile() {
                 mEfp[idx].LoadRequest(buf);
             } else if (strcmp(token, "EFPLIGHT") == 0) {
                 int idx = atoi(csv.GetNextCell());
-                int a = atoi(csv.GetNextCell());
-                float b = atn::atof(csv.GetNextCell());
-                int c = atoi(csv.GetNextCell());
-                mEfpLight[idx].mDelay = a;
-                mEfpLight[idx].mSize = b;
-                mEfpLight[idx].mDuration = c;
+                int delay = atoi(csv.GetNextCell());
+                float size = atn::atof(csv.GetNextCell());
+                int duration = atoi(csv.GetNextCell());
+                mEfpLight[idx].mDelay = delay;
+                mEfpLight[idx].mSize = size;
+                mEfpLight[idx].mDuration = duration;
             } else if (strcmp(token, "SE") == 0) {
                 strcpy(buf, csv.GetNextCell());
                 int idx = atoi(csv.GetNextCell());

@@ -25,7 +25,7 @@ enum {
     UPGRADE_ITEM_ID = 1000000
 };
 
-static const char* const sItemMenus[] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
+static const char* const sItemUseTypes[] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
 static const char* const sItemUsers[] = {"all", "elza"};
 static const char* const sTextFileName = "/boot/item_param_text_xx.u16";
 
@@ -41,9 +41,9 @@ static wchar_t* sItemText;
 static wchar_t (*sUpgradeNames)[32];
 
 // The names of the following two functions are descriptive.
-static inline int FindItemMenu(const char* name) {
+static inline int FindItemUseType(const char* name) {
     for (int i = 0; i < 6; i++) {
-        if (strcmp(name, sItemMenus[i]) == 0) {
+        if (strcmp(name, sItemUseTypes[i]) == 0) {
             return i;
         }
     }
@@ -112,7 +112,7 @@ void LoadItemParam() {
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
-        item.mUseType = FindItemMenu(csv.GetNextCell());
+        item.mUseType = FindItemUseType(csv.GetNextCell());
         item.mUser = FindItemUser(csv.GetNextCell());
         item.mRare = atoi(csv.GetNextCell());
         item.mSetNum = atoi(csv.GetNextCell());

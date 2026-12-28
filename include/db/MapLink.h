@@ -48,8 +48,8 @@ struct MapLinkDisp {
 // 0x802150F0, name descriptive: reads the three files
 void LoadMapLink();
 // 0x80216544, name descriptive: where a place leads to
-const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag);
-const db::MapLinkDisp* GetMapLinkDisp(int id, int sceneNo, int flag);  // 0x80216700, name descriptive: state of a place
+const db::MapLinkJump* GetMapLinkJump(int id, int chapter, int flag);
+const db::MapLinkDisp* GetMapLinkDisp(int id, int chapter, int flag);  // 0x80216700, name descriptive: state of a place
 const wchar_t* GetMapLinkName(int id);                                 // 0x802168BC, name descriptive: name of a place
 // 0x80216908, name descriptive: column 「枠タイプID」, 0 to 4, frame of the name
 int GetMapLinkFrameType(int id);

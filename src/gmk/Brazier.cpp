@@ -365,6 +365,7 @@ bool Brazier::CanReset() {
     }
     atn::Sphere sphere;
     atn::Vector3 pos(mPosition);
+    // BUG: mPoint is 0 here for a brazier of the SetTask with an id.
     atn::Vector3 pointPos(mPoint->mPosition);
     float dist = 10.0f;
     const atn::Frustum& frustum = GameTask::Order()->GetCamera().mCamera.GetFrustum();

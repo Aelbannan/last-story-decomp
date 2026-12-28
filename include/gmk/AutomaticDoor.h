@@ -24,8 +24,9 @@ public:
         STATE_OPEN = 3,
         STATE_HALF_OPEN = 4
     };
-    // Motions and effects of one kind of movement, the lines PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the file.
-    // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0. The name is descriptive.
+    // Motions and effects of the movements that start from one state, the lines PARAM_CLOSE, PARAM_OPEN and
+    // PARAM_OPENHALF of the file. The index is the state they lead to: closed, open, half open. sizeof 0x30.
+    // Constructor 0x803F4894, destructor 0x803F48E0. The name is descriptive.
     struct Param {
         int mMotionIds[3];      // +0x00, -1
         atn::EfpFile mEfps[3];  // +0x0C

@@ -179,7 +179,7 @@ void RoomLight::SetMindows(atn::MindowsFolder* parent) {
     folder->AddBool("isShow", &mVisible, 0, 0);
     folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.SetMindows(folder);
-    // The original gives both entries the same member.
+    // BUG: the first entry changes mMaxSize too, mDefSize is meant.
     folder->AddVector2("MinSize", &mMaxSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddVector2("MaxSize", &mMaxSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
 }

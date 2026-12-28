@@ -11,7 +11,7 @@ namespace chr {
 // Vtable 0x807813C8.
 class ControlInteractionBase : public ControlBase {
 public:
-    ControlInteractionBase(CharaTask* owner, int action, int motionNo);
+    ControlInteractionBase(CharaTask* owner, int ctrlModeSub, int motionNo);
     virtual int Execute();  // slot 1, 0x801B7CD0
 
 protected:

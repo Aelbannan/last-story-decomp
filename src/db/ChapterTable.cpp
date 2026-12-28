@@ -15,7 +15,7 @@ static const char* const sFileName = "/boot/chapter_list.csv";
 static db::ChapterTable* sChapters;
 static int sChapterNum;
 
-// Splits a map name: "dgNN__NN" of a dungeon or "twNN" of a town.
+// Splits a map name: "dgNNN_NN" of a dungeon or "twNN" of a town.
 void ParseMapName(const char* name, int* mapType, int* mapNo, int* subNo) {
     if (name == 0 || strlen(name) < 2 || mapType == 0 || mapNo == 0 || subNo == 0) {
         return;

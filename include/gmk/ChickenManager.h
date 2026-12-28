@@ -53,7 +53,7 @@ public:
         atn::Vector3 mPrevPosition;  // +0x3F8, position before the last step
         atn::Sphere mArea;           // +0x404, it stays in here
         float mSpeed;                // +0x414
-        int mFrameCount;             // +0x418, number of the frame
+        int mFrameCount;             // +0x418, meant as the number of the frame, stays 0
         int mTimer;                  // +0x41C, frames until it does something else
         int mTurn;                   // +0x420, 1: to the right
         int mState;                  // +0x424, STATE_ value

@@ -248,6 +248,7 @@ void WindyItem::Execute() {
                 }
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                 param.mPosition = unit.mPath.GetPosition(unit.mPathRate);
+                // BUG: replaces the number from above, for which PopupTask would show "MAX".
                 param.mComboNum = mCatchNum;
                 gPopupTask->PushPopup(param);
             }
@@ -259,7 +260,7 @@ void WindyItem::Execute() {
             int num;
             if (table != 0 && DrawRandomItem(table, &treasure, name, mCatchNum - 1) && treasure > 0 &&
                 GetTreasureBoxItem(&itemId, &num, treasure, 1)) {
-                int isUnk = ItemSlot::IsRandomItemId(itemId);
+                int isRandom = ItemSlot::IsRandomItemId(itemId);
                 if (Inventory::instance_ != 0) {
                     int mapType = -1;
                     int mapNo = -1;
@@ -272,14 +273,14 @@ void WindyItem::Execute() {
                 }
                 const db::Item* item = db::GetItem(itemId);
                 if (item != 0) {
-                    int isRare = 0;
+                    int showName = 0;
                     int rate = Inventory::instance_->GetWeaponRate(itemId);
                     if (rate > rand() % 100) {
-                        isRare = 1;
+                        showName = 1;
                     }
-                    unit.mItemSlot.SetItem(unit.mPath.GetPosition(unit.mPathRate), 25, 25, item, num, isRare, 0);
+                    unit.mItemSlot.SetItem(unit.mPath.GetPosition(unit.mPathRate), 25, 25, item, num, showName, 0);
                     if (unit.mItemSlot.HasItem()) {
-                        if (isUnk) {
+                        if (isRandom) {
                             unit.mItemSlot.StartSlot();
                         } else {
                             unit.mItemSlot.ShowTakenItem();

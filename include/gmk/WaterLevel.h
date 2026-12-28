@@ -20,9 +20,9 @@ public:
           mColliBoxOffsetX(0.0f),
           mColliBoxOffsetY(0.0f),
           mColliBoxOffsetZ(0.0f),
-          mUnk854(0.0f),
-          mUnk858(0.0f),
-          mUnk85C(0.0f),
+          mColliBoxRotationX(0.0f),
+          mColliBoxRotationY(0.0f),
+          mColliBoxRotationZ(0.0f),
           mColliBoxHalfSize(0.0f, 0.0f, 0.0f),
           mHasReflectPlane(0),
           mReflectPlaneNode(-1) {
@@ -52,9 +52,9 @@ private:
         if (mtx != 0) {
             pos = mtx->GetTranslation();
         }
-        pos.x += mColliBoxOffsetX;  // csv COLLI_BOX
-        pos.y += mColliBoxOffsetY;  // csv COLLI_BOX
-        pos.z += mColliBoxOffsetZ;  // csv COLLI_BOX
+        pos.x += mColliBoxOffsetX;
+        pos.y += mColliBoxOffsetY;
+        pos.z += mColliBoxOffsetZ;
         mColli.SetBox(pos, mRotation, mColliBoxHalfSize);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
@@ -65,9 +65,9 @@ private:
     float mColliBoxOffsetX;            // +0x848, csv COLLI_BOX
     float mColliBoxOffsetY;            // +0x84C, csv COLLI_BOX
     float mColliBoxOffsetZ;            // +0x850, csv COLLI_BOX
-    float mUnk854;                     // +0x854, never read
-    float mUnk858;                     // +0x858, never read
-    float mUnk85C;                     // +0x85C, never read
+    float mColliBoxRotationX;          // +0x854, csv COLLI_BOX, never read
+    float mColliBoxRotationY;          // +0x858, csv COLLI_BOX, never read
+    float mColliBoxRotationZ;          // +0x85C, csv COLLI_BOX, never read
     atn::Vector3 mColliBoxHalfSize;    // +0x860, csv COLLI_BOX
     atn::EfpFile mEfp;                 // +0x86C
     int mHasReflectPlane;              // +0x878

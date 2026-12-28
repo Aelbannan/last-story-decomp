@@ -37,13 +37,13 @@ struct MaterialAlphaRow {
 
 // "NODEVIS" row: shows a node up to a frame. sizeof 0x08.
 struct NodeVisibleRow {
-    NodeVisibleRow() : mNodeCrc(0), mStart(-1) {}  // 0x803F3360, weak
+    NodeVisibleRow() : mNodeCrc(0), mLastFrame(-1) {}  // 0x803F3360, weak
 
     void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EC0A4, name descriptive: reads the row
     void Update(atn::Model* model);  // 0x803EC0F8, name descriptive: changes the node for the current frame
 
     unsigned int mNodeCrc;  // +0x00, CRC of the name, 0 for no node
-    int mStart;             // +0x04, frame, -1
+    int mLastFrame;         // +0x04, the last frame that shows the node, -1
 };
 
 // "MATGLOW" row: makes a material glow when a player is near. sizeof 0x1C.
@@ -63,8 +63,8 @@ struct MaterialGlowRow {
     float mFarAlpha;           // +0x04, 1, alpha of the material when the character is far away
     float mNearAlpha;          // +0x08, alpha when the character is at the model
     float mDistance;           // +0x0C, distance from which the character has an effect
-    int mCharaKind;            // +0x10, -1, compared with 0x80179AB4 of the character
-    int mCharaNumber;          // +0x14, -1, compared with 0x80179A34 of the character
+    int mCharaKind;            // +0x10, -1, compared with GetIdNameType of the character
+    int mCharaNumber;          // +0x14, -1, compared with GetIdNameNumber of the character
     int mPixelMode;            // +0x18, -1, pixel engine mode of the material
 };
 

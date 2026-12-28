@@ -83,7 +83,7 @@ void LoadInitSetting() {
                 } else if (line == 1) {
                     sSetting->mDrop.mItemRate = atn::atof(csv.GetCurrentCell());
                 } else if (line == 2) {
-                    sSetting->mDrop.mItemRate2 = atn::atof(csv.GetCurrentCell());
+                    sSetting->mDrop.mGrowthItemRate = atn::atof(csv.GetCurrentCell());
                 }
                 line++;
             }

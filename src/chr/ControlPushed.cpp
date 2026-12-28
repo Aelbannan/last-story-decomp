@@ -132,7 +132,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
 }
 
 int ControlPushedDown::Execute() {
-    float a = 0.0f;
+    float move = 0.0f;
     float speed = 1.0f;
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
@@ -172,12 +172,12 @@ int ControlPushedDown::Execute() {
                 mStep = 3;
             }
         } else {
-            mOwner->ControlActionSub(a, rotation, speed, 0);
+            mOwner->ControlActionSub(move, rotation, speed, 0);
             mOwner->ClearTwist();
         }
         break;
     case 1: {
-        model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
+        model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.5f);
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetLeader() : 0;
@@ -218,11 +218,11 @@ int ControlPushedDown::Execute() {
                 mStep = 3;
             }
         }
-        mOwner->ControlActionSub(a, rotation, speed, 0);
+        mOwner->ControlActionSub(move, rotation, speed, 0);
         mOwner->ClearTwist();
         break;
     case 3: {
-        model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
+        model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.2f);
         atn::Vector3 position(mOwner->GetPosition());

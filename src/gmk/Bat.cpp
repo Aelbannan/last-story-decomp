@@ -242,6 +242,7 @@ void Bat::CalcFlight(int index) {
     mUnits[index].mEndVector.x =
         mUnits[index].mEndVector.x * atn::math::Cos(mUnits[index].mAngleRand) -
         mUnits[index].mEndVector.z * atn::math::Sin(mUnits[index].mAngleRand);
+    // BUG: the x that is already turned is used, the old one is meant.
     mUnits[index].mEndVector.z =
         mUnits[index].mEndVector.z * atn::math::Cos(mUnits[index].mAngleRand) +
         mUnits[index].mEndVector.x * atn::math::Sin(mUnits[index].mAngleRand);

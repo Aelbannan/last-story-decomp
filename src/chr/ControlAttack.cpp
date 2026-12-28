@@ -21,7 +21,7 @@ static const char* const sSoundNames[] = {
     "SE_BTCOM_001", "SE_BTCOM_001_2", "SE_BTCOM_001_3", "SE_BTCOM_078", "SE_BTCOM_102", "SE_SP011_001", "SE_SP011_002",
 };
 
-// First frame and speed of an attack motion for each 100 points of a status value.
+// First frame and speed of an attack motion for each 100 points of mAgi.
 struct MotionRate {
     float mFrame;
     float mSpeed;
@@ -198,16 +198,16 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                 if (random == 0) {
                     index = 19;
                 }
-                bool isUnk = false;
+                bool isManual = false;
                 if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0) {
-                    isUnk = true;
+                    isManual = true;
                 }
                 int charaId = mOwner->GetCharaId();
                 if (charaId == db::CHARA_ID_MP_ZANGURG || charaId == db::CHARA_ID_MP_BERITH) {
-                    isUnk = false;
+                    isManual = false;
                 }
-                bool isUnkMotion = isUnk && mOwner->mSubArms == 0;
-                if (isUnkMotion) {
+                bool isManualMotion = isManual && mOwner->mSubArms == 0;
+                if (isManualMotion) {
                     motion = 0x162;
                 } else {
                     motion = mOwner->GetBaseMotions(index);
@@ -309,24 +309,24 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         float dot = direction.Dot(ownerFront);
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
-        bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->IsAutoAttack();
+        bool isManual = mOwner->IsPlayer() && !SetConfig::instance_->IsAutoAttack();
         if (mOwner->GetCharaId() == db::CHARA_ID_MP_ZANGURG || mOwner->GetCharaId() == db::CHARA_ID_MP_BERITH) {
-            isUnk = false;
+            isManual = false;
         }
         if (model.GetMotion(0x158) != 0) {
             if (dot > front) {
                 int motionNo = model.GetMotionNo(0);
                 if (motionNo == mOwner->mBaseMotions[19] || motionNo == 0x162) {
-                    bool isUnkMotion = isUnk && mOwner->mSubArms == 0;
-                    if (isUnkMotion) {
+                    bool isManualMotion = isManual && mOwner->mSubArms == 0;
+                    if (isManualMotion) {
                         motion = 0x163;
                     } else {
                         motion = mOwner->mBaseMotions[20];
                     }
                 } else {
-                    bool isUnkMotion = isUnk && mOwner->mSubArms == 0;
+                    bool isManualMotion = isManual && mOwner->mSubArms == 0;
                     motion = 0x162;
-                    if (!isUnkMotion) {
+                    if (!isManualMotion) {
                         motion = mOwner->mBaseMotions[19];
                     }
                 }
@@ -770,7 +770,7 @@ int ControlSwapAttack::Execute() {
     mTime += atn::RenderConfig::instance_->GetFrameStep();
     float speed = 1.0f;
     float move = mTime < 20.0f ? 1.0f : 0.0f;
-    atn::Vector3 direction(atn::GetRotationFromDirection(mDirection));
+    atn::Vector3 goalRotation(atn::GetRotationFromDirection(mDirection));
     if (mTime >= 23.0f && model->GetMotionNo(0) != 0x1D2) {
         model->SetMotion(0, 0x1D2, 0.0f, 0, 1, 0.05f, 1);
         model->SetMotionFrame(0, 14.0f);
@@ -784,7 +784,7 @@ int ControlSwapAttack::Execute() {
             position.y += 0.47368422f;
             velocity.y = 0.0f;
         } else {
-            rotation = direction;
+            rotation = goalRotation;
         }
         atn::Vector3 way(mTarget->GetPosition() - mStartPosition);
         way.y = 0.0f;
@@ -794,7 +794,7 @@ int ControlSwapAttack::Execute() {
             mOwner->SetPosition(position);
             mOwner->SetRotation(rotation);
             mOwner->mVelocity = velocity;
-            mOwner->MoveWithTurn(speed, direction, move * mOwner->mMoveSpeed, 1);
+            mOwner->MoveWithTurn(speed, goalRotation, move * mOwner->mMoveSpeed, 1);
         }
         if (mTime > 15.0f) {
             rotation = mTurnStartRotation;

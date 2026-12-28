@@ -22,16 +22,16 @@ struct InitSetting {
     };
 
     struct Drop {
-        Drop() : mWeaponRate(5.0f), mItemRate(5.0f), mItemRate2(5.0f) {
+        Drop() : mWeaponRate(5.0f), mItemRate(5.0f), mGrowthItemRate(5.0f) {
             for (int i = 0; i < 10; i++) {
                 mKindRates[i] = 10;
             }
         }
 
-        int mKindRates[10];  // +0x00, "DropItem", by db::Item::mMenuCategory
-        float mWeaponRate;   // +0x28, "DropItemRare", in percent
-        float mItemRate;     // +0x2C
-        float mItemRate2;    // +0x30
+        int mKindRates[10];     // +0x00, "DropItem", by db::Item::mMenuCategory
+        float mWeaponRate;      // +0x28, "DropItemRare", in percent: chance of a rare weapon
+        float mItemRate;        // +0x2C, of a rare item
+        float mGrowthItemRate;  // +0x30, of a rare one for ITEM_RANDOM_GROWTH_ITEM
     };
 
     ItemEntry mItems[32];        // +0x000, "Item"

@@ -86,7 +86,7 @@ inline int ItemSlot::IsRare() const {
     return 0;
 }
 
-// The counterpart of 0x8044F2D4.
+// The counterpart of ShowTakenItem.
 inline void ItemSlot::EndItemPop() {
     if (!mHasSlot) {
         return;

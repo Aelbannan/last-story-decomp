@@ -25,7 +25,7 @@ struct CoffinFlagEntry {
     int mFlag;
 };
 
-// 0x80752CC0, name descriptive: global flag by the number of the coffin
+// 0x80752CC0, name descriptive: local flag by the number of the coffin
 const CoffinFlagEntry sCoffinFlags[] = {
     {0, 0},
     {1, 200},

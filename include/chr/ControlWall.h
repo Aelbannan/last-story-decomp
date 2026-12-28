@@ -75,7 +75,7 @@ private:
     // inlined, the name is descriptive
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);
 
-    atn::Vector3 mPosition;        // +0x08, not set by the constructor
+    atn::Vector3 mPosition;        // +0x08, given to the camera by GetPosition, lower than the owner
     atn::Vector3 mTargetPosition;  // +0x14, target
     atn::Vector3 mStartPosition;   // +0x20, position of the owner at the start
     float mTimer;                  // +0x2C

@@ -15,14 +15,14 @@ ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), m
 }
 
 int ControlDetect::Execute() {
-    float a = 0.0f;
+    float move = 0.0f;
     atn::Vector3 rotation(mOwner->GetRotation());
-    float b = 1.0f;
+    float speed = 1.0f;
     if (--mTimer <= 0) {
         mOwner->GetSightControl().ClearTarget(0.3f);
         return 1;
     }
-    mOwner->ControlActionSub(a, rotation, b, 0);
+    mOwner->ControlActionSub(move, rotation, speed, 0);
     return 0;
 }
 
@@ -43,10 +43,10 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
 }
 
 int ControlDetectHateAtt::Execute() {
-    float a = 0.0f;
+    float move = 0.0f;
     atn::Vector3 rotation;
     rotation = mOwner->GetRotation();
-    float b = 1.0f;
+    float moveSpeed = 1.0f;
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetAIData()->mTarget != 0) {
         atn::Vector3 dir = mOwner->GetAIData()->mTarget->GetPosition() - mOwner->GetPosition();
@@ -66,7 +66,7 @@ int ControlDetectHateAtt::Execute() {
             return 1;
         }
     }
-    mOwner->ControlActionSub(a, rotation, b, 0);
+    mOwner->ControlActionSub(move, rotation, moveSpeed, 0);
     return 0;
 }
 

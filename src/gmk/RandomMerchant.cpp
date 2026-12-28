@@ -308,6 +308,7 @@ void RandomMerchant::ParseFile() {
             data.mTimeOverFlag = atoi(csv.GetNextCell());
             charaCount++;
         } else if (strcmp(token, "APPEAR_POS") == 0) {
+            // BUG: posCount is meant, more than 16 lines run over mAppearPos.
             if (charaCount >= 16) {
                 continue;
             }

@@ -94,11 +94,12 @@ void PigeonManager::Unit::Update() {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     int calculate = 1;
     mFrameCount++;
-    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+    float distanceSq = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
-    if (distance > config->mHalfMotion * config->mHalfMotion) {
-        if (distance > config->mNoMotion) {
+    if (distanceSq > config->mHalfMotion * config->mHalfMotion) {
+        // BUG: the distance is squared, the limit is not, see ChickenManager.
+        if (distanceSq > config->mNoMotion) {
             calculate = 0;
         } else if (mFrameCount % (config->mHalfRate * 2) != 0) {
             calculate = 0;

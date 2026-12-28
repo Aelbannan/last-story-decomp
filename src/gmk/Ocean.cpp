@@ -118,7 +118,7 @@ atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
     double intX;
     double intZ;
     double fracX = modf((localPos.x - base.x) / sGridSize, &intX);
-    // The original uses the x of the origin here too (0x5C(r1) is read twice); both are -1000.
+    // BUG: takes the x of the origin (0x5C(r1) is read twice), without effect, since both are -1000.
     double fracZ = modf((localPos.z - base.x) / sGridSize, &intZ);
 
     const float table[4] = {1.0f, 0.5f, 0.0f, 0.5f};

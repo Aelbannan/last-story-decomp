@@ -33,7 +33,7 @@ public:
     virtual int Execute();  // slot 1, 0x801A2B58
 
 private:
-    int mDead;  // +0x08, the owner has condition 0x20
+    int mDead;  // +0x08, the owner is dead
 };
 
 }  // namespace chr

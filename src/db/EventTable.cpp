@@ -16,7 +16,7 @@ namespace db {
 namespace Event {
 
 // The name is descriptive.
-static inline int GetScreenType(const char* name) {
+static inline int GetFadeType(const char* name) {
     if (strcmp(name, "CAPTURE") == 0) {
         return 1;
     }
@@ -27,7 +27,7 @@ static inline int GetScreenType(const char* name) {
 }
 
 // The name is descriptive.
-static inline int GetBlendType(const char* name) {
+static inline int GetAutoLightFixType(const char* name) {
     if (strcmp(name, "CAMERA") == 0) {
         return 1;
     }
@@ -68,14 +68,14 @@ void Table::Load() {
         entry.mId = atoi(cell);
         csv.GetNextCell();
         entry.mName = csv.GetNextCell();
-        entry.mStartType = GetScreenType(csv.GetNextCell());
-        entry.mEndType = GetScreenType(csv.GetNextCell());
+        entry.mStartType = GetFadeType(csv.GetNextCell());
+        entry.mEndType = GetFadeType(csv.GetNextCell());
         entry.mFlags = 0;
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_PLAYER_FRIEND_OFF : 0;
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_ENEMY_OFF : 0;
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_TPC_OFF : 0;
         entry.mFlags |= atoi(csv.GetNextCell()) != 0 ? Entry::FLAG_CROWD_OFF : 0;
-        entry.mAutoLightFixType = GetBlendType(csv.GetNextCell());
+        entry.mAutoLightFixType = GetAutoLightFixType(csv.GetNextCell());
         entry.mAutoLightFixRatio = atn::atof(csv.GetNextCell());
         entry.mKeyIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCurrentCell());
         entry.mAmbientIntensity = strcmp(csv.GetNextCell(), "") == 0 ? 1.0f : atn::atof(csv.GetCurrentCell());

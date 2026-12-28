@@ -126,7 +126,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     if (direction.GetSquareLength() > 0.0001f) {
         mRotation = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
-        mRotation = mOwner->GetDirection();
+        mRotation = mOwner->GetDirection();  // BUG: GetRotation is meant, as in ControlGuard
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -182,7 +182,8 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
                 model.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
             }
         } else {
-            if (model.GetMotion(0x39 + no) != 0) {  // the motion that is played is one before it
+            // BUG: tests the motion behind the one that is played.
+            if (model.GetMotion(0x39 + no) != 0) {
                 model.SetMotion(0, 0x38 + no, 0.0f, 0, 0, 0.1f, 1);
             } else {
                 model.SetMotion(0, 0x38, 0.0f, 0, 0, 0.1f, 1);

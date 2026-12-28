@@ -131,9 +131,9 @@ void WaterLevel::ParseFileAfterLoad() {
                 mColliBoxOffsetX = atn::atof(csv.GetNextCell());
                 mColliBoxOffsetY = atn::atof(csv.GetNextCell());
                 mColliBoxOffsetZ = atn::atof(csv.GetNextCell());
-                mUnk854 = atn::atof(csv.GetNextCell());
-                mUnk858 = atn::atof(csv.GetNextCell());
-                mUnk85C = atn::atof(csv.GetNextCell());
+                mColliBoxRotationX = atn::atof(csv.GetNextCell());
+                mColliBoxRotationY = atn::atof(csv.GetNextCell());
+                mColliBoxRotationZ = atn::atof(csv.GetNextCell());
                 mColliBoxHalfSize.x = atn::atof(csv.GetNextCell());
                 mColliBoxHalfSize.y = atn::atof(csv.GetNextCell());
                 mColliBoxHalfSize.z = atn::atof(csv.GetNextCell());

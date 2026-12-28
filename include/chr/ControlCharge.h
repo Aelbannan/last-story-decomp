@@ -24,7 +24,7 @@ private:
 
     float mRadius;            // +0x28, mEffect.mRadius of the skill
     float mChargeFrame;       // +0x2C, time of the charge
-    int mCharged;             // +0x30, set when the charge is complete
+    int mCharged;             // +0x30, set when the charge was long enough: the attack follows
     int mFullyCharged;        // +0x34, set when the effect of the full charge starts
     int mHasGoal;             // +0x38, mCursorPosition comes from the constructor argument position
     int mUseKey0;             // +0x3C, KEY_0 holds the charge

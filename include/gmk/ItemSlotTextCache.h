@@ -29,7 +29,7 @@ public:
         }
 
         int mTableId;                    // +0x00, treasure table
-        int mKind;                       // +0x04, kind of the item in the slot by 0x8040B394, -1 without one
+        int mKind;                       // +0x04, DropItem::GetEffectNo of the item in the slot, -1 without one
         Inventory::CandidateList mList;  // +0x08
     };
 

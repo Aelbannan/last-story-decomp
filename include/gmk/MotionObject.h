@@ -20,10 +20,10 @@ class MotionObject : public GimmickCommon {
 public:
     // Motion of one state, a line MOTION of the file. sizeof 0x14. The name is descriptive.
     struct MotionParam {
-        MotionParam() : mMotionNo(-1), mFrame(0.0f), mLoop(0), mForce(0), mStartFrame(0.0f), mUnk10(1.0f) {}
+        MotionParam() : mMotionNo(-1), mBlend(0.0f), mLoop(0), mForce(0), mStartFrame(0.0f), mUnk10(1.0f) {}
 
         int mMotionNo;      // +0x00, -1, csv MOTION
-        float mFrame;       // +0x04, csv MOTION
+        float mBlend;       // +0x04, csv MOTION, start of the blend with the last motion
         bool mLoop;         // +0x08, csv MOTION
         bool mForce;        // +0x09, csv MOTION
         float mStartFrame;  // +0x0C, csv MOTION
@@ -42,11 +42,11 @@ public:
         ColliParam() : mObject(0), mNodeMatrix(0), mColli(0) {}
         ~ColliParam() {
             if (mObject != 0) {
-                delete mObject;  // csv COLLI_OBJECT
+                delete mObject;
                 mObject = 0;
             }
             if (mColli != 0) {
-                delete mColli;  // csv TARGET_COLLI
+                delete mColli;
                 mColli = 0;
             }
         }

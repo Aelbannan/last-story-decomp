@@ -98,7 +98,7 @@ private:
     atn::Vector3 mGoalPosition;   // +0x10, position at the end of the approach
     atn::Vector3 mStartPosition;  // +0x1C, position at its start
     int mHitDone;                 // +0x28, set when the hit is done
-    atn::Vector3 mMoveDirection;  // +0x2C, movement per frame after the hit
+    atn::Vector3 mMoveDirection;  // +0x2C, direction of the movement after the hit
 };
 
 // Vtable 0x8077EAB0.
@@ -308,7 +308,7 @@ public:
 private:
     int mStep;                    // +0x08, state
     CharaTask* mUnk0C;            // +0x0C, who has caught the owner, only set by the constructor
-    atn::Vector3 mPushVelocity;   // +0x10, direction of the movement
+    atn::Vector3 mPushVelocity;   // +0x10, away from the catcher
     int mHoldStrength;            // +0x1C, how much is left until the owner gets free
     atn::SoundHandle mHoldSound;  // +0x20
     int mPlaySound;               // +0x24, play a sound
@@ -332,7 +332,7 @@ public:
     virtual int Execute();  // slot 1, 0x8019BF8C
 
 private:
-    int mDead;  // +0x08, already on the ground
+    int mDead;  // +0x08, the owner is dead
 };
 
 // Vtable 0x8077E1C8.

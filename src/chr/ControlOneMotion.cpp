@@ -68,6 +68,7 @@ int ControlOneMotionTarget::Execute() {
     atn::Vector3 targetRot = atn::GetRotationFromDirection(dir);
     float angle = atn::NormalizeAngle(targetRot.y - rot.y);
     if (fabsf(angle) > (float)M_PI / 10.0f) {
+        // BUG: meant to limit the turn to M_PI / 10, but the angle stays as it is.
         angle = (angle > 0.0f ? 1.0f : -1.0f) * fabsf(angle);
     }
     rot.y += angle;

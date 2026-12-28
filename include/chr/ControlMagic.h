@@ -45,7 +45,7 @@ private:
     CharaTask* mTarget;            // +0x34, target
     int mChantTime;                // +0x38, time that the chant needs
     const db::Skill* mSkill;       // +0x3C, skill of the owner
-    float mSpeedRate;              // +0x40, given to 0x8010CB2C
+    float mSpeedRate;              // +0x40, given to BattleTask::CalcChantSpeed
     bool mMagicNext;               // +0x44, the magic starts at the end
     bool mChanted;                 // +0x45, the chant is long enough
     bool mLastEffectStarted;       // +0x46, the effect of the last 90 frames is shown

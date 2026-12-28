@@ -98,10 +98,11 @@ void ChickenManager::Unit::Update() {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.UpdateLod();
     int calculate = 1;
-    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+    float distanceSq = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
-    if (distance > config->mHalfMotion * config->mHalfMotion) {
-        if (distance > config->mNoMotion * config->mNoMotion) {
+    // BUG: mFrameCount is never counted up, as PigeonManager does, so the half rate has no effect.
+    if (distanceSq > config->mHalfMotion * config->mHalfMotion) {
+        if (distanceSq > config->mNoMotion * config->mNoMotion) {
             calculate = 0;
         } else if (mFrameCount % (config->mHalfRate * 2) != 0) {
             calculate = 0;

@@ -191,6 +191,7 @@ void OnOff::UpdateCollision() {
         mColliBox.SetShape(colliBox);
     }
     if (mHasColliSphere != 0) {
+        // BUG: mColliSphereOffset is read from the file, but never added.
         mColliSphere.Set(mMatrix.GetTranslation(), mColliSphereRadius);
     }
     if (mHasColliObject != 0) {

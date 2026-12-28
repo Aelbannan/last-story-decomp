@@ -206,10 +206,10 @@ void WaitObject::ParseFile() {
             State row;
             int state = atoi(csv.GetNextCell());
             row.mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
-            row.mFrame = atn::atof(csv.GetNextCell());
+            row.mBlend = atn::atof(csv.GetNextCell());
             row.mLoop = atoi(csv.GetNextCell()) == 1;
             row.mForce = atoi(csv.GetNextCell()) == 1;
-            row.mSpeedFrame = atn::atof(csv.GetNextCell());
+            row.mStartFrame = atn::atof(csv.GetNextCell());
             while (true) {
                 const char* option = csv.GetNextCell();
                 if (option[0] == 0) {
@@ -299,8 +299,8 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             mColli->SetFlags(1);
         }
         const State& state = mStateParam[mState];
-        mModel.SetMotion(0, state.mMotionNo, state.mFrame, state.mLoop, state.mForce, 0.1f, 1);
-        mModel.SetMotionFrame(0, state.mSpeedFrame);
+        mModel.SetMotion(0, state.mMotionNo, state.mBlend, state.mLoop, state.mForce, 0.1f, 1);
+        mModel.SetMotionFrame(0, state.mStartFrame);
         if ((state.mFlags & State::FLAG_NOMOTION) == State::FLAG_NOMOTION) {
             mModel.SetMotionSpeed(0, 0.0f);
         } else {

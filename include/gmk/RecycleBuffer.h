@@ -54,6 +54,7 @@ public:
         }
         Clear();
         mCount = count;
+        // BUG: rounds down, for the 12 objects of ItemSlotAnimeBuffer the bits of the last 4 are behind the array.
         mUsed.mBits = new (MEMORY_TAG_1, "", "", 0) unsigned char[MAX(mCount / 8, 1)];
         memset(mUsed.mBits, 0, MAX(mCount / 8, 1));
         mEntries = new (MEMORY_TAG_1, "", "", 0) T[mCount];

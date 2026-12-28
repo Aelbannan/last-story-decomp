@@ -74,6 +74,7 @@ void OpenBoard::Execute() {
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::Vector3 localPos = invMtx * player->GetPosition();
+            // BUG: only one side is tested, the x is meant without its sign like the z.
             if (localPos.x < 1.5f * halfWidth) {
                 float dist = localPos.z;
                 if (dist < 0.0f) {

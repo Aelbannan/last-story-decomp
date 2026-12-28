@@ -21,7 +21,7 @@ public:
         STATE_INIT = 0,  // Execute calls Start
         STATE_OFF = 1,
         STATE_ON = 2,
-        STATE_COUNT = 3  // order: one more hit of mChara
+        STATE_COUNT = 3  // order: mChara has defeated someone
     };
     struct SeName {
         char mName[64];

@@ -20,8 +20,8 @@ ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, con
 }
 
 int ControlAppear::Execute() {
-    float a = 0.0f;
-    float b = 1.0f;
+    float move = 0.0f;
+    float speed = 1.0f;
     atn::Vector3 rotation(mOwner->GetRotation());
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -34,7 +34,7 @@ int ControlAppear::Execute() {
         BattleTask::instance_->PlaySplash(start, end, mOwner->GetCollisionRadius());
     }
     mPrevColliEnd = end;
-    mOwner->ControlActionSub(a, rotation, b, 0);
+    mOwner->ControlActionSub(move, rotation, speed, 0);
     return 0;
 }
 
@@ -73,14 +73,14 @@ ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float blend) 
 }
 
 int ControlAppearEnd::Execute() {
-    float a = 0.0f;
-    float b = 1.0f;
+    float move = 0.0f;
+    float speed = 1.0f;
     atn::Vector3 rotation(mOwner->GetRotation());
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
-    mOwner->ControlActionSub(a, rotation, b, 0);
+    mOwner->ControlActionSub(move, rotation, speed, 0);
     return 0;
 }
 

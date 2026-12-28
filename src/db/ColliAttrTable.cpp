@@ -28,7 +28,7 @@ void LoadColliAttrTable() {
         for (int j = 0; j < ColliAttrTable::SE_NUM; j++) {
             memset(table.mSeNames[j], 0, sizeof(table.mSeNames[j]));
         }
-        memset(table.mSeNames, 0, sizeof(table.mEffNames[0]));  // clears the first name again, not mEffNames
+        memset(table.mSeNames, 0, sizeof(table.mEffNames[0]));  // BUG: mEffNames is meant
     }
     data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);

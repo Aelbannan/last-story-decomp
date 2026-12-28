@@ -58,7 +58,7 @@ public:
 
 private:
     int mTeam;        // +0x08
-    int mBetrayKind;  // +0x0C, selects condition 0x10000 instead of 0x100
+    int mBetrayKind;  // +0x0C, 0: COND_SHADE, others: COND_CHARM
 };
 
 // Vtable 0x8077D910.

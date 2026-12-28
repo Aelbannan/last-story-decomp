@@ -18,8 +18,8 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Coffin : public GimmickCommon {
 public:
-    // Values of mState. Names descriptive, from Execute and ScriptTrigger. Which side is the left one is not
-    // certain.
+    // Values of mState. Names descriptive, from Execute and ScriptTrigger. The sides are those of the words
+    // COLLI_AFTER_LEFT and COLLI_AFTER_RIGHT.
     enum {
         STATE_INIT = 0,          // Execute calls Start
         STATE_CLOSED = 1,
@@ -58,7 +58,7 @@ private:
     int mEfpTimer;                   // +0x688
     int mOpenSide;                   // +0x68C
     int mOpenTimer;                  // +0x690
-    int mCharaKind;                  // +0x694
+    int mCharaKind;                  // +0x694, who is in it: 0 nobody, it explodes, 1 an enemy, 2 a player
     CharaTask* mChara;               // +0x698
     unsigned char mUnk69C[4];        // +0x69C, never used
 };

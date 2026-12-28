@@ -9,16 +9,17 @@
 
 // The names of the types and of the members are descriptive.
 
-// Item with its probability, sizeof 0x18. Constructor 0x8021D574, destructor 0x8021CF4C.
+// Contents of a treasure box with its probability, sizeof 0x18. Constructor 0x8021D574, destructor 0x8021CF4C.
 struct RandomItemEntry {
-    RandomItemEntry() : mItemId(0), mRate(10) {}
+    RandomItemEntry() : mTreasureId(0), mRate(10) {}
 
-    int mItemId;                          // +0x00
+    int mTreasureId;                      // +0x00, column 「宝箱テーブルID」, number for GetTreasureBoxItem
     atn::static_string<16, char> mName;   // +0x04
     int mRate;                            // +0x14
 };
 
-// Items for one of five levels, sizeof 0xC4. Constructor 0x8021D520, destructor 0x8021D58C.
+// One of five lists: for the first thing that is taken, for the second and so on, columns 「1個目」 to 「5個目」.
+// sizeof 0xC4. Constructor 0x8021D520, destructor 0x8021D58C.
 typedef atn::static_vector<RandomItemEntry, 8> RandomItemList;
 
 enum { NUM_RANDOM_ITEM_LISTS = 5 };
@@ -64,10 +65,12 @@ const RandomItemTable* GetRandomItemTable(int chapter, int type);  // 0x8021D720
 const WindyItemTable* GetWindyItemTable(int chapter);       // 0x8021D990, name descriptive: 0 if there is none
 const MerchantItemTable* GetMerchantItemTable(int chapter);  // 0x8021DE88, name descriptive: 0 if there is none
 
-// These choose an item by chance and return 0 if there is none.
+// These choose an item by chance and return 0 if there is none. The first two give the number of a treasure box, not
+// an item; takenIndex is how many were taken before.
 // 0x8021D770, name descriptive: name may be 0
-int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level);
-int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int level);  // 0x8021D9D4, name descriptive
+int DrawRandomItem(const RandomItemTable* table, int* treasureId, char* name, int takenIndex);
+// 0x8021D9D4, name descriptive
+int DrawRandomItem(const WindyItemTable* table, int* treasureId, char* name, int takenIndex);
 // 0x8021DECC, name descriptive
 int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* num, int* price);
 

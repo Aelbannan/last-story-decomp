@@ -105,8 +105,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
 }
 
 int ControlStagger::Execute() {
-    float a = 0.0f;
-    float b = 1.0f;
+    float move = 0.0f;
+    float speed = 1.0f;
     atn::Vector3 rotation(mOwner->GetRotation());
     mTimer--;
     int motionNo = mOwner->GetModel()->GetMotionNo(0);
@@ -124,7 +124,7 @@ int ControlStagger::Execute() {
     } else if (mTimer <= 0) {
         return 1;
     }
-    mOwner->ControlActionSub(a, rotation, b, 0);
+    mOwner->ControlActionSub(move, rotation, speed, 0);
     return 0;
 }
 
@@ -164,26 +164,26 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
 
 int ControlSlip::Execute() {
     atn::Model* model = mOwner->GetModel();
-    float a = 0.0f;
-    float b = 0.0f;
+    float move = 0.0f;
+    float speed = 0.0f;
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
     if (mInPlace == 0) {
-        a = 1.0f;
+        move = 1.0f;
         float frame = model->GetMotionFrame(0);
         if (frame <= 20.0f) {
-            b = 0.8f;
+            speed = 0.8f;
         } else if (frame <= 30.0f) {
-            b = 0.5f;
+            speed = 0.5f;
         } else if (frame <= 40.0f) {
-            b = 0.3f;
+            speed = 0.3f;
         } else {
-            b = 0.1f;
+            speed = 0.1f;
         }
     }
     if (mInPlace == 0 || !mOwner->IsNpc()) {
-        mOwner->ControlActionSub(a, atn::GetRotationFromDirection(mDirection), b, 0);
+        mOwner->ControlActionSub(move, atn::GetRotationFromDirection(mDirection), speed, 0);
     }
     return 0;
 }

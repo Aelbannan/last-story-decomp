@@ -170,6 +170,7 @@ SwingObject* SwingObject::SetTask(atn::Task* parent, const gs::GimmickPoint* poi
             object->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
         }
     }
+    // BUG: the other gimmicks return the object; nothing uses it.
     return 0;
 }
 

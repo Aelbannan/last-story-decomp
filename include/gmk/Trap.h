@@ -10,8 +10,8 @@
 
 namespace gmk {
 
-// Trap that holds the player. sizeof 0x5D8 (allocation in 0x80410A68). Vtable 0x8078D788.
-// States: 1 hidden, 2 closes, 3 holds the player, 4 the player got free, 5 opens, 6 gone.
+// Trap with a bat that holds on to a node of the player. sizeof 0x5D8 (allocation in 0x80410A68). Vtable 0x8078D788.
+// States: 1 hidden, 2 takes hold, 3 holds on, 4 the player got free, 5 lets go, 6 gone.
 class Trap : public GimmickCommon {
 public:
     // Values of mState. Names descriptive, from Execute and ScriptTrigger.
@@ -45,8 +45,8 @@ public:
 private:
     atn::Model mModel;               // +0xF4
     const gs::GimmickPoint* mPoint;  // +0x4C4
-    int mTimer;                      // +0x4C8, shortened by button presses
-    float mDamageRate;               // +0x4CC, a percentage in the gimmick point; passed to 0x8016A814
+    int mTimer;                      // +0x4C8, runs down only while the player shakes the stick
+    float mDamageRate;               // +0x4CC, a percentage in the gimmick point; passed to CharaTask::StartTrapBat
     PlayerTask* mPlayer;             // +0x4D0
     char mParentNode[0x100];         // +0x4D4, "PARENT_NODE", the trap follows this node of the player
 };

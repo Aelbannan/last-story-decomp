@@ -10,15 +10,13 @@
 // ArmsParam and EquipParam are names from LastWorld_tools.rso
 // (GetValueIntPtrWeapon<9ArmsParam>, GetItemIdByArmor__2dbFPC10EquipParam); they are not in a namespace.
 
-// First 0x78 bytes of ArmsParam, EquipParam and CharaParamBase: the constructors 0x80205A78, 0x8020E990
-// and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78. The names of the members are
 // descriptive.
 struct ArmsParam : public BattleParam {
     // Bit of mFlags, column 「フラグ」 of weapon_param.csv. The name is descriptive, from CanSell.
     enum { FLAG_NO_SELL = 2 };
     // Bits of mUserFlags for weapons: who can equip it (CanEquipWeapon). The last seven have their names from the texts
-    // of LoadWeaponParam; the first five are the letters of the text for several users, their names are descriptive.
+    // of LoadArmsParam; the first five are the letters of the text for several users, their names are descriptive.
     enum {
         USER_GROUP_ELZA_QUARK = 1, USER_GROUP_KANAN_YURIS = 2, USER_GROUP_MANAMIA = 4, USER_GROUP_JACKAL = 8,
         USER_GROUP_SEIREN = 0x10, USER_ELZA = 0x8000, USER_YURIS = 0x10000, USER_KANAN = 0x20000, USER_QUARK = 0x40000,
@@ -98,8 +96,8 @@ struct EquipParam : public BattleParam {
 
     int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
-    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if
-                              // there is none
+    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs", -1 if
+                              // there is none; 5 in a free entry
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file

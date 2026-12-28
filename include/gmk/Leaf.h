@@ -75,7 +75,7 @@ private:
     int mType;                        // +0xF8, debug label "type"
     atn::Vector3 mWindDir;            // +0xFC, debug label "winddir"
     float mWindVel;                   // +0x108, debug label "windvel"
-    float mCurrentWindVel;            // +0x10C, csv PARAM, debug label "windvel"
+    float mCurrentWindVel;            // +0x10C, csv PARAM, grows at random and falls back to mWindVel
     float mFlowLength;                // +0x110, debug label "flowlength"
     int mNumLeaf;                     // +0x114, debug label "numleaf", 10
     bool mUnk118;                     // +0x118, only set by the constructor

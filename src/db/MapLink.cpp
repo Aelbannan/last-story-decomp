@@ -17,18 +17,18 @@ namespace db {
 
 // Line of maplink_jump.csv, sizeof 0x78. Constructor 0x80216440.
 struct MapLinkJumpLine {
-    MapLinkJumpLine() : mSceneNo(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
+    MapLinkJumpLine() : mChapter(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
 
-    int mSceneNo;        // +0x00, ascending
+    int mChapter;        // +0x00, ascending
     int mFlag;           // +0x04
     short mIndices[56];  // +0x08, of sJumps for each place
 };
 
 // Line of maplink_disp.csv, sizeof 0x78. Constructor 0x802164A0.
 struct MapLinkDispLine {
-    MapLinkDispLine() : mSceneNo(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
+    MapLinkDispLine() : mChapter(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
 
-    int mSceneNo;        // +0x00, ascending
+    int mChapter;        // +0x00, ascending
     int mFlag;           // +0x04
     short mIndices[56];  // +0x08, of sDisps for each place
 };
@@ -59,14 +59,14 @@ static atn::SimpleVector<int> sIds;
 static atn::SimpleVector<db::MapLinkJump> sJumps;
 static atn::SimpleVector<db::MapLinkDisp> sDisps;
 
-// The last line whose scene is not behind sceneNo; of the lines of the same scene the one with this flag, otherwise the
-// first one.
+// The last line whose chapter is not behind this one; of the lines of the same chapter the one with this flag,
+// otherwise the first one.
 template <typename T>
-const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
+const T* FindMapLinkLine(int chapter, int flag, const T* lines, int num) {
     int index = -1;
     int count = 0;
     for (int i = 1; i < num; i++) {
-        if (sceneNo < lines[i].mSceneNo) {
+        if (chapter < lines[i].mChapter) {
             index = i - 1;
             break;
         }
@@ -75,7 +75,7 @@ const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
         index = num - 1;
     }
     for (int i = index; i >= 0; i--) {
-        if (lines[i].mSceneNo != lines[index].mSceneNo) {
+        if (lines[i].mChapter != lines[index].mChapter) {
             break;
         }
         count++;
@@ -128,7 +128,7 @@ void LoadMapLink() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkJumpLine* line = &sJumpLines[index];
-                line->mSceneNo = atoi(csv.GetCurrentCell());
+                line->mChapter = atoi(csv.GetCurrentCell());
                 line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();
@@ -189,7 +189,7 @@ void LoadMapLink() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkDispLine* line = &sDispLines[index];
-                line->mSceneNo = atoi(csv.GetCurrentCell());
+                line->mChapter = atoi(csv.GetCurrentCell());
                 line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();
@@ -247,7 +247,7 @@ void LoadMapLink() {
     }
 }
 
-const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag) {
+const db::MapLinkJump* GetMapLinkJump(int id, int chapter, int flag) {
     int index = -1;
     for (int i = 0; i < (int)sIds.size(); i++) {
         if (id == sIds[i]) {
@@ -256,7 +256,7 @@ const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag) {
         }
     }
     if (index >= 0) {
-        const db::MapLinkJumpLine* line = FindMapLinkLine(sceneNo, flag, sJumpLines, sJumpLineNum);
+        const db::MapLinkJumpLine* line = FindMapLinkLine(chapter, flag, sJumpLines, sJumpLineNum);
         if (line != 0) {
             return &sJumps[line->mIndices[index]];
         }
@@ -265,7 +265,7 @@ const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag) {
     return 0;
 }
 
-const db::MapLinkDisp* GetMapLinkDisp(int id, int sceneNo, int flag) {
+const db::MapLinkDisp* GetMapLinkDisp(int id, int chapter, int flag) {
     int index = -1;
     for (int i = 0; i < (int)sIds.size(); i++) {
         if (id == sIds[i]) {
@@ -274,7 +274,7 @@ const db::MapLinkDisp* GetMapLinkDisp(int id, int sceneNo, int flag) {
         }
     }
     if (index >= 0) {
-        const db::MapLinkDispLine* line = FindMapLinkLine(sceneNo, flag, sDispLines, sDispLineNum);
+        const db::MapLinkDispLine* line = FindMapLinkLine(chapter, flag, sDispLines, sDispLineNum);
         if (line != 0) {
             return &sDisps[line->mIndices[index]];
         }

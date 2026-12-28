@@ -8,6 +8,8 @@
 // does not see CharaStatus::SetSkillPack: SkillPack::operator= (0x8020A808) comes after the tokenizer functions there.
 // The file name is descriptive.
 
+// First 0x78 bytes of ArmsParam, EquipParam and CharaParamBase: the constructors 0x80205A78, 0x8020E990
+// and 0x8020A3EC set them in the same way and stop at the same place.
 // The name is in LastWorld_tools.rso, whose debug symbols have it directly behind CharaParamBase, its derived class.
 struct BattleParam {
     BattleParam()

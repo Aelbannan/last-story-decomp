@@ -243,7 +243,7 @@ const char* GetColorGroupName(int no) {
     return sColorNames[NUM_COLORS];
 }
 
-// Without a valid number the game reads one entry behind the table (here and below).
+// BUG: without a valid number this reads one entry behind the table (here and in db::GetInvisibleName).
 const char* GetEffectColorName(int no) {
     if (0 <= no && no < NUM_EFFECTS) {
         return sEffectNames[no];

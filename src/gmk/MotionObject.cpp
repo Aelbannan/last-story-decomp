@@ -82,7 +82,7 @@ void MotionObject::Execute() {
         EfpParam& prevEfp = mEfp[mPrevState];
         ColliParam& prevColli = mCollisions[mPrevState];
         if (mHasModel[mState] != 0) {
-            mModels[mState].SetMotion(0, motion.mMotionNo, motion.mFrame, motion.mLoop, motion.mForce, 0.1f, 1);
+            mModels[mState].SetMotion(0, motion.mMotionNo, motion.mBlend, motion.mLoop, motion.mForce, 0.1f, 1);
             mModels[mState].SetMotionFrame(0, motion.mStartFrame);
         } else {
             mMotionCommand.Stop(0);
@@ -259,7 +259,7 @@ void MotionObject::ParseFile() {
             strcpy(name, csv.GetNextCell());
             mMotion[state].mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
             mModels[state].LoadMotion(mMotion[state].mMotionNo, name);
-            mMotion[state].mFrame = atn::atof(csv.GetNextCell());
+            mMotion[state].mBlend = atn::atof(csv.GetNextCell());
             mMotion[state].mLoop = atoi(csv.GetNextCell()) == 1;
             mMotion[state].mForce = atoi(csv.GetNextCell()) == 1;
             mMotion[state].mStartFrame = atn::atof(csv.GetNextCell());

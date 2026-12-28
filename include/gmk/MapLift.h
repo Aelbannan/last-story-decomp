@@ -55,7 +55,7 @@ public:
     virtual void SetGimmickState(int state);                    // slot 26, 0x8042AADC
 
     void MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos);  // 0x8042AB58, name descriptive
-    // 0x8042AE60, name descriptive: moves mUnits to the end of the motion of the state
+    // 0x8042AE60, name descriptive: moves mUnits to where they rest in the states 0, 1, 3, 5 and 9
     void SetMotionPosition(int state);
 
 private:

@@ -90,8 +90,8 @@ public:
     int mState;                                // +0x04, state, 0 to 7
     atn::Vector3 mPosition;                    // +0x08, position
     float mScale;                              // +0x14, 1, scale
-    int mSlotTime;                             // +0x18, frames until 0x8044E88C
-    int mSlotTime2;                            // +0x1C, frames until 0x8044EA34
+    int mSlotTime;                             // +0x18, frames until StartSlotL
+    int mSlotTime2;                            // +0x1C, frames until StopSlot
     const db::Item* mItem;                     // +0x20
     int mNum;                                  // +0x24, number of the item
     int mTableId;                              // +0x28, treasure table, 0: any items
@@ -105,7 +105,7 @@ public:
     unsigned int mHideRare : 1;                // 0
     unsigned int mSameKindOnly : 1;            // 0
     unsigned int mUnkED : 24;                  // +0xED, never used
-    int mIsItemPop;                            // +0xF0, 1 after 0x8044F2D4
+    int mIsItemPop;                            // +0xF0, 1 after ShowTakenItem
 
 private:
     // Inlined in all of the functions that need the layouts; the names are descriptive.

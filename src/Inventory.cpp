@@ -666,7 +666,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             }
             float rate = param->mDrop.mItemRate;
             if (id == ITEM_RANDOM_GROWTH_ITEM) {
-                rate = param->mDrop.mItemRate2;
+                rate = param->mDrop.mGrowthItemRate;
             }
             if (rate > RandomPercent()) {
                 isUnk = 1;

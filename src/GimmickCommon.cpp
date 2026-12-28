@@ -133,12 +133,12 @@ void MaterialAlphaRow::Update(atn::Model* model) {
 // The caller passes the model as well (0x803F35CC), it is not used.
 void NodeVisibleRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     mNodeCrc = atn::crc32(csv->GetNextCell());
-    mStart = atoi(csv->GetNextCell());
+    mLastFrame = atoi(csv->GetNextCell());
 }
 
 void NodeVisibleRow::Update(atn::Model* model) {
     if (mNodeCrc != 0) {
-        model->SetNodeTreeVisibleCrc(mNodeCrc, model->GetMotionFrame(0) <= mStart, 1, 0);
+        model->SetNodeTreeVisibleCrc(mNodeCrc, model->GetMotionFrame(0) <= mLastFrame, 1, 0);
     }
 }
 
