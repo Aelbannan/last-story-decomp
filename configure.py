@@ -638,7 +638,7 @@ config.libs.append({
         Object(Matching, "MP/PacketPackMP.cpp"),
         Object(Matching, "unk/unk_805010C4.cpp"),
         Object(Matching, "MP/NetInstance.cpp"),
-        Object(NonMatching, "atn/AABBTree.cpp"),
+        Object(Matching, "atn/AABBTree.cpp"),
         Object(Matching, "atn/CompositeIntensityTintMulti.cpp"),
         Object(Matching, "atn/D2A_Common.cpp"),
         Object(Matching, "atn/D2A_Data.cpp"),

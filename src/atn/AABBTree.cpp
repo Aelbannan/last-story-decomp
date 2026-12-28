@@ -27,7 +27,8 @@ void AABBTree::Prerender(RenderManager* render) {
     int* visible = mVisible.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
         memset(visible, 0, mVisible.size());
-        mRoot->UpdateVisible(RenderManager::instance_->mCamera.GetFrustum(), visible);
+        const Frustum& frustum = RenderManager::instance_->mCamera.GetFrustum();
+        mRoot->UpdateVisible(frustum, visible);
     } else {
         memset(visible, 1, mVisible.size());
     }
@@ -46,8 +47,11 @@ void AABBTree::Node::UpdateVisible(const Frustum& frustum, int* visible) const {
         isVisible = RenderManager::instance_->IsBoxVisible(mAabb);
     }
     for (int i = 0; i < 4; i++) {
-        if (mChildren[i] != 0 && isVisible) {
-            mChildren[i]->UpdateVisible(frustum, visible);
+        // Two ifs, inferred: with && the registers of Prerender, which inlines this, are others.
+        if (mChildren[i] != 0) {
+            if (isVisible) {
+                mChildren[i]->UpdateVisible(frustum, visible);
+            }
         }
     }
 }
