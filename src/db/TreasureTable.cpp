@@ -32,7 +32,8 @@ void LoadTreasureTable() {
     csv.SetData(data, size);
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] == 0) {
-            db::TreasureTable* param = &sTable[index];
+            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
+            db::TreasureTable* param = &sTable[(unsigned int)index];
             param->mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
             param->mGimmickNo = atoi(csv.GetNextCell());

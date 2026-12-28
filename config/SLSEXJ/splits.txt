@@ -1520,9 +1520,9 @@ db/SkillBase.cpp:
 
 db/SkillGrowth.cpp:
 	.text       start:0x8021AAB8 end:0x8021B060
-	.rodata     start:0x807425C0 end:0x80742600
+	.rodata     start:0x807425C0 end:0x807425F9
 	.data       start:0x807830F8 end:0x80783100
-	.sbss       start:0x8087F2D8 end:0x8087F2E8
+	.sbss       start:0x8087F2D8 end:0x8087F2E4
 	.sdata2     start:0x80882F78 end:0x80882F80
 
 db/SpText.cpp:
@@ -1555,9 +1555,9 @@ db/TreasureBoxParam.cpp:
 
 db/TreasureTable.cpp:
 	.text       start:0x8021EB04 end:0x8021ED08
-	.rodata     start:0x80742740 end:0x80742760
+	.rodata     start:0x80742740 end:0x80742759
 	.sbss       start:0x8087F338 end:0x8087F340
-	.sdata2     start:0x80882FD0 end:0x80882FD8
+	.sdata2     start:0x80882FD0 end:0x80882FD4
 
 db/TutorialInfo.cpp:
 	.text       start:0x8021ED08 end:0x8021F100

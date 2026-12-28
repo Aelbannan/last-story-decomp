@@ -43,7 +43,8 @@ void LoadSkillGrowth() {
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0) {
-            db::SkillGrowth& growth = db::sSkillGrowths[index];
+            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
+            db::SkillGrowth& growth = db::sSkillGrowths[(unsigned int)index];
             growth.mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
             growth.mSkillId = atoi(csv.GetNextCell());
@@ -70,7 +71,8 @@ void LoadSkillGrowth() {
     while (textCsv.NextLine()) {
         if (textCsv.GetNextCell()[0] == L'\0') {
             textCsv.GetNextCell();
-            db::SkillGrowth& growth = db::sSkillGrowths[index];
+            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
+            db::SkillGrowth& growth = db::sSkillGrowths[(unsigned int)index];
             const wchar_t* cell = textCsv.GetNextCell();
             atn::swprintf(db::sSkillGrowthText + position, L"%s", cell);
             growth.mName.mText = db::sSkillGrowthText + position;
