@@ -133,7 +133,7 @@ void PickTask::LoopExecute() {
         if (pick.mSightRadius > 0.0f) {
             safe = 1;
             for (int j = 0; j < charaNum; j++) {
-                if (mFlags[j][i] != 0) {
+                if (GetFlags(j, i) != 0) {
                     safe = 0;
                     break;
                 }
@@ -213,16 +213,16 @@ void PickTask::LoopExecute() {
         }
 
         float nearRadius = 5.0f + (chara->GetCollisionRadius() + player->GetCollisionRadius());
-        int isInactive = pick.fn_8011D21C() == 1;
+        bool isInactive = pick.fn_8011D21C() == 1;
         bool isAlertState = 4 <= pick.mState && pick.mState <= 6;
         bool isState4Or5 = 4 <= pick.mState && pick.mState <= 5;
         bool inNear = playerDistSq < nearRadius * nearRadius;
         bool inDetect = playerDistSq < pick.mDetectRadius * pick.mDetectRadius;
-        int seesPlayer = mFlags[i][playerIndex] & 1;
+        int seesPlayer = GetFlags(i, playerIndex) & 1;
         int spottedByAlly = 0;
         int spottedPlayer = 0;
 
-        if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+        if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
             (player->GetCtrlModeSub() == CharaTask::CTRL_SUB_DASH_ATTACK ||
              player->GetCtrlModeSub() == CharaTask::CTRL_SUB_JUMP_ATTACK)) {
             playerFlag = true;
@@ -231,7 +231,7 @@ void PickTask::LoopExecute() {
             inDetect = false;
         }
 
-        if (isInactive == 0) {
+        if (!isInactive) {
             chara->mShowHateLine = 0;
             if (player->mAttractHate && seesPlayer != 0) {
                 spottedPlayer = 1;
@@ -250,17 +250,17 @@ void PickTask::LoopExecute() {
                         if (allyState == 2 || allyState == 3) {
                             continue;
                         }
-                        if (allyState == 1 && mFlags[i][j] != 0) {
+                        if (allyState == 1 && GetFlags(i, j) != 0) {
                             spottedByAlly = 1;
                             break;
                         }
-                        if (!isAlertState && 4 <= allyState && allyState <= 5 && (mFlags[i][j] & 1) == 1) {
+                        if (!isAlertState && 4 <= allyState && allyState <= 5 && (GetFlags(i, j) & 1) == 1) {
                             spottedByAlly = 1;
                             break;
                         }
                     } else {
                         if (ally->mAIData.mPick.HasState() && allyState == 1 && !isAlertState &&
-                            (mFlags[i][j] & 2) == 2) {
+                            (GetFlags(i, j) & 2) == 2) {
                             spottedByAlly = 1;
                             break;
                         }
@@ -284,7 +284,9 @@ void PickTask::LoopExecute() {
                     pick.SetState(chara, 4);
                 } else if (seesPlayer == 0) {
                     pick.SetState(chara, 2);
-                } else {
+                } else if (seesPlayer != 0) {
+                    // Inferred: this test is always true here and leaves no instructions. But the compiler then joins the
+                    // two tests and does not optimise the loop around them, as in the game.
                     pick.mSightFrame++;
                     if (pick.mSightFrame > 150) {
                         spottedPlayer = 1;
@@ -330,10 +332,7 @@ void PickTask::LoopExecute() {
         }
 
         if (pick.mState != 1 && spottedPlayer != 0) {
-            pick.mFoundFrame++;
-            if (pick.mFoundFrame >= 45 || inNear) {
-                pick.SetState(chara, 1);
-            }
+            pick.CountUp(chara, inNear);
         }
     }
 }

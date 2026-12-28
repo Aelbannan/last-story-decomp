@@ -631,7 +631,7 @@ atn/TextAnimation.cpp:
 
 atn/StringUtil.cpp:
 	.text       start:0x800DC12C end:0x800DCA70
-	.rodata     start:0x80734870 end:0x80734D00
+	.rodata     start:0x80734870 end:0x80734CF9
 	.sdata2     start:0x80881258 end:0x80881260
 
 atn/VideoTHP.cpp:
@@ -3366,7 +3366,7 @@ PickTask.cpp:
 	.text       start:0x80548D58 end:0x80549D90
 	.rodata     start:0x8075E3F8 end:0x8075E458
 	.data       start:0x807948E8 end:0x80794920
-	.sbss       start:0x8087F898 end:0x8087F8A0
+	.sbss       start:0x8087F898 end:0x8087F89C
 	.sdata2     start:0x80887D40 end:0x80887D58
 
 PlayerManager.cpp:

@@ -20,6 +20,9 @@ public:
     static PickTask* instance_;  // 0x8087F898, name inferred from the other tasks
 
 private:
+    // Inlined at every read of the flags in LoopExecute, the name is descriptive.
+    int GetFlags(int i, int j) const { return mFlags[i][j]; }
+
     unsigned char mUnk48[4];            // +0x48, never used
     int mFlags[CHARA_MAX][CHARA_MAX];   // +0x4C, bits 1 and 2
 };
