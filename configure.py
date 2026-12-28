@@ -726,7 +726,7 @@ config.libs.append({
         Object(Matching, "unk/unk_80079ECC.cpp"),
         Object(NonMatching, "atn/Shader.cpp"),
         Object(NonMatching, "atn/RenderManager.cpp"),
-        Object(NonMatching, "atn/Scene.cpp"),
+        Object(Matching, "atn/Scene.cpp"),
         Object(Matching, "atn/SE.cpp"),
         Object(Matching, "atn/SoundManager.cpp"),
         Object(Matching, "atn/D2A_Frame.cpp"),

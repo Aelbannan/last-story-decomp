@@ -40,28 +40,6 @@ bool Unk800C16C0::fn_800C1990() {
 
 namespace atn {
 
-// Both are inlined in the constructor, 0x800C2C20 and 0x800C2EE0; the names are descriptive.
-static inline void SetReflect(Matrix3x4& matrix, const Plane2& plane) {
-    SetRow(matrix, 0, Vector3(-2.0f * plane.GetNormal().x * plane.GetNormal().x + 1.0f,
-                              -2.0f * plane.GetNormal().x * plane.GetNormal().y,
-                              -2.0f * plane.GetNormal().x * plane.GetNormal().z));
-    SetRow(matrix, 1, Vector3(-2.0f * plane.GetNormal().y * plane.GetNormal().x,
-                              -2.0f * plane.GetNormal().y * plane.GetNormal().y + 1.0f,
-                              -2.0f * plane.GetNormal().y * plane.GetNormal().z));
-    SetRow(matrix, 2, Vector3(-2.0f * plane.GetNormal().z * plane.GetNormal().x,
-                              -2.0f * plane.GetNormal().z * plane.GetNormal().y,
-                              -2.0f * plane.GetNormal().z * plane.GetNormal().z + 1.0f));
-    matrix.SetTranslation(Vector3(-2.0f * plane.GetNormal().x * plane.GetDistance(),
-                                  -2.0f * plane.GetNormal().y * plane.GetDistance(),
-                                  -2.0f * plane.GetNormal().z * plane.GetDistance()));
-}
-
-static inline Matrix3x4 ReflectMatrix(const Plane2& plane) {
-    Matrix3x4 result;
-    SetReflect(result, plane);
-    return result;
-}
-
 Scene::Scene()
     : mUnk008(0), mUnk070(0), mUnk074(0), mUnk0C8(-1), mUnk0CC(0), mReflect(0), mUnk194(0), mUnk1E0(0), mUnk1F4(0),
       mUnk234(0), mUnk260(0) {
@@ -196,7 +174,21 @@ void Scene::fn_800C2B24(const Vector2& center, const Vector2& size, const char* 
 
 void Scene::fn_800C2C20(const Plane2& plane) {
     mUnk154 = plane;
-    mUnk124 = ReflectMatrix(plane);
+    Matrix3x4 matrix;
+    matrix.SetIdentity();
+    SetRow(matrix, 0, Vector3(-2.0f * plane.mNormal.x * plane.mNormal.x + matrix.m[0][0],
+                              -2.0f * plane.mNormal.x * plane.mNormal.y,
+                              -2.0f * plane.mNormal.x * plane.mNormal.z));
+    SetRow(matrix, 1, Vector3(-2.0f * plane.mNormal.y * plane.mNormal.x,
+                              -2.0f * plane.mNormal.y * plane.mNormal.y + matrix.m[1][1],
+                              -2.0f * plane.mNormal.y * plane.mNormal.z));
+    SetRow(matrix, 2, Vector3(-2.0f * plane.mNormal.z * plane.mNormal.x,
+                              -2.0f * plane.mNormal.z * plane.mNormal.y,
+                              -2.0f * plane.mNormal.z * plane.mNormal.z + matrix.m[2][2]));
+    matrix.SetTranslation(Vector3(-2.0f * plane.mNormal.x * plane.mDistance,
+                                  -2.0f * plane.mNormal.y * plane.mDistance,
+                                  -2.0f * plane.mNormal.z * plane.mDistance));
+    mUnk124 = matrix;
 }
 
 void Scene::fn_800C2D88() {

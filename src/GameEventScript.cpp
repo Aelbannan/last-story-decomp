@@ -953,7 +953,7 @@ static inline bool CanLook(const GameCamera* camera) {
     return false;
 }
 
-// The view must have been the same for some time, or the key must be pressed.
+// With the setting +0x0B0 the key must be pressed, without it the view must have been the same for some time.
 static inline int IsLookKey(int checkTime) {
     if (Config::instance_->mUnk0B0 != 0) {
         return Config::instance_->mUnk48C.fn_801240B4(0x24);
@@ -963,15 +963,6 @@ static inline int IsLookKey(int checkTime) {
         return 0;
     }
     return 1;
-}
-
-static inline void GetLookLine(const GameCamera* camera, atn::Vector3& start, atn::Vector3& end, float length) {
-    start = camera->mCamera.GetPosition();
-    end = camera->mCamera.GetTarget();
-    end -= start;
-    end.fn_800F7FF0();
-    end *= length;
-    end += start;
 }
 
 // First character of a manager. The friends are the players behind the first one.
@@ -1755,7 +1746,8 @@ void GameEventScript::fn_80399148() {
     }
 }
 
-// 0x80399734
+// 0x80399734. The lines of the camera are written out in the three cases, as in 0x803AC3D8 and 0x8045EDEC.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void GameEventScript::fn_80399734() {
     mUnk98 = 0;
     mUnk9C = TRIGGER_EVENT_SPHERE;
@@ -1859,13 +1851,18 @@ void GameEventScript::fn_80399734() {
                     start = true;
                     break;
                 case gs::EventScript::TRIGGER_LOOK: {
-                    GameCamera* camera = &GameTask::instance_->mCamera;
+                    GameTask* game = GameTask::instance_;
                     atn::Sphere target;
                     target.mCenter = place.mPosition;
                     target.mRadius = place.mRadius;
-                    if (CanLook(camera)) {
+                    if (CanLook(&game->mCamera)) {
                         atn::ColliSegment line;
-                        GetLookLine(camera, line.mStart, line.mEnd, 1200.0f);
+                        line.mStart = game->mCamera.mCamera.GetPosition();
+                        line.mEnd = game->mCamera.mCamera.GetTarget();
+                        line.mEnd -= line.mStart;
+                        line.mEnd.fn_800F7FF0();
+                        line.mEnd *= 1200.0f;
+                        line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
                         if (atn::fn_80051B70(line, sphere) &&
                             fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
@@ -1875,14 +1872,19 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case gs::EventScript::TRIGGER_LOOK_LONG: {
-                    GameCamera* camera = &GameTask::instance_->mCamera;
                     bool isLookedAt = false;
                     atn::Sphere target;
                     target.mCenter = place.mPosition;
                     target.mRadius = place.mRadius;
-                    if (CanLook(camera)) {
+                    GameTask* game = GameTask::instance_;
+                    if (CanLook(&game->mCamera)) {
                         atn::ColliSegment line;
-                        GetLookLine(camera, line.mStart, line.mEnd, 80.0f);
+                        line.mStart = game->mCamera.mCamera.GetPosition();
+                        line.mEnd = game->mCamera.mCamera.GetTarget();
+                        line.mEnd -= line.mStart;
+                        line.mEnd.fn_800F7FF0();
+                        line.mEnd *= 80.0f;
+                        line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
                         if (atn::fn_80051B70(line, sphere) &&
                             fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
@@ -1909,13 +1911,18 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case gs::EventScript::TRIGGER_LOOK_MARK: {
+                    GameCamera* camera = &GameTask::instance_->mCamera;
                     atn::Sphere target;
                     target.mCenter = place.mPosition;
                     target.mRadius = place.mRadius;
-                    GameCamera* camera = &GameTask::instance_->mCamera;
                     if (CanLook(camera)) {
                         atn::ColliSegment line;
-                        GetLookLine(camera, line.mStart, line.mEnd, 1200.0f);
+                        line.mStart = camera->mCamera.GetPosition();
+                        line.mEnd = camera->mCamera.GetTarget();
+                        line.mEnd -= line.mStart;
+                        line.mEnd.fn_800F7FF0();
+                        line.mEnd *= 1200.0f;
+                        line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
                         float distance = GetDistance(sphere.mCenter, camera->mCamera.GetPosition());
                         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);

@@ -93,19 +93,10 @@ public:
         matrix.SetIdentity();
         return matrix;
     }
+    // One chain for each value: the game stores from the last element to the first (0x800C2EE0).
     void SetIdentity() {
-        m[2][3] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][0] = 0.0f;
-        m[1][3] = 0.0f;
-        m[1][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[0][3] = 0.0f;
-        m[0][2] = 0.0f;
-        m[0][1] = 0.0f;
-        m[2][2] = 1.0f;
-        m[1][1] = 1.0f;
-        m[0][0] = 1.0f;
+        m[0][1] = m[0][2] = m[0][3] = m[1][0] = m[1][2] = m[1][3] = m[2][0] = m[2][1] = m[2][3] = 0.0f;
+        m[0][0] = m[1][1] = m[2][2] = 1.0f;
     }
 
     // Weak functions in the game, names unknown. The bodies of the first four are in atn/MatrixUtil.h.
