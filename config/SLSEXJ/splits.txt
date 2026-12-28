@@ -3841,11 +3841,11 @@ revolution/hbm/syn.c:
 
 revolution/hbm/synctrl.c:
 	.text       start:0x805E24F0 end:0x805E2990 align:16
-	.data       start:0x8079B2C8 end:0x8079B4C8
 
 revolution/hbm/synenv.c:
 	.text       start:0x805E2990 end:0x805E2D70
 	.rodata     start:0x80764648 end:0x80764668
+	.data       start:0x8079B2C8 end:0x8079B4C8
 
 revolution/hbm/synmix.c:
 	.text       start:0x805E2D70 end:0x805E2EB0

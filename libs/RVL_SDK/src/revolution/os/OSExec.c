@@ -716,6 +716,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
     void* (*appLoaderClose)(void);
     BOOL (*appLoaderMain)(void**, u32*, u32*);
     void (*appLoaderInit)(void (*)(const char*, ...));
+    DVDDiskID* diskID;
     ESTitleId titleId ALIGN(32);
 
     OSDisableInterrupts();
@@ -790,8 +791,11 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
             ReadDisc(dst, (s32)length, (s32)(offset >> __DVDLayoutFormat));
         }
         entry = (void (*)(void))appLoaderClose();
-        *(u32*)0x80003180 = *(u32*)0x80000000;
-        *(u8*)0x80003184 = 0x80;
+
+        diskID = &((OSBootInfo*)OSPhysicalToCached(OS_PHYS_BOOT_INFO))->diskID;
+        OS_CURRENT_APP_NAME = *(u32*)diskID->game;
+        OS_CURRENT_APP_TYPE = 0x80;
+
         paramsWork = (OSExecParams*)OSAllocFromMEM1ArenaLo(sizeof(OSExecParams), 1);
         __OSSetExecParams(params, paramsWork);
         *(u32*)0xCC003024 = 7;

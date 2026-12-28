@@ -105,7 +105,7 @@ static void asyncRoutine(s32 result, void* arg) {
         }
     } else if (s_stage == 5) {
         if (result == 0) {
-            s32 length;
+            s32 length = 0;
             OSCalendarTime cal;
             char titleId[64];
 
