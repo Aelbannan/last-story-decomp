@@ -518,7 +518,7 @@ void Em204Mulue::Execute() {
         if (difference.GetLength() < 50.0f && !player->GetCrouch() && !player->GetHide() &&
             (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::ButtonHelp help(6, 17);
+                GameUI::IconInfo help(6, 17);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }

@@ -320,7 +320,7 @@ _RSO_VOID_POINTER_METHODS = {
 
 # One word of Inventory::IdWait holds the address of an ArmsParam (0x80446118), an EquipParam (0x804463F0) or a
 # db::Item (0x80446604), stored without an adjustment. They cannot have a base class with members in common: the first
-# two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
+# two start with the floats of BattleParam, the last with the bytes of db::SkillBase. With a union in its place the
 # std::sort functions of the list do not match.
 _ACTION_AREA_CALLBACK = r"^\s*void %s\(MapArea\* area, (?:const )?void\* \w+\)%s"
 _RECORD_VOID_POINTERS = {

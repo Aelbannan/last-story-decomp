@@ -240,6 +240,17 @@ public:
         float mEndBlendSpeed;  // +0x20
     };
 
+    // Fog, sizeof 0x1C. The name is in LastWorld_tools.rso, whose debug symbols have it between DebugParam and
+    // DamageEffect; the size of its record is that of the same four members as FogSettings.
+    struct Fog {
+        Fog() : mMode(0), mStart(0.0f), mEnd(500.0f), mColor(0.6f, 0.6f, 0.5f, 1.0f) {}
+
+        int mMode;     // +0x00
+        float mStart;  // +0x04
+        float mEnd;    // +0x08
+        Color mColor;  // +0x0C
+    };
+
     // Switches of the debug folder "Debug". The name of the type is in LastWorld_tools.rso; its extent follows from the
     // folder and from the constructor, whose instruction order needs a constructor of its own here.
     struct DebugParam {
@@ -367,10 +378,7 @@ public:
     int mForceProject;             // +0x188
     int mSimpleProject;            // +0x18C
     float mAabbBias;               // +0x190
-    int mUnk194;                   // +0x194, these four look like a Fog, only set by the constructor
-    float mUnk198;                 // +0x198, only set by the constructor
-    float mUnk19C;                 // +0x19C, only set by the constructor
-    Color mUnk1A0;                 // +0x1A0, only set by the constructor
+    Fog mFog;                      // +0x194, only set by the constructor
     // Debug folder "LOD", more at +0x20C.
     float mShaderDist;             // +0x1B0
     int mShaderBias;               // +0x1B4

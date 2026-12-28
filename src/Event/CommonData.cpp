@@ -48,7 +48,7 @@ void AnimationData::load() {
 }
 
 void AnimationData::release() {
-    bool flag = mOwner->mDeleteTasks;
+    bool flag = mOwner->mFlag.mDeleteTasks;
     if (mObject != 0) {
         if (flag && mType == 1) {
             mObject->DeleteTask();
@@ -166,7 +166,7 @@ int PoseData::check() const {
 
 void PoseData::CreateElements() {
     if (mElements == 0) {
-        mElements = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
+        mElements = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<atn::ModelNodeVariation>;
         atn::ModelNodeVariationList list;
         list.Parse(mPose->GetBuffer(), mPose->GetSize());
         *mElements = list.GetVariations();
@@ -222,7 +222,7 @@ void MovieData::load() {
 }
 
 void MovieData::release() {
-    bool flag = mOwner->mDeleteTasks;
+    bool flag = mOwner->mFlag.mDeleteTasks;
     if (mObject != 0) {
         if (flag) {
             mObject->DeleteTask();

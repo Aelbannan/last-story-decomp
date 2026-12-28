@@ -18,7 +18,6 @@ class EnemyTask;
 class GameEventScript;
 class GimmickCommon;
 class MapTask;
-struct CrowdType;
 struct GameMessage;
 struct GameSaveData;
 
@@ -28,6 +27,9 @@ struct Segment;
 }  // namespace atn
 namespace db {
 struct MapIDTable;
+}
+namespace gs {
+struct AiUnit;
 }
 
 // First element with the id, 0 if there is none; inlined in 0x803A2DD8. The name is descriptive.
@@ -275,7 +277,7 @@ public:
     atn::SimpleArray<gs::HidePointConnect> mHideWayList;  // +0xBC, ways from one wall to another
     atn::SimpleArray<gs::InteractionPoint> mInteractionPointList;  // +0xC4
     atn::SimpleArray<gs::InteractionPointConnect> mInteractionConnectionList;  // +0xCC
-    atn::SimpleArray<CrowdType> mNpcAiList;             // +0xD4, the people of the crowd
+    atn::SimpleArray<gs::AiUnit> mNpcAiList;            // +0xD4, the people of the crowd
     atn::SimpleArray<gs::ConstrainModel> mConstrainModelList;  // +0xDC
     atn::SimpleArray<gs::EventBox> mEventBoxList;       // +0xE4
     atn::SimpleArray<gs::EventSphere> mEventSphereList;  // +0xEC

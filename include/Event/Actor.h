@@ -43,9 +43,6 @@ public:
         STATE_WORLD = 6,    // "!world" or no name
         STATE_PLAYER = 7    // "!player"
     };
-    // The RSO has a nested type of this name; 0x8008A00C fills a vector of them.
-    typedef atn::ModelNodeVariation NodeVar;
-
     // Arguments of one 0x8014F4FC call (nested type name from the RSO).
     struct Equipment {
         Equipment(int category, int number) : mCategory(category), mNumber(number) {}
@@ -56,18 +53,50 @@ public:
         int mNumber;    // +0x04
     };
 
-    // Vector of a node, sizeof 0x10. The name is descriptive.
-    struct NodeVector {
-        NodeVector() {}  // 0x80544294
+    // Vector of a node, sizeof 0x10. The name is in LastWorld_tools.rso, whose debug symbols have it between the
+    // types of mEquipment and mEyesBlur.
+    struct NodeVar {
+        NodeVar() {}  // 0x80544294
 
         int mNodeNo;          // +0x00
         atn::Vector3 mValue;  // +0x04
     };
 
+    // State of the character or gimmick before the event. The name is in LastWorld_tools.rso, whose debug symbols have
+    // it directly behind Actor.
+    union Flag {
+        unsigned int mAll;                  // cleared as a whole
+        struct {
+            unsigned int mIsSaved : 1;
+            unsigned int mUnk18Bit30 : 1;
+            unsigned int mHasArrived : 1;   // it has arrived (BehaviorFollow, BehaviorMoveTo)
+            unsigned int mUnk18Rest0 : 3;
+            unsigned int mIsFromMap : 1;    // the object comes from the map
+            unsigned int mIsUnused : 1;     // the event leaves the character alone
+            unsigned int mSavedCtrlMode : 8;
+            unsigned int mSavedFreeze : 1;
+            unsigned int mSavedPause : 1;
+            unsigned int mSavedVisible : 1;
+            unsigned int mSavedColli : 1;
+            unsigned int mSavedParamFlag : 1;   // bit 1 of CharaParamBase::mFlags
+            unsigned int mSavedModelEffect : 1;  // CharaTask::mModelEfpPlaying
+            unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mEnabled
+            unsigned int mUnk18Rest1 : 9;
+        };
+    };
+
+    // The object, by mState. The name is in LastWorld_tools.rso, whose debug symbols have it behind Flag.
+    union Data {
+        Puppeteer<CharaTask>* mCharaPuppeteer;   // states 1 and 7
+        GimmickCommon* mGimmick;                 // state 2
+        Puppeteer<atn::Model>* mModelPuppeteer;  // state 3
+        DummyData* mDummy;                       // state 4
+    };
+
     // The name is in LastWorld_tools.rso, whose debug symbols have it at the place of mSavedState.
     // State of the character before the event, sizeof 0x34. It has its own copy constructor (0x80543C04).
     struct Backup {
-        atn::SimpleVector<NodeVar> mNodeVars;  // +0x00
+        atn::SimpleVector<atn::ModelNodeVariation> mNodeVars;  // +0x00
         int mArms;                             // +0x0C, saved weapon
         atn::Vector3 mPosition;                // +0x10, saved position
         atn::Vector3 mRotation;                // +0x1C, saved rotation
@@ -80,8 +109,8 @@ public:
         int mFrame;             // +0x00, frames until the eyes move again; cleared with the next ones
         atn::Vector3 mGoal;     // +0x04, random direction of the eyes
         atn::Vector3 mCurrent;  // +0x10, present value of it
-        atn::Vector3 mUnk1C;    // +0x1C
-        atn::Vector3 mUnk28;    // +0x28
+        atn::Vector3 mStart;    // +0x1C, angle that the last action left, given to UpdateEyes as the start
+        atn::Vector3 mUnk28;    // +0x28, position that the eyes look at when they are reset, never read
     };
 
     Actor(Sequence* owner, const char* name, int id);  // 0x8000D528
@@ -168,13 +197,13 @@ public:
     // Inlined in 0x80011E98; the name is descriptive.
     CharaTask* GetCharaObject() const;
     // Inlined in 0x8000FAE8; the names are descriptive.
-    unsigned int GetSavedFreeze() const { return mSavedFreeze; }
+    unsigned int GetSavedFreeze() const { return mFlag.mSavedFreeze; }
     // Inlined in 0x8010DD34, which reads the word again for each one; the names are descriptive.
-    unsigned int GetHasArrived() const { return mHasArrived; }
-    void SetHasArrived(unsigned int value) { mHasArrived = value; }
+    unsigned int GetHasArrived() const { return mFlag.mHasArrived; }
+    void SetHasArrived(unsigned int value) { mFlag.mHasArrived = value; }
     // Inlined in 0x8000F1EC, which reads the word again after it; the name is descriptive.
-    unsigned int GetIsUnused() const { return mIsUnused; }
-    unsigned int GetSavedMotionEffect() const { return mSavedMotionEffect; }
+    unsigned int GetIsUnused() const { return mFlag.mIsUnused; }
+    unsigned int GetSavedMotionEffect() const { return mFlag.mSavedMotionEffect; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
     bool IsChara() const { return mState == STATE_CHARA || mState == STATE_PLAYER; }
 
@@ -240,7 +269,7 @@ public:
                 return;
             }
         }
-        NodeVector vector;
+        NodeVar vector;
         vector.mNodeNo = nodeNo;
         vector.mValue = value;
         mNodeTranslations.push_back(vector);
@@ -252,39 +281,14 @@ public:
                 return;
             }
         }
-        NodeVector vector;
+        NodeVar vector;
         vector.mNodeNo = nodeNo;
         vector.mValue = value;
         mNodeRotations.push_back(vector);
     }
 
-    // State of the character or gimmick before the event, saved by 0x8000F1EC.
-    union {
-        unsigned int mFlags;                // +0x018, cleared as a whole
-        struct {
-            unsigned int mIsSaved : 1;
-            unsigned int mUnk18Bit30 : 1;
-            unsigned int mHasArrived : 1;   // it has arrived (BehaviorFollow, BehaviorMoveTo)
-            unsigned int mUnk18Rest0 : 3;
-            unsigned int mIsFromMap : 1;    // the object comes from the map
-            unsigned int mIsUnused : 1;     // the event leaves the character alone
-            unsigned int mSavedCtrlMode : 8;
-            unsigned int mSavedFreeze : 1;
-            unsigned int mSavedPause : 1;
-            unsigned int mSavedVisible : 1;
-            unsigned int mSavedColli : 1;
-            unsigned int mSavedParamFlag : 1;   // bit 1 of CharaParamBase::mFlags
-            unsigned int mSavedModelEffect : 1;  // CharaTask::mModelEfpPlaying
-            unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mEnabled
-            unsigned int mUnk18Rest1 : 9;
-        };
-    };
-    union {
-        Puppeteer<CharaTask>* mCharaPuppeteer;   // +0x01C, states 1 and 7
-        GimmickCommon* mGimmick;                 // state 2
-        Puppeteer<atn::Model>* mModelPuppeteer;  // state 3
-        DummyData* mDummy;                       // state 4
-    };
+    Flag mFlag;                             // +0x018, saved by 0x8000F1EC
+    Data mData;                             // +0x01C
     int mState;                             // +0x020
     Backup mSavedState;                     // +0x024
     int mReturnMotionNo;                    // +0x058, motion to go back to, -1 for the standard one
@@ -298,8 +302,8 @@ public:
     atn::Vector3 mEyesRotation;             // +0x0F4, "actor.eyes", rotation of ActionActorEyes
     atn::Vector3 mEyesPosition;             // +0x100, "actor.eyes", position that ActionActorEyes looks at
     atn::Vector3 mUnk10C;                   // +0x10C
-    atn::SimpleVector<NodeVector> mNodeTranslations;  // +0x118, translations of ActionActorNode
-    atn::SimpleVector<NodeVector> mNodeRotations;  // +0x124, rotations of ActionActorNode
+    atn::SimpleVector<NodeVar> mNodeTranslations;  // +0x118, translations of ActionActorNode
+    atn::SimpleVector<NodeVar> mNodeRotations;     // +0x124, rotations of ActionActorNode
     int mPositionTransCurve;                // +0x130, "trans_curve", number of the curve of ActionActorPosition
     int mHeadingTransCurve;                 // +0x134, "trans_curve", the same for ActionActorHeading
     int mEyesTransCurve;                    // +0x138, "trans_curve", the same for ActionActorEyes

@@ -4,7 +4,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/File.h"
 #include "atn/MatrixUtil.h"
-#include "atn/ParseFormula.h"
+#include "atn/ParseByteCode.h"
 #include "std/basic_string.h"
 
 #include <stdio.h>
@@ -62,14 +62,14 @@ void D2A_Texture::GetRect(Vector4* uv, Vector4* maskUv) {
     maskUv->y = mMaskUv.mValues[1];
     maskUv->z = mMaskUv.mValues[2];
     maskUv->w = mMaskUv.mValues[3];
-    if (mUvFormulas[0].mCode != 0) uv->x = ParseFormula::Calculate(mUvFormulas[0].mCode, uv->x);
-    if (mUvFormulas[1].mCode != 0) uv->y = ParseFormula::Calculate(mUvFormulas[1].mCode, uv->y);
-    if (mUvFormulas[2].mCode != 0) uv->z = ParseFormula::Calculate(mUvFormulas[2].mCode, uv->z);
-    if (mUvFormulas[3].mCode != 0) uv->w = ParseFormula::Calculate(mUvFormulas[3].mCode, uv->w);
-    if (mMaskUvFormulas[0].mCode != 0) maskUv->x = ParseFormula::Calculate(mMaskUvFormulas[0].mCode, maskUv->x);
-    if (mMaskUvFormulas[1].mCode != 0) maskUv->y = ParseFormula::Calculate(mMaskUvFormulas[1].mCode, maskUv->y);
-    if (mMaskUvFormulas[2].mCode != 0) maskUv->z = ParseFormula::Calculate(mMaskUvFormulas[2].mCode, maskUv->z);
-    if (mMaskUvFormulas[3].mCode != 0) maskUv->w = ParseFormula::Calculate(mMaskUvFormulas[3].mCode, maskUv->w);
+    if (mUvFormulas[0].mCode != 0) uv->x = ParseByteCode::Calculate(mUvFormulas[0].mCode, uv->x);
+    if (mUvFormulas[1].mCode != 0) uv->y = ParseByteCode::Calculate(mUvFormulas[1].mCode, uv->y);
+    if (mUvFormulas[2].mCode != 0) uv->z = ParseByteCode::Calculate(mUvFormulas[2].mCode, uv->z);
+    if (mUvFormulas[3].mCode != 0) uv->w = ParseByteCode::Calculate(mUvFormulas[3].mCode, uv->w);
+    if (mMaskUvFormulas[0].mCode != 0) maskUv->x = ParseByteCode::Calculate(mMaskUvFormulas[0].mCode, maskUv->x);
+    if (mMaskUvFormulas[1].mCode != 0) maskUv->y = ParseByteCode::Calculate(mMaskUvFormulas[1].mCode, maskUv->y);
+    if (mMaskUvFormulas[2].mCode != 0) maskUv->z = ParseByteCode::Calculate(mMaskUvFormulas[2].mCode, maskUv->z);
+    if (mMaskUvFormulas[3].mCode != 0) maskUv->w = ParseByteCode::Calculate(mMaskUvFormulas[3].mCode, maskUv->w);
 }
 
 void D2A_Texture::Draw() {

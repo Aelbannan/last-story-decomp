@@ -82,7 +82,7 @@ public:
     int GetState() const { return mState; }           // 0x804D6358
     atn::FadeColor* GetFade() const { return mFade; }  // 0x804D6378
 
-    void SetUnkF90(int value) { mUnkF90 = value; }  // inlined in Manager2.cpp
+    void SetRuleState(int state) { mRuleState = state; }  // inlined in Manager2.cpp, name descriptive
 
 private:
     enum {
@@ -186,7 +186,7 @@ private:
     int mTimer;                                       // +0xE7C, frames since the lobby opened
     atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0xE80
     std::vector<int> mUnkF84;                         // +0xF84, never filled, never used
-    int mUnkF90;                                      // +0xF90, never read
+    int mRuleState;                                   // +0xF90, never read: 1 the host sets the rule, 2 it has arrived
     int mUnkF94;                                      // +0xF94, never used
 };
 

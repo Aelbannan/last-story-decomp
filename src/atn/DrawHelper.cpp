@@ -149,7 +149,7 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
     if (command == 0) {
         return;
     }
-    TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+    Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
     if (vertices == 0) {
         return;
     }
@@ -257,7 +257,7 @@ void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h,
     if (command == 0) {
         return;
     }
-    TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+    Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
     if (vertices == 0) {
         return;
     }
@@ -335,7 +335,7 @@ void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, f
     if (command == 0) {
         return;
     }
-    TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+    Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
     if (vertices == 0) {
         return;
     }
@@ -412,7 +412,7 @@ void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, floa
     if (command == 0) {
         return;
     }
-    TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+    Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
     if (vertices == 0) {
         return;
     }
@@ -688,7 +688,7 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
     cornerUv[3] = Vector4(0.0f, 1.0f, 1.0f, 0.0f);
     Vector3 position;
     for (int i = 0; i < 4; i++) {
-        TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+        Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
         if (vertices == 0) {
             return;
         }
@@ -736,7 +736,7 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
     sideSize[3].x = sideHeight + 2.0f * overlapY;
     sideSize[3].y = cornerWidth;
     for (int i = 0; i < 4; i++) {
-        TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
+        Font::VertexPosColorUV2* vertices = mCommands.NewArray<Font::VertexPosColorUV2>(4);
         if (vertices == 0) {
             return;
         }

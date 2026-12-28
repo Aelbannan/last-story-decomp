@@ -9,7 +9,7 @@
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
-struct ParamCommon;
+struct BattleParam;
 
 namespace atn {
 class D2A_Task;

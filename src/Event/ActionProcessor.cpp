@@ -242,13 +242,13 @@ void DeleteProcessors() {
 
 void Sequence::Play() {
     if (GetState() == STATE_LOADED) {
-        mPrepareWhenLoaded = 1;
-        mPlayWhenReady = 1;
+        mFlag.mPrepareWhenLoaded = 1;
+        mFlag.mPlayWhenReady = 1;
     } else if (GetState() == STATE_UNPREPARED) {
         Prepare();
-        mPlayWhenReady = 1;
+        mFlag.mPlayWhenReady = 1;
     } else if (GetState() == STATE_PREPARING) {
-        mPlayWhenReady = 1;
+        mFlag.mPlayWhenReady = 1;
     } else if (GetState() == STATE_READY || GetState() == STATE_FINISHED) {
         if (IsPrepareComplete()) {
             mFrame = 0.0f;
@@ -256,7 +256,7 @@ void Sequence::Play() {
             SetState(STATE_PLAY);
         } else {
             SetState(STATE_PREPARING);
-            mPlayWhenReady = 1;
+            mFlag.mPlayWhenReady = 1;
         }
     } else if (GetState() == STATE_PAUSED) {
         SetState(STATE_PLAYING);
@@ -287,12 +287,12 @@ void Sequence::Stop(int keepActors) {
     }
     Manager::GetInstance()->SetSpeed(1.0f);
     if (keepActors) {
-        mKeepActors = 1;
+        mFlag.mKeepActors = 1;
     }
 }
 
 void Sequence::RestoreKeptActors() {
-    if (mKeepActors == 1) {
+    if (mFlag.mKeepActors == 1) {
         RestoreActors();
     }
 }
@@ -329,7 +329,7 @@ void Sequence::ExecTransition(int stopActions) {
             if (mId == db::EVENT_ELZA_WAKES_UP || mId == db::EVENT_ELZA_ROOM_2 ||
                 (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 0) ||
                 (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 3)) {
-                mIsCameraFree = 0;
+                mFlag.mIsCameraFree = 0;
             }
         } else {
             if (mTransition.mCut != mCurrentCutIndex) {
@@ -418,9 +418,9 @@ inline int Sequence::RunWaitingAction() {
 
 
 void Sequence::UpdateActions() {
-    mIsCameraFree = 1;
+    mFlag.mIsCameraFree = 1;
     if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->mEventUI.mEventCameraControl == 0) {
-        mIsCameraFree = 0;
+        mFlag.mIsCameraFree = 0;
     }
     if (RunWaitingAction()) {
         return;
@@ -502,7 +502,7 @@ void Sequence::UpdateActions() {
         Cut* current = GetCurrentCut();
         if (current != 0 && mFrame > (float)current->mLength) {
             mFrame = current->mLength;
-            if (mCEvent != 1 || (mDialog != 0 && !mDialog->WaitForButton())) {
+            if (mFlag.mCEvent != 1 || (mDialog != 0 && !mDialog->WaitForButton())) {
                 if (current->GetNextCutId() != -1) {
                     JumpToCut(GetCutIndex(FindCut(current->GetNextCutId())), 0);
                     if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {

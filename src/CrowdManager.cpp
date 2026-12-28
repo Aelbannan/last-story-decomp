@@ -22,14 +22,14 @@
 
 CrowdManager* CrowdManager::sInstance;
 
-CrowdManager* CrowdManager::SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum) {
+CrowdManager* CrowdManager::SetTask(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types, int npcNum) {
     if (parent != 0) {
         sInstance = new (MEMORY_TAG_3, "", "", 0) CrowdManager(parent, types, npcNum);
     }
     return sInstance;
 }
 
-CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum)
+CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types, int npcNum)
     : atn::Task(parent),
       mPosition(0.0f, 0.0f, 0.0f),
       mInner(220.0f),

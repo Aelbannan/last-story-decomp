@@ -120,7 +120,7 @@ void DropItem::Execute() {
                 }
                 if (mIsMpWeapon != 0) {
                     if (mIsTargeted != 0) {
-                        GameUI::ButtonHelp help(6, 14);
+                        GameUI::IconInfo help(6, 14);
                         help.mReactionIndex = 1;
                         if (GameUI::instance_ != 0) {
                             GameUI::instance_->mButtonRHelp = help;

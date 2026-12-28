@@ -175,8 +175,8 @@ int ControlCharge::Execute() {
             GameTask::instance_->OpenBattleView();
             result = 1;
         }
-        mOwner->mSkillPlace.mTarget = mCursorPosition;
-        mOwner->mSkillPlace.mRadius = mRadius;
+        mOwner->mProgramAction.mTarget = mCursorPosition;
+        mOwner->mProgramAction.mRadius = mRadius;
         mOwner->mChantFrame = mChargeFrame;
     } else {
         CharaTask* target = mOwner->GetAIData()->mTarget;

@@ -46,10 +46,10 @@ struct CharaGrowth {
     int mExp;                        // +0x04, experience since the last level
     float mLv;                       // +0x08, levels, added to CharaParamBase::mLv
     float mMaxHP;                    // +0x0C, added to mMaxHP
-    float mAtk;                      // +0x10, added to ParamCommon::mAtk
-    float mMAtk;                     // +0x14, added to ParamCommon::mMAtk
-    float mDef;                      // +0x18, added to ParamCommon::mDef
-    float mMDef;                     // +0x1C, added to ParamCommon::mMDef
+    float mAtk;                      // +0x10, added to BattleParam::mAtk
+    float mMAtk;                     // +0x14, added to BattleParam::mMAtk
+    float mDef;                      // +0x18, added to BattleParam::mDef
+    float mMDef;                     // +0x1C, added to BattleParam::mMDef
     int mAgi;                        // +0x20, added to CharaParamBase::mAgi
     int mUnk24[8];                   // +0x24, never used
     unsigned int mLearned[4];        // +0x44, 128 bits, one for every number of a db::SkillGrowth
@@ -364,9 +364,9 @@ public:
     // 0x8012CE4C, name descriptive: learns or forgets the db::SkillGrowth of the level
     void UpdateLevelSkills(int playerType);
     void SetPlayerSkills();  // 0x8012D180, name descriptive: the skills of a player character at its level
-    void AddParam(ParamCommon* param, const ParamCommon* add);  // 0x8012D628, name descriptive
+    void AddParam(BattleParam* param, const BattleParam* add);  // 0x8012D628, name descriptive
     // 0x8012D714, name descriptive: adds the mean of two
-    void AddMeanParam(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);
+    void AddMeanParam(BattleParam* param, const BattleParam* a, const BattleParam* b);
     // Inlined 12 times in 0x8010B398, the name is descriptive.
     void AddSP(const db::wp::SP& sp) {
         if (!mSPs.full()) {

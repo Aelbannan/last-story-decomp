@@ -125,7 +125,7 @@ bool BattleCharaTask::Query() {
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
-            if ((mPointFlags & 0x400) == 0x400 && gManager2 == 0) {
+            if ((mPointFlags & gs::NpcSetPoint::FLAG_SUMMONED) == gs::NpcSetPoint::FLAG_SUMMONED && gManager2 == 0) {
                 mGimmick->Slot24(10020, 1);
             } else if (mCharaId == db::CHARA_ID_LIZARD_BLADE && GameTask::instance_ != 0 &&
                        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
@@ -254,9 +254,9 @@ void BattleCharaTask::ExecuteChara() {
                     mSkill = skill;
                     mPosition.y += 18.0f;
                     mSkillTarget = this;
-                    mSkillPlace.mTarget = mNextAction.mPosition;
-                    if ((mSkillPlace.mTarget - mPosition).GetSquareLengthXZ() > 0.01f) {
-                        mRotation.y = atn::GetRotationFromDirection(mSkillPlace.mTarget - mPosition).y;
+                    mProgramAction.mTarget = mNextAction.mPosition;
+                    if ((mProgramAction.mTarget - mPosition).GetSquareLengthXZ() > 0.01f) {
+                        mRotation.y = atn::GetRotationFromDirection(mProgramAction.mTarget - mPosition).y;
                     }
                     StartMagic(1, 1.0f);
                     mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
@@ -441,7 +441,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
     GameCamera* camera = &task->GetCamera();
     int helpAction = GameUI::instance_->mLastButtonRHelp.mAction;
     int helpHasPriority = GameUI::instance_->mLastButtonRHelp.mHasPriority;
-    GameUI::ButtonHelp help;
+    GameUI::IconInfo help;
     help.mAction = GameUI::instance_->mButtonRHelp.mAction;
     bool done = false;
     if (mLockOnTarget != 0) {
@@ -592,7 +592,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         Config::instance_->GetKeyInput().IsPadDisable() == 0 &&
                         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF) == 0) {
                         GameUI* ui = GameUI::instance_;
-                        GameUI::ButtonHelp mark;
+                        GameUI::IconInfo mark;
                         mark.mAction = 13;
                         ui->mButtonLHelp = mark;
                     }
@@ -1487,9 +1487,9 @@ void BattleCharaTask::CheckAutoTensionSkill() {
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 mSkillTarget = this;
-                mSkillPlace.mTarget = mPosition;
+                mProgramAction.mTarget = mPosition;
                 if (mType != TYPE_PLAYER) {
-                    StartChantControl(mSkillPlace.mTarget, this, skill);
+                    StartChantControl(mProgramAction.mTarget, this, skill);
                 }
             }
             break;
@@ -2271,7 +2271,7 @@ void BattleCharaTask::DamageReaction(AttackInfo& info) {
         float before = (mStatus.mHP + info.mResult.mAmount) / mStatus.mBaseParam.mMaxHP;
         float after = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (before > 0.3f && after < 0.3f) {
-            GameUI::instance_->PlayOneshotIcon(3, this);
+            GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_HELP, this);
         }
         if (GameTask::instance_->GetGlobalFlag(906) == 1 && info.mAttacker != 0 &&
             info.mAttacker->IsPlayer() &&

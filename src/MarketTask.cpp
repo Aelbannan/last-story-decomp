@@ -27,9 +27,9 @@ MarketTask::MarketTask(atn::Task* parent)
       mPower(1.0f),
       mMessageId(17001),
       mSoundTimer(0) {
-    int priceFlag = 251;
-    int paidFlag = 350;
-    int numFlag = 470;
+    int priceFlag = GLOBAL_FLAG_MARKET_PRICE;
+    int paidFlag = GLOBAL_FLAG_MARKET_PAID;
+    int numFlag = GLOBAL_FLAG_MARKET_NUM;
     for (int i = 0; i < db::GetItemNum(); i++) {
         if (mEntries.full()) {
             break;
@@ -147,7 +147,7 @@ int MarketTask::GetPrice(int id) const {
     return 0;
 }
 
-int MarketTask::fn_804A26DC() const { return GameTask::instance_->GetGlobalFlag(251) % 11; }
+int MarketTask::fn_804A26DC() const { return GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MARKET_PRICE) % 11; }
 
 int MarketTask::GetAveragePrice(int id) const {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;

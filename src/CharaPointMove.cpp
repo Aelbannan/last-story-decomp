@@ -40,10 +40,10 @@ inline atn::Vector3 CharaPointMove::GetPointPosition(int no) const {
 
 CharaPointMove::CharaPointMove()
     : mHide(0), mIsStopped(1), mMovePointType(0), mOwner(0) {
-    mSection.mPosition.Set(0.0f, 0.0f, 0.0f);
-    mSection.mDirection.Set(0.0f, 0.0f, 1.0f);
-    mSection.mStartRadius = 0.0f;
-    mSection.mEndRadius = 0.0f;
+    mPath.mLine.mOrigin.Set(0.0f, 0.0f, 0.0f);
+    mPath.mLine.mDirection.Set(0.0f, 0.0f, 1.0f);
+    mPath.mStartRadius = 0.0f;
+    mPath.mEndRadius = 0.0f;
     Reset();
     mIsStopped = 1;
 }
@@ -176,7 +176,7 @@ int CharaPointMove::Start() {
             }
             mMoveVector = mNextPosition - mOwner->GetPosition();
         }
-        mSection = FindSection(mNow, mNext);
+        mPath = FindPath(mNow, mNext);
         return 1;
     }
     mIsStopped = 1;
@@ -329,7 +329,7 @@ void CharaPointMove::Update() {
         }
         break;
     }
-    mSection = FindSection(mNow, mNext);
+    mPath = FindPath(mNow, mNext);
     if (!HasFlag(FLAG_NO_STUCK_TEST)) {
         if ((mLastPosition - mOwner->GetPosition()).GetSquareLength() < mOwner->mVelocity.GetSquareLength() * 0.25f) {
             if (++mStuckFrame > 30) {
@@ -639,24 +639,24 @@ void CharaPointMove::GoToDestination() {
     mUsePoints = 0;
 }
 
-CharaPointMove::Section CharaPointMove::FindSection(int start, int end) {
+Path CharaPointMove::FindPath(int start, int end) {
     GameScene* scene = GetCurrentScene();
-    Section section;
+    Path path;
     if (start > 0 && end > 0 && start != end) {
-        section.mPosition = scene->mMovePointList[start - 1].mPosition;
-        section.mDirection = scene->mMovePointList[end - 1].mPosition - section.mPosition;
-        section.mStartRadius = scene->mMovePointList[start - 1].mRadius;
-        section.mEndRadius = scene->mMovePointList[end - 1].mRadius;
+        path.mLine.mOrigin = scene->mMovePointList[start - 1].mPosition;
+        path.mLine.mDirection = scene->mMovePointList[end - 1].mPosition - path.mLine.mOrigin;
+        path.mStartRadius = scene->mMovePointList[start - 1].mRadius;
+        path.mEndRadius = scene->mMovePointList[end - 1].mRadius;
     } else if (end > 0) {
-        section.mPosition = mOwner->GetPosition();
-        section.mDirection = scene->mMovePointList[end - 1].mPosition - section.mPosition;
-        section.mStartRadius = scene->mMovePointList[end - 1].mRadius;
-        section.mEndRadius = scene->mMovePointList[end - 1].mRadius;
+        path.mLine.mOrigin = mOwner->GetPosition();
+        path.mLine.mDirection = scene->mMovePointList[end - 1].mPosition - path.mLine.mOrigin;
+        path.mStartRadius = scene->mMovePointList[end - 1].mRadius;
+        path.mEndRadius = scene->mMovePointList[end - 1].mRadius;
     } else {
-        section.mPosition = mSection.mPosition;
-        section.mDirection = mSection.mDirection;
-        section.mStartRadius = mSection.mStartRadius;
-        section.mEndRadius = mSection.mEndRadius;
+        path.mLine.mOrigin = mPath.mLine.mOrigin;
+        path.mLine.mDirection = mPath.mLine.mDirection;
+        path.mStartRadius = mPath.mStartRadius;
+        path.mEndRadius = mPath.mEndRadius;
     }
-    return section;
+    return path;
 }

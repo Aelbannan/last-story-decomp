@@ -1380,10 +1380,10 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
     }
 
     int isWeapon = 0;
-    const ParamCommon* param = 0;
-    const ParamCommon* newParam = 0;
-    const ParamCommon* lowerParam = 0;
-    const ParamCommon* newLowerParam = 0;
+    const BattleParam* param = 0;
+    const BattleParam* newParam = 0;
+    const BattleParam* lowerParam = 0;
+    const BattleParam* newLowerParam = 0;
     if (db::IsWeaponItemId(item->mId)) {
         isWeapon = 1;
         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);

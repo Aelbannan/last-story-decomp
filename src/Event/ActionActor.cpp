@@ -610,7 +610,7 @@ int ActionActorEyes::Update(Action* action) {
             actor->mEyesBlur.mFrame--;
         }
     } else {
-        UpdateEyes(action, length, &actor->mEyesBlur.mUnk1C, angOnly,
+        UpdateEyes(action, length, &actor->mEyesBlur.mStart, angOnly,
                     CalcFadeInRest(action->GetSequence()->GetFrame(), start, action->GetFadeIn()), frame);
         return 0;
     }
@@ -679,13 +679,13 @@ int ActionActorEyes::Notify(Action* action, int mode) {
         Actor* actor = sequence->GetActors().Find(section->GetId());
         if (action->GetParamInt(5) == 0) {
             actor->EndEyes(1.0f);
-            actor->mEyesBlur.mUnk1C = atn::constant::VEC3_ZERO;
+            actor->mEyesBlur.mStart = atn::constant::VEC3_ZERO;
         } else {
             atn::Vector3 angle;
             angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
             angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
             angle.z = atn::math::DegreeToRadian(action->GetParamFloat(8));
-            actor->mEyesBlur.mUnk1C = angle;
+            actor->mEyesBlur.mStart = angle;
         }
     }
     case MODE_IMPORT: {
@@ -709,9 +709,9 @@ int ActionActorPose::Notify(Action* action, int mode) {
         PoseData* pose = sequence->mPoses.Find(action->GetParam(0)->GetDataId());
         atn::ModelBase* model = actor->GetModel();
         if (model != 0) {
-            atn::SimpleVector<Actor::NodeVar> variations(actor->mSavedState.mNodeVars);
+            atn::SimpleVector<atn::ModelNodeVariation> variations(actor->mSavedState.mNodeVars);
             for (int i = 0; i < (int)pose->GetElements().size(); i++) {
-                const Actor::NodeVar& element = pose->GetElements()[i];
+                const atn::ModelNodeVariation& element = pose->GetElements()[i];
                 int index = -1;
                 for (int j = 0; j < (int)variations.size(); j++) {
                     if (element.mNameCrc == variations[j].mNameCrc) {
@@ -1147,8 +1147,8 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             actor->SetCollision(action->GetParamInt(1));
             break;
         case TYPE_EQUIP: {
-            int category = action->GetParam(1)->mShort[1];
-            actor->Equip(category, action->GetParam(1)->mShort[0]);
+            int category = action->GetParam(1)->mValue.mShort[1];
+            actor->Equip(category, action->GetParam(1)->mValue.mShort[0]);
             break;
         }
         case TYPE_EYES_BLINK: {

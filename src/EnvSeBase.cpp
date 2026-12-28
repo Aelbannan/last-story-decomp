@@ -53,10 +53,10 @@ void EnvSeParam::Load(atn::Csv* csv) {
     mIsVoice = atoi(csv->GetNextCell());
     csv->GetNextCell();
     csv->GetNextCell();
-    mUseFlag = atoi(csv->GetNextCell());
-    mFlagIsGlobal = atoi(csv->GetNextCell());
-    mFlagIndex = atoi(csv->GetNextCell());
-    mFlagValue = atoi(csv->GetNextCell());
+    mCondition.mIsUsed = atoi(csv->GetNextCell());
+    mCondition.mIsGlobal = atoi(csv->GetNextCell());
+    mCondition.mIndex = atoi(csv->GetNextCell());
+    mCondition.mValue = atoi(csv->GetNextCell());
     csv->GetNextCell();
     csv->GetNextCell();
     csv->GetNextCell();
@@ -106,14 +106,14 @@ void EnvSeBase::UpdatePlaying() {
     } else if (!IsHearable()) {
         mActive = 0;
     }
-    if (mActive != 0 && mParam->mUseFlag != 0 && GameTask::instance_ != 0) {
+    if (mActive != 0 && mParam->mCondition.mIsUsed != 0 && GameTask::instance_ != 0) {
         int value;
-        if (mParam->mFlagIsGlobal == 1) {
-            value = GameTask::instance_->GetGlobalFlag(mParam->mFlagIndex);
+        if (mParam->mCondition.mIsGlobal == 1) {
+            value = GameTask::instance_->GetGlobalFlag(mParam->mCondition.mIndex);
         } else {
-            value = GameTask::instance_->GetLocalFlag(mParam->mFlagIndex);
+            value = GameTask::instance_->GetLocalFlag(mParam->mCondition.mIndex);
         }
-        if (value == mParam->mFlagValue) {
+        if (value == mParam->mCondition.mValue) {
             mActive = 1;
         } else {
             mActive = 0;

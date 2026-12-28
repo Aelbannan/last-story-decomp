@@ -41,7 +41,7 @@ struct SequenceReader {
     Event::Section* mSection;                // +0x1C
     Event::Channel* mChannel;                // +0x20
     Event::Action* mAction;                  // +0x24
-    Event::Action::Param* mParam;            // +0x28
+    Event::Param* mParam;                    // +0x28
     Event::MotionData* mMotion;              // +0x2C
     Event::AnimationData* mAnimation;        // +0x30
     Event::EffectData* mEffect;              // +0x34
@@ -53,7 +53,7 @@ struct SequenceReader {
     Event::MovieData* mMovie;                // +0x4C
     Event::Path* mPath;                      // +0x50
     Event::Actor* mActor;                    // +0x54
-    Event::Sequence::BezierCurve* mCurve;    // +0x58
+    atn::BezierCubicCurve* mCurve;           // +0x58
 };
 
 // Reads the data of a chunk and returns how many bytes it used. The names of these functions are descriptive.
@@ -188,8 +188,8 @@ static int ReadGroup(unsigned int id, unsigned int size, const char* data, Seque
 // Changes the actions of old files to the form that the game expects. The names of the two are descriptive.
 static void ConvertOldAction(Event::Action* action) {
     if (action->GetType() == ActionType::TYPE_MESSAGE_PRINT) {
-        float x = action->FindParam(CalcCrc32("pos_x", 0))->mFloat;
-        float y = action->FindParam(CalcCrc32("offset", 0))->mFloat;
+        float x = action->FindParam(CalcCrc32("pos_x", 0))->mValue.mFloat;
+        float y = action->FindParam(CalcCrc32("offset", 0))->mValue.mFloat;
         if (0.0f != x || 0.0f != y) {
             float nearest = 999999.0f;
             int layout = 0;
@@ -202,23 +202,23 @@ static void ConvertOldAction(Event::Action* action) {
                     layout = i;
                 }
             }
-            Event::Action::Param* param = action->FindParam(CalcCrc32("layout", 0));
+            Event::Param* param = action->FindParam(CalcCrc32("layout", 0));
             param->mType = 0x1F;
-            param->mInt = layout;
+            param->mValue.mInt = layout;
             param = action->FindParam(CalcCrc32("pos_x", 0));
             param->mType = 1;
-            param->mFloat = 0.0f;
+            param->mValue.mFloat = 0.0f;
             param = action->FindParam(CalcCrc32("offset", 0));
             param->mType = 1;
-            param->mFloat = 0.0f;
+            param->mValue.mFloat = 0.0f;
         }
     } else if (action->GetType() == ActionType::TYPE_ACTOR_MOTION) {
         if (action->GetFadeIn() != 0) {
-            if (action->FindParam(CalcCrc32("transition", 0))->mInt == 0) {
+            if (action->FindParam(CalcCrc32("transition", 0))->mValue.mInt == 0) {
                 int fadeIn = action->GetFadeIn();
-                Event::Action::Param* param = action->FindParam(CalcCrc32("transition", 0));
+                Event::Param* param = action->FindParam(CalcCrc32("transition", 0));
                 param->mType = 0;
-                param->mInt = fadeIn;
+                param->mValue.mInt = fadeIn;
             }
             action->mFadeIn = 0;
         }
@@ -551,7 +551,7 @@ static int ReadCurve(unsigned int id, unsigned int size, const char* data, Seque
     int number;
     memcpy(&number, data, sizeof(number));
     Event::Sequence* sequence = s_Reader->mSequence;
-    Event::Sequence::BezierCurve curve;
+    atn::BezierCubicCurve curve;
     sequence->AddCurve(number, curve);
     s_Reader->mCurve = sequence->FindCurve(number);
     return sizeof(number);
@@ -752,9 +752,9 @@ static int ReadParam(unsigned int id, unsigned int size, const char* data, Seque
     Event::Action* action = s_Reader->mAction;
     ParamChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Action::Param* param = action->FindParam(chunk.mId);
+    Event::Param* param = action->FindParam(chunk.mId);
     if (param != 0) {
-        param->mInt = chunk.mValue;
+        param->mValue.mInt = chunk.mValue;
         // The type of the value depends on another parameter.
         const ActionType* type = FindActionType(action->mChannel->mType);
         if (type->mSelector >= 0) {
@@ -773,9 +773,9 @@ static int ReadMotionParam(unsigned int id, unsigned int size, const char* data,
     unsigned int paramId;
     memcpy(&paramId, data, sizeof(paramId));
     int motion = db::GetMotionIdFromMotionName(data + sizeof(paramId));
-    Event::Action::Param* param = action->FindParam(paramId);
+    Event::Param* param = action->FindParam(paramId);
     if (param != 0) {
-        param->mInt = motion;
+        param->mValue.mInt = motion;
     }
     s_Reader->mParam = param;
     return size;
@@ -830,8 +830,8 @@ static void ReadChunks(const char* data, int size, SequenceReader* reader) {
 namespace Event {
 
 void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
-    mReadAtOnce = direct;
-    if (mReadAtOnce == 1) {
+    mFlag.mReadAtOnce = direct;
+    if (mFlag.mReadAtOnce == 1) {
         mFileBuffer = atn::FileReadBuffer(name, mFileSize, false);
         if (CreateFromFileData()) {
             mState = STATE_LOADED;

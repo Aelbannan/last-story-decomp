@@ -10,7 +10,7 @@
 namespace Event {
 
 unsigned int Sequence::GetFileSize() const {
-    if (mReadAtOnce == 1) {
+    if (mFlag.mReadAtOnce == 1) {
         return mFileSize;
     }
     if (mFile.IsLoading()) {
@@ -20,7 +20,7 @@ unsigned int Sequence::GetFileSize() const {
 }
 
 const char* Sequence::GetFileData() {
-    if (mReadAtOnce == 1) {
+    if (mFlag.mReadAtOnce == 1) {
         return mFileBuffer;
     }
     if (mFile.IsLoading()) {
@@ -30,7 +30,7 @@ const char* Sequence::GetFileData() {
 }
 
 void Sequence::FreeFile() {
-    if (mReadAtOnce == 1) {
+    if (mFlag.mReadAtOnce == 1) {
         atn::FileFreeBuffer(mFileBuffer, false);
         mFileBuffer = 0;
         mFileSize = 0;

@@ -3,7 +3,7 @@
 #define DB_GROWTH_H
 
 #include "atn/Csv.h"
-#include "atn/ParseFormula.h"
+#include "atn/ParseByteCode.h"
 #include "atn/ptr_string.h"
 #include "db/Skill.h"
 
@@ -66,7 +66,7 @@ struct GrowthParse {
         return mFormula.Calculate();
     }
 
-    atn::ParseFormula mFormula;  // +0x04
+    atn::ParseByteCode mFormula;  // +0x04
     float mLevel;                // +0x08, value of "Level" in the formula
 };
 

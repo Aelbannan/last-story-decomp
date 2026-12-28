@@ -293,8 +293,8 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
     sprintf(text, " messageFile=%s ", sequence->mMessageFile.c_str());
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    const char* customFov = sequence->mCustomFov ? "1" : "0";
-    const char* emptyHands = sequence->mEmptyHands ? "1" : "0";
+    const char* customFov = sequence->mFlag.mCustomFov ? "1" : "0";
+    const char* emptyHands = sequence->mFlag.mEmptyHands ? "1" : "0";
     sprintf(text, " startCut=%d, emptyHands=%s, customFov=%s, ", sequence->mStartCut, emptyHands, customFov);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
@@ -536,7 +536,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     break;
                 }
                 case ActionType::TYPE_ACTOR_POSITION: {
-                    const Action::Param* param = action->FindParam("sync_use");
+                    const Param* param = action->FindParam("sync_use");
                     if (param != 0 && param->GetFlag()) {
                         int actorId = section->GetId();
                         const Actor* actor = sequence->GetActors().Find(actorId);

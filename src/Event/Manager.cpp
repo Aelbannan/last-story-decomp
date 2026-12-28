@@ -366,11 +366,11 @@ Manager::Manager(atn::Task* parent)
     }
     mBackup.mIsSaved = 0;
     mBackup.mIsBlending = 0;
-    mMapRequestFrames = -1;
-    mMapSequence = 0;
-    mMapFlags = 0;
+    mSceneRequest.mFrames = -1;
+    mSceneRequest.mSequence = 0;
+    mSceneRequest.mFlags = 0;
     for (int i = 0; i < 3; i++) {
-        mLoadedMapNo[i] = 0;
+        mSceneRequest.mMapNo[i] = 0;
     }
     mBlackMask = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_c_black_mask.d2a", 0);
     mBlackMask->SetTaskPause(1);
@@ -399,8 +399,8 @@ Manager::Manager(atn::Task* parent)
     autoLightFix->AddFloat("Ratio", &mAutoLightFix.mRatio, 0.0f, 1.0f, 0.1f, 0, 0);
     autoLightFix->AddFloat("KeyIntensity", &mAutoLightFix.mKeyIntensity, 0.0f, 1.0f, 0.1f, 0, 0);
     autoLightFix->AddFloat("AmbientIntensity", &mAutoLightFix.mAmbientIntensity, 0.0f, 1.0f, 0.1f, 0, 0);
-    folder->AddFloat("AcceptAnimeScale", &mAcceptAnimeScale, 0.0f, 10.0f, 0.1f, 0, 0);
-    folder->AddFloat("AcceptAnimeSpeed", &mAcceptAnimeSpeed, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->AddFloat("AcceptAnimeScale", &mAcceptAnime.mScale, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->AddFloat("AcceptAnimeSpeed", &mAcceptAnime.mSpeed, 0.0f, 10.0f, 0.1f, 0, 0);
     folder->AddFloat("FastForwardSpeed", &mFastForwardSpeed, 1.0f, 100.0f, 0.1f, 0, 0);
 
     mCloudMap.LoadTexture("/data/texture/gm044_000a.texture");
@@ -423,11 +423,11 @@ Manager::Manager(atn::Task* parent)
     mGradations[0]->SetTaskPause(1);
     mGradations[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/ev_gradation.d2a", 0);
     mGradations[1]->SetTaskPause(1);
-    mAcceptAnime = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_aspect_event.d2a", 0);
-    mAcceptAnime->SetTaskPause(1);
-    mTargetPosition = atn::Vector3(atn::constant::VEC3_ZERO);
-    mAcceptAnimeScale = 5.0f;
-    mAcceptAnimeSpeed = 2.0f;
+    mAcceptAnime.mAnime = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_aspect_event.d2a", 0);
+    mAcceptAnime.mAnime->SetTaskPause(1);
+    mAcceptAnime.mTargetPosition = atn::Vector3(atn::constant::VEC3_ZERO);
+    mAcceptAnime.mScale = 5.0f;
+    mAcceptAnime.mSpeed = 2.0f;
     mSeek = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_seek.d2a", 0);
     mSeek->SetTaskPause(1);
     mSeekOffset = VEC2_ZERO;
@@ -540,7 +540,7 @@ int Manager::Prepare(int id, int wait) {
 
 void Manager::PrepareSound(int id) {
     Sequence* sequence = GetSequence(id);
-    if (sequence != 0 && sequence->mSoundPrepared != 1 &&
+    if (sequence != 0 && sequence->mFlag.mSoundPrepared != 1 &&
         (sequence->mType == Event::Sequence::TYPE_MAIN || sequence->mType == Event::Sequence::TYPE_IN_GAME)) {
         if (Config::instance_->mPreloadEventMA != 0) {
             mMultiAudioName.clear();
@@ -549,7 +549,7 @@ void Manager::PrepareSound(int id) {
         }
         s_Instance->CreateVoiceList(sequence);
         s_Instance->StartPreloadVoice();
-        sequence->mSoundPrepared = 1;
+        sequence->mFlag.mSoundPrepared = 1;
     }
 }
 
@@ -584,7 +584,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
         PrepareSound(id);
         for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
             Cut* cut = sequence->GetCut(i);
-            if (sequence->mCEvent == 1) {
+            if (sequence->mFlag.mCEvent == 1) {
                 cut->mSkip = Event::Cut::SKIP_NONE;
             } else if (sequence->mMovies.GetCount() > 0) {
                 if (cut->mSkip != Event::Cut::SKIP_NONE) {
@@ -703,7 +703,7 @@ int Manager::IsCEvent(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->mCEvent;
+    return sequence->mFlag.mCEvent;
 }
 
 int Manager::EndStoppedSequence() {
@@ -947,7 +947,7 @@ CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& posit
 }
 
 int Manager::IsSceneReady() {
-    if (mMapRequestFrames >= 0) {
+    if (mSceneRequest.mFrames >= 0) {
         return 0;
     }
     for (int i = 0; i < (int)mMaps.size(); i++) {
@@ -971,9 +971,10 @@ MapTask* Manager::GetMap() {
 }
 
 void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
-    if (mLoadedMapNo[0] == sequence->GetMapInfo().mType && mLoadedMapNo[1] == sequence->GetMapInfo().mId &&
-        mLoadedMapNo[2] == sequence->GetMapInfo().mSub) {
-        if (mLoadedMapNo[0] != 1) {
+    if (mSceneRequest.mMapNo[0] == sequence->GetMapInfo().mType &&
+        mSceneRequest.mMapNo[1] == sequence->GetMapInfo().mId &&
+        mSceneRequest.mMapNo[2] == sequence->GetMapInfo().mSub) {
+        if (mSceneRequest.mMapNo[0] != 1) {
             flags |= 0x10000000;
         }
     }
@@ -993,9 +994,9 @@ void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
             mMaps.clear();
         }
     }
-    mMapRequestFrames = 2;
-    mMapSequence = sequence;
-    mMapFlags = flags;
+    mSceneRequest.mFrames = 2;
+    mSceneRequest.mSequence = sequence;
+    mSceneRequest.mFlags = flags;
 }
 
 void Manager::Clear() {
@@ -1248,17 +1249,17 @@ void Manager::StartFlashEnd() {
         mFlashEndFrame = mSequence->mFrame;
         if (mPlayAcceptAnime != 0) {
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
-            mAcceptAnime->FreezeTask();
+            mAcceptAnime.mAnime->FreezeTask();
             atn::Vector2 position(320.0f, 224.0f);
-            atn::Vector2 scale(mAcceptAnimeScale, mAcceptAnimeScale);
-            mAcceptAnime->mData.mVars.SetVariablePos("basePos", position.x, 0);
-            mAcceptAnime->mData.mVars.SetVariablePos("basePos", position.y, 1);
-            mAcceptAnime->mData.mVars.SetVariablePos("basePos", scale.x, 2);
-            mAcceptAnime->mData.mVars.SetVariablePos("basePos", scale.y, 3);
-            mAcceptAnime->SetTimerStep(mAcceptAnimeSpeed);
-            mAcceptAnime->SetTimer(0.0f);
-            mAcceptAnime->SetLoop(0);
-            mAcceptAnime->MeltTask();
+            atn::Vector2 scale(mAcceptAnime.mScale, mAcceptAnime.mScale);
+            mAcceptAnime.mAnime->mData.mVars.SetVariablePos("basePos", position.x, 0);
+            mAcceptAnime.mAnime->mData.mVars.SetVariablePos("basePos", position.y, 1);
+            mAcceptAnime.mAnime->mData.mVars.SetVariablePos("basePos", scale.x, 2);
+            mAcceptAnime.mAnime->mData.mVars.SetVariablePos("basePos", scale.y, 3);
+            mAcceptAnime.mAnime->SetTimerStep(mAcceptAnime.mSpeed);
+            mAcceptAnime.mAnime->SetTimer(0.0f);
+            mAcceptAnime.mAnime->SetLoop(0);
+            mAcceptAnime.mAnime->MeltTask();
             mPlayAcceptAnime = 0;
         }
     }
@@ -1707,7 +1708,7 @@ bool Manager::Query() {
     if (!mSeekArrow->IsQueriedTask()) {
         return false;
     }
-    if (!mAcceptAnime->IsQueriedTask()) {
+    if (!mAcceptAnime.mAnime->IsQueriedTask()) {
         return false;
     }
     mBlackMask->SetTaskPause(0);
@@ -1724,9 +1725,9 @@ bool Manager::Query() {
     mGradations[1]->SetTaskPause(0);
     mGradations[1]->FreezeTask();
     mGradations[1]->SetLoop(0);
-    mAcceptAnime->SetTaskPause(0);
-    mAcceptAnime->FreezeTask();
-    mAcceptAnime->SetLoop(0);
+    mAcceptAnime.mAnime->SetTaskPause(0);
+    mAcceptAnime.mAnime->FreezeTask();
+    mAcceptAnime.mAnime->SetLoop(0);
     if (mFadeCapture != 0) {
         mFadeCapture->SetTaskPause(0);
         mFadeCapture->FreezeTask();
@@ -1755,14 +1756,14 @@ void Manager::Execute() {
             MapManager::GetInstance()->ForEachArea(RestoreAreaBackup, &restore);
         }
     }
-    if (mMapSequence != 0 && mMapRequestFrames >= 0) {
-        if (mMapRequestFrames == 0) {
-            mLoadedMapNo[0] = mMapSequence->GetMapInfo().mType;
-            mLoadedMapNo[1] = mMapSequence->GetMapInfo().mId;
-            mLoadedMapNo[2] = mMapSequence->GetMapInfo().mSub;
-            CreateMap(mMapSequence, mMapFlags);
+    if (mSceneRequest.mSequence != 0 && mSceneRequest.mFrames >= 0) {
+        if (mSceneRequest.mFrames == 0) {
+            mSceneRequest.mMapNo[0] = mSceneRequest.mSequence->GetMapInfo().mType;
+            mSceneRequest.mMapNo[1] = mSceneRequest.mSequence->GetMapInfo().mId;
+            mSceneRequest.mMapNo[2] = mSceneRequest.mSequence->GetMapInfo().mSub;
+            CreateMap(mSceneRequest.mSequence, mSceneRequest.mFlags);
         }
-        mMapRequestFrames--;
+        mSceneRequest.mFrames--;
     }
     if (mShowSeek != 0) {
         mSeek->MeltTask();
@@ -1877,9 +1878,9 @@ void PostSequence::Execute() {
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Update(i == Manager::s_Instance->mActiveCamera);
         }
-        if (sequence->mPauseRequested == 1) {
+        if (sequence->mFlag.mPauseRequested == 1) {
             sequence->Pause();
-            sequence->mPauseRequested = 0;
+            sequence->mFlag.mPauseRequested = 0;
         }
     }
     Manager::s_Instance->mPreCamIndex = Manager::s_Instance->mActiveCamera;
@@ -2308,7 +2309,7 @@ void Manager::MoveCurve::SetType(int type) {
         break;
     default:
         if (type >= 8) {
-            mPoints = new (MEMORY_TAG_1, "", "", 0) Event::Sequence::BezierCurve;
+            mPoints = new (MEMORY_TAG_1, "", "", 0) atn::BezierCubicCurve;
         }
         break;
     }
@@ -2324,7 +2325,7 @@ void Manager::MoveCurve::SetType(int type) {
     } else if (mPoints != 0) {
         Sequence* sequence;
         if (Manager::GetInstance() != 0 && (sequence = Manager::GetInstance()->GetCurrentSequence()) != 0) {
-            Event::Sequence::BezierCurve* source = sequence->FindCurve(type - 8);
+            atn::BezierCubicCurve* source = sequence->FindCurve(type - 8);
             if (source != 0) {
                 std::vector<atn::Vector3> points;
                 for (int i = 0; i < source->GetCount(); i++) {

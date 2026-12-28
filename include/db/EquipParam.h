@@ -14,7 +14,7 @@
 // and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78. The names of the members are
 // descriptive.
-struct ArmsParam : public ParamCommon {
+struct ArmsParam : public BattleParam {
     // Bit of mFlags, column 「フラグ」 of weapon_param.csv. The name is descriptive, from CanSell.
     enum { FLAG_NO_SELL = 2 };
     // Bits of mUserFlags for weapons: who can equip it (CanEquipWeapon). The last seven have their names from the texts
@@ -28,7 +28,7 @@ struct ArmsParam : public ParamCommon {
     enum {
         CATEGORY_SWORD = 0,     // "ws"
         CATEGORY_CROSSBOW = 1,  // "wg"
-        CATEGORY_OTHER = 2
+        CATEGORY_MAGIC = 2      // "wm", column 「間合い：魔法」 of the AI table for this category
     };
     ArmsParam()  // 0x80205A78
         : mCategory(3), mNumber(0), mUserFlags(0), mAttackSpeed(0), mListPrice(0), mIsCursed(0), mRare(0),
@@ -83,7 +83,7 @@ struct WeaponEffect {
 
 // Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990. The names of the members are
 // descriptive.
-struct EquipParam : public ParamCommon {
+struct EquipParam : public BattleParam {
     EquipParam() : mCategory(5), mNumber(0), mListPrice(0), mUpgradeLevel(0) {  // 0x8020E990
         memset(mSkillIds, 0, sizeof(mSkillIds));
         mName = 0;

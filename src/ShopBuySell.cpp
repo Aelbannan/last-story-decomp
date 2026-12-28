@@ -515,8 +515,8 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
     }
 
     int diff[PARAM_MAX];
-    const ParamCommon* current = 0;
-    const ParamCommon* target = 0;
+    const BattleParam* current = 0;
+    const BattleParam* target = 0;
     int showDiff = 0;
     memset(diff, 0, sizeof(diff));
 

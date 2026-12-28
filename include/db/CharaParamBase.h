@@ -8,8 +8,9 @@
 // does not see CharaStatus::SetSkillPack: SkillPack::operator= (0x8020A808) comes after the tokenizer functions there.
 // The file name is descriptive.
 
-struct ParamCommon {
-    ParamCommon()
+// The name is in LastWorld_tools.rso, whose debug symbols have it directly behind CharaParamBase, its derived class.
+struct BattleParam {
+    BattleParam()
         : mAtk(0.0f), mMAtk(0.0f), mDef(0.0f), mMDef(0.0f), mGuardDefRate(1.0f), mGuardMDefRate(1.0f),
           mCriticalRate(0.0f), mPhysicalAvoidRate(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
           mKnockBackPower(0), mKnockBackResist(0) {
@@ -41,8 +42,8 @@ struct ParamCommon {
 // sizeof 0xC0: the block 0x8012C6D4 copies as a unit out of the character parameter
 // table. The type name is in LastWorld_tools.rso, whose debug symbols have it in CharaParam.
 // 0x8012D628 combines two blocks: +0x10 and +0x14 multiply, +0x00..+0x34 otherwise add.
-// The names of the members are descriptive, also in ParamCommon, unless a comment names a text for them.
-class CharaParamBase : public ParamCommon {
+// The names of the members are descriptive, also in BattleParam, unless a comment names a text for them.
+class CharaParamBase : public BattleParam {
 public:
     CharaParamBase()
         : mLv(1), mLevelAdd(0), mStarNum(0), mMaxHP(0), mMaxMP(0),

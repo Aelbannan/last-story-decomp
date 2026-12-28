@@ -43,8 +43,8 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(db::SKILL_ID_VERTICAL_SLICE));
-    mOwner->mSkillPlace.mTarget = mCursorPosition;
-    mOwner->mSkillPlace.mRadius = mOwner->GetSkill()->mEffect.mRadius;
+    mOwner->mProgramAction.mTarget = mCursorPosition;
+    mOwner->mProgramAction.mRadius = mOwner->GetSkill()->mEffect.mRadius;
     mStartHeight = mBasePosition.y;
 }
 
@@ -88,8 +88,8 @@ int ControlWallUp::Execute() {
                 result = 1;
             }
         }
-        mOwner->mSkillPlace.mTarget = mCursorPosition;
-        mOwner->mSkillPlace.mRadius = mOwner->GetSkill()->mEffect.mRadius;
+        mOwner->mProgramAction.mTarget = mCursorPosition;
+        mOwner->mProgramAction.mRadius = mOwner->GetSkill()->mEffect.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         start.y = 10.0f + mBasePosition.y;
         atn::Vector3 end(mCursorPosition);

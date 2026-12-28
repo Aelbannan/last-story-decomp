@@ -70,11 +70,19 @@ enum {
     DUNGEON_TEST = 999                      // 「テストマップ」
 };
 
+// Motions that a map needs, the line of map_motion_table.csv. The name is in LastWorld_tools.rso, whose debug symbols
+// have it directly behind MapIDTable; the size of its record says that it has one member.
+struct MapMotionTable {
+    MapMotionTable() : mFlags(0) {}
+
+    unsigned int mFlags;  // +0x00, MapIDTable::MOTION_FLAG_
+};
+
 // Record of map_id_table_xx.u16, map_motion_table.csv and map_chara_list.csv, sizeof 0xCC.
 // Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4. The names of the members are descriptive.
 struct MapIDTable {
-    MapIDTable() : mMotionFlags(0) {}
-    // Bits of mMotionFlags, translations of the column titles of map_motion_table.csv.
+    MapIDTable() {}
+    // Bits of MapMotionTable::mFlags, translations of the column titles of map_motion_table.csv.
     enum {
         MOTION_FLAG_CLIFFHANGER = 0x1,          // 「クリフハンガー」
         MOTION_FLAG_PRY_DOOR = 0x2,             // 「扉こじ開け」
@@ -107,7 +115,7 @@ struct MapIDTable {
     char* mEfpName;            // +0x6C, column 「環境キャラエフェクト」, ColliAttrManager loads it
     char* mTextureName;              // +0x70, column 「マップ絵」 of map_id_table_xx.u16
     int mAttrIds[16];          // +0x74, column 「colliAttr1」 to 「colliAttr16」, for ColliAttrManager::LoadAttr
-    unsigned int mMotionFlags;  // +0xB4, MOTION_FLAG_: motions that the map needs
+    MapMotionTable mMotionTable;  // +0xB4
     int* mCharaIds;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line
     int mLevelAdd;                // +0xBC, column 「ランクオフセット」 of map_sub_id_table.csv
     int mRevisitLevelAdd;          // +0xC0, column 「再訪ランクオフセット」 of map_sub_id_table.csv

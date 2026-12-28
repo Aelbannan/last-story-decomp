@@ -1,6 +1,6 @@
 #pragma once
-#ifndef ATN_PARSEFORMULA_H
-#define ATN_PARSEFORMULA_H
+#ifndef ATN_PARSEBYTECODE_H
+#define ATN_PARSEBYTECODE_H
 
 #include "atn/SimpleArray.h"
 #include "std/map.h"
@@ -12,10 +12,10 @@ class BaseNode;
 class ParseTree;
 
 // Formula in the form that Calculate works out, made from a ParseTree. The names are descriptive.
-class ParseFormula {
+class ParseByteCode {
 public:
-    ParseFormula();   // 0x800A6F7C
-    ~ParseFormula();  // 0x800A6F88
+    ParseByteCode();  // 0x800A6F7C
+    ~ParseByteCode();  // 0x800A6F88
 
     int Set(const ParseTree* tree);  // 0x800A6FF0, 0 without a tree
 
@@ -41,4 +41,4 @@ private:
 
 }  // namespace atn
 
-#endif  // ATN_PARSEFORMULA_H
+#endif  // ATN_PARSEBYTECODE_H

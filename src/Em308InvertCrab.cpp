@@ -335,7 +335,7 @@ void Em308InvertCrab::Execute() {
             !player->GetHide() &&
             (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::ButtonHelp help(6, 17);
+                GameUI::IconInfo help(6, 17);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }

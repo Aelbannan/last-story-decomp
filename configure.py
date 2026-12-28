@@ -586,7 +586,7 @@ config.libs.append({
         Object(Matching, "CharaPointMove.cpp"),
         Object(Matching, "CharaSightControl.cpp"),
         Object(Matching, "CharaStatus.cpp"),
-        Object(Matching, "unk/unk_80135284.cpp"),
+        Object(Matching, "SteerVehicle.cpp"),
         Object(Matching, "CharaTask.cpp"),
         Object(Matching, "BattleEffSe.cpp"),
         Object(Matching, "BattleResult.cpp"),

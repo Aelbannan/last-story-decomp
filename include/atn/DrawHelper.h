@@ -2,7 +2,8 @@
 #ifndef ATN_DRAWHELPER_H
 #define ATN_DRAWHELPER_H
 
-#include "atn/FrameAllocator.h"
+#include "atn/CommandBuffer.h"
+#include "atn/Font.h"
 #include "atn/IRender.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Sphere.h"
@@ -31,20 +32,6 @@ public:
     static void CreateInstance();  // 0x8005DD60, name descriptive: creates the instance
     // 0x8005DED8, name descriptive: size of the memory for the commands of a frame
     void Create(int size, const std::string& fontName);
-
-    // Corner of a texture, sizeof 0x20. The name is descriptive.
-    struct TextureVertex {
-        TextureVertex() {}  // 0x8005ED68
-        void Set(const Vector3& position, unsigned int color, const Vector4& uv) {  // 0x804ABF4C
-            mPosition = position;
-            mColor = color;
-            mUv = uv;
-        }
-
-        Vector3 mPosition;    // +0x00
-        unsigned int mColor;  // +0x0C
-        Vector4 mUv;          // +0x10
-    };
 
     void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
                   int lang, float spacing, bool add);  // 0x800616C0
@@ -249,7 +236,7 @@ public:
     public:
         virtual void Render(RenderManager* render);  // 0x80065B34
 
-        TextureVertex* mVertices;  // +0x08: four
+        Font::VertexPosColorUV2* mVertices;  // +0x08: four
         GXTexObj* mTexture;        // +0x0C
         GXTexObj* mMask;           // +0x10
         bool mZWrite;              // +0x14
@@ -342,7 +329,7 @@ public:
     public:
         virtual void Render(RenderManager* render);  // 0x800685E4
 
-        TextureVertex* mVertices[8];  // +0x08
+        Font::VertexPosColorUV2* mVertices[8];  // +0x08
         GXTexObj* mCornerTexture;     // +0x28
         GXTexObj* mSideTexture;       // +0x2C
         bool mZWrite;                 // +0x30
@@ -351,7 +338,7 @@ public:
 
     static DrawHelper* instance_;  // 0x8087EEB0
 
-    FrameAllocator mCommands;    // +0x04: memory for the commands of one frame (0x8005DED8)
+    CommandBuffer mCommands;     // +0x04: memory for the commands of one frame (0x8005DED8)
     Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
     Texture mGray;               // +0x40: "common/sys_gray.texture"
     Texture mFadeTexture;        // +0x70: "common/sys_fade.texture"

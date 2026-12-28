@@ -111,9 +111,10 @@ struct ColliResult {
     const Triangle* mTriangle;   // +0x40, the triangle of the hit in 0x80059660 and 0x8005AADC, else null
     Vector3 mSurfacePoint;       // +0x44
 };
-// Position in the collision grid, sizeof 0x0C.
-struct ColliGridPos {
-    ColliGridPos() : mX(-1), mY(-1), mSize(-1) {}  // inlined in 0x8004CCA0
+// Position in the collision grid, sizeof 0x0C. The name is in LastWorld_tools.rso, whose debug symbols have it between
+// ColliBase and ColliAttribute, the type of its last member.
+struct ColliAreaCheckInfo {
+    ColliAreaCheckInfo() : mX(-1), mY(-1), mSize(-1) {}  // inlined in 0x8004CCA0
 
     int mX;     // +0x00, -1: no position
     int mY;     // +0x04
@@ -156,7 +157,7 @@ public:
     virtual void GetGridPos(const ColliVec* vec);
 
     // 0x80056EB0, name descriptive: is this object near the position
-    bool IsNearGridPos(const ColliGridPos& position) const;
+    bool IsNearGridPos(const ColliAreaCheckInfo& position) const;
 
     unsigned int GetFlags() const { return mFlags; }
     int IsCharaColli() const { return (mFlags >> 1) & 1; }  // 0x801A03F4, name descriptive
@@ -165,9 +166,9 @@ public:
     void SetOwner(Task* owner) { mOwner = owner; }
     int GetAttribute() const { return mData.mFlags; }      // inlined in 0x8004CD5C, name descriptive
     void ClearGridPos() {  // inlined in 0x8004D124, name descriptive
-        mGridX = -1;
-        mGridY = -1;
-        mGridZ = -1;
+        mAreaInfo.mX = -1;
+        mAreaInfo.mY = -1;
+        mAreaInfo.mSize = -1;
     }
     void SetAttribute(int attribute) { mData.mFlags = attribute; }
     void SetFlag(unsigned int flag, int on) {  // inlined at 0x80395C80, name descriptive
@@ -191,9 +192,7 @@ protected:
     int mType;                 // +0x04 (3: ColliObject, 4: ColliTree)
     unsigned int mFlags;              // +0x08
     Task* mOwner;              // +0x0C
-    int mGridX;                // +0x10
-    int mGridY;                // +0x14
-    int mGridZ;                // +0x18
+    ColliAreaCheckInfo mAreaInfo;  // +0x10
     ColliAttribute mData;      // +0x1C
 };
 
@@ -225,9 +224,9 @@ public:
     int FindSphereHits(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                        int attribute);  // 0x8004CCA0, name descriptive
     int FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                         int attribute, const ColliGridPos& position);  // 0x8004CD5C, name descriptive
+                         int attribute, const ColliAreaCheckInfo& position);  // 0x8004CD5C, name descriptive
     int FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, unsigned int mask, const ColliBase* ignore,
-                          int attribute, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
+                          int attribute, const ColliAreaCheckInfo& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
     // 0x8004D258, name descriptive

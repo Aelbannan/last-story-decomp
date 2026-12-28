@@ -340,7 +340,7 @@ void Em314Ivy::UpdateActionMode() {
     mAction.mTimer++;
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() &&
         (mActionMode == ACTION_MODE_HIDE || mActionMode == ACTION_MODE_HIDDEN) &&
-        (mPointFlags & 0x400) == 0x400) {
+        (mPointFlags & gs::NpcSetPoint::FLAG_SUMMONED) == gs::NpcSetPoint::FLAG_SUMMONED) {
         mResetInBattle = 1;
     }
     if ((mSkillEffectFlags & SKILL_EFFECT_ENEMY_CIRCLE) == SKILL_EFFECT_ENEMY_CIRCLE && !IsUntargetable()) {

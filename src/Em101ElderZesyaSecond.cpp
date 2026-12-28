@@ -416,7 +416,7 @@ void Em101ElderZesyaSecond::UpdateCharge() {
     if (isEnd) {
         mChantFrame = 0.0f;
         mSkillTarget = mTarget;
-        mSkillPlace.mTarget = mTarget->GetPosition();
+        mProgramAction.mTarget = mTarget->GetPosition();
         if (mSkillIndex == 0) {
             ResetAction();
             mActionMode = ACTION_MODE_EXPLOSION;
@@ -430,7 +430,7 @@ void Em101ElderZesyaSecond::UpdateCharge() {
             mActionMode = ACTION_MODE_NORMAL;
             SetControlMode(CONTROL_MODE_ACTION);
             if (mCenterWarpPoint != 0) {
-                mSkillPlace.mTarget = mCenterWarpPoint->mPosition;
+                mProgramAction.mTarget = mCenterWarpPoint->mPosition;
                 StartMagic(1, 1.0f);
             } else {
                 StartMagic(0, 1.0f);

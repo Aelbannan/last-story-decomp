@@ -2020,7 +2020,7 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
     switch (player->GetCtrlModeSub()) {
         case CharaTask::CTRL_SUB_WALL_UP:
             front = -front;
-            offset = (player->GetSkillPlace().mTarget - mSavedTarget) * 0.3f;
+            offset = (player->GetProgramAction().mTarget - mSavedTarget) * 0.3f;
             break;
         case CharaTask::CTRL_SUB_WALL_SLASH: {
             offsetX *= 1.0f - MIN(0.9f, 2.5f * player->GetModel()->GetMotionFrame(0) /
@@ -2698,7 +2698,7 @@ void GameCamera::StartWallUp(const CharaTask* player) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
         mBackupParam.mAngleOfView = mCamera.GetAngleOfView();
-        mSavedTarget = player->GetSkillPlace().mTarget;
+        mSavedTarget = player->GetProgramAction().mTarget;
     }
 
     atn::Vector3 position = mCamera.GetPosition();

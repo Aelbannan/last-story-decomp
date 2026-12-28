@@ -282,6 +282,16 @@ struct SkillBase {
         int mTime;                  // +0x04
     };
 
+    // The debug symbols of LastWorld_tools.rso have these two between Condition and Doping. The size of their records
+    // says that each has a single member.
+    struct StatusChange {
+        int mRates[4];              // +0x00, one column, separated: attack, defense, HP and MP recovery
+    };
+
+    struct Hate {
+        int mValue;                 // +0x00, column 「HATE：詠唱したときにあがる」 of skill_param.csv
+    };
+
     struct Doping {
         // Values of mKind. Names from the words behind the numbers in the column 「ドーピングタイプ」 of item_param.csv. The file
         // does not use 8 and 9; GameUI::StartItemGet shows ID_DOPING_SKILL_HASTE and ID_DOPING_SKILL_GATHERING for
@@ -318,7 +328,7 @@ struct SkillBase {
     // Bits of mFlags (column 「特殊効果」 of skill_param.csv), names descriptive from the uses. The other bits are not clear.
     enum {
         FLAG_NO_DAMAGE = 0x1,               // while it works, hits do no damage to the character
-        FLAG_NO_MAGIC_RATE = 0x2,           // mParamRates[0] does not count for the magic attack
+        FLAG_NO_MAGIC_RATE = 0x2,           // mStatusChange.mRates[0] does not count for the magic attack
         FLAG_IGNORE_GUARD = 0x4,            // no guard and no reflection against it
         FLAG_DRAIN = 0x8,                   // the attacker gets half of the damage
         FLAG_NO_DIFFUSE = 0x40,             // the magic circle cannot be diffused
@@ -356,8 +366,8 @@ struct SkillBase {
     Effect mEffect;              // +0x14
     float mAttributes[7];        // +0x74, column 「属性：値（炎：氷：風：水）」, one column, separated
     Condition mCondition;        // +0x90, column 「状態異常：フラグ」 of skill_param.csv
-    int mParamRates[4];          // +0x98, one column, separated
-    int mHate;                   // +0xA8, column 「HATE：詠唱したときにあがる」 of skill_param.csv
+    StatusChange mStatusChange;  // +0x98
+    Hate mHate;                  // +0xA8
     int mFlags;                  // +0xAC, column 「特殊効果」, bit flags; 0x20: shakes the screen when a shot starts
     int mEffectId;               // +0xB0, column 「EffSeパックID」 of skill_param.csv
     Doping mDoping;              // +0xB4

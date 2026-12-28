@@ -425,7 +425,7 @@ void Em101ElderZesya::Execute() {
                 if (mChantFrame >= mSkill->mCastTime) {
                     mChantFrame = 0.0f;
                     mSkillTarget = mAIData.mTarget;
-                    mSkillPlace.mTarget = mAIData.mTarget->GetPosition();
+                    mProgramAction.mTarget = mAIData.mTarget->GetPosition();
                     ResetAction();
                     mActionMode = ACTION_MODE_THUNDER;
                     SetControlMode(CONTROL_MODE_ACTION);

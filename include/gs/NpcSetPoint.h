@@ -15,7 +15,7 @@ namespace gs {
 // The names of the members are descriptive, unless a comment says something else.
 struct NpcSetPoint : public BaseLocation {
     // Bits of mFlags, also of CharaTask::mPointFlags. Names descriptive, from the uses in CharaTask and GameScene. The
-    // bits 0x40, 0x400 and 0x2000 are not clear.
+    // bits 0x40 and 0x2000 are not clear.
     enum {
         FLAG_NO_PUSH = 1,             // others do not push it away
         FLAG_FALL_DEAD = 2,           // a hit makes it fall to its death (CharaTask::StartFallDead)
@@ -25,6 +25,7 @@ struct NpcSetPoint : public BaseLocation {
         FLAG_NO_TEXTURES = 0x80,      // begins without its textures
         FLAG_MOTION_MOVE = 0x100,     // CharaTask::SetMotionMoveFlags
         FLAG_KEEP_AI = 0x200,         // the AI does not change with the hate
+        FLAG_SUMMONED = 0x400,        // CharaTask::IsSummoned
         FLAG_ALL_CONDITIONS = 0x800,  // all conditions of the pages count, not only the chapter
         FLAG_ATTRACT_FAR = 0x1000,    // its hate is attracted from any distance
         FLAG_COLLI_AT_HIPS = 0x4000,  // the collision object follows the hips

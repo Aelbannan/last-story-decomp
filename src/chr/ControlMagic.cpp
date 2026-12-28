@@ -97,7 +97,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
         mBasePosition = entry.mContact;
     }
-    GameUI::instance_->PlayOneshotIcon(0, mOwner);
+    GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_MAGICSTART, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->IsFriend() &&
         (time > 90 || UsesTension(mSkill))) {
         GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_CHANT_START_1, 0, 1.0f, 10.0f);
@@ -270,8 +270,8 @@ int ControlChant::Execute() {
         mOwner->IsSameSide(mTarget, 1) == 0) {
         mTarget = mOwner->mAIData.mTarget;
     }
-    mOwner->mSkillPlace.mTarget = mCursorPosition;
-    mOwner->mSkillPlace.mRadius = mRadius;
+    mOwner->mProgramAction.mTarget = mCursorPosition;
+    mOwner->mProgramAction.mRadius = mRadius;
     mOwner->mSkillTarget = mTarget;
     mOwner->mChantFrame = mChantFrame;
     mOwner->mHasChanted = mChanted;
@@ -363,7 +363,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     if ((mOwner->IsPlayer() || mOwner->IsFriend()) && !mIsSpecialMotion) {
         model->SetMotionFrame(0, Config::instance_->GetPlayerConfig().mMagicCutFrame);
     }
-    GameUI::instance_->PlayOneshotIcon(2, mOwner);
+    GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_SHOOT, mOwner);
     if (mIsSpecialMotion) {
         int voice = db::VoiceTable::VOICE_TENSION_MAX_1;
         if (skill != 0 && (skill->mId == db::SKILL_ID_BIG_BANG || skill->mId == db::SKILL_ID_ANCIENT_SUMMON)) {

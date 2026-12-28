@@ -2,10 +2,11 @@
 #ifndef ATN_FONT_H
 #define ATN_FONT_H
 
-#include "atn/DrawHelper.h"
 #include "atn/LH_Binary.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Texture.h"
+#include "atn/Vector3.h"
+#include "atn/Vector4.h"
 #include "atn/static_vector.h"
 #include "std/basic_string.h"
 
@@ -16,9 +17,10 @@ class RenderManager;
 // Bitmap font, sizeof 0x34AA4. A font has a table (.gly) and textures for every language, size and page.
 class Font {
 public:
-    // Position and size of a character in its texture, in parts of 32767, sizeof 0x0E. The names of the types without
-    // an entry in LastWorld_tools.rso are descriptive.
-    struct Glyph {
+    // Position and size of a character in its texture, in parts of 32767, sizeof 0x0E. The name is in
+    // LastWorld_tools.rso, whose debug symbols have it directly behind TableInfo. The names of the types without an
+    // entry there are descriptive.
+    struct Info {
         // The names of the methods are descriptive. Inlined in 0x8006EF48.
         float GetU() const {
             float u = mU / 32767.0f;
@@ -40,6 +42,21 @@ public:
         short mLeft;           // +0x08: free space on the left, half of the value
         short mWidth;          // +0x0A: width, half of the value
         short mRight;          // +0x0C: free space on the right, half of the value
+    };
+
+    // Corner of a texture, sizeof 0x20. The name is in LastWorld_tools.rso, whose debug symbols have it at the place of
+    // mVertices. DrawHelper uses it too: its constructor (0x8005ED68) is one function for both.
+    struct VertexPosColorUV2 {
+        VertexPosColorUV2() {}  // 0x8005ED68
+        void Set(const Vector3& position, unsigned int color, const Vector4& uv) {  // 0x804ABF4C
+            mPosition = position;
+            mColor = color;
+            mUv = uv;
+        }
+
+        Vector3 mPosition;    // +0x00
+        unsigned int mColor;  // +0x0C
+        Vector4 mUv;          // +0x10
     };
 
     // Glyphs of one texture, sorted by their code, sizeof 0x1C. The type name is in LastWorld_tools.rso.
@@ -65,7 +82,7 @@ public:
         float mVHeight;             // +0x0C: height of the characters in the texture
         unsigned short mNum;        // +0x10
         float mTop;                 // +0x14: distance to the top of the line
-        Glyph* mGlyphs;             // +0x18
+        Info* mGlyphs;              // +0x18
     };
 
     // Result of the search for a character.
@@ -150,7 +167,7 @@ public:
     Texture mTextures[LANG_NUM][SIZE_NUM][PAGE_NUM];              // +0x00000
     TableInfo mTables[LANG_NUM][SIZE_NUM][PAGE_NUM];              // +0x00A80
     LH_Binary mFiles[LANG_NUM][SIZE_NUM][PAGE_NUM];               // +0x010A0: .gly files that are loading
-    DrawHelper::TextureVertex mVertices[BUFFER_CHARA_NUM][4];     // +0x01260: characters with the same texture
+    VertexPosColorUV2 mVertices[BUFFER_CHARA_NUM][4];             // +0x01260: characters with the same texture
     unsigned short mSjisToUnicode[0x80][0x100];                   // +0x03260
     unsigned short mUnicodeToSjis[0x100][0x100];                  // +0x13260
     LH_Binary mUnk33260;                                          // +0x33260, never used

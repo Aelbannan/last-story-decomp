@@ -431,7 +431,7 @@ void CharaStatus::SetPlayerSkills() {
 }
 
 // 0x8012D628
-void CharaStatus::AddParam(ParamCommon* param, const ParamCommon* add) {
+void CharaStatus::AddParam(BattleParam* param, const BattleParam* add) {
     if (add == 0) {
         return;
     }
@@ -452,7 +452,7 @@ void CharaStatus::AddParam(ParamCommon* param, const ParamCommon* add) {
 }
 
 // 0x8012D714
-void CharaStatus::AddMeanParam(ParamCommon* param, const ParamCommon* a, const ParamCommon* b) {
+void CharaStatus::AddMeanParam(BattleParam* param, const BattleParam* a, const BattleParam* b) {
     if (a == 0 || b == 0) {
         return;
     }
@@ -599,7 +599,7 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
 inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
     float magic;
     float attack;
-    magic = attack = skill->mParamRates[0] / 100.0f;
+    magic = attack = skill->mStatusChange.mRates[0] / 100.0f;
     if ((skill->mFlags & 0x20) == 0x20) {
         attack = 0.0f;
     }
@@ -608,7 +608,7 @@ inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
     }
     mBaseParam.mAtk += mBaseParam.mAtk * attack;
     mBaseParam.mMAtk += mBaseParam.mMAtk * magic;
-    float defense = skill->mParamRates[1] / 100.0f;
+    float defense = skill->mStatusChange.mRates[1] / 100.0f;
     mBaseParam.mDef += mBaseParam.mDef * defense;
     mBaseParam.mMDef += mBaseParam.mMDef * defense;
     mSkillFlags |= skill->mFlags;
@@ -620,16 +620,16 @@ void CharaStatus::ApplyBufferedSkill(const db::SkillBase* skill) {
         AddSkillParam(skill);
         return;
     }
-    if (skill->mParamRates[2] < 0.0f) {
+    if (skill->mStatusChange.mRates[2] < 0.0f) {
         if (mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_RESIST_CIRCLE)) {
             mBaseParam.mHPRecovery -= 0.0001f;
         } else if (GetStrongestResistance(skill->mAttributes, this, 0) <= 0.0f) {
-            mBaseParam.mHPRecovery += skill->mParamRates[2] / 100.0f;
+            mBaseParam.mHPRecovery += skill->mStatusChange.mRates[2] / 100.0f;
         }
     } else {
-        mBaseParam.mHPRecovery += skill->mParamRates[2] / 100.0f;
+        mBaseParam.mHPRecovery += skill->mStatusChange.mRates[2] / 100.0f;
     }
-    mBaseParam.mMPRecovery += skill->mParamRates[3] / 100.0f;
+    mBaseParam.mMPRecovery += skill->mStatusChange.mRates[3] / 100.0f;
     AddSkillParam(skill);
     int recover = 0;
     if (IsHealMagic(skill)) {
@@ -669,7 +669,7 @@ void CharaStatus::Update() {
             CharaTask* attacker = 0;
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
-                if (IsMagicCircle(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f &&
+                if (IsMagicCircle(p->mSkill) && p->mSkill->mStatusChange.mRates[2] < 0.0f &&
                     (p->mSkill->mFlags & 0x20) == 0x20) {
                     attacker = p->mChara;
                     break;

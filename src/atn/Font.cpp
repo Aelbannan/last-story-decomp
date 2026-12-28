@@ -174,8 +174,8 @@ int Font::ReadGlyphs(int lang, int size, int page, const char* data, unsigned in
     data += 2;
     table.mTop = *(const short*)data / 32767.0f;
     data += 2;
-    table.mGlyphs = new (MEMORY_TAG_6, "", "", 0) Glyph[table.mNum];
-    memcpy(table.mGlyphs, data, sizeof(Glyph) * table.mNum);
+    table.mGlyphs = new (MEMORY_TAG_6, "", "", 0) Info[table.mNum];
+    memcpy(table.mGlyphs, data, sizeof(Info) * table.mNum);
     table.mFirstCode = table.mGlyphs[0].mCode;
     table.mLastCode = table.mGlyphs[table.mNum - 1].mCode;
     return 1;
@@ -194,7 +194,7 @@ int Font::FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result) {
                 result->mLang = 1;
             }
             const TableInfo& table = mTables[result->mLang][sizeIndex][page];
-            const Glyph* glyphs = table.mGlyphs;
+            const Info* glyphs = table.mGlyphs;
             if (glyphs == 0) {
                 break;
             }
@@ -278,7 +278,7 @@ void Font::DrawText(RenderManager* manager, float x, float y, float width, float
                     num = 0;
                 }
                 const TableInfo& table = mTables[index.mLang][index.mSize][index.mPage];
-                const Glyph& glyph = table.mGlyphs[index.mIndex];
+                const Info& glyph = table.mGlyphs[index.mIndex];
                 texture = &mTextures[index.mLang][index.mSize][index.mPage];
                 float left = 2.0f * glyph.GetLeft();
                 float charaWidth = 2.0f * glyph.GetWidth();
@@ -409,7 +409,7 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
             wchar_t code = text[i];
             GlyphIndex index;
             if (FindGlyph(size, code, lang, &index)) {
-                const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
+                const Info& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
                 width += size * (2.0f * glyph.GetLeft());
                 width += size * (2.0f * glyph.GetWidth());
                 width += size * (2.0f * glyph.GetRight());
@@ -439,7 +439,7 @@ float Font::GetFontSizeUnicode(float size, wchar_t code, bool proportional, int 
     if (proportional) {
         GlyphIndex index;
         if (FindGlyph(size, code, lang, &index)) {
-            const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
+            const Info& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
             width += size * (2.0f * glyph.GetLeft());
             width += size * (2.0f * glyph.GetWidth());
             width += size * (2.0f * glyph.GetRight());

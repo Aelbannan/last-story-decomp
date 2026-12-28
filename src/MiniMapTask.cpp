@@ -449,7 +449,7 @@ void MiniMapTask::Render(atn::RenderManager* render) {
     atn::GraphicsDevice::Order()->LoadTexObj(render->GetFrameBuffer().GetTexObj(), 0);
     render->DrawFullScreen();
 
-    atn::DrawHelper::TextureVertex vertices[4];
+    atn::Font::VertexPosColorUV2 vertices[4];
     float min = 0.0f;
     float max = 1.0f;
     vertices[0].Set(atn::Vector3(mParam.mX, mParam.mY, 0.0f), 0xFFFFFFFF, atn::Vector4(min, min, 0.0f, 0.0f));

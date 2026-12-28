@@ -547,7 +547,7 @@ void ShopBase::DrawEquipDetails(int id) {
         }
     }
 
-    const ParamCommon* param;
+    const BattleParam* param;
     const EquipParam* lower = 0;
     if (armor != 0) {
         if (db::IsArmorDress(armor)) {

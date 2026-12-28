@@ -35,9 +35,42 @@ public:
         Path* mPath;           // +0x14
     };
 
-    // Animation of the camera (0x80114AB4), sizeof 0x20. The name is descriptive.
-    struct Animation {
-        Animation()
+    // The name is in LastWorld_tools.rso, whose debug symbols have it directly behind Camera. The names of the bits are
+    // descriptive.
+    union Flag {
+        struct {
+            unsigned int mIsImmediate : 1;  // it goes to the new position at once
+            unsigned int mIsDisabled : 1;   // the renderer does not get this camera; never set
+            unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mAccel)
+            unsigned int mRest : 29;
+        };
+        unsigned int mAll;
+    };
+
+    // Change to a new position. The name is in LastWorld_tools.rso; the size of its record is that of two members
+    // "type" and "frames".
+    struct Transition {
+        short mType;    // +0x00: 0 straight, 2 and 3 around the target
+        short mFrames;  // +0x02
+    };
+
+    // Shaking, sizeof 0x48. The name is in LastWorld_tools.rso, whose debug symbols have it between Transition and
+    // Ambient. The names of the members are descriptive.
+    struct Shake {
+        atn::Vector3 mAmplitude;         // +0x00, "amp_x" to "amp_z"
+        atn::Vector3 mFrequency;         // +0x0C, "frq_x" to "frq_z"
+        float mAmplitudeRandom;          // +0x18, "amp_rnd"
+        float mFrequencyRandom;          // +0x1C, "frq_rnd"
+        atn::Vector3 mCurrentAmplitude;  // +0x20
+        atn::Vector3 mCurrentFrequency;  // +0x2C
+        atn::Vector3 mUnk38;             // +0x38
+        float mTime;                     // +0x44: -1 while it does not shake
+    };
+
+    // Ambient of the camera (0x80114AB4), sizeof 0x20. The name is in LastWorld_tools.rso, whose debug symbols have it
+    // between Shake and DOF and directly before atn::XSCAObject, the type of its first member.
+    struct Ambient {
+        Ambient()
             : mFile(0), mSpeed(1.0f), mFrame(1.0f), mPositionScale(1.0f), mRotationScale(1.0f), mBlendFrames(0.0f),
               mBlendTime(0.0f), mIsAbsolute(0) {}
 
@@ -116,17 +149,17 @@ public:
     void SetBaseDirection(atn::Vector3 direction) { mBaseDirection = direction; }  // inlined in 0x8055A4A0
     // Fade of the camera animation, negative at the end. Inlined in 0x8055D818; the name is descriptive.
     void SetMotionFade(float frames) {
-        mAnimation.mBlendFrames = frames;
-        mAnimation.mBlendTime = 0.0f;
+        mAmbient.mBlendFrames = frames;
+        mAmbient.mBlendTime = 0.0f;
     }
     // Plays a camera animation, 0 ends it. Inlined in 0x8055D818; the name is descriptive.
     void SetMotion(atn::XSCAObject* file, float speed, float positionScale, float rotationScale, float frame) {
-        mAnimation.mFile = file;
-        mAnimation.mSpeed = speed;
-        mAnimation.mPositionScale = positionScale;
-        mAnimation.mRotationScale = rotationScale;
-        mAnimation.mFrame = frame;
-        mAnimation.mIsAbsolute = 0;
+        mAmbient.mFile = file;
+        mAmbient.mSpeed = speed;
+        mAmbient.mPositionScale = positionScale;
+        mAmbient.mRotationScale = rotationScale;
+        mAmbient.mFrame = frame;
+        mAmbient.mIsAbsolute = 0;
     }
 
     bool IsProcessing() const;     // 0x80116E7C, the name is in LastWorld_tools.rso
@@ -136,18 +169,10 @@ public:
         mFov = angle;
         SetAngleOfView(mFov);
     }
-    int IsDisabled() const { return mIsDisabled; }  // 0x80116BC8, name descriptive
+    int IsDisabled() const { return mFlag.mIsDisabled; }  // 0x80116BC8, name descriptive
 
     int mMode;                           // +0x1F4: 0 to 6
-    union {
-        struct {
-            unsigned int mIsImmediate : 1;  // +0x1F8: it goes to the new position at once
-            unsigned int mIsDisabled : 1;   // the renderer does not get this camera; never set
-            unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mAccel)
-            unsigned int mUnk1F8Rest : 29;
-        };
-        unsigned int mFlags;             // +0x1F8: all of them
-    };
+    Flag mFlag;                          // +0x1F8
     float mFov;                          // +0x1FC, "fov": set together with mAngleOfView
     float mControlSpeed;                 // +0x200: speed of the controller
     atn::Vector3 mNewPosition;           // +0x204: the place to go to
@@ -159,10 +184,8 @@ public:
     atn::Vector3 mRotation;              // +0x25C: x and y from the controller, z is the roll
     atn::Vector3 mRotationLimit;         // +0x268
     atn::Vector3 mBaseDirection;         // +0x274: direction that mRotation starts from
-    short mInterpolation;                // +0x280: 0 straight, 2 and 3 around the target
-    short mInterpolationFrames;          // +0x282
-    short mNextInterpolation;            // +0x284
-    short mNextInterpolationFrames;      // +0x286
+    Transition mTransition;              // +0x280
+    Transition mNextTransition;          // +0x284
     float mInterpolationTime;            // +0x288
     int mInterpolationCurve;             // +0x28C: Event::Manager::mTransCurves
     int mPathCurve;                      // +0x290: Event::Manager::mMoveCurves
@@ -173,15 +196,8 @@ public:
     atn::Vector3 mUnk3A4;                // +0x3A4
     float mAccel;                        // +0x3B0, "accel": part of the way to the new target
     float mDecel;                        // +0x3B4, "decel"
-    atn::Vector3 mShakeAmplitude;        // +0x3B8, "amp_x" to "amp_z"
-    atn::Vector3 mShakeFrequency;        // +0x3C4, "frq_x" to "frq_z"
-    float mShakeAmplitudeRandom;         // +0x3D0, "amp_rnd"
-    float mShakeFrequencyRandom;         // +0x3D4, "frq_rnd"
-    atn::Vector3 mCurrentShakeAmplitude;  // +0x3D8
-    atn::Vector3 mCurrentShakeFrequency;  // +0x3E4
-    atn::Vector3 mUnk3F0;                // +0x3F0
-    float mShakeTime;                    // +0x3FC: -1 while it does not shake
-    Animation mAnimation;                // +0x400
+    Shake mShake;                        // +0x3B8
+    Ambient mAmbient;                    // +0x400
     DOF mFocus;                          // +0x420
     atn::Camera mGameCamera;             // +0x444: the camera of the game when the event starts (0x803A11D8)
     float mGameBlendTime;                // +0x638: 0

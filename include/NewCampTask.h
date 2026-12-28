@@ -165,7 +165,7 @@ public:
     MemberList mMembers;              // +0x1224, the party
     MemberList mActiveMembers;        // +0x1268, only the members that have a task
     int mIsCameraCurve;               // +0x12AC, 1: the camera follows mCameraCurve
-    Event::Sequence::BezierCurve mCameraCurve;         // +0x12B0, curve of the camera
+    atn::BezierCubicCurve mCameraCurve;                // +0x12B0, curve of the camera
     float mCameraCurveRate;           // +0x12D0, position on mCameraCurve
     atn::Vector3 mNextCameraPosOfs;   // +0x12D4, 0x80530248: mCameraPosOfs approaches it
     atn::Vector3 mNextCameraTargetOfs;  // +0x12E0, 0x8053025C: mCameraTargetOfs approaches it

@@ -7165,7 +7165,7 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
         gManager2->mFlushId = id;
         gManager2->mFlushReliable = 1;
         if (gD2AMpMenuLobby != 0) {
-            gD2AMpMenuLobby->SetUnkF90(2);
+            gD2AMpMenuLobby->SetRuleState(2);
         }
         break;
     }
@@ -7251,7 +7251,7 @@ void OnTimeRequest(unsigned int id) {
 // 0x804F50C8, name descriptive: message FUNC_ENTER_SETTING.
 void OnEnterSetting(unsigned int id) {
     if (gD2AMpMenuLobby != 0) {
-        gD2AMpMenuLobby->SetUnkF90(1);
+        gD2AMpMenuLobby->SetRuleState(1);
     }
 }
 

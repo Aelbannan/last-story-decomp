@@ -489,7 +489,7 @@ void Em001Necromancer::UpdateChant() {
         mChantFrame = 0.0f;
         mSkill = mMagicSkill[mMagicSkillIndex];
         mSkillTarget = mTarget;
-        mSkillPlace.mTarget = mTarget->GetPosition();
+        mProgramAction.mTarget = mTarget->GetPosition();
         StartMagic(0, 1.0f);
         if (mMagicSkillIndex == 1) {
             mSecondMagicTimer = 900;

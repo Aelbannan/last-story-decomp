@@ -4,7 +4,7 @@
 #include "atn/ParseTree.h"
 
 #include "MemoryTag.h"
-#include "atn/ParseFormula.h"
+#include "atn/ParseByteCode.h"
 #include "atn/StringUtil.h"
 
 #include <math.h>
@@ -353,7 +353,7 @@ enum {
 
 static float sVariable;
 
-void ParseFormula::Write(unsigned char* code, const BaseNode* node, int* position) {
+void ParseByteCode::Write(unsigned char* code, const BaseNode* node, int* position) {
     if (node == 0) {
         return;
     }
@@ -415,12 +415,12 @@ void ParseFormula::Write(unsigned char* code, const BaseNode* node, int* positio
     }
 }
 
-float ParseFormula::Calculate(const unsigned char* code, float variable) {
+float ParseByteCode::Calculate(const unsigned char* code, float variable) {
     sVariable = variable;
     return Calculate(code);
 }
 
-float ParseFormula::Calculate(const unsigned char* code) {
+float ParseByteCode::Calculate(const unsigned char* code) {
     float stack[32];
     int num = 0;
 
@@ -497,7 +497,7 @@ float ParseFormula::Calculate(const unsigned char* code) {
     return stack[0];
 }
 
-void ParseFormula::Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables) {
+void ParseByteCode::Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables) {
     if (formulas->size() == 0) {
         return;
     }
@@ -543,8 +543,8 @@ void ParseFormula::Link(SimpleArray<unsigned char>* formulas, const std::vector<
 // Removed by the linker. Reconstructed from the text "tree::insert length error" at 0x80732A05 and the strings of
 // SimpleArray<unsigned char>::Create at 0x8087D820, the reverse of Link in a new array;
 // the name and body are not proven.
-void ParseFormula::Unlink(SimpleArray<unsigned char>* formulas, const SimpleArray<unsigned char>& linked,
-                          std::map<float*, unsigned int>& numbers) {
+void ParseByteCode::Unlink(SimpleArray<unsigned char>* formulas, const SimpleArray<unsigned char>& linked,
+                           std::map<float*, unsigned int>& numbers) {
     *formulas = linked;
     if (formulas->size() == 0) {
         return;
@@ -571,16 +571,16 @@ void ParseFormula::Unlink(SimpleArray<unsigned char>* formulas, const SimpleArra
     }
 }
 
-ParseFormula::ParseFormula() : mCode(0) {}
+ParseByteCode::ParseByteCode() : mCode(0) {}
 
-ParseFormula::~ParseFormula() {
+ParseByteCode::~ParseByteCode() {
     if (mCode != 0) {
         delete[] mCode;
         mCode = 0;
     }
 }
 
-int ParseFormula::Set(const ParseTree* tree) {
+int ParseByteCode::Set(const ParseTree* tree) {
     if (tree == 0 || tree->GetRoot() == 0) {
         return 0;
     }

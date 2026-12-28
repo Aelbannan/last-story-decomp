@@ -133,7 +133,7 @@ void DWCi_Acc_SetPlayerId(DWCAccount* account, u32 playerId) {
 BOOL DWC_IsBuddyFriendData(const DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
-    if (DWCi_IsBuddyFlagSet(account) && (flags & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
+    if (DWCi_IsBuddyFlagSet(account) && (flags & DWC_ACCOUNT_AUTHORIZED) == DWC_ACCOUNT_AUTHORIZED) {
         return TRUE;
     }
 
@@ -153,7 +153,8 @@ BOOL DWCi_IsBuddyFlagSet(const DWCAccount* account) {
 BOOL DWCi_IsRemovedByFriend(const DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
-    if ((flags & DWC_ACCOUNT_FLAG_10) == DWC_ACCOUNT_FLAG_10 && (flags & DWC_ACCOUNT_FLAG_08) != DWC_ACCOUNT_FLAG_08) {
+    if ((flags & DWC_ACCOUNT_MUTUAL_BUDDY) == DWC_ACCOUNT_MUTUAL_BUDDY &&
+        (flags & DWC_ACCOUNT_AUTHORIZED) != DWC_ACCOUNT_AUTHORIZED) {
         return TRUE;
     }
 
@@ -161,11 +162,11 @@ BOOL DWCi_IsRemovedByFriend(const DWCAccount* account) {
 }
 
 BOOL DWCi_IsFriendAuthorized(const DWCAccount* account) {
-    return (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08;
+    return (DWCi_GetFlags(account) & DWC_ACCOUNT_AUTHORIZED) == DWC_ACCOUNT_AUTHORIZED;
 }
 
 BOOL DWCi_IsFriendRequestSent(const DWCAccount* account) {
-    return (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_20) == DWC_ACCOUNT_FLAG_20;
+    return (DWCi_GetFlags(account) & DWC_ACCOUNT_REQUEST_SENT) == DWC_ACCOUNT_REQUEST_SENT;
 }
 
 int DWC_GetFriendDataType(const DWCAccount* account) {
@@ -181,15 +182,15 @@ void DWCi_SetBuddyFriendData(DWCAccount* account) {
 }
 
 void DWCi_SetFriendAuthorized(DWCAccount* account, BOOL set) {
-    DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_08, set);
+    DWCi_ChangeFlag(account, DWC_ACCOUNT_AUTHORIZED, set);
 }
 
 void DWCi_SetMutualBuddyFlag(DWCAccount* account, BOOL set) {
-    DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_10, set);
+    DWCi_ChangeFlag(account, DWC_ACCOUNT_MUTUAL_BUDDY, set);
 }
 
 void DWCi_SetFriendRequestSent(DWCAccount* account, BOOL set) {
-    DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_20, set);
+    DWCi_ChangeFlag(account, DWC_ACCOUNT_REQUEST_SENT, set);
 }
 
 BOOL DWC_CheckFriendKey(const DWCUserData* userData, u64 friendKey) {
@@ -416,7 +417,7 @@ BOOL DWC_IsEqualFriendData(const DWCAccount* a, const DWCAccount* b) {
 static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
     if (DWCi_GetType(account) == DWC_FRIENDDATA_GS_PROFILE_ID &&
         (DWCi_GetFlags(account) & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED &&
-        (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
+        (DWCi_GetFlags(account) & DWC_ACCOUNT_AUTHORIZED) == DWC_ACCOUNT_AUTHORIZED) {
         return TRUE;
     }
 

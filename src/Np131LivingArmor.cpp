@@ -290,7 +290,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
     }
     if (mWasGimmickUsable != 0) {
         if (GameUI::instance_ != 0) {
-            GameUI::ButtonHelp& help = GameUI::instance_->mButtonRHelp;
+            GameUI::IconInfo& help = GameUI::instance_->mButtonRHelp;
             help.mAction = 6;
             help.mGimmickAction = 16;
             help.mItemNum = -1;

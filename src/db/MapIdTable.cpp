@@ -186,7 +186,7 @@ void LoadMapIdTable() {
                 motionCsv.GetNextCell();
                 for (int i = 0; i < 32; i++) {
                     if (motionCsv.GetNextCell()[0] == '1') {
-                        map->mMotionFlags |= 1 << i;
+                        map->mMotionTable.mFlags |= 1 << i;
                     }
                 }
             }

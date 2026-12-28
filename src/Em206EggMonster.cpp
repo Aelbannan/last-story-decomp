@@ -981,7 +981,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
         atn::Sphere target;
         target.mCenter = mDamageSpheres[1].mPosition;
         target.mRadius = mDamageSpheres[1].mRadius;
-        GameUI::ButtonHelp mark;
+        GameUI::IconInfo mark;
         atn::Segment line;
         if (game->mCamera.GetMode() == game->mCamera.GetPrevMode() &&
             (game->mCamera.GetMode() == GameCamera::MODE_SHOOT || game->mCamera.GetMode() == GameCamera::MODE_CONTROL ||

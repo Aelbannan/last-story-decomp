@@ -19,7 +19,7 @@
 namespace atn {
 
 ColliBase::ColliBase(int type)
-    : mType(type), mFlags(0), mOwner(0), mGridX(-1), mGridY(-1), mGridZ(-1) {
+    : mType(type), mFlags(0), mOwner(0) {
     if (gColliList != 0) {
         gColliList->Add(this);
     }
@@ -31,13 +31,13 @@ ColliBase::~ColliBase() {
     }
 }
 
-bool ColliBase::IsNearGridPos(const ColliGridPos& position) const {
-    if (mGridX == -1 || position.mX == -1) {
+bool ColliBase::IsNearGridPos(const ColliAreaCheckInfo& position) const {
+    if (mAreaInfo.mX == -1 || position.mX == -1) {
         return true;
     }
-    int size = position.mSize + MAX(0, mGridZ - 1);
-    if (position.mX - size <= mGridX && mGridX <= position.mX + size && position.mY - size <= mGridY &&
-        mGridY <= position.mY + size) {
+    int size = position.mSize + MAX(0, mAreaInfo.mSize - 1);
+    if (position.mX - size <= mAreaInfo.mX && mAreaInfo.mX <= position.mX + size &&
+        position.mY - size <= mAreaInfo.mY && mAreaInfo.mY <= position.mY + size) {
         return true;
     }
     return false;
@@ -80,9 +80,9 @@ void ColliSphere::Update(int unused1, int color, int attrColor, int unused2) {
 void ColliSphere::GetGridPos(const ColliVec* vec) {
     Vector3 grid = mShape.mCenter - vec->mOrigin;
     grid /= vec->mW;
-    mGridX = (int)grid.x;
-    mGridY = (int)grid.z;
-    mGridZ = (int)(mShape.mRadius / vec->mW) + 1;
+    mAreaInfo.mX = (int)grid.x;
+    mAreaInfo.mY = (int)grid.z;
+    mAreaInfo.mSize = (int)(mShape.mRadius / vec->mW) + 1;
 }
 
 int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
@@ -153,9 +153,9 @@ void ColliCapsule::GetGridPos(const ColliVec* vec) {
     Vector3 end = mShape.mEnd - vec->mOrigin;
     Vector3 grid = (start + end) * 0.5f;
     grid /= vec->mW;
-    mGridX = (int)grid.x;
-    mGridY = (int)grid.z;
-    mGridZ = (int)((mShape.mRadius + (end - start).GetLength()) / vec->mW) + 1;
+    mAreaInfo.mX = (int)grid.x;
+    mAreaInfo.mY = (int)grid.z;
+    mAreaInfo.mSize = (int)((mShape.mRadius + (end - start).GetLength()) / vec->mW) + 1;
 }
 
 void ColliBox::SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize) {
@@ -278,9 +278,9 @@ void ColliBox::GetGridPos(const ColliVec* vec) {
     bound.mRadius = mShape.mHalfSize.GetLength();
     Vector3 grid = bound.mCenter - vec->mOrigin;
     grid /= vec->mW;
-    mGridX = (int)grid.x;
-    mGridY = (int)grid.z;
-    mGridZ = (int)(bound.mRadius / vec->mW) + 1;
+    mAreaInfo.mX = (int)grid.x;
+    mAreaInfo.mY = (int)grid.z;
+    mAreaInfo.mSize = (int)(bound.mRadius / vec->mW) + 1;
 }
 
 ColliObject::ColliObject() : ColliBase(3), mColliData(0) {
@@ -393,9 +393,9 @@ int ColliObject::DrawNodeEdges(int unused1, int unused2, int count, ColliNode* n
 void ColliObject::GetGridPos(const ColliVec* vec) {
     Vector3 grid = mBound.mCenter - vec->mOrigin;
     grid /= vec->mW;
-    mGridX = (int)grid.x;
-    mGridY = (int)grid.z;
-    mGridZ = (int)(mBound.mRadius / vec->mW) + 1;
+    mAreaInfo.mX = (int)grid.x;
+    mAreaInfo.mY = (int)grid.z;
+    mAreaInfo.mSize = (int)(mBound.mRadius / vec->mW) + 1;
 }
 
 void ColliObject::UpdateBound() {

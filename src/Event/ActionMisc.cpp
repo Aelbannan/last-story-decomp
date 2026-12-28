@@ -201,35 +201,35 @@ int ActionCheck::Notify(Action* action, int mode) {
         break;
     case MODE_SKIP: {
         Sequence* sequence = action->GetSequence();
-        if (action->GetParam(0)->mInt == TYPE_JUMP) {
-            sequence->Jump(action->GetParam(1)->mInt);
+        if (action->GetParam(0)->mValue.mInt == TYPE_JUMP) {
+            sequence->Jump(action->GetParam(1)->mValue.mInt);
             return 1;
         }
     }
     case MODE_END:
     case MODE_STOP: {
-        Action::Param* param = action->GetParam(0);
-        if (param->mInt == TYPE_KEY_PRESS || param->mInt == TYPE_PAD_MOTION) {
+        Param* param = action->GetParam(0);
+        if (param->mValue.mInt == TYPE_KEY_PRESS || param->mValue.mInt == TYPE_PAD_MOTION) {
             // Bit 1 is CheckState::mDone. The test by hand is inferred: the registers exclude a copy of the struct
             // here, the word is a plain int.
             int work = action->GetWork();
-            if (action->GetParam(6)->mInt != 0 && ((work >> 1) & 1) == 0) {
-                int label = action->GetParam(5)->mInt;
+            if (action->GetParam(6)->mValue.mInt != 0 && ((work >> 1) & 1) == 0) {
+                int label = action->GetParam(5)->mValue.mInt;
                 Sequence* sequence = action->GetSequence();
                 sequence->Jump(label);
                 return 1;
             }
         }
-        if (param->mInt == TYPE_TARGET) {
+        if (param->mValue.mInt == TYPE_TARGET) {
             Manager::s_Instance->EndFlash();
             Manager::s_Instance->mSeekEndFrames = 1;
         }
         break;
     }
     case MODE_IMPORT:
-        if (action->GetParam(0)->mInt == TYPE_TARGET) {
+        if (action->GetParam(0)->mValue.mInt == TYPE_TARGET) {
             Sequence* sequence = action->GetSequence();
-            Actor* actor = sequence->GetActors().Find(action->GetParam(2)->mInt);
+            Actor* actor = sequence->GetActors().Find(action->GetParam(2)->mValue.mInt);
             if (actor->GetState() == Actor::STATE_WORLD) {
                 action->ParamToWorld(4);
             }
@@ -253,7 +253,7 @@ int ActionCheck::Update(Action* action) {
         return 1;
     case TYPE_TARGET: {
         // The player has to look at a sphere.
-        sequence->mIsCameraFree = 0;
+        sequence->mFlag.mIsCameraFree = 0;
         atn::Sphere sphere;
         sphere.mCenter = action->GetNodePosition(2);
         sphere.mRadius = action->GetParamFloat(7);
@@ -303,7 +303,7 @@ int ActionCheck::Update(Action* action) {
                 Manager::s_Instance->EndFlash();
                 Manager::s_Instance->ShowSeek(0);
                 Manager::s_Instance->SetTargetPosition(sphere.mCenter);
-                Manager::s_Instance->mTargetRadius = sphere.mRadius;
+                Manager::s_Instance->mAcceptAnime.mTargetRadius = sphere.mRadius;
                 Manager::s_Instance->mPlayAcceptAnime = 1;
                 return 1;
             }
@@ -315,7 +315,7 @@ int ActionCheck::Update(Action* action) {
     }
     case TYPE_KEY_PRESS: {
         // The player has to press or hold a button.
-        sequence->mIsCameraFree = 0;
+        sequence->mFlag.mIsCameraFree = 0;
         atn::Pad::Key key = (atn::Pad::Key)action->GetParamInt(1);
         int keyAction = action->GetParamInt(2);
         int count = action->GetParamInt(3);
@@ -376,7 +376,7 @@ int ActionCheck::Update(Action* action) {
     }
     case TYPE_PAD_MOTION: {
         // The player has to move a stick to and fro.
-        sequence->mIsCameraFree = 0;
+        sequence->mFlag.mIsCameraFree = 0;
         unsigned int source = action->GetParamInt(1);
         unsigned int operation = action->GetParamInt(2);
         unsigned int count = action->GetParamInt(3);
@@ -781,7 +781,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
         int actorId = action->GetParamInt(2);
         Actor* actor = sequence->mActors.Find(actorId);
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
-        if (sequence->mCEvent == 1) {
+        if (sequence->mFlag.mCEvent == 1) {
             chara = sequence->mDialog->GetSpeaker(actor);
         }
         if (name != 0) {

@@ -65,13 +65,13 @@ void Inventory::Destroy() {
 
 Inventory::Inventory()
     : mIsLoaded(1), mReplaceItems(1), mDropDoping(1), mUseMap(0), mMapType(-1), mMapNo(-1), mSubNo(-1),
-      mIsMapFinished(0), mMapFlag283(0), mLearnedSkill(0) {
+      mIsMapFinished(0), mIsMapSecondPlaythrough(0), mLearnedSkill(0) {
     mMoney = 1000;
-    memset(mUnk6004, 0, sizeof(mUnk6004));
-    memset(mGivenExp, 0, sizeof(mGivenExp));
+    memset(&mUnk6004, 0, sizeof(mUnk6004));
+    memset(&mGivenExp, 0, sizeof(mGivenExp));
     mMemberExps.clear();
-    mBaseExp = 0;
-    mBonusExp = 0;
+    mExpParam.mBase = 0;
+    mExpParam.mBonus = 0;
     for (int i = 0; i < PLAYER_ORDER_MAX; i++) {
         mPlayerOrder[i] = i;
     }
@@ -750,7 +750,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
     }
     if (mReplaceItems != 0 &&
         ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) ||
-         (mUseMap != 0 && mMapFlag283 > 0)) &&
+         (mUseMap != 0 && mIsMapSecondPlaythrough > 0)) &&
         (id == ITEM_GNOME_COPPER || id == ITEM_GNOME_SILVER)) {
         id = ITEM_GNOME_GOLD;
     }
@@ -946,7 +946,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
 
     if ((id >= ITEM_RANDOM_WEAPON && id <= ITEM_RANDOM_WEAPON_PLUS) || id == ITEM_RANDOM_WEAPON_RARE) {
         if ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) ||
-           (mUseMap != 0 && mMapFlag283 > 0)) {
+           (mUseMap != 0 && mIsMapSecondPlaythrough > 0)) {
             if (fromTreasureBox != 0 || id == ITEM_RANDOM_ITEM || id == ITEM_RANDOM_GROWTH_ITEM) {
                 const db::Item* item = db::GetItem(ITEM_OUTSIDER_PARTICLE);
                 if (item != 0) {
@@ -1170,8 +1170,8 @@ void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, fl
         int first = 0;
         int second = 0;
         CalcReward(first, second, level, starNum, base, rate);
-        mBaseExp += first;
-        mBonusExp += second;
+        mExpParam.mBase += first;
+        mExpParam.mBonus += second;
         if (Config::instance_->GetPlayerConfig().mAddExpImmediately != 0) {
             GiveExp(attacker, level);
         }
@@ -1208,8 +1208,8 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
         }
     }
 
-    int first = mBaseExp;
-    int second = mBonusExp;
+    int first = mExpParam.mBase;
+    int second = mExpParam.mBonus;
     unsigned int i = 0;
     if (!members.empty()) {
         for (; i < members.size(); i++) {
@@ -1259,10 +1259,10 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
     if (memberNum != mMemberExps.size()) {
         std::sort(mMemberExps.begin(), mMemberExps.end(), CompareMember());
     }
-    mGivenExp[0] += mBaseExp;
-    mGivenExp[1] += mBonusExp;
-    mBaseExp = 0;
-    mBonusExp = 0;
+    mGivenExp.mBase += mExpParam.mBase;
+    mGivenExp.mBonus += mExpParam.mBonus;
+    mExpParam.mBase = 0;
+    mExpParam.mBonus = 0;
 }
 
 void Inventory::ClearMemberExps() {

@@ -47,6 +47,7 @@ class GameUI;
 class GimmickCommon;
 class Np131LivingArmor;
 class Protector;
+class SteerVehicle;
 struct SkillEffect;
 
 namespace atn {
@@ -132,9 +133,9 @@ public:
         CHARA_FLAG_REINFORCE_LEVEL = 0x10000000  // a ReinforcePoint has added 8 levels
     };
     // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole.
-    // The type name is descriptive.
-    struct SkillPlace {
-        SkillPlace() : mStart(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mRadius(0.0f) {}
+    // The type name is in LastWorld_tools.rso, whose debug symbols have it directly before the type of mControl.
+    struct ProgramAction {
+        ProgramAction() : mStart(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mRadius(0.0f) {}
 
         atn::Vector3 mStart;  // +0x00, own position when it starts
         atn::Vector3 mTarget;  // +0x0C, target
@@ -208,9 +209,6 @@ public:
         float mAttackedDelay;  // +0x0C, Config mHateAttackedDelayFrame
         int mStartTime;  // +0x10, GameTask::mPlayTime at the start
     };
-
-    // Defined in CharaTaskUnk1394.h.
-    struct Unk1394;  // sizeof 0x90
 
     CharaTask(atn::Task* parent, int type, int charaId);
 
@@ -894,7 +892,7 @@ public:
     // Is mMainArms a weapon of category 0, 1 or 2 (Arms +0x04).
     bool HasSwordArms() const;  // 0x8014FCC4, name descriptive
     bool HasCrossbow() const;  // 0x8014FCE8, name descriptive
-    bool HasOtherArms() const;  // 0x8014FD0C, name descriptive: ArmsParam::CATEGORY_OTHER
+    bool HasMagicArms() const;  // 0x8014FD0C, name descriptive: ArmsParam::CATEGORY_MAGIC
     int GetAiKind() const;  // 0x8015487C, name descriptive: StrategyAi::AI_KIND_
     void UpdateAITable();  // 0x80154C08, name descriptive
     // 0x8015061C, name descriptive: would an attack of that character continue the combo
@@ -982,7 +980,7 @@ public:
     bool ChangesArmsInHideSecond() const;
     void ClearPathIndex();                              // 0x8017BC4C, name descriptive: no entry of mPathPoints
     bool GetControlLock() const;                        // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
-    // 0x8017CB2C, name descriptive: bit 0x400 of mPointFlags, or one of three characters that are summoned
+    // 0x8017CB2C, name descriptive: FLAG_SUMMONED of mPointFlags, or one of three characters that are summoned
     bool IsSummoned() const;
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are in
@@ -992,8 +990,9 @@ public:
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
     // inlined in 0x80387548 and 0x8038BD78
-    const atn::Vector3& GetSkillTargetPosition() const { return mSkillPlace.mTarget; }
-    const SkillPlace& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
+    const atn::Vector3& GetSkillTargetPosition() const { return mProgramAction.mTarget; }
+    // 0x803D6FDC, weak; also inlined in 0x80387548
+    const ProgramAction& GetProgramAction() const { return mProgramAction; }
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
     void SetMoveSpeed(float speed) { mMoveSpeed = speed; }  // inlined, name in LastWorld_tools.rso
@@ -1393,7 +1392,7 @@ public:
     CharaTask* mDragTarget;                     // +0xF54
     int mGuardFrame;                            // +0xF58, counter
     int mNoGuardFrame;                            // +0xF5C, counter
-    SkillPlace mSkillPlace;                     // +0xF60
+    ProgramAction mProgramAction;               // +0xF60
     CharaTask* mSkillTarget;                     // +0xF7C
     boost::scoped_ptr<chr::ControlBase> mControl;  // +0xF80. 0x800EE4D8 and 0x80158CA4 test it through a pointer to
                                             //        member, as the boost class does; get is 0x800E6104
@@ -1517,7 +1516,7 @@ public:
     short mAttractReactWait;                // +0x138A, frames without a new reaction to an attracted hate
     unsigned int mProvokeStartTime;                  // +0x138C, GameTask::mPlayTime when mProvoking was set
     int mUpdateCount;                       // +0x1390, counter, starts at a random value
-    Unk1394* mUnk1394;                        // +0x1394, owned 0x90-byte object (constructor 0x80135284(this))
+    SteerVehicle* mSteerVehicle;              // +0x1394, owned 0x90-byte object (constructor 0x80135284(this))
     int mMapEfpWait;                        // +0x1398, timer
     CharaTask* mCarriedChara;               // +0x139C
     atn::Vector3 mExplosionPosition;        // +0x13A0

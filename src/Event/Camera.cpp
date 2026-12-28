@@ -59,14 +59,14 @@ Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mT
     mRotationLimit = atn::constant::VEC3_ZERO;
     mNewRoll = 0.0f;
     mMode = 0;
-    mFlags = 0;
-    mInterpolation = 0;
-    mInterpolationFrames = 0;
-    mNextInterpolation = 0;
-    mNextInterpolationFrames = 0;
+    mFlag.mAll = 0;
+    mTransition.mType = 0;
+    mTransition.mFrames = 0;
+    mNextTransition.mType = 0;
+    mNextTransition.mFrames = 0;
     mInterpolationTime = 0.0f;
-    mShakeTime = -1.0f;
-    mUnk3F0 = atn::constant::VEC3_ZERO;
+    mShake.mTime = -1.0f;
+    mShake.mUnk38 = atn::constant::VEC3_ZERO;
     mFov = atn::math::DegreeToRadian(60.0f);
     mControlSpeed = 0.05f;
     SetPosition(200.0f, 200.0f, 200.0f);
@@ -81,14 +81,14 @@ Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mT
 void Camera::Reset() {
     mMode = 0;
     ResetSetting();
-    mAnimation.mFile = 0;
-    mAnimation.mSpeed = 1.0f;
-    mAnimation.mPositionScale = 1.0f;
-    mAnimation.mRotationScale = 1.0f;
-    mAnimation.mFrame = 0.0f;
-    mAnimation.mIsAbsolute = 0;
-    mShakeTime = -1.0f;
-    mHasInertia = 0;
+    mAmbient.mFile = 0;
+    mAmbient.mSpeed = 1.0f;
+    mAmbient.mPositionScale = 1.0f;
+    mAmbient.mRotationScale = 1.0f;
+    mAmbient.mFrame = 0.0f;
+    mAmbient.mIsAbsolute = 0;
+    mShake.mTime = -1.0f;
+    mFlag.mHasInertia = 0;
 }
 
 // 0x80112840
@@ -108,11 +108,11 @@ void Camera::ResetSetting() {
 // 0x801128C4
 void Camera::StartTransition(int reset) {
     mInterpolationTime = 0.0f;
-    mInterpolation = mNextInterpolation;
-    mInterpolationFrames = mNextInterpolationFrames;
-    mNextInterpolation = 0;
-    mNextInterpolationFrames = 0;
-    mIsImmediate = 0;
+    mTransition.mType = mNextTransition.mType;
+    mTransition.mFrames = mNextTransition.mFrames;
+    mNextTransition.mType = 0;
+    mNextTransition.mFrames = 0;
+    mFlag.mIsImmediate = 0;
     if (reset) {
         mRotation = atn::constant::VEC3_ZERO;
     }
@@ -120,15 +120,15 @@ void Camera::StartTransition(int reset) {
 
 // 0x80112918
 void Camera::SetTransition(int type, int frames, int curve) {
-    mNextInterpolation = type;
-    mNextInterpolationFrames = frames;
+    mNextTransition.mType = type;
+    mNextTransition.mFrames = frames;
     mInterpolationCurve = Manager::s_Instance->AddTransCurve(curve);
 }
 
 // Inlined in 0x801157DC. It stands here because the game has GetTarget and SetTarget of atn::Camera at this place
 // (0x80112958, 0x80112960).
 void Camera::FollowTarget(const atn::Vector3& target) {
-    if (mHasInertia == 1) {
+    if (mFlag.mHasInertia == 1) {
         atn::Vector3 from = GetTarget();
         atn::Vector3 to = target;
         atn::Vector3 direction = to - from;
@@ -143,7 +143,7 @@ void Camera::FollowTarget(const atn::Vector3& target) {
 
 // 0x80112974
 void Camera::SetInertia(float accel, float decel, int enable) {
-    mHasInertia = enable != 0;
+    mFlag.mHasInertia = enable != 0;
     mUnk3A4 = atn::constant::VEC3_ZERO;
     mAccel = accel;
     mDecel = decel;
@@ -342,20 +342,20 @@ void Camera::UpdateFocus() {
 void Camera::SetShake(int enable, const atn::Vector3& amplitude, const atn::Vector3& frequency, float amplitudeRandom,
                       float frequencyRandom) {
     if (enable) {
-        mShakeTime = 0.0f;
-        mUnk3F0 = atn::constant::VEC3_ZERO;
-        mCurrentShakeAmplitude = mShakeAmplitude = amplitude;
-        mShakeAmplitudeRandom = amplitudeRandom;
-        mCurrentShakeFrequency = mShakeFrequency = frequency;
-        mShakeFrequencyRandom = frequencyRandom;
+        mShake.mTime = 0.0f;
+        mShake.mUnk38 = atn::constant::VEC3_ZERO;
+        mShake.mCurrentAmplitude = mShake.mAmplitude = amplitude;
+        mShake.mAmplitudeRandom = amplitudeRandom;
+        mShake.mCurrentFrequency = mShake.mFrequency = frequency;
+        mShake.mFrequencyRandom = frequencyRandom;
     } else {
-        mShakeTime = -1.0f;
+        mShake.mTime = -1.0f;
     }
 }
 
 // 0x801146A4
 void Camera::UpdateShake() {
-    if (-1.0f == mShakeTime) {
+    if (-1.0f == mShake.mTime) {
         return;
     }
     atn::Vector3 x;
@@ -365,15 +365,15 @@ void Camera::UpdateShake() {
     atn::Vector3 position = mPosition;
     atn::Vector3 target = mTarget;
     for (int i = 0; i < 3; i++) {
-        float range = mShakeAmplitudeRandom * (0.5f * mShakeAmplitude[i]);
-        mCurrentShakeAmplitude[i] += GetRandomFloat(-range, range);
-        mCurrentShakeAmplitude[i] = atn::Max(0.0f, atn::Min(mShakeAmplitude[i], mCurrentShakeAmplitude[i]));
-        range = mShakeFrequencyRandom * (0.5f * mShakeFrequency[i]);
-        mCurrentShakeFrequency[i] += GetRandomFloat(-range, range);
-        mCurrentShakeFrequency[i] = atn::Max(0.0f, atn::Min(mShakeFrequency[i], mCurrentShakeFrequency[i]));
-        float amplitude = mCurrentShakeAmplitude[i];
-        float frequency = mCurrentShakeFrequency[i];
-        offset[i] = amplitude * sinf(mShakeTime * frequency * Manager::GetInstance()->GetFrameStep());
+        float range = mShake.mAmplitudeRandom * (0.5f * mShake.mAmplitude[i]);
+        mShake.mCurrentAmplitude[i] += GetRandomFloat(-range, range);
+        mShake.mCurrentAmplitude[i] = atn::Max(0.0f, atn::Min(mShake.mAmplitude[i], mShake.mCurrentAmplitude[i]));
+        range = mShake.mFrequencyRandom * (0.5f * mShake.mFrequency[i]);
+        mShake.mCurrentFrequency[i] += GetRandomFloat(-range, range);
+        mShake.mCurrentFrequency[i] = atn::Max(0.0f, atn::Min(mShake.mFrequency[i], mShake.mCurrentFrequency[i]));
+        float amplitude = mShake.mCurrentAmplitude[i];
+        float frequency = mShake.mCurrentFrequency[i];
+        offset[i] = amplitude * sinf(mShake.mTime * frequency * Manager::GetInstance()->GetFrameStep());
     }
     x = atn::GetRow(GetViewMtx(), 0) * offset.x;
     y = atn::GetRow(GetViewMtx(), 1) * offset.y;
@@ -381,55 +381,55 @@ void Camera::UpdateShake() {
     offset = x + y + z;
     SetPosition(position + offset);
     SetTarget(target + offset);
-    mShakeTime += 1.0;
+    mShake.mTime += 1.0;
 }
 
 // 0x80114AB4
 void Camera::UpdateMotion() {
-    if (mAnimation.mFile != 0 && 0.0f != Manager::GetInstance()->GetFrameStep()) {
-        float positionScale = mAnimation.mPositionScale;
-        float rotationScale = mAnimation.mRotationScale;
-        if (mAnimation.mBlendFrames > 0.0f) {
-            float rate = mAnimation.mBlendTime / mAnimation.mBlendFrames;
+    if (mAmbient.mFile != 0 && 0.0f != Manager::GetInstance()->GetFrameStep()) {
+        float positionScale = mAmbient.mPositionScale;
+        float rotationScale = mAmbient.mRotationScale;
+        if (mAmbient.mBlendFrames > 0.0f) {
+            float rate = mAmbient.mBlendTime / mAmbient.mBlendFrames;
             positionScale *= rate;
             rotationScale *= rate;
-        } else if (mAnimation.mBlendFrames < 0.0f) {
-            float rate = 1.0f - mAnimation.mBlendTime / -mAnimation.mBlendFrames;
+        } else if (mAmbient.mBlendFrames < 0.0f) {
+            float rate = 1.0f - mAmbient.mBlendTime / -mAmbient.mBlendFrames;
             positionScale *= rate;
             rotationScale *= rate;
         }
-        mAnimation.mBlendTime += Manager::GetInstance()->GetFrameStep() * mAnimation.mSpeed;
-        if (mAnimation.mBlendTime > fabsf(mAnimation.mBlendFrames)) {
-            mAnimation.mBlendFrames = 0.0f;
+        mAmbient.mBlendTime += Manager::GetInstance()->GetFrameStep() * mAmbient.mSpeed;
+        if (mAmbient.mBlendTime > fabsf(mAmbient.mBlendFrames)) {
+            mAmbient.mBlendFrames = 0.0f;
         }
 
         atn::Vector3 position = mPosition;
         atn::Vector3 target = mTarget;
-        const atn::XSCameraAnimation* animation = mAnimation.mFile->GetInstance(0);
-        if (mAnimation.mFrame >= animation->GetEndFrame()) {
-            mAnimation.mFrame -= animation->GetEndFrame();
+        const atn::XSCameraAnimation* animation = mAmbient.mFile->GetInstance(0);
+        if (mAmbient.mFrame >= animation->GetEndFrame()) {
+            mAmbient.mFrame -= animation->GetEndFrame();
         }
-        if (mAnimation.mIsAbsolute) {
-            atn::Vector3 rotation = animation->GetRotation(mAnimation.mFrame);
+        if (mAmbient.mIsAbsolute) {
+            atn::Vector3 rotation = animation->GetRotation(mAmbient.mFrame);
             atn::DegreeToRadian(rotation);
             rotation *= rotationScale;
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
             direction.Transform(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
             target = position + direction;
-            position = animation->GetPosition(mAnimation.mFrame) * positionScale;
+            position = animation->GetPosition(mAmbient.mFrame) * positionScale;
         } else {
-            atn::Vector3 rotation = animation->GetRotation(mAnimation.mFrame);
+            atn::Vector3 rotation = animation->GetRotation(mAmbient.mFrame);
             atn::DegreeToRadian(rotation);
             rotation *= rotationScale;
             atn::Vector3 direction = target - position;
             direction.Transform(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
             target = position + direction;
-            atn::Vector3 last = animation->GetPosition(mAnimation.mFrame >= 1.0f ? mAnimation.mFrame - 1.0f : 0.0f);
-            position += (animation->GetPosition(mAnimation.mFrame) - last) * positionScale;
+            atn::Vector3 last = animation->GetPosition(mAmbient.mFrame >= 1.0f ? mAmbient.mFrame - 1.0f : 0.0f);
+            position += (animation->GetPosition(mAmbient.mFrame) - last) * positionScale;
         }
         mPosition = position;
         mTarget = target;
-        mAnimation.mFrame += Manager::GetInstance()->GetFrameStep() * mAnimation.mSpeed;
+        mAmbient.mFrame += Manager::GetInstance()->GetFrameStep() * mAmbient.mSpeed;
     }
 }
 
@@ -524,14 +524,14 @@ void Camera::UpdatePosition() {
     if (Manager::GetInstance()->GetFrameStep() <= 0.0f) {
         return;
     }
-    if (mIsImmediate) {
+    if (mFlag.mIsImmediate) {
         FollowTarget(mNewTarget);
         mPosition = mNewPosition;
         mRotation.z = mNewRoll;
-        mInterpolationTime = mInterpolationFrames;
+        mInterpolationTime = mTransition.mFrames;
         return;
     }
-    float frames = mInterpolationFrames;
+    float frames = mTransition.mFrames;
     float count = frames - mInterpolationTime;
     if (count <= 0.0f) {
         FollowTarget(mNewTarget);
@@ -555,7 +555,7 @@ void Camera::UpdatePosition() {
         atn::Vector3 target = Step(mTarget, mNewTarget, count);
         FollowTarget(target);
         atn::Vector3 position;
-        if (mInterpolation == 3) {
+        if (mTransition.mType == 3) {
             // Around the target.
             float oldLength = GetDistanceXZ(mPosition, mTarget);
             float newLength = GetDistanceXZ(mNewPosition, mNewTarget);
@@ -578,7 +578,7 @@ void Camera::UpdatePosition() {
             position.y = height;
             position.x += target.x;
             position.z += target.z;
-        } else if (mInterpolation == 2) {
+        } else if (mTransition.mType == 2) {
             float oldLength = GetDistanceXZ(mPosition, mTarget);
             float newLength = GetDistanceXZ(mNewPosition, mNewTarget);
             float length = Step(oldLength, newLength, count);
@@ -739,7 +739,7 @@ void Camera::Update(int active) {
 
 // 0x80116E7C
 bool Camera::IsProcessing() const {
-    return mMode != 0 && mIsDisabled != 1;
+    return mMode != 0 && mFlag.mIsDisabled != 1;
 }
 
 }  // namespace Event

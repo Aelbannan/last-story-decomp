@@ -105,7 +105,7 @@ Sequence::Sequence(atn::Task* parent)
       mFrame(0.0f), mLastFrame(0.0f), mCurrentCutIndex(0), mLastCutIndex(-1), mMaxLabelId(0), mNotifyFlag(0),
       mCurrentActor(0), mWaitingAction(0), mFileSize(0), mFileBuffer(0), mMessageWindow(0), mDialog(0), mUnk28C(0),
       mUnk290(0) {
-    mSequenceFlags = 0;
+    mFlag.mAll = 0;
     SetEmptyHands(1);
     SetCustomFov(1);
     SetBgm(0);
@@ -204,9 +204,9 @@ void Sequence::StartEvent() {
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].SaveState();
     }
-    if (mEmptyHands) {
+    if (mFlag.mEmptyHands) {
         for (int i = 0; i < mActors.GetCount(); i++) {
-            if (mActors[i].mIsUnused != 1) {
+            if (mActors[i].mFlag.mIsUnused != 1) {
                 mActors[i].Equip(-1, 0);
             }
         }
@@ -225,7 +225,7 @@ void Sequence::StartEvent() {
         }
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Reset();
-            if (mCustomFov == 1) {
+            if (mFlag.mCustomFov == 1) {
                 Camera& camera = Manager::s_Instance->mCameras[i];
                 camera.mAngleOfView = camera.mFov = atn::math::DegreeToRadian(30.0f);
             } else {
@@ -257,7 +257,7 @@ void Sequence::EndEvent() {
     }
     if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         if (Config::instance_->mIsDemo == 0 || mId != db::EVENT_RETURN_TO_ABYSS) {
-            Manager::s_Instance->RestoreBackup(mBgm, GetKeepActors());
+            Manager::s_Instance->RestoreBackup(mFlag.mBgm, GetKeepActors());
         }
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Reset();
@@ -279,7 +279,7 @@ void Sequence::EndEvent() {
     for (int i = 0; i < 4; i++) {
         mTexts[i].Clear();
     }
-    if (!mKeepActors) {
+    if (!mFlag.mKeepActors) {
         RestoreActors();
     }
 }
@@ -316,7 +316,7 @@ void Sequence::RestoreActors() {
             }
         }
         if (Config::instance_->mIsDemo == 0 || mId != db::EVENT_RETURN_TO_ABYSS) {
-            Manager::s_Instance->RestoreSounds(mBgm);
+            Manager::s_Instance->RestoreSounds(mFlag.mBgm);
         }
     }
 }
@@ -345,25 +345,25 @@ void Sequence::UpdateState() {
         break;
     case STATE_LOADED:
         mState = STATE_UNPREPARED;
-        if (mPrepareWhenLoaded == 1) {
+        if (mFlag.mPrepareWhenLoaded == 1) {
             Prepare();
-            mPrepareWhenLoaded = 0;
+            mFlag.mPrepareWhenLoaded = 0;
         } else {
             FreezeTask();
         }
         break;
     case STATE_PREPARING:
         Manager::s_Instance->PreloadNextVoice(0, 0);
-        if (mIsPackLoading) {
+        if (mFlag.mIsPackLoading) {
             if (!mPack.IsLoading()) {
                 LoadResources();
-                mIsPackLoading = 0;
+                mFlag.mIsPackLoading = 0;
             }
         } else if (IsPrepareComplete()) {
             mPack.Release();
             if (IsPlayWhenReady()) {
                 mState = STATE_PLAY;
-                mPlayWhenReady = 0;
+                mFlag.mPlayWhenReady = 0;
             } else {
                 mState = STATE_READY;
             }
@@ -442,38 +442,38 @@ void Sequence::Draw() {
             }
         }
     }
-    if (mReleaseRequested == 1) {
+    if (mFlag.mReleaseRequested == 1) {
         ReleaseResources(1);
-        mReleaseRequested = 0;
+        mFlag.mReleaseRequested = 0;
     }
-    if (mActorReleaseRequested == 1) {
-        if (mIsLoaded == 1) {
+    if (mFlag.mActorReleaseRequested == 1) {
+        if (mFlag.mIsLoaded == 1) {
             mActors.Release();
-            mIsLoaded = 0;
-            mKeepActors = 0;
-            mActorReleaseRequested = 0;
+            mFlag.mIsLoaded = 0;
+            mFlag.mKeepActors = 0;
+            mFlag.mActorReleaseRequested = 0;
         }
-        mActorReleaseRequested = 0;
+        mFlag.mActorReleaseRequested = 0;
     }
 }
 
 void Sequence::Prepare() {
     mFreeMemory = GetFreeMemory();
     if (mState < STATE_UNPREPARED) {
-        mPrepareWhenLoaded = 1;
-    } else if (mIsLoaded != 1) {
+        mFlag.mPrepareWhenLoaded = 1;
+    } else if (mFlag.mIsLoaded != 1) {
         char path[256];
         sprintf(path, "/eventpacks/%s", mPackName.c_str());
         if (atn::FileExist(path)) {
             mPack.Load(path, 0, 1, 0);
-            mIsPackLoading = 1;
+            mFlag.mIsPackLoading = 1;
         } else {
             LoadResources();
-            mIsPackLoading = 0;
+            mFlag.mIsPackLoading = 0;
         }
         sprintf(mSoundBank, "GROUP_EV%04d\0", mId);
         atn::SE::LoadBank(mSoundBank);
-        mIsLoaded = 1;
+        mFlag.mIsLoaded = 1;
         mState = STATE_PREPARING;
         MeltTask();
     }
@@ -504,7 +504,7 @@ void Sequence::LoadResources() {
     if (mMessageWindow == 0) {
         mMessageWindow = GameMessageWindow::SetTask(this);
         if (mDialog == 0) {
-            if (mCEvent == 1 && (mType == TYPE_MAIN || mType == TYPE_IN_GAME)) {
+            if (mFlag.mCEvent == 1 && (mType == TYPE_MAIN || mType == TYPE_IN_GAME)) {
                 mDialog = Dialog::SetTask(this);
             }
             for (int i = 0; i < GetCutNum(); i++) {
@@ -519,8 +519,8 @@ void Sequence::LoadResources() {
                                     Action* action = channel->GetAction(l);
                                     if (action->GetParamInt(0) == ActionActorSetting::TYPE_EQUIP) {
                                         Actor* actor = mActors.Find(section->GetId());
-                                        int category = action->GetParam(1)->mShort[1];
-                                        actor->HasEquipment(category, action->GetParam(1)->mShort[0]);
+                                        int category = action->GetParam(1)->mValue.mShort[1];
+                                        actor->HasEquipment(category, action->GetParam(1)->mValue.mShort[0]);
                                     }
                                 }
                             }
@@ -548,10 +548,10 @@ void Sequence::LoadResources() {
 }
 
 int Sequence::IsPrepareComplete() {
-    if (mIsLoaded != 1) {
+    if (mFlag.mIsLoaded != 1) {
         return 0;
     }
-    if (mIsPackLoading) {
+    if (mFlag.mIsPackLoading) {
         return 0;
     }
     for (int i = 0; i < mActors.GetCount(); i++) {
@@ -617,8 +617,8 @@ int Sequence::IsPrepareComplete() {
 }
 
 void Sequence::RequestRelease(int keepActors) {
-    if (mIsLoaded == 1) {
-        mReleaseRequested = 1;
+    if (mFlag.mIsLoaded == 1) {
+        mFlag.mReleaseRequested = 1;
     }
     if (!keepActors) {
         RequestActorRelease();
@@ -626,16 +626,16 @@ void Sequence::RequestRelease(int keepActors) {
 }
 
 void Sequence::RequestActorRelease() {
-    if (mIsLoaded == 1) {
-        mActorReleaseRequested = 1;
+    if (mFlag.mIsLoaded == 1) {
+        mFlag.mActorReleaseRequested = 1;
     }
 }
 
 void Sequence::ReleaseResources(int deleteTasks) {
-    if (mIsLoaded != 1) {
+    if (mFlag.mIsLoaded != 1) {
         return;
     }
-    mDeleteTasks = deleteTasks != 0;
+    mFlag.mDeleteTasks = deleteTasks != 0;
     mPack.Release();
     mMotions.Release();
     mAnimations.Release();
@@ -646,7 +646,7 @@ void Sequence::ReleaseResources(int deleteTasks) {
     mPoses.Release();
     mMovies.Release();
     mPaths.Release();
-    if (!mKeepActors) {
+    if (!mFlag.mKeepActors) {
         mActors.Release();
     }
     mMessages.Destroy();
@@ -666,10 +666,10 @@ void Sequence::ReleaseResources(int deleteTasks) {
     atn::SE::ReleaseBank(mSoundBank);
     mFrame = 0.0f;
     mLastFrame = 0.0f;
-    if (!mKeepActors) {
-        mIsLoaded = 0;
+    if (!mFlag.mKeepActors) {
+        mFlag.mIsLoaded = 0;
     }
-    mSoundPrepared = 0;
+    mFlag.mSoundPrepared = 0;
     mState = STATE_LOADED;
 }
 
@@ -945,7 +945,7 @@ int Sequence::HasCharaActor(int kind, int id) {
 
 void Sequence::MarkUnusedActors() {
     for (int i = 0; i < mActors.GetCount(); i++) {
-        mActors[i].mIsUnused = 1;
+        mActors[i].mFlag.mIsUnused = 1;
     }
     for (int i = 0; i < GetCutNum(); i++) {
         Cut* cut = GetCut(i);
@@ -954,15 +954,15 @@ void Sequence::MarkUnusedActors() {
             if (section->GetType() == ActionType::CATEGORY_ACTOR) {
                 Actor* actor = GetActors().Find(section->GetId());
                 if (actor != 0) {
-                    actor->mIsUnused = 0;
+                    actor->mFlag.mIsUnused = 0;
                 }
             }
         }
     }
 }
 
-void Sequence::AddCurve(int id, const BezierCurve& curve) {
-    CurveEntry entry;
+void Sequence::AddCurve(int id, const atn::BezierCubicCurve& curve) {
+    BezierCurve entry;
     std::vector<atn::Vector3> points;
     for (int i = 0; i < curve.GetCount(); i++) {
         points.push_back(curve.GetPoint(i));
@@ -974,7 +974,7 @@ void Sequence::AddCurve(int id, const BezierCurve& curve) {
     mCurves.push_back(entry);
 }
 
-Sequence::BezierCurve* Sequence::FindCurve(int id) {
+atn::BezierCubicCurve* Sequence::FindCurve(int id) {
     for (int i = 0; i < (int)mCurves.size(); i++) {
         if (id == mCurves[i].mId) {
             return &mCurves[i].mCurve;

@@ -20,9 +20,9 @@ enum DWCAccountType {
 enum DWCAccountFlag {
     DWC_ACCOUNT_TYPE_MASK = 0x03,
     DWC_ACCOUNT_ESTABLISHED = 0x04, // both sides are buddies
-    DWC_ACCOUNT_FLAG_08 = 0x08,
-    DWC_ACCOUNT_FLAG_10 = 0x10,
-    DWC_ACCOUNT_FLAG_20 = 0x20
+    DWC_ACCOUNT_AUTHORIZED = 0x08, // name descriptive, after DWCi_IsFriendAuthorized
+    DWC_ACCOUNT_MUTUAL_BUDDY = 0x10, // name descriptive, after DWCi_SetMutualBuddyFlag
+    DWC_ACCOUNT_REQUEST_SENT = 0x20 // name descriptive, after DWCi_IsFriendRequestSent
 };
 
 // One entry of the friend list, or a login id. 0x0C bytes. The flags are common to all kinds; the way the game copies an entry

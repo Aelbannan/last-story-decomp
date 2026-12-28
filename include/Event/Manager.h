@@ -91,7 +91,26 @@ public:
         int mId;               // +0x00
         atn::Curve* mCurve;    // +0x04: speed
         atn::Curve* mCurve2;   // +0x08: added to it
-        Event::Sequence::BezierCurve* mPoints;  // +0x0C: used without mCurve
+        atn::BezierCubicCurve* mPoints;  // +0x0C: used without mCurve
+    };
+
+    // The mark of a place where a button starts an event, sizeof 0x1C. The name is in LastWorld_tools.rso, whose debug
+    // symbols have it before the vector of the sequences; which members belong to it is inferred.
+    struct EventAcceptAnimeSet {
+        atn::D2A_Task* mAnime;         // +0x00: ui_aspect_event
+        atn::Vector3 mTargetPosition;  // +0x04, "target"
+        float mTargetRadius;           // +0x10, "target": radius of the sphere at mTargetPosition (0x8055E720)
+        float mScale;                  // +0x14, "AcceptAnimeScale" of the debug folder: 5
+        float mSpeed;                  // +0x18, "AcceptAnimeSpeed" of the debug folder: 2
+    };
+
+    // Map that a sequence asked for, sizeof 0x18. The name is in LastWorld_tools.rso, whose debug symbols have it at
+    // this place; which members belong to it is inferred.
+    struct SceneRequest {
+        int mFrames;          // +0x00: -1, frames until the map is made
+        Sequence* mSequence;  // +0x04: 0, sequence that asked for the map
+        int mMapNo[3];        // +0x08: 0, type, id and sub number of the map that was made last
+        unsigned int mFlags;  // +0x14: 0
     };
 
     // Values of a scene, sizeof 0x194. The name is in LastWorld_tools.rso, also as the element of the vector below.
@@ -328,7 +347,7 @@ public:
         }
     }
 
-    void SetTargetPosition(atn::Vector3 center) { mTargetPosition = center; }  // inlined in 0x8055E720
+    void SetTargetPosition(atn::Vector3 center) { mAcceptAnime.mTargetPosition = center; }  // inlined in 0x8055E720
     // The next four are inlined in 0x8054FBE4, the names are descriptive.
     void ClearCommands() { mCommands.clear(); }
     int GetMultiAudioResumeDelayed() const { return mMultiAudioResumeDelayed; }
@@ -338,11 +357,7 @@ public:
     bool IsMovieWaiting() const { return mMovieDelay > 0.0f; }
     bool IsMultiAudioLoading() { return mMultiAudioPrepared != 0 && mMultiAudio.IsPreparing(); }
 
-    atn::D2A_Task* mAcceptAnime;          // +0x0048: ui_aspect_event
-    atn::Vector3 mTargetPosition;         // +0x004C, "target"
-    float mTargetRadius;                  // +0x0058, "target": radius of the sphere at mTargetPosition (0x8055E720)
-    float mAcceptAnimeScale;              // +0x005C: 5
-    float mAcceptAnimeSpeed;              // +0x0060: 2
+    EventAcceptAnimeSet mAcceptAnime;     // +0x0048
     std::vector<Sequence*> mSequences;    // +0x0064: the type is in LastWorld_tools.rso
     Sequence* mSequence;                  // +0x0070: current sequence
     Sequence* mRunningSequences[16];      // +0x0074: running sequences of the other types
@@ -379,10 +394,7 @@ public:
     BackupData mBackup;                   // +0x1AB0
     atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x1D70
     atn::RenderConfig::MBlur mLastMotionBlur;       // +0x1DC0
-    int mMapRequestFrames;                // +0x1DE4: -1
-    Sequence* mMapSequence;               // +0x1DE8: 0, sequence that asked for the map
-    int mLoadedMapNo[3];                  // +0x1DEC: 0, map, sub and point
-    unsigned int mMapFlags;               // +0x1DF8: 0
+    SceneRequest mSceneRequest;           // +0x1DE4
     DebugInfo mDebugInfo;                 // +0x1DFC
     int mDebugInfoPage;                   // +0x1E74: 0, page of mDebugInfo
     int mHasMultiAudio;                   // +0x1E78, "MA": 0, set while other sounds are paused

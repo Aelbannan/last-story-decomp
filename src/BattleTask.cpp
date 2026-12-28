@@ -2763,7 +2763,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (info.mResult.mDefeated) {
             target->mLastAttacker = attacker;
             if (attacker->IsFriend()) {
-                GameUI::instance_->PlayOneshotIcon(4, attacker);
+                GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_DEFEAT, attacker);
                 GameVoice::instance_->PlayBattleVoice(attacker, db::VoiceTable::VOICE_ENEMY_DEFEATED_1, 15, 1.0f,
                                                       10.0f);
             }
@@ -4098,7 +4098,7 @@ void BattleTask::UpdateHate() {
                             hate.mSkillHateTime[j] = 0;
                         } else {
                             if (target->GetSkill() != 0) {
-                                hate.mSkillHate[j] = target->GetSkill()->mHate;
+                                hate.mSkillHate[j] = target->GetSkill()->mHate.mValue;
                             } else {
                                 hate.mSkillHate[j] = 220;
                             }

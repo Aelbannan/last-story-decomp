@@ -1,7 +1,7 @@
 #include "atn/D2A_Common.h"
 #include "atn/D2A_Data.h"
 #include "atn/MatrixUtil.h"
-#include "atn/ParseFormula.h"
+#include "atn/ParseByteCode.h"
 
 #include <stdio.h>
 
@@ -133,32 +133,32 @@ void D2A_Common::CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2A
         rect->mY = rect->mY + parentRect.mY;
     }
 
-    if (mPosFormulas[0].mCode != 0) rect->mX = ParseFormula::Calculate(mPosFormulas[0].mCode, rect->mX);
-    if (mPosFormulas[1].mCode != 0) rect->mY = ParseFormula::Calculate(mPosFormulas[1].mCode, rect->mY);
-    if (mPosFormulas[2].mCode != 0) rect->mWidth = ParseFormula::Calculate(mPosFormulas[2].mCode, rect->mWidth);
-    if (mPosFormulas[3].mCode != 0) rect->mHeight = ParseFormula::Calculate(mPosFormulas[3].mCode, rect->mHeight);
-    if (mPosFormulas[4].mCode != 0) rect->mZ = ParseFormula::Calculate(mPosFormulas[4].mCode, rect->mZ);
+    if (mPosFormulas[0].mCode != 0) rect->mX = ParseByteCode::Calculate(mPosFormulas[0].mCode, rect->mX);
+    if (mPosFormulas[1].mCode != 0) rect->mY = ParseByteCode::Calculate(mPosFormulas[1].mCode, rect->mY);
+    if (mPosFormulas[2].mCode != 0) rect->mWidth = ParseByteCode::Calculate(mPosFormulas[2].mCode, rect->mWidth);
+    if (mPosFormulas[3].mCode != 0) rect->mHeight = ParseByteCode::Calculate(mPosFormulas[3].mCode, rect->mHeight);
+    if (mPosFormulas[4].mCode != 0) rect->mZ = ParseByteCode::Calculate(mPosFormulas[4].mCode, rect->mZ);
     if (mColorFormulas[0].mCode != 0) {
-        color->a = ParseFormula::Calculate(mColorFormulas[0].mCode, color->a) / 255.0f;
+        color->a = ParseByteCode::Calculate(mColorFormulas[0].mCode, color->a) / 255.0f;
     } else {
         color->a = color->a / 255.0f;
     }
     if (mColorFormulas[1].mCode != 0) {
-        color->r = ParseFormula::Calculate(mColorFormulas[1].mCode, color->r) / 255.0f;
+        color->r = ParseByteCode::Calculate(mColorFormulas[1].mCode, color->r) / 255.0f;
     } else {
         color->r = color->r / 255.0f;
     }
     if (mColorFormulas[2].mCode != 0) {
-        color->g = ParseFormula::Calculate(mColorFormulas[2].mCode, color->g) / 255.0f;
+        color->g = ParseByteCode::Calculate(mColorFormulas[2].mCode, color->g) / 255.0f;
     } else {
         color->g = color->g / 255.0f;
     }
     if (mColorFormulas[3].mCode != 0) {
-        color->b = ParseFormula::Calculate(mColorFormulas[3].mCode, color->b) / 255.0f;
+        color->b = ParseByteCode::Calculate(mColorFormulas[3].mCode, color->b) / 255.0f;
     } else {
         color->b = color->b / 255.0f;
     }
-    if (mRotateFormula.mCode != 0) param->mRotate = ParseFormula::Calculate(mRotateFormula.mCode, param->mRotate);
+    if (mRotateFormula.mCode != 0) param->mRotate = ParseByteCode::Calculate(mRotateFormula.mCode, param->mRotate);
     if (mParent != 0) rect->mZ = rect->mZ + parentRect.mZ;
 }
 

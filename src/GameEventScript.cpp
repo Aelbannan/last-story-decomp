@@ -1805,7 +1805,7 @@ void GameEventScript::StartBoxPages() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventBox>& boxes = mScene->GetEventBoxList();
-    GameUI::ButtonHelp help;
+    GameUI::IconInfo help;
     for (unsigned int i = 0; i < boxes.size(); i++) {
         bool end = false;
         const gs::EventBox& place = boxes[i];
@@ -1922,7 +1922,7 @@ void GameEventScript::StartSpherePages() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere = GetEventSphere(player);
     const atn::SimpleArray<gs::EventSphere>& spheres = mScene->GetEventSphereList();
-    GameUI::ButtonHelp help;
+    GameUI::IconInfo help;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         bool end = false;
         const gs::EventSphere& place = spheres[i];
@@ -3715,7 +3715,7 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
                 }
                 mComWork0 = 0;
                 Event::Sequence* sequence = Event::Manager::s_Instance->GetCurrentSequence();
-                if (wait && sequence != 0 && sequence->mCEvent == 1 && player != 0) {
+                if (wait && sequence != 0 && sequence->mFlag.mCEvent == 1 && player != 0) {
                     player->SetFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
                     mComWork0 = 1;
                 }
@@ -3758,7 +3758,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
         }
         mComWork0 = 0;
         Event::Sequence* sequence = Event::Manager::s_Instance->GetCurrentSequence();
-        if (sequence != 0 && sequence->mCEvent == 1 && player != 0) {
+        if (sequence != 0 && sequence->mFlag.mCEvent == 1 && player != 0) {
             player->SetFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
             mComWork0 = 1;
         }
@@ -4288,7 +4288,7 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::Command* com
             }
         } else {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, com->mType == 3 ? 13 : 12);
+                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, com->mType == 3 ? 13 : 12);
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 atn::SE::Play(sSeNames[8], 1.0f, 0, -1);
@@ -6860,7 +6860,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
     mTriggerType = type;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 playerDirection = player->GetDirection();
-    GameUI::ButtonHelp help;
+    GameUI::IconInfo help;
     if (mLookedPageId <= 0) {
         // The characters that the camera points at; the nearest one counts.
         atn::static_vector<LookPage, 8> pages;

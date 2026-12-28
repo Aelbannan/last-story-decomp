@@ -73,11 +73,11 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     if (IsMagicCircle(mSkill) || IsRecoverCircle(mSkill)) {
         mChangedSkill.mEffect.mDuration = mSkill->mEffect.mDuration;
         for (int i = 0; i < 4; i++) {
-            int v = mChangedSkill.mParamRates[i];
+            int v = mChangedSkill.mStatusChange.mRates[i];
             if (v > 0) {
-                mChangedSkill.mParamRates[i] = -MIN(v, 5);
+                mChangedSkill.mStatusChange.mRates[i] = -MIN(v, 5);
             } else {
-                mChangedSkill.mParamRates[i] = -MAX(v, -5);
+                mChangedSkill.mStatusChange.mRates[i] = -MAX(v, -5);
             }
         }
         if (mChangedSkill.mType == db::Skill::TYPE_RECOVER_CIRCLE) {

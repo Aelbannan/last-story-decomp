@@ -70,12 +70,12 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
         mCondition.mTime = atoi(value + 1);
     }
 
-    memset(mParamRates, 0, sizeof(mParamRates));
+    memset(mStatusChange.mRates, 0, sizeof(mStatusChange.mRates));
     cell = csv.GetNextCell();
     tokens.assign(cell, boost::char_separator<char>(":"));
     count = 0;
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 4; it++) {
-        mParamRates[count] = atoi(it->c_str());
+        mStatusChange.mRates[count] = atoi(it->c_str());
         count++;
     }
 
@@ -85,7 +85,7 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); it++) {
     }
 
-    mHate = atoi(csv.GetNextCell());
+    mHate.mValue = atoi(csv.GetNextCell());
     csv.GetNextCell();
     csv.GetNextCell();
     csv.GetNextCell();
@@ -101,7 +101,7 @@ SkillBase::SkillBase() {
     mSuccessRate = 100;
     mId = 0;
     mUsePlace = 0;
-    mHate = 0;
+    mHate.mValue = 0;
     mFlags = 0;
     mEffectId = 0;
     mDoping.mKind = Doping::KIND_NONE;
@@ -133,7 +133,7 @@ SkillBase::SkillBase() {
     memset(mAttributes, 0, sizeof(mAttributes));
     mCondition.mFlags = 0;
     mCondition.mTime = 0;
-    memset(mParamRates, 0, sizeof(mParamRates));
+    memset(mStatusChange.mRates, 0, sizeof(mStatusChange.mRates));
     mName = 0;
     mHelp = 0;
 }

@@ -146,7 +146,7 @@ void Em209SmallGolem::Execute() {
             StartRevive(0);
         } else if (distance < 50.0f && player->IsNormalMode(0) && player->GetCtrlMode() != CONTROL_MODE_PROGRAM) {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, 20);
+                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, 20);
             }
             if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_INTERACT)) {
                 StartRevive(player);

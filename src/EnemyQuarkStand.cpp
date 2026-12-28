@@ -1239,7 +1239,7 @@ void EnemyQuarkStand::UpdateBattleEnd() {
             }
             if (isEnabled) {
                 if (GameUI::instance_ != 0) {
-                    GameUI::ButtonHelp help(6, 17);
+                    GameUI::IconInfo help(6, 17);
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }

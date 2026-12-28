@@ -47,17 +47,18 @@ public:
     enum { EVENT_ICON_CLOSED = 0, EVENT_ICON_OPENING = 1, EVENT_ICON_OPEN = 2, EVENT_ICON_CLOSING = 3 };
     // Values of mTownState: the pictures of the town. Names descriptive, from what each value does.
     enum { TOWN_CLOSED = 0, TOWN_OPENING = 1, TOWN_OPEN = 2, TOWN_CLOSING = 3 };
-    // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is descriptive.
-    struct ButtonHelp {
+    // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is in
+    // LastWorld_tools.rso, whose debug symbols have it between the types of mHate and mSlashTargets.
+    struct IconInfo {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
-        ButtonHelp()
+        IconInfo()
             : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {}
-        ButtonHelp(int action, int gimmickAction)
+        IconInfo(int action, int gimmickAction)
             : mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {
             mAction = action;
             mGimmickAction = gimmickAction;
         }
-        explicit ButtonHelp(int action)  // inlined in 0x800E4278
+        explicit IconInfo(int action)    // inlined in 0x800E4278
             : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0),
               mReactionIndex(0) {}
 
@@ -132,13 +133,17 @@ public:
 
     // RSO, sizeof 0x08.
     struct OneshotParam {
-        int mType;          // +0x00, index in IconInfo::mAnim
+        // Names of the texts "ID_ONESHOT_..." of common_text_xx.u16, which the icons show.
+        enum { TYPE_MAGICSTART = 0, TYPE_SPELLBREAK = 1, TYPE_SHOOT = 2, TYPE_HELP = 3, TYPE_DEFEAT = 4 };
+
+        int mType;          // +0x00, index in OneshotData::mAnim
         CharaTask* mChara;  // +0x04
     };
 
-    // Icon next to a character of the own side. RSO, sizeof 0x20.
-    struct IconInfo {
-        IconInfo() : mMagStart(0), mDefault(0), mCurrent(-1) {}
+    // Icon next to a character of the own side, sizeof 0x20. The name is in LastWorld_tools.rso, whose debug symbols
+    // have it between the types of mOneshotParams and mEnemyHealPopups.
+    struct OneshotData {
+        OneshotData() : mMagStart(0), mDefault(0), mCurrent(-1) {}
 
         atn::D2A_TaskInstance* mAnim[5];   // +0x00, one of the next two or an own one
         atn::D2A_TaskInstance* mMagStart;  // +0x14
@@ -366,7 +371,8 @@ public:
     static void SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index);
     // 0x803E2110, name descriptive, plays an icon next to a character
     void PlayOneshotIcon(int type, CharaTask* chara);
-    void PlaySpellBreakIcon(CharaTask* chara) { PlayOneshotIcon(1, chara); }  // 0x80151204, name descriptive
+    // 0x80151204, name descriptive
+    void PlaySpellBreakIcon(CharaTask* chara) { PlayOneshotIcon(OneshotParam::TYPE_SPELLBREAK, chara); }
     // 0x803E2410, name descriptive, count down of the skill or the condition of a character
     void DrawSkillCount(CharaTask* chara);
     // 0x803E2A30, name descriptive, draws them
@@ -378,7 +384,7 @@ public:
     // 0x803E3384, name descriptive, the action is carried out: the help shines up and is cleared
     void ClearButtonHelp();
     // 0x803E3468, name descriptive: writes a button help.
-    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction);
+    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* help, int isReaction);
     // 0x803E3BE8, name descriptive, opens the window for texts
     void OpenMessage(const GameMessage* message, int time, float priority);
     void AddAccessPoint(const AccessPoint& point);                     // 0x803E3C78, name descriptive, adds a mark
@@ -441,7 +447,7 @@ public:
     void AddEnemyHeal(CharaTask* chara, int value);
     bool HasEnemyHeal(const CharaTask* chara) const;                   // 0x803E6C88, name descriptive, is there one
 
-    // Index in mReplay, layouts of the view of the battlefield. The names follow the files.
+    // Index in ReplayAnime::mAnimes, layouts of the view of the battlefield. The names follow the files.
     enum {
         REPLAY_OPEN,
         REPLAY_WAIT,
@@ -454,6 +460,10 @@ public:
         REPLAY_REMAIN_LIST,  // and the next three
         REPLAY_MAX = 12
     };
+    // The name is in LastWorld_tools.rso, whose debug symbols have it directly before AccessPointAnime.
+    struct ReplayAnime {
+        atn::D2A_Task* mAnimes[REPLAY_MAX];  // +0x00, one array: 0x8036AB18 and 0x803731E8 loop over parts of it
+    };
 
     static GameUI* instance_;  // 0x8087F490
 
@@ -463,7 +473,7 @@ public:
     PlayerInfo mFriends[6];                                   // +0x00B0
     atn::static_vector<PlayerInfo*, 6> mSortedFriends;        // +0x02F0, sorted
     std::vector<OneshotParam> mOneshotParams;                 // +0x030C
-    IconInfo mIconInfos[6];                                   // +0x0318
+    OneshotData mOneshotDatas[6];                             // +0x0318
     atn::D2A_Task* mBossFrame;                                // +0x03D8
     atn::D2A_TaskInstance* mBossHp[4];                        // +0x03DC
     atn::D2A_Task* mHpHeal;                                   // +0x03EC
@@ -486,18 +496,18 @@ public:
     atn::D2A_Task* mButtonROpen;                              // +0x073C
     atn::D2A_Task* mButtonRClose;                             // +0x0740
     atn::D2A_Task* mButtonArrow;                              // +0x0744
-    ButtonHelp mLastButtonRHelp;                              // +0x0748, mButtonRHelp of the last frame
-    ButtonHelp mButtonRHelp;                                  // +0x0764, drawn with
+    IconInfo mLastButtonRHelp;                                // +0x0748, mButtonRHelp of the last frame
+    IconInfo mButtonRHelp;                                    // +0x0764, drawn with
                                                               // mButtonROpen (ui file of the R button)
-    ButtonHelp mButtonRCloseHelp;                             // +0x0780, the help that disappears, drawn with
+    IconInfo mButtonRCloseHelp;                               // +0x0780, the help that disappears, drawn with
                                                               // mButtonRClose
-    ButtonHelp mReactionShineHelp;                            // +0x079C, drawn with mReactionShine
+    IconInfo mReactionShineHelp;                              // +0x079C, drawn with mReactionShine
     atn::D2A_Task* mButtonLOpen;                              // +0x07B8
     atn::D2A_Task* mButtonLClose;                             // +0x07BC
-    ButtonHelp mButtonLHelp;                                  // +0x07C0, drawn with mButtonLOpen
-    ButtonHelp mButtonLCloseHelp;                             // +0x07DC, the help that disappears, drawn with
+    IconInfo mButtonLHelp;                                    // +0x07C0, drawn with mButtonLOpen
+    IconInfo mButtonLCloseHelp;                               // +0x07DC, the help that disappears, drawn with
                                                               // mButtonLClose
-    ButtonHelp mLastButtonLHelp;                              // +0x07F8, mButtonLHelp of the last frame
+    IconInfo mLastButtonLHelp;                                // +0x07F8, mButtonLHelp of the last frame
     atn::D2A_Task* mReactionOpen[2];                          // +0x0814
     atn::D2A_Task* mReactionLoop[2];                          // +0x081C
     atn::D2A_Task* mReactionShine[2];                         // +0x0824
@@ -524,8 +534,7 @@ public:
     atn::D2A_TaskInstance* mMagicPoint[10];                   // +0x0A90
     atn::D2A_TaskInstanceLittle* mMagicSpeed[10];                           // +0x0AB8
     atn::D2A_TaskInstanceLittle* mMagicPointGiga[10];                       // +0x0AE0
-    atn::D2A_Task* mReplay[REPLAY_MAX];                       // +0x0B08, one array: 0x8036AB18
-                                                              // and 0x803731E8 loop over parts of it
+    ReplayAnime mReplay;                                      // +0x0B08
     AccessPointAnime mAccessPointAnimes[8];                   // +0x0B38
     atn::static_vector<AccessPoint, 8> mAccessPoints;         // +0x0C38, cleared before the event scripts add theirs
                                                               // (0x80398F98)

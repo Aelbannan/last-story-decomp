@@ -1,6 +1,6 @@
 #pragma once
-#ifndef ATN_FRAMEALLOCATOR_H
-#define ATN_FRAMEALLOCATOR_H
+#ifndef ATN_COMMANDBUFFER_H
+#define ATN_COMMANDBUFFER_H
 
 #include "atn/MemoryManager.h"
 
@@ -9,11 +9,12 @@
 namespace atn {
 
 // One block of memory that is filled from the front during a frame and emptied at once. RenderManager has one at
-// +0x0F0 and DrawHelper one at +0x004; all of it is inlined there, so that the names are descriptive.
-class FrameAllocator {
+// +0x0F0 and DrawHelper one at +0x004. The name is in LastWorld_tools.rso, whose debug symbols have it as the first new
+// type of DrawHelper; all functions are inlined and their names are descriptive.
+class CommandBuffer {
 public:
-    FrameAllocator() : mBuffer(0), mSize(0), mUsed(0) {}
-    ~FrameAllocator() { Destroy(); }
+    CommandBuffer() : mBuffer(0), mSize(0), mUsed(0) {}
+    ~CommandBuffer() { Destroy(); }
 
     void Destroy() {  // 0x8005DE30
         if (mBuffer != 0) {
@@ -71,4 +72,4 @@ private:
 
 }  // namespace atn
 
-#endif  // ATN_FRAMEALLOCATOR_H
+#endif  // ATN_COMMANDBUFFER_H

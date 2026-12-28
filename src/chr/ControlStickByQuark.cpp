@@ -159,7 +159,7 @@ int ControlThrust::Execute() {
     atn::Vector3 rotation(mOwner->GetRotation());
     if (mRewinding != 0) {
         if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsLiving() && GameUI::instance_ != 0) {
-            GameUI::ButtonHelp help(6, 0x10);
+            GameUI::IconInfo help(6, 0x10);
             help.mReactionIndex = 1;
             GameUI::instance_->mButtonRHelp = help;
         }
@@ -191,7 +191,7 @@ int ControlThrust::Execute() {
         if (repeat) {
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f && repeat &&
                 GameUI::instance_ != 0) {
-                GameUI::ButtonHelp help(6, 0x10);
+                GameUI::IconInfo help(6, 0x10);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }

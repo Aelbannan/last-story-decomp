@@ -161,7 +161,7 @@ GameUI::GameUI(atn::Task* parent)
       mOnCursorShadow(85.0f / 255.0f, 112.0f / 255.0f, 206.0f / 255.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 5; j++) {
-            mIconInfos[i].mAnim[j] = 0;
+            mOneshotDatas[i].mAnim[j] = 0;
         }
     }
     mOneshotParams.clear();
@@ -245,16 +245,16 @@ GameUI::GameUI(atn::Task* parent)
     mRotateRing = 0;
     mIsRotateRingShown = 0;
     mRotateRingSize = 64.0f;
-    mReplay[REPLAY_OPEN] = 0;
-    mReplay[REPLAY_WAIT] = 0;
-    mReplay[REPLAY_SHAKE_OPEN] = 0;
-    mReplay[REPLAY_SHAKE_WAIT] = 0;
-    mReplay[REPLAY_ON] = 0;
-    mReplay[REPLAY_LOOP] = 0;
-    mReplay[REPLAY_LOOP_OPEN] = 0;
-    mReplay[REPLAY_REMAIN] = 0;
+    mReplay.mAnimes[REPLAY_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_WAIT] = 0;
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT] = 0;
+    mReplay.mAnimes[REPLAY_ON] = 0;
+    mReplay.mAnimes[REPLAY_LOOP] = 0;
+    mReplay.mAnimes[REPLAY_LOOP_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_REMAIN] = 0;
     for (int i = 0; i < 4; i++) {
-        mReplay[REPLAY_REMAIN_LIST + i] = 0;
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i] = 0;
     }
     for (int i = 0; i < 8; i++) {
         mAccessPointAnimes[i].mOpen = 0;
@@ -462,19 +462,19 @@ void GameUI::LoadCommonLayouts() {
         mFriends[i].mHeal->SetTaskPause(1);
         mFriends[i].mLvup = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_lvup.d2a");
         mFriends[i].mLvup->SetTaskPause(1);
-        mIconInfos[i].mMagStart = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/ui_friend_icon_mag_start.d2a");
-        mIconInfos[i].mMagStart->SetTaskPause(0);
-        mIconInfos[i].mDefault = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/ui_friend_icon_default.d2a");
-        mIconInfos[i].mDefault->SetTaskPause(0);
+        mOneshotDatas[i].mMagStart = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/ui_friend_icon_mag_start.d2a");
+        mOneshotDatas[i].mMagStart->SetTaskPause(0);
+        mOneshotDatas[i].mDefault = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/ui_friend_icon_default.d2a");
+        mOneshotDatas[i].mDefault->SetTaskPause(0);
         for (int j = 0; j < 5; j++) {
             if (j == 0) {
-                mIconInfos[i].mAnim[j] = mIconInfos[i].mMagStart;
+                mOneshotDatas[i].mAnim[j] = mOneshotDatas[i].mMagStart;
             } else if (j == 1) {
-                mIconInfos[i].mAnim[j] =
+                mOneshotDatas[i].mAnim[j] =
                     atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_icon_mag_broken.d2a");
-                mIconInfos[i].mAnim[j]->SetTaskPause(1);
+                mOneshotDatas[i].mAnim[j]->SetTaskPause(1);
             } else {
-                mIconInfos[i].mAnim[j] = mIconInfos[i].mDefault;
+                mOneshotDatas[i].mAnim[j] = mOneshotDatas[i].mDefault;
             }
         }
     }
@@ -647,25 +647,25 @@ void GameUI::LoadBattleLayouts() {
         mPointWallSlashes[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_point_slash.d2a");
         mPointWallSlashes[i]->SetTaskPause(1);
     }
-    mReplay[REPLAY_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_open.d2a", 0);
-    mReplay[REPLAY_OPEN]->SetTaskPause(1);
-    mReplay[REPLAY_WAIT] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_wait.d2a", 0);
-    mReplay[REPLAY_WAIT]->SetTaskPause(1);
-    mReplay[REPLAY_SHAKE_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_shake_open.d2a", 0);
-    mReplay[REPLAY_SHAKE_OPEN]->SetTaskPause(1);
-    mReplay[REPLAY_SHAKE_WAIT] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_shake_wait.d2a", 0);
-    mReplay[REPLAY_SHAKE_WAIT]->SetTaskPause(1);
-    mReplay[REPLAY_ON] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_on.d2a", 0);
-    mReplay[REPLAY_ON]->SetTaskPause(1);
-    mReplay[REPLAY_LOOP] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_loop.d2a", 0);
-    mReplay[REPLAY_LOOP]->SetTaskPause(1);
-    mReplay[REPLAY_LOOP_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_loop_open.d2a", 0);
-    mReplay[REPLAY_LOOP_OPEN]->SetTaskPause(1);
-    mReplay[REPLAY_REMAIN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_remain.d2a", 0);
-    mReplay[REPLAY_REMAIN]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_open.d2a", 0);
+    mReplay.mAnimes[REPLAY_OPEN]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_WAIT] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_wait.d2a", 0);
+    mReplay.mAnimes[REPLAY_WAIT]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_shake_open.d2a", 0);
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_shake_wait.d2a", 0);
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_ON] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_on.d2a", 0);
+    mReplay.mAnimes[REPLAY_ON]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_LOOP] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_loop.d2a", 0);
+    mReplay.mAnimes[REPLAY_LOOP]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_LOOP_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_loop_open.d2a", 0);
+    mReplay.mAnimes[REPLAY_LOOP_OPEN]->SetTaskPause(1);
+    mReplay.mAnimes[REPLAY_REMAIN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_remain.d2a", 0);
+    mReplay.mAnimes[REPLAY_REMAIN]->SetTaskPause(1);
     for (int i = 0; i < 4; i++) {
-        mReplay[REPLAY_REMAIN_LIST + i] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_remain_list.d2a", 0);
-        mReplay[REPLAY_REMAIN_LIST + i]->SetTaskPause(1);
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_remain_list.d2a", 0);
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->SetTaskPause(1);
     }
     mResultLvUp = atn::D2A_Task::SetTask(this, "data/d2anime/ui_result_LvUPchara_op_xx.d2a", 0);
     mResultLvUp->SetTaskPause(1);
@@ -772,25 +772,25 @@ void GameUI::ReleaseBattleLayouts() {
         mPointWallSlashes[i]->DeleteTask();
         mPointWallSlashes[i] = 0;
     }
-    mReplay[REPLAY_OPEN]->DeleteTask();
-    mReplay[REPLAY_OPEN] = 0;
-    mReplay[REPLAY_WAIT]->DeleteTask();
-    mReplay[REPLAY_WAIT] = 0;
-    mReplay[REPLAY_SHAKE_OPEN]->DeleteTask();
-    mReplay[REPLAY_SHAKE_OPEN] = 0;
-    mReplay[REPLAY_SHAKE_WAIT]->DeleteTask();
-    mReplay[REPLAY_SHAKE_WAIT] = 0;
-    mReplay[REPLAY_ON]->DeleteTask();
-    mReplay[REPLAY_ON] = 0;
-    mReplay[REPLAY_LOOP]->DeleteTask();
-    mReplay[REPLAY_LOOP] = 0;
-    mReplay[REPLAY_LOOP_OPEN]->DeleteTask();
-    mReplay[REPLAY_LOOP_OPEN] = 0;
-    mReplay[REPLAY_REMAIN]->DeleteTask();
-    mReplay[REPLAY_REMAIN] = 0;
+    mReplay.mAnimes[REPLAY_OPEN]->DeleteTask();
+    mReplay.mAnimes[REPLAY_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_WAIT]->DeleteTask();
+    mReplay.mAnimes[REPLAY_WAIT] = 0;
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN]->DeleteTask();
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT]->DeleteTask();
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT] = 0;
+    mReplay.mAnimes[REPLAY_ON]->DeleteTask();
+    mReplay.mAnimes[REPLAY_ON] = 0;
+    mReplay.mAnimes[REPLAY_LOOP]->DeleteTask();
+    mReplay.mAnimes[REPLAY_LOOP] = 0;
+    mReplay.mAnimes[REPLAY_LOOP_OPEN]->DeleteTask();
+    mReplay.mAnimes[REPLAY_LOOP_OPEN] = 0;
+    mReplay.mAnimes[REPLAY_REMAIN]->DeleteTask();
+    mReplay.mAnimes[REPLAY_REMAIN] = 0;
     for (int i = 0; i < 4; i++) {
-        mReplay[REPLAY_REMAIN_LIST + i]->DeleteTask();
-        mReplay[REPLAY_REMAIN_LIST + i] = 0;
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->DeleteTask();
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i] = 0;
     }
     mResultLvUp->DeleteTask();
     mResultLvUp = 0;
@@ -916,19 +916,19 @@ void GameUI::StopCommonLayouts() {
         mFriends[i].mLvup->SetTimerEnd();
         mFriends[i].mLvup->FreezeTask();
         for (int j = 0; j < 5; j++) {
-            mIconInfos[i].mAnim[j]->SetTaskPause(0);
-            mIconInfos[i].mAnim[j]->SetLoop(0);
-            mIconInfos[i].mAnim[j]->SetTimerEnd();
-            mIconInfos[i].mAnim[j]->FreezeTask();
+            mOneshotDatas[i].mAnim[j]->SetTaskPause(0);
+            mOneshotDatas[i].mAnim[j]->SetLoop(0);
+            mOneshotDatas[i].mAnim[j]->SetTimerEnd();
+            mOneshotDatas[i].mAnim[j]->FreezeTask();
         }
-        mIconInfos[i].mMagStart->SetTaskPause(0);
-        mIconInfos[i].mMagStart->SetLoop(0);
-        mIconInfos[i].mMagStart->SetTimerEnd();
-        mIconInfos[i].mMagStart->FreezeTask();
-        mIconInfos[i].mDefault->SetTaskPause(0);
-        mIconInfos[i].mDefault->SetLoop(0);
-        mIconInfos[i].mDefault->SetTimerEnd();
-        mIconInfos[i].mDefault->FreezeTask();
+        mOneshotDatas[i].mMagStart->SetTaskPause(0);
+        mOneshotDatas[i].mMagStart->SetLoop(0);
+        mOneshotDatas[i].mMagStart->SetTimerEnd();
+        mOneshotDatas[i].mMagStart->FreezeTask();
+        mOneshotDatas[i].mDefault->SetTaskPause(0);
+        mOneshotDatas[i].mDefault->SetLoop(0);
+        mOneshotDatas[i].mDefault->SetTimerEnd();
+        mOneshotDatas[i].mDefault->FreezeTask();
     }
     mHpHeal->SetTaskPause(0);
     mHpHeal->SetLoop(0);
@@ -1137,31 +1137,31 @@ void GameUI::StopBattleLayouts() {
         mPointWallSlashes[i]->SetLoop(0);
         mPointWallSlashes[i]->FreezeTask();
     }
-    mReplay[REPLAY_OPEN]->SetTaskPause(0);
-    mReplay[REPLAY_OPEN]->FreezeTask();
-    mReplay[REPLAY_OPEN]->SetLoop(0);
-    mReplay[REPLAY_WAIT]->SetTaskPause(0);
-    mReplay[REPLAY_WAIT]->FreezeTask();
-    mReplay[REPLAY_SHAKE_OPEN]->SetTaskPause(0);
-    mReplay[REPLAY_SHAKE_OPEN]->FreezeTask();
-    mReplay[REPLAY_SHAKE_OPEN]->SetLoop(0);
-    mReplay[REPLAY_SHAKE_WAIT]->SetTaskPause(0);
-    mReplay[REPLAY_SHAKE_WAIT]->FreezeTask();
-    mReplay[REPLAY_ON]->SetTaskPause(0);
-    mReplay[REPLAY_ON]->FreezeTask();
-    mReplay[REPLAY_ON]->SetLoop(0);
-    mReplay[REPLAY_LOOP]->SetTaskPause(0);
-    mReplay[REPLAY_LOOP]->FreezeTask();
-    mReplay[REPLAY_LOOP_OPEN]->SetTaskPause(0);
-    mReplay[REPLAY_LOOP_OPEN]->FreezeTask();
-    mReplay[REPLAY_LOOP_OPEN]->SetLoop(0);
-    mReplay[REPLAY_REMAIN]->SetTaskPause(0);
-    mReplay[REPLAY_REMAIN]->FreezeTask();
-    mReplay[REPLAY_REMAIN]->SetLoop(0);
+    mReplay.mAnimes[REPLAY_OPEN]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_OPEN]->FreezeTask();
+    mReplay.mAnimes[REPLAY_OPEN]->SetLoop(0);
+    mReplay.mAnimes[REPLAY_WAIT]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_WAIT]->FreezeTask();
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN]->FreezeTask();
+    mReplay.mAnimes[REPLAY_SHAKE_OPEN]->SetLoop(0);
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_SHAKE_WAIT]->FreezeTask();
+    mReplay.mAnimes[REPLAY_ON]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_ON]->FreezeTask();
+    mReplay.mAnimes[REPLAY_ON]->SetLoop(0);
+    mReplay.mAnimes[REPLAY_LOOP]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_LOOP]->FreezeTask();
+    mReplay.mAnimes[REPLAY_LOOP_OPEN]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_LOOP_OPEN]->FreezeTask();
+    mReplay.mAnimes[REPLAY_LOOP_OPEN]->SetLoop(0);
+    mReplay.mAnimes[REPLAY_REMAIN]->SetTaskPause(0);
+    mReplay.mAnimes[REPLAY_REMAIN]->FreezeTask();
+    mReplay.mAnimes[REPLAY_REMAIN]->SetLoop(0);
     for (int i = 0; i < 4; i++) {
-        mReplay[REPLAY_REMAIN_LIST + i]->SetTaskPause(0);
-        mReplay[REPLAY_REMAIN_LIST + i]->FreezeTask();
-        mReplay[REPLAY_REMAIN_LIST + i]->SetLoop(0);
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->SetTaskPause(0);
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->FreezeTask();
+        mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->SetLoop(0);
     }
     mResultLvUp->SetTaskPause(0);
     mResultLvUp->FreezeTask();
@@ -1285,7 +1285,7 @@ void GameUI::UpdateScreen() {
         mFriends[i].mHeal->FreezeTask();
         mFriends[i].mLvup->FreezeTask();
         for (int j = 0; j < 5; j++) {
-            mIconInfos[i].mAnim[j]->FreezeTask();
+            mOneshotDatas[i].mAnim[j]->FreezeTask();
         }
     }
     for (int i = 0; i < 8; i++) {
@@ -1612,7 +1612,7 @@ void GameUI::UpdateScreen() {
                 player->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_UP) {
                 chr::ControlWallUp* control = static_cast<chr::ControlWallUp*>(player->GetControl());
                 control->SetSlashTarget(0);
-                atn::Vector3 from = player->GetSkillPlace().mTarget;
+                atn::Vector3 from = player->GetProgramAction().mTarget;
                 atn::static_vector<std::pair<atn::Vector3, EnemyTask*>, 5> targets;
                 for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
                      enemy = enemy->GetNext()) {
@@ -1751,26 +1751,26 @@ void GameUI::UpdateScreen() {
                 SetPlayerInfo(chara, mSortedFriends[i], index);
                 if (MP::Manager2::Instance() != 0 &&
                     (MP::Manager2::Instance()->GetPlayStep() != 0 || !MP::Manager2::Instance()->IsPlaying())) {
-                    if (mIconInfos[index].mCurrent >= 0) {
-                        mIconInfos[index].mAnim[mIconInfos[index].mCurrent]->SetTimerEnd();
-                        mIconInfos[index].mCurrent = -1;
+                    if (mOneshotDatas[index].mCurrent >= 0) {
+                        mOneshotDatas[index].mAnim[mOneshotDatas[index].mCurrent]->SetTimerEnd();
+                        mOneshotDatas[index].mCurrent = -1;
                     }
                     continue;
                 }
-                if (chara->GetStatus()->IsDead() && mIconInfos[index].mCurrent >= 0) {
-                    if (!mIconInfos[index].mAnim[1]->IsFinished()) {
-                        mIconInfos[index].mAnim[1]->SetTimerEnd();
-                        mIconInfos[index].mCurrent = -1;
+                if (chara->GetStatus()->IsDead() && mOneshotDatas[index].mCurrent >= 0) {
+                    if (!mOneshotDatas[index].mAnim[1]->IsFinished()) {
+                        mOneshotDatas[index].mAnim[1]->SetTimerEnd();
+                        mOneshotDatas[index].mCurrent = -1;
                     }
-                    if (!mIconInfos[index].mAnim[0]->IsFinished()) {
-                        mIconInfos[index].mAnim[0]->SetTimerEnd();
-                        mIconInfos[index].mCurrent = -1;
+                    if (!mOneshotDatas[index].mAnim[0]->IsFinished()) {
+                        mOneshotDatas[index].mAnim[0]->SetTimerEnd();
+                        mOneshotDatas[index].mCurrent = -1;
                     }
                 }
                 if (Config::Order()->GetUI().mShowPlayerUI) {
-                    int current = mIconInfos[index].mCurrent;
+                    int current = mOneshotDatas[index].mCurrent;
                     if (current >= 0) {
-                        atn::D2A_TaskInstance* anim = mIconInfos[index].mAnim[current];
+                        atn::D2A_TaskInstance* anim = mOneshotDatas[index].mAnim[current];
                         anim->MeltTask();
                         anim->SetVariableFloat("line", (float)index);
                         if (current == 0) {
@@ -1792,23 +1792,23 @@ void GameUI::UpdateScreen() {
                             }
                         }
                         if (anim->IsFinished()) {
-                            mIconInfos[index].mCurrent = -1;
+                            mOneshotDatas[index].mCurrent = -1;
                         }
                     }
                     for (unsigned int j = 0; j < mOneshotParams.size(); j++) {
                         if (mOneshotParams[j].mChara == chara) {
                             int type = mOneshotParams[j].mType;
-                            mIconInfos[index].mCurrent = type;
-                            mIconInfos[index].mAnim[type]->ResetTimer();
-                            mIconInfos[index].mAnim[type]->SetVariableString(
+                            mOneshotDatas[index].mCurrent = type;
+                            mOneshotDatas[index].mAnim[type]->ResetTimer();
+                            mOneshotDatas[index].mAnim[type]->SetVariableString(
                                 "voiceMsg", GameTextList::GetInstance()->GetText(type + ID_ONESHOT_MAGICSTART));
-                            if (type == 1) {
+                            if (type == OneshotParam::TYPE_SPELLBREAK) {
                                 mSoundFlags |= 0x40;
                             }
                         }
                     }
                 } else {
-                    mIconInfos[index].mCurrent = -1;
+                    mOneshotDatas[index].mCurrent = -1;
                 }
                 if (info->mVisible) {
                     info->mSlideFrame = MIN(info->mSlideFrame + 1, 20);
@@ -3106,12 +3106,12 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
     mEventIconNewMapLoop->FreezeTask();
     if (!visible) {
         mOverlookWaitFrame = 1;
-        if (mReplay[REPLAY_REMAIN] != 0) {
-            mReplay[REPLAY_REMAIN]->FreezeTask();
-            mReplay[REPLAY_REMAIN]->SetTimer(0.0f);
+        if (mReplay.mAnimes[REPLAY_REMAIN] != 0) {
+            mReplay.mAnimes[REPLAY_REMAIN]->FreezeTask();
+            mReplay.mAnimes[REPLAY_REMAIN]->SetTimer(0.0f);
             for (int i = 0; i < 4; i++) {
-                mReplay[REPLAY_REMAIN_LIST + i]->FreezeTask();
-                mReplay[REPLAY_REMAIN_LIST + i]->SetTimer(0.0f);
+                mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->FreezeTask();
+                mReplay.mAnimes[REPLAY_REMAIN_LIST + i]->SetTimer(0.0f);
             }
         }
     } else {
@@ -3212,7 +3212,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                     TacView::GetInstance()->SetAreaTarget(0);
                 }
             }
-            if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.IsValid()) {
+            if (mReplay.mAnimes[REPLAY_REMAIN] != 0 && view->mTarget.IsValid()) {
                 isVisible = 1;
                 mEventIconAction = TacView::GetInstance()->GetEventIconAction();
                 if (mEventIconAction == 0) {
@@ -3854,12 +3854,12 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
             cursor = GameTask::Order()->GetCamera().mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->GetCamera().GetMode() == 7) {
-            cursor = player->GetSkillPlace().mTarget;
+            cursor = player->GetProgramAction().mTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->GetCamera().GetMode() == GameCamera::MODE_CHANT) {
             if (MP::Manager2::Instance() != 0 && player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                 player->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHARGE) {
-                cursor = player->GetSkillPlace().mTarget;
+                cursor = player->GetProgramAction().mTarget;
                 hasCursor = 1;
             }
         }
@@ -4107,10 +4107,10 @@ void GameUI::ClearPlayerInfo() {
 
 void GameUI::ClearIcons() {
     for (int i = 0; i < 6; i++) {
-        mIconInfos[i].mCurrent = -1;
+        mOneshotDatas[i].mCurrent = -1;
         for (int j = 0; j < 5; j++) {
-            if (&mIconInfos[i] != 0) {
-                mIconInfos[i].mAnim[j]->SetTimer(0.0f);
+            if (&mOneshotDatas[i] != 0) {
+                mOneshotDatas[i].mAnim[j]->SetTimer(0.0f);
             }
         }
     }
@@ -4730,7 +4730,7 @@ struct ActionIcon {
     atn::Vector4 mUv;  // +0x0C
 };
 
-// Index is ButtonHelp::mAction.
+// Index is IconInfo::mAction.
 static ActionIcon sActionIcons[] = {
     {0, 1, ID_ICON_COVER, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
     {0, 1, ID_ICON_COVER_CANCEL, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
@@ -4752,7 +4752,7 @@ static ActionIcon sActionIcons[] = {
     {0, 3, ID_ICON_OBJ_CHANCE, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
 };
 
-// Index is ButtonHelp::mGimmickAction, used when ButtonHelp::mAction is 6.
+// Index is IconInfo::mGimmickAction, used when IconInfo::mAction is 6.
 static ActionIcon sGimmickActionIcons[] = {
     {0, 0, ID_ICON_SUB_NONE, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
     {0, 6, ID_ICON_SUB_OPEN, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
@@ -4779,7 +4779,7 @@ static ActionIcon sGimmickActionIcons[] = {
     {0, 6, ID_ICON_COVERSLIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
-void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction) {
+void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* help, int isReaction) {
     if (Config::Order()->GetUI().mShowActionIcon == 0) {
         return;
     }

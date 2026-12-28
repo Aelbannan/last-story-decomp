@@ -426,7 +426,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     GetOn(player);
                 }
-                GameUI::ButtonHelp help;
+                GameUI::IconInfo help;
                 help.mHasPriority = 1;
                 help.mAction = 6;
                 help.mGimmickAction = 17;

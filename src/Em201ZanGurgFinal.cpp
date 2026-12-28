@@ -1676,7 +1676,7 @@ void Em201ZanGurgFinal::UpdateSword() {
         if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->GetPosition()).GetLengthXZ() < 20.0f &&
             player->IsNormalMode(0)) {
             if (GameUI::instance_ != 0) {
-                GameUI::ButtonHelp help(6, 14);
+                GameUI::IconInfo help(6, 14);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }

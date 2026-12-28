@@ -9,10 +9,13 @@
 
 class NpcTask;
 
-// One kind of people in the crowd of a scene, sizeof 0x20. The name and the members are descriptive.
-// The names of the members are descriptive, unless a comment says something else.
-struct CrowdType {
-    CrowdType()
+namespace gs {
+
+// One kind of people in the crowd of a scene, sizeof 0x20. The name is in LastWorld_tools.rso, whose debug symbols have
+// SimpleArray<gs::AiUnit> between the InteractionPointConnect and the ConstrainModel of the GameScene. The names of the
+// members are descriptive.
+struct AiUnit {
+    AiUnit()
         : mCharaId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mAreaID(0), mSceneMin(0), mSceneMax(0) {}
 
     int mCharaId;             // +0x00, the debug text calls it "Chara"
@@ -24,6 +27,8 @@ struct CrowdType {
     int mSceneMin;            // +0x18, first GameTask::mSceneNo that shows this kind, negative for always
     int mSceneMax;            // +0x1C, last one
 };
+
+}  // namespace gs
 
 // The people of the crowd that walk around; the CrowdManager turns the near ones into characters. Child of the
 // CrowdManager. sizeof 0x1640 (allocation in 0x801EB93C). Vtable 0x80782A18.
@@ -43,13 +48,13 @@ public:
         NpcTask* mNpc;            // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
     };
 
-    CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB9B0
+    CrowdSimulation(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types);  // 0x801EB9B0
     virtual ~CrowdSimulation();                                              // slot 0 0x801EBD80
     virtual bool Query();                                                    // slot 1 0x801EBE34
     virtual void Execute();                                                  // slot 2 0x801EBE38
     virtual void Draw();                                                     // slot 3 0x801EC154
 
-    static CrowdSimulation* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB93C
+    static CrowdSimulation* SetTask(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types);  // 0x801EB93C
 
     bool LoadFile(const char* name);  // removed by the linker, the name is descriptive
 
@@ -62,7 +67,7 @@ private:
     int mFileSize;                      // +0x48, size of the data in mFileData
     unsigned char mFileData[0x15E0];    // +0x4C, contents of the file
     atn::SimpleArray<Person> mPersons;  // +0x162C
-    atn::SimpleArray<CrowdType>* mTypes;  // +0x1634, owned by the scene
+    atn::SimpleArray<gs::AiUnit>* mTypes;  // +0x1634, owned by the scene
     atn::MindowsScopePtr mFolder;       // +0x1638
 };
 

@@ -14,8 +14,9 @@ namespace atn {
 class Task;
 
 // Settings that several sounds share. SoundManager has them for each player, category and scope and shows them in the
-// debug menu (0x800D1430), which has the names of the members. The class name is in LastWorld_tools.rso, assigned by
-// elimination; its PlayerParam, CategoryParam and ScopeParam are probably derived from it. sizeof 0x18.
+// debug menu (0x800D1430), which has the names of the members. The class name is in LastWorld_tools.rso, whose
+// debug symbols have PlayerParam, ParamBase, CategoryParam and ScopeParam one behind the other in SoundCore.
+// sizeof 0x18.
 class ParamBase {
 public:
     ParamBase() : mId(-1), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
@@ -30,6 +31,25 @@ public:
     float mPitch;   // +0x0C
     float mLpf;     // +0x10
     float mFxSend;  // +0x14: "FxSendA"
+};
+
+// The size of their records in the debug symbols leaves room for the base class only.
+class PlayerParam : public ParamBase {
+public:
+    PlayerParam() {}
+    explicit PlayerParam(int id) : ParamBase(id) {}
+};
+
+class CategoryParam : public ParamBase {
+public:
+    CategoryParam() {}
+    explicit CategoryParam(int id) : ParamBase(id) {}
+};
+
+class ScopeParam : public ParamBase {
+public:
+    ScopeParam() {}
+    explicit ScopeParam(int id) : ParamBase(id) {}
 };
 
 // Source of a 3D sound, sizeof 0x88. The names of the methods are descriptive: they are inlined in SoundCore.
@@ -59,14 +79,16 @@ struct Calc3dParam {
     float mDistance;    // +0x10
 };
 
-// Value that moves to another one within some frames, sizeof 0x20. The names are descriptive.
-class SoundFader {
+// Value that moves to another one within some frames, sizeof 0x20. The name is in LastWorld_tools.rso, whose debug
+// symbols have FadingParam<f> behind Calc3dParam. The names of the members are descriptive.
+template <typename T>
+class FadingParam {
 public:
-    explicit SoundFader(const float& value)
+    explicit FadingParam(const T& value)
         : mTime(0.0f), mDuration(0.0f), mSpeed(1.0f), mIsActive(false), mStart(value), mEnd(value), mValue(value),
           mDelta(mEnd - mStart) {}
 
-    void Start(float end, float duration) {
+    void Start(T end, float duration) {
         mTime = 0.0f;
         mDuration = duration;
         mSpeed = 1.0f;
@@ -117,12 +139,12 @@ public:
         }
     }
 
-    float GetValue() const { return mValue; }
+    T GetValue() const { return mValue; }
 
 private:
     void Interpolate() {
-        float offset = mTime / mDuration * (mEnd - mStart);
-        float value = mStart + offset;
+        T offset = mTime / mDuration * (mEnd - mStart);
+        T value = mStart + offset;
         mDelta = value - mValue;
         mValue = value;
     }
@@ -131,10 +153,10 @@ private:
     float mDuration;  // +0x04
     float mSpeed;     // +0x08: frames per update
     bool mIsActive;   // +0x0C
-    float mStart;     // +0x10
-    float mEnd;       // +0x14
-    float mValue;     // +0x18
-    float mDelta;     // +0x1C: change of the last update
+    T mStart;         // +0x10
+    T mEnd;           // +0x14
+    T mValue;         // +0x18
+    T mDelta;         // +0x1C: change of the last update
 };
 
 // One playing sound. The class name and the names of the methods without fn_ are in LastWorld_tools.rso.
@@ -213,9 +235,9 @@ public:
     unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
     int mPaused;                     // +0xA0
     int mRefCount;                   // +0xA4: number of handles
-    const ParamBase* mPlayerParam;   // +0xA8: of the player
-    const ParamBase* mCategoryParam;  // +0xAC: of the category
-    const ParamBase* mScopeParam;    // +0xB0: of the scope
+    const PlayerParam* mPlayerParam;  // +0xA8: of the player
+    const CategoryParam* mCategoryParam;  // +0xAC: of the category
+    const ScopeParam* mScopeParam;   // +0xB0: of the scope
     const void* mOwner;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC
@@ -226,9 +248,9 @@ public:
     int mStartOffset;                // +0xD0: in ms
     Calc3dParam m3dParam;            // +0xD4
     int mAllowSilent;                // +0xE8: set if the sound may start without being heard (0x800D0AB0)
-    SoundFader mPitchFader;          // +0xEC
-    SoundFader mLpfFader;            // +0x10C
-    SoundFader mFilterFader;         // +0x12C
+    FadingParam<float> mPitchFader;  // +0xEC
+    FadingParam<float> mLpfFader;    // +0x10C
+    FadingParam<float> mFilterFader;  // +0x12C
 };
 
 }  // namespace atn

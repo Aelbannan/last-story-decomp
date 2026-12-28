@@ -1537,7 +1537,7 @@ void GameTask::Execute() {
             bool end = false;
             mCamera.Update();
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, 13);
+                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, 13);
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 end = true;
@@ -1733,63 +1733,63 @@ void GameTask::Execute() {
 // The two functions below are inlined in GameTask::Draw; the names are descriptive.
 static void ResetBattleView(GameUI* ui) {
     for (int i = 0; i < 7; i++) {
-        ui->mReplay[i]->FreezeTask();
+        ui->mReplay.mAnimes[i]->FreezeTask();
     }
     for (int i = 0; i < 4; i++) {
-        ui->mReplay[i]->SetTimer(0.0f);
+        ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
 }
 
 static void UpdateBattleView(GameUI* ui) {
-    atn::D2A_Task* loopOpen = ui->mReplay[6];
-    if (!loopOpen->IsFreezeTask() && ui->mReplay[5]->IsFreezeTask() && loopOpen->IsFinished()) {
+    atn::D2A_Task* loopOpen = ui->mReplay.mAnimes[6];
+    if (!loopOpen->IsFreezeTask() && ui->mReplay.mAnimes[5]->IsFreezeTask() && loopOpen->IsFinished()) {
         loopOpen->FreezeTask();
-        ui->mReplay[5]->MeltTask();
+        ui->mReplay.mAnimes[5]->MeltTask();
     }
-    if (!ui->mReplay[4]->IsFreezeTask() && ui->mReplay[4]->IsFinished()) {
-        ui->mReplay[4]->FreezeTask();
+    if (!ui->mReplay.mAnimes[4]->IsFreezeTask() && ui->mReplay.mAnimes[4]->IsFinished()) {
+        ui->mReplay.mAnimes[4]->FreezeTask();
     }
 }
 
 static void StartBattleViewButton(GameUI* ui, int type) {
     atn::SE::Play(s_soundNames[5], 1.0f, 0, -1);
     if (type != 0) {
-        ui->mReplay[2]->MeltTask();
+        ui->mReplay.mAnimes[2]->MeltTask();
     } else {
-        ui->mReplay[0]->MeltTask();
+        ui->mReplay.mAnimes[0]->MeltTask();
     }
 }
 
 // Inlined; the name is descriptive. Shows the layouts 0 and 1, or 2 and 3 with the other setting of the buttons.
 inline void GameTask::DrawBattleViewButton(GameUI* ui, int type) {
     if ((mReplayReady != 0 && mReplayReadyTime > 0) || mBattleViewButtonTime > 0) {
-        if ((type == 0 && ui->mReplay[0]->IsFreezeTask() && ui->mReplay[1]->IsFreezeTask()) ||
-            (type != 0 && ui->mReplay[2]->IsFreezeTask() && ui->mReplay[3]->IsFreezeTask())) {
+        if ((type == 0 && ui->mReplay.mAnimes[0]->IsFreezeTask() && ui->mReplay.mAnimes[1]->IsFreezeTask()) ||
+            (type != 0 && ui->mReplay.mAnimes[2]->IsFreezeTask() && ui->mReplay.mAnimes[3]->IsFreezeTask())) {
             StartBattleViewButton(ui, type);
-        } else if ((type == 0 && !ui->mReplay[0]->IsFreezeTask() && ui->mReplay[1]->IsFreezeTask()) ||
-                   (type != 0 && !ui->mReplay[2]->IsFreezeTask() && ui->mReplay[3]->IsFreezeTask())) {
+        } else if ((type == 0 && !ui->mReplay.mAnimes[0]->IsFreezeTask() && ui->mReplay.mAnimes[1]->IsFreezeTask()) ||
+                   (type != 0 && !ui->mReplay.mAnimes[2]->IsFreezeTask() && ui->mReplay.mAnimes[3]->IsFreezeTask())) {
             if (type != 0) {
-                ui->mReplay[3]->FreezeTask();
-                if (ui->mReplay[2]->IsFinished()) {
-                    ui->mReplay[3]->MeltTask();
+                ui->mReplay.mAnimes[3]->FreezeTask();
+                if (ui->mReplay.mAnimes[2]->IsFinished()) {
+                    ui->mReplay.mAnimes[3]->MeltTask();
                 }
             } else {
-                ui->mReplay[1]->FreezeTask();
-                if (ui->mReplay[0]->IsFinished()) {
-                    ui->mReplay[1]->MeltTask();
+                ui->mReplay.mAnimes[1]->FreezeTask();
+                if (ui->mReplay.mAnimes[0]->IsFinished()) {
+                    ui->mReplay.mAnimes[1]->MeltTask();
                 }
             }
-        } else if ((type == 0 && !ui->mReplay[1]->IsFreezeTask()) ||
-                   (type != 0 && !ui->mReplay[3]->IsFreezeTask())) {
+        } else if ((type == 0 && !ui->mReplay.mAnimes[1]->IsFreezeTask()) ||
+                   (type != 0 && !ui->mReplay.mAnimes[3]->IsFreezeTask())) {
             if (type != 0) {
-                ui->mReplay[2]->FreezeTask();
+                ui->mReplay.mAnimes[2]->FreezeTask();
             } else {
-                ui->mReplay[0]->FreezeTask();
+                ui->mReplay.mAnimes[0]->FreezeTask();
             }
         }
     } else {
-        if ((type == 0 && (!ui->mReplay[0]->IsFreezeTask() || !ui->mReplay[1]->IsFreezeTask())) ||
-            (type != 0 && (!ui->mReplay[2]->IsFreezeTask() || !ui->mReplay[3]->IsFreezeTask()))) {
+        if ((type == 0 && (!ui->mReplay.mAnimes[0]->IsFreezeTask() || !ui->mReplay.mAnimes[1]->IsFreezeTask())) ||
+            (type != 0 && (!ui->mReplay.mAnimes[2]->IsFreezeTask() || !ui->mReplay.mAnimes[3]->IsFreezeTask()))) {
             atn::SE::Play(s_soundNames[6], 1.0f, 0, -1);
         }
         ResetBattleView(ui);
@@ -1940,7 +1940,7 @@ void GameTask::Draw() {
         UpdateBattleView(ui);
         mReplayBuffer->DrawFrame(-mReplayFrame);
         if (mActionCamera.mIsBirdView != 0 && mReplayFrame == 0) {
-            ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
+            ui->mReplay.mAnimes[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
             showIcon = true;
         }
         break;
@@ -1949,7 +1949,7 @@ void GameTask::Draw() {
         GameUI* ui = GameUI::instance_;
         UpdateBattleView(ui);
         if (mActionCamera.mIsBirdView != 0) {
-            ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
+            ui->mReplay.mAnimes[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
             showIcon = true;
             if (gTacView != 0 && gTacView->IsOpen() == 0) {
                 hide = true;
@@ -2298,10 +2298,10 @@ void GameTask::UpdateSpecialAttackCamera() {
                                 0.4f * (chara->GetPosition() - chara->GetAIData()->mTarget->GetPosition()).GetLength();
                         }
                     } else {
-                        mActionCamera.SetTargetPosition(chara->GetSkillPlace().mTarget);
+                        mActionCamera.SetTargetPosition(chara->GetProgramAction().mTarget);
                         if (data->mHitCamera.GetXsca() != 0) {
                             mActionCamera.mMinFrame =
-                                0.4f * (chara->GetPosition() - chara->GetSkillPlace().mTarget).GetLength();
+                                0.4f * (chara->GetPosition() - chara->GetProgramAction().mTarget).GetLength();
                         }
                     }
                     if (type == 1 || type == 5) {
@@ -3983,13 +3983,13 @@ void GameTask::SetActionCameraHit(CharaTask* chara, const atn::Vector3& position
 // Inlined in 0x803737C0 and 0x803743AC; the name is descriptive.
 static void EndBattleView(GameUI* ui) {
     for (int i = 0; i < 6; i++) {
-        ui->mReplay[i]->FreezeTask();
-        ui->mReplay[i]->SetTimer(0.0f);
+        ui->mReplay.mAnimes[i]->FreezeTask();
+        ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
-    ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 1.0f);
+    ui->mReplay.mAnimes[5]->mData.mVars.SetVariableFloat("iconOn", 1.0f);
     for (int i = 6; i < 12; i++) {
-        ui->mReplay[i]->FreezeTask();
-        ui->mReplay[i]->SetTimer(0.0f);
+        ui->mReplay.mAnimes[i]->FreezeTask();
+        ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
 }
 
@@ -4018,18 +4018,18 @@ void GameTask::StartReplay() {
     BattleTask::instance_->FreeBullets();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
-    ui->mReplay[0]->FreezeTask();
-    ui->mReplay[1]->FreezeTask();
-    ui->mReplay[2]->FreezeTask();
-    ui->mReplay[3]->FreezeTask();
-    ui->mReplay[4]->MeltTask();
-    ui->mReplay[4]->SetTimer(0.0f);
-    ui->mReplay[6]->MeltTask();
-    ui->mReplay[6]->SetTimer(0.0f);
-    ui->mReplay[5]->FreezeTask();
+    ui->mReplay.mAnimes[0]->FreezeTask();
+    ui->mReplay.mAnimes[1]->FreezeTask();
+    ui->mReplay.mAnimes[2]->FreezeTask();
+    ui->mReplay.mAnimes[3]->FreezeTask();
+    ui->mReplay.mAnimes[4]->MeltTask();
+    ui->mReplay.mAnimes[4]->SetTimer(0.0f);
+    ui->mReplay.mAnimes[6]->MeltTask();
+    ui->mReplay.mAnimes[6]->SetTimer(0.0f);
+    ui->mReplay.mAnimes[5]->FreezeTask();
     for (int i = 7; i < 12; i++) {
-        ui->mReplay[i]->FreezeTask();
-        ui->mReplay[i]->SetTimer(0.0f);
+        ui->mReplay.mAnimes[i]->FreezeTask();
+        ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->SetStopInfoUpdate(1);
@@ -4216,13 +4216,13 @@ void GameTask::OpenBattleView() {
     gmk::ItemSlot::FreezeLayouts();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
-    ui->mReplay[0]->FreezeTask();
-    ui->mReplay[1]->FreezeTask();
-    ui->mReplay[2]->FreezeTask();
-    ui->mReplay[3]->FreezeTask();
+    ui->mReplay.mAnimes[0]->FreezeTask();
+    ui->mReplay.mAnimes[1]->FreezeTask();
+    ui->mReplay.mAnimes[2]->FreezeTask();
+    ui->mReplay.mAnimes[3]->FreezeTask();
     for (int i = 7; i < 12; i++) {
-        ui->mReplay[i]->FreezeTask();
-        ui->mReplay[i]->SetTimer(0.0f);
+        ui->mReplay.mAnimes[i]->FreezeTask();
+        ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->KillKind(5);
@@ -4727,7 +4727,7 @@ bool GameTask::IsShootAreaEnabled() const {
 
 // 0x80376224
 bool GameTask::IsStrongWind() const {
-    return GetGlobalFlag(39) != 0;
+    return GetGlobalFlag(GLOBAL_FLAG_STRONG_WIND) != 0;
 }
 
 // 0x80376238

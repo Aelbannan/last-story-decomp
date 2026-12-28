@@ -14,14 +14,14 @@
 
 CrowdSimulation* CrowdSimulation::sInstance;
 
-CrowdSimulation* CrowdSimulation::SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types) {
+CrowdSimulation* CrowdSimulation::SetTask(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types) {
     if (parent != 0) {
         sInstance = new (MEMORY_TAG_3, "", "", 0) CrowdSimulation(parent, types);
     }
     return sInstance;
 }
 
-CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types)
+CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types)
     : atn::Task(parent), mFileSize(0), mTypes(types) {
     unsigned int count = 0;
     int sceneNo = -1;

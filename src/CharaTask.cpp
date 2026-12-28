@@ -17,7 +17,7 @@
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "BattleTask.h"
-#include "CharaTaskUnk1394.h"
+#include "SteerVehicle.h"
 #include "ChaseManager.h"
 #include "ChaserNpc.h"
 #include "ColliAttrManager.h"
@@ -234,7 +234,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
       mTempSubArms(0), mVisibleParts(-1), mPushVelocity(0.0f, 0.0f, 0.0f), mMissingMotionFlags(0),
       mHideDirection(0.0f, 0.0f, 0.0f), mHideStartNo(0), mHideEndNo(0), mHideEdgeKind(4), mHideSide(0), mHideFrame(0),
       mAiType(type), mAiNo(1), mTeam(-1), mPrevTeam(-1), mAttachMatrix(0), mDragger(0), mDragTarget(0), mGuardFrame(0),
-      mNoGuardFrame(10000), mSkillPlace(), mSkillTarget(0), mBetrayTime(0), mStoneOffset(0.0f, 0.0f, 0.0f),
+      mNoGuardFrame(10000), mProgramAction(), mSkillTarget(0), mBetrayTime(0), mStoneOffset(0.0f, 0.0f, 0.0f),
       mStoneTime(-1), mStoneTimeMax(300), mDissolveTime(0), mDissolveTimeMax(0), mAimDirection(0.0f, 0.0f, 0.0f),
       mReloadTime(0), mShootCount(0), mChantFrame(0.0f), mChantTime(0.0f), mLookTarget(0), mLockOnTarget(0),
       mComboAttacker(0), mComboTime(0), mComboCount(0), mAttackedMax(1), mTargetedNum(0), mCannonball(0),
@@ -318,7 +318,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     mShowStatus = 1;
     mStatus.SetOwner(this);
     mStatus.SetRandomLevelAdd();
-    mUnk1394 = new (MEMORY_TAG_3, "", "", 0) Unk1394(this);
+    mSteerVehicle = new (MEMORY_TAG_3, "", "", 0) SteerVehicle(this);
     mPointMove.mOwner = this;
     mAIData.mPointMove.mOwner = this;
     memset(mPrevPositions, 0, sizeof(mPrevPositions));
@@ -346,7 +346,7 @@ CharaTask::~CharaTask() {
     }
     mProtectors.clear();
     delete mMaterialSet;
-    delete mUnk1394;
+    delete mSteerVehicle;
 }
 
 // 0x80136544
@@ -850,7 +850,7 @@ void CharaTask::ControlAction() {
     if (mCarried) {
         return;
     }
-    mUnk1394->fn_8013537C();
+    mSteerVehicle->fn_8013537C();
     if (mCtrlMode == CONTROL_MODE_NONE || mCtrlMode == CONTROL_MODE_LOCK || mCtrlMode == CONTROL_MODE_MOTION ||
         mRemote) {
         rotation = mRotation;
@@ -1084,12 +1084,12 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
             if (*length > 0.0001f) {
                 atn::Vector3 direction = move.GetNormalize();
                 *rotation = atn::GetRotationFromDirection(direction);
-                mUnk1394->SetSection(pointMove.GetSection(), direction);
+                mSteerVehicle->SetPath(pointMove.GetPath(), direction);
             } else {
                 *rotation = mRotation;
             }
             if (CheckFlag(CHARA_FLAG_NEAR) && Config::Order()->GetSteeringEnabled() && pointMove.GetUsePoints()) {
-                mUnk1394->fn_80135380();
+                mSteerVehicle->fn_80135380();
             }
             if (IsNpc()) {
                 StartRandomWaitMotion(1);
@@ -3561,8 +3561,8 @@ void CharaTask::Update() {
                 case CTRL_SUB_CHANT:
                     if (mControl && !mControl->IsCameraCursor()) {
                         BattleTask::instance_->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-                        BattleTask::instance_->PlayAimEff(&mSkillPlace.mTarget, mSkill != mPrevSkill,
-                                                          mSkillPlace.mRadius);
+                        BattleTask::instance_->PlayAimEff(&mProgramAction.mTarget, mSkill != mPrevSkill,
+                                                          mProgramAction.mRadius);
                         aiming = 1;
                     }
                     break;
@@ -3573,7 +3573,8 @@ void CharaTask::Update() {
                 case CTRL_SUB_CANNON_TARGET:
                     BattleTask::instance_->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
                 case CTRL_SUB_WALL_UP:
-                    BattleTask::instance_->PlayAimEff(&mSkillPlace.mTarget, mSkill != mPrevSkill, mSkillPlace.mRadius);
+                    BattleTask::instance_->PlayAimEff(&mProgramAction.mTarget, mSkill != mPrevSkill,
+                                                      mProgramAction.mRadius);
                     aiming = 1;
                     break;
             }
@@ -4709,7 +4710,7 @@ void CharaTask::SetWeaponWaitMotion() {
         case ArmsParam::CATEGORY_CROSSBOW:
             SetBaseMotion(0, 0);
             break;
-        case ArmsParam::CATEGORY_OTHER:
+        case ArmsParam::CATEGORY_MAGIC:
             SetBaseMotion(0, 1);
             break;
     }
@@ -5047,7 +5048,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
                 SetBaseMotion(24, 351);
                 break;
             }
-            case ArmsParam::CATEGORY_OTHER:
+            case ArmsParam::CATEGORY_MAGIC:
                 SetBaseMotion(0, 1);
                 SetBaseMotion(1, 19);
                 SetBaseMotion(2, 25);
@@ -5323,8 +5324,8 @@ bool CharaTask::HasCrossbow() const {
 }
 
 // 0x8014FD0C
-bool CharaTask::HasOtherArms() const {
-    return mMainArms != 0 && mMainArms->GetCategory() == ArmsParam::CATEGORY_OTHER;
+bool CharaTask::HasMagicArms() const {
+    return mMainArms != 0 && mMainArms->GetCategory() == ArmsParam::CATEGORY_MAGIC;
 }
 
 // 0x8014FD30
@@ -7242,13 +7243,13 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
         }
         gTacView->NotifySkillStart(this, mSkill);
     }
-    mSkillPlace.mStart = mPosition;
+    mProgramAction.mStart = mPosition;
     mSkillTarget = target;
-    mSkillPlace.mTarget = position;
-    mSkillPlace.mRadius = mSkill->mEffect.mRadius;
+    mProgramAction.mTarget = position;
+    mProgramAction.mRadius = mSkill->mEffect.mRadius;
     if (mSkill->mLaunchKind == 4) {
         mSkillTarget = this;
-        mSkillPlace.mTarget = mPosition;
+        mProgramAction.mTarget = mPosition;
     }
     if (mChantTime <= 0.0f) {
         mPrevSkill = mSkill;
@@ -7256,7 +7257,7 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
     } else {
         SetProgramControl(
             new (MEMORY_TAG_0, "", "", 0)
-                chr::ControlChant(this, mSkillTarget, mSkillPlace.mTarget, mSkillPlace.mRadius, (int)mChantTime));
+                chr::ControlChant(this, mSkillTarget, mProgramAction.mTarget, mProgramAction.mRadius, (int)mChantTime));
     }
 }
 
@@ -7275,7 +7276,7 @@ void CharaTask::ChangeChantSkill(const db::Skill* skill, CharaTask* target) {
     }
     SetSkill(skill);
     mChantTime = skill->mCastTime;
-    mSkillPlace.mRadius = skill->mEffect.mRadius;
+    mProgramAction.mRadius = skill->mEffect.mRadius;
     if (IsAttackMagic(skill)) {
         mSkillTarget = 0;
     } else {
@@ -7283,7 +7284,7 @@ void CharaTask::ChangeChantSkill(const db::Skill* skill, CharaTask* target) {
     }
     if (mSkill->mLaunchKind == 4) {
         mSkillTarget = this;
-        mSkillPlace.mTarget = mPosition;
+        mProgramAction.mTarget = mPosition;
     }
     chr::ControlChant* control = static_cast<chr::ControlChant*>(mControl.get());
     control->SetTime((int)mChantTime);
@@ -7304,7 +7305,7 @@ void CharaTask::ResetToDropDown() {
 // 0x801603CC
 void CharaTask::StartMagic(int atPosition, float explodeScale) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
-                          chr::ControlMagic(this, mSkillTarget, mSkillPlace.mTarget, atPosition, explodeScale));
+                          chr::ControlMagic(this, mSkillTarget, mProgramAction.mTarget, atPosition, explodeScale));
 }
 
 // 0x801606DC
@@ -8882,7 +8883,7 @@ void CharaTask::ReleaseCannonball() {
 // 0x8017518C
 void CharaTask::StartCannonThrow() {
     SetProgramControl(
-        new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mSkillPlace.mTarget, mSkillPlace.mRadius));
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mProgramAction.mTarget, mProgramAction.mRadius));
 }
 
 // 0x8017547C
@@ -9677,7 +9678,7 @@ void CharaTask::UpdateBufferedSkills() {
         bool enemySkill = false;
         bool friendSkill = false;
         for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
-            if (IsMagicCircle(skill->mSkill) && skill->mSkill->mParamRates[2] < 0 && skill->mChara != 0 &&
+            if (IsMagicCircle(skill->mSkill) && skill->mSkill->mStatusChange.mRates[2] < 0 && skill->mChara != 0 &&
                 !skill->mChara->IsSameSide(this, 1)) {
                 enemySkill = true;
             }
@@ -9708,7 +9709,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
     unsigned int result = 0;
     if (IsHealMagic(skill)) {
         for (int i = 0; i < 4; i++) {
-            if (skill->mParamRates[i] != 0) {
+            if (skill->mStatusChange.mRates[i] != 0) {
                 result |= SKILL_EFFECT_HEAL;
                 break;
             }
@@ -9719,7 +9720,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
             result |= SKILL_EFFECT_HASTE;
         } else if (IsSupportCircle(skill)) {
             for (int i = 0; i < 4; i++) {
-                if (skill->mParamRates[i] != 0) {
+                if (skill->mStatusChange.mRates[i] != 0) {
                     result |= SKILL_EFFECT_SUPPORT;
                     break;
                 }
@@ -9745,8 +9746,8 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
     } else if (IsMagicCircle(skill)) {
         result |= SKILL_EFFECT_ENEMY_CIRCLE;
     }
-    if (skill->mParamRates[0] != 0) {
-        if ((float)skill->mParamRates[0] > 0.0f) {
+    if (skill->mStatusChange.mRates[0] != 0) {
+        if ((float)skill->mStatusChange.mRates[0] > 0.0f) {
             result |= SKILL_EFFECT_ATTACK_UP;
         }
         result &= ~(SKILL_EFFECT_SUPPORT | SKILL_EFFECT_HASTE);
@@ -9757,7 +9758,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_LEADER_COMMAND);
     }
     if ((skill->mFlags & db::Skill::FLAG_REFLECT_SHOTS) == db::Skill::FLAG_REFLECT_SHOTS &&
-        skill->mParamRates[0] == 0) {
+        skill->mStatusChange.mRates[0] == 0) {
         result |= SKILL_EFFECT_REFLECT_SHOTS;
         result &= ~(SKILL_EFFECT_HEAL | SKILL_EFFECT_SUPPORT | SKILL_EFFECT_ATTACK_UP | SKILL_EFFECT_HASTE);
     }
@@ -10384,6 +10385,7 @@ atn::Vector3 CharaTask::GetNearestViewRayPoint() const {
 
 // 0x8017CB2C
 bool CharaTask::IsSummoned() const {
-    return (mPointFlags & 0x400) == 0x400 || mCharaId == db::CHARA_ID_UNDEAD_MAGE_SKULL ||
+    return (mPointFlags & gs::NpcSetPoint::FLAG_SUMMONED) == gs::NpcSetPoint::FLAG_SUMMONED ||
+           mCharaId == db::CHARA_ID_UNDEAD_MAGE_SKULL ||
            mCharaId == db::CHARA_ID_SUMMONED_GURG_HEALER || mCharaId == db::CHARA_ID_SUMMONED_GURG_GUARD;
 }

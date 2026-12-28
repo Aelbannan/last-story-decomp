@@ -60,36 +60,39 @@ public:
     int GetId() const { return mId; }           // weak at 0x80224618, name descriptive
 };
 
+// Parameter of an action. The names Param and Value are in LastWorld_tools.rso, whose debug symbols have them directly
+// behind Action and Action::ForcePoint. The type of an empty one is 40.
+struct Param {
+    // The names are descriptive. ActionSoundPlay reads the value like an enum, not like an int.
+    enum Flag { FLAG_OFF, FLAG_ON };
+
+    union Value {
+        int mInt;      // +0x00
+        Flag mFlag;    // +0x00
+        float mFloat;  // +0x00
+        short mShort[2];  // +0x00
+    };
+
+    Param() : mType(40) { mValue.mInt = 0; }
+
+    // Weak functions with the same code, one for each kind of value.
+    int GetInt() const { return mValue.mInt; }                // 0x80551D2C, name descriptive: a selection
+    int GetActorId() const { return mValue.mInt; }            // 0x80551D70, name descriptive: number of an actor
+    unsigned int GetNodeId() const { return mValue.mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
+    int GetDataId() const { return mValue.mInt; }      // 0x80552028, name descriptive: number of a path or a pose
+    Flag GetFlag() const { return mValue.mFlag; }             // 0x80224610, name descriptive: a flag
+    float GetFloat() const { return mValue.mFloat; }          // 0x80224600, name descriptive
+    int GetFrame() const { return mValue.mInt; }              // 0x80224608, name descriptive: a frame
+    int GetMotionNo() const { return mValue.mInt; }           // 0x802245B8, name descriptive: number of a motion
+
+    int mType;  // +0x00
+    Value mValue;  // +0x04
+};
+
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
 // The chain of owners is Channel, Section, Cut, Sequence.
 class Action : public Node {
 public:
-    // Type of a parameter: the constructor of an empty one sets 40.
-    struct Param {
-        // The names are descriptive. ActionSoundPlay reads the value like an enum, not like an int.
-        enum Flag { FLAG_OFF, FLAG_ON };
-
-        Param() : mType(40), mInt(0) {}
-
-        // Weak functions with the same code, one for each kind of value.
-        int GetInt() const { return mInt; }                // 0x80551D2C, name descriptive: a selection
-        int GetActorId() const { return mInt; }            // 0x80551D70, name descriptive: number of an actor
-        unsigned int GetNodeId() const { return mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
-        int GetDataId() const { return mInt; }             // 0x80552028, name descriptive: number of a path or a pose
-        Flag GetFlag() const { return mFlag; }             // 0x80224610, name descriptive: a flag
-        float GetFloat() const { return mFloat; }          // 0x80224600, name descriptive
-        int GetFrame() const { return mInt; }              // 0x80224608, name descriptive: a frame
-        int GetMotionNo() const { return mInt; }           // 0x802245B8, name descriptive: number of a motion
-
-        int mType;  // +0x00
-        union {
-            int mInt;      // +0x04
-            Flag mFlag;    // +0x04
-            float mFloat;  // +0x04
-            short mShort[2];  // +0x04
-        };
-    };
-
     // The order of the two allocation texts at 0x80793AF0 shows that the class names this vector before mForcePoints.
     // The typedef is descriptive.
     typedef std::vector<Param> ParamVector;
@@ -159,12 +162,12 @@ public:
     float GetParamFloat(int index) { return GetParam(index)->GetFloat(); }
     // The same for a const action (0x8055BB0C).
     const Param* GetParam(int index) const { return HasParam(index) ? &mParams[index] : 0; }
-    int GetParamInt(int index) const { return GetParam(index)->mInt; }
-    float GetParamFloat(int index) const { return GetParam(index)->mFloat; }
+    int GetParamInt(int index) const { return GetParam(index)->mValue.mInt; }
+    float GetParamFloat(int index) const { return GetParam(index)->mValue.mFloat; }
     void SetParam(int index, int type, float value) {
         Param* param = GetParam(index);
         param->mType = type;
-        param->mFloat = value;
+        param->mValue.mFloat = value;
     }
     // Rate of the fades at a frame, 0 to 1. Inlined in 0x80561BD4 and 0x8055D0BC; the name is descriptive.
     float GetFadeRate(float frame, int start, int end) const {

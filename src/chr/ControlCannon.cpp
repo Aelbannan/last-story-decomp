@@ -212,8 +212,8 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     mCursorPosition = mOwner->GetPosition() + mOwner->GetDirection() * 30.0f;
     mRadius = mOwner->GetCannonball()->GetExplodeRadius();
     mOwner->SetSkill(0);
-    mOwner->mSkillPlace.mTarget = mCursorPosition;
-    mOwner->mSkillPlace.mRadius = mRadius;
+    mOwner->mProgramAction.mTarget = mCursorPosition;
+    mOwner->mProgramAction.mRadius = mRadius;
 }
 
 int ControlCannonTarget::Execute() {
@@ -258,8 +258,8 @@ int ControlCannonTarget::Execute() {
         }
     }
     mOwner->SetSkill(0);
-    mOwner->mSkillPlace.mTarget = mCursorPosition;
-    mOwner->mSkillPlace.mRadius = mRadius;
+    mOwner->mProgramAction.mTarget = mCursorPosition;
+    mOwner->mProgramAction.mRadius = mRadius;
     return result;
 }
 

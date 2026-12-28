@@ -181,14 +181,14 @@ void EnvSeManager::UpdateArea() {
         float nearestDistance = 1.0e16f;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             EnvSeArea& area = mAreas[i];
-            if (area.mParam.mUseFlag != 0 && GameTask::instance_ != 0) {
+            if (area.mParam.mCondition.mIsUsed != 0 && GameTask::instance_ != 0) {
                 int value;
-                if (area.mParam.mFlagIsGlobal == 1) {
-                    value = GameTask::instance_->GetGlobalFlag(area.mParam.mFlagIndex);
+                if (area.mParam.mCondition.mIsGlobal == 1) {
+                    value = GameTask::instance_->GetGlobalFlag(area.mParam.mCondition.mIndex);
                 } else {
-                    value = GameTask::instance_->GetLocalFlag(area.mParam.mFlagIndex);
+                    value = GameTask::instance_->GetLocalFlag(area.mParam.mCondition.mIndex);
                 }
-                if (value == area.mParam.mFlagValue) {
+                if (value == area.mParam.mCondition.mValue) {
                     area.mActive = 1;
                 } else {
                     area.mActive = 0;
@@ -594,7 +594,7 @@ void EnvSeManager::UpdateSound(int index) {
 }
 
 void EnvSeManager::ChangeVolume(float volume, int frame) {
-    const atn::ParamBase* param = atn::SoundManager::instance_->GetCategoryParam(2);
+    const atn::CategoryParam* param = atn::SoundManager::instance_->GetCategoryParam(2);
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();

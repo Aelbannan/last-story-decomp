@@ -20,6 +20,7 @@
 #include "Event/PoseData.h"
 #include "Event/StringData.h"
 #include "GameMessage.h"
+#include "atn/BezierCubicCurve.h"
 #include "atn/MathConstant.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/SimpleArray.h"
@@ -188,121 +189,36 @@ class Sequence : public atn::Task, public Node {
 public:
     // Values of mType. Names from GetTypeName.
     enum { TYPE_MAIN = 1, TYPE_BACKGROUND = 2, TYPE_IN_GAME = 3 };
-    // Curve through points: cubic Bezier segments that share their end points, so 3 * n + 1 points. The class name is
-    // in LastWorld_tools.rso; all functions are weak and their names are descriptive. sizeof 0x20.
-    class BezierCurve {
-    public:
-        BezierCurve() { Clear(); }
-
-        int GetCount() const { return mPoints.size(); }  // 0x8048A3A0
-        atn::Vector3 GetPoint(int index) const {         // 0x8048A350
-            if (index >= 0 && index < (int)mPoints.size()) {
-                return mPoints[index];
-            }
-            return atn::constant::VEC3_ZERO;
-        }
-
-        void Clear() {  // 0x8048A290
-            mPoints.clear();
-            mLength = 0.0f;
-            mLengths.clear();
-            mSegmentCount = 0;
-        }
-
-        // Adds a point and makes the curve again. Inlined in 0x8057C478, the name is descriptive.
-        void AddPoint(const atn::Vector3& point) {
-            mPoints.push_back(point);
-            std::vector<atn::Vector3> points;
-            for (int i = 0; i < (int)mPoints.size(); i++) {
-                points.push_back(mPoints[i]);
-            }
-            const atn::Vector3* data = &points[0];
-            SetPoints(data, points.size());
-        }
-
-        void SetPoints(const std::vector<atn::Vector3>& points) {  // 0x8048A3A8
-            SetPoints(&points[0], points.size());
-        }
-        void SetPoints(const atn::Vector3* points, int count) {
-            Clear();
-            mPoints.resize(count);
-            for (int i = 0; i < count; i++) {
-                mPoints[i] = points[i];
-            }
-            if (IsValid()) {
-                mLength = 0.0f;
-                mSegmentCount = (mPoints.size() - 1) / 3;
-                mLengths.resize(mSegmentCount);
-                for (int i = 0; i < mSegmentCount; i++) {
-                    mLengths[i] = GetSegmentLength(i);
-                    mLength += mLengths[i];
-                }
-            }
-        }
-
-        bool IsValid() const {
-            int count = mPoints.size();
-            if (count < 4) {
-                return false;
-            }
-            return (count - 1) % 3 == 0;
-        }
-
-        // Point of a segment, rate 0 to 1.
-        atn::Vector3 GetSegmentPoint(int segment, float rate) const {
-            const std::vector<atn::Vector3>& points = mPoints;
-            float rest = 1.0f - rate;
-            int index = segment * 3;
-            atn::Vector3 point;
-            point = points[index] * rest * rest * rest + points[index + 1] * 3.0f * rate * rest * rest +
-                    points[index + 2] * 3.0f * rate * rate * rest + points[index + 3] * rate * rate * rate;
-            return point;
-        }
-
-        float GetSegmentLength(int segment) const {  // 0x8048A968
-            float length = 0.0f;
-            atn::Vector3 last;
-            atn::Vector3 point;
-            float rate = 0.0f;
-            last = GetSegmentPoint(segment, rate);
-            for (int i = 0; i < 64; i++) {
-                rate = (i + 1) / 64.0f;
-                point = GetSegmentPoint(segment, rate);
-                length += point.GetDistance(last);
-                last = point;
-            }
-            return length;
-        }
-
-        // Point of the whole curve, rate 0 to 1 (0x8052DADC). Inlined in 0x8048B720.
-        atn::Vector3 GetPosition(float rate) const {
-            if (rate <= 0.0f) {
-                return mPoints[0];
-            }
-            if (rate >= 1.0f) {
-                return mPoints[mPoints.size() - 1];
-            }
-            float length = mLength * rate;
-            for (int i = 0; i < mSegmentCount; i++) {
-                if (length <= mLengths[i]) {
-                    float segmentRate = length == 0.0f ? 0.0f : length / mLengths[i];
-                    return GetSegmentPoint(i, segmentRate);
-                }
-                length -= mLengths[i];
-            }
-            return atn::constant::VEC3_ZERO;
-        }
-
-        // 0x8057C478 adds points to the list itself.
-        std::vector<atn::Vector3> mPoints;  // +0x00
-        float mLength;                      // +0x0C: of all segments
-        std::vector<float> mLengths;        // +0x10: of each segment
-        int mSegmentCount;                  // +0x1C
+    // Element of mCurves, sizeof 0x24. The name is in LastWorld_tools.rso; the size of its record in the debug symbols
+    // is that of two members "id" and "curve".
+    struct BezierCurve {
+        int mId;                       // +0x00
+        atn::BezierCubicCurve mCurve;  // +0x04
     };
-    // Element of mCurves, sizeof 0x24. The name is descriptive.
-    struct CurveEntry {
-        int mId;             // +0x00
-        BezierCurve mCurve;  // +0x04
+
+    // The name is in LastWorld_tools.rso, whose debug symbols have it at this place.
+    union Flag {
+        struct {
+            unsigned int mReadAtOnce : 1;             // the file is read at once into mFileBuffer
+            unsigned int mIsLoaded : 1;               // the resources are requested
+            unsigned int mPauseRequested : 1;         // 0x8054FAD8 has to be called (0x80487C3C)
+            unsigned int mEmptyHands : 1;             // "emptyHands": starts as 1
+            unsigned int mCustomFov : 1;              // "customFov": starts as 1
+            unsigned int mDeleteTasks : 1;            // the resources delete their tasks
+            unsigned int mReleaseRequested : 1;       // the resources are released in the next Draw
+            unsigned int mBgm : 1;                    // "bgm"
+            unsigned int mCEvent : 1;                 // "c-event": the speaking actor is taken from mDialog
+            unsigned int mBackupLoc : 1;              // "backup_loc"
+            unsigned int mPrepareWhenLoaded : 1;      // the resources are requested as soon as the file is loaded
+            unsigned int mPlayWhenReady : 1;          // plays as soon as it is ready
+            unsigned int mIsPackLoading : 1;          // mPack is being loaded
+            unsigned int mIsCameraFree : 1;           // cleared while ActionCheck waits
+            unsigned int mSoundPrepared : 1;          // the sounds are prepared (0x8047EA34)
+            unsigned int mKeepActors : 1;             // the actors are kept at the end
+            unsigned int mActorReleaseRequested : 1;  // the kept actors are released in the next Draw
+            unsigned int mRest : 15;
+        };
+        unsigned int mAll;  // all of them
     };
 
     // Map of the event, sizeof 4. The name is in LastWorld_tools.rso, assigned by elimination.
@@ -448,8 +364,8 @@ public:
     // 0x80541D00, name descriptive: has it an actor of a character; 1 npc, 2 enemy, 3 friend
     int HasCharaActor(int kind, int id);
     void MarkUnusedActors();                // 0x80541F1C, name descriptive: marks the actors without a section
-    void AddCurve(int id, const BezierCurve& curve);  // 0x80542050
-    BezierCurve* FindCurve(int id);                   // 0x80543064
+    void AddCurve(int id, const atn::BezierCubicCurve& curve);  // 0x80542050
+    atn::BezierCubicCurve* FindCurve(int id);         // 0x80543064
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
     int GetContinueEffect(unsigned int index, int effectId);              // 0x805430C0: -1 if it has another effect
     void ResizePaths(int count);  // removed by the linker
@@ -496,13 +412,13 @@ public:
     }
     // The next six are inlined at 0x8057683C and 0x80576BD0.
     void SetMessageFile(const char* text) { mMessageFile = text; }
-    void SetBackupLoc(int on) { mBackupLoc = on != 0; }
-    void SetCEvent(int on) { mCEvent = on != 0; }
-    void SetBgm(int on) { mBgm = on != 0; }
-    void SetCustomFov(int on) { mCustomFov = on != 0; }
-    void SetEmptyHands(int on) { mEmptyHands = on != 0; }
-    bool IsPlayWhenReady() const { return mPlayWhenReady == 1; }
-    int GetKeepActors() const { return mKeepActors; }
+    void SetBackupLoc(int on) { mFlag.mBackupLoc = on != 0; }
+    void SetCEvent(int on) { mFlag.mCEvent = on != 0; }
+    void SetBgm(int on) { mFlag.mBgm = on != 0; }
+    void SetCustomFov(int on) { mFlag.mCustomFov = on != 0; }
+    void SetEmptyHands(int on) { mFlag.mEmptyHands = on != 0; }
+    bool IsPlayWhenReady() const { return mFlag.mPlayWhenReady == 1; }
+    int GetKeepActors() const { return mFlag.mKeepActors; }
     int GetCutNum() const { return mCuts.size(); }
     unsigned int GetFileSize() const;  // 0x80575F10, name descriptive: size of the file, 0 while it is loaded
     const char* GetFileData();                                  // 0x80575F70, name descriptive: data of the file
@@ -561,7 +477,7 @@ public:
         }
         return 0;
     }
-    int IsCameraFree() const { return mIsCameraFree; }  // weak at 0x80116B98, name descriptive
+    int IsCameraFree() const { return mFlag.mIsCameraFree; }  // weak at 0x80116B98, name descriptive
     float GetFrame() const { return mFrame; }
     int GetWaitMode() const { return mWaitMode; }
     atn::Vector3 GetOrigin() const { return mOrigin; }
@@ -575,29 +491,7 @@ public:
     std::string mMessageFile;                    // +0x068, "messageFile"
     char mSoundBank[0x20];                       // +0x074: a name, the constructor copies the string 0x8075E148
     int mStartCut;                               // +0x094, "start_cut": 0
-    union {
-        struct {
-            unsigned int mReadAtOnce : 1;             // +0x098: the file is read at once into mFileBuffer
-            unsigned int mIsLoaded : 1;               // the resources are requested
-            unsigned int mPauseRequested : 1;         // 0x8054FAD8 has to be called (0x80487C3C)
-            unsigned int mEmptyHands : 1;             // "emptyHands": starts as 1
-            unsigned int mCustomFov : 1;              // "customFov": starts as 1
-            unsigned int mDeleteTasks : 1;            // the resources delete their tasks
-            unsigned int mReleaseRequested : 1;       // the resources are released in the next Draw
-            unsigned int mBgm : 1;                    // "bgm"
-            unsigned int mCEvent : 1;                 // "c-event": the speaking actor is taken from mDialog
-            unsigned int mBackupLoc : 1;              // "backup_loc"
-            unsigned int mPrepareWhenLoaded : 1;      // the resources are requested as soon as the file is loaded
-            unsigned int mPlayWhenReady : 1;          // plays as soon as it is ready
-            unsigned int mIsPackLoading : 1;          // mPack is being loaded
-            unsigned int mIsCameraFree : 1;           // cleared while ActionCheck waits
-            unsigned int mSoundPrepared : 1;          // the sounds are prepared (0x8047EA34)
-            unsigned int mKeepActors : 1;             // the actors are kept at the end
-            unsigned int mActorReleaseRequested : 1;  // the kept actors are released in the next Draw
-            unsigned int mUnk98Rest : 15;
-        };
-        unsigned int mSequenceFlags;             // +0x098: all of them
-    };
+    Flag mFlag;                                  // +0x098
     atn::Vector3 mOrigin;                        // +0x09C, "origin_xyz": subtracted from positions of the event data
     atn::Vector3 mPos;                           // +0x0A8, "pos_xyz": added after the rotation
     float mOrientation;                          // +0x0B4, "angle_y": rotation about Y
@@ -614,7 +508,7 @@ public:
     DataManager<Path> mPaths;                    // +0x154
     DataManager<Actor> mActors;                    // +0x164
     atn::SoundHandle mEnvSounds[4];              // +0x174
-    std::vector<CurveEntry> mCurves;             // +0x184
+    std::vector<BezierCurve> mCurves;            // +0x184
     int mId;                                     // +0x190, "id": number of the event
     int mState;                                  // +0x194, "state"
     float mFrame;                                // +0x198, "Frame: cur": current frame

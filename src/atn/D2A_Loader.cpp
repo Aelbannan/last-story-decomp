@@ -7,7 +7,7 @@
 #include "atn/D2A_Reference.h"
 #include "atn/D2A_Texture.h"
 #include "atn/D2A_Window.h"
-#include "atn/ParseFormula.h"
+#include "atn/ParseByteCode.h"
 #include "std/basic_string.h"
 #include "std/ios_base/Init.h"
 #include "std/vector.h"
@@ -325,7 +325,7 @@ int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager:
     for (unsigned int i = 0; i < data->mAnims.size(); i++) {
         variables[i] = &data->mAnims[i].mValues[0];
     }
-    ParseFormula::Link(&data->mFormulas, variables);
+    ParseByteCode::Link(&data->mFormulas, variables);
 
     int partNum = textureNum + messageNum + frameNum + lineNum + referenceNum + windowNum;
     for (int i = 0; i < partNum; i++) {

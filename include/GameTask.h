@@ -362,7 +362,9 @@ public:
     Option mOption;                         // +0x0048
     GameCamera mCamera;                     // +0x006C
     GameActionCamera mActionCamera;         // +0x0D18
-    int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
+    // +0x10D0, act * 100000 + chapter * 1000 and a step in it, so 405000 is the chapter 5 of the act 4; may only grow
+    // (0x80366190)
+    int mSceneNo;
     const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mScene;                        // +0x10D8, current scene
     int mQueryStep;                         // +0x10DC

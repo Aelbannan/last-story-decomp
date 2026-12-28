@@ -78,7 +78,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode)
       mCharaRequest(-1),
       mLastTime(0x7FFFFFFF),
       mTimer(0),
-      mUnkF90(0) {
+      mRuleState(0) {
     mMode = mode;
     mRaidBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_raid_base.d2a", 0);
     mLayouts.push_back(mRaidBase);
@@ -491,7 +491,7 @@ void D2AMpMenuLobby::Execute() {
     case STATE_SET_RULE:
         if (gManager2->IsHost() && gD2AMpMenuSetRule != 0 &&
             gD2AMpMenuSetRule->GetState() == D2AMpMenuSetRule::STATE_END) {
-            mUnkF90 = 0;
+            mRuleState = 0;
             ShowRule();
             SetState(mNextState);
         }

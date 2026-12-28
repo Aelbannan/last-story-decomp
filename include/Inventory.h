@@ -61,14 +61,21 @@ public:
         int mFlags;              // +0x08
     };
 
+    // Experience for the party. The name is in LastWorld_tools.rso, whose debug symbols have it between ItemStruct and
+    // the vector of CharaExpData; the size of its record is that of two members. Their names are descriptive.
+    struct ExpParam {
+        int mBase;   // +0x00
+        int mBonus;  // +0x04, the part that depends on the enemy
+    };
+
     // What one member has got, sizeof 0x90. Filled by 0x80449ABC. RSO: the element of its only static_vector<, 8>.
     struct CharaExpData {
         CharaExpData() : mPlayer(0), mBaseExp(0), mBonusExp(0), mExp(0), mLevelUpNum(0) {}
 
         PlayerTask* mPlayer;  // +0x00
         CharaGrowth mGrowth;  // +0x04, filled by 0x8013354C
-        int mBaseExp;         // +0x80, share of Inventory::mBaseExp
-        int mBonusExp;        // +0x84, share of Inventory::mBonusExp
+        int mBaseExp;         // +0x80, share of Inventory::mExpParam
+        int mBonusExp;        // +0x84, share of Inventory::mExpParam
         int mExp;             // +0x88, sum of both
         int mLevelUpNum;      // +0x8C, number of the new levels, result of 0x8013354C
     };
@@ -175,7 +182,7 @@ public:
     static void CalcReward(int& first, int& second, int level, int starNum, int base, float rate);
     // 0x80449448, name descriptive: changes them by the difference between the level of a member and another level.
     static void AdjustReward(int& first, int& second, int playerLevel, int level);
-    // 0x80449A18: adds the rewards to mBaseExp and mBonusExp
+    // 0x80449A18: adds the rewards to mExpParam
     void AddExp(CharaTask* attacker, int level, int starNum, int base, float rate);
     void GiveExp(const CharaTask* attacker, int level);  // 0x80449ABC, name descriptive: gives them to the players
 
@@ -221,17 +228,16 @@ public:
         mMapNo = mapNo;
         mSubNo = subNo;
         mIsMapFinished = 0;
-        mMapFlag283 = 0;
+        mIsMapSecondPlaythrough = 0;
     }
 
     static Inventory* instance_;  // 0x8087F4F0
 
     ItemStruct mItems[ITEM_MAX];                  // +0x0000
     int mMoney;                                   // +0x6000, 1000 at the start, at most 999999
-    int mUnk6004[2];                              // +0x6004, never read
-    int mGivenExp[2];                             // +0x600C, sum of the experience that was given
-    int mBaseExp;                                 // +0x6014, experience that is not given yet
-    int mBonusExp;                                // +0x6018, the same for the part that depends on the enemy
+    ExpParam mUnk6004;                            // +0x6004, never read
+    ExpParam mGivenExp;                           // +0x600C, sum of the experience that was given
+    ExpParam mExpParam;                           // +0x6014, experience that is not given yet
     atn::static_vector<CharaExpData, 8> mMemberExps;  // +0x601C
     // The name of the order and of its getter is in LastWorld_tools.rso, PLAYER_ORDER_MAX is descriptive.
     int mPlayerOrder[PLAYER_ORDER_MAX];           // +0x64A0, player types, 0 to 17 at the start
@@ -251,7 +257,7 @@ public:
     int mMapNo;                                   // +0xDB1C
     int mSubNo;                                   // +0xDB20
     int mIsMapFinished;                           // +0xDB24, GameTask::mIsDungeonFinished for the chosen map
-    int mMapFlag283;                              // +0xDB28, the global flag 283 for the chosen map
+    int mIsMapSecondPlaythrough;                  // +0xDB28, GLOBAL_FLAG_SECOND_PLAYTHROUGH for the chosen map
     atn::static_vector<int, 256> mOverflowItems;  // +0xDB2C, items that could not be added
     CharaExpData mLearnResult;                    // +0xDF30
     int mLearnedSkill;                            // +0xDFC0, for db::GetSkillGrowth

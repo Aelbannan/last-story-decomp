@@ -275,7 +275,7 @@ void TacView::Execute() {
         }
         return;
     }
-    GameUI::ButtonHelp help;
+    GameUI::IconInfo help;
     if (GameUI::instance_ != 0) {
         GameUI::instance_->mButtonRHelp = help;
     }
@@ -467,7 +467,7 @@ void TacView::Execute() {
             }
         }
     } else if (mMode == 5) {
-        GameUI::ButtonHelp help(6, 12);
+        GameUI::IconInfo help(6, 12);
         if (GameTask::Order() != 0 && GameTask::Order()->IsBattle()) {
             help.mGimmickAction = 13;
         }

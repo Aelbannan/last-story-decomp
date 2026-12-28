@@ -446,7 +446,7 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
             if (buffered.mSourceSkill != 0) {
                 skill = buffered.mSourceSkill;
             }
-            if (skill != 0 && skill->mParamRates[1] >= 50) {
+            if (skill != 0 && skill->mStatusChange.mRates[1] >= 50) {
                 return 1;
             }
         }

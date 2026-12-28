@@ -471,7 +471,7 @@ float GetWeaponRange(const CharaTask* chara) {
                 case ArmsParam::CATEGORY_CROSSBOW:
                     result = aiTable->mBattleMoveRange1;
                     break;
-                case ArmsParam::CATEGORY_OTHER:
+                case ArmsParam::CATEGORY_MAGIC:
                     result = aiTable->mBattleMoveRange2;
                     break;
             }

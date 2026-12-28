@@ -94,7 +94,7 @@ ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3&
     mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
     mOwner->SetPosition(position);
-    mOwner->mSkillPlace.mStart = position;
+    mOwner->mProgramAction.mStart = position;
 }
 
 int ControlAppearSkelton::Execute() {
@@ -139,7 +139,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
     mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
     mOwner->SetPosition(position);
-    mOwner->mSkillPlace.mStart = position;
+    mOwner->mProgramAction.mStart = position;
 }
 
 int ControlAppearCoffin::Execute() {

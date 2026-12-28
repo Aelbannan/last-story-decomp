@@ -26,9 +26,19 @@ namespace atn {
 class Csv;
 }
 
+// Game flag that a sound depends on. The name is in LastWorld_tools.rso, whose debug symbols have it directly behind
+// EnvSeParam; the sizes of both records fit these members, whose names are descriptive.
+struct EnvSeCondition {
+    EnvSeCondition() : mIsUsed(0), mIsGlobal(0), mIndex(0), mValue(0) {}
+
+    int mIsUsed;    // +0x00, the sound depends on the flag (0x80360F60)
+    int mIsGlobal;  // +0x04, 1: GameTask::GetGlobalFlag, otherwise GetLocalFlag
+    int mIndex;     // +0x08
+    int mValue;     // +0x0C, value the flag must have
+};
+
 // Settings of a sound in the csv file, sizeof 0x54 (constructor inlined in 0x8035FCB4 and 0x8035FDE4). The names
 // EnvSeParam and ENVSE_TYPE are in LastWorld_tools.rso, whose debug symbols list both behind EnvSe.
-// Those symbols have a type EnvSeCondition there too, which is not in our source: probably the four words from +0x44.
 struct EnvSeParam {
     // Set by the constructors of the classes and used as index into the names "Point", "Line", "Sphere",
     // "Box", "Global" and "Area" (0x8074B658).
@@ -49,11 +59,7 @@ struct EnvSeParam {
           mPosition(0.0f, 0.0f, 0.0f),
           mDistance(0.0f),
           mLpf(0.0f),
-          mIsVoice(0),
-          mUseFlag(0),
-          mFlagIsGlobal(0),
-          mFlagIndex(0),
-          mFlagValue(0) {
+          mIsVoice(0) {
         memset(mName, 0, sizeof(mName));
     }
 
@@ -67,10 +73,7 @@ struct EnvSeParam {
     float mDistance;         // +0x38, "Distance"; the sound plays inside this radius (0x803610C4)
     float mLpf;              // +0x3C, "LPF"
     int mIsVoice;            // +0x40, 1: not played during events, uses the GameVoice (0x8036105C, 0x80360308)
-    int mUseFlag;            // +0x44, the sound depends on the game flag below (0x80360F60)
-    int mFlagIsGlobal;       // +0x48, 1: GameTask::GetGlobalFlag, otherwise GetLocalFlag
-    int mFlagIndex;          // +0x4C
-    int mFlagValue;          // +0x50, value the flag must have
+    EnvSeCondition mCondition;  // +0x44
 };
 
 // "EnvSeArea" entry of the csv file: a box with its own music, sizeof 0xA8 (constructor 0x8035FDE4, destructor

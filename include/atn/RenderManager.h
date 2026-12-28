@@ -4,7 +4,7 @@
 
 #include "atn/AABB.h"
 #include "atn/Camera.h"
-#include "atn/FrameAllocator.h"
+#include "atn/CommandBuffer.h"
 #include "atn/Color.h"
 #include "atn/Matrix3x4.h"
 #include "atn/RenderConfig.h"
@@ -212,7 +212,7 @@ public:
     IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
     RenderCommand* mLists[20];     // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
-    FrameAllocator mCommands;      // +0x0F0: memory for the commands of one frame
+    CommandBuffer mCommands;       // +0x0F0: memory for the commands of one frame
     Vector2 mUnk0FC;               // +0x0FC, never read
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.

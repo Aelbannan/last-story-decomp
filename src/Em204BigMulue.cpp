@@ -193,7 +193,7 @@ void Em204BigMulue::Execute() {
             !player->GetHide() &&
             (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::ButtonHelp help(6, 17);
+                GameUI::IconInfo help(6, 17);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }

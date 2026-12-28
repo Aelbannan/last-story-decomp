@@ -2,9 +2,19 @@
 #ifndef CHARAPOINTMOVE_H
 #define CHARAPOINTMOVE_H
 
+#include "atn/ColliBase.h"
 #include "atn/Vector3.h"
 
 class CharaTask;
+
+// Straight piece of the way, between two points of GameScene::mMovePointList (0x80129670). sizeof 0x20.
+// The name is in LastWorld_tools.rso, whose debug symbols have Path and atn::Line directly behind CharaPointMove; the
+// size of the record fits a line and two more members.
+struct Path {
+    atn::Line mLine;     // +0x00, from the start to the end, the direction is not normalized
+    float mStartRadius;  // +0x18
+    float mEndRadius;    // +0x1C
+};
 
 // sizeof 0xA8, constructor 0x80125320, which calls the reset at 0x8012539C.
 // CharaTask holds one at +0x1030 and CharaAIData one at +0x0C.
@@ -37,14 +47,6 @@ public:
         MOVE_TARGET_DISTANCE = 6,  // keeps a distance to the target
         MOVE_TARGET_ANGLE = 7      // a place at an angle of the target
     };
-    // Straight piece of the way, between two points of GameScene::mMovePointList (0x80129670). sizeof 0x20.
-    struct Section {
-        atn::Vector3 mPosition;   // +0x00, start
-        atn::Vector3 mDirection;  // +0x0C, from the start to the end, not normalized
-        float mStartRadius;       // +0x18
-        float mEndRadius;         // +0x1C
-    };
-
     CharaPointMove();
 
     void Reset();                // 0x8012539C, name descriptive: back to no destination
@@ -73,7 +75,7 @@ public:
     // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
     bool CanGoStraight() const;
     void GoToDestination();      // 0x80129144, name descriptive: leaves the points and goes to the destination itself
-    Section FindSection(int start, int end);  // 0x80129670, name descriptive: between two points, from 1
+    Path FindPath(int start, int end);        // 0x80129670, name descriptive: between two points, from 1
 
     // Position of the point no for the owner. Inlined at every use; the name is descriptive.
     atn::Vector3 GetPointPosition(int no) const;
@@ -85,7 +87,7 @@ public:
     int IsStopped() const { return mIsStopped; }                       // 0x8013C3F4
     int GetUsePoints() const { return mUsePoints; }                    // 0x8013C424
     const atn::Vector3& GetMoveVector() const { return mMoveVector; }  // 0x80139F58
-    const Section& GetSection() const { return mSection; }             // 0x8013C3FC
+    const Path& GetPath() const { return mPath; }                      // 0x8013C3FC
     int GetMovePointType() const { return mMovePointType; }  // inlined in 0x801B0ED0, name is descriptive
     void SetMovePointType(int type) { mMovePointType = type; }  // 0x800EC24C, value of "movePointType="
 
@@ -107,7 +109,7 @@ public:
     atn::Vector3 mNextPosition;    // +0x4C, copied from the owner's or target's position
     atn::Vector3 mMoveVector;      // +0x58, way of the present frame
     atn::Vector3 mLastPosition;    // +0x64, position at the last update
-    Section mSection;              // +0x70, present piece of the way, initially with the direction (0, 0, 1)
+    Path mPath;                    // +0x70, present piece of the way, initially with the direction (0, 0, 1)
     int mHideMoveFrame;            // +0x90, frames on the way to the wall
     int mUsePoints;                // +0x94, uses the MovePoints
     int mStuckFrame;               // +0x98, frames without a movement

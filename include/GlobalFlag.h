@@ -24,6 +24,7 @@ enum {
     GLOBAL_FLAG_BATTLE_BGM = 32,                   // the music of the battles starts by itself
     GLOBAL_FLAG_CROSSBOW_ANYWHERE = 37,            // 「どこでもボウガン」, 2: only with an arrow that can be used
     GLOBAL_FLAG_SHOOT_AREA = 38,                   // 「上下でダメージを受けないHATEも飛ばない」
+    GLOBAL_FLAG_STRONG_WIND = 39,                  // the objects that swing take the second line of their file
     GLOBAL_FLAG_LOW_HP_EFFECT = 43,
     GLOBAL_FLAG_TENSION = 44,                      // the tension rises
     GLOBAL_FLAG_MAP_LINK_OFF = 98,                 // 「MAP LINK選択不可能」
@@ -53,6 +54,7 @@ enum {
     GLOBAL_FLAG_HEAD_BUMP_NUM = 248,               // how often Elza bumped his head, for the scripts
     GLOBAL_FLAG_FALL_OVER_NUM = 249,               // how often Elza fell over, for the scripts
     GLOBAL_FLAG_MARKET_STOPPED = 250,              // the prices of the market stay
+    GLOBAL_FLAG_MARKET_PRICE = 251,                // first of up to 30, one for each item of the market: MarketEntry
     GLOBAL_FLAG_REVISIT_LEVEL = 281,               // added to the level of the enemies of a revisited dungeon
     GLOBAL_FLAG_RETRY_NUM = 282,                   // makes the enemies weaker
     GLOBAL_FLAG_SECOND_PLAYTHROUGH = 283,          // 1 after the game was finished once
@@ -72,6 +74,8 @@ enum {
     GLOBAL_FLAG_JACKAL_AWAY = 297,
     GLOBAL_FLAG_MANAMIA_AWAY = 298,
     GLOBAL_FLAG_GROUND_CHECK_OFF = 299,            // 「地形チェックOFF」
+    GLOBAL_FLAG_MARKET_PAID = 350,                 // the same for the money that was paid
+    GLOBAL_FLAG_MARKET_NUM = 470,                  // the same for the number that was bought
     GLOBAL_FLAG_SAVED_TIMER_END = 901,  // 901 to 904, 907, 911 to 913, 919 and 920 only hold values for the save data
     GLOBAL_FLAG_SAVED_TIMER_STATE = 902,
     GLOBAL_FLAG_SAVED_AREA_INDEX = 903,

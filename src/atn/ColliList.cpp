@@ -41,7 +41,7 @@ void ColliList::Remove(ColliBase* colli) {
 
 int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                               int attribute) {
-    ColliGridPos position;
+    ColliAreaCheckInfo position;
     float width = mGrid.mW;
     float scale = 1.0f / width;
     Vector3 place = query->mCenter - mGrid.mOrigin;
@@ -53,7 +53,7 @@ int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsi
 }
 
 int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask,
-                                const ColliBase* ignore, int attribute, const ColliGridPos& position) {
+                                const ColliBase* ignore, int attribute, const ColliAreaCheckInfo& position) {
     unsigned int attributes = mask & QUERY_ATTRIBUTE_MASK;
     if ((mask & QUERY_ATTRIBUTE) != QUERY_ATTRIBUTE) {
         attribute = -1;
@@ -112,7 +112,7 @@ int ColliBase::Collide1(ColliResult*, int, Sphere*, unsigned int, unsigned int) 
 }
 
 int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, unsigned int mask,
-                                 const ColliBase* ignore, int attribute, const ColliGridPos& position) {
+                                 const ColliBase* ignore, int attribute, const ColliAreaCheckInfo& position) {
     unsigned int attributes = mask & QUERY_ATTRIBUTE_MASK;
     if ((mask & QUERY_ATTRIBUTE) != QUERY_ATTRIBUTE) {
         attribute = -1;
@@ -169,7 +169,7 @@ int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, 
 // Like 0x8004CCA0, but for a line. Inlined in 0x8004ED34, the name is descriptive.
 int ColliList::FindHits(ColliResult* entry, int count, Segment* query, unsigned int mask,
                         const ColliBase* ignore, int attribute) {
-    ColliGridPos position;
+    ColliAreaCheckInfo position;
     Vector3 start = query->mStart - mGrid.mOrigin;
     Vector3 end = query->mEnd - mGrid.mOrigin;
     Vector3 place = (end + start) * 0.5f;

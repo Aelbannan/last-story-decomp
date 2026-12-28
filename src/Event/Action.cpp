@@ -39,7 +39,7 @@ void Action::Init(int type, int index) {
     mType = type;
     mParams.resize(count);
     for (int i = 0; i < count; i++) {
-        mParams[i].mInt = params[i].mDefault;
+        mParams[i].mValue.mInt = params[i].mDefault;
         mParams[i].mType = params[i].mType;
     }
 
@@ -192,7 +192,7 @@ int Action::GetParamIndex(unsigned int id) const {
     for (int i = 0; i < type->mParamCount; i++) {
         if (type->mSelector >= 0 && i >= type->mSelector) {
             const Param* selector = GetParam(type->mSelector);
-            int variant = selector->mInt;
+            int variant = selector->mValue.mInt;
             params = type->mVariants[variant];
         }
         const ActionType::Param* param = &params[i];
@@ -204,7 +204,7 @@ int Action::GetParamIndex(unsigned int id) const {
     return -1;
 }
 
-const Action::Param* Action::FindParam(unsigned int id) const {
+const Param* Action::FindParam(unsigned int id) const {
     int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);
@@ -212,7 +212,7 @@ const Action::Param* Action::FindParam(unsigned int id) const {
     return 0;
 }
 
-Action::Param* Action::FindParam(unsigned int id) {
+Param* Action::FindParam(unsigned int id) {
     int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);
@@ -297,7 +297,7 @@ float Action::GetForce(float rate) const {
 }
 
 void Action::SetParamInt(int index, int value) {
-    GetParam(index)->mInt = value;
+    GetParam(index)->mValue.mInt = value;
 }
 
 // Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075D960, the last texts of

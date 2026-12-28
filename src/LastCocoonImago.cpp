@@ -1050,7 +1050,7 @@ void LastCocoonImago::UpdateDown() {
             }
             if (enable != 0) {
                 if (GameUI::instance_ != 0) {
-                    GameUI::ButtonHelp help(6, 0x11);
+                    GameUI::IconInfo help(6, 0x11);
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
@@ -1178,7 +1178,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
     atn::Sphere target;
     target.mCenter = mDamageSpheres[index].mPosition;
     target.mRadius = mDamageSpheres[index].mRadius;
-    GameUI::ButtonHelp guide;
+    GameUI::IconInfo guide;
     if (game->GetCamera().mMode == GameCamera::MODE_SHOOT || game->GetCamera().mMode == GameCamera::MODE_CONTROL ||
         game->GetCamera().mMode == GameCamera::MODE_CROUCH) {
         atn::Segment line;
