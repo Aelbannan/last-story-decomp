@@ -10,6 +10,7 @@
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "NewCampTask.h"
+#include "SetConfig.h"
 #include "atn/D2A_Manager.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -435,8 +436,8 @@ void NewCampPartsBase::SetMindows(atn::MindowsFolder* folder) {
     pageFolder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
 }
 
-// 0x80511668, empty; called with 1 for a text, 2 for a texture and 4 for a window. What it did is unknown.
-void fn_80511668(int type);
+// 0x80511668, name descriptive; type: 1 text, 2 texture, 4 window
+void ChangeCampFontColor(int type, atn::Color* color, atn::Color* shadowColor);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.
 // 0x8051166C, name descriptive
@@ -488,10 +489,32 @@ void StartLayoutAnime(atn::D2A_Task* task, int visible, float timer, int loop, f
     }
 }
 
-void fn_80511668(int type) {}
+// Empty in the game: SetConfig::GetCampVariation always gives 0, so the compiler dropped everything behind the test.
+// Reconstructed from the callers, which pass the bits of the column 「タイプID」 of camp_font_conf.csv, and from the
+// colors of that table, which are loaded and never read; the name and body are not proven.
+void ChangeCampFontColor(int type, atn::Color* color, atn::Color* shadowColor) {
+    if (SetConfig::instance_->GetCampVariation() == 0) {
+        return;
+    }
+    if (color != 0) {
+        unsigned int alpha = color->ToArgb() & 0xFF000000;
+        unsigned int rgb = color->ToArgb() & 0x00FFFFFF;
+        for (unsigned int i = 0; i < NewCampTask::sFontConfs.size(); i++) {
+            const CampFontConf& conf = NewCampTask::sFontConfs[i];
+            if ((conf.mTypeId & type) != 0 && rgb == (conf.mBase.mR << 16 | conf.mBase.mG << 8 | conf.mBase.mB)) {
+                color->Set(alpha | conf.mAfter.mR << 16 | conf.mAfter.mG << 8 | conf.mAfter.mB);
+                if (shadowColor != 0) {
+                    shadowColor->Set(conf.mAfterSdw.mA << 24 | conf.mAfterSdw.mR << 16 | conf.mAfterSdw.mG << 8 |
+                                     conf.mAfterSdw.mB);
+                }
+                break;
+            }
+        }
+    }
+}
 
 void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
-    fn_80511668(1);
+    ChangeCampFontColor(1, color, shadowColor);
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
@@ -503,11 +526,11 @@ void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* sha
 }
 
 void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
-    fn_80511668(4);
+    ChangeCampFontColor(4, color, shadowColor);
 }
 
 void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
-    fn_80511668(2);
+    ChangeCampFontColor(2, color, shadowColor);
 }
 
 void NewCampPartsBase::ResetMaterialSet() {

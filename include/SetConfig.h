@@ -138,8 +138,8 @@ public:
         }
     }
 
-    // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
-    int GetUnk() const { return 0; }
+    // 0x8052C0EC, name descriptive, always 0 in this version; NewCampTask refreshes its pages after a change
+    int GetCampVariation() const { return 0; }
 
     atn::MindowsScopePtr mFolder;  // +0x00
     int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (GameUI::UpdateScreen)

@@ -467,7 +467,7 @@ config.libs.append({
         Object(Matching, "CampCommon.cpp"),
         Object(Matching, "CampSaveLoad.cpp"),
         Object(Matching, "NewCampTask.cpp"),
-        Object(NonMatching, "NewCampPartsBase.cpp"),
+        Object(Matching, "NewCampPartsBase.cpp"),
         Object(Matching, "NewCampPartsGmk.cpp"),
         Object(Matching, "NewCampPartsHint.cpp"),
         Object(Matching, "NewCampPartsStatus.cpp"),

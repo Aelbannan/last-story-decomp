@@ -14,6 +14,7 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
+#include "std/vector.h"
 
 class CharaTask;
 class CosEditProtector;
@@ -32,6 +33,26 @@ class FadeColor;
 class ModelBase;
 class XSCAObject;
 }  // namespace atn
+
+// A color of the layouts of the camp menu and the one that replaces it, sizeof 0x64.
+// Line of database/camp/camp_font_conf.csv; the names are those of the debug menu.
+struct CampFontConf {
+    struct Color {
+        Color() : mA(0), mR(0), mG(0), mB(0) {}
+
+        int mA;  // +0x00
+        int mR;  // +0x04
+        int mG;  // +0x08
+        int mB;  // +0x0C
+    };
+
+    int mTypeId;       // +0x00, column 「タイプID」, bits: 1 text, 2 texture, 4 window
+    char mName[0x20];  // +0x04
+    Color mBase;       // +0x24
+    Color mBaseSdw;    // +0x34
+    Color mAfter;      // +0x44
+    Color mAfterSdw;   // +0x54
+};
 
 // sizeof 0x1380. Creator 0x8052A88C, constructor 0x8052A8F0, destructor 0x8052B014, vtable 0x80793830.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
@@ -118,6 +139,7 @@ public:
     void RefreshPages();
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
+    static std::vector<CampFontConf> sFontConfs;     // 0x807C912C, database/camp/camp_font_conf.csv
 
     // Inlined in NewCampPartsMapSelect::Draw; the names are descriptive.
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
@@ -184,7 +206,7 @@ public:
     int mBackType;                    // +0x1354, debug label "BackType"
     int mLastBackType;                // +0x1358, the last mBackType
     int mInfoOnTime;                  // +0x135C, debug label "InfoOnTime"
-    int mUnk1360;                     // +0x1360, the last SetConfig::GetUnk()
+    int mLastVariation;               // +0x1360, the last SetConfig::GetCampVariation()
     int mMapLinkDebug;                // +0x1364, debug label "MapLinkDebug"
     float mCameraSpeed;               // +0x1368, debug label "CameraSpeed"
     int mIsAspect43;                  // +0x136C, 1 on a 4:3 screen

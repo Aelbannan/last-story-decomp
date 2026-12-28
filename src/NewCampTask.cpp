@@ -45,27 +45,7 @@
 #include "db/CharaParam.h"
 #include "db/MemberTable.h"
 
-// Colors of one text of the menu, sizeof 0x64.
-// Line of database/camp/camp_font_conf.csv; the names are those of the debug menu.
-struct CampFontConf {
-    struct Color {
-        Color() : mA(0), mR(0), mG(0), mB(0) {}
-
-        int mA;  // +0x00
-        int mR;  // +0x04
-        int mG;  // +0x08
-        int mB;  // +0x0C
-    };
-
-    int mTypeId;      // +0x00, column 「タイプID」, never read
-    char mName[0x20];  // +0x04
-    Color mBase;      // +0x24
-    Color mBaseSdw;   // +0x34
-    Color mAfter;     // +0x44
-    Color mAfterSdw;  // +0x54
-};
-
-static std::vector<CampFontConf> sFontConfs;
+std::vector<CampFontConf> NewCampTask::sFontConfs;
 static NewCampTask::MemberParam sNoMember;
 
 NewCampTask* NewCampTask::SetTask(atn::Task* parent) {
@@ -142,7 +122,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mPartsHint->SetTaskPause(1);
     mCampConfigFile.LoadRequest("database/camp/camp_config.csv");
     mFadeColor = atn::FadeColor::SetTask(this, 0, 0, 0);
-    mUnk1360 = -1;
+    mLastVariation = -1;
     mCameraCurve.Clear();
 }
 
@@ -245,9 +225,9 @@ void NewCampTask::Execute() {
     if (mStickWaitFrame > 0) {
         mStickWaitFrame--;
     }
-    if (mUnk1360 != SetConfig::instance_->GetUnk()) {
+    if (mLastVariation != SetConfig::instance_->GetCampVariation()) {
         RefreshPages();
-        mUnk1360 = SetConfig::instance_->GetUnk();
+        mLastVariation = SetConfig::instance_->GetCampVariation();
     }
     UpdateCamera();
 
@@ -425,7 +405,7 @@ void NewCampTask::Open(const OpenOption& option) {
         mPartsGmk->StartPageEffects(mPage);
     }
     mPartsGmk->StartBack(mBackType, mPage);
-    mUnk1360 = SetConfig::GetInstance()->GetUnk();
+    mLastVariation = SetConfig::GetInstance()->GetCampVariation();
     RefreshPages();
     atn::PostFxManager::GetInstance()->Reset();
 }
