@@ -30,6 +30,8 @@ public:
     char* GetBuffer() const { return mBuffer; }
     unsigned int GetSize() const { return mBufferSize; }
 
+    // The volatile of mState shows in 0x80472FAC, 0x80473104, 0x80473F50 and others, that of mFlag05 only in the
+    // constructor (0x80472FAC).
     volatile unsigned char mState; // +0x04
     volatile unsigned char mFlag05; // +0x05
     char mName[0x42];          // +0x06..+0x47

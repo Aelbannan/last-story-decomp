@@ -247,7 +247,7 @@ cflags_game = [
     "-ipa file",
 ]
 
-# Vendored RVL_SDK flags (Aug 23, 2010 build: Wii/1.3)
+# Include paths of the libraries of the SDK
 cflags_rvl_sdk = [
     *cflags_base,
     "-i libs/RVL_SDK/include",
@@ -255,7 +255,7 @@ cflags_rvl_sdk = [
     "-i libs/PowerPC_EABI_Support/include/stl",
 ]
 
-# True RVL_SDK codegen flags for decomp-matched SDK TUs (see ref_xenoblade cflags_sdk).
+# RVL_SDK
 cflags_rvl_sdk_decomp = [
     *cflags_rvl_sdk,
     "-lang=c",
@@ -264,15 +264,12 @@ cflags_rvl_sdk_decomp = [
     "-func_align 16",
 ]
 
-cflags_rvl_sdk_decomp_noauto = [
-    *cflags_rvl_sdk_decomp,
-    "-inline noauto",
-]
-
-cflags_rvl_sdk_decomp_o1 = [
-    *cflags_rvl_sdk_decomp,
-    "-O1,p",
-    "-inline noauto",
+# Broadcom's Bluetooth stack (BTE)
+cflags_bte = [
+    *cflags_rvl_sdk,
+    "-lang=c",
+    "-ipa file",
+    "-func_align 4",
 ]
 
 cflags_nw4r_vendored = [
@@ -290,8 +287,7 @@ cflags_nw4r_ut_vendored = [
     "-i libs/nw4r/include",
 ]
 
-# GameSpy flags (mkw build: Wii/1.5, C99)
-# test
+# GameSpy, and DWC, which contains it
 cflags_gamespy = [
     *cflags_rvl_sdk,
     "-lang=c99",
@@ -300,67 +296,39 @@ cflags_gamespy = [
     "-sdata 0",
     "-sdata2 0",
     "-D_REVOLUTION",
-    "-DRVL_OS",
     "-i libs/gamespy",
     "-i libs/gamespy/common",
     "-i libs/gamespy/common/revolution",
     "-i libs/gamespy/rvl/os",
-    "-i libs/gamespy/rvl",
-    "-i libs/gamespy/rvl/so",
     "-i libs/gamespy/GP",
     "-i libs/gamespy/gt2",
     "-i libs/gamespy/qr2",
     "-i libs/gamespy/ghttp",
     "-i libs/gamespy/gstats",
     "-i libs/gamespy/serverbrowsing",
-    "-i libs/gamespy/sake",
     "-i libs/gamespy/natneg",
     "-DFILENAME_MAX=256",
 ]
 
-# HBM core flags (xenoblade ref build: Wii/1.3, C++ as C++)
+# HOME Menu (HBM) and the copy of nw4r in it
 cflags_hbm = [
     *[f for f in cflags_rvl_sdk if f not in ("-RTTI off", "-fp_contract on")],
     "-lang=c++",
-    "-O4,p",
-    "-inline auto",
     "-ipa file",
-    "-fp_contract off",
-    "-func_align 16",
     "-sdata 0",
     "-sdata2 0",
     "-RTTI on",
-    "-DHBM_VERSION=20100224",
     "-i libs/RVL_SDK/src/revolution/hbm/include",
 ]
 
-cflags_nw4hbm_vendored = [
-    *cflags_hbm,
-    "-i libs/nw4hbm/include",
-]
-
-# Metrowerks library flags
-cflags_runtime = [
-    *cflags_base,
-    "-use_lmw_stmw on",
-    "-str reuse,pool,readonly",
-    "-gccinc",
-    "-common off",
-    "-inline auto",
-    "-sdata 4",
-    "-sdata2 4",
-]
-
-
-# Metrowerks library flags (xenoblade ref: MSL_C / MetroTRK / Runtime)
+# Metrowerks libraries: MSL, MetroTRK, Runtime
 cflags_mslc = [
     *cflags_base,
     "-i libs/PowerPC_EABI_Support/include",
     "-i libs/PowerPC_EABI_Support/include/stl",
     "-use_lmw_stmw on",
     "-str reuse,pool,readonly",
-    "-fp_contract off",
-    "-inline on",
+    "-fp_contract off",  # needed by 12 of the double-precision math files
     "-ipa file",
     "-func_align 4",
     "-i libs/RVL_SDK/include",
@@ -371,7 +339,7 @@ cflags_trk = [
     "-i libs/PowerPC_EABI_Support/include",
     "-i libs/PowerPC_EABI_Support/include/stl",
     "-use_lmw_stmw on",
-    "-inline on",
+    "-pool off",
     "-func_align 4",
     "-i libs/RVL_SDK/include",
 ]
@@ -382,18 +350,8 @@ cflags_runtime_ppc = [
     "-i libs/PowerPC_EABI_Support/include/stl",
     "-use_lmw_stmw on",
     "-str reuse,pool,readonly",
-    "-gccinc",
-    "-common off",
-    "-inline on",
     "-func_align 4",
     "-i libs/RVL_SDK/include",
-]
-
-# REL flags
-cflags_rel = [
-    *cflags_base,
-    "-sdata 0",
-    "-sdata2 0",
 ]
 
 config.linker_version = "GC/2.7"
@@ -403,33 +361,11 @@ config.linker_version = "GC/2.7"
 #   linked from source: it puts the sections .ctors$10, .dtors$10 and .dtors$15
 #   into .ctors and .dtors. GC/1.3.2 does the same DOL only as long as that file
 #   is not linked (it puts these sections into extab).
-# - Compiler: mwcc Ver 4.1/4.2 (GC/3.0a3 through 3.0a5.2) — the runtime
-#   functions (__init_cpp_exceptions, __destroy_global_chain, ...) compile
-#   byte-identically with any of these and differ from all other versions.
-#   Use e.g. GC/3.0a5.2 as the mw_version when compiling decompiled C; if an
-#   individual function doesn't match, try a sibling 3.0a* version.
-
-
-# Helper function for Dolphin libraries
-def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
-    return {
-        "lib": lib_name,
-        "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
-        "progress_category": "sdk",
-        "objects": objects,
-    }
-
-
-# Helper function for REL script objects
-def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
-    return {
-        "lib": lib_name,
-        "mw_version": "GC/1.3.2",
-        "cflags": cflags_rel,
-        "progress_category": "game",
-        "objects": objects,
-    }
+# - Compilers: the version strings of the libraries in the game end with (__CWCC___build) of their compiler:
+#     0x4302_145    Wii/1.0      THP, EXI, SI, OS, DVD, VI, AI, AX, DSP, GX, NAND, SC, KPAD, WPAD, HBM, NW4R - SND
+#     0x4302_172    Wii/1.3      DWC
+#     0x4199_60831  GC/3.0a5.2   NCD, NHTTP, NWC24, SO, SOCKET, SSL
+#   The game itself is built with Wii/1.5 (4.3 build 188) and has no such string.
 
 
 Matching = True                   # Object matches and should be linked
@@ -444,18 +380,7 @@ def MatchingFor(*versions):
 
 config.warn_missing_config = True
 config.warn_missing_source = False
-config.libs = [
-    {
-        "lib": "Runtime.PPCEABI.H",
-        "mw_version": config.linker_version,
-        "cflags": cflags_runtime,
-        "progress_category": "sdk",  # str | List[str]
-        "objects": [
-            Object(NonMatching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
-            Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
-        ],
-    },
-]
+config.libs = []
 
 
 # Optional callback to adjust link order. This can be used to add, remove, or reorder objects.
@@ -1061,36 +986,20 @@ config.libs.append({
     ],
 })
 config.libs.append({
-    "lib": "nw4r",
-    "mw_version": "Wii/1.3",
-    "cflags": cflags_base,
+    "lib": "nw4r",  # built by the game with its own flags: RTTI, pooled strings and the assertions of the headers
+    "mw_version": "Wii/1.5",
+    "cflags": cflags_game,
     "progress_category": "sdk",
     "objects": [
-        Object(Matching, "nw4r/snd/SoundArchivePlayer.cpp", mw_version="Wii/1.5", cflags=cflags_game),
-        # Built by the game with its own flags: RTTI, pooled strings and the assertions of the headers.
-        Object(Matching, "snd/DvdSoundArchive.cpp", mw_version="Wii/1.5", cflags=cflags_game),
-        Object(Matching, "snd/SoundArchive.cpp", mw_version="Wii/1.5", cflags=cflags_game),
-    ],
-})
-config.libs.append({
-    "lib": "nw4hbm",
-    "mw_version": "Wii/1.3",
-    "cflags": cflags_base,
-    "progress_category": "sdk",
-    "objects": [],
-})
-config.libs.append({
-    "lib": "rvl_sdk",
-    "mw_version": "Wii/1.3",
-    "cflags": cflags_base,
-    "progress_category": "sdk",
-    "objects": [
+        Object(Matching, "nw4r/snd/SoundArchivePlayer.cpp"),
+        Object(Matching, "snd/DvdSoundArchive.cpp"),
+        Object(Matching, "snd/SoundArchive.cpp"),
     ],
 })
 config.libs.append({
     "lib": "dwc",
     "mw_version": "Wii/1.3",  # "<< RVL_SDK - DWC \\trelease build: ... (0x4302_172) >>" in the game
-    "cflags": [*cflags_gamespy, "-func_align 16"],
+    "cflags": cflags_gamespy,
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "dwc/dwc_base64.c"),
@@ -1159,11 +1068,13 @@ config.libs.append({
         Object(Matching, "revoex/NHTTP_response.c"),
         Object(Matching, "revoex/NHTTP_socket_RVL.c"),
         Object(Matching, "revoex/NHTTP_stdlib_RVL.c"),
+        # noauto: the game calls NHTTPi_SendData everywhere
         Object(Matching, "revoex/NHTTP_thread.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revoex/d_nhttp_private.c"),
         Object(Matching, "revoex/d_nhttp.c"),
         Object(Matching, "revoex/d_nhttp_common.c"),
         Object(Matching, "revoex/NWC24Config.c"),
+        # the only file here that needs -ipa file, like NWC24Time.c below (reason unknown)
         Object(Matching, "revoex/NWC24UserId.c", extra_cflags=["-ipa file"]),
     ],
 })
@@ -1181,22 +1092,13 @@ config.libs.append({
     ],
 })
 config.libs.append({
-    "lib": "revoex_time",
-    "src_dir": "libs/RVL_SDK/src",
-    "mw_version": "GC/3.0a5.2",
-    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
-    "progress_category": "sdk",
-    "objects": [
-        Object(Matching, "revolution/NWC24/NWC24Time.c"),
-    ],
-})
-config.libs.append({
     "lib": "revoex_so",
     "src_dir": "libs/RVL_SDK/src",
     "mw_version": "GC/3.0a5.2",
     "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
     "progress_category": "sdk",
     "objects": [
+        Object(Matching, "revolution/NWC24/NWC24Time.c"),
         Object(Matching, "revolution/SO/SO.c"),
         Object(Matching, "revolution/SO/SOCKET.c"),
         Object(Matching, "revolution/SSL/SSL.c"),
@@ -1207,7 +1109,7 @@ config.libs.append({
     "lib": "vf_vendored",
     "src_dir": "libs/RVL_SDK/src",
     "mw_version": "Wii/1.3",
-    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file", "-func_align 16"],
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/VF/pf_memset.c"),
@@ -1229,7 +1131,7 @@ config.libs.append({
     "lib": "ndev_vendored",
     "src_dir": "libs/RVL_SDK/src",
     "mw_version": "GC/3.0a5.2",
-    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-fp_contract off", "-ipa file"],
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/NdevExi2AD/DebuggerDriver.c"),
@@ -1240,7 +1142,7 @@ config.libs.append({
     "lib": "msl_cpp",  # the C++ library: with exceptions, and with enums of the smallest size (ios_base, codecvt)
     "src_dir": "libs/PowerPC_EABI_Support/src",
     "mw_version": "Wii/1.1",
-    "cflags": [*cflags_mslc, "-lang=c++", "-Cpp_exceptions on", "-RTTI on", "-enum min", "-inline auto"],
+    "cflags": [*cflags_mslc, "-lang=c++", "-Cpp_exceptions on", "-RTTI on", "-enum min"],
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "MSL_CPP/MSL_Common/ios.cpp"),
@@ -1250,9 +1152,9 @@ config.libs.append({
     ],
 })
 config.libs.append({
-    "lib": "rvl_sdk_exi",  # built without scheduling: all 19 functions of the file have the plain order of -O3
+    "lib": "rvl_sdk_exi",  # built without scheduling: all 19 functions of EXIBios.c have the plain order of -O3
     "src_dir": "libs/RVL_SDK/src",
-    "mw_version": "Wii/1.1",
+    "mw_version": "Wii/1.0",
     "cflags": ["-O3,p" if flag == "-O4,p" else flag for flag in cflags_rvl_sdk_decomp],
     "progress_category": "sdk",
     "objects": [
@@ -1262,12 +1164,12 @@ config.libs.append({
 config.libs.append({
     "lib": "rvl_sdk_vendored",
     "src_dir": "libs/RVL_SDK/src",
-    "mw_version": "Wii/1.1",
+    "mw_version": "Wii/1.0",
     "cflags": cflags_rvl_sdk_decomp,
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/esp/esp.c"),
-        Object(Matching, "revolution/thp/THPDec.c", mw_version="Wii/1.0"),
+        Object(Matching, "revolution/thp/THPDec.c"),
         Object(Matching, "revolution/thp/THPAudio.c"),
         Object(Matching, "revolution/exi/EXIUart.c"),
         Object(Matching, "revolution/exi/EXICommon.c"),
@@ -1276,20 +1178,21 @@ config.libs.append({
         Object(Matching, "revolution/os/OSAudioSystem.c"),
         Object(Matching, "revolution/os/OSCache.c"),
         Object(Matching, "revolution/os/OSContext.c"),
-        Object(Matching, "revolution/os/OSFatal.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSFatal.c"),
         Object(Matching, "revolution/os/OSFont.c"),
         Object(Matching, "revolution/os/OSMessage.c"),
-        Object(Matching, "revolution/os/OSMemory.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSMutex.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSRtc.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSMemory.c"),
+        Object(Matching, "revolution/os/OSMutex.c"),
+        Object(Matching, "revolution/os/OSRtc.c"),
         Object(Matching, "revolution/os/OSSync.c"),
-        Object(Matching, "revolution/os/OSThread.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSTime.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSPlayRecord.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSThread.c"),
+        Object(Matching, "revolution/os/OSTime.c"),
+        Object(Matching, "revolution/os/OSPlayRecord.c"),
         Object(Matching, "revolution/os/OSStateFlags.c"),
         Object(Matching, "revolution/os/OSNandbootInfo.c"),
         Object(Matching, "revolution/os/__start.c"),
-        Object(Matching, "revolution/os/__ppc_eabi_init.c", extra_cflags=cflags_rvl_sdk_decomp_o1),
+        # only -O1 or -O0 without automatic inlining gives its code: __init_user calls __init_cpp
+        Object(Matching, "revolution/os/__ppc_eabi_init.c", extra_cflags=["-O1,p", "-inline noauto"]),
         Object(Matching, "revolution/mtx/mtx.c"),
         Object(Matching, "revolution/mtx/mtxvec.c"),
         Object(Matching, "revolution/mtx/mtx44.c"),
@@ -1297,37 +1200,38 @@ config.libs.append({
         Object(Matching, "revolution/mtx/vec.c"),
         Object(Matching, "revolution/dvd/dvdqueue.c"),
         Object(Matching, "revolution/dvd/dvderror.c"),
-        Object(Matching, "revolution/dvd/dvd_broadway.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/vi/vi.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/vi/i2c.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/vi/vi3in1.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/dvd/dvd_broadway.c"),
+        Object(Matching, "revolution/vi/vi.c"),
+        Object(Matching, "revolution/vi/i2c.c"),
+        Object(Matching, "revolution/vi/vi3in1.c"),
         Object(Matching, "revolution/ax/AX.c"),
         Object(Matching, "revolution/ax/AXAlloc.c"),
         Object(Matching, "revolution/ax/AXAux.c"),
         Object(Matching, "revolution/ax/AXCL.c"),
         Object(Matching, "revolution/base/PPCArch.c"),
         Object(Matching, "revolution/mtx/quat.c"),
-        Object(Matching, "revolution/ax/AXSPB.c", extra_cflags=cflags_rvl_sdk_decomp_noauto),
+        # noauto: __AXPrintStudio calls __AXDepopFadeMain and __AXDepopFadeRmt
+        Object(Matching, "revolution/ax/AXSPB.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revolution/ax/AXVPB.c"),
         Object(Matching, "revolution/ax/AXComp.c"),
         Object(Matching, "revolution/ax/DSPCode.c"),
         Object(Matching, "revolution/ax/AXProf.c"),
-        Object(Matching, "revolution/axfx/AXFXReverbHiExp.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXDelayExp.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXDelayExpDpl2.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXReverbStdExp.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXReverbStdExpDpl2.c", extra_cflags=["-fp_contract off"]),
+        Object(Matching, "revolution/axfx/AXFXReverbHiExp.c"),
+        Object(Matching, "revolution/axfx/AXFXDelayExp.c"),
+        Object(Matching, "revolution/axfx/AXFXDelayExpDpl2.c"),
+        Object(Matching, "revolution/axfx/AXFXReverbStdExp.c"),
+        Object(Matching, "revolution/axfx/AXFXReverbStdExpDpl2.c"),
         Object(Matching, "revolution/dsp/dsp.c"),
         Object(Matching, "revolution/dsp/dsp_debug.c"),
         Object(Matching, "revolution/dsp/dsp_task.c"),
         Object(Matching, "revolution/gx/GXInit.c"),
-        Object(Matching, "revolution/gx/GXAttr.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXGeometry.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXFrameBuf.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/gx/GXAttr.c"),
+        Object(Matching, "revolution/gx/GXGeometry.c"),
+        Object(Matching, "revolution/gx/GXFrameBuf.c"),
         Object(Matching, "revolution/gx/GXTev.c"),
         Object(Matching, "revolution/gx/GXPixel.c"),
         Object(Matching, "revolution/gx/GXDisplayList.c"),
-        Object(Matching, "revolution/gx/GXTransform.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/gx/GXTransform.c"),
         Object(Matching, "revolution/mem/mem_heapCommon.c"),
         Object(Matching, "revolution/mem/mem_expHeap.c"),
         Object(Matching, "revolution/mem/mem_frameHeap.c"),
@@ -1341,60 +1245,46 @@ config.libs.append({
         Object(Matching, "revolution/bte/main/bte_hcisu.c"),
         Object(Matching, "revolution/bte/main/bte_main.c"),
         Object(Matching, "revolution/bte/main/btu_task1.c"),
-        Object(Matching, "revolution/bte/bta/sys/bd.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/sys/bta_sys_conn.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/sys/bta_sys_cfg.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/sys/bta_sys_main.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/sys/ptim.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/dm/bta_dm_main.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_dev.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_devctl.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_discovery.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/gap/gap_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/l2cap/l2c_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/port_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_l2cap_if.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_port_if.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_db.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_main.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/tpl/TPL.c"),
         Object(Matching, "revolution/si/SIBios.c"),
-        Object(Matching, "revolution/axfx/AXFXChorusExp.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXChorusExpDpl2.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXReverbHi.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXSrcCoef.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXHooks.c", extra_cflags=["-fp_contract off"]),
-        Object(Matching, "revolution/axfx/AXFXLfoTable.c", extra_cflags=["-fp_contract off"]),
+        Object(Matching, "revolution/axfx/AXFXChorusExp.c"),
+        Object(Matching, "revolution/axfx/AXFXChorusExpDpl2.c"),
+        Object(Matching, "revolution/axfx/AXFXReverbHi.c"),
+        Object(Matching, "revolution/axfx/AXFXSrcCoef.c"),
+        Object(Matching, "revolution/axfx/AXFXHooks.c"),
+        Object(Matching, "revolution/axfx/AXFXLfoTable.c"),
         Object(Matching, "revolution/si/SISamplingRate.c"),
         Object(Matching, "revolution/pad/Pad.c"),
-        Object(Matching, "revolution/os/OS.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OS.c"),
         Object(Matching, "revolution/os/OSAlarm.c"),
         Object(Matching, "revolution/os/OSError.c"),
-        Object(Matching, "revolution/os/OSExec.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSInterrupt.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSPlayTime.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSCrc.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSExec.c"),
+        Object(Matching, "revolution/os/OSInterrupt.c"),
+        Object(Matching, "revolution/os/OSPlayTime.c"),
+        Object(Matching, "revolution/os/OSCrc.c"),
         Object(Matching, "revolution/os/OSLink.c"),
         Object(Matching, "revolution/os/OSIpc.c"),
         Object(Matching, "revolution/os/OSLaunch.c"),
-        Object(Matching, "revolution/os/OSReset.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/os/OSStateTM.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSReset.c"),
+        Object(Matching, "revolution/os/OSStateTM.c"),
         Object(Matching, "revolution/os/OSReboot.c"),
-        Object(Matching, "revolution/os/OSUtf.c", mw_version="GC/3.0a5.2", extra_cflags=cflags_rvl_sdk_decomp),
+        # a range test (x >= a && x <= b) keeps its two compares in all three functions; the 4.3 compilers make one of them
+        Object(Matching, "revolution/os/OSUtf.c", mw_version="GC/3.0a5.2"),
         # noauto: __OSInitNet calls the weak NWC24 functions of its own file (their strings are left there)
-        Object(Matching, "revolution/os/OSNet.c", extra_cflags=cflags_rvl_sdk_decomp_noauto),
-        Object(Matching, "revolution/dvd/dvdfs.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/dvd/dvd.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/os/OSNet.c", extra_cflags=["-inline noauto"]),
+        Object(Matching, "revolution/dvd/dvdfs.c"),
+        Object(Matching, "revolution/dvd/dvd.c"),
         Object(Matching, "revolution/dvd/dvdidutils.c"),
         Object(Matching, "revolution/dvd/dvdFatal.c"),
-        Object(Matching, "revolution/dvd/dvdDeviceError.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/dvd/dvdDeviceError.c"),
         Object(Matching, "revolution/ai/ai.c"),
         Object(Matching, "revolution/ax/AXOut.c"),
-        Object(Matching, "revolution/gx/GXFifo.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXMisc.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXLight.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXTexture.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(Matching, "revolution/gx/GXBump.c", mw_version="Wii/1.0", extra_cflags=cflags_rvl_sdk_decomp_noauto),
+        Object(Matching, "revolution/gx/GXFifo.c"),
+        Object(Matching, "revolution/gx/GXMisc.c"),
+        Object(Matching, "revolution/gx/GXLight.c"),
+        Object(Matching, "revolution/gx/GXTexture.c"),
+        # noauto: the game calls GXSetTevIndirect in GXSetTevDirect and GXSetTevIndWarp
+        Object(Matching, "revolution/gx/GXBump.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revolution/gx/GXPerf.c"),
         Object(Matching, "revolution/mem/mem_allocator.c"),
         Object(Matching, "revolution/mem/mem_list.c"),
@@ -1407,77 +1297,105 @@ config.libs.append({
         Object(Matching, "revolution/nand/NANDOpenClose.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revolution/nand/NANDCore.c"),
         Object(Matching, "revolution/nand/NANDLogging.c", extra_cflags=["-inline noauto"]),
-        Object(Matching, "revolution/nand/NANDErrorMessage.c"),
+        # Wii/1.0 made this library, see above; the source is not quite right yet (type of NAND_MESSAGE_ERROR_MAX)
+        Object(Matching, "revolution/nand/NANDErrorMessage.c", mw_version="Wii/1.1"),
         Object(Matching, "revolution/sc/scsystem.c"),
         Object(Matching, "revolution/sc/scapi.c"),
         Object(Matching, "revolution/sc/scapi_prdinfo.c"),
         Object(Matching, "revolution/cx/CXStreamingUncompression.c"),
         Object(Matching, "revolution/cx/CXUncompression.c"),
+        # a library without a version string; only this compiler gives its code
         Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2"),
         Object(Matching, "revolution/arc/arc.c"),
         Object(Matching, "revolution/bte/hci/uusb_ppc.c"),
-        Object(Matching, "revolution/bte/bta/dm/bta_dm_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/dm/bta_dm_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/dm/bta_dm_cfg.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/dm/bta_dm_pm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa off", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_sco.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_sec.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btu/btu_hcif.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidh_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/l2cap/l2c_link.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/port_rfc.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_utils.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_api.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/wpad/WPAD.c", mw_version="Wii/1.0", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/wpad/WPADHIDParser.c", extra_cflags=["-ipa file", "-fp_contract off", "-inline noauto"]),
-        Object(Matching, "revolution/wpad/WPADEncrypt.c", extra_cflags=["-ipa file", "-fp_contract off", "-inline noauto"]),
-        Object(Matching, "revolution/wpad/WPADMem.c", extra_cflags=["-ipa file", "-fp_contract off", "-inline noauto"]),
-        Object(Matching, "revolution/wpad/unk_8066E080.c", extra_cflags=["-ipa file", "-fp_contract off", "-inline noauto"]),
-        Object(Matching, "revolution/kpad/KPAD.c", mw_version="Wii/1.0", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/kpad/KMPLS.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/kpad/KZMplsTestSub.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/usb/usb.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/wud/WUD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/wud/WUDHidHost.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(Matching, "revolution/bte/gki/gki_ppc.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(Matching, "revolution/wpad/WPAD.c"),
+        # Wii/1.0 made this library, see above; the source is not quite right yet (type of two masks)
+        Object(Matching, "revolution/wpad/WPADHIDParser.c", mw_version="Wii/1.1", extra_cflags=["-inline noauto"]),
+        Object(Matching, "revolution/wpad/WPADEncrypt.c"),
+        Object(Matching, "revolution/wpad/WPADMem.c"),
+        Object(Matching, "revolution/wpad/unk_8066E080.c"),
+        Object(Matching, "revolution/kpad/KPAD.c"),
+        Object(Matching, "revolution/kpad/KMPLS.c"),
+        Object(Matching, "revolution/kpad/KZMplsTestSub.c"),
+        Object(Matching, "revolution/usb/usb.c"),
+        Object(Matching, "revolution/wud/WUD.c"),
+        Object(Matching, "revolution/wud/WUDHidHost.c"),
+        Object(Matching, "revolution/bte/gki/gki_ppc.c"),
         Object(Matching, "revolution/bte/main/bte_logmsg.c"),
-        Object(Matching, "revolution/bte/bta/hh/bta_hh_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/hh/bta_hh_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/hh/bta_hh_cfg.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/hh/bta_hh_main.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/hh/bta_hh_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_acl.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_inq.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa off", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_main.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btm/btm_pm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/btu/btu_init.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/gap/gap_conn.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hcic/hcicmds.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidd_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidd_conn.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidd_mgmt.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidd_pm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/hid/hidh_conn.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/l2cap/l2c_csm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/l2cap/l2c_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/port_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_port_fsm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_discovery.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/bta/sys/utl.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/main/bte_init.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/gap/gap_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/l2cap/l2c_main.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_mx_fsm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/rfcomm/rfc_ts_frames.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/sdp/sdp_server.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(Matching, "revolution/bte/stack/wbt/wbt_ext.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
+    ],
+})
+config.libs.append({
+    "lib": "bte_vendored",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "GC/3.0a3.4",  # every version from 3.0a3 to 3.0a5 gives the same objects, 3.0a5.2 and the Wii versions do not
+    "cflags": cflags_bte,
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "revolution/bte/bta/sys/bd.c"),
+        Object(Matching, "revolution/bte/bta/sys/bta_sys_conn.c"),
+        Object(Matching, "revolution/bte/bta/sys/bta_sys_cfg.c"),
+        Object(Matching, "revolution/bte/bta/sys/bta_sys_main.c"),
+        Object(Matching, "revolution/bte/bta/sys/ptim.c"),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_main.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_dev.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_devctl.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_discovery.c"),
+        Object(Matching, "revolution/bte/stack/gap/gap_utils.c"),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_api.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/port_utils.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_l2cap_if.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_port_if.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_db.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_main.c"),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_act.c"),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_api.c"),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_cfg.c"),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_pm.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_sco.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_sec.c"),
+        Object(Matching, "revolution/bte/stack/btu/btu_hcif.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidh_api.c"),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_link.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/port_rfc.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_utils.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_api.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_utils.c"),
+        Object(Matching, "revolution/bte/bta/hh/bta_hh_act.c"),
+        Object(Matching, "revolution/bte/bta/hh/bta_hh_api.c"),
+        Object(Matching, "revolution/bte/bta/hh/bta_hh_cfg.c"),
+        Object(Matching, "revolution/bte/bta/hh/bta_hh_main.c"),
+        Object(Matching, "revolution/bte/bta/hh/bta_hh_utils.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_acl.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_inq.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_main.c"),
+        Object(Matching, "revolution/bte/stack/btm/btm_pm.c"),
+        Object(Matching, "revolution/bte/stack/btu/btu_init.c"),
+        Object(Matching, "revolution/bte/stack/gap/gap_conn.c"),
+        Object(Matching, "revolution/bte/stack/hcic/hcicmds.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidd_api.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidd_conn.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidd_mgmt.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidd_pm.c"),
+        Object(Matching, "revolution/bte/stack/hid/hidh_conn.c"),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_csm.c"),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_utils.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/port_api.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_port_fsm.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_discovery.c"),
+        Object(Matching, "revolution/bte/bta/sys/utl.c"),
+        Object(Matching, "revolution/bte/main/bte_init.c"),
+        Object(Matching, "revolution/bte/stack/gap/gap_api.c"),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_main.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_mx_fsm.c"),
+        Object(Matching, "revolution/bte/stack/rfcomm/rfc_ts_frames.c"),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_server.c"),
+        Object(Matching, "revolution/bte/stack/wbt/wbt_ext.c"),
     ],
 })
 config.libs.append({
     "lib": "hbm_vendored",
     "src_dir": "libs/RVL_SDK/src",
-    "mw_version": "Wii/1.3",
+    "mw_version": "Wii/1.0",
     "cflags": cflags_hbm,
     "progress_category": "sdk",
     "objects": [
@@ -1503,12 +1421,11 @@ config.libs.append({
 config.libs.append({
     "lib": "nw4r_vendored",
     "src_dir": "libs/nw4r/src",
-    "mw_version": "Wii/1.3",
+    "mw_version": "Wii/1.0",
     "cflags": cflags_nw4r_vendored,
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "lyt/lyt_group.cpp"),
-        Object(NonMatching, "ut/ut_CharStrmReader.cpp"),
         Object(Matching, "snd/snd_AxManager.cpp"),
         Object(Matching, "snd/snd_AxfxImpl.cpp"),
         Object(Matching, "snd/snd_Bank.cpp"),
@@ -1543,7 +1460,7 @@ config.libs.append({
         Object(Matching, "db/db_console.cpp"),
         Object(Matching, "db/db_DbgPrintBase.cpp"),
         Object(Matching, "db/db_assert.cpp"),
-        Object(Matching, "snd/snd_AxVoice.cpp", mw_version="Wii/1.0"),
+        Object(Matching, "snd/snd_AxVoice.cpp"),
         Object(Matching, "snd/snd_AxVoiceManager.cpp"),
         Object(Matching, "snd/snd_BasicPlayer.cpp"),
         Object(Matching, "snd/snd_RemoteSpeaker.cpp"),
@@ -1551,7 +1468,7 @@ config.libs.append({
         Object(Matching, "snd/snd_SeqSound.cpp"),
         Object(Matching, "snd/snd_SeqSoundHandle.cpp"),
         Object(Matching, "snd/snd_SeqTrack.cpp"),
-        Object(Matching, "snd/snd_Voice.cpp", extra_cflags=['-fp_contract off']),
+        Object(Matching, "snd/snd_Voice.cpp"),
         Object(Matching, "snd/snd_WaveFile.cpp"),
         Object(Matching, "snd/snd_Channel.cpp"),
         Object(Matching, "snd/snd_DisposeCallbackManager.cpp"),
@@ -1574,24 +1491,34 @@ config.libs.append({
         Object(Matching, "snd/snd_Sound3DManager.cpp"),
         Object(Matching, "snd/snd_SoundActor.cpp"),
         Object(Matching, "snd/snd_debug.cpp"),
-        Object(Matching, "ut/ut_CharWriter.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_TextWriterBase.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_list.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_LinkList.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_TagProcessorBase.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_IOStream.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_FileStream.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_DvdFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
-        Object(Matching, "ut/ut_DvdLockedFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
         Object(Matching, "math/math_triangular.cpp"),
         Object(Matching, "math/math_types.cpp"),
     ],
 })
 config.libs.append({
+    "lib": "nw4r_ut_vendored",
+    "src_dir": "libs/nw4r/src",
+    "mw_version": "Wii/1.0",
+    "cflags": cflags_nw4r_ut_vendored,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "ut/ut_CharStrmReader.cpp"),
+        Object(Matching, "ut/ut_CharWriter.cpp"),
+        Object(Matching, "ut/ut_TextWriterBase.cpp"),
+        Object(Matching, "ut/ut_list.cpp"),
+        Object(Matching, "ut/ut_LinkList.cpp"),
+        Object(Matching, "ut/ut_TagProcessorBase.cpp"),
+        Object(Matching, "ut/ut_IOStream.cpp"),
+        Object(Matching, "ut/ut_FileStream.cpp"),
+        Object(Matching, "ut/ut_DvdFileStream.cpp"),
+        Object(Matching, "ut/ut_DvdLockedFileStream.cpp"),
+    ],
+})
+config.libs.append({
     "lib": "nw4hbm_vendored",
     "src_dir": "libs",
-    "mw_version": "Wii/1.1",
-    "cflags": cflags_nw4hbm_vendored,
+    "mw_version": "Wii/1.0",
+    "cflags": cflags_hbm,
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "nw4hbm/lyt/lyt_common.cpp"),
@@ -1605,7 +1532,8 @@ config.libs.append({
         Object(Matching, "nw4hbm/lyt/lyt_picture.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_textBox.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_window.cpp"),
-        Object(Matching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp", mw_version="Wii/1.0a"),
+        # noauto: the recursive FindNameResource is not inlined, into itself nor into GetResourceSub
+        Object(Matching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp", extra_cflags=["-inline noauto"]),
         Object(Matching, "nw4hbm/lyt/lyt_bounding.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_drawInfo.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_group.cpp"),
@@ -1627,15 +1555,6 @@ config.libs.append({
     "cflags": cflags_mslc,
     "progress_category": "sdk",
     "objects": [
-        Object(Matching, "MetroTRK/custconn/CircleBuffer.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/mem_TRK.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/nubevent.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/serpoll.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/support.c", mw_version="Wii/1.0a", cflags=cflags_trk, extra_cflags=["-str","pool"]),
-        Object(Matching, "MetroTRK/mpc_7xx_603e.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/msgbuf.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/msghndlr.c", mw_version="Wii/1.0a", cflags=cflags_trk, extra_cflags=["-str","pool"]),
-        Object(Matching, "MetroTRK/targimpl.c", mw_version="Wii/1.0a", cflags=cflags_trk, extra_cflags=["-inline","auto","-pool","off"]),
         Object(Matching, "MSL_C/MSL_Common/file_io.c"),
         Object(Matching, "MSL_C/MSL_Common/mbstring.c"),
         Object(Matching, "MSL_C/MSL_Common/mem.c"),
@@ -1643,22 +1562,8 @@ config.libs.append({
         Object(Matching, "MSL_C/MSL_Common/printf.c"),
         Object(Matching, "MSL_C/MSL_Common/qsort.c"),
         Object(Matching, "MSL_C/MSL_Common/scanf.c"),
-        Object(Matching, "Runtime/global_destructor_chain.c", cflags=cflags_runtime_ppc),
-        Object(Matching, "Runtime/ptmf.c", cflags=cflags_runtime_ppc),
-        Object(Matching, "Runtime/runtime.c", cflags=cflags_runtime_ppc),
-        Object(Matching, "MetroTRK/dolphin_trk.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MSL_C/MSL_Common/string.c"),
         Object(Matching, "MSL_C/MSL_Common/wstring.c"),
-        Object(Matching, "MetroTRK/custconn/MWCriticalSection_gc.cpp", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/dispatch.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/flush_cache.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/main_TRK.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/mainloop.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/msg.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/mslsupp.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/notify.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/nubinit.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/targcont.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MSL_C/MSL_Common/FILE_POS.c"),
         Object(Matching, "MSL_C/MSL_Common/alloc.c"),
         Object(Matching, "MSL_C/MSL_Common/ansi_files.c"),
@@ -1690,13 +1595,6 @@ config.libs.append({
         Object(Matching, "MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan.c"),
         Object(Matching, "MSL_C/PPC_EABI/abort_exit_ppc_eabi.c"),
         Object(Matching, "MSL_C/PPC_EABI/uart_console_io_gcn.c"),
-        Object(Matching, "Runtime/__va_arg.c", cflags=cflags_runtime_ppc),
-        Object(Matching, "MetroTRK/custconn/cc_gdev.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/dolphin_trk_glue.c", mw_version="Wii/1.0a", cflags=cflags_trk, extra_cflags=["-str","pool"]),
-        Object(Matching, "MetroTRK/string_TRK.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/target_options.c", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/targsupp.s", mw_version="Wii/1.0a", cflags=cflags_trk),
-        Object(Matching, "MetroTRK/__exception.s", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MSL_C/MSL_Common/arith.c"),
         Object(Matching, "MSL_C/MSL_Common/direct_io.c"),
         Object(Matching, "MSL_C/MSL_Common/extras.c"),
@@ -1724,17 +1622,66 @@ config.libs.append({
         Object(Matching, "MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c"),
         Object(Matching, "MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c"),
         Object(Matching, "MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c"),
-        Object(Matching, "Runtime/__mem.c", cflags=cflags_runtime_ppc),
-        Object(Matching, "Runtime/NMWException.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on"]),
-        Object(Matching, "Runtime/MWRTTI.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
-        Object(Matching, "Runtime/Gecko_ExceptionPPC.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
-        Object(Matching, "Runtime/__init_cpp_exceptions.cpp", cflags=cflags_runtime_ppc),
+    ],
+})
+config.libs.append({
+    "lib": "trk_vendored",
+    "src_dir": "libs/PowerPC_EABI_Support/src",
+    "mw_version": "Wii/1.0a",
+    "cflags": cflags_trk,
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "MetroTRK/custconn/CircleBuffer.c"),
+        Object(Matching, "MetroTRK/mem_TRK.c"),
+        Object(Matching, "MetroTRK/nubevent.c"),
+        Object(Matching, "MetroTRK/serpoll.c"),
+        # -str pool: the objects of these three files differ without it (reason unknown)
+        Object(Matching, "MetroTRK/support.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/mpc_7xx_603e.c"),
+        Object(Matching, "MetroTRK/msgbuf.c"),
+        Object(Matching, "MetroTRK/msghndlr.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/targimpl.c"),
+        Object(Matching, "MetroTRK/dolphin_trk.c"),
+        Object(Matching, "MetroTRK/custconn/MWCriticalSection_gc.cpp"),
+        Object(Matching, "MetroTRK/dispatch.c"),
+        Object(Matching, "MetroTRK/flush_cache.c"),
+        Object(Matching, "MetroTRK/main_TRK.c"),
+        Object(Matching, "MetroTRK/mainloop.c"),
+        Object(Matching, "MetroTRK/msg.c"),
+        Object(Matching, "MetroTRK/mslsupp.c"),
+        Object(Matching, "MetroTRK/notify.c"),
+        Object(Matching, "MetroTRK/nubinit.c"),
+        Object(Matching, "MetroTRK/targcont.c"),
+        Object(Matching, "MetroTRK/custconn/cc_gdev.c"),
+        Object(Matching, "MetroTRK/dolphin_trk_glue.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/string_TRK.c"),
+        Object(Matching, "MetroTRK/target_options.c"),
+        Object(Matching, "MetroTRK/targsupp.s"),
+        Object(Matching, "MetroTRK/__exception.s"),
+    ],
+})
+config.libs.append({
+    "lib": "runtime_vendored",
+    "src_dir": "libs/PowerPC_EABI_Support/src",
+    "mw_version": "Wii/1.1",
+    "cflags": cflags_runtime_ppc,
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "Runtime/global_destructor_chain.c"),
+        Object(Matching, "Runtime/ptmf.c"),
+        Object(Matching, "Runtime/runtime.c"),
+        Object(Matching, "Runtime/__va_arg.c"),
+        Object(Matching, "Runtime/__mem.c"),
+        Object(Matching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+        Object(Matching, "Runtime/MWRTTI.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+        Object(Matching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+        Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
     ],
 })
 config.libs.append({
     "lib": "gamespy_vendored",
     "src_dir": "libs/gamespy",
-    "mw_version": "Wii/1.5",
+    "mw_version": "Wii/1.3",  # part of DWC
     "cflags": cflags_gamespy,
     "progress_category": "sdk",
     "objects": [

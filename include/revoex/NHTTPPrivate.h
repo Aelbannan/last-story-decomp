@@ -81,6 +81,7 @@ typedef char* (*NHTTPResponseCallback)(char** buffer, int* bufferSize, int lengt
                                          NHTTPFree free, void* userParam);
 typedef void (*NHTTPResponseCleanup)(char* buffer, NHTTPFree free, void* userParam);
 
+// The volatile of the two lengths shows in 0x8069BD80 (headerLen) and 0x8069B23C (recvBufLen).
 typedef struct NHTTPResponseInfo {
     volatile int headerLen;                   // +0x000
     int bodyLen;                              // +0x004
@@ -142,7 +143,7 @@ typedef struct NHTTPRequestInfo {
     NHTTPPostSend sendCallback;                 // +0x254
 } NHTTPRequestInfo;
 
-// One waiting request.
+// One waiting request. The volatile of request shows in 0x8069BB48 and 0x8069BC0C.
 typedef struct NHTTPReqQueue {
     struct NHTTPReqQueue* prev;          // +0x00
     struct NHTTPReqQueue* next;          // +0x04
@@ -176,11 +177,11 @@ typedef struct NHTTPThreadInfo {
 
 // The one object of the library, see NHTTPi_GetSystemInfoP.
 typedef struct NHTTPSysInfo {
-    NHTTPBgnEndInfo bgnEndInfo ALIGN(32);  // +0x000
+    NHTTPBgnEndInfo bgnEndInfo;            // +0x000
     NHTTPListInfo listInfo ALIGN(32);      // +0x800
     NHTTPReqInfo reqInfo;                  // +0x808
     NHTTPMutexInfo mutexInfo;              // +0x80C
-    NHTTPThreadInfo threadInfo ALIGN(32);  // +0x840
+    NHTTPThreadInfo threadInfo;            // +0x840
 } NHTTPSysInfo;
 
 struct NHTTPConnectionInfo;

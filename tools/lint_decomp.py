@@ -322,9 +322,7 @@ _RSO_VOID_POINTER_METHODS = {
 # db::Item (0x80446604), stored without an adjustment. They cannot have a base class with members in common: the first
 # two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
 # std::sort functions of the list do not match.
-_ACTION_AREA_CALLBACK = (
-    r"^\s*void %sfn_(?:8055BB0C|8055BC60|80561B54|805628BC)\(MapArea\* area, (?:const )?void\* \w+\)%s"
-)
+_ACTION_AREA_CALLBACK = r"^\s*void %s\(MapArea\* area, (?:const )?void\* \w+\)%s"
 _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
         r"^\s*(?:const void\* mParam;|IdWait\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
@@ -393,10 +391,12 @@ _RECORD_VOID_POINTERS = {
     # Callbacks of the actions for MapManager::ForEachArea (see _AREA_CALLBACK_LINES). The type information gives their
     # exact types (0x8075ECA8, 0x8075ED68, 0x8075F068, 0x8075F12C), for example
     # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
-    "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
-    "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
-    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"ActionCameraEffect::", r" \{")),
-    "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
+    "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("fn_8055B(?:B0C|C60)", ";")),
+    "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("fn_(?:80561B54|805628BC)", ";")),
+    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % ("ActionCameraEffect::fn_8055B(?:B0C|C60)", r" \{")),
+    "src/Event/ActionMisc.cpp": re.compile(
+        _ACTION_AREA_CALLBACK % ("(?:ActionColorMatrix::fn_80561B54|ActionMapReflect::fn_805628BC)", r" \{")
+    ),
     # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
     # atn::Scene *(*)(atn::Sphere, void *). ForEachArea hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
     "src/MapManager.cpp": re.compile(
@@ -412,7 +412,7 @@ _RECORD_VOID_POINTERS = {
         r"^void ChunkFile::fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\) \{"
     ),
     "src/atn/LH_Model.cpp": re.compile(
-        r"^static (?:inline )?void OnChunk\(void\* arg, const ChunkHeader\* header, void\* data\) \{"
+        r"^static inline void OnChunk\(void\* arg, const ChunkHeader\* header, void\* data\) \{"
     ),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
@@ -491,6 +491,7 @@ _EFFECT_POINTER_LINE = re.compile(
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 
+# Virtual functions whose types a library gives.
 _LIBRARY_OVERRIDE_LINES = {
     # Boost's own signature (boost/detail/sp_counted_base.hpp, slot 4 of the vtable of sp_counted_impl_p at 0x8053AC6C).
     "include/boost/detail/sp_counted_base.h": re.compile(r"^\s*virtual void\* get_deleter\("),
@@ -537,7 +538,7 @@ _MATRIX_ARRAY_LINES = {
 # void (*)(void *, void *) and its first argument is handed on as a void* (e.g.
 # AddInt__Q23atn13MindowsFolderFPCcPiiiiPFPvPv_vPv). So the functions that are passed to them have these types, too.
 _MINDOWS_CALLBACK = re.compile(
-    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w+Param)\(void\* listener, void\* value\)(?:;| \{\}?)"
+    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w+Param)\(void\* listener, void\* value\)(?:;| \{)"
 )
 _MINDOWS_CALLBACK_LINES = {
     "atn/MindowsCommon.h": re.compile(
@@ -651,92 +652,10 @@ def lint_file(
     old_text: Optional[str] = None,
     new_code: bool = False,
 ) -> List[str]:
-    errors: List[str] = []
     if not path.exists():
-        return errors
-
-    new_text = path.read_text(encoding="utf-8", errors="replace")
-    added_lines = _added_line_numbers(old_text, new_text)
-    cpp = is_cpp(path)
-    is_c = path.suffix.lower() == ".c"
-
-    in_block_comment = False
-    for lineno, raw in enumerate(new_text.splitlines(), 1):
-        # Track block comments across the whole file even in delta mode
-        line = raw
-        if in_block_comment:
-            end = line.find("*/")
-            if end == -1:
-                line = ""
-            else:
-                line = line[end + 2 :]
-                in_block_comment = False
-        while "/*" in line:
-            start = line.find("/*")
-            end = line.find("*/", start + 2)
-            if end == -1:
-                line = line[:start]
-                in_block_comment = True
-                break
-            line = line[:start] + line[end + 2 :]
-
-        if added_lines is not None and lineno not in added_lines:
-            continue
-
-        allow_match = re.search(r"lint:allow\(([^)]+)\)", raw)
-        allowed = set()
-        if allow_match and not strict:
-            allowed = {x.strip() for x in allow_match.group(1).split(",")}
-
-        def emit(rule_id: str, msg: str) -> None:
-            if rule_id not in allowed:
-                errors.append(f"{path}:{lineno}: [{rule_id}] {msg}\n    {raw.strip()}")
-
-        # 1. SJIS safety (raw line including comments — sjiswrap rejects non-SJIS UTF-8)
-        bad_sjis = _sjis_unsafe_chars(raw)
-        if bad_sjis:
-            emit(
-                "non-sjis-char",
-                f"Character(s) with no Shift-JIS encoding ({''.join(bad_sjis)}) will break mwcc/sjiswrap; use ASCII.",
-            )
-
-        # 2. Preprocessor / raw-line rules
-        for rule_id, pat, msg in RAW_RULES:
-            if pat.search(raw) and not _is_approved_line(path, raw):
-                emit(rule_id, msg)
-
-        code = _strip_line_comment(line)
-        if not code.strip():
-            continue
-
-        # 3. C-only: extern "C" is invalid in .c files
-        if is_c and _RE_EXTERN_C.search(code):
-            emit("extern-c-in-c", '`extern "C"` is C++-only syntax and invalid in .c files.')
-
-        # 4. C++ pseudo-member with `* self` parameter
-        if cpp and _RE_SELF_PARAM.search(code):
-            emit("cpp-self-param", "C-style `* self` parameter in C++; write a real member function instead.")
-
-        # 5. Register-named declarations (e.g. `int r3 = ...;`)
-        if _RE_REG_NAME.search(code) and _RE_DECL_LIKE.search(code):
-            emit("register-name", "Variable named after PowerPC GPR (r0-r31); use a descriptive name.")
-
-        # 6. General `(T*)... + 0x...` offset arithmetic
-        if _RE_CAST.search(code) and _RE_HEX_OFF.search(code):
-            emit("offset-arithmetic", "Raw pointer cast + hex offset arithmetic; define struct/class fields.")
-
-        # 7. Standard code rules
-        for rule_id, pat, msg, cpp_only in CODE_RULES:
-            if cpp_only and not cpp:
-                continue
-            if pat.search(_code_rule_text(path, code)):
-                emit(rule_id, msg)
-        if new_code:
-            for rule_id, pat, msg in NEW_CODE_RULES:
-                if pat.search(code):
-                    emit(rule_id, msg)
-
-    return errors
+        return []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return lint_text(path, text, strict=strict, old_text=old_text, new_code=new_code)
 
 
 def git_changed_cpp_files(staged: bool = False) -> List[Path]:
@@ -778,6 +697,7 @@ def lint_text(
 
     in_block_comment = False
     for lineno, raw in enumerate(new_text.splitlines(), 1):
+        # Track block comments across the whole file even in delta mode
         line = raw
         if in_block_comment:
             end = line.find("*/")
@@ -807,6 +727,7 @@ def lint_text(
             if rule_id not in allowed:
                 errors.append(f"{path}:{lineno}: [{rule_id}] {msg}\n    {raw.strip()}")
 
+        # SJIS safety (raw line including comments: sjiswrap rejects non-SJIS UTF-8)
         bad_sjis = _sjis_unsafe_chars(raw)
         if bad_sjis:
             emit(
@@ -831,6 +752,7 @@ def lint_text(
         if _RE_REG_NAME.search(code) and _RE_DECL_LIKE.search(code):
             emit("register-name", "Variable named after PowerPC GPR (r0-r31); use a descriptive name.")
 
+        # General `(T*)... + 0x...` offset arithmetic
         if _RE_CAST.search(code) and _RE_HEX_OFF.search(code):
             emit("offset-arithmetic", "Raw pointer cast + hex offset arithmetic; define struct/class fields.")
 

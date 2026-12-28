@@ -131,7 +131,7 @@ public:
         int mUnk20;                      // +0x20
         int mUnk24;                      // +0x24
         GameScene* mUnk28;                 // +0x28, the new scene
-        volatile int mUnk2C;
+        volatile int mUnk2C;             // +0x2C, volatile shows in 0x80368280 and 0x8036B7F4
         GameSaveData* mSaveData;             // +0x30
         Unk5628* mUnk34;                 // +0x34
         atn::SimpleVector<unsigned int> mUnk38;  // +0x38, CRCs of the names of the files that both scenes use

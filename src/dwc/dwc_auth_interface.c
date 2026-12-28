@@ -102,7 +102,7 @@ typedef struct AuthWork {
 
 // 0x1D0 bytes
 typedef struct AuthResult {
-    /* 0x000 */ volatile int errorcode;
+    /* 0x000 */ volatile int errorcode;  // volatile shows in 0x806D0C30, 0x806D0EA0 and 0x806D1720
     /* 0x004 */ char token[301];
     /* 0x131 */ char challenge[9];
     /* 0x13A */ char cookie[65];
@@ -130,7 +130,7 @@ static AuthResult s_auth_result;
 static ServiceLocatorResult s_svl_result;
 static UserIdFile s_save_data ALIGN(32);
 static AuthWork* s_auth_work;
-static volatile int s_auth_state;
+static volatile int s_auth_state;  // volatile shows in 0x806D0980, 0x806D0C30 and 0x806D2BD0
 static DWC_AuthServer s_authserver;
 static BOOL s_use_given_userid;
 static DWCProfResult s_prof_result;

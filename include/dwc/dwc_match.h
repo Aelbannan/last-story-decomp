@@ -213,7 +213,8 @@ typedef struct DWCMatchCommandControl {
     /* 0x90 */ s64 sendTime;
 } DWCMatchCommandControl;
 
-// 0x910 bytes
+// 0x910 bytes. volatile shows in the code of 0x806B5860 (matchType), 0x806C5C10 (qr2MatchType),
+// 0x806BB6C0 (hostState), 0x806C3670 (qr2Reservation) and 0x806B4940 (profileID), among others.
 typedef struct DWCMatchControl {
     /* 0x000 */ GPConnection* pGpObj;
     /* 0x004 */ GT2Socket* pGt2Socket;
