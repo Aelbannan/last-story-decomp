@@ -12,6 +12,7 @@
 namespace atn {
 
 // Heap owner behind operator new and delete, sizeof 0x1CC.
+// Member names without a source in their comment are descriptive.
 class MemoryManager {
 public:
     MemoryManager();                   // 0x80082970
@@ -38,20 +39,20 @@ public:
     // Sets the two values that the array operator new gives to 0x800838B8 (0x800846FC), 0x803C5FC4; called around the
     // allocation of many small arrays. The names are not known.
     void fn_803C5FC4(int a, int align) {
-        mUnk00 = a;
-        mUnk04 = align;
+        mMem2First = a;
+        mDefaultAlign = align;
     }
     // Sets them back, 0x803C5FD0.
     void fn_803C5FD0() {
-        mUnk00 = 0;
-        mUnk04 = 0x20;
+        mMem2First = 0;
+        mDefaultAlign = 0x20;
     }
 
     void SetUseMutex(int use) { mUseMutex = use; }  // inlined in 0x8050D3EC, the name is descriptive
     OSMutex* GetMutex() { return mUseMutex != 0 ? &mMutex : 0; }  // inlined in 0x800832AC, the name is descriptive
 
-    int mUnk00;  // +0x00: 0 normal heaps first, 1 MEM2 first
-    int mUnk04;  // +0x04, 0x20 if nothing else is set
+    int mMem2First;  // +0x00: 0 normal heaps first, 1 MEM2 first
+    int mDefaultAlign;  // +0x04, 0x20 if nothing else is set
     MEMAllocator mMem1Allocator;     // +0x008: for the SDK, allocates from MEM1. The names are descriptive.
     MEMAllocator mUnk18;             // +0x018: the same again
     MEMAllocator mMem2Allocator;     // +0x028: allocates from MEM2

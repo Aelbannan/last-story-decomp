@@ -649,7 +649,7 @@ int Em206EggMonster::SelectAction() {
         atn::Vector3 end = mTarget->mPosition;
         start.y += 20.0f;
         end.y += 20.0f;
-        bool isVisible = !lbl_8087EE98->FindSegmentHitPosition(0, start, end, 0x80000000, 0, 0);
+        bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, 0x80000000, 0, 0);
         switch (mUnk1594) {
         case 0:
             if (distance < 60.0f && mUnk15B4 != 0) {
@@ -811,7 +811,7 @@ void Em206EggMonster::fn_802C4480() {
         move.Transform(atn::RotMatrix('y', mRotation.y));
         atn::ColliEntry entry;
         atn::Sphere shape = GetColliSphere(mPosition);
-        lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mColliOffset;
@@ -1146,7 +1146,7 @@ void Em206EggMonster::UpdateThrownObject() {
         atn::Vector3 start = mWebMatrix.GetTranslation();
         atn::Vector3 end = start + mWebMove;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 6, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 6, &mColliCapsule, 0)) {
             CharaTask* chara = 0;
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());

@@ -16,7 +16,7 @@
 #include "db/Item.h"
 #include "db/Skill.h"
 
-CrossbowMenuTask* lbl_8087F120 = 0;
+CrossbowMenuTask* gCrossbowMenuTask = 0;
 
 static CrossbowMenuTask::ArrowIcon sUnk80782900[7] = {
     { 0, atn::Color(190.0f / 255.0f, 100.0f / 255.0f, 240.0f / 255.0f, 1.0f) },
@@ -29,10 +29,10 @@ static CrossbowMenuTask::ArrowIcon sUnk80782900[7] = {
 };
 
 CrossbowMenuTask* CrossbowMenuTask::SetTask(atn::Task* parent) {
-    if (lbl_8087F120 == 0) {
-        lbl_8087F120 = new (MEMORY_TAG_1, "", "", 0) CrossbowMenuTask(parent);
+    if (gCrossbowMenuTask == 0) {
+        gCrossbowMenuTask = new (MEMORY_TAG_1, "", "", 0) CrossbowMenuTask(parent);
     }
-    return lbl_8087F120;
+    return gCrossbowMenuTask;
 }
 
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
@@ -42,8 +42,8 @@ CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
 }
 
 CrossbowMenuTask::~CrossbowMenuTask() {
-    if (lbl_8087F120 != 0) {
-        lbl_8087F120 = 0;
+    if (gCrossbowMenuTask != 0) {
+        gCrossbowMenuTask = 0;
     }
 }
 
@@ -201,7 +201,7 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     } else {
         atn::swprintf(nameBuf, L"%s", item->mName);
     }
-    if (lbl_8087F610 != 0 && item->mId == 101) {
+    if (gManager2 != 0 && item->mId == 101) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
         if (player->mParam->mArmsType == 3 || player->mCharaId == 700018) {

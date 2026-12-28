@@ -24,7 +24,7 @@
 
 static const float PI = 3.1415927f;
 
-const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
+const atn::Color gGuardOffColor(0.7f, 0.2f, 0.2f, 1.0f);
 
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
     return mNeedle != 0 ? mNeedle->mEffect.mInterval : 90;
@@ -323,11 +323,11 @@ void Em202SpiderBase::LoopExecute() {
 void Em202SpiderBase::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
     if (mStatus.fn_80267B30()) {
-        color = lbl_807C8398;
+        color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
-    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
-    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_body")->SetMatColor(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_tail")->SetMatColor(atn::ToGXColor(mBodyColor));
     DrawRegister();
 }
 
@@ -451,7 +451,7 @@ void Em202SpiderBase::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             if (distance < GetTackleDistance()) {
                 SetControlMode(3);
                 if (!StartTurn(mTarget, 11)) {

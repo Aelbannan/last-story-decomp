@@ -22,14 +22,14 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 
-PopupTask* lbl_8087F8A8;
+PopupTask* gPopupTask;
 
 // 0x8054A6EC
 PopupTask* PopupTask::SetTask(atn::Task* parent) {
-    if (lbl_8087F8A8 == 0) {
-        lbl_8087F8A8 = new (MEMORY_TAG_3, "", "", 0) PopupTask(parent);
+    if (gPopupTask == 0) {
+        gPopupTask = new (MEMORY_TAG_3, "", "", 0) PopupTask(parent);
     }
-    return lbl_8087F8A8;
+    return gPopupTask;
 }
 
 // 0x8054A754
@@ -53,7 +53,7 @@ PopupTask::PopupTask(atn::Task* parent) : atn::Task(parent), mIsLoaded(0) {
 }
 
 // 0x8054A924
-PopupTask::~PopupTask() { lbl_8087F8A8 = 0; }
+PopupTask::~PopupTask() { gPopupTask = 0; }
 
 // 0x8054A9AC
 void PopupTask::LoadLayouts() {
@@ -459,7 +459,7 @@ void PopupTask::Draw() {
         if (text->mUnk18 != 0) {
             color = text->mUnk18 > 0 ? 0x7FFF7F : 0xFF0000;
             color |= alpha;
-            atn::swprintf(buffer, lbl_8087F1E4->GetText(52));
+            atn::swprintf(buffer, gGameTextList->GetText(52));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= size * 1.2f;
@@ -603,7 +603,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & 0x400) == 0x400) {
-            wcscpy(buffer, lbl_8087F1E4->GetText(53));
+            wcscpy(buffer, gGameTextList->GetText(53));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
@@ -617,13 +617,13 @@ void PopupTask::Draw() {
         if ((text->mFlags & 1) != 1 && ((text->mFlags & 8) == 8 || (text->mFlags & 0x8000) == 0x8000 ||
                                         (text->mFlags & 0x40000000) == 0x40000000 || (text->mFlags & 0x100) == 0x100)) {
             if ((text->mFlags & 0x8000) == 0x8000) {
-                wcscpy(buffer, lbl_8087F1E4->GetText(57));
+                wcscpy(buffer, gGameTextList->GetText(57));
             } else if ((text->mFlags & 0x40000000) == 0x40000000) {
-                wcscpy(buffer, lbl_8087F1E4->GetText(65));
+                wcscpy(buffer, gGameTextList->GetText(65));
             } else if ((text->mFlags & 0x100) == 0x100) {
-                wcscpy(buffer, lbl_8087F1E4->GetText(66));
+                wcscpy(buffer, gGameTextList->GetText(66));
             } else {
-                wcscpy(buffer, lbl_8087F1E4->GetText(55));
+                wcscpy(buffer, gGameTextList->GetText(55));
             }
             float height = 0.8f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
@@ -642,7 +642,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & 0x4000) == 0x4000) {
-            wcscpy(buffer, lbl_8087F1E4->GetText(58));
+            wcscpy(buffer, gGameTextList->GetText(58));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
@@ -654,7 +654,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & 0x200000) == 0x200000) {
-            wcscpy(buffer, lbl_8087F1E4->GetText(59));
+            wcscpy(buffer, gGameTextList->GetText(59));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= size * 1.2f;

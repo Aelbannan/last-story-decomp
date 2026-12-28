@@ -22,10 +22,10 @@ namespace MP {
 static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
 D2AMpMenuMessageList* D2AMpMenuMessageList::CreateInstance(atn::Task* parent) {
-    if (lbl_8087F5D4 == 0) {
-        lbl_8087F5D4 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuMessageList(parent);
+    if (gD2AMpMenuMessageList == 0) {
+        gD2AMpMenuMessageList = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuMessageList(parent);
     }
-    return lbl_8087F5D4;
+    return gD2AMpMenuMessageList;
 }
 
 D2AMpMenuMessageList::D2AMpMenuMessageList(atn::Task* parent)
@@ -47,8 +47,8 @@ D2AMpMenuMessageList::D2AMpMenuMessageList(atn::Task* parent)
 D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     mBase = 0;
     mLayouts.clear();
-    if (lbl_8087F5D4 != 0) {
-        lbl_8087F5D4 = 0;
+    if (gD2AMpMenuMessageList != 0) {
+        gD2AMpMenuMessageList = 0;
     }
 }
 
@@ -112,16 +112,16 @@ void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
     }
     mBase->GetVars().SetVariableString("string0017(1)", enable ? L"$Br" : L"");
     mBase->GetVars().SetVariableString("string0030(1)", enable ? L"$Bl" : L"");
-    mBase->GetVars().SetVariableString("string0031(1)", enable ? lbl_8087F86C->GetText(310) : L"");
-    mBase->GetVars().SetVariableString("string0032(1)", enable ? lbl_8087F86C->GetText(311) : L"");
-    mBase->GetVars().SetVariableString("string0033(1)", enable ? lbl_8087F86C->GetText(312) : L"");
-    mBase->GetVars().SetVariableString("string0034(1)", enable ? lbl_8087F86C->GetText(312) : L"");
+    mBase->GetVars().SetVariableString("string0031(1)", enable ? gMpText->GetText(310) : L"");
+    mBase->GetVars().SetVariableString("string0032(1)", enable ? gMpText->GetText(311) : L"");
+    mBase->GetVars().SetVariableString("string0033(1)", enable ? gMpText->GetText(312) : L"");
+    mBase->GetVars().SetVariableString("string0034(1)", enable ? gMpText->GetText(312) : L"");
 }
 
 // The lobby must not use the same input.
 static inline void SkipLobby() {
-    if (lbl_8087F5C4 != 0 && !lbl_8087F5C4->fn_804C2C14()) {
-        lbl_8087F5C4->SkipExecute();
+    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->fn_804C2C14()) {
+        gD2AMpMenuLobby->SkipExecute();
     }
 }
 
@@ -198,7 +198,7 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
         return 0;
     }
     int cursor = mCursor;
-    int page = lbl_8087F5D8;
+    int page = gMessagePage;
     if (IsRepeatUp()) {
         if (--mCursor < 0) {
             mCursor += atn::net::UserSetting::PAGE_SIZE;
@@ -210,17 +210,17 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
         }
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_1, 1);
     } else if (IsRepeatLeft()) {
-        if (--lbl_8087F5D8 < 0) {
-            lbl_8087F5D8 += atn::net::UserSetting::PAGE_COUNT;
+        if (--gMessagePage < 0) {
+            gMessagePage += atn::net::UserSetting::PAGE_COUNT;
         }
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_2, 1);
     } else if (IsRepeatRight()) {
-        if (++lbl_8087F5D8 >= atn::net::UserSetting::PAGE_COUNT) {
-            lbl_8087F5D8 -= atn::net::UserSetting::PAGE_COUNT;
+        if (++gMessagePage >= atn::net::UserSetting::PAGE_COUNT) {
+            gMessagePage -= atn::net::UserSetting::PAGE_COUNT;
         }
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_3, 1);
     }
-    if (cursor != mCursor || page != lbl_8087F5D8) {
+    if (cursor != mCursor || page != gMessagePage) {
         PlaySystemSe(3);
         mScrollTimer = 0.0f;
     }
@@ -238,8 +238,8 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
 
 void D2AMpMenuMessageList::UpdateList() {
     // The match starts soon.
-    if (lbl_8087F628 != 0 && lbl_8087F628->GetMemberNum() > 1 && lbl_8087F610->mState != STATE_PLAY &&
-        lbl_8087F610->GetUnk508() < 90) {
+    if (gNetManager != 0 && gNetManager->GetMemberNum() > 1 && gManager2->mState != STATE_PLAY &&
+        gManager2->GetLobbyTimer() < 90) {
         SetState(STATE_CLOSE);
         return;
     }
@@ -249,7 +249,7 @@ void D2AMpMenuMessageList::UpdateList() {
     }
     if (input == 1 || input == 2) {
         if (input == 1) {
-            if (lbl_8087F610->fn_804E82C8(mCursor)) {
+            if (gManager2->fn_804E82C8(mCursor)) {
                 SetState(STATE_CLOSE);
             }
         } else {
@@ -284,7 +284,7 @@ void D2AMpMenuMessageList::DrawList() {
     float width = 220.0f;
 
     mBase->ClearFlag4();
-    mBase->SetVInt("page", lbl_8087F5D8 + 1, 0);
+    mBase->SetVInt("page", gMessagePage + 1, 0);
     if (mBase->GetTimer() < 2.0f) {
         return;
     }
@@ -297,14 +297,14 @@ void D2AMpMenuMessageList::DrawList() {
     mCursorMark->ClearFlag4();
     mScrollTimer += 1.0f;
     scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
-    atn::net::UserSetting& setting = lbl_8087F628->GetUserData()->mSetting;
+    atn::net::UserSetting& setting = gNetManager->GetUserData()->mSetting;
     for (int i = 0; i < atn::net::UserSetting::PAGE_SIZE; i++) {
         sprintf(name, "message_list%02d", i + 1);
         atn::D2ARect place = mBase->GetRect(name);
         place.mField00 += 4.0f;
         place.mField04 += 6.0f;
-        const atn::net::MessageSlot& slot = setting.mMessages[i + lbl_8087F5D8 * atn::net::UserSetting::PAGE_SIZE];
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(slot.mCategory, slot.mIndex);
+        const atn::net::MessageSlot& slot = setting.mMessages[i + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
+        const PlayMessage* message = gManager2->GetMessages().Get(slot.mCategory, slot.mIndex);
         if (message != 0 && message->GetText() != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
             atn::DrawHelper::instance_->DrawFontSideFade(place.mField00 - offset, place.mField04, -100.0f, 17.0f, 17.0f,
@@ -324,5 +324,5 @@ void D2AMpMenuMessageList::End() {
 
 }  // namespace MP
 
-MP::D2AMpMenuMessageList* lbl_8087F5D4;
-int lbl_8087F5D8;
+MP::D2AMpMenuMessageList* gD2AMpMenuMessageList;
+int gMessagePage;

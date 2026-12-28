@@ -17,12 +17,12 @@ namespace atn {
 static inline void OnChunk(void* arg, const ChunkHeader* header, void* data) {
     LoadModel* core = (LoadModel*)arg;
     if (header->mType == 'modl') {
-        core->mUnk5C = (ModelChunk*)data;
+        core->mChunk = (ModelChunk*)data;
     }
     if (header->mType == 'omdl') {
-        core->mUnk60 = (OccluderChunk*)data;
+        core->mOccluderChunk = (OccluderChunk*)data;
     } else if (header->mType == 'occt') {
-        core->mUnk64 = (OccluderTree*)data;
+        core->mOccluderTree = (OccluderTree*)data;
     }
 }
 
@@ -39,7 +39,7 @@ void LoadModel::Setup() {
         ChunkFile file;
         file.Fix(buffer, mBufferSize, OnChunk, this);
 
-        ModelChunk* chunk = mUnk5C;
+        ModelChunk* chunk = mChunk;
         if (chunk != 0) {
             mInverseBind.Create(chunk->mNodeCount, MEMORY_TAG_6);
             NodeMatrixParam param(chunk, mInverseBind.GetData(), 0, ModelBase::NodeCallback(), 0, 0);
@@ -51,24 +51,24 @@ void LoadModel::Setup() {
             }
 
             int count = 0;
-            for (int i = 0; i < mUnk5C->mNodeCount; i++) {
-                if (mUnk5C->mNodes[i]->mUnk70 > 0) {
+            for (int i = 0; i < mChunk->mNodeCount; i++) {
+                if (mChunk->mNodes[i]->mMeshNum > 0) {
                     count++;
                 }
             }
             if (count > 0) {
-                mUnk70.Create(count, MEMORY_TAG_6);
+                mMeshNodes.Create(count, MEMORY_TAG_6);
                 int num = 0;
-                for (int i = 0; i < mUnk5C->mNodeCount; i++) {
-                    if (mUnk5C->mNodes[i]->mUnk70 > 0) {
-                        mUnk70[num] = i;
+                for (int i = 0; i < mChunk->mNodeCount; i++) {
+                    if (mChunk->mNodes[i]->mMeshNum > 0) {
+                        mMeshNodes[num] = i;
                         num++;
                     }
                 }
             }
             fn_80474F0C(chunk);
-            for (int i = 0; i < mUnk5C->mMeshNum; i++) {
-                const MeshChunk* mesh = mUnk5C->mMeshes[i];
+            for (int i = 0; i < mChunk->mMeshNum; i++) {
+                const MeshChunk* mesh = mChunk->mMeshes[i];
                 if (mesh->mUnk24[0] != -1 || mesh->mUnk24[1] != -1) {
                     mUnk78 = 1;
                     break;
@@ -251,7 +251,7 @@ void LoadModel::fn_80474F0C(ModelChunk* chunk) {
 }
 
 ModelChunk* LH_Model::fn_80475DF8() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk5C : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mChunk : 0;
 }
 
 void LH_Model::LoadRequest(const char* name) {
@@ -288,19 +288,19 @@ const VertexDescriptor* LH_Model::fn_80476170(int meshNo) const {
 }
 
 const OccluderChunk* LH_Model::fn_80476194() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk60 : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mOccluderChunk : 0;
 }
 
 const OccluderTree* LH_Model::fn_804761B0() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk64 : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mOccluderTree : 0;
 }
 
 short* LH_Model::fn_804761CC() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk70.GetData() : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mMeshNodes.GetData() : 0;
 }
 
 unsigned int LH_Model::fn_804761E8() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk70.size() : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mMeshNodes.size() : 0;
 }
 
 int LH_Model::fn_80476204() const {

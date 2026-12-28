@@ -9,7 +9,7 @@ namespace MP {
 class D2AMpMenuMessageList;
 }
 
-extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
+extern MP::D2AMpMenuMessageList* gD2AMpMenuMessageList;
 
 namespace MP {
 
@@ -18,7 +18,7 @@ namespace MP {
 // address.
 class D2AMpMenuMessageList : public atn::Task {
 public:
-    static D2AMpMenuMessageList* GetInstance() { return lbl_8087F5D4; }  // 0x804D5FCC, weak
+    static D2AMpMenuMessageList* GetInstance() { return gD2AMpMenuMessageList; }  // 0x804D5FCC, weak
     static D2AMpMenuMessageList* CreateInstance(atn::Task* parent);  // 0x804C2FF8, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060

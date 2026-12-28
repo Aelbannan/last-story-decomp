@@ -284,9 +284,9 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             mState = 0;
         }
         atn::eff::nbEffGroup(this, mState);
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
         mStateFrame = 0;
         if (mColli) {
             mColli->SetFlags(1);

@@ -36,7 +36,7 @@ public:
     // 0x800798D8, name descriptive: coefficients for the distance, the same as in GXInitLightDistAttn.
     void CalcAttenuation(float* a0, float* a1, float* a2) const;
     void CreateLightObj(GXLightObj* object, const Matrix3x4& view) const;  // 0x80079994, name descriptive: makes the light object of GX
-    float GetUnk24() const { return mRadius; }  // inlined in 0x800795DC
+    float GetRadius() const { return mRadius; }  // inlined in 0x800795DC
     void AddMindows(MindowsFolder* folder);  // 0x80079BC8, name descriptive: adds the values to a debug folder
 
     LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file

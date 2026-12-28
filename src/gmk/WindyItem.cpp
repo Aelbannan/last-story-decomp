@@ -244,17 +244,17 @@ void WindyItem::LoopExecute() {
             mCatchState = 1;
             mCatchNum++;
             FlyingItem& unit = mUnits[mCatchIndex];
-            if (lbl_8087F8A8 != 0) {
+            if (gPopupTask != 0) {
                 PopupTask::Unk50 param;
                 param.mType = 9;
-                param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mCatchNum);
+                param.mCombo = gPopupTask->TakeComboLayout(player, mCatchNum);
                 if (mCatchNum >= 5) {
                     param.mComboNum = 100;
                 }
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                 param.mPosition = unit.mPath.GetPosition(unit.mPathRate);
                 param.mComboNum = mCatchNum;
-                lbl_8087F8A8->AddText(param);
+                gPopupTask->AddText(param);
             }
             const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->mSceneNo);
             char name[16];

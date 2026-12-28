@@ -73,6 +73,7 @@ public:
 };
 
 // Sizeof 0x8E8.
+// Member names without a source in their comment are descriptive.
 class GraphicsDevice {
 public:
     static void CreateInstance();          // 0x80071220, name descriptive: creates instance_
@@ -81,7 +82,7 @@ public:
 
     void BeginFrame();               // 0x8007192C, name descriptive: begins a frame, clears it with mClearColor
     void EndFrame();                 // 0x80071AFC, name descriptive: ends a frame
-    void fn_80071D60(int enable);    // 0x80071D60: sets mUnkCC
+    void SetSkipOddRetrace(int enable);  // 0x80071D60: name descriptive: a picture stays for two retraces
     // 0x80071D68. The name is descriptive, the next one is in LastWorld_tools.rso.
     void SetProjectionMatrixPerspective(const Matrix4x4& matrix);
     void SetProjectionMatrixOrtho(const Matrix4x4& matrix);  // 0x80071D74
@@ -184,7 +185,7 @@ public:
     const MaterialChunk* mMaterial;      // +0xC0: arguments of the last call of 0x80074EC8
     int mMaterialFlags;                  // +0xC4
     const TextureProjectEffect* mProjection;  // +0xC8
-    int mUnkCC;                          // +0xCC: a picture stays for two retraces
+    int mSkipOddRetrace;                 // +0xCC: a picture stays for two retraces
     RenderState mState;                  // +0xD0
     RenderState mOldState;               // +0xD4: states that GX has
     ChangedStates mChanged;              // +0xD8

@@ -15,7 +15,7 @@ namespace gmk {
 
 static void fn_8041FED8(MapArea* area, void* data) {
     RoomLight::LightParam* param = static_cast<RoomLight::LightParam*>(data);
-    area->mScene.SetUnk074(&param->mLight);
+    area->mScene.SetCloudMap(&param->mLight);
     area->mScene.mCloudTargets = param->mUnk50;
 }
 
@@ -40,7 +40,7 @@ RoomLight* RoomLight::SetTask(atn::Task* parent, int id, int no) {
 }
 
 RoomLight::~RoomLight() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
 }
 
 bool RoomLight::Query() {
@@ -52,7 +52,7 @@ bool RoomLight::Query() {
 }
 
 void RoomLight::Start() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLightParam.mLight);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLightParam.mLight);
     atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mUnk50;
     MapManager::instance_->ForEachArea(fn_8041FED8, &mLightParam);
     if (mLocData == 0) {

@@ -20,7 +20,7 @@
 namespace gmk {
 
 static void fn_804225E0(MapArea* area, void* data) {
-    area->mScene.SetUnk074(static_cast<atn::CoverageMap*>(data));
+    area->mScene.SetCloudMap(static_cast<atn::CoverageMap*>(data));
     area->mScene.mCloudTargets = -1;
 }
 
@@ -47,7 +47,7 @@ CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
 }
 
 CharaLight::~CharaLight() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
     if (MapManager::instance_ != 0) {
         MapManager::instance_->ForEachArea(fn_804225E0, 0);
     }
@@ -62,7 +62,7 @@ bool CharaLight::Query() {
 }
 
 void CharaLight::Start() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
     MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
@@ -97,7 +97,7 @@ void CharaLight::LoopExecute() {
     mFlickerAngle += atn::math::DegreeToRadian(5.0f);
     mFlickerAngle = atn::NormalizeAngle(mFlickerAngle);
     if (mState == 1) {
-        mLight.mSize = lbl_807C7028;
+        mLight.mSize = VEC2_ZERO;
     } else if (mState >= 2) {
         int index = mState - 2;
         if (0 <= index && index < 5) {

@@ -96,7 +96,7 @@ static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3&
         segment.mEnd *= length - radius;
         segment.mEnd += segment.mStart;
     }
-    return lbl_8087EE98->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, 0x80000000, 0, 0) == 0;
+    return gColliList->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, 0x80000000, 0, 0) == 0;
 }
 
 inline void LastCocoonImago::ResetAction(int action) {
@@ -633,7 +633,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     shape = mColliSphere;
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;

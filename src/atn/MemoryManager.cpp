@@ -66,7 +66,7 @@ MemoryManager* MemoryManager::Instance() {
     return &instance;
 }
 
-MemoryManager::MemoryManager() : mUnk00(0), mUnk04(0x20), mSma1(sBlockSizes1), mSma2(sBlockSizes2), mUseMutex(0) {
+MemoryManager::MemoryManager() : mMem2First(0), mDefaultAlign(0x20), mSma1(sBlockSizes1), mSma2(sBlockSizes2), mUseMutex(0) {
     Init();
 }
 
@@ -121,7 +121,7 @@ unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long alig
         return mindowsBlock;
     }
     unsigned char* block;
-    if (mUnk00 == 0 && size <= 0x60 && mSma1.IsValid()) {
+    if (mMem2First == 0 && size <= 0x60 && mSma1.IsValid()) {
         block = mSma1.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
@@ -132,7 +132,7 @@ unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long alig
                 return block;
             }
         }
-    } else if (mUnk00 == 1 && size <= 0x40 && mSma2.IsValid()) {
+    } else if (mMem2First == 1 && size <= 0x40 && mSma2.IsValid()) {
         block = mSma2.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
@@ -141,7 +141,7 @@ unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long alig
 
     if (tag == MEMORY_TAG_9) {
         block = mMatrixBuffers.Alloc(size, align, tag, "");
-    } else if (mUnk00 == 0) {
+    } else if (mMem2First == 0) {
         block = mMem1.Alloc(size, align, tag, "");
         if (block == 0) {
             block = mMem2.Alloc(size, align, tag, "");
@@ -160,7 +160,7 @@ unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long alig
 
 unsigned char* MemoryManager::fn_800838AC(unsigned long size, MemoryTag tag, const char* file, const char* func,
                                           int line) {
-    return fn_800832AC(size, mUnk04, tag);
+    return fn_800832AC(size, mDefaultAlign, tag);
 }
 
 unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,

@@ -114,7 +114,7 @@ void EnemyLizerdBlade::StartTackle() {
     start.y += 8.0f;
     end.y += 8.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mTackleTimer -= 30;
     } else {
         mActionMode = 7;
@@ -187,7 +187,7 @@ void EnemyLizerdBlade::StartPress() {
         return;
     }
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mPressTimer -= 30;
     } else {
         mActionMode = 6;
@@ -226,7 +226,7 @@ void EnemyLizerdBlade::UpdatePress() {
             end.y -= 5.0f;
             unsigned int mask = GetColliMask() | 0x80000000;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
                 mJumpEnd.y = entry.mContact.y;
             }
         } else {

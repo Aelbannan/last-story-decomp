@@ -17,9 +17,10 @@ struct MotionSetEntry {
     ~MotionSetEntry();
 };
 
+// Member names without a source in their comment are descriptive.
 class LoadMotionSet : public LoadCore {
 public:
-    explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mFlag68(0), mUnk70(0) {}
+    explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mFlag68(0), mSkipPack(0) {}
     virtual ~LoadMotionSet();
     virtual void Setup();
 
@@ -39,7 +40,7 @@ public:
     int (*mLoadParam)(const char* name);  // +0x64
     unsigned int mFlag68;              // +0x68
     MotionSetRefHolder mRefHolder;     // +0x6C
-    int mUnk70;                        // +0x70: set by 0x80477694, which does not share the file
+    int mSkipPack;                     // +0x70: set by 0x80477694, which does not share the file
 };
 
 } // namespace atn

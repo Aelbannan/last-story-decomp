@@ -26,8 +26,8 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotion(0, mStartPosition.y < mGoalPosition.y ? 0x56 : 0x55, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction(mGoalPosition - mStartPosition);
@@ -248,8 +248,8 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
         mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x4B, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(start);
@@ -316,8 +316,8 @@ int ControlAlleyWay::Execute() {
 ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation) : ControlBase(owner), mUnk08(0) {
     mOwner->SetCtrlModeSub(0x6C);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x59, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotionFrame(0, 30.0f);
@@ -359,8 +359,8 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
     : ControlBase(owner), mUnk08(start), mGoalPosition(end), mStep(0) {
     mOwner->SetCtrlModeSub(0x78);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x207, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.25f);
     mOwner->SetPosition(start);

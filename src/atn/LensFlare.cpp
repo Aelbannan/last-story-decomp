@@ -16,17 +16,17 @@
 namespace atn {
 
 LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
-    : mUnk04(type), mPosition(position), mRadius(radius) {
+    : mType(type), mPosition(position), mRadius(radius) {
     for (int i = 0; i < 6; i++) {
         char name[256];
         sprintf(name, "common/fx_lensflare%02d.texture", i + 1);
         mChild20[i].LoadRequest(name);
     }
-    mUnk18.Create(count, MEMORY_TAG_6);
+    mFlares.Create(count, MEMORY_TAG_6);
 
     MindowsFolder* folder = mMindows.CreateFolder(RenderConfig::instance_->mFolder, "LensFlare");
-    for (unsigned int i = 0; i < mUnk18.size(); i++) {
-        Element& flare = mUnk18[i];
+    for (unsigned int i = 0; i < mFlares.size(); i++) {
+        Element& flare = mFlares[i];
         flare.mPosition = 0.0f;
         flare.mSize = 0.0f;
         flare.mType = 0;
@@ -58,7 +58,7 @@ void LensFlare::DebugDraw() {
 
 void LensFlare::Render(RenderManager* render) {
     render->SetScene(0);
-    if (mUnk04 == 1) {
+    if (mType == 1) {
         Light* light = render->mScene->GetLight(0);
         Vector3 dir = -light->mDirection;
         mPosition = render->mCamera.mPosition + dir * 800.0f;
@@ -167,8 +167,8 @@ void LensFlare::DrawFlares(float rate) {
 
     GraphicsDevice::instance_->ApplyRenderStates();
 
-    for (unsigned int i = 0; i < mUnk18.size(); i++) {
-        Element& flare = mUnk18[i];
+    for (unsigned int i = 0; i < mFlares.size(); i++) {
+        Element& flare = mFlares[i];
         if (flare.mType != 0) {
             GraphicsDevice::instance_->SetTexture(0, &mChild20[flare.mType - 1]);
             Vector3 v = up * flare.mSize;

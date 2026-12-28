@@ -48,7 +48,7 @@ void CallCallback(const boost::function<void()>& function) {
 
 template <typename T, int N>
 SoftKeyboardBase<T, N>::SoftKeyboardBase()
-    : mUnk2404(1), mUsePointer(1), mUseKeyboard(1), mUnk2410(0), mActive(0), mCursorRow(-1), mCursorColumn(-1),
+    : mUsePad(1), mUsePointer(1), mUseKeyboard(1), mUnk2410(0), mActive(0), mCursorRow(-1), mCursorColumn(-1),
       mMaxLength(0x400), mPressedKey(0) {}
 
 template <typename T, int N>
@@ -181,28 +181,28 @@ void SoftKeyboardBase<T, N>::Execute() {
 
     if (IsDecide()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
-        if (mUnk243C) {
-            mUnk243C(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
+        if (mOnPress) {
+            mOnPress(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         } else {
             AddChar(code);
         }
     } else if (fn_800C71D0()) {
-        if (mUnk2450) {
-            mUnk2450(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
+        if (mOnRelease) {
+            mOnRelease(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         }
     } else if (fn_800C7248()) {
-        if (mUnk2464) {
-            mUnk2464();
+        if (mOnFinish) {
+            mOnFinish();
         }
     } else if (IsDelete()) {
-        if (mUnk2478) {
-            mUnk2478();
+        if (mOnDelete) {
+            mOnDelete();
         } else {
             DeleteChar();
         }
     } else if (IsCancel()) {
-        if (mUnk248C) {
-            mUnk248C();
+        if (mOnCancel) {
+            mOnCancel();
         }
     }
     mPressedKey = &mKeys[mCursorRow][mCursorColumn];
@@ -242,7 +242,7 @@ void SoftKeyboardBase<T, N>::DeleteChar() {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsUp() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_0);
         if (!result) {
@@ -254,7 +254,7 @@ bool SoftKeyboardBase<T, N>::IsUp() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsDown() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_1);
         if (!result) {
@@ -266,7 +266,7 @@ bool SoftKeyboardBase<T, N>::IsDown() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsLeft() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_2);
         if (!result) {
@@ -278,7 +278,7 @@ bool SoftKeyboardBase<T, N>::IsLeft() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsRight() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_3);
         if (!result) {
@@ -290,7 +290,7 @@ bool SoftKeyboardBase<T, N>::IsRight() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsDecide() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
     }
@@ -302,7 +302,7 @@ bool SoftKeyboardBase<T, N>::IsDecide() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::fn_800C71D0() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
     }
@@ -314,7 +314,7 @@ bool SoftKeyboardBase<T, N>::fn_800C71D0() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::fn_800C7248() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
     }
@@ -326,7 +326,7 @@ bool SoftKeyboardBase<T, N>::fn_800C7248() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsDelete() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
     }
@@ -338,7 +338,7 @@ bool SoftKeyboardBase<T, N>::IsDelete() const {
 
 template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsCancel() const {
-    bool result = mUnk2404 != 0;
+    bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
     }

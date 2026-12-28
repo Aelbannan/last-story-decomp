@@ -158,7 +158,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(82);
+        const wchar_t* format = gGameTextList->GetText(82);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -451,7 +451,7 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
         atn::Vector3 start = mExplodePosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mExplodePosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mExplodePosition = entry.mPosition;
         }
         mExplodePosition += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -461,7 +461,7 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
-        atn::swprintf(text, lbl_8087F1E4->GetText(81), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(81), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         BattleTask::instance_->Explode(this, mSkill, mHitId, mExplodePosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
@@ -500,7 +500,7 @@ void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     atn::ColliEntry entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;

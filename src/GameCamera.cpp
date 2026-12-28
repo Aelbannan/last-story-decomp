@@ -51,7 +51,7 @@ static inline float GetBirdViewHeight() {
 
 // Center of the sphere that moves with the bird view, inlined in 0x80390A88. The name is descriptive.
 static inline atn::Vector3 GetBirdViewCenter(const atn::Vector3& position) {
-    float radius = Config::instance_->GetUnk08C();
+    float radius = Config::instance_->GetCameraRadius();
     atn::Vector3 center = position;
     center.y += radius;
     if (!HasCeiling()) {
@@ -121,11 +121,11 @@ static inline int GetFloor(const atn::Vector3& position) {
     start.y += 5.0f;
     end.y -= 5.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
         if (entry.mTransform) {
             floor = entry.mTransform->mField00;
         }
-    } else if (lbl_8087EE98->FindSphereHit(&entry, position, atn::Vector3(0.0f, 0.0f, 0.0f), 20.0f, 0x8000000, 0, 0)) {
+    } else if (gColliList->FindSphereHit(&entry, position, atn::Vector3(0.0f, 0.0f, 0.0f), 20.0f, 0x8000000, 0, 0)) {
         if (entry.mTransform) {
             floor = entry.mTransform->mField00;
         }
@@ -505,7 +505,7 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
             position *= mDefaultParam.mLength;
             position += target;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
                 position = entry.mPosition;
             }
             mCamera.SetPosition(position);
@@ -911,7 +911,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
         y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (lbl_8087F610 && player->GetActionMode() == 2 && player->fn_8015EB2C()) {
+    if (gManager2 && player->GetActionMode() == 2 && player->fn_8015EB2C()) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     }
@@ -981,8 +981,8 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     atn::ColliEntry entry;
     if (mCollisionMode >= 1 && !player->mGuard) {
         atn::ColliEntry wallEntry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, target, newPosition, 0x80000008, 0, 0) && !mSkipCollision) {
-            if (!lbl_8087EE98->FindSegmentHit(&wallEntry, position, entry.mPosition, 0x80000008, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, target, newPosition, 0x80000008, 0, 0) && !mSkipCollision) {
+            if (!gColliList->FindSegmentHit(&wallEntry, position, entry.mPosition, 0x80000008, 0, 0)) {
                 newPosition = entry.mPosition;
                 atn::Vector3 move = target - newPosition;
                 if (move.GetSquareLength() > 0.01f) {
@@ -993,7 +993,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
                 offset.Normalize();
             }
         }
-    } else if (lbl_8087EE98->FindSegmentHit(&entry, target, newPosition, 0x80000008, 0, 0) && !mSkipCollision) {
+    } else if (gColliList->FindSegmentHit(&entry, target, newPosition, 0x80000008, 0, 0) && !mSkipCollision) {
         newPosition = entry.mPosition;
         atn::Vector3 move = target - newPosition;
         if (move.GetSquareLength() > 0.01f) {
@@ -1035,7 +1035,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
                 rest.Set(0.0f, 0.0f, 0.1f);
             }
             move = rest.GetNormalize() * stepLength;
-            if (lbl_8087EE98->FindSphereHit(&entry, spherePosition, move, 3.5f, 0x80000008, 0, 0)) {
+            if (gColliList->FindSphereHit(&entry, spherePosition, move, 3.5f, 0x80000008, 0, 0)) {
                 hitCount++;
                 spherePosition.x = entry.mPosition.x;
                 spherePosition.y = (spherePosition.y + entry.mPosition.y) / 2.0f;
@@ -1076,7 +1076,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         newRotation = atn::GetRotationFromDirection(-offset);
         rotation.y = newRotation.y;
         rotation.z = newRotation.z;
-    } else if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0) && !mSkipCollision) {
+    } else if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0) && !mSkipCollision) {
         atn::Vector3 hitOffset = target - entry.mPosition;
         if (hitOffset.GetSquareLength() > 0.0001f) {
             position = entry.mPosition;
@@ -1086,7 +1086,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
                 position = atn::Lerp(oldPosition, position, mInterpSpeed);
             }
         }
-        if (lbl_8087EE98->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
+        if (gColliList->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
             position = entry.mPosition;
         }
     } else if (mInterpCount > 0) {
@@ -1467,7 +1467,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     atn::Vector3 sideOffset(offsetX > 0.0f ? 3.0f + offsetX : offsetX - 3.0f, 0.0f, 0.0f);
     sideOffset.Transform(atn::RotMatrix('y', rotation.y));
     atn::Vector3 end = start + sideOffset;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         float length = MAX(0.01f, (entry.mContact - start).GetLength() - 3.0f);
         offset.Set(offsetX > 0.0f ? length : -length, offsetY, (mShootParam.mOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
         offset.Transform(atn::EulerMatrix(rotation));
@@ -1486,11 +1486,11 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         atn::GetSquareDistance(center, ray, &nearest);
         start = nearest;
         end = position;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
             position = entry.mContact + entry.mNormal;
             target = direction * mShootParam.mLength + position;
         }
-        if (lbl_8087EE98->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 2.0f, 0x80000008, 0, 0)) {
+        if (gColliList->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 2.0f, 0x80000008, 0, 0)) {
             position = entry.mPosition;
             target = direction * mShootParam.mLength + position;
         }
@@ -1498,11 +1498,11 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
 
     start = direction * -(mShootParam.mOffsetZ + mAimOffsetZAdd) + position;
     end = position;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         position = entry.mContact + entry.mNormal;
         target = direction * mShootParam.mLength + position;
     }
-    if (lbl_8087EE98->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
+    if (gColliList->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
         position = entry.mPosition;
         target = direction * mShootParam.mLength + position;
     }
@@ -1523,7 +1523,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
             float length = move.GetLength();
             if (length > 0.0001f) {
                 move.Normalize();
-                if (!lbl_8087EE98->FindSegmentHit(0, oldPosition, position, 0x80000008, 0, 0)) {
+                if (!gColliList->FindSegmentHit(0, oldPosition, position, 0x80000008, 0, 0)) {
                     position += direction * length * direction.Dot(move);
                     target = direction * mShootParam.mLength + position;
                 }
@@ -1677,7 +1677,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     atn::Vector3 sideOffset(offsetX > 0.0f ? 3.0f + offsetX : offsetX - 3.0f, 0.0f, 0.0f);
     sideOffset.Transform(atn::RotMatrix('y', player->mRotation.y));
     atn::Vector3 end = start + sideOffset;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         float length = MAX(0.01f, (entry.mContact - start).GetLength() - 3.0f);
         offset.Set(offsetX > 0.0f ? length : -length, offsetY, (mAimOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
         offset.Transform(atn::EulerMatrix(0.5f * rotation.x, player->mRotation.y, 0.0f));
@@ -1696,11 +1696,11 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         atn::GetSquareDistance(center, ray, &nearest);
         start = nearest;
         end = position;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
             position = entry.mContact + entry.mNormal;
             target = direction * mCrouchParam.mLength + position;
         }
-        if (lbl_8087EE98->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 2.0f, 0x80000008, 0, 0)) {
+        if (gColliList->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 2.0f, 0x80000008, 0, 0)) {
             position = entry.mPosition;
             target = direction * mCrouchParam.mLength + position;
         }
@@ -1709,16 +1709,16 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     start = position;
     end = direction * -(mAimOffsetZ + mAimOffsetZAdd) + position;
     atn::Vector3 back = end;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         back = entry.mContact + entry.mNormal;
     }
     start = back;
     end = position;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         position = entry.mContact + entry.mNormal;
         target = direction * mCrouchParam.mLength + position;
     }
-    if (lbl_8087EE98->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
+    if (gColliList->FindSphereHit(&entry, position, atn::constant::VEC3_ZERO, 3.0f, 0x80000008, 0, 0)) {
         position = entry.mPosition;
         target = direction * mCrouchParam.mLength + position;
     }
@@ -1739,7 +1739,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
                 move.Normalize();
                 start = position;
                 end = start + direction * (3.0f + length) * direction.Dot(move);
-                if (player->mArmsNo >= 0 || !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+                if (player->mArmsNo >= 0 || !gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
                     position += direction * length * direction.Dot(move);
                     target = direction * mCrouchParam.mLength + position;
                 }
@@ -1881,12 +1881,12 @@ void GameCamera::UpdateBirdView(const CharaTask* player) {
 // 0x80387DE4
 void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
     atn::Vector3 position = GetBirdViewCenter(mBirdViewTarget);
-    float radius = Config::instance_->GetUnk08C();
+    float radius = Config::instance_->GetCameraRadius();
 
     if (mIsRollBack) {
-        float turn = -atn::NormalizeAngle(GetUnk8A0() - atn::NormalizeAngle(-mRollBackRotationY));
+        float turn = -atn::NormalizeAngle(GetBirdViewRotationY() - atn::NormalizeAngle(-mRollBackRotationY));
         mRollVelocity = 0.3f * turn;
-        mBirdViewRotationY = atn::NormalizeAngle(GetUnk8A0() + mRollVelocity);
+        mBirdViewRotationY = atn::NormalizeAngle(GetBirdViewRotationY() + mRollVelocity);
         if (atn::Abs(turn) < 0.05f) {
             mIsRollBack = 0;
         }
@@ -1907,7 +1907,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
             }
         }
         if (0.0f != mStickRollSpeed) {
-            mBirdViewRotationY = atn::NormalizeAngle(GetUnk8A0() + mStickRollSpeed);
+            mBirdViewRotationY = atn::NormalizeAngle(GetBirdViewRotationY() + mStickRollSpeed);
         }
     }
 
@@ -1923,7 +1923,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
             move.Set(0.0f, 0.0f, 0.0f);
         }
         move.y = 0.5f * -radius;
-        if (lbl_8087EE98->FindSphereHit(&entry, position, move, radius, mask, 0, floor)) {
+        if (gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, floor)) {
             atn::Vector3 hitMove = entry.mPosition - position;
             if ((entry.mFlags & 1) != 1) {
                 hitMove.y = 0.0f;
@@ -1937,7 +1937,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
         atn::Vector3 end = mBirdViewTarget;
         start.y += 10.0f + radius;
         end.y -= 5.0f;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, floor)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, floor)) {
             mBirdViewTarget.y = entry.mPosition.y;
         }
         mUnk8B0 = mBirdViewTarget;
@@ -2022,7 +2022,7 @@ void GameCamera::UpdateFixRotY(const CharaTask* player) {
     atn::Vector3 position = target + direction * mFixRotYParam.mLength;
 
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mPosition;
         position += -direction * 0.1f;
         if (mInterpCount < 10) {
@@ -2456,7 +2456,7 @@ void GameCamera::StartCrouch(const CharaTask* player) {
             atn::Vector3 start = mDrawCamera.GetPosition();
             atn::Vector3 end = mDrawCamera.GetTarget();
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, start + direction * 800.0f, 4, &player->mColliCapsule, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, start + direction * 800.0f, 4, &player->mColliCapsule, 0)) {
                 end = entry.mContact;
             } else {
                 end = start + direction * 800.0f;
@@ -2919,12 +2919,12 @@ void GameCamera::fn_8038E23C(const CharaTask* player, const Param& param, atn::V
         }
 
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
             mCollisionFrame++;
             atn::Vector3 hit;
             hit = entry.mPosition;
             hit += entry.mNormal;
-            lbl_8087EE98->FindSphereHit(&entry, hit, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f, 0x80000008, 0, 0);
+            gColliList->FindSphereHit(&entry, hit, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f, 0x80000008, 0, 0);
             hit = entry.mPosition;
             if (mCollisionFrame >= 8) {
                 position = hit;
@@ -2950,7 +2950,7 @@ void GameCamera::fn_8038E23C(const CharaTask* player, const Param& param, atn::V
 // 0x8038E540
 void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::Vector3& position,
                               const atn::Vector3& target, const atn::Vector3& base) {
-    float radius = Config::instance_->GetUnk08C();
+    float radius = Config::instance_->GetCameraRadius();
     atn::ColliEntry entry;
     float top = position.y + 50.0f;
     float height = 30.0f;
@@ -2960,7 +2960,7 @@ void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::V
         start = base;
         end = base;
         end.y = position.y + 2.0f;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
             atn::Vector3 hit = position;
             hit.y = entry.mPosition.y - 2.0f;
             position = hit;
@@ -2980,7 +2980,7 @@ void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::V
     if (!HasCeiling()) {
         mask = 0x80000008;
     }
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
         atn::Vector3 hit = entry.mPosition - direction * radius;
         hit.y = position.y;
         atn::Vector3 move = hit - position;
@@ -3001,7 +3001,7 @@ void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::V
 void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position,
                               atn::Vector3& target, const atn::Vector3& base) {
     if (!HasCeiling()) {
-        float radius = Config::instance_->GetUnk08C();
+        float radius = Config::instance_->GetCameraRadius();
         atn::ColliEntry entry;
         float top = position.y + 50.0f;
         float height = 30.0f;
@@ -3012,7 +3012,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::V
         atn::Vector3 direction = end - start;
         direction.Normalize();
         end += direction * radius;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
             atn::Vector3 hit = entry.mPosition - direction * radius;
             hit.y = position.y;
             atn::Vector3 move = hit - position;
@@ -3021,7 +3021,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::V
             position = hit;
         }
     } else {
-        float radius = Config::instance_->GetUnk08C();
+        float radius = Config::instance_->GetCameraRadius();
         atn::ColliEntry entry;
         atn::Vector3 start;
         atn::Vector3 end;
@@ -3034,7 +3034,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::V
         direction.Normalize();
         end += direction * radius;
         for (int i = 0; i < 2; i++) {
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
                 atn::Vector3 hit = entry.mPosition - direction * radius;
                 hit.y = position.y;
                 atn::Vector3 move = hit - position;
@@ -3048,12 +3048,12 @@ void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::V
 
         start = position;
         end = target;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
             eye = entry.mPosition;
         }
         start = eye;
         end = position;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
             mCollisionFrame++;
             atn::Vector3 hit = entry.mPosition;
             if (mCollisionFrame < 8) {
@@ -3393,7 +3393,7 @@ void GameCamera::SetBirdViewTarget(const atn::Vector3& target, float rotationY, 
     if (mBirdViewLeaveWall) {
         mBirdViewLeaveWall = 0;
         if (HasCeiling()) {
-            float radius = Config::instance_->GetUnk08C();
+            float radius = Config::instance_->GetCameraRadius();
             atn::Vector3 from = GetBirdViewCenter(mBirdViewTarget);
 
             // Leaves a wall: looks for the nearest one in eight directions.
@@ -3409,9 +3409,9 @@ void GameCamera::SetBirdViewTarget(const atn::Vector3& target, float rotationY, 
                 atn::ColliEntry entry;
                 atn::Vector3 start;
                 start = mBirdViewTarget;
-                atn::Vector3 end = GetUnk8A4() + direction;
-                if (lbl_8087EE98->FindSegmentHit(&entry, end, start, mask, 0, 0)) {
-                    int hit = lbl_8087EE98->FindSegmentHit(&other, start, end, mask, 0, 0);
+                atn::Vector3 end = GetBirdViewTarget() + direction;
+                if (gColliList->FindSegmentHit(&entry, end, start, mask, 0, 0)) {
+                    int hit = gColliList->FindSegmentHit(&other, start, end, mask, 0, 0);
                     float otherLength = (other.mContact - start).GetLength();
                     float length = (entry.mContact - start).GetLength();
                     if (!hit || length < otherLength - 1.0f) {
@@ -3424,7 +3424,7 @@ void GameCamera::SetBirdViewTarget(const atn::Vector3& target, float rotationY, 
                 }
             }
             if (found) {
-                atn::Vector3 move = GetUnk8A4() - from;
+                atn::Vector3 move = GetBirdViewTarget() - from;
                 move.y = 0.0f;
                 atn::Vector3 wall = nearest.mContact + nearest.mNormal * radius;
                 mBirdViewTarget = wall + move;
@@ -3450,7 +3450,7 @@ void GameCamera::ControlBirdView() {
     }
 
     int limited = TacView::GetInstance()->GetUnkA70() == 0;
-    float radius = Config::instance_->GetUnk08C();
+    float radius = Config::instance_->GetCameraRadius();
     atn::Vector3 position = GetBirdViewCenter(mBirdViewTarget);
     if (TacView::GetInstance() && TacView::GetInstance()->GetUnkA70()) {
         TacView::Unk48 target = TacView::GetInstance()->GetUnk48();
@@ -3526,7 +3526,7 @@ void GameCamera::ControlBirdView() {
                 int count = 0;
                 int baseY = HasUnk15AC() ? TacView::GetInstance()->GetUnk15D8().mUnk04.y : mBirdViewStart.y;
                 do {
-                    if (lbl_8087EE98->FindSphereHit(&entry, position, move, radius, mask, 0, -1)) {
+                    if (gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, -1)) {
                         atn::Vector3 hitMove = entry.mPosition - position;
                         if (entry.mPosition.y - baseY > 20.0f) {
                             // A step that is too high, looks for the wall.
@@ -3536,7 +3536,7 @@ void GameCamera::ControlBirdView() {
                             end = entry.mPosition;
                             end.y -= 2.0f * radius;
                             count++;
-                            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, -1) &&
+                            if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, -1) &&
                                 entry.mNormal.GetSquareLengthXZ() > 0.001f &&
                                 move.GetSquareLengthXZ() > 0.001f) {
                                 atn::Vector3 side = -entry.mNormal;
@@ -3567,7 +3567,7 @@ void GameCamera::ControlBirdView() {
                     position.y = mBirdViewHeight + radius;
                 } while (count < 3);
             } else {
-                lbl_8087EE98->FindSphereHit(&entry, position, move, radius, mask, 0, 0);
+                gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, 0);
                 atn::Vector3 hitMove = entry.mPosition - position;
                 hitMove.y = 0.0f;
                 mBirdViewTarget += hitMove;
@@ -3737,7 +3737,7 @@ void GameCamera::DrawDebugInfo() {
         sprintf(text, "target (%4.2f, %4.2f, %4.2f)", mCamera.mTarget.x, mCamera.mTarget.y, mCamera.mTarget.z);
         helper->DrawFont(40.0f, 36.0f, 0.0f, 16.0f, 16.0f, text, 0xFFFFFFFF, false, 0, 0.0f, false);
         if (mMode == MODE_BIRD_VIEW) {
-            helper->DrawLineSphere(mBirdViewTarget, Config::instance_->GetUnk08C(), 0.0f, 0xFFFFFF00);
+            helper->DrawLineSphere(mBirdViewTarget, Config::instance_->GetCameraRadius(), 0.0f, 0xFFFFFF00);
         }
     }
 }

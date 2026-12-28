@@ -9,6 +9,7 @@ namespace atn {
 // Loader and player of a music stream, sizeof 0x14 (array element in GameBgm). Vtable 0x80777570.
 class Vector3;
 
+// Member names without a source in their comment are descriptive.
 class Bgm {
 public:
     Bgm();           // 0x8004AD9C
@@ -22,21 +23,21 @@ public:
     void Stop(int frame);                       // 0x8004B1EC
 
     // Inlined in 0x8037CB38 and 0x8037D274. The names are descriptive.
-    bool HasFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
-    void ClearFlag(unsigned int flag) { mUnk10 &= ~flag; }
+    bool HasFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
+    void ClearFlag(unsigned int flag) { mFlags &= ~flag; }
 
     // Inlined in 0x8035ECCC; the names are descriptive.
-    void SetVolume(float volume, int frame) { mUnk08.SetVolume(volume, frame); }
-    void SetLpf(float value, int frame) { mUnk08.SetLpf(value, frame); }
+    void SetVolume(float volume, int frame) { mHandle.SetVolume(volume, frame); }
+    void SetLpf(float value, int frame) { mHandle.SetLpf(value, frame); }
 
-    unsigned int GetSound() const { return mUnk08.GetSoundId(); }  // descriptive name, inlined in 0x80488A74
+    unsigned int GetSound() const { return mHandle.GetSoundId(); }  // descriptive name, inlined in 0x80488A74
 
-    SoundHandle& GetHandle() { return mUnk08; }  // descriptive name, inlined in 0x805A2510
+    SoundHandle& GetHandle() { return mHandle; }  // descriptive name, inlined in 0x805A2510
 
-    int mUnk04;          // +0x04: 1 while the stream is being prepared (0x8004B0E4)
-    SoundHandle mUnk08;  // +0x08
-    int mUnk0C;          // +0x0C: second argument of 0x800CFDA0
-    unsigned int mUnk10;  // +0x10: bit 0: GameBgm keeps the position when this music stops
+    int mPrepareState;   // +0x04: 1 while the stream is being prepared (0x8004B0E4)
+    SoundHandle mHandle;  // +0x08
+    int mPlayer;         // +0x0C: second argument of 0x800CFDA0
+    unsigned int mFlags;  // +0x10: bit 0: GameBgm keeps the position when this music stops
 };
 
 }  // namespace atn

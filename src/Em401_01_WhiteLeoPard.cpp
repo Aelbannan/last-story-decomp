@@ -113,7 +113,7 @@ bool Em401_01_WhiteLeoPard::Query() {
         mModel.SetNodeCallback(boost::bind(&Em401_01_WhiteLeoPard::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
-        mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::MotionCallback, this, _1, _2));
+        mModel.SetMotionCallback(boost::bind(&Em401_01_WhiteLeoPard::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 2, 2 * (float)M_PI / 3, 0.0f);
         mSightControl.SetUnk24(limit);
         return true;
@@ -126,7 +126,7 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     if (!IsUnkI()) {
         SelectTarget();
     } else {
-        GameTask::instance_->SetUnk8A0(0);
+        GameTask::instance_->SetCameraTarget(0);
     }
     if (PlayerManager::instance_->GetCharaTop()->mAttractHate && mUnk156C == 0) {
         GameTask::instance_->SetLocalFlag(60, 1);
@@ -162,9 +162,9 @@ void Em401_01_WhiteLeoPard::Draw() {
     mUnk155C = (mUnk155C + 1) % 120;
     float rate = mUnk155C / 120.0f;
     atn::Material* material = mModel.GetMaterialVariation("em405_efc");
-    atn::Color a = atn::Color(material->GetUnk18());
+    atn::Color a = atn::Color(material->GetMatColor());
     a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
-    mModel.SetMaterialColor("em405_efc", a, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+    mModel.SetMaterialColor("em405_efc", a, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
     if (Config::instance_->mDrawCharaColli) {
         atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }
@@ -199,7 +199,7 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
             mUnk1454 = 1;
         }
     }
-    GameTask::instance_->SetUnk8A0(0);
+    GameTask::instance_->SetCameraTarget(0);
     if (mAIData.mTarget != mAIData.mPrevTarget) {
         mPointMove.Reset();
     }
@@ -492,7 +492,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& directi
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -739,7 +739,7 @@ void Em401_01_WhiteLeoPard::UpdateMode7() {
     atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliEntry entry;
     atn::Sphere shape = GetColliSphere(mPosition);
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
     mPosition = entry.mPosition;
     mPosition -= mColliOffset;
     mPosition.y -= shape.mRadius;

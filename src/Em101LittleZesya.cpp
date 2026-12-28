@@ -37,7 +37,7 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
         position = target->mPosition + difference.GetNormalize() * 40.0f;
         atn::ColliEntry entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
-        if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
             position = entry.mPosition;
         }
     }
@@ -486,7 +486,7 @@ void Em101LittleZesya::StartAction8() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(84);
+    const wchar_t* format = gGameTextList->GetText(84);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mHighJumpAttackGoal).y, 0.0f);
@@ -517,7 +517,7 @@ void Em101LittleZesya::StartHighJump() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(85);
+    const wchar_t* format = gGameTextList->GetText(85);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     SetJumpPoint();

@@ -27,11 +27,11 @@ static const char* const sUnk8074FCE8[] = {"SE_UICOM_003", "SE_UICOM_027"};
 // Plays a sound of the menus.
 atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 5;
+        atn::SoundManager::instance_->mNextCategory = 5;
     }
     atn::SoundHandle sound = atn::SE::Play(name, volume, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 0;
+        atn::SoundManager::instance_->mNextCategory = 0;
     }
     return sound;
 }

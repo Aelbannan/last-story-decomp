@@ -82,19 +82,19 @@ void DrawHelper::DrawTexture(float x, float y, float z, float w, float h, float 
     vertices[1].Set(positions[1], color, Vector2(right, top));
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2UV(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -122,20 +122,20 @@ void DrawHelper::DrawTextureAdd(float x, float y, float z, float w, float h, flo
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
     command->mBlendMode = blendMode;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2UVWholeMask(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -164,20 +164,20 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
     vertices[2].Set(positions[2], color, Vector4(right, bottom, maskRight, maskBottom));
     vertices[3].Set(positions[3], color, Vector4(left, bottom, maskLeft, maskBottom));
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
     command->mBlendMode = blendMode;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawFullScreen(float z, unsigned int color, GXTexObj* texture) {
@@ -233,20 +233,20 @@ void DrawHelper::DrawTextureRotate(float x, float y, float z, float w, float h, 
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
     }
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
     command->mBlendMode = blendMode;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
@@ -278,20 +278,20 @@ void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h,
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
     }
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
     command->mBlendMode = blendMode;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2MonoUV(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -314,18 +314,18 @@ void DrawHelper::DrawD2MonoUV(float x, float y, float z, float w, float h, float
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -349,19 +349,19 @@ void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, f
     vertices[2].Set(positions[2], color, Vector4(right, bottom, maskRight, maskBottom));
     vertices[3].Set(positions[3], color, Vector4(left, bottom, maskLeft, maskBottom));
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h, float centerX, float centerY,
@@ -389,18 +389,18 @@ void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h,
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
     }
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
@@ -431,19 +431,19 @@ void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, floa
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
     }
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
     command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color) {
@@ -465,7 +465,7 @@ void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigne
     vertices[2].Set(positions[2], color);
     vertices[3].Set(positions[3], color);
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -473,12 +473,12 @@ void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigne
     command->mNumPrimitives = 2;
     command->mNumVertices = 4;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, unsigned int color) {
@@ -502,7 +502,7 @@ void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, uns
     vertices[3].Set(positions[3], color);
     vertices[4].Set(positions[4], color);
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -510,12 +510,12 @@ void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, uns
     command->mNumPrimitives = 4;
     command->mNumVertices = 5;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, float z, unsigned int color) {
@@ -533,7 +533,7 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     vertices[0].Set(positions[0], color);
     vertices[1].Set(positions[1], color);
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -541,12 +541,12 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     command->mNumPrimitives = 1;
     command->mNumVertices = 2;
     command->mVertices = vertices;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
@@ -575,7 +575,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     wcscpy(buffer, text);
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -585,7 +585,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     if (proportional) {
         command->mFlags |= 1;
     }
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         command->mFlags |= 4;
     }
     command->mX = x;
@@ -594,7 +594,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     command->mHeight = h;
     command->mColor = color;
     command->mUnk28 = arg9;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -604,7 +604,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     command->mUnk60 = arg11;
     command->mUnk64 = Vector2(arg12, arg13);
     command->mUnk6C = shadowColor;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
@@ -620,7 +620,7 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     }
     wcscpy(buffer, text);
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -630,7 +630,7 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     if (arg7) {
         command->mFlags |= 1;
     }
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         command->mFlags |= 4;
     }
     command->mX = x;
@@ -639,7 +639,7 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     command->mHeight = h;
     command->mColor = color;
     command->mUnk28 = arg9;
-    if (is2D == 1 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -652,7 +652,7 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     command->mLeft = left;
     command->mAreaWidth = width;
     command->mFade = fade;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
@@ -744,18 +744,18 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
         command->mVertices[4 + i] = vertices;
     }
     int is2D = 1;
-    if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mCornerTexture = corner != 0 && corner->IsValid() ? &corner->mTexObj : 0;
     command->mSideTexture = side != 0 && side->IsValid() ? &side->mTexObj : 0;
     command->mZWrite = true;
-    if (mUnkA0 == 8 || mUnkA0 == 13) {
+    if (mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     }
     command->mBlendMode = blendMode;
-    RenderManager::instance_->AddRender(command, mUnkA0, z);
+    RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawColliObject(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth) {

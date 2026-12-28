@@ -36,20 +36,20 @@ void LipSyncData::Analyze(const char* data, unsigned int size) {
             break;
         }
         Param& param = mParams[i];
-        param.mUnk00 = GetVowelNo(csv.GetNextCell());
-        param.mUnk04 = atof(csv.GetNextCell());
+        param.mVowel = GetVowelNo(csv.GetNextCell());
+        param.mWeight = atof(csv.GetNextCell());
         i++;
     }
 }
 
 LipSyncControl::LipSyncControl()
-    : mData(0), mUnk04(0.0f), mUnk08(1.0f), mUnk0C(8.0f), mUnk10(6.0f), mUnk2C(0.15f), mUnk30(0) {
-    mUnk14[0] = 0.3f;
-    mUnk14[1] = 0.2f;
-    mUnk14[2] = 0.25f;
-    mUnk14[3] = 0.2f;
-    mUnk14[4] = 0.25f;
-    mUnk14[5] = 0.05f;
+    : mData(0), mPosition(0.0f), mStep(1.0f), mWeightScale(8.0f), mLookAhead(6.0f), mMaxChange(0.15f), mGetMotionId(0) {
+    mBlendSpeeds[0] = 0.3f;
+    mBlendSpeeds[1] = 0.2f;
+    mBlendSpeeds[2] = 0.25f;
+    mBlendSpeeds[3] = 0.2f;
+    mBlendSpeeds[4] = 0.25f;
+    mBlendSpeeds[5] = 0.05f;
 }
 
 void LipSyncControl::fn_8007A7BC(Model* model) {
@@ -57,17 +57,17 @@ void LipSyncControl::fn_8007A7BC(Model* model) {
         model->ClearMotion(5, 0.0f);
         return;
     }
-    int index = MIN((int)mData->mParams.size() - 1, (int)(mUnk04 + mUnk10));
+    int index = MIN((int)mData->mParams.size() - 1, (int)(mPosition + mLookAhead));
     if (index >= 0 && index < (int)mData->mParams.size()) {
         const LipSyncData::Param& param = mData->mParams[index];
-        model->SetMotion(5, mUnk30(param.mUnk00), 0.0f, 1, 0, 0.1f, 1);
+        model->SetMotion(5, mGetMotionId(param.mVowel), 0.0f, 1, 0, 0.1f, 1);
         float now = model->GetMotionBlendMax(5);
-        float diff = param.mUnk04 * mUnk0C - now;
-        float blend = now + MAX(-mUnk2C, MIN(mUnk2C, diff));
+        float diff = param.mWeight * mWeightScale - now;
+        float blend = now + MAX(-mMaxChange, MIN(mMaxChange, diff));
         model->mMotionSets[5].mBlendMax = MIN(1.0f, MAX(0.0f, blend));
-        model->mMotionSets[5].mBlendSpeed = mUnk14[param.mUnk00];
+        model->mMotionSets[5].mBlendSpeed = mBlendSpeeds[param.mVowel];
     }
-    mUnk04 += mUnk08;
+    mPosition += mStep;
 }
 
 }  // namespace atn

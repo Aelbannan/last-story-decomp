@@ -111,11 +111,11 @@ int ControlChant::Execute() {
     const db::Skill* skill;
     int result = 0;
     float rate = BattleTask::instance_->fn_8010CB2C(owner, mUnk40);
-    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
+    if (gTacView != 0 && gTacView->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
             mChantFrame = MAX(mChantTime - 90.0f, mChantFrame);
         }
-        lbl_8087F9F8->fn_805ADD84(mOwner, mOwner->mSkill);
+        gTacView->fn_805ADD84(mOwner, mOwner->mSkill);
     }
     if (mOwner->mType == 0) {
         rate *= 2.0f;
@@ -123,7 +123,7 @@ int ControlChant::Execute() {
         const db::Skill* baseSkill = GetBaseSkill();
         const db::Skill* fullSkill = mSkill;
         mOwner->SetSkill(mChantFrame >= mChantTime ? fullSkill : baseSkill);
-        if (lbl_8087F610 != 0) {
+        if (gManager2 != 0) {
             mUnk48 = mChantFrame >= mChantTime ? 1.0f : 9.0f * (mChantFrame / mChantTime);
         }
         skill = mOwner->mSkill;
@@ -140,7 +140,7 @@ int ControlChant::Execute() {
             mTarget = 0;
         }
         if (Config::instance_->GetKeyInput().On(5) != 0) {
-            mChantFrame += rate * atn::RenderConfig::instance_->mFrameSpeed * mOwner->mModel.GetUnk350();
+            mChantFrame += rate * atn::RenderConfig::instance_->mFrameSpeed * mOwner->mModel.GetModelMotionSpeed();
             MoveCursor(0, baseSkill->mEffect.mRadius, 1000.0f, 2.0f * (float)M_PI);
             if (mTarget != 0) {
                 mCursorPosition = mTarget->GetPosition();
@@ -422,8 +422,8 @@ int ControlMagic::Execute() {
                 GameTask::instance_->SetGlobalFlag(910, 1, 0);
                 mOwner->mStatus.mTension = 0.0f;
             }
-            if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
-                lbl_8087EE68->RemoveTarget(mOwner, skill);
+            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
+                gAIManager->RemoveTarget(mOwner, skill);
             }
             return 1;
         }
@@ -616,8 +616,8 @@ int ControlMagic::Execute() {
         }
         if (IsSkillUnkAC_40000(skill)) {
             mOwner->mStatus.mTension = 0.0f;
-            if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
-                lbl_8087EE68->RemoveTarget(mOwner, skill);
+            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
+                gAIManager->RemoveTarget(mOwner, skill);
             }
         }
         mOwner->mUnk12AA_04 = 0;

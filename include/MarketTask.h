@@ -61,6 +61,6 @@ private:
     atn::MindowsScopePtr mFolder;                  // +0x244
 };
 
-extern MarketTask* lbl_8087F578;
+extern MarketTask* gMarketTask;
 
 #endif  // MARKETTASK_H

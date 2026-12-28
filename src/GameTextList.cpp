@@ -10,11 +10,11 @@
 // Reads the texts of the menus. The file name is descriptive.
 
 static wchar_t* sBuffer;  // the texts, one after the other
-GameTextList* lbl_8087F1E4;
+GameTextList* gGameTextList;
 
 void CreateGameTextList() {
-    if (lbl_8087F1E4 == 0) {
-        lbl_8087F1E4 = new (MEMORY_TAG_1, "", "", 0) GameTextList;
+    if (gGameTextList == 0) {
+        gGameTextList = new (MEMORY_TAG_1, "", "", 0) GameTextList;
     }
 }
 

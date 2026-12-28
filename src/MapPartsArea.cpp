@@ -109,7 +109,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         atn::Vector3 position(0.0f, 0.0f, 0.0f);
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "USEMAP") == 0) {
-            scene->SetUnk074(atn::RenderManager::instance_->GetMainScene()->GetUnk074());
+            scene->SetCloudMap(atn::RenderManager::instance_->GetMainScene()->GetCloudMap());
         } else if (strcmp(cell, "DISABLE") != 0) {
             scene->mCloudsEnabled = 1;
             float width = atn::atof(cell);
@@ -125,35 +125,35 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 } else if (strcmp(option, "CHARACTER") == 0) {
                     scene->mCloudTargets = 1;
                 } else if (strcmp(option, "MUL") == 0) {
-                    scene->GetUnk074()->mBlendMode = 0;
+                    scene->GetCloudMap()->mBlendMode = 0;
                 } else if (strcmp(option, "MUL2") == 0) {
-                    scene->GetUnk074()->mBlendMode = 1;
+                    scene->GetCloudMap()->mBlendMode = 1;
                 } else if (strcmp(option, "MUL4") == 0) {
-                    scene->GetUnk074()->mBlendMode = 2;
+                    scene->GetCloudMap()->mBlendMode = 2;
                 } else if (strcmp(option, "ADD") == 0) {
-                    scene->GetUnk074()->mBlendMode = 3;
+                    scene->GetCloudMap()->mBlendMode = 3;
                 } else if (strcmp(option, "ADDBIAS") == 0) {
-                    scene->GetUnk074()->mBlendMode = 4;
+                    scene->GetCloudMap()->mBlendMode = 4;
                 } else if (strcmp(option, "SUB") == 0) {
-                    scene->GetUnk074()->mBlendMode = 5;
+                    scene->GetCloudMap()->mBlendMode = 5;
                 } else if (strcmp(option, "SUBBIAS") == 0) {
-                    scene->GetUnk074()->mBlendMode = 6;
+                    scene->GetCloudMap()->mBlendMode = 6;
                 } else if (strcmp(option, "DIRECTION") == 0) {
                     float x = atn::atof(csv.GetNextCell());
                     float y = atn::atof(csv.GetNextCell());
                     float z = atn::atof(csv.GetNextCell());
                     if (atn::Vector3(x, y, z).GetSquareLength() > 0.0001f) {
-                        scene->GetUnk074()->mDirection = atn::Vector3(x, y, z).GetNormalize();
+                        scene->GetCloudMap()->mDirection = atn::Vector3(x, y, z).GetNormalize();
                     } else {
-                        scene->GetUnk074()->mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
+                        scene->GetCloudMap()->mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
                     }
                 } else if (strcmp(option, "SPEED") == 0) {
                     float x = atn::atof(csv.GetNextCell());
                     float y = atn::atof(csv.GetNextCell());
                     speed = atn::Vector2(x, y);
                 } else if (strcmp(option, "ROT") == 0) {
-                    scene->GetUnk074()->mAngle = atn::atof(csv.GetNextCell());
-                    scene->GetUnk074()->mAngleSpeed = atn::atof(csv.GetNextCell());
+                    scene->GetCloudMap()->mAngle = atn::atof(csv.GetNextCell());
+                    scene->GetCloudMap()->mAngleSpeed = atn::atof(csv.GetNextCell());
                 } else if (strcmp(option, "POSITION") == 0) {
                     position.x = atn::atof(csv.GetNextCell());
                     position.y = atn::atof(csv.GetNextCell());
@@ -162,22 +162,22 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                     int count = atn::atoi(csv.GetNextCell());
                     int time = atn::atoi(csv.GetNextCell());
                     scene->fn_800C2634(count);
-                    scene->GetUnk074()->mFrameRate = time;
+                    scene->GetCloudMap()->mFrameRate = time;
                     for (int i = 0; i < count; i++) {
                         const char* name = csv.GetNextCell();
-                        scene->GetUnk074()->mTextures[i].LoadRequest(name);
+                        scene->GetCloudMap()->mTextures[i].LoadRequest(name);
                     }
                 }
                 option = csv.GetNextCell();
             }
-            if (scene->GetUnk074() != 0) {
-                if (scene->GetUnk074()->mTextures.size() == 0) {
+            if (scene->GetCloudMap() != 0) {
+                if (scene->GetCloudMap()->mTextures.size() == 0) {
                     scene->fn_800C289C(texture);
                 }
-                scene->GetUnk074()->mCenter = atn::Vector2(0.0f, 0.0f);
-                scene->GetUnk074()->mSize = atn::Vector2(width, height);
-                scene->GetUnk074()->mSpeed = speed;
-                scene->GetUnk074()->mUnk30 = position;
+                scene->GetCloudMap()->mCenter = atn::Vector2(0.0f, 0.0f);
+                scene->GetCloudMap()->mSize = atn::Vector2(width, height);
+                scene->GetCloudMap()->mSpeed = speed;
+                scene->GetCloudMap()->mUnk30 = position;
             }
         }
     } else if (strcmp(word, "FOG") == 0) {
@@ -406,8 +406,8 @@ void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
             mAreas[i]->mScene.mShadow.AddParams(child);
         }
-        if (mAreas[i]->mScene.GetUnk0D0() != 0) {
-            atn::CoverageMap* coverage = mAreas[i]->mScene.GetUnk0D0();
+        if (mAreas[i]->mScene.GetCoverageMap() != 0) {
+            atn::CoverageMap* coverage = mAreas[i]->mScene.GetCoverageMap();
             char name[0x100];
             strcpy(name, "Coverage");
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
@@ -416,9 +416,9 @@ void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
             child->AddFloat("Center X", &coverage->mCenter.x, -100000.0f, 100000.0f, 1.0f, 0, 0);
             child->AddFloat("Center Y", &coverage->mCenter.y, -100000.0f, 100000.0f, 1.0f, 0, 0);
         }
-        if (mAreas[i]->mScene.GetUnk074() != 0 && mAreas[i]->mScene.mCloudMapOverride == 0) {
+        if (mAreas[i]->mScene.GetCloudMap() != 0 && mAreas[i]->mScene.mCloudMapOverride == 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("Clouds");
-            atn::CoverageMap* clouds = mAreas[i]->mScene.GetUnk074();
+            atn::CoverageMap* clouds = mAreas[i]->mScene.GetCloudMap();
             child->AddFloat("Size X", &clouds->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
             child->AddFloat("Size Y", &clouds->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
             child->AddFloat("Speed X", &clouds->mSpeed.x, -10000.0f, 10000.0f, 1.0f, 0, 0);
@@ -446,8 +446,8 @@ void MapPartsArea::LoopExecute() {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::Scene& scene = mAreas[i]->mScene;
         atn::Vector2 speed = atn::RenderConfig::instance_->GetCloudSpeed();  // not used, but the game reads it
-        if (scene.GetUnk074() != 0 && scene.mCloudMapOverride == 0) {
-            scene.GetUnk074()->Update();
+        if (scene.GetCloudMap() != 0 && scene.mCloudMapOverride == 0) {
+            scene.GetCloudMap()->Update();
         }
     }
 }

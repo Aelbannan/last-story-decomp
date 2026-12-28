@@ -142,7 +142,7 @@ void MapPartsGimmickLoc::LoopExecute() {
         for (unsigned int i = 0; i < mBeInfos.size(); i++) {
             if (mBeInfos[i].mMode == 0) {
                 mBeInfos[i].UpdateMatrix();
-                effects->SetUnkB8(1);
+                effects->SetKind(1);
                 if (mBeInfos[i].mName == "be002_014") {
                     effects->fn_8031564C(1);
                 }
@@ -161,7 +161,7 @@ void MapPartsGimmickLoc::LoopExecute() {
                     }
                     effects->GroupSkip(&mBeInfos[i], 0, frames);
                 }
-                effects->SetUnkB8(0);
+                effects->SetKind(0);
                 if (mBeInfos[i].mName == "be002_014") {
                     effects->fn_8031564C(0);
                 }
@@ -173,12 +173,12 @@ void MapPartsGimmickLoc::LoopExecute() {
             if (mBeInfos[i].mMode == 1) {
                 if (mBeInfos[i].mWait <= 0) {
                     mBeInfos[i].UpdateMatrix();
-                    effects->SetUnkB8(1);
+                    effects->SetKind(1);
                     atn::eff::nbEffGroup(&mBeInfos[i], 0);
                     effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
                                     mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                     &mBeInfos[i].mColor, 0, -1, 1);
-                    effects->SetUnkB8(0);
+                    effects->SetKind(0);
                     if ((mBeInfos[i].mFlags & 1) == 1) {
                         effects->GroupSetFlag(&mBeInfos[i], 0, 8);
                     }
@@ -281,7 +281,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                                           atn::math::DegreeToRadian(locator->mRotation.z));
                     const char* text = locator->mParam->mText;
                     atn::Csv csv(text, strlen(text));
-                    csv.fn_80499388(1);
+                    csv.SetTrimLeft(1);
                     csv.GetNextCell();
                     int state = atoi(csv.GetNextCell());
                     int attribute = atoi(csv.GetNextCell());
@@ -311,7 +311,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                                       atn::math::DegreeToRadian(locator->mRotation.z));
                 const char* text = locator->mParam->mText;
                 atn::Csv csv(text, strlen(text));
-                csv.fn_80499388(1);
+                csv.SetTrimLeft(1);
                 csv.GetNextCell();
                 if ((atoi(csv.GetNextCell()) & 2) == 2) {
                     swings[i].second |= 2;
@@ -334,7 +334,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
             const atn::Locator* locator = effects[i];
             const char* text = locator->mParam->mText;
             atn::Csv csv(text, strlen(text));
-            csv.fn_80499388(1);
+            csv.SetTrimLeft(1);
             atn::Vector3 rotation(atn::math::DegreeToRadian(locator->mRotation.x),
                                   atn::math::DegreeToRadian(locator->mRotation.y),
                                   atn::math::DegreeToRadian(locator->mRotation.z));

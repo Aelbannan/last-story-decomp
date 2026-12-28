@@ -288,11 +288,11 @@ void Em202ForestSpider::LoopExecute() {
 void Em202ForestSpider::Draw() {
     atn::Color color(mUnk1950);
     if (mStatus.fn_80267B30()) {
-        color = lbl_807C8398;
+        color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
-    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
-    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_body")->SetMatColor(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_tail")->SetMatColor(atn::ToGXColor(mBodyColor));
     DrawRegister();
 }
 
@@ -542,7 +542,7 @@ void Em202ForestSpider::UpdateThread() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const db::CharaIdTable* table = mCaughtChara->mIdTable;
-            atn::swprintf(text, lbl_8087F1E4->GetText(90), table->mName);
+            atn::swprintf(text, gGameTextList->GetText(90), table->mName);
             BattleTask::instance_->AddLogMessage(text);
             GameTask::instance_->SetLocalFlag(110, mCaughtChara->mType == 0 ? 10 : mCaughtChara->mScriptID);
             StartPull();
@@ -629,7 +629,7 @@ void Em202ForestSpider::UpdateSwallow() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const db::CharaIdTable* table = mCaughtChara->mIdTable;
-        atn::swprintf(text, lbl_8087F1E4->GetText(91), table->mName);
+        atn::swprintf(text, gGameTextList->GetText(91), table->mName);
         BattleTask::instance_->AddLogMessage(text);
         mUnk14E0 = 600;
         mCaughtCharas.push_back(mCaughtChara);
@@ -954,7 +954,7 @@ void Em202ForestSpider::fn_80277BC0() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -992,7 +992,7 @@ void Em202ForestSpider::ReviveCharas() {
     if (count > 0) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, lbl_8087F1E4->GetText(92), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(92), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -1049,7 +1049,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     atn::Vector3 start = mModel.GetNodeMatrix("head")->GetTranslation();
     atn::Vector3 end = chara->GetModel()->GetNodeMatrix("waist")->GetTranslation();
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
         return 0;
     }
     return 1;

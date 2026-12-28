@@ -10,7 +10,7 @@
 namespace atn {
 
 // 0x8024373C
-EfpData::EfpData() : mState(0), mUnk0C(0), mUnk10(0) {}
+EfpData::EfpData() : mState(0), mLength(0), mLastFrame(0) {}
 
 // 0x802437B4
 void EfpData::fn_802437B4(const char* name) {
@@ -57,7 +57,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
     int no = 0;
     int state = STATE_SEQUENCE;
     int version = 1;
-    mUnk10 = 0;
+    mLastFrame = 0;
     while (reader.fn_800E0D54()) {
         XmlReader::Type type = reader.GetType();
         if (type == XmlReader::TYPE_ELEMENT) {
@@ -72,7 +72,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                         char path[256];
                         sprintf(path, "%s", reader.GetAttribute(0).c_str());
                         GetEntry(no).mFile.LoadRequest(path);
-                        GetEntry(no).mUnk00 = atoi(reader.GetAttribute(1).c_str());
+                        GetEntry(no).mEnabled = atoi(reader.GetAttribute(1).c_str());
                         state = STATE_EFFECT;
                     }
                     break;
@@ -80,7 +80,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                     if (name == "Frame") {
                         GetEntry(no).mStart = atoi(reader.GetAttribute(0).c_str());
                         GetEntry(no).mEnd = atoi(reader.GetAttribute(1).c_str());
-                        mUnk10 = MAX(mUnk10, GetEntry(no).mEnd);
+                        mLastFrame = MAX(mLastFrame, GetEntry(no).mEnd);
                     } else if (name == "Pos") {
                         GetEntry(no).mPosition.x = atof(reader.GetAttribute(0).c_str());
                         GetEntry(no).mPosition.y = atof(reader.GetAttribute(1).c_str());
@@ -134,21 +134,21 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
 
 // 0x802440F0: finds out how long the effects last
 void EfpData::fn_802440F0() {
-    mUnk0C = 1;
+    mLength = 1;
     for (unsigned int i = 0; i < mEntries.size(); i++) {
         const Entry& entry = mEntries[i];
-        if (entry.mUnk00 != 0) {
+        if (entry.mEnabled != 0) {
             int length = entry.mEnd - entry.mStart;
             int frame = entry.mFile.fn_80237784(length < 0 ? 0 : length);
             if (frame == 0) {
-                mUnk0C = 0;
+                mLength = 0;
                 break;
             }
-            mUnk0C = MAX(mUnk0C, frame + entry.mStart);
+            mLength = MAX(mLength, frame + entry.mStart);
         }
     }
-    if (mUnk0C < mUnk10) {
-        mUnk10 = mUnk0C;
+    if (mLength < mLastFrame) {
+        mLastFrame = mLength;
     }
 }
 

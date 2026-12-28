@@ -864,9 +864,9 @@ void CosEditProtector::DrawContents() {
         atn::D2ARect rect = mBoards[1].mBase->GetModel()->GetRect(name);
         mCampSortAnime->GetModel()->SetVRect("basePos", rect);
         mCampSortAnime->GetModel()->SetVariableFloat("titleType", 4.0f);
-        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", lbl_8087F1E4->GetText(418));
-        mCampSortAnime->GetModel()->SetVariableString("sortMainName", lbl_8087F1E4->GetText(419));
-        mCampSortAnime->GetModel()->SetVariableString("sortSubName", lbl_8087F1E4->GetText(420));
+        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", gGameTextList->GetText(418));
+        mCampSortAnime->GetModel()->SetVariableString("sortMainName", gGameTextList->GetText(419));
+        mCampSortAnime->GetModel()->SetVariableString("sortSubName", gGameTextList->GetText(420));
         if (mIsOtherSets == 0) {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
@@ -954,7 +954,7 @@ void CosEditProtector::DrawContents() {
             if (mState == 3) {
                 int num = mWeaponItems.size();
                 if (num != 0 && mCursor < num) {
-                    if (lbl_8087F580->fn_804A4264() >= -5.0f) {
+                    if (gMenuCommonTask->fn_804A4264() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -982,7 +982,7 @@ void CosEditProtector::DrawContents() {
             } else if (mState == 2) {
                 int num = mArmorItems[mSlot].size();
                 if (num != 0 && mCursor < num) {
-                    if (lbl_8087F580->fn_804A4264() >= -5.0f) {
+                    if (gMenuCommonTask->fn_804A4264() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -1012,11 +1012,11 @@ void CosEditProtector::DrawContents() {
     }
 
     if (IsWaiting()) {
-        lbl_8087F580->fn_804A65A0(lbl_8087F1E4->GetText(269));
+        gMenuCommonTask->fn_804A65A0(gGameTextList->GetText(269));
     }
     if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mUnk48 != 0) {
-        float offset = 60.0f * lbl_8087F580->GetOpenRate();
-        lbl_8087F580->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
+        float offset = 60.0f * gMenuCommonTask->GetOpenRate();
+        gMenuCommonTask->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
     }
 }
 
@@ -1113,12 +1113,12 @@ void CosEditProtector::DrawCursor() {
         case 11:
             sprintf(name, "list_cursor%d", mBestCursor + 1);
             rect = mEquipBest->GetRect(name);
-            lbl_8087F580->SetCursor(0, 0, &rect, 0);
+            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         case 14:
             sprintf(name, "list_cursor%d", mNakedCursor + 1);
             rect = mEquipNaked->GetRect(name);
-            lbl_8087F580->SetCursor(0, 0, &rect, 0);
+            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
     }
     if (cursorType == 2 && part != 0 && anime != 0 && mPalettePart >= 0) {

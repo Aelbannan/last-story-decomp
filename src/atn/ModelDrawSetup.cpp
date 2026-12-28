@@ -27,7 +27,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_4)) {
         mUnk28 = 1;
     }
-    mLights = lbl_8087EEF8->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
+    mLights = gLightList->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
 }
 
 void ModelDraw::fn_8009E448(const NodeChunk* node) {
@@ -48,7 +48,7 @@ void ModelDraw::fn_8009E448(const NodeChunk* node) {
         if (mOnlyOpNodes && !(child->mName[0] == 'o' && child->mName[1] == 'p' && child->mName[2] == '_')) {
             continue;
         }
-        for (int j = 0; j < child->mUnk70; j++) {
+        for (int j = 0; j < child->mMeshNum; j++) {
             fn_8009D58C(child, &child->mMeshes[j], hasShadow);
         }
     }

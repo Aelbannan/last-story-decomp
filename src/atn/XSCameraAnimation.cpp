@@ -12,7 +12,7 @@ namespace atn {
 
 // 0x805BEEC8
 XSCameraAnimation::XSCameraAnimation(const char* name)
-    : mLength(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(0.0f), mUnk14(0.0f),
+    : mLength(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mStartFrame(0.0f), mEndFrame(0.0f),
       mName(name != 0 ? name : "") {}
 
 // 0x805BF168
@@ -56,11 +56,11 @@ float XSCameraAnimation::fn_805BF218(const KeyAnimMap& keys, float frame) const 
     if (!prev->second.mIsCurve || !next->second.mIsCurve) {
         return Lerp(prevValue, nextValue, (frame - prevFrame) / (nextFrame - prevFrame));
     }
-    if (0.0f == prev->second.mUnk0C && 0.0f == prev->second.mUnk10) {
+    if (0.0f == prev->second.mOutTangentX && 0.0f == prev->second.mOutTangentY) {
         return prevValue;
     }
-    Vector4 a(prevFrame, prevValue, prev->second.mUnk0C, prev->second.mUnk10);
-    Vector4 b(nextFrame, nextValue, next->second.mUnk04, next->second.mUnk08);
+    Vector4 a(prevFrame, prevValue, prev->second.mOutTangentX, prev->second.mOutTangentY);
+    Vector4 b(nextFrame, nextValue, next->second.mInTangentX, next->second.mInTangentY);
     AnimSegment curve(a, b, frame, true);
     return curve.fn_805077F4();
 }
@@ -109,9 +109,9 @@ void XSCameraAnimation::fn_805BF664() {
             end = std::max(last->first, end);
         }
     }
-    mUnk10 = start;
-    mUnk14 = end;
-    mLength = mUnk14 - mUnk10;
+    mStartFrame = start;
+    mEndFrame = end;
+    mLength = mEndFrame - mStartFrame;
 }
 
 }  // namespace atn

@@ -124,8 +124,8 @@ void PigeonManager::Unit::PlaceRandom() {
     mRotation.y = atn::math::DegreeToRadian(rand() % 360);
     UpdateDirection();
     mDirection.Normalize();
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionFrame(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
@@ -226,7 +226,7 @@ inline void PigeonManager::Unit::CalcFlyPosition(atn::Vector3& position) const {
     atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
     atn::Vector3 move;
     move = mDirection * mSpeed;
-    if (lbl_8087EE98->FindSphereHitPosition(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
+    if (gColliList->FindSphereHitPosition(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
         position = start;
     }
 }

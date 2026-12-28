@@ -24,7 +24,7 @@ CharaFaceControl::CharaFaceControl() : mModel(0), mUnk5C(0), mUnk60(-1.0f), mUnk
 
 void CharaFaceControl::Initialize(atn::Model* model) {
     mModel = model;
-    mModel->SetUnk370(boost::bind(&CharaFaceControl::fn_8011D844, this, _1, _2));
+    mModel->SetMotionBufferCallback(boost::bind(&CharaFaceControl::fn_8011D844, this, _1, _2));
 }
 
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
@@ -56,9 +56,9 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
     atn::static_vector<atn::ModelNodeVariation, 32> variations;
     for (unsigned int i = 0; i < mNodeVariationList[mUnk5C == 0].size(); i++) {
         atn::ModelNodeVariation variation = mNodeVariationList[mUnk5C == 0][i];
-        variation.mUnk08 *= mMotionSets[mUnk5C == 0].mUnk08;
-        variation.mUnk14 *= mMotionSets[mUnk5C == 0].mUnk08;
-        variation.mUnk20 = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mUnk20, mMotionSets[mUnk5C == 0].mUnk08);
+        variation.mTranslation *= mMotionSets[mUnk5C == 0].mUnk08;
+        variation.mRotation *= mMotionSets[mUnk5C == 0].mUnk08;
+        variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mUnk5C == 0].mUnk08);
         variations.push_back(variation);
     }
     for (unsigned int i = 0; i < mNodeVariationList[mUnk5C].size(); i++) {
@@ -66,18 +66,18 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
         bool found = false;
         for (unsigned int j = 0; j < variations.size(); j++) {
             if (variations[j].mNameCrc == mNodeVariationList[mUnk5C][i].mNameCrc) {
-                variation.mUnk08 = Lerp(variations[j].mUnk08, variation.mUnk08, mMotionSets[mUnk5C].mUnk08);
-                variation.mUnk14 = Lerp(variations[j].mUnk14, variation.mUnk14, mMotionSets[mUnk5C].mUnk08);
-                variation.mUnk20 = Lerp(variations[j].mUnk20, variation.mUnk20, mMotionSets[mUnk5C].mUnk08);
+                variation.mTranslation = Lerp(variations[j].mTranslation, variation.mTranslation, mMotionSets[mUnk5C].mUnk08);
+                variation.mRotation = Lerp(variations[j].mRotation, variation.mRotation, mMotionSets[mUnk5C].mUnk08);
+                variation.mScale = Lerp(variations[j].mScale, variation.mScale, mMotionSets[mUnk5C].mUnk08);
                 variations[j] = variation;
                 found = true;
                 break;
             }
         }
         if (!found) {
-            variation.mUnk08 *= mMotionSets[mUnk5C].mUnk08;
-            variation.mUnk14 *= mMotionSets[mUnk5C].mUnk08;
-            variation.mUnk20 = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mUnk20, mMotionSets[mUnk5C].mUnk08);
+            variation.mTranslation *= mMotionSets[mUnk5C].mUnk08;
+            variation.mRotation *= mMotionSets[mUnk5C].mUnk08;
+            variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mUnk5C].mUnk08);
             variations.push_back(variation);
         }
     }
@@ -86,11 +86,11 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
         int nodeNo = node->mNodeNo;
         for (unsigned int j = 0; j < variations.size(); j++) {
             if (node->mNameCrc == variations[j].mNameCrc) {
-                buffers[nodeNo].mUnk00 = 0;
+                buffers[nodeNo].mFlags = 0;
                 CompleteMotionBuffer(&buffers[nodeNo], node);
-                buffers[nodeNo].mTranslation += variations[j].mUnk08;
-                buffers[nodeNo].mRotation.Rotate(variations[j].mUnk14);
-                buffers[nodeNo].mScale *= variations[j].mUnk20;
+                buffers[nodeNo].mTranslation += variations[j].mTranslation;
+                buffers[nodeNo].mRotation.Rotate(variations[j].mRotation);
+                buffers[nodeNo].mScale *= variations[j].mScale;
                 break;
             }
         }
@@ -175,7 +175,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
             }
             static short lastFrame[9];
             memset(lastFrame, 0, sizeof(lastFrame));
-            buffer.mUnk00 = 0;
+            buffer.mFlags = 0;
             if (isFull) {
                 if (!motion->CalcNodeByCrc(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mUnk00)) {
                     if (node->mNameCrc == neck || node->mNameCrc == head) {

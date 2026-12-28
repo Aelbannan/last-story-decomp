@@ -626,7 +626,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;
@@ -698,8 +698,8 @@ void LastCocoonQuadruped::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 62500.0f) {
-        mModel.SetUnk34C(1);
-        mModel.SetUnk20(0, 1.0f);
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         if (rate < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -711,7 +711,7 @@ void LastCocoonQuadruped::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.SetUnk34C(3);
+        mModel.SetActiveSetNum(3);
         float idleBlend = 1.0f - rate;
         if (idleBlend < 0.0f) {
             idleBlend = 0.0f;
@@ -720,7 +720,7 @@ void LastCocoonQuadruped::ControlMotion() {
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetUnk20(0, idleBlend);
+        mModel.SetMotionWeight(0, idleBlend);
 
         float walkBlend = 1.0f - fabsf(1.0f - rate);
         if (walkBlend < 0.0f) {
@@ -730,7 +730,7 @@ void LastCocoonQuadruped::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.SetUnk20(1, walkBlend);
+        mModel.SetMotionWeight(1, walkBlend);
 
         float runBlend = rate - 1.0f;
         if (runBlend < 0.0f) {
@@ -740,7 +740,7 @@ void LastCocoonQuadruped::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.SetUnk20(2, runBlend);
+        mModel.SetMotionWeight(2, runBlend);
     }
 }
 
@@ -939,7 +939,7 @@ void LastCocoonQuadruped::UpdateAction8() {
         atn::ColliEntry entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);
-        if (lbl_8087EE98->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x20000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x20000000, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1006,7 +1006,7 @@ void LastCocoonQuadruped::UpdateAction12() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1024,7 +1024,7 @@ void LastCocoonQuadruped::UpdateAction12() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1285,7 +1285,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
+                if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
                     attackRotation = atn::GetRotationFromDirection(direction).y;
@@ -1328,7 +1328,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, 
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

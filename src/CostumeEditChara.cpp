@@ -43,8 +43,8 @@ CostumeEditChara::~CostumeEditChara() {}
 bool CostumeEditChara::Query() {
     if (IsChildTaskAllQueried()) {
         if (mUnk48 != 0) {
-            mUnk48->mModel.SetUnk34C(1);
-            mUnk48->mModel.SetUnk20(0, 1.0f);
+            mUnk48->mModel.SetActiveSetNum(1);
+            mUnk48->mModel.SetMotionWeight(0, 1.0f);
             mUnk48->mModel.SetMotionSpeed(0, 1.0f);
             mUnk48->mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             mUnk48->mModel.SetMatrix(mUnk50);
@@ -180,8 +180,8 @@ void CostumeEditChara::Show(atn::Vector3 rotation, atn::Vector3 scale) {
     if (mUnk48 != 0) {
         mUnk8C = rotation;
         mUnk98 = scale;
-        mUnk48->mModel.SetUnk34C(1);
-        mUnk48->mModel.SetUnk20(0, 1.0f);
+        mUnk48->mModel.SetActiveSetNum(1);
+        mUnk48->mModel.SetMotionWeight(0, 1.0f);
         mUnk48->mModel.SetMotionSpeed(0, 0.0f);
         mUnk48->mModel.SetMotion(0, 115, 0.0f, 0, 1, 0.1f, 1);
     }

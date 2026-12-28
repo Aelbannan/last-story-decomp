@@ -214,7 +214,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     if (mUnk144 != 0 && !atn::SE::IsLoadedBank(mUnk144->mSoundBank)) {
         atn::SE::LoadBank(mUnk144->mSoundBank);
     }
-    if (GameVoice::instance_ != 0 && lbl_8087F610 == 0) {
+    if (GameVoice::instance_ != 0 && gManager2 == 0) {
         if (map == 1) {
             GameVoice::instance_->mUnk10C = 2;
         } else {
@@ -537,7 +537,7 @@ void GameScene::Start(int pointId) {
     BattleTask::instance_->SetTaskPause(0);
     EnemyManager::instance_->StartAll();
     NpcManager::instance_->StartAll();
-    lbl_8087EE68->StartScene();
+    gAIManager->StartScene();
     PlayerManager::instance_->StartAll();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
@@ -618,7 +618,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int b,
     atn::Vector3 offset(0.0f, 3.0f, 0.0f);
     for (int i = 0; i < 4; i++) {
         if (candidates[i].mNo != 0 && nearest > candidates[i].mLength) {
-            if (checkWay == 0 || !lbl_8087EE98->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
+            if (checkWay == 0 || !gColliList->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
                                                         colliMask | 0x80000000, 0, 0)) {
                 nearest = candidates[i].mLength;
                 result = candidates[i].mNo;
@@ -2245,7 +2245,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 chara->StartDuckUnderB(from.mPosition, to.mPosition);
                 break;
             case 6:
-                if (lbl_8087F610 == 0) {
+                if (gManager2 == 0) {
                     chara->StartFallDead(rotation);
                 }
                 break;

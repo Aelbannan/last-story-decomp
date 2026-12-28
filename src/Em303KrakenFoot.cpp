@@ -47,7 +47,7 @@ inline void Em303KrakenFoot::ReleaseTarget() {
         atn::Vector3 start = mPosition;
         start.y = end.y;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             entry.mPosition += entry.mNormal;
             mCaughtChara->mPosition = entry.mPosition;
         }

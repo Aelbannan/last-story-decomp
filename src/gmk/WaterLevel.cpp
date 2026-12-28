@@ -158,8 +158,8 @@ int WaterLevel::ScriptTrigger(ScriptParam* param) {
         mState = 0;
     }
     if (mState == 2) {
-        mModel.SetUnk34C(1);
-        mModel.SetUnk20(0, 1.0f);
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);

@@ -141,7 +141,7 @@ public:
     int mLoadingSpeedUpWait;         // +0x3EE8: frames until the speed of the loading screen can be raised
     int mBatteryTested;              // +0x3EEC: the batteries were tested
     int mBatteryLow;                 // +0x3EF0: and are low
-    int mUnk3EF4;                    // +0x3EF4: tested before HideLoading
+    int mLoadingScreenEnabled;       // +0x3EF4: tested before HideLoading
     int mUnk3EF8;                    // +0x3EF8
     std::string mUnk3EFC;            // +0x3EFC
     static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"

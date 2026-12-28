@@ -28,9 +28,9 @@ void DeleteDwcHeap() {
 
 // The next two are for DWC.
 void* AllocDwc(int name, u32 size, int align) {
-    lbl_8087F628->Lock();
+    gNetManager->Lock();
     unsigned char* block = sUnk8087F878->Alloc(size, align, MEMORY_TAG_5, "DWCAlloc");
-    lbl_8087F628->Unlock();
+    gNetManager->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, align, MEMORY_TAG_5, "", "", 0, 0);
     }
@@ -41,9 +41,9 @@ void FreeDwc(int name, void* buffer, u32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
-            lbl_8087F628->Lock();
+            gNetManager->Lock();
             sUnk8087F878->Free(block);
-            lbl_8087F628->Unlock();
+            gNetManager->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);
         }
@@ -52,9 +52,9 @@ void FreeDwc(int name, void* buffer, u32 size) {
 
 // The next two are for the sockets.
 void* AllocSocket(u32 name, s32 size) {
-    lbl_8087F628->Lock();
+    gNetManager->Lock();
     unsigned char* block = sUnk8087F878->Alloc(size, 32, MEMORY_TAG_5, "DWCAlloc");
-    lbl_8087F628->Unlock();
+    gNetManager->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, 32, MEMORY_TAG_5, "", "", 0, 0);
     }
@@ -65,9 +65,9 @@ void FreeSocket(u32 name, void* buffer, s32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
-            lbl_8087F628->Lock();
+            gNetManager->Lock();
             sUnk8087F878->Free(block);
-            lbl_8087F628->Unlock();
+            gNetManager->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);
         }

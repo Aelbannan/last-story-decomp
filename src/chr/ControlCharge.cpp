@@ -38,7 +38,7 @@ static inline bool IsMpMode0Or1(const MP::Manager2* manager) {
 }
 
 static inline bool IsMpBattle() {
-    return lbl_8087F610 != 0 && IsMpMode0Or1(lbl_8087F610);
+    return gManager2 != 0 && IsMpMode0Or1(gManager2);
 }
 
 static inline bool IsTacViewWindMode() {
@@ -202,7 +202,7 @@ int ControlCharge::Execute() {
             mRadius = skill->mEffect.mRadius;
             if (mHasGoal == 0) {
                 if (skill->mId == 6024 || skill->mId == 6033) {
-                    AiTarget* aiTarget = lbl_8087EE68->FindTarget(mOwner, skill);
+                    AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
                     if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 && aiTarget->mChara->IsUnkD()) {
                         target = aiTarget->mChara;
                     }
@@ -344,7 +344,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     float ground;
     float height = goal.y;
-    float depth = lbl_8087F610 != 0 ? 50.0f : 30.0f;
+    float depth = gManager2 != 0 ? 50.0f : 30.0f;
     ground = goal.y - depth;
     isHit = false;
     for (int i = 0; i < 4; i++) {
@@ -368,7 +368,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     if (isHit) {
         goal.y = ground;
-        if (height - ground > 20.0f && lbl_8087F610 == 0) {
+        if (height - ground > 20.0f && gManager2 == 0) {
             from = start;
             to = goal;
             from.y += 3.0f;
@@ -416,7 +416,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x15D, 0.0f, 0, 0, 0.1f, 1);
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         mStartPosition.y += 9.0f * MIN(1.0f, (mGoalPosition - mStartPosition).GetLengthXZ() / 20.0f);
     }
     mOwner->SetPosition(mStartPosition);
@@ -521,11 +521,11 @@ int ControlHighJumpAttack::Execute() {
             Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
             if ((skill->mFlags & 0x40000) == 0x40000) {
                 mOwner->mStatus.mTension = 0.0f;
-                if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
-                    lbl_8087EE68->RemoveTarget(mOwner, skill);
+                if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
+                    gAIManager->RemoveTarget(mOwner, skill);
                 }
             }
-            if (mOwner->mType == 0 && lbl_8087F610 != 0) {
+            if (mOwner->mType == 0 && gManager2 != 0) {
                 CharaStatus& status = mOwner->mStatus;
                 status.mMP = MAX(0.0f, status.mMP - 0.25f * status.mBaseParam.mMaxMP);
                 mOwner->mStatus.SetConditionWithTime(0x4000000, 150, 0);
@@ -632,8 +632,8 @@ int ControlQuarkSeirenAttack::Execute() {
         Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
         if ((skill->mFlags & 0x40000) == 0x40000) {
             mOwner->mStatus.mTension = 0.0f;
-            if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
-                lbl_8087EE68->RemoveTarget(mOwner, skill);
+            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
+                gAIManager->RemoveTarget(mOwner, skill);
             }
         }
     }

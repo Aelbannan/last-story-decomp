@@ -44,7 +44,7 @@ void HomeButtonMenu::fn_8044073C() {
                 atn::AudioDevice::Order()->SetPauseSoundFx(1, 1, 8);
                 OpenHomeButton(&mControllers);
                 atn::WiiPad::instance_->SetPointerEnabled(1);
-                atn::WiiPad::instance_->mUnk40E0[0] = 0;
+                atn::WiiPad::instance_->mRequireFreestyle[0] = 0;
                 for (int i = 0; i < 4; i++) {
                     KPADEnableDPD(i);
                 }
@@ -73,7 +73,7 @@ void HomeButtonMenu::fn_8044073C() {
                 atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
                 atn::AudioDevice::Order()->SetPauseSoundFx(0, 1, 0);
                 atn::WiiPad::instance_->SetPointerEnabled(0);
-                atn::WiiPad::instance_->mUnk40E0[0] = 1;
+                atn::WiiPad::instance_->mRequireFreestyle[0] = 1;
                 mState = STATE_CLOSED;
                 break;
             }
@@ -108,9 +108,9 @@ void HomeButtonMenu::fn_80440994() {
     float height = 64.0f;
     width /= scaleY * (aspect * scaleX);
     height *= scaleY;
-    atn::DrawHelper::instance_->mUnkA0 = 19;
+    atn::DrawHelper::instance_->mLayer = 19;
     atn::DrawHelper::instance_->DrawD2(60.0f, 60.0f, -10000.0f, width, height, color, &mIcon, true);
-    atn::DrawHelper::instance_->mUnkA0 = 18;
+    atn::DrawHelper::instance_->mLayer = 18;
 
     mIconTime++;
     if (mIconTime > 46) {

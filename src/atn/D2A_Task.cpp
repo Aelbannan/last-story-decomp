@@ -137,8 +137,8 @@ void D2A_Task::Draw() {
     if (mVisible == 0) {
         return;
     }
-    int saved = DrawHelper::instance_->mUnkA0;
-    DrawHelper::instance_->mUnkA0 = mField108;
+    int saved = DrawHelper::instance_->mLayer;
+    DrawHelper::instance_->mLayer = mField108;
     if (mLoaded != 0) {
         if (D2A_Manager::instance_ != 0) {
             D2A_Manager::instance_->mDrawTask = this;
@@ -153,7 +153,7 @@ void D2A_Task::Draw() {
             D2A_Manager::instance_->mDrawTask = 0;
         }
     }
-    DrawHelper::instance_->mUnkA0 = saved;
+    DrawHelper::instance_->mLayer = saved;
 }
 
 void D2A_Task::UpdateParts() {

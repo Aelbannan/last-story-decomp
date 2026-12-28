@@ -103,8 +103,8 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::s
 }
 
 SoundCore::SoundCore()
-    : mUnk90(-1), mSoundId(0), mFlags(0), mPaused(0), mRefCount(0), mUnkA8(0), mUnkAC(0), mUnkB0(0), mUnkB4(0),
-      mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFilterType(0), mFilterValue(0.0f), mUnkE8(0), mPitchFader(1.0f),
+    : mStartResult(-1), mSoundId(0), mFlags(0), mPaused(0), mRefCount(0), mPlayerParam(0), mCategoryParam(0), mScopeParam(0), mOwner(0),
+      mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFilterType(0), mFilterValue(0.0f), mAllowSilent(0), mPitchFader(1.0f),
       mLpfFader(0.0f), mFilterFader(0.0f) {}
 
 SoundCore::~SoundCore() {
@@ -148,9 +148,9 @@ void SoundCore::StartSound(const char* name) {
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
         AudioDevice::Order()->fn_80049E3C(sound);
-        mUnk90 = AudioDevice::Order()->StartSound(&mHandle, sound, &info);
-        if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+        mStartResult = AudioDevice::Order()->StartSound(&mHandle, sound, &info);
+        if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+            AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -176,9 +176,9 @@ void SoundCore::StartSound(const char* name, const Vector3& position) {
     if (sound != 0) {
         SetPosition(position);
         mActor.mStartOffset = mStartOffset;
-        mUnk90 = mActor.StartSound(&mHandle, sound);
-        if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+        mStartResult = mActor.StartSound(&mHandle, sound);
+        if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+            AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -209,9 +209,9 @@ void SoundCore::StartSound(unsigned int sound) {
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     AudioDevice::Order()->fn_80049E3C(sound);
-    mUnk90 = AudioDevice::Order()->StartSound(&mHandle, sound, &info);
-    if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+    mStartResult = AudioDevice::Order()->StartSound(&mHandle, sound, &info);
+    if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+        AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -240,9 +240,9 @@ void SoundCore::PrepareSound(const char* name) {
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
         AudioDevice::Order()->fn_80049E3C(sound);
-        mUnk90 = AudioDevice::Order()->PrepareSound(&mHandle, sound, &info);
-        if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+        mStartResult = AudioDevice::Order()->PrepareSound(&mHandle, sound, &info);
+        if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+            AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -268,9 +268,9 @@ void SoundCore::PrepareSound(const char* name, const Vector3& position) {
     if (sound != 0) {
         SetPosition(position);
         mActor.mStartOffset = mStartOffset;
-        mUnk90 = mActor.PrepareSound(&mHandle, sound);
-        if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-            AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+        mStartResult = mActor.PrepareSound(&mHandle, sound);
+        if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+            AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
         }
         mFlags = 0;
         SetFxSend(0.0f, 0.0f, 0.0f);
@@ -301,9 +301,9 @@ void SoundCore::PrepareSound(unsigned int sound) {
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     AudioDevice::Order()->fn_80049E3C(sound);
-    mUnk90 = AudioDevice::Order()->PrepareSound(&mHandle, sound, &info);
-    if (mUnk90 != nw4r::snd::SoundStartable::START_SUCCESS) {
-        AddSoundError(mUnk90, AudioDevice::Order()->GetSoundName(sound));
+    mStartResult = AudioDevice::Order()->PrepareSound(&mHandle, sound, &info);
+    if (mStartResult != nw4r::snd::SoundStartable::START_SUCCESS) {
+        AddSoundError(mStartResult, AudioDevice::Order()->GetSoundName(sound));
     }
     mFlags = 0;
     SetFxSend(0.0f, 0.0f, 0.0f);
@@ -340,14 +340,14 @@ void SoundCore::SetVolume(float volume, int frame) {
 
 void SoundCore::UpdateVolume(int frame) {
     float volume = mVolume;
-    if (mUnkA8 != 0) {
-        volume *= mUnkA8->GetVolume();
+    if (mPlayerParam != 0) {
+        volume *= mPlayerParam->GetVolume();
     }
-    if (mUnkAC != 0) {
-        volume *= mUnkAC->GetVolume();
+    if (mCategoryParam != 0) {
+        volume *= mCategoryParam->GetVolume();
     }
-    if (mUnkB0 != 0) {
-        volume *= mUnkB0->GetVolume();
+    if (mScopeParam != 0) {
+        volume *= mScopeParam->GetVolume();
     }
     mHandle.SetVolume(volume, frame);
 }
@@ -374,14 +374,14 @@ void SoundCore::SetFxSend(float sendA, float sendB, float sendC) {
 
 void SoundCore::UpdateFxSend() {
     float send = mFxSend;
-    if (mUnkA8 != 0) {
-        send *= mUnkA8->mFxSend;
+    if (mPlayerParam != 0) {
+        send *= mPlayerParam->mFxSend;
     }
-    if (mUnkAC != 0) {
-        send *= mUnkAC->mFxSend;
+    if (mCategoryParam != 0) {
+        send *= mCategoryParam->mFxSend;
     }
-    if (mUnkB0 != 0) {
-        send *= mUnkB0->mFxSend;
+    if (mScopeParam != 0) {
+        send *= mScopeParam->mFxSend;
     }
     mHandle.SetFxSend(nw4r::snd::AUX_A, send);
 }
@@ -396,14 +396,14 @@ void SoundCore::SetPitch(float pitch, int frame) {
 
 void SoundCore::UpdatePitch(int frame) {
     float pitch = mPitch;
-    if (mUnkA8 != 0) {
-        pitch *= mUnkA8->mPitch;
+    if (mPlayerParam != 0) {
+        pitch *= mPlayerParam->mPitch;
     }
-    if (mUnkAC != 0) {
-        pitch *= mUnkAC->mPitch;
+    if (mCategoryParam != 0) {
+        pitch *= mCategoryParam->mPitch;
     }
-    if (mUnkB0 != 0) {
-        pitch *= mUnkB0->mPitch;
+    if (mScopeParam != 0) {
+        pitch *= mScopeParam->mPitch;
     }
     mPitchFader.Start(pitch, frame);
 }
@@ -415,14 +415,14 @@ void SoundCore::SetLpf(float value, int frame) {
 
 void SoundCore::UpdateLpf(int frame) {
     float lpf = mLpf;
-    if (mUnkA8 != 0) {
-        lpf -= mUnkA8->mLpf;
+    if (mPlayerParam != 0) {
+        lpf -= mPlayerParam->mLpf;
     }
-    if (mUnkAC != 0) {
-        lpf -= mUnkAC->mLpf;
+    if (mCategoryParam != 0) {
+        lpf -= mCategoryParam->mLpf;
     }
-    if (mUnkB0 != 0) {
-        lpf -= mUnkB0->mLpf;
+    if (mScopeParam != 0) {
+        lpf -= mScopeParam->mLpf;
     }
     mLpfFader.Start(lpf, frame);
 }
@@ -458,14 +458,14 @@ const char* SoundCore::GetName() const {
 
 float SoundCore::CalcVolume() const {
     float volume = mVolume;
-    if (mUnkA8 != 0) {
-        volume *= mUnkA8->mVolume;
+    if (mPlayerParam != 0) {
+        volume *= mPlayerParam->mVolume;
     }
-    if (mUnkAC != 0) {
-        volume *= mUnkAC->mVolume;
+    if (mCategoryParam != 0) {
+        volume *= mCategoryParam->mVolume;
     }
-    if (mUnkB0 != 0) {
-        volume *= mUnkB0->mVolume;
+    if (mScopeParam != 0) {
+        volume *= mScopeParam->mVolume;
     }
     const nw4r::snd::SoundParam* param = GetAmbientParam();
     if (param != 0) {

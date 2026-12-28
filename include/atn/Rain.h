@@ -13,6 +13,7 @@ namespace atn {
 class MindowsFolder;
 
 // Constructor 0x800B1B28.
+// Member names without a source in their comment are descriptive.
 class Rain : public IRender {
 public:
     // One drop, sizeof 0x18, constructor 0x800B23C4 (empty). The name is descriptive.
@@ -21,7 +22,7 @@ public:
 
         Vector3 mPosition;  // +0x00
         float mSpeed;       // +0x0C
-        float mUnk10;       // +0x10
+        float mGroundY;     // +0x10
         float mLength;      // +0x14
     };
 
@@ -43,7 +44,7 @@ public:
 
 public:
     int mUnk04;                  // +0x04, not set by the constructor
-    SimpleVector<Drop> mUnk08;   // +0x08
+    SimpleVector<Drop> mDrops;   // +0x08
     Vector3 mDirection;          // +0x14
     Color mColor;                // +0x20
     AABB mBox;                   // +0x30, tested against the frustum

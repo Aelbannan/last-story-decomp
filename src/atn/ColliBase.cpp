@@ -20,14 +20,14 @@ namespace atn {
 
 ColliBase::ColliBase(int type)
     : mType(type), mFlags(0), mOwner(0), mGridX(-1), mGridY(-1), mGridZ(-1) {
-    if (lbl_8087EE98 != 0) {
-        lbl_8087EE98->Add(this);
+    if (gColliList != 0) {
+        gColliList->Add(this);
     }
 }
 
 ColliBase::~ColliBase() {
-    if (lbl_8087EE98 != 0) {
-        lbl_8087EE98->Remove(this);
+    if (gColliList != 0) {
+        gColliList->Remove(this);
     }
 }
 

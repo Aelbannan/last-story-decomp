@@ -193,9 +193,9 @@ void ItemSlot::StartSlot() {
     }
     SetLayouts();
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D8 = this;
+        atn::SoundManager::instance_->mNextOwner = this;
         atn::SE::Play("SE_UICOM_019", mPosition, 1.0f, 0, -1);
-        atn::SoundManager::instance_->mUnk34D8 = 0;
+        atn::SoundManager::instance_->mNextOwner = 0;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 && GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == 2) {
@@ -371,7 +371,7 @@ void ItemSlot::SetLayouts() {
         mAnime->mAll.SetVariablePos(sPosName, mScale, 2);
         mAnime->mAll.SetVariablePos(sPosName, mScale, 3);
     }
-    if (lbl_8087F610 != 0 && !lbl_8087F610->IsUnkA()) {
+    if (gManager2 != 0 && !gManager2->IsUnkA()) {
         return;
     }
 
@@ -502,7 +502,7 @@ void ItemSlot::GiveItem() {
     } else if ((mItem != 0 && mItem->mUseType == 3) || (mItem->mFlags & 0x100) == 0x100) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;
-        if (player != 0 && skill != 0 && (lbl_8087F610 == 0 || player->IsUnkD())) {
+        if (player != 0 && skill != 0 && (gManager2 == 0 || player->IsUnkD())) {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {
@@ -558,7 +558,7 @@ int ItemSlot::IsRandomItemId(int id) {
 }
 
 int ItemSlot::HasSeveralItems(int tableId, int itemId, int a) {
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         return 0;
     }
     const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(tableId);

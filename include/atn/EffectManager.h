@@ -56,7 +56,7 @@ public:
         int mInfoFlags;       // +0x54, EffectManager::mInfoFlags
         unsigned int mInfoId;  // +0x58, result of 0x802346B4
         int mUnk5C;           // +0x5C
-        int mKind;            // +0x60, for EffectManager::SetUnkB8
+        int mKind;            // +0x60, for EffectManager::SetKind
     };
 
     virtual void OnEffect(const Param& param) = 0;  // slot 0, name descriptive
@@ -88,7 +88,7 @@ public:
         short mIndex;            // +0x44: the only effect that is played, negative for all
         short mUnk46;            // +0x46, second argument of PlayEx
         short mKind;             // +0x48, NB_EFF_DIRECTOR::mKind
-        short mUnk4A;            // +0x4A, NB_EFF_DIRECTOR::mUnk70
+        short mDrawGroup;        // +0x4A, NB_EFF_DIRECTOR::mDrawGroup
         Color mColor;            // +0x4C
         float mStep;             // +0x5C: frames in each frame
         float mTime;             // +0x60: 0 to 1, the part of the next frame
@@ -168,7 +168,7 @@ public:
         PlayEx(eff, -1, 0, 0, position, rotation, scale, 0, 0, -1, 1);
     }
 
-    void ClearUnkEC(int flags) { mInfoFlags &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
+    void ClearInfoFlags(int flags) { mInfoFlags &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg3);
@@ -182,8 +182,8 @@ public:
     void fn_80373084(int a) { mStopInfoUpdate = a; }  // 0x80373084, weak function, name unknown
     void SetGroup(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8, name descriptive
     // Weak functions in the game, the names are descriptive.
-    void SetUnkD0(int a) { mDisableCallback = a; }  // 0x800F7F98
-    void SetUnkB8(int a) { mDirector.mKind = a; }  // 0x800F84D0
+    void SetDisableCallback(int a) { mDisableCallback = a; }  // 0x800F7F98
+    void SetKind(int a) { mDirector.mKind = a; }   // 0x800F84D0
 
     static EffectManager* instance_;  // 0x8087F3C0
 
@@ -213,7 +213,7 @@ public:
     int mStopInfoUpdate;             // +0xE8, stops UpdateEfpInfo
     int mInfoFlags;                  // +0xEC
     int mUnkF0;                      // +0xF0
-    int mUnkF4;                      // +0xF4, argument for drawing
+    int mDrawGroup;                  // +0xF4, argument for drawing
 };
 
 }  // namespace atn

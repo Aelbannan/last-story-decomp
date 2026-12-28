@@ -105,9 +105,9 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
             if (mStableStart != 0) {
                 mMaterial = mModel.FindMaterial("em315_02");
                 if (mMaterial != 0) {
-                    atn::Color color = atn::Color(mMaterial->GetUnk18());
+                    atn::Color color = atn::Color(mMaterial->GetMatColor());
                     color.a = 0.0f;
-                    mMaterial->SetUnk18(ToGXColor(color));
+                    mMaterial->SetMatColor(ToGXColor(color));
                 }
             }
         }
@@ -244,9 +244,9 @@ void Em315Coffin::UpdateActionMode() {
     if (mAlpha.IsActive()) {
         mAlpha.Update();
         if (mMaterial != 0) {
-            atn::Color color = atn::Color(mMaterial->GetUnk18());
+            atn::Color color = atn::Color(mMaterial->GetMatColor());
             color.a = mAlpha.mValue;
-            mMaterial->SetUnk18(ToGXColor(color));
+            mMaterial->SetMatColor(ToGXColor(color));
         }
     }
     if (IsUnkD() && mActionMode != 6 && mActionMode != 2 && mActionMode != 9 && mActionMode != 13) {

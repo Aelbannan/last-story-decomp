@@ -27,8 +27,8 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
       mStuckTime(0) {
     owner->mCtrlModeSub = 90;
     atn::Model& model = mOwner->mModel;
-    model.SetUnk34C(1);
-    model.SetUnk20(0, 1.0f);
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
 
@@ -108,7 +108,7 @@ int ControlDropDown::Execute() {
                         mOwner->SetPosition(player->mPosition + (player->GetFront().GetTransformed(randRot)) * 5.0f);
                     }
                 } else {
-                    if (lbl_8087EE98 != 0) {
+                    if (gColliList != 0) {
                         atn::Vector3 forward = mOwner->GetFront();
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
                         atn::Vector3 side = up.CrossProduct(forward);
@@ -118,28 +118,28 @@ int ControlDropDown::Execute() {
                         atn::ColliEntry entry;
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
                                 entry.mNormal.Dot(up) >= 0.8660254f) {

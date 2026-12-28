@@ -55,8 +55,8 @@ public:
     unsigned int mNameCrc;           // +0x28
     int mRefCount;                   // +0x2C
     static_string<0x40, char> mName;  // +0x30
-    int mUnk70;                      // +0x70: the files are used in place, without a copy
-    int mUnk74;                      // +0x74: deleted when there are no references
+    int mUseInPlace;                 // +0x70: the files are used in place, without a copy
+    int mAutoDelete;                 // +0x74: deleted when there are no references
     int mHeaderLoaded;               // +0x78
 };
 

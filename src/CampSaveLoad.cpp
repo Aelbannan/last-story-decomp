@@ -35,7 +35,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-int lbl_8087D990 = -1;
+int gSavedSlot = -1;
 MenuSaveTask* MenuSaveTask::instance_;
 MenuLoadTask* MenuLoadTask::instance_;
 
@@ -109,7 +109,7 @@ MenuSaveTask::~MenuSaveTask() {
 
 // 0x801178F4
 void MenuSaveTask::OnClose() {
-    lbl_8087D990 = mIsSaved != 0 ? mSlot : -1;
+    gSavedSlot = mIsSaved != 0 ? mSlot : -1;
 }
 
 // 0x80117914

@@ -153,7 +153,7 @@ void NewCampPartsStatus::Draw() {
     if (mState == STATE_SKILL && mSkillIndex >= 0) {
         Member* member = &mMembers[mMemberIndex];
         if (mSkillIndex < (int)member->mSkills.size() && member->mSkills[mSkillIndex].mHelp != 0) {
-            lbl_8087F580->SetHelp(member->mSkills[mSkillIndex].mHelp, 0);
+            gMenuCommonTask->SetHelp(member->mSkills[mSkillIndex].mHelp, 0);
         }
     }
 
@@ -286,7 +286,7 @@ void NewCampPartsStatus::ExecutePage() {
             UpdateMember();
             if (IsActivePage() && mCampTask->IsCameraMove() != 1 && mMemberIndex >= 0 && mMemberIndex < mMembers.size() &&
                 !mMembers[mMemberIndex].mSkills.empty()) {
-                lbl_8087F580->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
+                gMenuCommonTask->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
             }
             break;
         case STATE_SKILL:
@@ -609,7 +609,7 @@ void NewCampPartsStatus::UpdateSkill() {
     mSkillIndex = mCursor;
     const db::TutorialInfo* info = db::GetTutorialInfo(mMembers[mMemberIndex].mSkills[mSkillIndex].mTutorial);
     if (info != 0) {
-        lbl_8087F580->AddButtonHint(8, atn::constant::VEC3_ZERO, 0);
+        gMenuCommonTask->AddButtonHint(8, atn::constant::VEC3_ZERO, 0);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (info != 0) {

@@ -440,14 +440,14 @@ void ErrorManager::Update() {
     }
     if (mUnk24 == 0) {
         if (!mUnk1C) {
-            mUnk24 = atn::D2A_Task::SetTask(lbl_8087F530, "/data/d2anime/camp_info4.d2a", 0);
+            mUnk24 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mUnk24->SetTaskPause(1);
             mUnk24->SetField108(0x13);
-            mUnk28 = atn::D2A_Task::SetTask(lbl_8087F530, "/data/d2anime/camp_info4.d2a", 0);
+            mUnk28 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mUnk28->SetTaskPause(1);
-            mUnk2C = atn::D2A_Task::SetTask(lbl_8087F530, "/data/d2anime/camp_info7.d2a", 0);
+            mUnk2C = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info7.d2a", 0);
             mUnk2C->SetTaskPause(1);
-            mUnk30 = atn::D2A_Task::SetTask(lbl_8087F530, "/data/d2anime/camp_cursor.d2a", 0);
+            mUnk30 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_cursor.d2a", 0);
             mUnk30->SetTaskPause(1);
         }
     } else if (!mUnk34) {
@@ -468,8 +468,8 @@ void ErrorManager::Update() {
             mUnk34 = 1;
         }
     }
-    if (mUnk44 == 0 && lbl_8087F530 != 0) {
-        mUnk44 = atn::FadeColor::fn_8006A250(lbl_8087F530, 1, 0, 0xFF000000);
+    if (mUnk44 == 0 && gRootTask != 0) {
+        mUnk44 = atn::FadeColor::fn_8006A250(gRootTask, 1, 0, 0xFF000000);
         mUnk44->mDepth = -10000.0f;
     }
 
@@ -564,8 +564,8 @@ void ErrorManager::Update() {
             }
             LoadSystemFont();
         }
-        if (mUnk00 >= ERROR_DVD_FATAL && mUnk00 <= ERROR_DVD_RETRY && lbl_8087F610 != 0) {
-            lbl_8087F610->fn_804FB534();
+        if (mUnk00 >= ERROR_DVD_FATAL && mUnk00 <= ERROR_DVD_RETRY && gManager2 != 0) {
+            gManager2->fn_804FB534();
         }
     }
 
@@ -598,8 +598,8 @@ void ErrorManager::Update() {
             if (atn::AudioDevice::instance_ != 0 && (mUnk14 & 4) == 4) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
-            if (lbl_8087F010 != 0 && lbl_8087F010->fn_805BB570() == 5 && (mUnk14 & 8) == 8) {
-                lbl_8087F010->fn_805BB584();
+            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 5 && (mUnk14 & 8) == 8) {
+                gVideoTHP->fn_805BB584();
             }
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->fn_8037177C();
@@ -608,7 +608,7 @@ void ErrorManager::Update() {
         }
     } else {
         int canPause = 1;
-        if (lbl_8087F610 != 0 && lbl_8087F628->IsConnected()) {
+        if (gManager2 != 0 && gNetManager->IsConnected()) {
             canPause = 0;
         }
         if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsBusy()) {
@@ -628,8 +628,8 @@ void ErrorManager::Update() {
                 atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
                 mUnk14 |= 4;
             }
-            if (lbl_8087F010 != 0 && lbl_8087F010->fn_805BB570() == 4) {
-                lbl_8087F010->fn_805BB578();
+            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 4) {
+                gVideoTHP->fn_805BB578();
                 mUnk14 |= 8;
             }
         }
@@ -687,7 +687,7 @@ void ErrorManager::Draw() {
                 DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::GetLangType()][mUnk00][i]);
             }
             device->EndFrame();
-            device->fn_80071D60(1);
+            device->SetSkipOddRetrace(1);
         } else if (!mUnk34 || mUnk24->IsFreezeTask()) {
             LoadSystemFont();
         }

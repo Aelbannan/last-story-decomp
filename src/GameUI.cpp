@@ -1377,9 +1377,9 @@ void GameUI::UpdateScreen() {
         return;
     }
 
-    int isEvent = GameTask::Order()->GetUnk54E4() == 8 && Event::Manager::GetInstance() != 0 &&
+    int isEvent = GameTask::Order()->GetState() == 8 && Event::Manager::GetInstance() != 0 &&
                   Event::Manager::GetInstance()->IsBlackMaskActive();
-    int isPlaying = GameTask::Order()->GetUnk54E4() == 8 &&
+    int isPlaying = GameTask::Order()->GetState() == 8 &&
                     !(Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->IsBlackMaskActive());
     PlayerTask* player = PlayerManager::Order()->GetLeader();
     const GameCamera* camera = &GameTask::Order()->GetCamera();
@@ -1394,7 +1394,7 @@ void GameUI::UpdateScreen() {
             mObjectLock[i]->SetVariablePos("base_scale", 0.01f * mTargetLockInfos[i].mScale.y, 3);
         }
         mTargetLockInfos.clear();
-    } else if (isPlaying || GameTask::Order()->GetUnk54E4() == 0) {
+    } else if (isPlaying || GameTask::Order()->GetState() == 0) {
         // Colour of the screen: the fewer HP the player has, the stronger it is.
         if (GameTask::Order()->GetGlobalFlag(0x2B) == 1) {
             atn::RenderConfig::DamageEffect param;
@@ -1403,7 +1403,7 @@ void GameUI::UpdateScreen() {
             param.mColor.Set(0.2f, 0.13f, 0.08f, 1.0f);
             param.mZoom = -0.2f;
             param.mScale = 0.0f;
-            atn::RenderConfig::Order()->SetUnk374(param);
+            atn::RenderConfig::Order()->SetDamage(param);
         } else if (!GameTask::Order()->IsDeletedTask()) {
             float rate = player->GetStatus()->mHP / (float)player->GetStatus()->mBaseParam.mMaxHP;
             if (player->GetCtrlMode() == 6 && player->GetCtrlModeSub() == 0x1C) {
@@ -1416,7 +1416,7 @@ void GameUI::UpdateScreen() {
                 mDamageEffRate += MAX(diff, -0.04f * atn::RenderConfig::Order()->GetFrameStep());
             }
             mDamageEffRate = MIN(1.0f, MAX(-1.0f, mDamageEffRate));
-            atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
+            atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetDamage();
             param.mEnabled = !(mDamageEffRate < -0.8f);
             mDamageEffFrame += atn::RenderConfig::Order()->GetFrameStep();
             if (mDamageEffFrame >= 60.0f) {
@@ -1427,7 +1427,7 @@ void GameUI::UpdateScreen() {
             param.mColor.Set(0.0f, 0.3f, 0.3f, 1.0f);
             param.mZoom = mDamageEffRate + 0.05f * wave;
             param.mScale = 0.0f;
-            atn::RenderConfig::Order()->SetUnk374(param);
+            atn::RenderConfig::Order()->SetDamage(param);
         }
 
         // Enemies that the player can slash.
@@ -1728,7 +1728,7 @@ void GameUI::UpdateScreen() {
 
         // The own side.
         if (camera->GetMode() != 6 || MP::Manager2::Instance() != 0) {
-            if (GameTask::Order() != 0 && !GameTask::Order()->GetNextSceneInfo().HasUnk2C()) {
+            if (GameTask::Order() != 0 && !GameTask::Order()->GetNextSceneInfo().HasStep()) {
                 UpdateFriends(1);
             }
             for (unsigned int i = 0; i < mSortedFriends.size(); i++) {
@@ -1737,7 +1737,7 @@ void GameUI::UpdateScreen() {
                 CharaTask* chara = info->mChara;
                 SetPlayerInfo(chara, mSortedFriends[i], index);
                 if (MP::Manager2::Instance() != 0 &&
-                    (MP::Manager2::Instance()->GetUnk50C() != 0 || !MP::Manager2::Instance()->IsPlaying())) {
+                    (MP::Manager2::Instance()->GetPlayStep() != 0 || !MP::Manager2::Instance()->IsPlaying())) {
                     if (mIconInfos[index].mCurrent >= 0) {
                         mIconInfos[index].mAnim[mIconInfos[index].mCurrent]->SetTimerEnd();
                         mIconInfos[index].mCurrent = -1;
@@ -2129,9 +2129,9 @@ void GameUI::UpdateScreen() {
     }
 
     // Bar with a help text.
-    if (isPlaying || GameTask::Order()->GetUnk54E4() == 0 || GameTask::Order()->GetUnk54E4() == 7 ||
-        GameTask::Order()->GetUnk54E4() == 9 || GameTask::Order()->GetUnk54E4() == 10 ||
-        GameTask::Order()->GetUnk54E4() == 14) {
+    if (isPlaying || GameTask::Order()->GetState() == 0 || GameTask::Order()->GetState() == 7 ||
+        GameTask::Order()->GetState() == 9 || GameTask::Order()->GetState() == 10 ||
+        GameTask::Order()->GetState() == 14) {
         if (mMusic != 0 && !mMusic->IsFinished()) {
             mMusic->MeltTask();
         }
@@ -2186,8 +2186,8 @@ void GameUI::UpdateScreen() {
         mInfo.mIsShown = 0;
     }
 
-    if (isPlaying || GameTask::Order()->GetUnk54E4() == 0 || GameTask::Order()->GetUnk54E4() == 7 ||
-        GameTask::Order()->GetUnk54E4() == 14) {
+    if (isPlaying || GameTask::Order()->GetState() == 0 || GameTask::Order()->GetState() == 7 ||
+        GameTask::Order()->GetState() == 14) {
         // Numbers of the healings of the enemies.
         if (mHpHeal != 0) {
             for (unsigned int i = 0; i < mEnemyHealPopups.size(); i++) {
@@ -2572,7 +2572,7 @@ static const int sDiffuseTexts[] = {348, 349, 350, 351, 352, 353, 354, 355, 356,
 
 // Inlined in 0x803D83A8, the name is descriptive.
 static inline bool IsEvent(const GameTask* game) {
-    return game->GetUnk54E4() == 8 && Event::Manager::GetInstance() != 0;
+    return game->GetState() == 8 && Event::Manager::GetInstance() != 0;
 }
 
 void GameUI::UpdateTacView() {
@@ -2664,12 +2664,12 @@ void GameUI::UpdateTacView() {
         }
     }
 
-    if (lbl_8087EE68 != 0) {
+    if (gAIManager != 0) {
         CharaTask* target = 0;
-        atn::static_vector<AiTarget, 16>& orders = lbl_8087EE68->mUnkE0;
+        atn::static_vector<AiTarget, 16>& orders = gAIManager->mUnkE0;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
-            if (order->mType == 0 && order->mChara != 0 && order->mChara->IsUnkD() && lbl_8087F9F8 != 0 &&
-                lbl_8087F9F8->mUnkA70 != 0) {
+            if (order->mType == 0 && order->mChara != 0 && order->mChara->IsUnkD() && gTacView != 0 &&
+                gTacView->mUnkA70 != 0) {
                 target = order->mChara;
             }
         }
@@ -2716,7 +2716,7 @@ void GameUI::UpdateTacView() {
         }
 
         // Lines from the own side to the area of a skill.
-        AiTarget* area = &lbl_8087EE68->mUnk458;
+        AiTarget* area = &gAIManager->mUnk458;
         SkillEffect* effect = 0;
         if (area->mType != 4) {
             effect = area->mSkillEffect;
@@ -2783,7 +2783,7 @@ void GameUI::UpdateTacView() {
             mCircleBreak->SetTimerStep(1.0f);
         }
         mCircleBreak->GetVars().SetVariableString("diffuseType",
-                                                  lbl_8087F1E4->GetText(sDiffuseTexts[mDiffuseParams[0].mType]));
+                                                  gGameTextList->GetText(sDiffuseTexts[mDiffuseParams[0].mType]));
         switch (mDiffuseParams[0].mType) {
         case 0:
         case 1:
@@ -3348,11 +3348,11 @@ void GameUI::UpdateEnemyNames() {
     for (int i = 0; i < count; i++) {
         if (isEnabled) {
             int isTarget = 0;
-            bool hasTarget = BattleTask::Order() != 0 && BattleTask::Order()->GetUnk3E2F0() != 0;
-            if (hasTarget && BattleTask::Order()->GetUnk3E2E0() == mOverlookCharas[mOverlookOrder[i]]) {
+            bool hasTarget = BattleTask::Order() != 0 && BattleTask::Order()->GetReticleOnEnemy() != 0;
+            if (hasTarget && BattleTask::Order()->GetReticleChara() == mOverlookCharas[mOverlookOrder[i]]) {
                 isTarget = 1;
             }
-            atn::ColliBase* colli = BattleTask::Order() != 0 ? BattleTask::Order()->GetUnk3E2E8() : 0;
+            atn::ColliBase* colli = BattleTask::Order() != 0 ? BattleTask::Order()->GetReticleColli() : 0;
             if (!mOverlookCharas[mOverlookOrder[i]]->EnableCharaInfo(colli)) {
                 isTarget = 0;
             }
@@ -3782,7 +3782,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 cursor(0.0f, 0.0f, 0.0f);
     if (GameTask::Order() != 0) {
-        if (lbl_8087F9F8->mUnk15D8.mUnk00 == 1) {
+        if (gTacView->mUnk15D8.mUnk00 == 1) {
             cursor = GameTask::Order()->mCamera.mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->mCamera.mMode == 7) {
@@ -3929,41 +3929,41 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
     if (effect != 0 && effect->mOwner != 0 && effect->mOwner->mType != 2) {
         switch (skill->mId) {
         case 20204:
-            return lbl_8087F1E4->GetText(297);
+            return gGameTextList->GetText(297);
         case 20205:
-            return lbl_8087F1E4->GetText(302);
+            return gGameTextList->GetText(302);
         case 20207:
-            return lbl_8087F1E4->GetText(298);
+            return gGameTextList->GetText(298);
         case 20208:
-            return lbl_8087F1E4->GetText(303);
+            return gGameTextList->GetText(303);
         case 20210:
-            return lbl_8087F1E4->GetText(299);
+            return gGameTextList->GetText(299);
         case 20211:
         case 20432:
-            return lbl_8087F1E4->GetText(304);
+            return gGameTextList->GetText(304);
         case 20201:
-            return lbl_8087F1E4->GetText(300);
+            return gGameTextList->GetText(300);
         case 20202:
         case 20425:
-            return lbl_8087F1E4->GetText(305);
+            return gGameTextList->GetText(305);
         case 20216:
-            return lbl_8087F1E4->GetText(296);
+            return gGameTextList->GetText(296);
         case 20217:
-            return lbl_8087F1E4->GetText(301);
+            return gGameTextList->GetText(301);
         default:
             if (IsSkillType5(skill)) {
-                return lbl_8087F1E4->GetText(296);
+                return gGameTextList->GetText(296);
             }
             break;
         }
     }
     if (effect != 0 && skill != 0 && (skill->mFlags & 0x40) == 0x40) {
-        return lbl_8087F1E4->GetText(306);
+        return gGameTextList->GetText(306);
     }
     if (skill != 0 && (skill->mFlags & 0x100000) == 0x100000) {
-        return lbl_8087F1E4->GetText(308);
+        return gGameTextList->GetText(308);
     }
-    return lbl_8087F1E4->GetText(307);
+    return gGameTextList->GetText(307);
 }
 
 void GameUI::ResetFriends() {
@@ -4419,7 +4419,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                 }
             }
         }
-    } else if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
+    } else if (gTacView != 0 && gTacView->mUnkA70 != 0) {
         atn::Vector3 center = chara->GetPopupDefaultPos();
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
         if (0.0f < position.z && position.z < 1.0f && chara->mType != 2) {
@@ -4434,7 +4434,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
                 count *= 2;
             }
-            const db::Skill* skill = lbl_8087F9F8->GetCommandSkill(chara);
+            const db::Skill* skill = gTacView->GetCommandSkill(chara);
             if (skill != 0) {
                 int time = chara->GetRestChantTime();
                 if (fn_8021A888(skill)) {
@@ -4919,14 +4919,14 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* he
 
     if (help->mAction == 6) {
         int text = sGimmickActionIcons[action].mText;
-        task->GetVars().SetVariableString("action_name", lbl_8087F1E4->GetText(text));
-        task->GetVars().SetVariableString("action_name_sub", lbl_8087F1E4->GetText(text));
+        task->GetVars().SetVariableString("action_name", gGameTextList->GetText(text));
+        task->GetVars().SetVariableString("action_name_sub", gGameTextList->GetText(text));
         task->SetVariableUv("icon_uv", sGimmickActionIcons[action].mUv);
         task->SetVariableUv("icon_mk_uv", sGimmickActionIcons[action].mUv);
     } else {
         int text = sActionIcons[type].mText;
-        task->GetVars().SetVariableString("action_name", lbl_8087F1E4->GetText(text));
-        task->GetVars().SetVariableString("action_name_sub", lbl_8087F1E4->GetText(text));
+        task->GetVars().SetVariableString("action_name", gGameTextList->GetText(text));
+        task->GetVars().SetVariableString("action_name_sub", gGameTextList->GetText(text));
         task->SetVariableUv("icon_uv", sActionIcons[type].mUv);
         task->SetVariableUv("icon_mk_uv", sActionIcons[type].mUv);
     }
@@ -5351,31 +5351,31 @@ void GameUI::StartCenterMessage(int type, int time, int skillId) {
             const wchar_t* text;
             switch (skill->mId) {
             case 6004:
-                text = lbl_8087F1E4->GetText(359);
+                text = gGameTextList->GetText(359);
                 break;
             case 6042:
-                text = lbl_8087F1E4->GetText(360);
+                text = gGameTextList->GetText(360);
                 break;
             case 6043:
-                text = lbl_8087F1E4->GetText(361);
+                text = gGameTextList->GetText(361);
                 break;
             case 6015:
-                text = lbl_8087F1E4->GetText(362);
+                text = gGameTextList->GetText(362);
                 break;
             case 6044:
-                text = lbl_8087F1E4->GetText(456);
+                text = gGameTextList->GetText(456);
                 break;
             case 6047:
-                text = lbl_8087F1E4->GetText(457);
+                text = gGameTextList->GetText(457);
                 break;
             case 6033:
-                text = lbl_8087F1E4->GetText(458);
+                text = gGameTextList->GetText(458);
                 break;
             case 6024:
-                text = lbl_8087F1E4->GetText(459);
+                text = gGameTextList->GetText(459);
                 break;
             case 1730:
-                text = lbl_8087F1E4->GetText(464);
+                text = gGameTextList->GetText(464);
                 break;
             default:
                 text = skill->mName;
@@ -5428,54 +5428,54 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
             break;
         case 1:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(250), value);
+                atn::swprintf(text, gGameTextList->GetText(250), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(244), value);
+                atn::swprintf(text, gGameTextList->GetText(244), value);
             }
             break;
         case 2:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(251), value);
+                atn::swprintf(text, gGameTextList->GetText(251), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(245), value);
+                atn::swprintf(text, gGameTextList->GetText(245), value);
             }
             break;
         case 3:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(252), value);
+                atn::swprintf(text, gGameTextList->GetText(252), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(246), value);
+                atn::swprintf(text, gGameTextList->GetText(246), value);
             }
             break;
         case 4:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(253), value);
+                atn::swprintf(text, gGameTextList->GetText(253), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(247), value);
+                atn::swprintf(text, gGameTextList->GetText(247), value);
             }
             break;
         case 5:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(254), value);
+                atn::swprintf(text, gGameTextList->GetText(254), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(248), value);
+                atn::swprintf(text, gGameTextList->GetText(248), value);
             }
             break;
         case 6:
             if (isUnk64) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(249), value);
+                atn::swprintf(text, gGameTextList->GetText(249), value);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(243), value);
+                atn::swprintf(text, gGameTextList->GetText(243), value);
             }
             break;
         case 8:
-            atn::swprintf(text, lbl_8087F1E4->GetText(255), value);
+            atn::swprintf(text, gGameTextList->GetText(255), value);
             break;
         case 9:
-            atn::swprintf(text, lbl_8087F1E4->GetText(256), value);
+            atn::swprintf(text, gGameTextList->GetText(256), value);
             break;
         case 11:
-            atn::swprintf(text, lbl_8087F1E4->GetText(257), value / 10.0f);
+            atn::swprintf(text, gGameTextList->GetText(257), value / 10.0f);
             break;
         }
     } else {

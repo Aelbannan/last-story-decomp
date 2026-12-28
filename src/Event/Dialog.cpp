@@ -137,8 +137,8 @@ Dialog::Dialog(atn::Task* parent)
     mFilter.mWrapT = 0;
     mLipSyncParams.Create(8, MEMORY_TAG_4);
     for (unsigned int i = 0; i < mLipSyncParams.size(); i++) {
-        mLipSyncParams[i].mUnk00 = 5;
-        mLipSyncParams[i].mUnk04 = 1.0f;
+        mLipSyncParams[i].mVowel = 5;
+        mLipSyncParams[i].mWeight = 1.0f;
     }
     mLipSync.mParams = mLipSyncParams;
 }
@@ -277,7 +277,7 @@ void Dialog::Start() {
         }
     }
     atn::TextAnimation::instance_->FadeOut(0);
-    lbl_8087EF8C->mLayer = 17;
+    gPostFxManager->mLayer = 17;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->mDof;
     mUnk198 = 0;
@@ -300,7 +300,7 @@ bool Dialog::fn_802291BC() {
 
 // 0x80229240
 void Dialog::End() {
-    lbl_8087EF8C->mLayer = 14;
+    gPostFxManager->mLayer = 14;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(3, mSavedFlag, 0);
     }

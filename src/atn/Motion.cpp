@@ -85,7 +85,7 @@ void Motion::CalcNode(MotionBuffer* buffer, const MotionNode* node, short* lastF
         buffer->mTranslation.y = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mTranslation.z = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
     }
-    buffer->mUnk00 |= node->mFlags;
+    buffer->mFlags |= node->mFlags;
 }
 
 float Motion::GetLastFrame() const {
@@ -93,7 +93,7 @@ float Motion::GetLastFrame() const {
 }
 
 void MotionBuffer::fn_800A08E0() {
-    mUnk00 = 0;
+    mFlags = 0;
     mTranslation.x = 0.0f;
     mTranslation.y = 0.0f;
     mTranslation.z = 0.0f;

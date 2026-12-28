@@ -170,11 +170,11 @@ void GameLoadTask::Draw() {
 
     if (mUnkD6C.mSequence == "Multiplayer") {
         const char* text;
-        if (lbl_8087F630 == 0) {
+        if (gLanPlayerNum == 0) {
             text = sUnk8087DD68;
         } else {
             static char sUnk807C85C0[64];
-            sprintf(sUnk807C85C0, "(New) *** Enable LAN MATCH players:%d ***", lbl_8087F630);
+            sprintf(sUnk807C85C0, "(New) *** Enable LAN MATCH players:%d ***", gLanPlayerNum);
             text = sUnk807C85C0;
         }
         atn::DrawHelper::instance_->DrawFont(100.0f, 62.0f, 0.0f, 16.0f, 16.0f, text,

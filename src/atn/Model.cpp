@@ -92,18 +92,18 @@ ModelBase::Lod::~Lod() {
 
 void ModelNodeVariation::Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
     mNameCrc = crc32(name);
-    mUnk08 = translation;
-    mUnk14 = rotation;
-    mUnk20 = scale;
-    mUnk04 = flags;
+    mTranslation = translation;
+    mRotation = rotation;
+    mScale = scale;
+    mFlags = flags;
     if (!(fabsf(translation.x) < FLT_EPSILON && fabsf(translation.y) < FLT_EPSILON && fabsf(translation.z) < FLT_EPSILON)) {
-        mUnk04 |= 1;
+        mFlags |= 1;
     }
     if (!(fabsf(rotation.x) < FLT_EPSILON && fabsf(rotation.y) < FLT_EPSILON && fabsf(rotation.z) < FLT_EPSILON)) {
-        mUnk04 |= 2;
+        mFlags |= 2;
     }
     if (!(fabsf(scale.x - 1.0f) < FLT_EPSILON && fabsf(scale.y - 1.0f) < FLT_EPSILON && fabsf(scale.z - 1.0f) < FLT_EPSILON)) {
-        mUnk04 |= 4;
+        mFlags |= 4;
     }
 }
 
@@ -158,7 +158,7 @@ ModelBase::ModelBase(unsigned int attributes)
     : mAttributes(attributes), mScale(1.0f), mDrawMtx(0), mCacheLodNo(0),
       mUnk094(6), mPriority(0.0f), mUnk134(0), mCurrentMaterialSet(0), mOutlineColor(1.0f, 1.0f, 0.0f, 1.0f),
        mOutlineMaterialSet(0), mOutlineColorMaterialSet(0), mScene(0), mLightCoverage(0), mTreeHandle(0, 0), mLoadStep(0), mLodNum(1),
-      mSavedLodNo(0), mUnk20F_80(0), mIsVisible(1), mHasShadowLod(0), mUseShadowLod(0), mSkipTextures(0), mUnk20F_04(0),
+      mSavedLodNo(0), mUnk20F_80(0), mIsVisible(1), mHasShadowLod(0), mUseShadowLod(0), mSkipTextures(0), mReloadTextures(0),
       mKeepFirstLod(0), mHasMaterialAnimation(0) {
     mBoundCenter.Set(0.0f, 0.0f, 0.0f);
     mBoundRadius = 0.0f;
@@ -278,7 +278,7 @@ int ModelBase::IsLoading() {
                 for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
                     CompositeIntensityTintMulti* compositor = mTextureOverrides[i]->mCompositor;
                     if (compositor != 0) {
-                        if (compositor->GetUnk008() == 0) {
+                        if (compositor->HasStarted() == 0) {
                             compositor->Composite();
                             return 1;
                         }
@@ -327,8 +327,8 @@ int ModelBase::IsLoading() {
                 return 1;
             }
             mMaterialSet.InitMaterials();
-            if (mUnk20F_04) {
-                mUnk20F_04 = 0;
+            if (mReloadTextures) {
+                mReloadTextures = 0;
                 mLoadStep = 8;
             } else {
                 mLoadStep = 6;
@@ -356,7 +356,7 @@ void ModelBase::LoadTexturesOrSkip(int skipTextures) {
     if (!mSkipTextures) {
         LoadTextures();
         mLoadStep = 4;
-        mUnk20F_04 = 1;
+        mReloadTextures = 1;
     }
 }
 
@@ -428,16 +428,16 @@ void ModelBase::CreateMaterials() {
                 sprintf(text, "WARNING Material '%s' was not matched in model '%s'\n", name, GetName());
                 text[255] = 0;
                 ErrorMessage::instance_->AddError(text);
-                shader = lbl_8087EFE0->FindShaderLod("error_unmatched_material");
+                shader = gShaderManager->FindShaderLod("error_unmatched_material");
             } else {
-                shader = lbl_8087EFE0->FindShaderLod(source->mShaderCrc);
+                shader = gShaderManager->FindShaderLod(source->mShaderCrc);
             }
             if (shader == 0) {
                 char text[256];
                 sprintf(text, "WARNING Shader was not found for model '%s'\n", GetName());
                 text[255] = 0;
                 ErrorMessage::instance_->AddError(text);
-                shader = lbl_8087EFE0->FindShaderLod("error_missing_shader");
+                shader = gShaderManager->FindShaderLod("error_missing_shader");
             }
             mUsedShaderLods[i] = shader;
             shader->mRefCount++;
@@ -468,7 +468,7 @@ void ModelBase::CreateMaterials() {
                 mMaterialSet.mMaterials[i]->SetTextureNames(mLod[0].mChunk->mMaterials[i]);
             }
         } else {
-            ShaderLod* shader = lbl_8087EFE0->FindShaderLod("error_missing_material");
+            ShaderLod* shader = gShaderManager->FindShaderLod("error_missing_material");
             for (int i = 0; i < lod.mChunk->mMaterialCount; i++) {
                 shader->mRefCount++;
                 shader->CreateMaterial(&mMaterialSet.mMaterials[i]);
@@ -774,7 +774,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
             sColorDirection *= -1.0f;
         }
         sColorRate = Clamp(rate, 0.0f, 1.0f);
-        mOutlineMaterialSet->mMaterials[0]->SetUnk18(ToGXColor(mOutlineColor));
+        mOutlineMaterialSet->mMaterials[0]->SetMatColor(ToGXColor(mOutlineColor));
     }
     ModelMaterialSet* materialSet = &mMaterialSet;
     SimpleArray<int>* materialNo = &mMaterialSet.mLodMaterialNo[pose.mLodNo];
@@ -798,7 +798,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
     }
-    draw.SetUnk50(lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
+    draw.SetMeshNodes(lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &mShadowLod) {
         draw.mIsShadowLod = 1;
     }
@@ -892,7 +892,7 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callbac
     }
     NodeMatrixParam param(chunk, pose.mNodeMtx.GetData(), remap, mNodeCallback, mCallbackNodes.GetData(), mCallbackNodes.size());
     if (!callback.empty()) {
-        param.fn_80090584(callback);
+        param.SetAllNodeCallback(callback);
     }
     if (mNodeVariations.size() != 0) {
         param.SetVariations(mNodeVariations.GetData(), mNodeVariations.size(), mNodeVariationNo.GetData());
@@ -907,10 +907,10 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callbac
 NodeMatrixParam::NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, const int* remap,
                                  ModelBase::NodeCallback callback, const unsigned int* nodes, unsigned int nodeNum)
     : mChunk(chunk), mNodeMtx(nodeMtx), mRemap(remap), mVariationNo(0), mVariations(0), mVariationNum(0),
-      mNodeCallback(callback), mNodes(nodes), mNodeNum(nodeNum), mUnk48(0) {}
+      mNodeCallback(callback), mNodes(nodes), mNodeNum(nodeNum), mDoneNum(0) {}
 
-void NodeMatrixParam::fn_80090584(ModelBase::NodeCallback callback) {
-    mUnk2C = callback;
+void NodeMatrixParam::SetAllNodeCallback(ModelBase::NodeCallback callback) {
+    mAllNodeCallback = callback;
 }
 
 void ModelBase::MoveNodeMatrices(const Matrix3x4& matrix) {
@@ -1390,9 +1390,9 @@ void ModelBase::SetMaterialColor(const char* name, const Color& a, const Color& 
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         Material* material = mMaterialSet.mMaterials[i];
         if (material->mNameCrc == crc) {
-            material->SetUnk18(ToGXColor(a));
-            material->SetUnk20(ToGXColor(b));
-            material->SetUnk1C(ToGXColor(c));
+            material->SetMatColor(ToGXColor(a));
+            material->SetSpecColor(ToGXColor(b));
+            material->SetAmbColor(ToGXColor(c));
         }
     }
 }
@@ -1415,12 +1415,12 @@ void ModelBase::fn_80094BD8(int pixelMode) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
                 material->SetPixelMode(7);
-                material->SetUnk48(2);
+                material->SetFlags(2);
             } else if (material->IsBlend() == 1) {
                 material->mSortPriority = -1;
             } else {
                 material->SetPixelMode(pixelMode);
-                material->SetUnk48(2);
+                material->SetFlags(2);
             }
         }
     } else if (pixelMode == 3) {
@@ -1429,7 +1429,7 @@ void ModelBase::fn_80094BD8(int pixelMode) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
                 material->SetPixelMode(8);
-                material->ClearUnk48(2);
+                material->ClearFlags(2);
             }
         }
     } else if (pixelMode == 1) {
@@ -1438,12 +1438,12 @@ void ModelBase::fn_80094BD8(int pixelMode) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
                 material->SetPixelMode(8);
-                material->ClearUnk48(2);
-            } else if (!material->TestUnk48(~2)) {
+                material->ClearFlags(2);
+            } else if (!material->TestFlags(~2)) {
                 material->mSortPriority = -1;
             } else {
                 material->SetPixelMode(1);
-                material->ClearUnk48(2);
+                material->ClearFlags(2);
             }
         }
     }
@@ -1486,7 +1486,7 @@ void ModelBase::SetTextureTrans(float a, float b) {
 // material for the whole model.
 ModelMaterialSet* ModelBase::CreateOutlineMaterialSet(const char* shaderName) const {
     ModelMaterialSet* set = new (MEMORY_TAG_6, "", "", 0) ModelMaterialSet;
-    ShaderLod* shader = lbl_8087EFE0->FindShaderLod(shaderName);
+    ShaderLod* shader = gShaderManager->FindShaderLod(shaderName);
     shader->mRefCount++;
     set->mMaterials.Create(1, MEMORY_TAG_6);
     shader->CreateMaterial(&set->mMaterials[0]);
@@ -1911,7 +1911,7 @@ int Model::UpdateMotion(int step) {
                         const NodeChunk* node = chunk->mNodes[j];
                         if (set->mUnk19 || (node->mNameCrc != leftEye && node->mNameCrc != rightEye)) {
                             int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
-                            int curveNo = mMotionDBHandles[set->mMotionNo].mUnk08[nodeNo];
+                            int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[nodeNo];
                             if (curveNo >= 0) {
                                 motion->CalcNode(&result[nodeNo], curveNo, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
                             }
@@ -1929,7 +1929,7 @@ int Model::UpdateMotion(int step) {
                         for (int j = 0; j < chunk->mNodeCount; j++) {
                             const NodeChunk* node = chunk->mNodes[j];
                             int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
-                            int curveNo = mMotionDBHandles[set->mMotionNo].mUnk08[nodeNo];
+                            int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[nodeNo];
                             if (curveNo >= 0) {
                                 motion->CalcNode(&buffer[nodeNo], curveNo, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
                             }
@@ -1962,7 +1962,7 @@ int Model::UpdateMotion(int step) {
                         memcpy(result, buffer, mMotionBuffers.size() * sizeof(MotionBuffer));
                         first = 0;
                     } else {
-                        float rate = set->mWeight / (set->mWeight + GetUnk20(i - 1));
+                        float rate = set->mWeight / (set->mWeight + GetMotionWeight(i - 1));
                         if (i == 1) {
                             BlendMotionBuffer(result, mMotionBuffers.size(), GetSharedBuffer(0), buffer, rate);
                         } else {
@@ -2050,8 +2050,8 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
                        float rate) {
     float rest = 1.0f - rate;
     for (unsigned int i = 0; i < count; i++) {
-        if (a->mUnk00 & 1) {
-            if (b->mUnk00 & 1) {
+        if (a->mFlags & 1) {
+            if (b->mFlags & 1) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mTranslation = a->mTranslation;
                 } else if (rate == 1.0f) {
@@ -2064,13 +2064,13 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mTranslation = a->mTranslation;
             }
-        } else if (b->mUnk00 & 1) {
+        } else if (b->mFlags & 1) {
             out->mTranslation = b->mTranslation;
         } else {
             out->mTranslation.Set(0.0f, 0.0f, 0.0f);
         }
-        if (a->mUnk00 & 2) {
-            if (b->mUnk00 & 2) {
+        if (a->mFlags & 2) {
+            if (b->mFlags & 2) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mRotation = a->mRotation;
                 } else if (rate == 1.0f) {
@@ -2084,7 +2084,7 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mRotation = a->mRotation;
             }
-        } else if (b->mUnk00 & 2) {
+        } else if (b->mFlags & 2) {
             out->mRotation = b->mRotation;
         } else {
             out->mRotation.x = 0.0f;
@@ -2092,8 +2092,8 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             out->mRotation.z = 0.0f;
             out->mRotation.w = 1.0f;
         }
-        if (a->mUnk00 & 4) {
-            if (b->mUnk00 & 4) {
+        if (a->mFlags & 4) {
+            if (b->mFlags & 4) {
                 if (fabsf(rate) < FLT_EPSILON) {
                     out->mScale = a->mScale;
                 } else if (rate == 1.0f) {
@@ -2106,12 +2106,12 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
             } else {
                 out->mScale = a->mScale;
             }
-        } else if (b->mUnk00 & 4) {
+        } else if (b->mFlags & 4) {
             out->mScale = b->mScale;
         } else {
             out->mScale.Set(1.0f, 1.0f, 1.0f);
         }
-        out->mUnk00 = a->mUnk00 | b->mUnk00;
+        out->mFlags = a->mFlags | b->mFlags;
         out++;
         a++;
         b++;
@@ -2124,7 +2124,7 @@ void Model::UpdateMotionNode(int nodeNo, int siblings, int overwrite, const Mode
     while (nodeNo >= 0) {
         const NodeChunk* node = chunk->mNodes[nodeNo];
         int bufferNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
-        int curveNo = mMotionDBHandles[set->mMotionNo].mUnk08[bufferNo];
+        int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[bufferNo];
         if (curveNo >= 0) {
             if (overwrite) {
                 set->mMotion->CalcNode(&mMotionBuffers[bufferNo], curveNo, mNodeLastFrames[bufferNo].mUnk00, set->mFrame);
@@ -2187,17 +2187,17 @@ void Model::UpdateUpperBodyMotion(int step) {
 }
 
 void CompleteMotionBuffer(MotionBuffer* buffer, const NodeChunk* node) {
-    if ((buffer->mUnk00 & 1) != 1) {
+    if ((buffer->mFlags & 1) != 1) {
         buffer->mTranslation = node->GetTranslation();
-        buffer->mUnk00 |= 1;
+        buffer->mFlags |= 1;
     }
-    if ((buffer->mUnk00 & 2) != 2) {
+    if ((buffer->mFlags & 2) != 2) {
         buffer->mRotation = RotQuaternion(node->GetRotation());
-        buffer->mUnk00 |= 2;
+        buffer->mFlags |= 2;
     }
-    if ((buffer->mUnk00 & 4) != 4) {
+    if ((buffer->mFlags & 4) != 4) {
         buffer->mScale = node->GetScale();
-        buffer->mUnk00 |= 4;
+        buffer->mFlags |= 4;
     }
 }
 
@@ -2232,12 +2232,12 @@ void Model::UpdateNodeMotions(int step) {
                 if (overwrite) {
                     motion->CalcNodeByCrc(&mMotionBuffers[nodeNo], node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
                 } else {
-                    buffer.mUnk00 = 0;
+                    buffer.mFlags = 0;
                     if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00, set->mFrame)) {
                         CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
                         CompleteMotionBuffer(&buffer, node);
                         if (set->mPrevMotion != 0 && set->mPrevBlend > 0.0f) {
-                            prevBuffer.mUnk00 = 0;
+                            prevBuffer.mFlags = 0;
                             if (set->mPrevMotion->CalcNodeByCrc(&prevBuffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
                                                                 set->mPrevFrame)) {
                                 CompleteMotionBuffer(&prevBuffer, node);
@@ -2267,7 +2267,7 @@ void Model::UpdateNodeMotions(int step) {
             for (int j = 0; j < chunk->mNodeCount; j++) {
                 const NodeChunk* node = chunk->mNodes[j];
                 int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
-                buffer.mUnk00 = 0;
+                buffer.mFlags = 0;
                 if (set->mPrevMotion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
                                                     set->mPrevFrame)) {
                     CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
@@ -2276,8 +2276,8 @@ void Model::UpdateNodeMotions(int step) {
                 }
             }
         }
-        if (i == 4 && mUnk370) {
-            mUnk370(mMotionBuffers.GetData(), mLod[0].mChunk->mNodeCount);
+        if (i == 4 && mMotionBufferCallback) {
+            mMotionBufferCallback(mMotionBuffers.GetData(), mLod[0].mChunk->mNodeCount);
         }
     }
 }

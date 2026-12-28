@@ -252,8 +252,8 @@ void NewCampTask::LoopExecute() {
     UpdateCamera();
 
     int isActive = 1;
-    if (lbl_8087F580 != 0 &&
-        (lbl_8087F580->mIsInfoOpen != 0 || lbl_8087F580->mIsInfo6Open != 0 || lbl_8087F580->mIsQuestionOpen != 0)) {
+    if (gMenuCommonTask != 0 &&
+        (gMenuCommonTask->mIsInfoOpen != 0 || gMenuCommonTask->mIsInfo6Open != 0 || gMenuCommonTask->mIsQuestionOpen != 0)) {
         isActive = 0;
     }
     if (isActive && mIsCameraMove == 0) {
@@ -413,9 +413,9 @@ void NewCampTask::Open(const OpenOption& option) {
     atn::RenderManager::Order()->SetCamera(mCamera);
     mFirstCamera = mCamera;
     atn::RenderManager::Order()->fn_8052C6C4();
-    atn::RenderManager::Order()->SetUnk558(mFirstCamera);
+    atn::RenderManager::Order()->SetReflectionCamera(mFirstCamera);
     mDamageEff.mEnabled = 1;
-    atn::RenderConfig::Order()->SetUnk374(mDamageEff);
+    atn::RenderConfig::Order()->SetDamage(mDamageEff);
     if (mOption.mPage != 0) {
         ChangePage(mOption.mPage);
     } else {
@@ -458,12 +458,12 @@ void NewCampTask::Close() {
     mPartsGmk->Close();
     mPartsHint->Close();
     mDamageEff.mEnabled = 0;
-    atn::RenderConfig::instance_->SetUnk374(mDamageEff);
+    atn::RenderConfig::instance_->SetDamage(mDamageEff);
     atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
     effect.mEnabled = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
-    atn::RenderManager::instance_->mUnk554 = 0;
-    lbl_8087EF8C->Reset();
+    atn::RenderManager::instance_->mUseReflectionCamera = 0;
+    gPostFxManager->Reset();
     if (mPageSound.IsAttachedSound()) {
         mPageSound.Stop(10, 0);
     }
@@ -481,7 +481,7 @@ void NewCampTask::UpdateCamera() {
     direction += camera.GetPosition();
     camera.SetTarget(direction);
     camera.CalcMatrix();
-    atn::RenderManager::Order()->SetUnk558(camera);
+    atn::RenderManager::Order()->SetReflectionCamera(camera);
 
     atn::RenderConfig::MBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
     effect.mEnabled = 0;

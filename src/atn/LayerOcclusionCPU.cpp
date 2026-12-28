@@ -56,7 +56,7 @@ static void HalveDepth(float* destination, const float* source, int width, int h
     }
 }
 
-LayerOcclusionCPU::LayerOcclusionCPU() : IRenderLayer("OcclusionCPU", -1, -1), mUnk2C(0) {
+LayerOcclusionCPU::LayerOcclusionCPU() : IRenderLayer("OcclusionCPU", -1, -1), mHasOccluder(0) {
     for (int i = 0; i < 5; i++) {
         int count = 32 >> i;
         count *= count;
@@ -86,7 +86,7 @@ void LayerOcclusionCPU::Render(RenderNode* list) {
             } else if (tree != 0) {
                 DrawTree(tree, &RenderManager::instance_->mCamera.GetFrustum(), 0);
             }
-            mUnk2C = 1;
+            mHasOccluder = 1;
         }
     }
 }
@@ -109,7 +109,7 @@ void LayerOcclusionCPU::Begin() {
         map[i] = 1.0f;
     }
     GraphicsDevice::instance_->SetViewport(0, 0, 32, 32);
-    mUnk2C = 0;
+    mHasOccluder = 0;
 }
 
 void LayerOcclusionCPU::End() {
@@ -251,7 +251,7 @@ void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* c
     for (int i = 0; i < chunk->mPartCount; i++) {
         const OccluderChunk::Part* part = chunk->mParts[i];
         Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mPose.mNodeMtx[part->mNodeNo]);
-        bool isIdentity = matrix == lbl_807C7060;
+        bool isIdentity = matrix == MTX34_IDENTITY;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
         const VertexChunk* mesh = model->mLod[0].mChunk->mVertices[part->mMeshNo];
@@ -540,7 +540,7 @@ void LayerOcclusionCPU::DrawPolygon(const Vector3* points, int count) {
 }
 
 int LayerOcclusionCPU::IsHidden(const AABB& box) {
-    if (mUnk2C == 0) {
+    if (mHasOccluder == 0) {
         return 0;
     }
     AABB view = box.GetTransformed(RenderManager::instance_->mCamera.mViewMtx);

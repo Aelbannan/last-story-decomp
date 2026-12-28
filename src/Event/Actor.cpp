@@ -228,7 +228,7 @@ void Actor::SetMapChara(Sequence* owner, int type, int no) {
     }
     for (int i = 0; i < chunk->mMaterialCount; i++) {
         unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
-        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetUnk18());
+        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
         mOriginalColors.push_back(color);
         mStartColors.push_back(color);
         int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
@@ -255,7 +255,7 @@ void Actor::SetEventChara(Sequence* owner, int type, int charaId) {
     }
     for (int i = 0; i < chunk->mMaterialCount; i++) {
         unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
-        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetUnk18());
+        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
         mOriginalColors.push_back(color);
         mStartColors.push_back(color);
         int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
@@ -326,7 +326,7 @@ void Actor::load() {
         }
         for (int i = 0; i < chunk->mMaterialCount; i++) {
             unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
-            atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetUnk18());
+            atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
             mOriginalColors.push_back(color);
             mStartColors.push_back(color);
             int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
@@ -480,12 +480,12 @@ void Actor::Update() {
         }
         if (count >= 2) {
             atn::Model* model = GetModel();
-            model->SetUnk34C(3);
+            model->SetActiveSetNum(3);
             for (int i = 0; i < 3; i++) {
                 if (mMotionActions[i] == 0) {
-                    model->SetUnk20(i, 0.0f);
+                    model->SetMotionWeight(i, 0.0f);
                 } else {
-                    model->SetUnk20(i, mMotionActions[i]->GetForce(mMotionActions[i]->GetRate(frame)) / sum);
+                    model->SetMotionWeight(i, mMotionActions[i]->GetForce(mMotionActions[i]->GetRate(frame)) / sum);
                 }
             }
         }
@@ -674,7 +674,7 @@ void Actor::RestoreState() {
         mCharaPuppeteer->GetObject()->mFaceControl.mUnk78 = 0;
         atn::LipSyncControl* lipSync = &mCharaPuppeteer->GetObject()->mLipSyncControl;
         lipSync->mData = 0;
-        lipSync->mUnk04 = 0.0f;
+        lipSync->mPosition = 0.0f;
         if (mSavedState.mArms == -1) {
             mCharaPuppeteer->GetObject()->RemoveArms(0);
         } else {
@@ -917,8 +917,8 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
             model->CopyMotion(motionNo, *data->GetMotion());
         }
         set = GetMotionSet(model, part, motionNo, set);
-        model->SetUnk34C(1);
-        model->SetUnk20(set, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(set, 1.0f);
         model->SetMotion(set, motionNo, 0.0f, loop, 1, 0.1f, a);
         model->SetMotionSpeed(set, speed);
         model->mMotionSets[set].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
@@ -932,8 +932,8 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         atn::Model* model = GetModel();
         MotionData* data = sequence->mMotions.Find(motionNo);
         model->CopyMotion(motionNo - MOTION_EVENT_FIRST + 10, *data->GetMotion());
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, motionNo - MOTION_EVENT_FIRST + 10, 0.0f, loop, 1, 0.1f, 1);
         model->SetMotionSpeed(0, speed);
         model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
@@ -949,8 +949,8 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         MotionData* data = sequence->mMotions.Find(motionNo);
         model->CopyMotion(index, *data->GetMotion());
         mReturnMotionNo = model->GetMotionNo(0);
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, index, 0.0f, loop, 1, 0.1f, a);
         model->SetMotionSpeed(0, speed);
         model->mMotionSets[0].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
@@ -989,8 +989,8 @@ void Actor::SetStandardMotion(int index, int loop, int blend, float speed, float
     int motionNo = mCharaPuppeteer->GetObject()->GetBaseMotions(index);
     atn::Model* model = GetModel();
     mReturnMotionNo = model->GetMotionNo(0);
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, motionNo, 0.0f, loop, 1, 0.1f, 1);
     model->SetMotionSpeed(0, speed);
     model->mMotionSets[0].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
@@ -1016,8 +1016,8 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
         if (set == 3 || set == 4) {
             model->ClearMotion(set, 1.0f / blend);
         } else {
-            model->SetUnk34C(1);
-            model->SetUnk20(0, 1.0f);
+            model->SetActiveSetNum(1);
+            model->SetMotionWeight(0, 1.0f);
             model->SetMotionSpeed(0, 1.0f);
             model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
             model->SetMotion(0, mReturnMotionNo != -1 ? mReturnMotionNo : 2, 0.0f, 1, 1, 0.1f, 1);
@@ -1029,8 +1029,8 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
             break;
         }
         atn::Model* model = GetModel();
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotionSpeed(0, 1.0f);
         model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
         model->SetMotion(0, mReturnMotionNo == -1 ? 0 : mReturnMotionNo, 0.0f, 1, 1, 0.1f, 1);
@@ -1419,7 +1419,7 @@ void Actor::ResetMaterials() {
         unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
         atn::Material* material = mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc);
         mCharaPuppeteer->GetObject()->GetModel()->SetMaterialColor(chunk->mMaterialNames[i], mOriginalColors[i],
-                                                         material->GetUnk20(), material->GetUnk1C());
+                                                         material->GetSpecColor(), material->GetAmbColor());
     }
 }
 

@@ -18,7 +18,7 @@ public:
     static MenuSaveTask* instance_;  // 0x8087F068, named like the one of MenuLoadTask
 };
 
-// 0x8087D990: slot that has been saved, -1 if the menu has been left without saving. The original name is unknown.
-extern int lbl_8087D990;
+// 0x8087D990: slot that has been saved, -1 if the menu has been left without saving. The name is descriptive.
+extern int gSavedSlot;
 
 #endif  // MENUSAVETASK_H

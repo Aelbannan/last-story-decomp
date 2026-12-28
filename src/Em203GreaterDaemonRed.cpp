@@ -497,14 +497,14 @@ void Em203GreaterDaemonRed::LoopExecute() {
 
 void Em203GreaterDaemonRed::Draw() {
     if (mLvDown != 0) {
-        mModel.FindMaterial("em203_bodylight")->SetUnk18(atn::ToGXColor(mLvDownColor));
-        mModel.FindMaterial("em203_wing1light")->SetUnk18(atn::ToGXColor(mLvDownColor));
-        mModel.FindMaterial("em203_wing2light")->SetUnk18(atn::ToGXColor(mLvDownColor));
+        mModel.FindMaterial("em203_bodylight")->SetMatColor(atn::ToGXColor(mLvDownColor));
+        mModel.FindMaterial("em203_wing1light")->SetMatColor(atn::ToGXColor(mLvDownColor));
+        mModel.FindMaterial("em203_wing2light")->SetMatColor(atn::ToGXColor(mLvDownColor));
     } else {
         atn::Color color(0.5f, 0.5f, 0.5f, 1.0f);
-        mModel.FindMaterial("em203_bodylight")->SetUnk18(atn::ToGXColor(color));
-        mModel.FindMaterial("em203_wing1light")->SetUnk18(atn::ToGXColor(color));
-        mModel.FindMaterial("em203_wing2light")->SetUnk18(atn::ToGXColor(color));
+        mModel.FindMaterial("em203_bodylight")->SetMatColor(atn::ToGXColor(color));
+        mModel.FindMaterial("em203_wing1light")->SetMatColor(atn::ToGXColor(color));
+        mModel.FindMaterial("em203_wing2light")->SetMatColor(atn::ToGXColor(color));
     }
     for (int i = 0; i < 12; i++) {
         mModel.SetNodeVisible(sLightMaterials[i], mLvDown == 0);
@@ -824,7 +824,7 @@ void Em203GreaterDaemonRed::UpdateFlare() {
                    mChargeSkill == mFlareID[mLvDown]) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, lbl_8087F1E4->GetText(106), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(106), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 target(mTarget->GetPosition());
@@ -868,7 +868,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, lbl_8087F1E4->GetText(108), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(108), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             atn::eff::nbEffGroup(this, 1002);
@@ -1403,7 +1403,7 @@ void Em203GreaterDaemonRed::StartDeath() {
     atn::Vector3 end(mPosition);
     start.y += 5.0f;
     end.y -= 10000.0f;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
         mDeathEndPosition = entry.mPosition;
     }
 }

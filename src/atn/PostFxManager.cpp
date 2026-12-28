@@ -8,15 +8,15 @@
 #include <revolution/OS.h>
 
 static unsigned long sUnk8087EF88;
-atn::PostFxManager* lbl_8087EF8C;
+atn::PostFxManager* gPostFxManager;
 
 namespace atn {
 
 const unsigned long BUFFER_SIZE = 0x8CA00;
 
 PostFxManager* PostFxManager::CreateInstance(Task* parent) {
-    lbl_8087EF8C = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
-    return lbl_8087EF8C;
+    gPostFxManager = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
+    return gPostFxManager;
 }
 
 bool PostFxManager::Query() {

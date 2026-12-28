@@ -24,15 +24,15 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 
-static const atn::Vector3 lbl_807C7CB8(17.0f, 17.0f, 17.0f);  // scale of a character
-static const atn::Vector3 lbl_807C7CC4(1200.0f, -280.0f, -420.0f);
-static const atn::Vector3 lbl_807C7CD0(-110.0f, -60.0f, 150.0f);
-static const atn::Vector3 lbl_807C7CDC(-110.0f, 65.0f, 150.0f);
-static const atn::Vector3 lbl_807C7CE8(-85.0f, 0.0f, 0.0f);
+static const atn::Vector3 sCharaScale(17.0f, 17.0f, 17.0f);   // scale of a character
+static const atn::Vector3 sCharaPosition(1200.0f, -280.0f, -420.0f);
+static const atn::Vector3 sCharaUpperOfs(-110.0f, -60.0f, 150.0f);
+static const atn::Vector3 sCharaLowerOfs(-110.0f, 65.0f, 150.0f);
+static const atn::Vector3 sCharaZoomOfs(-85.0f, 0.0f, 0.0f);
 // Places of the characters: the one before, the current one and the next one.
-static const atn::Vector3 lbl_807C7CF4 = lbl_807C7CC4 + atn::Vector3(-700.0f, 0.0f, 100.0f);
-static const atn::Vector3 lbl_807C7D00 = lbl_807C7CC4;
-static const atn::Vector3 lbl_807C7D0C = lbl_807C7CC4 + atn::Vector3(700.0f, 0.0f, 100.0f);
+static const atn::Vector3 sPreviousPosition = sCharaPosition + atn::Vector3(-700.0f, 0.0f, 100.0f);
+static const atn::Vector3 sCurrentPosition = sCharaPosition;
+static const atn::Vector3 sNextPosition = sCharaPosition + atn::Vector3(700.0f, 0.0f, 100.0f);
 
 // Removed by the linker. Reconstructed from the empty text at 0x8073BCF0, which stands in front of those of the constructor,
 // and from the other pages, which have this function at the same place; the name and body are not proven.
@@ -50,8 +50,8 @@ CosEditBase::CosEditBase(NewCampTask* parent)
       mLastBoardKind(0), mIsBoardMove(0), mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()),
       mUnk418(0.69813168f), mUnk41C(1), mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f),
       mUnk43C(-90.0f, 210.0f, 400.0f), mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f),
-      mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1), mShowState(0), mShowWaitFrame(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(lbl_807C7CD0),
-      mCharaLowerOfs(lbl_807C7CDC), mCharaZoomOfs(lbl_807C7CE8) {
+      mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1), mShowState(0), mShowWaitFrame(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(sCharaUpperOfs),
+      mCharaLowerOfs(sCharaLowerOfs), mCharaZoomOfs(sCharaZoomOfs) {
     mLoadings.clear();
     mLoadWaitFrame = 0;
     mUnkA90 = 0;
@@ -90,13 +90,13 @@ inline void CosEditBase::ShowCharas() {
     if (mIsShowWait != 0 && (mCurrentChara == 0 || mCurrentChara->IsQueriedTask()) && (mNextChara == 0 || mNextChara->IsQueriedTask()) &&
         (mPreviousChara == 0 || mPreviousChara->IsQueriedTask())) {
         if (mCurrentChara != 0) {
-            mCurrentChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mCurrentChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), sCharaScale);
         }
         if (mNextChara != 0) {
-            mNextChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mNextChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), sCharaScale);
         }
         if (mPreviousChara != 0) {
-            mPreviousChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mPreviousChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), sCharaScale);
         }
         mIsShowWait = 0;
     }
@@ -364,14 +364,14 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
     mMember = chara;
     if (move > 0) {
         if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
-            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7CF4);
-            mNextChara->StartWalk(lbl_807C7D0C, lbl_807C7D00);
+            mCurrentChara->StartWalk(sCurrentPosition, sPreviousPosition);
+            mNextChara->StartWalk(sNextPosition, sCurrentPosition);
         } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
-            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7CF4);
-            mNextChara->StartWalk(lbl_807C7D0C, lbl_807C7D00);
+            mCurrentChara->StartWalk(sCurrentPosition, sPreviousPosition);
+            mNextChara->StartWalk(sNextPosition, sCurrentPosition);
         }
         mMoveDirection = 1;
         mArrow = 1.0f;
@@ -381,11 +381,11 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
-            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7D0C);
-            mPreviousChara->StartWalk(lbl_807C7CF4, lbl_807C7D00);
+            mCurrentChara->StartWalk(sCurrentPosition, sNextPosition);
+            mPreviousChara->StartWalk(sPreviousPosition, sCurrentPosition);
         } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
-            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7D0C);
-            mPreviousChara->StartWalk(lbl_807C7CF4, lbl_807C7D00);
+            mCurrentChara->StartWalk(sCurrentPosition, sNextPosition);
+            mPreviousChara->StartWalk(sPreviousPosition, sCurrentPosition);
         }
         mMoveDirection = -1;
         mArrow = -1.0f;
@@ -420,20 +420,20 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
     if (GetCurrentChara() == 0) {
         mCurrentChara = CostumeEditChara::SetTask(this, chara->mChara, chara->mPlayerType);
         GetCurrentChara()->SetTaskPause(1);
-        GetCurrentChara()->SetPosition(lbl_807C7D00);
+        GetCurrentChara()->SetPosition(sCurrentPosition);
         GetCurrentChara()->mUnk478 = 0;
         NewCampTask::Member* next = GetNextMember(1);
         NewCampTask::Member* previous = GetNextMember(-1);
         if (previous != chara) {
             mPreviousChara = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mPreviousChara->SetTaskPause(1);
-            mPreviousChara->SetPosition(lbl_807C7CF4);
+            mPreviousChara->SetPosition(sPreviousPosition);
             mPreviousChara->mUnk478 = 0;
         }
         if (next != chara && previous != next) {
             mNextChara = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mNextChara->SetTaskPause(1);
-            mNextChara->SetPosition(lbl_807C7D0C);
+            mNextChara->SetPosition(sNextPosition);
             mNextChara->mUnk478 = 0;
         }
     } else if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
@@ -453,8 +453,8 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
         } else {
             mNextChara = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mNextChara->SetTaskPause(1);
-            mNextChara->SetUnk488(lbl_807C7D0C);
-            mNextChara->SetMoveTarget(lbl_807C7D0C);
+            mNextChara->SetUnk488(sNextPosition);
+            mNextChara->SetMoveTarget(sNextPosition);
         }
         RefreshPage();
     } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
@@ -471,8 +471,8 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
         } else {
             mPreviousChara = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mPreviousChara->SetTaskPause(1);
-            mPreviousChara->SetUnk488(lbl_807C7CF4);
-            mPreviousChara->SetMoveTarget(lbl_807C7CF4);
+            mPreviousChara->SetUnk488(sPreviousPosition);
+            mPreviousChara->SetMoveTarget(sPreviousPosition);
         }
         RefreshPage();
     }

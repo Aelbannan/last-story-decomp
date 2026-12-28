@@ -32,7 +32,7 @@ bool PlayerManager::Query() {
 void PlayerManager::fn_80549F18(int mapType) {
     if (mapType == 3 || mapType == 4) {
         int charaId = 700000;
-        MP::PlayerInfo* info = lbl_8087F610->GetMyPlayerInfo();
+        MP::PlayerInfo* info = gManager2->GetMyPlayerInfo();
         if (info != 0) {
             charaId += info->mSetting.mChara;
         }

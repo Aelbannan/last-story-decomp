@@ -28,20 +28,20 @@ int fn_8003D3F8();
 int fn_8003D6E8();
 int fn_8003DBA4();
 
-ScriptInput lbl_807C68C0;
-ScriptOutput lbl_807C6A40;
-ScriptCharas lbl_807C6B30;
+ScriptInput gScriptInput;
+ScriptOutput gScriptOutput;
+ScriptCharas gScriptCharas;
 
-ScriptInput* GetScriptInput() { return &lbl_807C68C0; }
+ScriptInput* GetScriptInput() { return &gScriptInput; }
 
-ScriptOutput* GetScriptOutput() { return &lbl_807C6A40; }
+ScriptOutput* GetScriptOutput() { return &gScriptOutput; }
 
-ScriptCharas* GetScriptCharas() { return &lbl_807C6B30; }
+ScriptCharas* GetScriptCharas() { return &gScriptCharas; }
 
 // The scripts by name, made by CreateScripts.
 typedef std::map<std::string, AI::Script::CharaAi*> ScriptMap;
 
-ScriptMap lbl_807C6B84;
+ScriptMap gScripts;
 
 // Small steps the scripts share. They are inlined everywhere, so their names are
 // descriptions and not the original ones.
@@ -51,20 +51,20 @@ inline void Order(int command, ScriptArg a = 0, ScriptArg b = 0, ScriptArg c = 0
 }
 
 inline int Change(int state) {
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mChanged = 1;
     return state;
 }
 
-inline void ShowText(const char* text) { SetDebugText(lbl_807C68C0.mSelf, text); }
+inline void ShowText(const char* text) { SetDebugText(gScriptInput.mSelf, text); }
 
 inline int EnterStep() {
-    if (lbl_807C6A40.mUnk10 >= 1) {
+    if (gScriptOutput.mUnk10 >= 1) {
         return -1;
     }
     return Change(1);
 }
 
-inline int HasTarget() { return lbl_807C68C0.mTargetDistance < 9999.0f; }
+inline int HasTarget() { return gScriptInput.mTargetDistance < 9999.0f; }
 
 inline int Random(int mean, int width) {
     int min = mean - width / 2;
@@ -75,9 +75,9 @@ inline int Random(int mean, int width) {
     return min;
 }
 
-inline int WaitTime() { return Random(lbl_807C68C0.mWaitTimeMean, lbl_807C68C0.mWaitTimeWidth); }
+inline int WaitTime() { return Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth); }
 
-inline int AttackTime() { return Random(lbl_807C68C0.mAttackTimeMean, lbl_807C68C0.mAttackTimeWidth); }
+inline int AttackTime() { return Random(gScriptInput.mAttackTimeMean, gScriptInput.mAttackTimeWidth); }
 
 inline int Distance(CharaTask* a, CharaTask* b) {
     if (!a || !b) {
@@ -95,8 +95,8 @@ inline int PointDistance(int point, CharaTask* chara) {
 
 inline int Select5DC() {
     int skill;
-    if (HasTarget() && (skill = FindHidePointForScript(lbl_807C68C0.mSelf)) > 0) {
-        lbl_807C68C0.mSkillId = skill;
+    if (HasTarget() && (skill = FindHidePointForScript(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = skill;
         return 1;
     }
     return 0;
@@ -104,8 +104,8 @@ inline int Select5DC() {
 
 inline int Select634() {
     int skill;
-    if (HasTarget() && (skill = FindHidePointToTarget(lbl_807C68C0.mSelf)) > 0) {
-        lbl_807C68C0.mSkillId = skill;
+    if (HasTarget() && (skill = FindHidePointToTarget(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = skill;
         return 1;
     }
     return 0;
@@ -113,8 +113,8 @@ inline int Select634() {
 
 inline int Select714() {
     int skill;
-    if (HasTarget() && (skill = FindHidePointBeside(lbl_807C68C0.mSelf)) > 0) {
-        lbl_807C68C0.mSkillId = skill;
+    if (HasTarget() && (skill = FindHidePointBeside(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = skill;
         return 1;
     }
     return 0;
@@ -122,8 +122,8 @@ inline int Select714() {
 
 inline int Select984() {
     int skill;
-    if (HasTarget() && (skill = FindHidePointAway(lbl_807C68C0.mSelf)) > 0) {
-        lbl_807C68C0.mSkillId = skill;
+    if (HasTarget() && (skill = FindHidePointAway(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = skill;
         return 1;
     }
     return 0;
@@ -173,11 +173,11 @@ inline void MoveToPoint(int point, int range) { Order(12, point, range); }
 inline void Guard(int range) { Order(17, range); }
 
 inline int FindEscapePoint() {
-    atn::Vector3 position = lbl_807C68C0.mPosition;
+    atn::Vector3 position = gScriptInput.mPosition;
     int found = FindNearMovePoint(&position, 0);
-    int point = FindMovePointForScript(lbl_807C68C0.mSelf, found, 120.0f, 100.0f, 1, 9999.0f, -1);
+    int point = FindMovePointForScript(gScriptInput.mSelf, found, 120.0f, 100.0f, 1, 9999.0f, -1);
     if (point <= 0) {
-        point = FindMovePointForScript(lbl_807C68C0.mSelf, found, -1.0f, 0.0f, 1, 9999.0f, -1);
+        point = FindMovePointForScript(gScriptInput.mSelf, found, -1.0f, 0.0f, 1, 9999.0f, -1);
         if (point <= 0) {
             point = found;
         }
@@ -188,7 +188,7 @@ inline int FindEscapePoint() {
 inline void Escape() { Order(1, FindEscapePoint()); }
 
 inline int Wander() {
-    int isDone = lbl_807C68C0.mOrderDone;
+    int isDone = gScriptInput.mOrderDone;
     if (isDone) {
         Escape();
         return 3;
@@ -198,46 +198,46 @@ inline int Wander() {
 
 inline int SetFound(CharaTask** list) {
     if (list[0]) {
-        lbl_807C6B30.mFound = list[0];
+        gScriptCharas.mFound = list[0];
         return 1;
     }
-    lbl_807C6B30.mFound = 0;
+    gScriptCharas.mFound = 0;
     return 0;
 }
 
 inline int FindWeakest() {
-    CharaTask** list = lbl_807C6B30.mList;
+    CharaTask** list = gScriptCharas.mList;
     KeepActive(list);
     KeepByRate(0, 0, list);
     return SetFound(list);
 }
 
 inline int FindFirst() {
-    CharaTask** list = lbl_807C6B30.mList;
+    CharaTask** list = gScriptCharas.mList;
     KeepActive(list);
     KeepLeaders(list);
     return SetFound(list);
 }
 
 inline int GetLowestHp() {
-    CharaTask** list = lbl_807C6B30.mList;
+    CharaTask** list = gScriptCharas.mList;
     KeepActive(list);
     KeepByRate(0, 0, list);
     return GetTotalHpRate(list);
 }
 
 inline int FindInjuredAlly() {
-    ListAllies(lbl_807C6B30.mList);
+    ListAllies(gScriptCharas.mList);
     return FindWeakest();
 }
 
 inline int FindLeader() {
-    ListTeamMembers(lbl_807C6B30.mList);
+    ListTeamMembers(gScriptCharas.mList);
     return FindFirst();
 }
 
 inline int GetAllyHp() {
-    ListAllies(lbl_807C6B30.mList);
+    ListAllies(gScriptCharas.mList);
     return GetLowestHp();
 }
 
@@ -252,7 +252,7 @@ inline int CountAttackers(CharaTask* chara) {
 }
 
 inline int Stop() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -260,23 +260,23 @@ inline int Stop() {
 }
 
 inline int Move() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(6);
     }
     return -1;
 }
 
 inline int Wait() {
-    if (lbl_807C68C0.mOrderDone) {
-        Order(0, Random(lbl_807C68C0.mWaitTimeMean, lbl_807C68C0.mWaitTimeWidth));
+    if (gScriptInput.mOrderDone) {
+        Order(0, Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth));
         return Change(7);
     }
     return -1;
 }
 
 inline int AttackOrStop() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
             Order(6, 1);
             return Change(9);
         }
@@ -287,9 +287,9 @@ inline int AttackOrStop() {
 }
 
 inline int SwingOrStop() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -299,8 +299,8 @@ inline int SwingOrStop() {
 }
 
 inline int CastOrStop() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
             Order(7, 0);
             return Change(9);
         }
@@ -311,30 +311,30 @@ inline int CastOrStop() {
 }
 
 inline int SwingOrWait() {
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
-    if (lbl_807C68C0.mOrderDone) {
-        Order(0, Random(lbl_807C68C0.mWaitTimeMean, lbl_807C68C0.mWaitTimeWidth));
+    if (gScriptInput.mOrderDone) {
+        Order(0, Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth));
         return Change(7);
     }
     return -1;
 }
 
 inline int SwingAfterWait() {
-    if (lbl_807C68C0.mOrderDone) {
-        Order(4, lbl_807C68C0.mTarget, Random(lbl_807C68C0.mAttackTimeMean, lbl_807C68C0.mAttackTimeWidth));
+    if (gScriptInput.mOrderDone) {
+        Order(4, gScriptInput.mTarget, Random(gScriptInput.mAttackTimeMean, gScriptInput.mAttackTimeWidth));
         return Change(5);
     }
     return -1;
 }
 
 inline int Combo() {
-    if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk30 * 2) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mUnk30 * 2) {
         return Change(6);
     }
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(5, 1);
         return Change(8);
     }
@@ -342,9 +342,9 @@ inline int Combo() {
 }
 
 inline int ApproachOrAttack() {
-    if (lbl_807C68C0.mOrderDone) {
-        if (lbl_807C68C0.mTargetDistance > GetWeaponRange(lbl_807C68C0.mSelf)) {
-            Approach(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (gScriptInput.mTargetDistance > GetWeaponRange(gScriptInput.mSelf)) {
+            Approach(gScriptInput.mTarget);
             return Change(6);
         }
         Order(6, 1);
@@ -354,9 +354,9 @@ inline int ApproachOrAttack() {
 }
 
 inline int ApproachOrCast() {
-    if (lbl_807C68C0.mOrderDone) {
-        if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk44) {
-            Approach(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (gScriptInput.mTargetDistance > gScriptInput.mUnk44) {
+            Approach(gScriptInput.mTarget);
             return Change(6);
         }
         Order(7, 0);
@@ -366,7 +366,7 @@ inline int ApproachOrCast() {
 }
 
 inline int TripleShot() {
-    if (lbl_807C68C0.mOrderDone && HasTarget()) {
+    if (gScriptInput.mOrderDone && HasTarget()) {
         Order(6, 3);
         return Change(9);
     }
@@ -389,7 +389,7 @@ inline int SecondMagic(CharaTask* chara) {
 inline int UseSkill(CharaTask* chara) {
     int state = fn_8003D084(chara);
     if (state == 4) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
     if (state == 1) {
@@ -1053,82 +1053,82 @@ public:
 }  // namespace AI
 
 void CreateScripts() {
-    lbl_807C6B84.insert(ScriptMap::value_type("archer_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_attack01));
-    lbl_807C6B84.insert(ScriptMap::value_type("archer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_guard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("arganan01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_arganan01));
-    lbl_807C6B84.insert(ScriptMap::value_type("buffer_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_attackstable01));
-    lbl_807C6B84.insert(ScriptMap::value_type("buffer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("buffer_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard02));
-    lbl_807C6B84.insert(ScriptMap::value_type("buffer_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_pointguard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_archer_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_archer_attack02));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_bridge_archer", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_bridge_archer));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_monster_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_monster_attack01));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_scout", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_scout));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack01));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack02));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_pointguard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type003));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type010", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type010));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type102", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type102));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type103", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type103));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type104", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type104));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type105", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type105));
-    lbl_807C6B84.insert(ScriptMap::value_type("em_type106", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type106));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_archer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_archer_pick01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_buffer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_buffer_pick01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_follow_player));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_magic_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_magic_pick02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick02));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_runaway", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_runaway));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_attack01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pick01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pointguard", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_type005));
-    lbl_807C6B84.insert(ScriptMap::value_type("fr_warppointescape", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_warppointescape));
-    lbl_807C6B84.insert(ScriptMap::value_type("jackal01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_jackal01));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01_2));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack02));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attackstable01));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_cure01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_cure01));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01_2));
-    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard02));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_approach", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_approach_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach_plus));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_follow_player));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_tagger_random", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_tagger_random));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_type001", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type001));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_type002", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type002));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type003));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_type004", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type004));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type005));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_minus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_minus2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus2));
-    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_plus));
-    lbl_807C6B84.insert(ScriptMap::value_type("quark01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark01));
-    lbl_807C6B84.insert(ScriptMap::value_type("quark02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark02));
-    lbl_807C6B84.insert(ScriptMap::value_type("silence_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_silence_guard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("sword_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_guard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard02));
-    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard03", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard03));
-    lbl_807C6B84.insert(ScriptMap::value_type("sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_pointguard01));
-    lbl_807C6B84.insert(ScriptMap::value_type("return_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_return_guard01));
+    gScripts.insert(ScriptMap::value_type("archer_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_attack01));
+    gScripts.insert(ScriptMap::value_type("archer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_guard01));
+    gScripts.insert(ScriptMap::value_type("arganan01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_arganan01));
+    gScripts.insert(ScriptMap::value_type("buffer_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_attackstable01));
+    gScripts.insert(ScriptMap::value_type("buffer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard01));
+    gScripts.insert(ScriptMap::value_type("buffer_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard02));
+    gScripts.insert(ScriptMap::value_type("buffer_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_pointguard01));
+    gScripts.insert(ScriptMap::value_type("em_archer_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_archer_attack02));
+    gScripts.insert(ScriptMap::value_type("em_bridge_archer", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_bridge_archer));
+    gScripts.insert(ScriptMap::value_type("em_monster_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_monster_attack01));
+    gScripts.insert(ScriptMap::value_type("em_scout", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_scout));
+    gScripts.insert(ScriptMap::value_type("em_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack01));
+    gScripts.insert(ScriptMap::value_type("em_sword_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack02));
+    gScripts.insert(ScriptMap::value_type("em_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_pointguard01));
+    gScripts.insert(ScriptMap::value_type("em_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type003));
+    gScripts.insert(ScriptMap::value_type("em_type010", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type010));
+    gScripts.insert(ScriptMap::value_type("em_type102", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type102));
+    gScripts.insert(ScriptMap::value_type("em_type103", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type103));
+    gScripts.insert(ScriptMap::value_type("em_type104", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type104));
+    gScripts.insert(ScriptMap::value_type("em_type105", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type105));
+    gScripts.insert(ScriptMap::value_type("em_type106", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type106));
+    gScripts.insert(ScriptMap::value_type("fr_archer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_archer_pick01));
+    gScripts.insert(ScriptMap::value_type("fr_buffer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_buffer_pick01));
+    gScripts.insert(ScriptMap::value_type("fr_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_follow_player));
+    gScripts.insert(ScriptMap::value_type("fr_magic_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick01));
+    gScripts.insert(ScriptMap::value_type("fr_magic_pick02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick02));
+    gScripts.insert(ScriptMap::value_type("fr_runaway", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_runaway));
+    gScripts.insert(ScriptMap::value_type("fr_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_attack01));
+    gScripts.insert(ScriptMap::value_type("fr_sword_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pick01));
+    gScripts.insert(ScriptMap::value_type("fr_sword_pointguard", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard));
+    gScripts.insert(ScriptMap::value_type("fr_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard01));
+    gScripts.insert(ScriptMap::value_type("fr_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_type005));
+    gScripts.insert(ScriptMap::value_type("fr_warppointescape", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_warppointescape));
+    gScripts.insert(ScriptMap::value_type("jackal01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_jackal01));
+    gScripts.insert(ScriptMap::value_type("magic_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01));
+    gScripts.insert(ScriptMap::value_type("magic_attack01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01_2));
+    gScripts.insert(ScriptMap::value_type("magic_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack02));
+    gScripts.insert(ScriptMap::value_type("magic_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attackstable01));
+    gScripts.insert(ScriptMap::value_type("magic_cure01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_cure01));
+    gScripts.insert(ScriptMap::value_type("magic_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01));
+    gScripts.insert(ScriptMap::value_type("magic_guard01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01_2));
+    gScripts.insert(ScriptMap::value_type("magic_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard02));
+    gScripts.insert(ScriptMap::value_type("np_approach", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach));
+    gScripts.insert(ScriptMap::value_type("np_approach_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach_plus));
+    gScripts.insert(ScriptMap::value_type("np_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_follow_player));
+    gScripts.insert(ScriptMap::value_type("np_tagger_random", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_tagger_random));
+    gScripts.insert(ScriptMap::value_type("np_type001", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type001));
+    gScripts.insert(ScriptMap::value_type("np_type002", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type002));
+    gScripts.insert(ScriptMap::value_type("np_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type003));
+    gScripts.insert(ScriptMap::value_type("np_type004", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type004));
+    gScripts.insert(ScriptMap::value_type("np_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type005));
+    gScripts.insert(ScriptMap::value_type("np_wait_reaction", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction));
+    gScripts.insert(ScriptMap::value_type("np_wait_reaction_minus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus));
+    gScripts.insert(ScriptMap::value_type("np_wait_reaction_minus2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus2));
+    gScripts.insert(ScriptMap::value_type("np_wait_reaction_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_plus));
+    gScripts.insert(ScriptMap::value_type("quark01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark01));
+    gScripts.insert(ScriptMap::value_type("quark02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark02));
+    gScripts.insert(ScriptMap::value_type("silence_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_silence_guard01));
+    gScripts.insert(ScriptMap::value_type("sword_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_guard01));
+    gScripts.insert(ScriptMap::value_type("sword_leaderguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard01));
+    gScripts.insert(ScriptMap::value_type("sword_leaderguard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard02));
+    gScripts.insert(ScriptMap::value_type("sword_leaderguard03", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard03));
+    gScripts.insert(ScriptMap::value_type("sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_pointguard01));
+    gScripts.insert(ScriptMap::value_type("return_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_return_guard01));
 }
 
 void DeleteScripts() {
-    for (ScriptMap::const_iterator it = lbl_807C6B84.begin(); it != lbl_807C6B84.end(); ++it) {
+    for (ScriptMap::const_iterator it = gScripts.begin(); it != gScripts.end(); ++it) {
         delete it->second;
     }
-    lbl_807C6B84.clear();
+    gScripts.clear();
 }
 
 AI::Script::CharaAi* FindScript(const char* name) {
-    ScriptMap::iterator it = lbl_807C6B84.find(name);
-    if (it != lbl_807C6B84.end()) {
+    ScriptMap::iterator it = gScripts.find(name);
+    if (it != gScripts.end()) {
         return it->second;
     }
     return 0;
@@ -1175,17 +1175,17 @@ using namespace AI::Script;
 
 int AI_archer_attack01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
-    lbl_807C6A40.mVar[3] = 90;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[2] = gScriptInput.mUnk30;
+    gScriptOutput.mVar[3] = 90;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_archer_attack01::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 6) {
             int next = fn_8003CDB0();
@@ -1213,24 +1213,24 @@ int AI_archer_attack01::State06() {
         return Change(1);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
 }
 
 int AI_archer_attack01::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
@@ -1248,7 +1248,7 @@ int AI_archer_attack01::State04() {
 }
 
 int AI_archer_attack01::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 9) {
             return Change(9);
@@ -1298,8 +1298,8 @@ int AI_archer_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 0) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 0) {
             int next = fn_8003CDB0();
             if (next == 6) {
                 return Change(6);
@@ -1360,21 +1360,21 @@ int AI_archer_attack01::State09() {
 
 int fn_8001FB08() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance >= gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -1386,26 +1386,26 @@ int fn_8001FB08() {
 
 int AI_archer_guard01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
-    lbl_807C6A40.mVar[3] = 90;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[2] = gScriptInput.mUnk30;
+    gScriptOutput.mVar[3] = 90;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_archer_guard01::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
     if (attacked == 10) {
         return Change(1);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 9) {
             return Change(9);
@@ -1436,24 +1436,24 @@ int AI_archer_guard01::State06() {
         return Change(1);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
 }
 
 int AI_archer_guard01::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
@@ -1471,14 +1471,14 @@ int AI_archer_guard01::State04() {
 }
 
 int AI_archer_guard01::State07() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
     if (attacked == 10) {
         return Change(1);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 9) {
             return Change(9);
@@ -1525,16 +1525,16 @@ int AI_archer_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (lbl_807C6A40.mVar[1] == 0) {
+            if (gScriptOutput.mVar[1] == 0) {
                 int next = fn_8003CDB0();
                 if (next == 6) {
                     return Change(6);
@@ -1559,7 +1559,7 @@ int AI_archer_guard01::State01() {
 }
 
 int AI_archer_guard01::State05() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -1601,21 +1601,21 @@ int AI_archer_guard01::State09() {
 
 int fn_800209F0() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance >= gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -1627,9 +1627,9 @@ int fn_800209F0() {
 
 int AI_arganan01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 80;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[4] = 80;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1639,36 +1639,36 @@ int AI_arganan01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
                 Order(16, 0);
-                lbl_807C6A40.mChanged = 1;
-                SetScriptFlag(lbl_807C68C0.mSelf, 1);
+                gScriptOutput.mChanged = 1;
+                SetScriptFlag(gScriptInput.mSelf, 1);
                 return 6;
             }
-            if (lbl_807C68C0.mHpPercent > lbl_807C6A40.mVar[4]) {
-                if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+            if (gScriptInput.mHpPercent > gScriptOutput.mVar[4]) {
+                if (fn_8001BEB0(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
                 if (Select5DC()) {
-                    Order(2, lbl_807C68C0.mSkillId);
+                    Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
                 Order(0, 30);
                 return Change(1);
             }
-            if (IsReloading(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1] + 1)) {
+            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
                 return -1;
             }
-            Order(7, lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1]++;
-            if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
+            Order(7, gScriptOutput.mVar[1], gScriptInput.mSelf);
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1]++;
+            if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
                 return 9;
             }
-            lbl_807C6A40.mVar[1] = 0;
+            gScriptOutput.mVar[1] = 0;
             return 9;
         }
         return -1;
@@ -1685,10 +1685,10 @@ int AI_arganan01::State04() {
 }
 
 int AI_arganan01::State07() {
-    if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
         Order(16, 0);
-        lbl_807C6A40.mChanged = 1;
-        SetScriptFlag(lbl_807C68C0.mSelf, 1);
+        gScriptOutput.mChanged = 1;
+        SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
     int state = Stop();
@@ -1699,7 +1699,7 @@ int AI_arganan01::State07() {
 }
 
 int AI_arganan01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -1715,7 +1715,7 @@ int AI_arganan01::StateCommon() {
 }
 
 int AI_arganan01::State06() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -1723,9 +1723,9 @@ int AI_arganan01::State06() {
 }
 
 int AI_buffer_attackstable01::State00() {
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 80;
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 80;
+    gScriptOutput.mChanged = 1;
     Order(0, 0);
     return 1;
 }
@@ -1734,20 +1734,20 @@ int AI_buffer_attackstable01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (IsReloading(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1] + 1)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
                 Order(0, 30);
                 return Change(1);
             }
-            if (HasEnoughMp(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
-                Order(7, lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[1]++;
-                if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
+                Order(7, gScriptOutput.mVar[1], gScriptInput.mSelf);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[1]++;
+                if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
                     return 9;
                 }
-                lbl_807C6A40.mVar[1] = 0;
+                gScriptOutput.mVar[1] = 0;
                 return 9;
             }
             Order(0, 30);
@@ -1759,7 +1759,7 @@ int AI_buffer_attackstable01::State01() {
 }
 
 int AI_buffer_attackstable01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -1776,11 +1776,11 @@ int AI_buffer_attackstable01::StateCommon() {
 
 int AI_buffer_guard01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 80;
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 80;
+    gScriptOutput.mChanged = 1;
     Order(0, 0);
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1790,56 +1790,56 @@ int AI_buffer_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
                 Order(16, 0);
-                lbl_807C6A40.mChanged = 1;
-                SetScriptFlag(lbl_807C68C0.mSelf, 1);
+                gScriptOutput.mChanged = 1;
+                SetScriptFlag(gScriptInput.mSelf, 1);
                 return 6;
             }
-            if (IsReloading(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1] + 1)) {
-                int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+                int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                 if (attacked == 1) {
                     return Change(1);
                 }
                 if (attacked == 10) {
                     return Change(1);
                 }
-                if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+                if (fn_8001BEB0(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
                 if (Select5DC()) {
-                    Order(2, lbl_807C68C0.mSkillId);
+                    Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
                 Order(0, 30);
                 return Change(1);
             }
-            if (HasEnoughMp(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
-                Order(7, lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[1]++;
-                if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
+                Order(7, gScriptOutput.mVar[1], gScriptInput.mSelf);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[1]++;
+                if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
                     return 9;
                 }
-                lbl_807C6A40.mVar[1] = 0;
+                gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+            if (fn_8001BEB0(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
             if (Select5DC()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             Order(0, 30);
@@ -1859,13 +1859,13 @@ int AI_buffer_guard01::State04() {
 }
 
 int AI_buffer_guard01::State07() {
-    if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
         Order(16, 0);
-        lbl_807C6A40.mChanged = 1;
-        SetScriptFlag(lbl_807C68C0.mSelf, 1);
+        gScriptOutput.mChanged = 1;
+        SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -1880,7 +1880,7 @@ int AI_buffer_guard01::State07() {
 }
 
 int AI_buffer_guard01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -1896,7 +1896,7 @@ int AI_buffer_guard01::StateCommon() {
 }
 
 int AI_buffer_guard01::State06() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -1905,11 +1905,11 @@ int AI_buffer_guard01::State06() {
 
 int AI_buffer_guard02::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 80;
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 80;
+    gScriptOutput.mChanged = 1;
     Order(0, 0);
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1919,62 +1919,62 @@ int AI_buffer_guard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
                 Order(16, 0);
-                lbl_807C6A40.mChanged = 1;
-                SetScriptFlag(lbl_807C68C0.mSelf, 1);
+                gScriptOutput.mChanged = 1;
+                SetScriptFlag(gScriptInput.mSelf, 1);
                 return 6;
             }
-            if (lbl_807C6A40.mVar[1] > 0) {
-                if (!fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
-                    lbl_807C6A40.mVar[1] = 0;
-                    lbl_807C6A40.mChanged = 1;
+            if (gScriptOutput.mVar[1] > 0) {
+                if (!fn_8001BC80(gScriptInput.mSelf, 0)) {
+                    gScriptOutput.mVar[1] = 0;
+                    gScriptOutput.mChanged = 1;
                 }
             }
-            if (IsReloading(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1] + 1)) {
-                int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+                int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                 if (attacked == 1) {
                     return Change(1);
                 }
                 if (attacked == 10) {
                     return Change(1);
                 }
-                if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+                if (fn_8001BEB0(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
                 if (Select5DC()) {
-                    Order(2, lbl_807C68C0.mSkillId);
+                    Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
                 Order(0, 30);
                 return Change(1);
             }
-            if (HasEnoughMp(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
-                Order(7, lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[1]++;
-                if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
+                Order(7, gScriptOutput.mVar[1], gScriptInput.mSelf);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[1]++;
+                if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[1])) {
                     return 9;
                 }
-                lbl_807C6A40.mVar[1] = 0;
+                gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+            if (fn_8001BEB0(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
             if (Select5DC()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             Order(0, 30);
@@ -1994,13 +1994,13 @@ int AI_buffer_guard02::State04() {
 }
 
 int AI_buffer_guard02::State07() {
-    if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
+    if (IsCharaOutOfAiArea(gScriptInput.mSelf)) {
         Order(16, 0);
-        lbl_807C6A40.mChanged = 1;
-        SetScriptFlag(lbl_807C68C0.mSelf, 1);
+        gScriptOutput.mChanged = 1;
+        SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -2015,7 +2015,7 @@ int AI_buffer_guard02::State07() {
 }
 
 int AI_buffer_guard02::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -2031,7 +2031,7 @@ int AI_buffer_guard02::StateCommon() {
 }
 
 int AI_buffer_guard02::State06() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -2039,90 +2039,90 @@ int AI_buffer_guard02::State06() {
 }
 
 int AI_buffer_pointguard01::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[15] = 0;
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[15] = 0;
     return Change(1);
 }
 
 int AI_buffer_pointguard01::State01() {
     if (EnterStep() == 1) {
-        if (lbl_807C6A40.mVar[15] == 0) {
+        if (gScriptOutput.mVar[15] == 0) {
             return -1;
         }
-        lbl_807C6A40.mVar[15] = 0;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[15] = 0;
+        gScriptOutput.mChanged = 1;
         Order(0, 0);
         return 1;
     }
-    if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
-        if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
-            if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-                lbl_807C6A40.mUnk0C = 1;
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[15] = 0;
-                Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (HasEnoughMp(gScriptInput.mSelf, 0)) {
+        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+            if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+                gScriptOutput.mUnk0C = 1;
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[15] = 0;
+                Order(4, gScriptInput.mTarget, AttackTime());
                 return 5;
             }
-            if (lbl_807C6A40.mVar[15] == 0) {
-                lbl_807C6A40.mVar[15] = 1;
-                lbl_807C6A40.mChanged = 1;
-                Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+            if (gScriptOutput.mVar[15] == 0) {
+                gScriptOutput.mVar[15] = 1;
+                gScriptOutput.mChanged = 1;
+                Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
                 return 1;
             }
             return -1;
         }
-        if (lbl_807C6A40.mVar[10] <= 0) {
-            Order(7, 0, lbl_807C68C0.mSelf);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[3];
+        if (gScriptOutput.mVar[10] <= 0) {
+            Order(7, 0, gScriptInput.mSelf);
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[3];
             return 9;
         }
-        if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[15] = 0;
-            Order(4, lbl_807C68C0.mTarget, AttackTime());
+        if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[15] = 0;
+            Order(4, gScriptInput.mTarget, AttackTime());
             return 5;
         }
-        if (lbl_807C6A40.mVar[15] == 0) {
-            lbl_807C6A40.mVar[15] = 1;
-            lbl_807C6A40.mChanged = 1;
-            Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+        if (gScriptOutput.mVar[15] == 0) {
+            gScriptOutput.mVar[15] = 1;
+            gScriptOutput.mChanged = 1;
+            Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
             return 1;
         }
         return -1;
     }
-    if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mUnk0C = 1;
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[15] = 0;
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+        gScriptOutput.mUnk0C = 1;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[15] = 0;
+        Order(4, gScriptInput.mTarget, AttackTime());
         return 5;
     }
-    if (lbl_807C6A40.mVar[15] == 0) {
-        lbl_807C6A40.mVar[15] = 1;
-        lbl_807C6A40.mChanged = 1;
-        Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+    if (gScriptOutput.mVar[15] == 0) {
+        gScriptOutput.mVar[15] = 1;
+        gScriptOutput.mChanged = 1;
+        Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
         return 1;
     }
     return -1;
 }
 
 int AI_buffer_pointguard01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
 int AI_buffer_pointguard01::State05() {
-    if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-        if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
-            if (lbl_807C68C0.mOrderDone && lbl_807C6A40.mVar[4] == 1) {
-                if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+            if (gScriptInput.mOrderDone && gScriptOutput.mVar[4] == 1) {
+                if (CanCharaAct(gScriptInput.mTarget)) {
                     Order(5, 1);
                     return Change(8);
                 }
@@ -2130,12 +2130,12 @@ int AI_buffer_pointguard01::State05() {
             }
             return -1;
         }
-        if (lbl_807C6A40.mVar[10] <= 0) {
-            lbl_807C6A40.mUnk0C = 0;
+        if (gScriptOutput.mVar[10] <= 0) {
+            gScriptOutput.mUnk0C = 0;
             return Change(1);
         }
-        if (lbl_807C68C0.mOrderDone && lbl_807C6A40.mVar[4] == 1) {
-            if (CanCharaAct(lbl_807C68C0.mTarget)) {
+        if (gScriptInput.mOrderDone && gScriptOutput.mVar[4] == 1) {
+            if (CanCharaAct(gScriptInput.mTarget)) {
                 Order(5, 1);
                 return Change(8);
             }
@@ -2143,27 +2143,27 @@ int AI_buffer_pointguard01::State05() {
         }
         return -1;
     }
-    lbl_807C6A40.mUnk0C = 0;
-    lbl_807C6A40.mChanged = 1;
-    if (lbl_807C6A40.mVar[15] == 0) {
-        lbl_807C6A40.mVar[15] = 1;
-        Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+    gScriptOutput.mUnk0C = 0;
+    gScriptOutput.mChanged = 1;
+    if (gScriptOutput.mVar[15] == 0) {
+        gScriptOutput.mVar[15] = 1;
+        Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
         return 1;
     }
     return 1;
 }
 
 int AI_buffer_pointguard01::StateCommon() {
-    if (lbl_807C6A40.mVar[10] > 0) {
-        if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
+    if (gScriptOutput.mVar[10] > 0) {
+        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
             int state = EnterStep();
             if (state == 1) {
                 return Change(1);
             }
             return -1;
         }
-        lbl_807C6A40.mVar[10]--;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[10]--;
+        gScriptOutput.mChanged = 1;
         if (EnterStep() == 1) {
             return 1;
         }
@@ -2177,21 +2177,21 @@ int AI_buffer_pointguard01::StateCommon() {
 }
 
 int AI_buffer_pointguard01::State08() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
 int AI_em_archer_attack02::State00() {
-    lbl_807C6A40.mVar[2] = 30;
-    lbl_807C6A40.mVar[3] = 90;
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[1];
+    gScriptOutput.mVar[2] = 30;
+    gScriptOutput.mVar[3] = 90;
+    gScriptOutput.mVar[4] = gScriptInput.mParam[1];
     return Change(1);
 }
 
 int AI_em_archer_attack02::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 1) {
             return Change(1);
@@ -2219,24 +2219,24 @@ int AI_em_archer_attack02::State06() {
         return Change(1);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
 }
 
 int AI_em_archer_attack02::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
@@ -2254,7 +2254,7 @@ int AI_em_archer_attack02::State04() {
 }
 
 int AI_em_archer_attack02::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 6) {
             int next = fn_8003CDB0();
@@ -2304,13 +2304,13 @@ int AI_em_archer_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[5] == 0) {
-            MoveToPoint(lbl_807C6A40.mVar[4], 20);
-            lbl_807C6A40.mVar[5] = 1;
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[5] == 0) {
+            MoveToPoint(gScriptOutput.mVar[4], 20);
+            gScriptOutput.mVar[5] = 1;
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[1] == 0) {
+        if (gScriptOutput.mVar[1] == 0) {
             int next = fn_8003CDB0();
             if (next == 4) {
                 return Change(4);
@@ -2370,7 +2370,7 @@ int AI_em_archer_attack02::State09() {
 }
 
 int AI_em_archer_attack02::State03() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(7);
     }
     return -1;
@@ -2378,21 +2378,21 @@ int AI_em_archer_attack02::State03() {
 
 int fn_80023C84() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance >= gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -2403,15 +2403,15 @@ int fn_80023C84() {
 }
 
 int AI_em_bridge_archer::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
     return Change(1);
 }
 
 int AI_em_bridge_archer::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         if (HasTarget()) {
-            Shoot(lbl_807C6A40.mVar[1]);
+            Shoot(gScriptOutput.mVar[1]);
             return Change(4);
         }
         return -1;
@@ -2427,7 +2427,7 @@ int AI_em_bridge_archer::State01() {
         State04();
         return Change(9);
     }
-    Order(0, lbl_807C6A40.mVar[2]);
+    Order(0, gScriptOutput.mVar[2]);
     return Change(9);
 }
 
@@ -2440,29 +2440,29 @@ int AI_em_bridge_archer::StateCommon() {
 }
 
 int AI_em_bridge_archer::State04() {
-    if (lbl_807C68C0.mOrderDone) {
-        Order(0, lbl_807C6A40.mVar[2]);
+    if (gScriptInput.mOrderDone) {
+        Order(0, gScriptOutput.mVar[2]);
         return Change(9);
     }
     return -1;
 }
 
 int AI_em_bridge_archer::State07() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
 int AI_em_monster_attack01::State00() {
-    lbl_807C6A40.mVar[2] = 15;
+    gScriptOutput.mVar[2] = 15;
     return Change(1);
 }
 
 int AI_em_monster_attack01::State05() {
     int state = Combo();
     if (state == 6) {
-        Approach(lbl_807C68C0.mTarget);
+        Approach(gScriptInput.mTarget);
         return Change(6);
     }
     if (state == 8) {
@@ -2480,14 +2480,14 @@ int AI_em_monster_attack01::State08() {
 }
 
 int AI_em_monster_attack01::State06() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
             return Change(5);
         }
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-                Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+                Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
             return -1;
@@ -2510,8 +2510,8 @@ int AI_em_monster_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        Approach(lbl_807C68C0.mTarget);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        Approach(gScriptInput.mTarget);
         return Change(6);
     }
     return -1;
@@ -2548,18 +2548,18 @@ int AI_em_scout::State01() {
 }
 
 int AI_em_scout::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = 0;
-    lbl_807C6A40.mVar[6] = 0;
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = 0;
+    gScriptOutput.mVar[6] = 0;
     return Change(1);
 }
 
 int AI_em_scout::StateCommon() {
-    lbl_807C6A40.mVar[10] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[10] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
+    gScriptOutput.mChanged = 1;
     if (EnterStep() == 1) {
         Order(0, 0);
         return 1;
@@ -2568,84 +2568,84 @@ int AI_em_scout::StateCommon() {
 }
 
 int AI_em_scout::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(6, 1);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[4] = 2;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[4] = 2;
         return 1;
     }
     ShowText("まだ隠れられていない");
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mChanged = 1;
     return -1;
 }
 
 int AI_em_scout::State07() {
     if (Select5DC()) {
-        Order(2, lbl_807C68C0.mSkillId);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[4] = 1;
+        Order(2, gScriptInput.mSkillId);
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[4] = 1;
         return 9;
     }
     ShowNoHidePoint();
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mChanged = 1;
     Order(6, 1);
-    lbl_807C6A40.mVar[4] = 3;
+    gScriptOutput.mVar[4] = 3;
     return 1;
 }
 
 int AI_em_scout::State08() {
     Order(20, "CH_PSN_MEET04C");
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[4] = 5;
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[4] = 5;
     return 1;
 }
 
 int AI_em_scout::State03() {
     Order(1, FindEscapePoint());
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[5] = 1;
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[5] = 1;
     return 1;
 }
 
 int AI_em_scout::State05() {
-    Order(7, 0, lbl_807C68C0.mTarget);
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[4] = 6;
+    Order(7, 0, gScriptInput.mTarget);
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[4] = 6;
     return 1;
 }
 
 int fn_80024BC0() {
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[11]++;
-    if (lbl_807C6A40.mVar[5] >= 1) {
-        lbl_807C6A40.mVar[5]++;
-        if (lbl_807C6A40.mVar[5] >= 90) {
-            lbl_807C6A40.mVar[5] = 0;
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[11]++;
+    if (gScriptOutput.mVar[5] >= 1) {
+        gScriptOutput.mVar[5]++;
+        if (gScriptOutput.mVar[5] >= 90) {
+            gScriptOutput.mVar[5] = 0;
             return 1;
         }
         return 1;
     }
-    lbl_807C6A40.mVar[12]++;
-    if (lbl_807C6A40.mVar[4] >= 1) {
-        if (lbl_807C68C0.mOrderDone) {
-            lbl_807C6A40.mVar[13]++;
-            if (lbl_807C6A40.mVar[4] < 5) {
-                lbl_807C6A40.mVar[4] = 0;
-                lbl_807C6A40.mVar[6] = rand() % 8 + 1;
-                if (lbl_807C6A40.mVar[6] <= 4) {
+    gScriptOutput.mVar[12]++;
+    if (gScriptOutput.mVar[4] >= 1) {
+        if (gScriptInput.mOrderDone) {
+            gScriptOutput.mVar[13]++;
+            if (gScriptOutput.mVar[4] < 5) {
+                gScriptOutput.mVar[4] = 0;
+                gScriptOutput.mVar[6] = rand() % 8 + 1;
+                if (gScriptOutput.mVar[6] <= 4) {
                     return 3;
                 }
                 return 5;
             }
-            lbl_807C6A40.mVar[4] = 0;
-            if (Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget) <= lbl_807C6A40.mVar[2]) {
+            gScriptOutput.mVar[4] = 0;
+            if (Distance(gScriptInput.mSelf, gScriptInput.mTarget) <= gScriptOutput.mVar[2]) {
                 return 7;
             }
             return 3;
         }
         return 1;
     }
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget) <= lbl_807C6A40.mVar[2]) {
+    if (Distance(gScriptInput.mSelf, gScriptInput.mTarget) <= gScriptOutput.mVar[2]) {
         return 7;
     }
     return 3;
@@ -2653,10 +2653,10 @@ int fn_80024BC0() {
 
 int AI_em_sword_attack01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 90;
-    lbl_807C6A40.mVar[2] = 15;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 90;
+    gScriptOutput.mVar[2] = 15;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -2678,11 +2678,11 @@ int AI_em_sword_attack01::State07() {
 }
 
 int AI_em_sword_attack01::State04() {
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
         return Change(5);
     }
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, WaitTime());
         return Change(7);
     }
@@ -2716,21 +2716,21 @@ int AI_em_sword_attack01::State08() {
 }
 
 int AI_em_sword_attack01::State06() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
             return Change(5);
         }
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-                Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+                Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
             return -1;
         }
-        if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+        if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
             if (Select634()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
         }
@@ -2752,7 +2752,7 @@ int AI_em_sword_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
         int next = fn_8003DBA4();
         if (next == 6) {
             return Change(6);
@@ -2767,10 +2767,10 @@ int AI_em_sword_attack01::State01() {
 
 int AI_em_sword_attack02::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 90;
-    lbl_807C6A40.mVar[2] = 15;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 90;
+    gScriptOutput.mVar[2] = 15;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -2792,11 +2792,11 @@ int AI_em_sword_attack02::State07() {
 }
 
 int AI_em_sword_attack02::State04() {
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
         return Change(5);
     }
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, WaitTime());
         return Change(7);
     }
@@ -2817,15 +2817,15 @@ int AI_em_sword_attack02::State05() {
     }
     if (state == 8) {
         if (rand() % 2 == 0) {
-            if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[10])) {
-                if (HasEnoughMp(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[10])) {
-                    Order(7, lbl_807C6A40.mVar[10], lbl_807C68C0.mTarget);
-                    lbl_807C6A40.mChanged = 1;
-                    lbl_807C6A40.mVar[10]++;
-                    if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[10])) {
+            if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[10])) {
+                if (HasEnoughMp(gScriptInput.mSelf, gScriptOutput.mVar[10])) {
+                    Order(7, gScriptOutput.mVar[10], gScriptInput.mTarget);
+                    gScriptOutput.mChanged = 1;
+                    gScriptOutput.mVar[10]++;
+                    if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[10])) {
                         return 8;
                     }
-                    lbl_807C6A40.mVar[10] = 0;
+                    gScriptOutput.mVar[10] = 0;
                     return 8;
                 }
                 return Change(8);
@@ -2846,21 +2846,21 @@ int AI_em_sword_attack02::State08() {
 }
 
 int AI_em_sword_attack02::State06() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
             return Change(5);
         }
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-                Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+                Order(4, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
             return -1;
         }
-        if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+        if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
             if (Select634()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
         }
@@ -2882,7 +2882,7 @@ int AI_em_sword_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
         int next = fn_8003DBA4();
         if (next == 6) {
             return Change(6);
@@ -2896,21 +2896,21 @@ int AI_em_sword_attack02::State01() {
 }
 
 int AI_em_sword_pointguard01::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mUnk78[5] = lbl_807C68C0.mParam[5];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mUnk78[5] = gScriptInput.mParam[5];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_em_sword_pointguard01::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -2918,32 +2918,32 @@ int AI_em_sword_pointguard01::State05() {
             }
             return -1;
         }
-        if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-            lbl_807C6A40.mVar[1] = 0;
+        if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+            gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        if (lbl_807C6A40.mVar[10] <= 0) {
+        if (gScriptOutput.mVar[10] <= 0) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        lbl_807C6A40.mVar[10]--;
+        gScriptOutput.mVar[10]--;
         return Change(-1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_em_sword_pointguard01::State08() {
-    if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -2961,8 +2961,8 @@ int AI_em_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -2980,58 +2980,58 @@ int AI_em_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[20] == 0) {
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-            lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-            lbl_807C6A40.mVar[1] = 3;
+    if (gScriptOutput.mVar[20] == 0) {
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+            gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+            gScriptOutput.mVar[1] = 3;
         }
-    } else if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 3;
+    } else if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 3;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
-        lbl_807C6A40.mVar[1] = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        gScriptOutput.mVar[1] = 1;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        Order(8, lbl_807C6A40.mUnk78[5], lbl_807C6A40.mVar[2]);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        Order(8, gScriptOutput.mUnk78[5], gScriptOutput.mVar[2]);
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 2;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[3]) {
-                lbl_807C6A40.mVar[1] = 3;
-                lbl_807C6A40.mChanged = 1;
-                Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mTarget) < gScriptOutput.mVar[3]) {
+                gScriptOutput.mVar[1] = 3;
+                gScriptOutput.mChanged = 1;
+                Order(4, gScriptInput.mTarget);
                 return 5;
             }
-            if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[1] = 3;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[1] = 3;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
             return -1;
         }
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -3040,20 +3040,20 @@ int AI_em_sword_pointguard01::State01() {
 }
 
 int AI_em_type003::State00() {
-    lbl_807C6A40.mVar[1] = 40;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mChanged = 1;
-    ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    gScriptOutput.mVar[1] = 40;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mChanged = 1;
+    ReturnToPoint(gScriptOutput.mVar[2], 10);
     return 1;
 }
 
 int AI_em_type003::State05() {
-    if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
-        ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
+        ReturnToPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CheckScriptFlag(lbl_807C68C0.mSelf, 2)) {
+    if (gScriptInput.mOrderDone) {
+        if (CheckScriptFlag(gScriptInput.mSelf, 2)) {
             return -1;
         }
         Slash();
@@ -3072,7 +3072,7 @@ int AI_em_type003::State08() {
 
 int AI_em_type003::StateCommon() {
     if (EnterStep() == 1) {
-        ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+        ReturnToPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     return -1;
@@ -3083,8 +3083,8 @@ int AI_em_type003::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[1]) {
-            Swing(lbl_807C68C0.mTarget);
+        if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
+            Swing(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -3093,20 +3093,20 @@ int AI_em_type003::State01() {
 }
 
 int AI_em_type010::State00() {
-    lbl_807C6A40.mVar[1] = 40;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mChanged = 1;
-    ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    gScriptOutput.mVar[1] = 40;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = gScriptInput.mParam[3];
+    gScriptOutput.mChanged = 1;
+    ReturnToPoint(gScriptOutput.mVar[2], 10);
     return 1;
 }
 
 int AI_em_type010::State01() {
-    if (lbl_807C6A40.mVar[4] == 1) {
-        if (lbl_807C68C0.mOrderDone) {
-            Order(8, lbl_807C6A40.mVar[3], 5);
+    if (gScriptOutput.mVar[4] == 1) {
+        if (gScriptInput.mOrderDone) {
+            Order(8, gScriptOutput.mVar[3], 5);
             return Change(-1);
         }
         return -1;
@@ -3115,8 +3115,8 @@ int AI_em_type010::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[1]) {
-            Swing(lbl_807C68C0.mTarget);
+        if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
+            Swing(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -3125,12 +3125,12 @@ int AI_em_type010::State01() {
 }
 
 int AI_em_type010::State05() {
-    if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
-        ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
+        ReturnToPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CheckScriptFlag(lbl_807C68C0.mSelf, 2)) {
+    if (gScriptInput.mOrderDone) {
+        if (CheckScriptFlag(gScriptInput.mSelf, 2)) {
             return -1;
         }
         Slash();
@@ -3152,19 +3152,19 @@ int AI_em_type010::StateCommon() {
         Order(0, 0);
         return Change(1);
     }
-    if (lbl_807C6A40.mVar[4] == 1) {
-        if (lbl_807C68C0.mHpPercent == 100) {
-            lbl_807C6A40.mVar[4] = 0;
-            lbl_807C6A40.mChanged = 1;
-            ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    if (gScriptOutput.mVar[4] == 1) {
+        if (gScriptInput.mHpPercent == 100) {
+            gScriptOutput.mVar[4] = 0;
+            gScriptOutput.mChanged = 1;
+            ReturnToPoint(gScriptOutput.mVar[2], 10);
             return 1;
         }
         return Change(1);
     }
-    if (lbl_807C68C0.mHpPercent < lbl_807C6A40.mVar[5]) {
-        lbl_807C6A40.mVar[4] = 1;
-        lbl_807C6A40.mChanged = 1;
-        Order(12, lbl_807C6A40.mVar[3], 5);
+    if (gScriptInput.mHpPercent < gScriptOutput.mVar[5]) {
+        gScriptOutput.mVar[4] = 1;
+        gScriptOutput.mChanged = 1;
+        Order(12, gScriptOutput.mVar[3], 5);
         return 1;
     }
     return -1;
@@ -3175,7 +3175,7 @@ int AI_em_type102::State00() {
 }
 
 int AI_em_type102::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         if (HasTarget()) {
             Shoot(10);
             return Change(4);
@@ -3205,7 +3205,7 @@ int AI_em_type102::StateCommon() {
 }
 
 int AI_em_type102::State04() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 210);
         return Change(9);
     }
@@ -3213,14 +3213,14 @@ int AI_em_type102::State04() {
 }
 
 int AI_em_type102::State07() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
 int AI_em_type103::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         if (HasTarget()) {
             Shoot(3);
             return Change(4);
@@ -3235,7 +3235,7 @@ int AI_em_type103::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (lbl_807C6A40.mVar[1] == 0) {
+        if (gScriptOutput.mVar[1] == 0) {
             if (Select714()) {
                 State04();
                 return Change(9);
@@ -3259,8 +3259,8 @@ int AI_em_type103::State01() {
 }
 
 int AI_em_type103::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 180);
             return Change(9);
         }
@@ -3289,8 +3289,8 @@ int AI_em_type103::StateCommon() {
 }
 
 int AI_em_type103::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 150);
             return Change(9);
         }
@@ -3301,7 +3301,7 @@ int AI_em_type103::State06() {
         return Change(5);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
@@ -3313,8 +3313,8 @@ int AI_em_type103::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Swing(lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Swing(gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
@@ -3347,8 +3347,8 @@ int AI_em_type103::State08() {
 }
 
 int AI_em_type103::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 180);
             return Change(9);
         }
@@ -3369,28 +3369,28 @@ int AI_em_type103::State07() {
 }
 
 int AI_em_type103::State00() {
-    lbl_807C6A40.mVar[2] = 30;
-    lbl_807C6A40.mVar[3] = 90;
+    gScriptOutput.mVar[2] = 30;
+    gScriptOutput.mVar[3] = 90;
     return Change(1);
 }
 
 int fn_800281A0() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance > gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -3401,7 +3401,7 @@ int fn_800281A0() {
 }
 
 int AI_em_type104::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         if (HasTarget()) {
             Shoot(3);
             return Change(4);
@@ -3416,7 +3416,7 @@ int AI_em_type104::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (lbl_807C6A40.mVar[1] == 0) {
+        if (gScriptOutput.mVar[1] == 0) {
             if (Select5DC()) {
                 State04();
                 return Change(9);
@@ -3436,8 +3436,8 @@ int AI_em_type104::State01() {
 }
 
 int AI_em_type104::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 90);
             return Change(9);
         }
@@ -3466,8 +3466,8 @@ int AI_em_type104::StateCommon() {
 }
 
 int AI_em_type104::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 90);
             return Change(9);
         }
@@ -3478,7 +3478,7 @@ int AI_em_type104::State06() {
         return Change(5);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
@@ -3490,8 +3490,8 @@ int AI_em_type104::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Swing(lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Swing(gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
@@ -3524,8 +3524,8 @@ int AI_em_type104::State08() {
 }
 
 int AI_em_type104::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mOrderDone) {
             Order(0, 90);
             return Change(9);
         }
@@ -3546,28 +3546,28 @@ int AI_em_type104::State07() {
 }
 
 int AI_em_type104::State00() {
-    lbl_807C6A40.mVar[2] = 30;
-    lbl_807C6A40.mVar[3] = 90;
+    gScriptOutput.mVar[2] = 30;
+    gScriptOutput.mVar[3] = 90;
     return Change(1);
 }
 
 int fn_80028D00() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance > gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -3578,13 +3578,13 @@ int fn_80028D00() {
 }
 
 int AI_em_type105::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
-    lbl_807C6A40.mVar[3] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mUnk30;
+    gScriptOutput.mVar[3] = 0;
     return Change(1);
 }
 
 int AI_em_type105::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         return Change(9);
     }
     int state = TripleShot();
@@ -3603,7 +3603,7 @@ int AI_em_type105::State04() {
 }
 
 int AI_em_type105::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 6) {
             int next = fn_8003CDB0();
@@ -3646,8 +3646,8 @@ int AI_em_type105::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 0) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 0) {
             int next = fn_8003CDB0();
             if (next == 4) {
                 return Change(4);
@@ -3679,19 +3679,19 @@ int AI_em_type105::State09() {
 
 int fn_80029500() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance > gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -3728,18 +3728,18 @@ int AI_em_type106::State01() {
 }
 
 int AI_em_type106::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = 0;
-    lbl_807C6A40.mVar[6] = 0;
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = 0;
+    gScriptOutput.mVar[6] = 0;
     return Change(1);
 }
 
 int AI_em_type106::StateCommon() {
-    lbl_807C6A40.mVar[10] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[10] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
+    gScriptOutput.mChanged = 1;
     if (EnterStep() == 1) {
         Order(0, 0);
         return 1;
@@ -3748,83 +3748,83 @@ int AI_em_type106::StateCommon() {
 }
 
 int AI_em_type106::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(6, 2);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[4] = 2;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[4] = 2;
         return 1;
     }
     ShowText("まだ隠れられていない");
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mChanged = 1;
     return -1;
 }
 
 int AI_em_type106::State07() {
     if (Select5DC()) {
-        Order(2, lbl_807C68C0.mSkillId);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[4] = 1;
+        Order(2, gScriptInput.mSkillId);
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[4] = 1;
         return 9;
     }
     ShowNoHidePoint();
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mChanged = 1;
     Order(6, 2);
-    lbl_807C6A40.mVar[4] = 3;
+    gScriptOutput.mVar[4] = 3;
     return 1;
 }
 
 int AI_em_type106::State08() {
     Order(20, "CH_PSN_MEET04C");
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[4] = 5;
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[4] = 5;
     return 1;
 }
 
 int AI_em_type106::State03() {
-    Order(12, lbl_807C6A40.mVar[1], 5);
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[5] = 1;
+    Order(12, gScriptOutput.mVar[1], 5);
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[5] = 1;
     return 1;
 }
 
 int AI_em_type106::State05() {
-    Order(7, 0, lbl_807C68C0.mSelf);
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[4] = 6;
+    Order(7, 0, gScriptInput.mSelf);
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[4] = 6;
     return 1;
 }
 
 int fn_80029B68() {
-    if (lbl_807C6A40.mVar[5] >= 1) {
-        lbl_807C6A40.mVar[5]++;
-        lbl_807C6A40.mChanged = 1;
-        if (lbl_807C6A40.mVar[5] >= 80) {
-            lbl_807C6A40.mVar[5] = 0;
+    if (gScriptOutput.mVar[5] >= 1) {
+        gScriptOutput.mVar[5]++;
+        gScriptOutput.mChanged = 1;
+        if (gScriptOutput.mVar[5] >= 80) {
+            gScriptOutput.mVar[5] = 0;
             return 1;
         }
         return 1;
     }
-    if (lbl_807C6A40.mVar[4] >= 1) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (lbl_807C6A40.mVar[4] < 5) {
-                lbl_807C6A40.mVar[4] = 0;
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[6] = rand() % 8 + 1;
-                if (lbl_807C6A40.mVar[6] <= 6) {
+    if (gScriptOutput.mVar[4] >= 1) {
+        if (gScriptInput.mOrderDone) {
+            if (gScriptOutput.mVar[4] < 5) {
+                gScriptOutput.mVar[4] = 0;
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[6] = rand() % 8 + 1;
+                if (gScriptOutput.mVar[6] <= 6) {
                     return 3;
                 }
                 return 8;
             }
-            lbl_807C6A40.mVar[4] = 0;
-            lbl_807C6A40.mChanged = 1;
-            if (Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget) <= lbl_807C6A40.mVar[2]) {
+            gScriptOutput.mVar[4] = 0;
+            gScriptOutput.mChanged = 1;
+            if (Distance(gScriptInput.mSelf, gScriptInput.mTarget) <= gScriptOutput.mVar[2]) {
                 return 7;
             }
             return 3;
         }
         return Change(1);
     }
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget) <= lbl_807C6A40.mVar[2]) {
+    if (Distance(gScriptInput.mSelf, gScriptInput.mTarget) <= gScriptOutput.mVar[2]) {
         return Change(7);
     }
     return Change(3);
@@ -3832,24 +3832,24 @@ int fn_80029B68() {
 
 int AI_fr_archer_pick01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
-    lbl_807C6A40.mVar[3] = 90;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[2] = gScriptInput.mUnk30;
+    gScriptOutput.mVar[3] = 90;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_fr_archer_pick01::State06() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 1) {
         return Change(1);
     }
     if (skill == 4) {
         return Change(4);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 9) {
             return Change(9);
@@ -3880,24 +3880,24 @@ int AI_fr_archer_pick01::State06() {
         return Change(1);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
 }
 
 int AI_fr_archer_pick01::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
@@ -3915,14 +3915,14 @@ int AI_fr_archer_pick01::State04() {
 }
 
 int AI_fr_archer_pick01::State07() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 1) {
         return Change(1);
     }
     if (skill == 4) {
         return Change(4);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 9) {
             return Change(9);
@@ -3969,16 +3969,16 @@ int AI_fr_archer_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int skill = UseSkill(gScriptInput.mTarget);
             if (skill == 1) {
                 return Change(1);
             }
             if (skill == 4) {
                 return Change(4);
             }
-            if (lbl_807C6A40.mVar[1] == 0) {
+            if (gScriptOutput.mVar[1] == 0) {
                 int next = fn_8003CDB0();
                 if (next == 6) {
                     return Change(6);
@@ -4003,7 +4003,7 @@ int AI_fr_archer_pick01::State01() {
 }
 
 int AI_fr_archer_pick01::State05() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 4) {
         return Change(4);
     }
@@ -4045,21 +4045,21 @@ int AI_fr_archer_pick01::State09() {
 
 int fn_8002AD40() {
     int state;
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mUnk0C = 1;
-            lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mUnk0C = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
             state = -1;
         }
     } else {
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[1] = 0;
-            lbl_807C6A40.mUnk0C = 0;
-            lbl_807C6A40.mChanged = 1;
+        if (gScriptInput.mTargetDistance >= gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[1] = 0;
+            gScriptOutput.mUnk0C = 0;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             state = 0;
         } else {
@@ -4070,7 +4070,7 @@ int fn_8002AD40() {
 }
 
 int AI_fr_buffer_pick01::State00() {
-    lbl_807C6A40.mChara[1] = 0;
+    gScriptOutput.mChara[1] = 0;
     return Change(1);
 }
 
@@ -4078,45 +4078,45 @@ int AI_fr_buffer_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (fn_8001BC80(gScriptInput.mSelf, 0)) {
                 return -1;
             }
-            if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-                int skill = UseSkill(lbl_807C6A40.mChara[1]);
+            if (CanCharaAct(gScriptOutput.mChara[1])) {
+                int skill = UseSkill(gScriptOutput.mChara[1]);
                 if (skill == 4) {
                     return Change(4);
                 }
                 if (skill == 1) {
                     return Change(1);
                 }
-                Approach(lbl_807C6A40.mChara[1]);
+                Approach(gScriptOutput.mChara[1]);
                 return Change(6);
             }
             if (GetAllyHp() < 90) {
                 if (FindInjuredAlly()) {
-                    lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-                    lbl_807C6A40.mChanged = 1;
+                    gScriptOutput.mChara[1] = gScriptCharas.mFound;
+                    gScriptOutput.mChanged = 1;
                     return -1;
                 }
-                if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+                if (fn_8001BEB0(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
                 if (Select5DC()) {
-                    Order(2, lbl_807C68C0.mSkillId);
+                    Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
                 Order(0, 30);
                 return Change(1);
             }
-            if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+            if (fn_8001BEB0(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
             if (Select5DC()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             Order(0, 30);
@@ -4144,7 +4144,7 @@ int AI_fr_buffer_pick01::State07() {
 }
 
 int AI_fr_buffer_pick01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -4152,25 +4152,25 @@ int AI_fr_buffer_pick01::State09() {
 }
 
 int AI_fr_buffer_pick01::State06() {
-    if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-        int skill = UseSkill(lbl_807C6A40.mChara[1]);
+    if (CanCharaAct(gScriptOutput.mChara[1])) {
+        int skill = UseSkill(gScriptOutput.mChara[1]);
         if (skill == 1) {
             return Change(1);
         }
         if (skill == 4) {
             return Change(4);
         }
-        if (IsTooFarForSlot(lbl_807C68C0.mSelf, 0, lbl_807C6A40.mChara[1])) {
-            if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
-                Order(7, 0, lbl_807C6A40.mChara[1]);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mChara[1] = 0;
+        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, 0)) {
+                Order(7, 0, gScriptOutput.mChara[1]);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mChara[1] = 0;
                 return 9;
             }
             return -1;
         }
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C6A40.mChara[1]);
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptOutput.mChara[1]);
             return Change(6);
         }
         return -1;
@@ -4188,22 +4188,22 @@ int AI_fr_buffer_pick01::StateCommon() {
 }
 
 int AI_fr_follow_player::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = 1;
-    lbl_807C6A40.mChanged = 1;
-    Order(0, lbl_807C68C0.mParam[2]);
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = 1;
+    gScriptOutput.mChanged = 1;
+    Order(0, gScriptInput.mParam[2]);
     return 3;
 }
 
 int AI_fr_follow_player::State03() {
-    Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
+    Order(13, gScriptCharas.mPlayer, gScriptOutput.mVar[1]);
     return Change(6);
 }
 
 int AI_fr_follow_player::State06() {
     int state = -1;
-    if (lbl_807C68C0.mOrderDone) {
-        if (Distance(lbl_807C6B30.mPlayer, lbl_807C68C0.mSelf) > 1.2f * lbl_807C68C0.mParam[1]) {
+    if (gScriptInput.mOrderDone) {
+        if (Distance(gScriptCharas.mPlayer, gScriptInput.mSelf) > 1.2f * gScriptInput.mParam[1]) {
             state = Change(3);
         }
     }
@@ -4211,7 +4211,7 @@ int AI_fr_follow_player::State06() {
 }
 
 int AI_fr_magic_pick01::State00() {
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -4221,9 +4221,9 @@ int AI_fr_magic_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int skill = UseSkill(gScriptInput.mTarget);
             if (skill == 1) {
                 return Change(1);
             }
@@ -4256,7 +4256,7 @@ int AI_fr_magic_pick01::State04() {
 }
 
 int AI_fr_magic_pick01::State07() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 4) {
         return Change(4);
     }
@@ -4292,7 +4292,7 @@ int AI_fr_magic_pick01::State09() {
 }
 
 int AI_fr_magic_pick01::State06() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 4) {
         return Change(4);
     }
@@ -4332,11 +4332,11 @@ int AI_fr_magic_pick01::StateCommon() {
 
 int AI_fr_magic_pick02::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = 70;
-    lbl_807C6A40.mChara[1] = 0;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = 70;
+    gScriptOutput.mChara[1] = 0;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -4346,10 +4346,10 @@ int AI_fr_magic_pick02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (lbl_807C6A40.mVar[1] == 0) {
-            if (CanCharaAct(lbl_807C68C0.mTarget)) {
-                int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (gScriptOutput.mVar[1] == 0) {
+            if (CanCharaAct(gScriptInput.mTarget)) {
+                int skill = UseSkill(gScriptInput.mTarget);
                 if (skill == 4) {
                     return Change(4);
                 }
@@ -4370,43 +4370,43 @@ int AI_fr_magic_pick02::State01() {
             }
             return -1;
         }
-        if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
+        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
             return -1;
         }
-        int skill = UseSkill(lbl_807C6A40.mChara[1]);
+        int skill = UseSkill(gScriptOutput.mChara[1]);
         if (skill == 1) {
             return Change(1);
         }
         if (skill == 4) {
             return Change(4);
         }
-        Approach(lbl_807C6A40.mChara[1]);
+        Approach(gScriptOutput.mChara[1]);
         return Change(6);
     }
     return -1;
 }
 
 int AI_fr_magic_pick02::State09() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
         }
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChara[1] = 0;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChara[1] = 0;
         return 1;
     }
     return -1;
 }
 
 int AI_fr_magic_pick02::State06() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 0) {
+        int skill = UseSkill(gScriptInput.mTarget);
         if (skill == 4) {
             return Change(4);
         }
@@ -4435,23 +4435,23 @@ int AI_fr_magic_pick02::State06() {
         }
         return -1;
     }
-    if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-        int skill = UseSkill(lbl_807C6A40.mChara[1]);
+    if (CanCharaAct(gScriptOutput.mChara[1])) {
+        int skill = UseSkill(gScriptOutput.mChara[1]);
         if (skill == 1) {
             return Change(1);
         }
         if (skill == 4) {
             return Change(4);
         }
-        if (IsTooFarForSlot(lbl_807C68C0.mSelf, 0, lbl_807C6A40.mChara[1])) {
-            if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
-                Order(7, 1, lbl_807C6A40.mChara[1]);
+        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, 0)) {
+                Order(7, 1, gScriptOutput.mChara[1]);
                 return Change(9);
             }
             return -1;
         }
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C6A40.mChara[1]);
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptOutput.mChara[1]);
             return Change(6);
         }
         return -1;
@@ -4469,8 +4469,8 @@ int AI_fr_magic_pick02::State04() {
 }
 
 int AI_fr_magic_pick02::State07() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 0) {
+        int skill = UseSkill(gScriptInput.mTarget);
         if (skill == 4) {
             return Change(4);
         }
@@ -4496,7 +4496,7 @@ int AI_fr_magic_pick02::State07() {
         }
         return -1;
     }
-    int skill = UseSkill(lbl_807C6A40.mChara[1]);
+    int skill = UseSkill(gScriptOutput.mChara[1]);
     if (skill == 1) {
         return Change(1);
     }
@@ -4515,14 +4515,14 @@ int AI_fr_magic_pick02::StateCommon() {
         Order(0, 0);
         return Change(1);
     }
-    if (CanCharaAct(lbl_807C6A40.mChara[1])) {
+    if (CanCharaAct(gScriptOutput.mChara[1])) {
         return -1;
     }
     if (FindInjuredAlly()) {
-        if (GetCharaHpRate(lbl_807C6B30.mFound) < lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-            lbl_807C6A40.mVar[1] = 1;
-            lbl_807C6A40.mChanged = 1;
+        if (GetCharaHpRate(gScriptCharas.mFound) < gScriptOutput.mVar[2]) {
+            gScriptOutput.mChara[1] = gScriptCharas.mFound;
+            gScriptOutput.mVar[1] = 1;
+            gScriptOutput.mChanged = 1;
             Order(0, 0);
             return 1;
         }
@@ -4536,7 +4536,7 @@ int AI_fr_runaway::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget) < 200) {
+        if (Distance(gScriptInput.mSelf, gScriptInput.mTarget) < 200) {
             return Change(3);
         }
         return Change(7);
@@ -4545,17 +4545,17 @@ int AI_fr_runaway::State01() {
 }
 
 int AI_fr_runaway::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = 0;
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = 0;
     return Change(1);
 }
 
 int AI_fr_runaway::StateCommon() {
-    lbl_807C6A40.mVar[9] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[9] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
+    gScriptOutput.mChanged = 1;
     if (EnterStep() == 1) {
         Order(0, 0);
         return 1;
@@ -4565,7 +4565,7 @@ int AI_fr_runaway::StateCommon() {
 
 int AI_fr_runaway::State07() {
     if (Select634()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
     ShowNoHidePoint();
@@ -4574,13 +4574,13 @@ int AI_fr_runaway::State07() {
 
 int AI_fr_runaway::State03() {
     Order(1, FindEscapePoint());
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[5] = 1;
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[5] = 1;
     return 4;
 }
 
 int AI_fr_runaway::State04() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, WaitTime());
         return Change(1);
     }
@@ -4589,9 +4589,9 @@ int AI_fr_runaway::State04() {
 
 int AI_fr_sword_attack01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 90;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 90;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -4657,16 +4657,16 @@ int AI_fr_sword_attack01::State06() {
     if (state == 5) {
         return Change(5);
     }
-    if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
     }
@@ -4685,7 +4685,7 @@ int AI_fr_sword_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
         int next = fn_8003DBA4();
         if (next == 6) {
             return Change(6);
@@ -4700,9 +4700,9 @@ int AI_fr_sword_attack01::State01() {
 
 int AI_fr_sword_pick01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 90;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 90;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -4711,7 +4711,7 @@ int AI_fr_sword_pick01::State00() {
 int AI_fr_sword_pick01::State07() {
     int state = Move();
     if (state == 6) {
-        int skill = UseSkill(lbl_807C68C0.mTarget);
+        int skill = UseSkill(gScriptInput.mTarget);
         if (skill == 4) {
             return Change(4);
         }
@@ -4742,7 +4742,7 @@ int AI_fr_sword_pick01::State04() {
 }
 
 int AI_fr_sword_pick01::State05() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 1) {
         return Change(1);
     }
@@ -4775,7 +4775,7 @@ int AI_fr_sword_pick01::State08() {
 }
 
 int AI_fr_sword_pick01::State06() {
-    int skill = UseSkill(lbl_807C68C0.mTarget);
+    int skill = UseSkill(gScriptInput.mTarget);
     if (skill == 4) {
         return Change(4);
     }
@@ -4789,16 +4789,16 @@ int AI_fr_sword_pick01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
     }
@@ -4817,10 +4817,10 @@ int AI_fr_sword_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk38) {
-                int skill = UseSkill(lbl_807C68C0.mTarget);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mUnk38) {
+                int skill = UseSkill(gScriptInput.mTarget);
                 if (skill == 1) {
                     return Change(1);
                 }
@@ -4844,20 +4844,20 @@ int AI_fr_sword_pick01::State01() {
 }
 
 int AI_fr_sword_pointguard::State00() {
-    lbl_807C6A40.mVar[1] = 60;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mChanged = 1;
-    ReturnToPoint(lbl_807C6A40.mVar[2], 30);
+    gScriptOutput.mVar[1] = 60;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mChanged = 1;
+    ReturnToPoint(gScriptOutput.mVar[2], 30);
     return 1;
 }
 
 int AI_fr_sword_pointguard::State05() {
-    if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
-        ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+    if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
+        ReturnToPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CheckScriptFlag(lbl_807C68C0.mSelf, 2)) {
+    if (gScriptInput.mOrderDone) {
+        if (CheckScriptFlag(gScriptInput.mSelf, 2)) {
             return -1;
         }
         Slash();
@@ -4876,7 +4876,7 @@ int AI_fr_sword_pointguard::State08() {
 
 int AI_fr_sword_pointguard::StateCommon() {
     if (EnterStep() == 1) {
-        ReturnToPoint(lbl_807C6A40.mVar[2], 10);
+        ReturnToPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     return -1;
@@ -4887,8 +4887,8 @@ int AI_fr_sword_pointguard::State01() {
         return -1;
     }
     if (HasTarget()) {
-        if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[1]) {
-            Swing(lbl_807C68C0.mTarget);
+        if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
+            Swing(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -4897,21 +4897,21 @@ int AI_fr_sword_pointguard::State01() {
 }
 
 int AI_fr_sword_pointguard01::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mUnk78[5] = lbl_807C68C0.mParam[5];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mUnk78[5] = gScriptInput.mParam[5];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_fr_sword_pointguard01::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -4919,32 +4919,32 @@ int AI_fr_sword_pointguard01::State05() {
             }
             return -1;
         }
-        if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-            lbl_807C6A40.mVar[1] = 0;
+        if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+            gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        if (lbl_807C6A40.mVar[10] <= 0) {
+        if (gScriptOutput.mVar[10] <= 0) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        lbl_807C6A40.mVar[10]--;
+        gScriptOutput.mVar[10]--;
         return Change(-1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_fr_sword_pointguard01::State08() {
-    if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -4962,8 +4962,8 @@ int AI_fr_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -4981,58 +4981,58 @@ int AI_fr_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[20] == 0) {
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-            lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-            lbl_807C6A40.mVar[1] = 3;
+    if (gScriptOutput.mVar[20] == 0) {
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+            gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+            gScriptOutput.mVar[1] = 3;
         }
-    } else if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 3;
+    } else if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 3;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
-        lbl_807C6A40.mVar[1] = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        gScriptOutput.mVar[1] = 1;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        Order(8, lbl_807C6A40.mUnk78[5], lbl_807C6A40.mVar[2]);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        Order(8, gScriptOutput.mUnk78[5], gScriptOutput.mVar[2]);
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 2;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[3]) {
-                lbl_807C6A40.mVar[1] = 3;
-                lbl_807C6A40.mChanged = 1;
-                Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            if (PointDistance(gScriptOutput.mUnk78[5], gScriptInput.mTarget) < gScriptOutput.mVar[3]) {
+                gScriptOutput.mVar[1] = 3;
+                gScriptOutput.mChanged = 1;
+                Order(4, gScriptInput.mTarget);
                 return 5;
             }
-            if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[1] = 3;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[1] = 3;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
             return -1;
         }
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -5041,10 +5041,10 @@ int AI_fr_sword_pointguard01::State01() {
 }
 
 int AI_fr_type005::State00() {
-    lbl_807C6A40.mVar[1] = 10001;
-    lbl_807C6A40.mVar[2] = 50;
-    lbl_807C6A40.mChanged = 1;
-    Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+    gScriptOutput.mVar[1] = 10001;
+    gScriptOutput.mVar[2] = 50;
+    gScriptOutput.mChanged = 1;
+    Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
     return 1;
 }
 
@@ -5052,9 +5052,9 @@ int AI_fr_type005::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -5063,26 +5063,26 @@ int AI_fr_type005::State01() {
 }
 
 int AI_fr_type005::State08() {
-    if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf) < lbl_807C6A40.mVar[2]) {
+    if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mSelf) < gScriptOutput.mVar[2]) {
         int state = SwingAfterWait();
         if (state == 5) {
             return Change(5);
         }
         return -1;
     }
-    Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+    Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
     return Change(1);
 }
 
 int AI_fr_type005::State05() {
-    if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
-        if (lbl_807C68C0.mOrderDone) {
+    if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
+        if (gScriptInput.mOrderDone) {
             Order(5, 1);
             return Change(8);
         }
         return -1;
     }
-    Order(8, lbl_807C6A40.mVar[1], lbl_807C6A40.mVar[2]);
+    Order(8, gScriptOutput.mVar[1], gScriptOutput.mVar[2]);
     return Change(1);
 }
 
@@ -5109,22 +5109,22 @@ int AI_fr_warppointescape::State01() {
 }
 
 int AI_fr_warppointescape::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[5];
-    lbl_807C6A40.mVar[6] = lbl_807C68C0.mParam[6];
-    lbl_807C6A40.mVar[7] = lbl_807C68C0.mParam[7];
-    lbl_807C6A40.mVar[8] = lbl_807C68C0.mParam[8];
-    lbl_807C6A40.mVar[9] = lbl_807C68C0.mParam[9];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[5];
+    gScriptOutput.mVar[6] = gScriptInput.mParam[6];
+    gScriptOutput.mVar[7] = gScriptInput.mParam[7];
+    gScriptOutput.mVar[8] = gScriptInput.mParam[8];
+    gScriptOutput.mVar[9] = gScriptInput.mParam[9];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_fr_warppointescape::StateCommon() {
-    lbl_807C6A40.mVar[15] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[15] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
+    gScriptOutput.mChanged = 1;
     if (EnterStep() == 1) {
         Order(0, 0);
         return 1;
@@ -5133,15 +5133,15 @@ int AI_fr_warppointescape::StateCommon() {
 }
 
 int AI_fr_warppointescape::State03() {
-    Order(12, lbl_807C6A40.mVar[10], 10);
-    lbl_807C6A40.mChanged = 1;
-    lbl_807C6A40.mVar[11]++;
+    Order(12, gScriptOutput.mVar[10], 10);
+    gScriptOutput.mChanged = 1;
+    gScriptOutput.mVar[11]++;
     return 6;
 }
 
 int AI_fr_warppointescape::State06() {
-    if (lbl_807C68C0.mOrderDone) {
-        if (lbl_807C6A40.mVar[15] >= 200) {
+    if (gScriptInput.mOrderDone) {
+        if (gScriptOutput.mVar[15] >= 200) {
             return Change(7);
         }
         return Change(1);
@@ -5151,8 +5151,8 @@ int AI_fr_warppointescape::State06() {
 
 int AI_fr_warppointescape::State07() {
     if (Select5DC()) {
-        Order(2, lbl_807C68C0.mSkillId);
-        lbl_807C6A40.mChanged = 1;
+        Order(2, gScriptInput.mSkillId);
+        gScriptOutput.mChanged = 1;
         ShowText("どこかに隠れる");
         return 4;
     }
@@ -5160,9 +5160,9 @@ int AI_fr_warppointescape::State07() {
 }
 
 int AI_fr_warppointescape::State04() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, WaitTime());
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mChanged = 1;
         ShowText("隠れて待機");
         return 1;
     }
@@ -5170,45 +5170,45 @@ int AI_fr_warppointescape::State04() {
 }
 
 int fn_80030494() {
-    if (lbl_807C68C0.mOrderDone) {
-        if (lbl_807C6A40.mVar[11] < 1 && lbl_807C6A40.mVar[1]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[1];
+    if (gScriptInput.mOrderDone) {
+        if (gScriptOutput.mVar[11] < 1 && gScriptOutput.mVar[1]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[1];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 2 && lbl_807C6A40.mVar[2]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[2];
+        if (gScriptOutput.mVar[11] < 2 && gScriptOutput.mVar[2]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[2];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 3 && lbl_807C6A40.mVar[3]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[3];
+        if (gScriptOutput.mVar[11] < 3 && gScriptOutput.mVar[3]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[3];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 4 && lbl_807C6A40.mVar[4]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[4];
+        if (gScriptOutput.mVar[11] < 4 && gScriptOutput.mVar[4]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[4];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 5 && lbl_807C6A40.mVar[5]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+        if (gScriptOutput.mVar[11] < 5 && gScriptOutput.mVar[5]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 6 && lbl_807C6A40.mVar[6]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[6];
+        if (gScriptOutput.mVar[11] < 6 && gScriptOutput.mVar[6]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[6];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 7 && lbl_807C6A40.mVar[7]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[7];
+        if (gScriptOutput.mVar[11] < 7 && gScriptOutput.mVar[7]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[7];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 8 && lbl_807C6A40.mVar[8]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[8];
+        if (gScriptOutput.mVar[11] < 8 && gScriptOutput.mVar[8]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[8];
             return Change(3);
         }
-        if (lbl_807C6A40.mVar[11] < 9 && lbl_807C6A40.mVar[9]) {
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[9];
+        if (gScriptOutput.mVar[11] < 9 && gScriptOutput.mVar[9]) {
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[9];
             return Change(3);
         }
-        lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[1];
-        lbl_807C6A40.mVar[11] = 0;
+        gScriptOutput.mVar[10] = gScriptOutput.mVar[1];
+        gScriptOutput.mVar[11] = 0;
         return Change(3);
     }
     return -1;
@@ -5216,26 +5216,26 @@ int fn_80030494() {
 
 int AI_jackal01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
-    lbl_807C6A40.mVar[3] = 90;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[2] = gScriptInput.mUnk30;
+    gScriptOutput.mVar[3] = 90;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_jackal01::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
     if (attacked == 10) {
         return Change(1);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrCast();
         if (state == 6) {
             int next = fn_8003D3F8();
@@ -5263,24 +5263,24 @@ int AI_jackal01::State06() {
         return Change(1);
     }
     if (state == 6) {
-        if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[3]) {
+        if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
 }
 
 int AI_jackal01::State04() {
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
             return Change(7);
@@ -5298,14 +5298,14 @@ int AI_jackal01::State04() {
 }
 
 int AI_jackal01::State07() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
     if (attacked == 10) {
         return Change(1);
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         int state = ApproachOrCast();
         if (state == 9) {
             return Change(9);
@@ -5355,16 +5355,16 @@ int AI_jackal01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (lbl_807C6A40.mVar[1] == 0) {
+            if (gScriptOutput.mVar[1] == 0) {
                 int next = fn_8003D3F8();
                 if (next == 6) {
                     return Change(6);
@@ -5392,7 +5392,7 @@ int AI_jackal01::State01() {
 }
 
 int AI_jackal01::State05() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -5433,11 +5433,11 @@ int AI_jackal01::State09() {
 }
 
 int fn_800314B0() {
-    if (lbl_807C6A40.mVar[1] == 0) {
-        if (!fn_8001C01C(lbl_807C68C0.mSelf) && !fn_8001C038(lbl_807C68C0.mSelf)) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
-                lbl_807C6A40.mVar[1] = 1;
-                lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        if (!fn_8001C01C(gScriptInput.mSelf) && !fn_8001C038(gScriptInput.mSelf)) {
+            if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
+                gScriptOutput.mVar[1] = 1;
+                gScriptOutput.mChanged = 1;
                 Order(0, 0);
                 return 0;
             }
@@ -5445,15 +5445,15 @@ int fn_800314B0() {
         }
         return -1;
     }
-    if (fn_8001C01C(lbl_807C68C0.mSelf) || fn_8001C038(lbl_807C68C0.mSelf)) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
+    if (fn_8001C01C(gScriptInput.mSelf) || fn_8001C038(gScriptInput.mSelf)) {
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChanged = 1;
         Order(0, 0);
         return 0;
     }
-    if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
+    if (gScriptInput.mTargetDistance >= gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChanged = 1;
         Order(0, 0);
         return 0;
     }
@@ -5464,7 +5464,7 @@ int AI_magic_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
         int next = fn_8003D3F8();
         if (next == 9) {
             return Change(9);
@@ -5481,7 +5481,7 @@ int AI_magic_attack01::State01() {
 }
 
 int AI_magic_attack01::State00() {
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -5560,7 +5560,7 @@ int AI_magic_attack01_2::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
         int next = fn_8003D3F8();
         if (next == 9) {
             Order(7, 1);
@@ -5578,7 +5578,7 @@ int AI_magic_attack01_2::State01() {
 }
 
 int AI_magic_attack01_2::State00() {
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -5659,8 +5659,8 @@ int AI_magic_attack01_2::State04() {
 
 int AI_magic_attack02::State00() {
     int state = 1;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -5670,10 +5670,10 @@ int AI_magic_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
-                if (lbl_807C68C0.mUnk2C) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            if (SecondMagic(gScriptInput.mSelf) == 9) {
+                if (gScriptInput.mUnk2C) {
                     int next = fn_8003D3F8();
                     if (next == 6) {
                         return Change(6);
@@ -5686,7 +5686,7 @@ int AI_magic_attack02::State01() {
                     }
                     return -1;
                 }
-                Order(7, 1, lbl_807C68C0.mSelf);
+                Order(7, 1, gScriptInput.mSelf);
                 return Change(9);
             }
             int next = fn_8003D3F8();
@@ -5747,8 +5747,8 @@ int AI_magic_attack02::State04() {
 }
 
 int AI_magic_attack02::State07() {
-    if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
-        if (lbl_807C68C0.mUnk2C) {
+    if (SecondMagic(gScriptInput.mSelf) == 9) {
+        if (gScriptInput.mUnk2C) {
             int state = ApproachOrCast();
             if (state == 9) {
                 return Change(9);
@@ -5768,7 +5768,7 @@ int AI_magic_attack02::State07() {
             }
             return -1;
         }
-        Order(7, 1, lbl_807C68C0.mSelf);
+        Order(7, 1, gScriptInput.mSelf);
         return Change(9);
     }
     int state = ApproachOrCast();
@@ -5803,9 +5803,9 @@ int AI_magic_attackstable01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk44) {
-            if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mUnk44) {
+            if (HasEnoughMp(gScriptInput.mSelf, 0)) {
                 Order(7, 0);
                 return Change(9);
             }
@@ -5829,7 +5829,7 @@ int AI_magic_attackstable01::StateCommon() {
 }
 
 int AI_magic_attackstable01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 15);
         return Change(1);
     }
@@ -5837,7 +5837,7 @@ int AI_magic_attackstable01::State09() {
 }
 
 int AI_magic_cure01::State00() {
-    lbl_807C6A40.mChara[1] = 0;
+    gScriptOutput.mChara[1] = 0;
     return Change(1);
 }
 
@@ -5845,37 +5845,37 @@ int AI_magic_cure01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
+    if (gScriptInput.mOrderDone) {
+        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
             return -1;
         }
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            Approach(lbl_807C6A40.mChara[1]);
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            Approach(gScriptOutput.mChara[1]);
             return Change(6);
         }
         if (GetAllyHp() < 90) {
             if (FindInjuredAlly()) {
-                lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-                lbl_807C6A40.mChanged = 1;
+                gScriptOutput.mChara[1] = gScriptCharas.mFound;
+                gScriptOutput.mChanged = 1;
                 return -1;
             }
-            if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+            if (fn_8001BEB0(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
             if (Select5DC()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             Order(0, 30);
             return Change(1);
         }
-        if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+        if (fn_8001BEB0(gScriptInput.mSelf)) {
             Order(0, 30);
             return Change(1);
         }
         if (Select5DC()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         Order(0, 30);
@@ -5901,7 +5901,7 @@ int AI_magic_cure01::State07() {
 }
 
 int AI_magic_cure01::State09() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 0);
         return Change(1);
     }
@@ -5909,18 +5909,18 @@ int AI_magic_cure01::State09() {
 }
 
 int AI_magic_cure01::State06() {
-    if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-        if (IsTooFarForSlot(lbl_807C68C0.mSelf, 0, lbl_807C6A40.mChara[1])) {
-            if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
-                Order(7, 0, lbl_807C6A40.mChara[1]);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mChara[1] = 0;
+    if (CanCharaAct(gScriptOutput.mChara[1])) {
+        if (IsTooFarForSlot(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
+            if (HasEnoughMp(gScriptInput.mSelf, 0)) {
+                Order(7, 0, gScriptOutput.mChara[1]);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mChara[1] = 0;
                 return 9;
             }
             return -1;
         }
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C6A40.mChara[1]);
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptOutput.mChara[1]);
             return Change(6);
         }
         return -1;
@@ -5939,10 +5939,10 @@ int AI_magic_cure01::StateCommon() {
 
 int AI_magic_guard01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -5952,9 +5952,9 @@ int AI_magic_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -5987,7 +5987,7 @@ int AI_magic_guard01::State04() {
 }
 
 int AI_magic_guard01::State07() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6023,7 +6023,7 @@ int AI_magic_guard01::State09() {
 }
 
 int AI_magic_guard01::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6063,10 +6063,10 @@ int AI_magic_guard01::StateCommon() {
 
 int AI_magic_guard01_2::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -6076,9 +6076,9 @@ int AI_magic_guard01_2::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 10) {
                 return Change(1);
             }
@@ -6112,7 +6112,7 @@ int AI_magic_guard01_2::State04() {
 }
 
 int AI_magic_guard01_2::State07() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -6150,7 +6150,7 @@ int AI_magic_guard01_2::State09() {
 }
 
 int AI_magic_guard01_2::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6192,10 +6192,10 @@ int AI_magic_guard01_2::StateCommon() {
 
 int AI_magic_guard02::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -6205,11 +6205,11 @@ int AI_magic_guard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
-                if (lbl_807C68C0.mUnk2C) {
-                    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            if (SecondMagic(gScriptInput.mSelf) == 9) {
+                if (gScriptInput.mUnk2C) {
+                    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                     if (attacked == 10) {
                         return Change(1);
                     }
@@ -6228,10 +6228,10 @@ int AI_magic_guard02::State01() {
                     }
                     return -1;
                 }
-                Order(7, 1, lbl_807C68C0.mSelf);
+                Order(7, 1, gScriptInput.mSelf);
                 return Change(9);
             }
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 10) {
                 return Change(1);
             }
@@ -6264,9 +6264,9 @@ int AI_magic_guard02::State04() {
 }
 
 int AI_magic_guard02::State07() {
-    if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
-        if (lbl_807C68C0.mUnk2C) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (SecondMagic(gScriptInput.mSelf) == 9) {
+        if (gScriptInput.mUnk2C) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -6292,10 +6292,10 @@ int AI_magic_guard02::State07() {
             }
             return -1;
         }
-        Order(7, 1, lbl_807C68C0.mSelf);
+        Order(7, 1, gScriptInput.mSelf);
         return Change(9);
     }
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -6331,7 +6331,7 @@ int AI_magic_guard02::State09() {
 }
 
 int AI_magic_guard02::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6370,35 +6370,35 @@ int AI_magic_guard02::StateCommon() {
 }
 
 int AI_np_approach::State00() {
-    lbl_807C6A40.mVar[1] = 75;
-    lbl_807C6A40.mVar[2] = 75;
-    lbl_807C6A40.mVar[3] = 100;
-    lbl_807C6A40.mVar[4] = 10;
-    lbl_807C6A40.mVar[5] = 0;
-    lbl_807C6A40.mVar[6] = GetScriptMoveSpeed();
-    lbl_807C6A40.mVar[7] = 300;
+    gScriptOutput.mVar[1] = 75;
+    gScriptOutput.mVar[2] = 75;
+    gScriptOutput.mVar[3] = 100;
+    gScriptOutput.mVar[4] = 10;
+    gScriptOutput.mVar[5] = 0;
+    gScriptOutput.mVar[6] = GetScriptMoveSpeed();
+    gScriptOutput.mVar[7] = 300;
     return Change(1);
 }
 
 int AI_np_approach::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        Follow(lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
         SetScriptMoveSpeed(80);
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
     }
     return state;
 }
 
 int AI_np_approach::State03() {
     int state = -1;
-    if (lbl_807C68C0.mOrderDone) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptInput.mOrderDone) {
+        gScriptOutput.mVar[1] = 0;
         state = Change(1);
         Order(0, 1);
     }
@@ -6407,67 +6407,67 @@ int AI_np_approach::State03() {
 
 int AI_np_approach::State06() {
     int state = -1;
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] + 20) {
-        lbl_807C6A40.mVar[1]++;
-        if (lbl_807C68C0.mOrderDone) {
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] + 20) {
+        gScriptOutput.mVar[1]++;
+        if (gScriptInput.mOrderDone) {
             Order(0, 1);
-            PlayScriptMotion("CH_AI03", lbl_807C6B30.mPlayer);
+            PlayScriptMotion("CH_AI03", gScriptCharas.mPlayer);
             state = Change(11);
         }
     } else {
-        lbl_807C6A40.mChanged = 1;
-        Order(19, lbl_807C6A40.mVar[4]);
+        gScriptOutput.mChanged = 1;
+        Order(19, gScriptOutput.mVar[4]);
         state = 3;
-        SetScriptMoveSpeed(lbl_807C6A40.mVar[6]);
+        SetScriptMoveSpeed(gScriptOutput.mVar[6]);
     }
     return state;
 }
 
 int AI_np_approach::State11() {
     int state;
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1]++;
-        Follow(lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1]++;
+        Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
     } else {
-        lbl_807C6A40.mChanged = 1;
-        Order(19, lbl_807C6A40.mVar[4]);
+        gScriptOutput.mChanged = 1;
+        Order(19, gScriptOutput.mVar[4]);
         state = 3;
-        SetScriptMoveSpeed(lbl_807C6A40.mVar[6]);
+        SetScriptMoveSpeed(gScriptOutput.mVar[6]);
     }
     return state;
 }
 
 int AI_np_approach_plus::State00() {
-    lbl_807C6A40.mVar[1] = 75;
-    lbl_807C6A40.mVar[2] = 0;
-    lbl_807C6A40.mVar[3] = 75;
-    lbl_807C6A40.mVar[4] = 10;
-    lbl_807C6A40.mVar[5] = 0;
-    lbl_807C6A40.mVar[6] = GetScriptMoveSpeed();
-    lbl_807C6A40.mVar[7] = 300;
+    gScriptOutput.mVar[1] = 75;
+    gScriptOutput.mVar[2] = 0;
+    gScriptOutput.mVar[3] = 75;
+    gScriptOutput.mVar[4] = 10;
+    gScriptOutput.mVar[5] = 0;
+    gScriptOutput.mVar[6] = GetScriptMoveSpeed();
+    gScriptOutput.mVar[7] = 300;
     return Change(1);
 }
 
 int AI_np_approach_plus::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        Follow(lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
         SetScriptMoveSpeed(50);
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
     }
     return state;
 }
 
 int AI_np_approach_plus::State03() {
     int state = -1;
-    if (lbl_807C68C0.mOrderDone) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptInput.mOrderDone) {
+        gScriptOutput.mVar[1] = 0;
         state = Change(1);
         Order(0, 1);
     }
@@ -6476,47 +6476,47 @@ int AI_np_approach_plus::State03() {
 
 int AI_np_approach_plus::State06() {
     int state = -1;
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] + 20) {
-        lbl_807C6A40.mVar[1]++;
-        if (lbl_807C68C0.mOrderDone) {
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] + 20) {
+        gScriptOutput.mVar[1]++;
+        if (gScriptInput.mOrderDone) {
             Order(0, 1);
-            PlayScriptMotion("CH_AI03", lbl_807C6B30.mPlayer);
+            PlayScriptMotion("CH_AI03", gScriptCharas.mPlayer);
             state = Change(11);
         }
     } else {
-        lbl_807C6A40.mChanged = 1;
-        Order(19, lbl_807C6A40.mVar[4]);
+        gScriptOutput.mChanged = 1;
+        Order(19, gScriptOutput.mVar[4]);
         state = 3;
-        SetScriptMoveSpeed(lbl_807C6A40.mVar[6]);
+        SetScriptMoveSpeed(gScriptOutput.mVar[6]);
     }
     return state;
 }
 
 int AI_np_approach_plus::State11() {
     int state;
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1]++;
-        Follow(lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1]++;
+        Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
     } else {
-        lbl_807C6A40.mChanged = 1;
-        Order(19, lbl_807C6A40.mVar[4]);
+        gScriptOutput.mChanged = 1;
+        Order(19, gScriptOutput.mVar[4]);
         state = 3;
-        SetScriptMoveSpeed(lbl_807C6A40.mVar[6]);
+        SetScriptMoveSpeed(gScriptOutput.mVar[6]);
     }
     return state;
 }
 
 int AI_np_follow_player::State00() {
-    lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[2] = 1;
-    lbl_807C6A40.mChanged = 1;
-    Order(0, lbl_807C68C0.mParam[2]);
+    gScriptOutput.mVar[1] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[2] = 1;
+    gScriptOutput.mChanged = 1;
+    Order(0, gScriptInput.mParam[2]);
     return 3;
 }
 
 int AI_np_follow_player::State03() {
-    Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
+    Order(13, gScriptCharas.mPlayer, gScriptOutput.mVar[1]);
     return Change(6);
 }
 
@@ -6529,30 +6529,30 @@ int AI_np_tagger_random::State00() {
 }
 
 int AI_np_tagger_random::State01() {
-    lbl_807C6A40.mVar[1] = rand() % 3 + 1;
-    lbl_807C6A40.mChanged = 1;
-    if (lbl_807C6A40.mVar[1] == 1) {
-        lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-        Order(12, lbl_807C6A40.mVar[2], 10);
+    gScriptOutput.mVar[1] = rand() % 3 + 1;
+    gScriptOutput.mChanged = 1;
+    if (gScriptOutput.mVar[1] == 1) {
+        gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+        Order(12, gScriptOutput.mVar[2], 10);
         return 3;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
-        Order(12, lbl_807C6A40.mVar[2], 10);
+    if (gScriptOutput.mVar[1] == 2) {
+        gScriptOutput.mVar[2] = gScriptInput.mParam[2];
+        Order(12, gScriptOutput.mVar[2], 10);
         return 3;
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[3];
-        Order(12, lbl_807C6A40.mVar[2], 10);
+    if (gScriptOutput.mVar[1] == 3) {
+        gScriptOutput.mVar[2] = gScriptInput.mParam[3];
+        Order(12, gScriptOutput.mVar[2], 10);
         return 3;
     }
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[4];
-    Order(12, lbl_807C6A40.mVar[2], 10);
+    gScriptOutput.mVar[2] = gScriptInput.mParam[4];
+    Order(12, gScriptOutput.mVar[2], 10);
     return 3;
 }
 
 int AI_np_tagger_random::State03() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         return Change(1);
     }
     return -1;
@@ -6564,7 +6564,7 @@ int AI_np_type001::State00() {
 }
 
 int AI_np_type001::State03() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(0, 90);
         return Change(1);
     }
@@ -6572,7 +6572,7 @@ int AI_np_type001::State03() {
 }
 
 int AI_np_type001::State01() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Escape();
         return Change(3);
     }
@@ -6580,15 +6580,15 @@ int AI_np_type001::State01() {
 }
 
 int AI_np_type002::State00() {
-    lbl_807C6A40.mVar[1] = rand() % 570 + 30;
-    lbl_807C6A40.mVar[2] = 200;
-    lbl_807C6A40.mVar[3] = 100;
-    lbl_807C6A40.mVar[4] = 15;
+    gScriptOutput.mVar[1] = rand() % 570 + 30;
+    gScriptOutput.mVar[2] = 200;
+    gScriptOutput.mVar[3] = 100;
+    gScriptOutput.mVar[4] = 15;
     return Change(1);
 }
 
 int AI_np_type002::State01() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(1, FindEscapePoint());
         return Change(3);
     }
@@ -6596,24 +6596,24 @@ int AI_np_type002::State01() {
 }
 
 int AI_np_type002::State03() {
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
         return Wander();
     }
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
-        Approach(lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChanged = 1;
+        Approach(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         return 6;
     }
-    lbl_807C6A40.mVar[1] -= 90;
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[1] -= 90;
+    gScriptOutput.mChanged = 1;
     return Wander();
 }
 
 int AI_np_type002::State06() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(20, "CH_ITA01");
         return Change(1);
     }
@@ -6621,17 +6621,17 @@ int AI_np_type002::State06() {
 }
 
 int AI_np_type003::State00() {
-    lbl_807C6A40.mVar[1] = rand() % 570 + 30;
-    lbl_807C6A40.mVar[2] = 200;
-    lbl_807C6A40.mVar[3] = 100;
-    lbl_807C6A40.mVar[4] = 15;
-    lbl_807C6A40.mVar[5] = 0;
-    lbl_807C6A40.mVar[6] = 300;
+    gScriptOutput.mVar[1] = rand() % 570 + 30;
+    gScriptOutput.mVar[2] = 200;
+    gScriptOutput.mVar[3] = 100;
+    gScriptOutput.mVar[4] = 15;
+    gScriptOutput.mVar[5] = 0;
+    gScriptOutput.mVar[6] = 300;
     return Change(1);
 }
 
 int AI_np_type003::State01() {
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         Order(1, FindEscapePoint());
         return Change(3);
     }
@@ -6639,26 +6639,26 @@ int AI_np_type003::State01() {
 }
 
 int AI_np_type003::State03() {
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
         return Wander();
     }
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[4]);
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChanged = 1;
+        Order(13, gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         return 6;
     }
-    lbl_807C6A40.mVar[1] -= 90;
-    lbl_807C6A40.mChanged = 1;
+    gScriptOutput.mVar[1] -= 90;
+    gScriptOutput.mChanged = 1;
     return Wander();
 }
 
 int AI_np_type003::State06() {
-    lbl_807C6A40.mVar[5]++;
-    lbl_807C6A40.mChanged = 1;
-    if (lbl_807C6A40.mVar[5] < lbl_807C6A40.mVar[6]) {
+    gScriptOutput.mVar[5]++;
+    gScriptOutput.mChanged = 1;
+    if (gScriptOutput.mVar[5] < gScriptOutput.mVar[6]) {
         return -1;
     }
     Order(0, 5);
@@ -6666,12 +6666,12 @@ int AI_np_type003::State06() {
 }
 
 int AI_np_type004::State00() {
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(3);
 }
 
 int AI_np_type004::State03() {
-    Accompany(GetNpcByNo(18), lbl_807C6A40.mVar[1]);
+    Accompany(GetNpcByNo(18), gScriptOutput.mVar[1]);
     return Change(6);
 }
 
@@ -6680,15 +6680,15 @@ int AI_np_type004::State06() {
 }
 
 int AI_np_type005::State03() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[2]) {
-        Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[2]) {
+        Order(13, gScriptCharas.mPlayer, gScriptOutput.mVar[1]);
         return Change(6);
     }
     return -1;
 }
 
 int AI_np_type005::State06() {
-    if (PointDistance(2, lbl_807C68C0.mSelf) > lbl_807C6A40.mVar[3]) {
+    if (PointDistance(2, gScriptInput.mSelf) > gScriptOutput.mVar[3]) {
         Order(12, 2, 10);
         return Change(3);
     }
@@ -6696,36 +6696,36 @@ int AI_np_type005::State06() {
 }
 
 int AI_np_type005::State00() {
-    lbl_807C6A40.mVar[1] = 30;
-    lbl_807C6A40.mVar[2] = 100;
-    lbl_807C6A40.mVar[3] = 400;
+    gScriptOutput.mVar[1] = 30;
+    gScriptOutput.mVar[2] = 100;
+    gScriptOutput.mVar[3] = 400;
     return Change(3);
 }
 
 int AI_np_wait_reaction::State00() {
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = 0;
-    lbl_807C6A40.mVar[3] = 100;
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = 1;
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = 0;
+    gScriptOutput.mVar[3] = 100;
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = 1;
     return Change(1);
 }
 
 int AI_np_wait_reaction::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
         Order(0, 2);
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         state = Change(11);
     }
@@ -6733,15 +6733,15 @@ int AI_np_wait_reaction::State01() {
 }
 
 int AI_np_wait_reaction::State11() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
-        GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5]) {
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
+        GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5]) {
         Order(0, 2);
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         return Change(11);
     }
@@ -6750,22 +6750,22 @@ int AI_np_wait_reaction::State11() {
 }
 
 int AI_np_wait_reaction_minus::State00() {
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = 0;
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[1];
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = 0;
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = gScriptInput.mParam[1];
     return Change(1);
 }
 
 int AI_np_wait_reaction_minus::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
         Order(20, "CH_AI01");
         state = Change(11);
     }
@@ -6773,8 +6773,8 @@ int AI_np_wait_reaction_minus::State01() {
 }
 
 int AI_np_wait_reaction_minus::State11() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
-        GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5]) {
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
+        GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5]) {
         Order(20, "CH_AI01");
         return Change(11);
     }
@@ -6783,29 +6783,29 @@ int AI_np_wait_reaction_minus::State11() {
 }
 
 int AI_np_wait_reaction_minus2::State00() {
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = 0;
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[1];
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = 0;
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = gScriptInput.mParam[1];
     return Change(1);
 }
 
 int AI_np_wait_reaction_minus2::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
         Order(0, 2);
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         state = Change(11);
     }
@@ -6813,15 +6813,15 @@ int AI_np_wait_reaction_minus2::State01() {
 }
 
 int AI_np_wait_reaction_minus2::State11() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
-        GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5]) {
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
+        GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5]) {
         Order(0, 2);
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         return Change(11);
     }
@@ -6831,29 +6831,29 @@ int AI_np_wait_reaction_minus2::State11() {
 }
 
 int AI_np_wait_reaction_plus::State00() {
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = 0;
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = 0;
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[1];
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = 0;
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = 0;
+    gScriptOutput.mVar[5] = gScriptInput.mParam[1];
     return Change(1);
 }
 
 int AI_np_wait_reaction_plus::State01() {
     int state = -1;
-    if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1]++;
-        lbl_807C6A40.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5] &&
-        Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
+        gScriptOutput.mVar[1]++;
+        gScriptOutput.mChanged = 1;
+    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+        Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
+        gScriptOutput.mVar[1] = 0;
         Order(0, 2);
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         state = Change(11);
     }
@@ -6861,14 +6861,14 @@ int AI_np_wait_reaction_plus::State01() {
 }
 
 int AI_np_wait_reaction_plus::State11() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
-        GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5]) {
-        if (lbl_807C6A40.mVar[4] == 0) {
-            PlayScriptMotion("CH_AI01", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 1;
+    if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
+        GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5]) {
+        if (gScriptOutput.mVar[4] == 0) {
+            PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 1;
         } else {
-            PlayScriptMotion("CH_AI02", lbl_807C6B30.mPlayer);
-            lbl_807C6A40.mVar[4] = 0;
+            PlayScriptMotion("CH_AI02", gScriptCharas.mPlayer);
+            gScriptOutput.mVar[4] = 0;
         }
         return Change(11);
     }
@@ -6879,12 +6879,12 @@ int AI_np_wait_reaction_plus::State11() {
 
 int AI_quark01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[1] = 240;
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mVar[2] = (int)(1.5f * lbl_807C68C0.mUnk30);
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[1] = 240;
+    gScriptOutput.mVar[4] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mUnk30);
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -6980,16 +6980,16 @@ int AI_quark01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
     }
@@ -7008,8 +7008,8 @@ int AI_quark01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
             int next = fn_800384DC();
             if (next == 1) {
                 return Change(1);
@@ -7035,13 +7035,13 @@ int AI_quark01::State01() {
 }
 
 int AI_quark01::State12() {
-    if (lbl_807C68C0.mHpPercent >= lbl_807C6A40.mVar[5]) {
+    if (gScriptInput.mHpPercent >= gScriptOutput.mVar[5]) {
         Order(0, 0);
         return Change(1);
     }
-    if (CountAttackers(lbl_807C68C0.mSelf) == 1) {
-        if (lbl_807C68C0.mStateTime >= 30) {
-            if (lbl_807C68C0.mTargetDistance <= lbl_807C68C0.mUnk30) {
+    if (CountAttackers(gScriptInput.mSelf) == 1) {
+        if (gScriptInput.mStateTime >= 30) {
+            if (gScriptInput.mTargetDistance <= gScriptInput.mUnk30) {
                 Order(5, 1);
                 return Change(8);
             }
@@ -7054,10 +7054,10 @@ int AI_quark01::State12() {
 }
 
 int AI_quark01::State13() {
-    if (fn_8001C01C(lbl_807C68C0.mSelf)) {
-        if (Distance(lbl_807C68C0.mUnk28, lbl_807C68C0.mSelf) < lbl_807C6A40.mVar[2]) {
-            if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-                Order(4, lbl_807C68C0.mTarget, AttackTime() / 3);
+    if (fn_8001C01C(gScriptInput.mSelf)) {
+        if (Distance(gScriptInput.mUnk28, gScriptInput.mSelf) < gScriptOutput.mVar[2]) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+                Order(4, gScriptInput.mTarget, AttackTime() / 3);
                 return Change(5);
             }
             return -1;
@@ -7070,16 +7070,16 @@ int AI_quark01::State13() {
 
 int fn_800384DC() {
     int state;
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         state = Change(1);
     } else if (attacked == 1) {
         Order(15, 0);
         state = Change(12);
-    } else if (fn_8001C01C(lbl_807C68C0.mSelf) &&
-               (!IsNotFrozen(lbl_807C68C0.mUnk28) ||
-                Distance(lbl_807C68C0.mUnk28, lbl_807C68C0.mSelf) >= 1.5 * lbl_807C6A40.mVar[2])) {
-        Order(17, lbl_807C6A40.mVar[2]);
+    } else if (fn_8001C01C(gScriptInput.mSelf) &&
+               (!IsNotFrozen(gScriptInput.mUnk28) ||
+                Distance(gScriptInput.mUnk28, gScriptInput.mSelf) >= 1.5 * gScriptOutput.mVar[2])) {
+        Order(17, gScriptOutput.mVar[2]);
         state = Change(13);
     } else {
         state = -1;
@@ -7088,12 +7088,12 @@ int fn_800384DC() {
 }
 
 int AI_quark02::State00() {
-    lbl_807C6A40.mVar[1] = 0;
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[1] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
@@ -7109,30 +7109,30 @@ int AI_quark02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
-        lbl_807C6A40.mChara[1] = lbl_807C68C0.mSelf;
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        gScriptOutput.mChara[1] = gScriptInput.mSelf;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 1;
         return -1;
-    } else if (lbl_807C6A40.mVar[1] == 1) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            CharaTask* leader = lbl_807C6A40.mChara[1];
-            Order(9, leader, lbl_807C6A40.mVar[2]);
-            lbl_807C68C0.mUnk28 = leader;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 2;
+    } else if (gScriptOutput.mVar[1] == 1) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            CharaTask* leader = gScriptOutput.mChara[1];
+            Order(9, leader, gScriptOutput.mVar[2]);
+            gScriptInput.mUnk28 = leader;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 2;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
-    } else if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            CanCharaAct(lbl_807C68C0.mTarget);
+    } else if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            CanCharaAct(gScriptInput.mTarget);
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 0;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
     return -1;
@@ -7140,10 +7140,10 @@ int AI_quark02::State01() {
 
 int AI_silence_guard01::State00() {
     int state = 1;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -7153,9 +7153,9 @@ int AI_silence_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -7185,7 +7185,7 @@ int AI_silence_guard01::State04() {
 }
 
 int AI_silence_guard01::State07() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -7215,7 +7215,7 @@ int AI_silence_guard01::StateCommon() {
 }
 
 int AI_silence_guard01::State05() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
         return Change(12);
@@ -7223,7 +7223,7 @@ int AI_silence_guard01::State05() {
     if (attacked == 10) {
         return Change(1);
     }
-    if (lbl_807C68C0.mOrderDone) {
+    if (gScriptInput.mOrderDone) {
         int next = fn_8003D6E8();
         if (next == 4) {
             return Change(4);
@@ -7237,12 +7237,12 @@ int AI_silence_guard01::State05() {
 }
 
 int AI_sword_guard01::State00() {
-    lbl_807C6A40.mVar[1] = 90;
-    lbl_807C6A40.mVar[4] = 60;
-    lbl_807C6A40.mVar[5] = 100;
+    gScriptOutput.mVar[1] = 90;
+    gScriptOutput.mVar[4] = 60;
+    gScriptOutput.mVar[5] = 100;
     int state = 1;
-    lbl_807C6A40.mChanged = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    gScriptOutput.mChanged = 1;
+    if (fn_8001BEB0(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -7251,7 +7251,7 @@ int AI_sword_guard01::State00() {
 int AI_sword_guard01::State07() {
     int state = Move();
     if (state == 6) {
-        int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+        int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
         if (attacked == 10) {
             return Change(1);
         }
@@ -7282,7 +7282,7 @@ int AI_sword_guard01::State04() {
 }
 
 int AI_sword_guard01::State05() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -7316,7 +7316,7 @@ int AI_sword_guard01::State08() {
 }
 
 int AI_sword_guard01::State06() {
-    int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
         return Change(12);
@@ -7331,16 +7331,16 @@ int AI_sword_guard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mStateTime < lbl_807C6A40.mVar[1]) {
-        if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C68C0.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
         if (Select634()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
     }
@@ -7359,9 +7359,9 @@ int AI_sword_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 Order(15, 0);
                 return Change(12);
@@ -7384,13 +7384,13 @@ int AI_sword_guard01::State01() {
 }
 
 int AI_sword_guard01::State12() {
-    if (lbl_807C68C0.mHpPercent >= lbl_807C6A40.mVar[5]) {
+    if (gScriptInput.mHpPercent >= gScriptOutput.mVar[5]) {
         Order(0, 0);
         return Change(1);
     }
-    if (CountAttackers(lbl_807C68C0.mSelf) == 1) {
-        if (lbl_807C68C0.mStateTime >= 30) {
-            if (lbl_807C68C0.mTargetDistance <= lbl_807C68C0.mUnk30) {
+    if (CountAttackers(gScriptInput.mSelf) == 1) {
+        if (gScriptInput.mStateTime >= 30) {
+            if (gScriptInput.mTargetDistance <= gScriptInput.mUnk30) {
                 Order(5, 1);
                 return Change(8);
             }
@@ -7403,20 +7403,20 @@ int AI_sword_guard01::State12() {
 }
 
 int AI_sword_leaderguard01::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard01::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -7424,37 +7424,37 @@ int AI_sword_leaderguard01::State05() {
             }
             return -1;
         }
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4] &&
-                lbl_807C68C0.mStateTime > 30) {
-                lbl_807C6A40.mVar[1] = 0;
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4] &&
+                gScriptInput.mStateTime > 30) {
+                gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
-            if (lbl_807C6A40.mVar[10] <= 0) {
+            if (gScriptOutput.mVar[10] <= 0) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
-            lbl_807C6A40.mVar[10]--;
+            gScriptOutput.mVar[10]--;
             return Change(-1);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard01::State08() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -7472,8 +7472,8 @@ int AI_sword_leaderguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -7491,65 +7491,65 @@ int AI_sword_leaderguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         if (FindLeader()) {
-            lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 1;
+            gScriptOutput.mChara[1] = gScriptCharas.mFound;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 1;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            CharaTask* leader = lbl_807C6A40.mChara[1];
-            Order(9, leader, lbl_807C6A40.mVar[2]);
-            lbl_807C68C0.mUnk28 = leader;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            CharaTask* leader = gScriptOutput.mChara[1];
+            Order(9, leader, gScriptOutput.mVar[2]);
+            gScriptInput.mUnk28 = leader;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 2;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (CanCharaAct(lbl_807C68C0.mTarget)) {
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C6A40.mChara[1]) < lbl_807C6A40.mVar[3] &&
-                    lbl_807C68C0.mStateTime > 30) {
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mChanged = 1;
-                    Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (CanCharaAct(gScriptInput.mTarget)) {
+                if (Distance(gScriptInput.mTarget, gScriptOutput.mChara[1]) < gScriptOutput.mVar[3] &&
+                    gScriptInput.mStateTime > 30) {
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mChanged = 1;
+                    Order(4, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
                     Order(5, 1);
-                    lbl_807C6A40.mChanged = 1;
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                    gScriptOutput.mChanged = 1;
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                     return 8;
                 }
                 return -1;
             }
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -7558,20 +7558,20 @@ int AI_sword_leaderguard01::State01() {
 }
 
 int AI_sword_leaderguard02::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard02::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -7579,36 +7579,36 @@ int AI_sword_leaderguard02::State05() {
             }
             return -1;
         }
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
-                lbl_807C6A40.mVar[1] = 0;
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4]) {
+                gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
-            if (lbl_807C6A40.mVar[10] <= 0) {
+            if (gScriptOutput.mVar[10] <= 0) {
                 Order(5, 1);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                 return 8;
             }
-            lbl_807C6A40.mVar[10]--;
+            gScriptOutput.mVar[10]--;
             return Change(-1);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard02::State08() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -7626,8 +7626,8 @@ int AI_sword_leaderguard02::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -7645,76 +7645,76 @@ int AI_sword_leaderguard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[20] == 0) {
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        lbl_807C6A40.mChanged = 1;
-        if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-            lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-            lbl_807C6A40.mVar[1] = 3;
+    if (gScriptOutput.mVar[20] == 0) {
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        gScriptOutput.mChanged = 1;
+        if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+            gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+            gScriptOutput.mVar[1] = 3;
         }
-    } else if (lbl_807C6A40.mVar[20] - lbl_807C68C0.mHpPercent > 0) {
-        lbl_807C6A40.mVar[20] = lbl_807C68C0.mHpPercent;
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 3;
+    } else if (gScriptOutput.mVar[20] - gScriptInput.mHpPercent > 0) {
+        gScriptOutput.mVar[20] = gScriptInput.mHpPercent;
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 3;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         if (FindLeader()) {
-            lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 1;
+            gScriptOutput.mChara[1] = gScriptCharas.mFound;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 1;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            CharaTask* leader = lbl_807C6A40.mChara[1];
-            Order(9, leader, lbl_807C6A40.mVar[2]);
-            lbl_807C68C0.mUnk28 = leader;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            CharaTask* leader = gScriptOutput.mChara[1];
+            Order(9, leader, gScriptOutput.mVar[2]);
+            gScriptInput.mUnk28 = leader;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 2;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (CanCharaAct(lbl_807C68C0.mTarget)) {
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C6A40.mChara[1]) < lbl_807C6A40.mVar[3]) {
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mChanged = 1;
-                    Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (CanCharaAct(gScriptInput.mTarget)) {
+                if (Distance(gScriptInput.mTarget, gScriptOutput.mChara[1]) < gScriptOutput.mVar[3]) {
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mChanged = 1;
+                    Order(4, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
                     Order(5, 1);
-                    lbl_807C6A40.mChanged = 1;
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                    gScriptOutput.mChanged = 1;
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                     return 8;
                 }
                 return -1;
             }
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -7723,21 +7723,21 @@ int AI_sword_leaderguard02::State01() {
 }
 
 int AI_sword_leaderguard03::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[7] = lbl_807C68C0.mParam[6];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[7] = gScriptInput.mParam[6];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard03::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -7749,41 +7749,41 @@ int AI_sword_leaderguard03::State05() {
             }
             return -1;
         }
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
-                lbl_807C6A40.mVar[1] = 0;
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4]) {
+                gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
                 int next = fn_8003BEB0();
                 if (next == 8) {
-                    lbl_807C6A40.mChanged = 1;
-                    lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                    gScriptOutput.mChanged = 1;
+                    gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                     next = 8;
                 }
                 return next;
             }
-            if (lbl_807C6A40.mVar[10] <= 0) {
+            if (gScriptOutput.mVar[10] <= 0) {
                 int next = fn_8003BEB0();
                 if (next == 8) {
-                    lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                    gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                     next = Change(8);
                 }
                 return next;
             }
-            lbl_807C6A40.mVar[10]--;
+            gScriptOutput.mVar[10]--;
             return Change(-1);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_sword_leaderguard03::State08() {
-    if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (Distance(gScriptInput.mSelf, gScriptOutput.mChara[1]) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -7801,8 +7801,8 @@ int AI_sword_leaderguard03::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -7820,45 +7820,45 @@ int AI_sword_leaderguard03::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
+    if (gScriptOutput.mVar[1] == 0) {
         if (FindLeader()) {
-            lbl_807C6A40.mChara[1] = lbl_807C6B30.mFound;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 1;
+            gScriptOutput.mChara[1] = gScriptCharas.mFound;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 1;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            CharaTask* leader = lbl_807C6A40.mChara[1];
-            Order(9, leader, lbl_807C6A40.mVar[2]);
-            lbl_807C68C0.mUnk28 = leader;
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            CharaTask* leader = gScriptOutput.mChara[1];
+            Order(9, leader, gScriptOutput.mVar[2]);
+            gScriptInput.mUnk28 = leader;
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 2;
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 4;
-        lbl_807C6A40.mChanged = 1;
+        gScriptOutput.mVar[1] = 4;
+        gScriptOutput.mChanged = 1;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (CanCharaAct(lbl_807C6A40.mChara[1])) {
-            if (CanCharaAct(lbl_807C68C0.mTarget)) {
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C6A40.mChara[1]) < lbl_807C6A40.mVar[3]) {
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mChanged = 1;
-                    Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (CanCharaAct(gScriptOutput.mChara[1])) {
+            if (CanCharaAct(gScriptInput.mTarget)) {
+                if (Distance(gScriptInput.mTarget, gScriptOutput.mChara[1]) < gScriptOutput.mVar[3]) {
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mChanged = 1;
+                    Order(4, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
-                    lbl_807C6A40.mVar[1] = 3;
-                    lbl_807C6A40.mChanged = 1;
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
+                    gScriptOutput.mVar[1] = 3;
+                    gScriptOutput.mChanged = 1;
                     int next = fn_8003BEB0();
                     if (next == 8) {
-                        lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+                        gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
                         next = 8;
                     }
                     return next;
@@ -7867,20 +7867,20 @@ int AI_sword_leaderguard03::State01() {
             }
             return -1;
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -7889,16 +7889,16 @@ int AI_sword_leaderguard03::State01() {
 }
 
 int fn_8003BEB0() {
-    if (rand() % 99 < lbl_807C6A40.mVar[7]) {
-        if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[20])) {
-            if (HasEnoughMp(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[20])) {
-                Order(7, lbl_807C6A40.mVar[20], lbl_807C68C0.mTarget);
-                lbl_807C6A40.mChanged = 1;
-                lbl_807C6A40.mVar[20]++;
-                if (HasSkillInSlot(lbl_807C68C0.mSelf, lbl_807C6A40.mVar[20])) {
+    if (rand() % 99 < gScriptOutput.mVar[7]) {
+        if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[20])) {
+            if (HasEnoughMp(gScriptInput.mSelf, gScriptOutput.mVar[20])) {
+                Order(7, gScriptOutput.mVar[20], gScriptInput.mTarget);
+                gScriptOutput.mChanged = 1;
+                gScriptOutput.mVar[20]++;
+                if (HasSkillInSlot(gScriptInput.mSelf, gScriptOutput.mVar[20])) {
                     return 8;
                 }
-                lbl_807C6A40.mVar[20] = 0;
+                gScriptOutput.mVar[20] = 0;
                 return 8;
             }
             Order(5, 1);
@@ -7912,21 +7912,21 @@ int fn_8003BEB0() {
 }
 
 int AI_sword_pointguard01::State00() {
-    lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
-    lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
-    lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
-    lbl_807C6A40.mVar[5] = lbl_807C68C0.mParam[4];
-    lbl_807C6A40.mVar[6] = lbl_807C68C0.mParam[5];
-    lbl_807C6A40.mVar[10] = 0;
+    gScriptOutput.mVar[2] = gScriptInput.mParam[1];
+    gScriptOutput.mVar[3] = gScriptInput.mParam[2];
+    gScriptOutput.mVar[4] = gScriptInput.mParam[3];
+    gScriptOutput.mVar[5] = gScriptInput.mParam[4];
+    gScriptOutput.mVar[6] = gScriptInput.mParam[5];
+    gScriptOutput.mVar[10] = 0;
     return Change(1);
 }
 
 int AI_sword_pointguard01::State05() {
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C6A40.mVar[1] == 4) {
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
                 return Change(6);
             }
             if (state == 8) {
@@ -7934,32 +7934,32 @@ int AI_sword_pointguard01::State05() {
             }
             return -1;
         }
-        if (PointDistance(lbl_807C6A40.mVar[6], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-            lbl_807C6A40.mVar[1] = 0;
+        if (PointDistance(gScriptOutput.mVar[6], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+            gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.5f * lbl_807C68C0.mUnk30) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mUnk30) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        if (lbl_807C6A40.mVar[10] <= 0) {
+        if (gScriptOutput.mVar[10] <= 0) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
-        lbl_807C6A40.mVar[10]--;
+        gScriptOutput.mVar[10]--;
         return Change(-1);
     }
-    lbl_807C6A40.mVar[1] = 0;
+    gScriptOutput.mVar[1] = 0;
     return Change(1);
 }
 
 int AI_sword_pointguard01::State08() {
-    if (PointDistance(lbl_807C6A40.mVar[6], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
-        lbl_807C6A40.mVar[1] = 0;
+    if (PointDistance(gScriptOutput.mVar[6], gScriptInput.mSelf) >= gScriptOutput.mVar[4]) {
+        gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
     int state = SwingAfterWait();
@@ -7977,8 +7977,8 @@ int AI_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
-        Order(4, lbl_807C68C0.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk30) {
+        Order(4, gScriptInput.mTarget, AttackTime());
         return Change(5);
     }
     return -1;
@@ -7996,43 +7996,43 @@ int AI_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 0) {
-        lbl_807C6A40.mVar[1] = 1;
+    if (gScriptOutput.mVar[1] == 0) {
+        gScriptOutput.mVar[1] = 1;
         return Change(-1);
     }
-    if (lbl_807C6A40.mVar[1] == 1) {
-        Order(8, lbl_807C6A40.mVar[6], lbl_807C6A40.mVar[2]);
-        lbl_807C6A40.mChanged = 1;
-        lbl_807C6A40.mVar[1] = 2;
+    if (gScriptOutput.mVar[1] == 1) {
+        Order(8, gScriptOutput.mVar[6], gScriptOutput.mVar[2]);
+        gScriptOutput.mChanged = 1;
+        gScriptOutput.mVar[1] = 2;
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 2) {
-        if (PointDistance(lbl_807C6A40.mVar[6], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[3]) {
-            lbl_807C6A40.mVar[1] = 3;
-            lbl_807C6A40.mChanged = 1;
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 2) {
+        if (PointDistance(gScriptOutput.mVar[6], gScriptInput.mTarget) < gScriptOutput.mVar[3]) {
+            gScriptOutput.mVar[1] = 3;
+            gScriptOutput.mChanged = 1;
+            Order(4, gScriptInput.mTarget);
             return 5;
         }
-        if (Distance(lbl_807C68C0.mTarget, lbl_807C68C0.mSelf) < 0.75 * lbl_807C68C0.mUnk30) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mUnk30) {
             Order(5, 1);
-            lbl_807C6A40.mChanged = 1;
-            lbl_807C6A40.mVar[1] = 3;
-            lbl_807C6A40.mVar[10] = lbl_807C6A40.mVar[5];
+            gScriptOutput.mChanged = 1;
+            gScriptOutput.mVar[1] = 3;
+            gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
             return 8;
         }
         return -1;
     }
-    if (lbl_807C6A40.mVar[1] == 3) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Order(4, lbl_807C68C0.mTarget);
+    if (gScriptOutput.mVar[1] == 3) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Order(4, gScriptInput.mTarget);
             return Change(5);
         }
-        lbl_807C6A40.mVar[1] = 0;
+        gScriptOutput.mVar[1] = 0;
         return Change(-1);
     }
-    if (CanCharaAct(lbl_807C68C0.mTarget)) {
-        if (lbl_807C68C0.mOrderDone) {
-            Approach(lbl_807C68C0.mTarget, (int)(0.8f * lbl_807C68C0.mUnk30));
+    if (CanCharaAct(gScriptInput.mTarget)) {
+        if (gScriptInput.mOrderDone) {
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mUnk30));
             return Change(6);
         }
         return -1;
@@ -8041,7 +8041,7 @@ int AI_sword_pointguard01::State01() {
 }
 
 int AI_return_guard01::State00() {
-    lbl_807C6A40.mVar[2] = (int)(1.5f * lbl_807C68C0.mUnk30);
+    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mUnk30);
     return Change(1);
 }
 
@@ -8057,9 +8057,9 @@ int AI_return_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (lbl_807C68C0.mOrderDone) {
-        if (CanCharaAct(lbl_807C68C0.mTarget)) {
-            Guard(lbl_807C6A40.mVar[2]);
+    if (gScriptInput.mOrderDone) {
+        if (CanCharaAct(gScriptInput.mTarget)) {
+            Guard(gScriptOutput.mVar[2]);
             return Change(13);
         }
         return -1;
@@ -8072,33 +8072,33 @@ int AI_return_guard01::State13() {
 }
 
 int fn_8003CDB0() {
-    if (lbl_807C68C0.mTargetDistance < GetWeaponRange(lbl_807C68C0.mSelf)) {
-        if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (gScriptInput.mTargetDistance < GetWeaponRange(gScriptInput.mSelf)) {
+        if (fn_8001BEB0(gScriptInput.mSelf)) {
             Order(6, 1);
             return Change(9);
         }
         if (Select714()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         if (Select5DC()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         Order(6, 1);
         return Change(9);
     }
     if (Select634()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
-    Approach(lbl_807C68C0.mTarget);
+    Approach(gScriptInput.mTarget);
     return Change(6);
 }
 
 int fn_8003D084(CharaTask* chara) {
     int state;
-    if (fn_8001BF44(lbl_807C68C0.mSelf, lbl_807C68C0.mSelf)) {
+    if (fn_8001BF44(gScriptInput.mSelf, gScriptInput.mSelf)) {
         if (Select5DC()) {
             state = Change(4);
         } else if (Select714()) {
@@ -8106,8 +8106,8 @@ int fn_8003D084(CharaTask* chara) {
         } else {
             state = Change(1);
         }
-    } else if (fn_8001BF44(lbl_807C68C0.mSelf, chara)) {
-        if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    } else if (fn_8001BF44(gScriptInput.mSelf, chara)) {
+        if (fn_8001BEB0(gScriptInput.mSelf)) {
             state = Change(1);
         } else if (Select5DC()) {
             state = Change(4);
@@ -8124,16 +8124,16 @@ int fn_8003D084(CharaTask* chara) {
 
 int fn_8003D298(int guardHp, int waitHp) {
     int state;
-    int attacked = CountAttackers(lbl_807C68C0.mSelf);
+    int attacked = CountAttackers(gScriptInput.mSelf);
     if (attacked == 10) {
-        if (lbl_807C68C0.mHpPercent < guardHp) {
+        if (gScriptInput.mHpPercent < guardHp) {
             Order(14, 0);
             state = Change(10);
         } else {
             state = -1;
         }
     } else if (attacked == 1) {
-        if (lbl_807C68C0.mHpPercent < waitHp) {
+        if (gScriptInput.mHpPercent < waitHp) {
             Order(0, 15);
             state = Change(1);
         } else {
@@ -8146,63 +8146,63 @@ int fn_8003D298(int guardHp, int waitHp) {
 }
 
 int fn_8003D3F8() {
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk44) {
-        if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk44) {
+        if (fn_8001BEB0(gScriptInput.mSelf)) {
             Order(7, 0);
             return Change(9);
         }
         if (Select5DC()) {
-            Order(2, lbl_807C68C0.mSkillId);
+            Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         Order(7, 0);
         return Change(9);
     }
     if (Select634()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
     if (Select714()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
-    Approach(lbl_807C68C0.mTarget);
+    Approach(gScriptInput.mTarget);
     return Change(6);
 }
 
 int fn_8003D6E8() {
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk44) {
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C68C0.mUnk30 * 2) {
-            if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk44) {
+        if (gScriptInput.mTargetDistance >= gScriptInput.mUnk30 * 2) {
+            if (fn_8001BEB0(gScriptInput.mSelf)) {
                 return -1;
             }
             if (Select5DC()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             return -1;
         }
-        if (lbl_807C68C0.mTargetDistance >= lbl_807C68C0.mUnk30) {
+        if (gScriptInput.mTargetDistance >= gScriptInput.mUnk30) {
             if (Select984()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             if (Select714()) {
-                Order(2, lbl_807C68C0.mSkillId);
+                Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
-            Order(4, lbl_807C68C0.mTarget, AttackTime() / 2);
+            Order(4, gScriptInput.mTarget, AttackTime() / 2);
             return Change(5);
         }
-        Order(4, lbl_807C68C0.mTarget, AttackTime() / 2);
+        Order(4, gScriptInput.mTarget, AttackTime() / 2);
         return Change(5);
     }
     if (Select634()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
     if (Select714()) {
-        Order(2, lbl_807C68C0.mSkillId);
+        Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
     return -1;
@@ -8210,19 +8210,19 @@ int fn_8003D6E8() {
 
 int fn_8003DBA4() {
     int state;
-    if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk34 || fn_8001BEB0(lbl_807C68C0.mSelf)) {
-        Approach(lbl_807C68C0.mTarget);
-        lbl_807C6A40.mChanged = 1;
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk34 || fn_8001BEB0(gScriptInput.mSelf)) {
+        Approach(gScriptInput.mTarget);
+        gScriptOutput.mChanged = 1;
         state = 6;
     } else {
         int found = Select634();
         if (found) {
-            Order(2, lbl_807C68C0.mSkillId);
-            lbl_807C6A40.mChanged = 1;
+            Order(2, gScriptInput.mSkillId);
+            gScriptOutput.mChanged = 1;
             state = 4;
         } else {
-            Approach(lbl_807C68C0.mTarget);
-            lbl_807C6A40.mChanged = 1;
+            Approach(gScriptInput.mTarget);
+            gScriptOutput.mChanged = 1;
             state = 6;
         }
     }

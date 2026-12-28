@@ -479,17 +479,17 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             atn::Vector3 end(start + move);
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 move = mOwner->GetFront() * -25.0f;
                 move.Transform(atn::RotMatrixY(0.9424779f));
                 mGoalPosition = mOwner->GetPosition() + move;
                 end = start + move;
-                if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                     move = mOwner->GetFront() * -25.0f;
                     move.Transform(atn::RotMatrixY(-0.9424779f));
                     mGoalPosition = mOwner->GetPosition() + move;
                     end = start + move;
-                    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+                    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                         move = mOwner->GetFront() * -20.0f;
                         mGoalPosition = mOwner->GetPosition() + move;
                     }
@@ -499,7 +499,7 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             end = mGoalPosition;
             end.y -= 10.0f;
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 mGoalPosition = entry.mContact;
             }
             mStartPosition = mOwner->GetPosition();
@@ -1367,7 +1367,7 @@ int ControlAbsorbedHP::Execute() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             wchar_t text[32];
             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", result.mAmount);
-            lbl_8087F8A8->AddPopup(1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            gPopupTask->AddPopup(1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
         }
         if (mOwner->mType == 0) {
             GameUI::instance_->mIsLeverShown = 1;

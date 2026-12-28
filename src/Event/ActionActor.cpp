@@ -914,8 +914,8 @@ int ActionActorNode::Update(Action* action) {
     atn::Vector3 rotation;
     translation = goalTranslation;
     rotation = goalRotation;
-    atn::Vector3 scale = variation != 0 ? variation->mUnk20 : atn::Vector3(1.0f, 1.0f, 1.0f);
-    unsigned int flags = variation != 0 ? variation->mUnk04 : 0;
+    atn::Vector3 scale = variation != 0 ? variation->mScale : atn::Vector3(1.0f, 1.0f, 1.0f);
+    unsigned int flags = variation != 0 ? variation->mFlags : 0;
     int fadeIn = action->GetFadeIn();
     int start = action->GetStartFrame();
     int end = action->GetEndFrame();
@@ -1372,9 +1372,9 @@ int ActionActorMaterial::Update(Action* action) {
             goal.b = action->GetParamFloat(5);
             atn::Color from = actor->GetLastColor(materialNo);
             float frame = action->GetSequence()->GetFrame();
-            atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk18());
-            atn::Color color1C = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk1C());
-            atn::Color color20 = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk20());
+            atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
+            atn::Color color1C = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetAmbColor());
+            atn::Color color20 = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetSpecColor());
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
                 float rest = GetFadeInRest(action);
@@ -1447,8 +1447,8 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
                 color.r = action->GetParamFloat(3);
                 color.g = action->GetParamFloat(4);
                 color.b = action->GetParamFloat(5);
-                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
-                            atn::Color(material->GetUnk1C()));
+                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
             }
         }
         break;
@@ -1466,22 +1466,22 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
             int isReset = 0;
             if (action->GetParamInt(6) != 0) {
                 atn::Color color = actor->GetLastColor(materialNo);
-                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
-                            atn::Color(material->GetUnk1C()));
+                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mStartVisibles[materialNo]);
                 isReset = 1;
             }
             if (action->GetParamInt(7) != 0) {
                 atn::Color color = actor->GetFirstColor(materialNo);
-                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
-                            atn::Color(material->GetUnk1C()));
+                model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mOriginalVisibles[materialNo]);
                 actor->mStartColors[materialNo] = atn::Color(color);
                 actor->mStartVisibles[materialNo] = color.ToArgb();
                 isReset = 1;
             }
             if (!isReset) {
-                atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk18());
+                atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
                 int visible = model->IsMaterialVisible(atn::crc32(chunk->mMaterialNames[materialNo]));
                 actor->mStartColors[materialNo] = atn::Color(color);
                 actor->mStartVisibles[materialNo] = visible;

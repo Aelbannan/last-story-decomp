@@ -100,7 +100,7 @@ void LastCocoonChrysalis::LoopExecute() {
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
         mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
         atn::Vector3 pos = mEnemy->fn_80178164();
-        const wchar_t* text = lbl_8087F1E4->GetText(63);
+        const wchar_t* text = gGameTextList->GetText(63);
         float fontSize = 12.0f;
         float width = atn::Font::Order()->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
         atn::Vector3 screenPos = atn::RenderManager::Order()->GetScreenPosition(pos);

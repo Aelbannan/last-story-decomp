@@ -22,17 +22,17 @@
 #include "db/MemberTable.h"
 #include "std/basic_string.h"
 
-ShopBuySell* lbl_8087F9C8;
+ShopBuySell* gShopBuySell;
 
 static const int sUnk80761670[5] = {19, 22, 21, 20, 18};
 static const int sUnk80761684[3] = {0, 4, 2};
 static const int sUnk80761690[3] = {1, 3, 2};
 
 ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int shopNo, int town) {
-    if (lbl_8087F9C8 == 0) {
-        lbl_8087F9C8 = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, shopNo, town);
+    if (gShopBuySell == 0) {
+        gShopBuySell = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, shopNo, town);
     }
-    return lbl_8087F9C8;
+    return gShopBuySell;
 }
 
 ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town)
@@ -95,8 +95,8 @@ ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town)
 }
 
 ShopBuySell::~ShopBuySell() {
-    if (lbl_8087F9C8 != 0) {
-        lbl_8087F9C8 = 0;
+    if (gShopBuySell != 0) {
+        gShopBuySell = 0;
     }
 }
 
@@ -198,7 +198,7 @@ void ShopBuySell::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
+        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7:
@@ -449,7 +449,7 @@ void ShopBuySell::DrawBuyList() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(shopItem->mItemId);
                 if (weapon != 0) {
-                    mMaterialList[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
+                    mMaterialList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }

@@ -203,9 +203,9 @@ void Em201ZanGurgFinal::LoopExecute() {
         if (mUnk14EC == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mBu033aEfp, 0, 1);
             atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-            atn::EffectManager::GetInstance()->SetUnkB8(2);
+            atn::EffectManager::GetInstance()->SetKind(2);
             atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-            atn::EffectManager::GetInstance()->SetUnkB8(0);
+            atn::EffectManager::GetInstance()->SetKind(0);
         }
     }
     if (mUnk14F0 > 0) {
@@ -764,13 +764,13 @@ void Em201ZanGurgFinal::PlayModelEfp() {
     bool play = mEfp && !mModelEfpPlaying;
     if (play) {
         atn::EffectManager::GetInstance()->SetGroup(mEfp.get(), 0);
-        atn::EffectManager::GetInstance()->SetUnkB8(2);
+        atn::EffectManager::GetInstance()->SetKind(2);
         atn::EffectManager::GetInstance()->PlayEfp(*mEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetUnkB8(0);
+        atn::EffectManager::GetInstance()->SetKind(0);
         atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-        atn::EffectManager::GetInstance()->SetUnkB8(2);
+        atn::EffectManager::GetInstance()->SetKind(2);
         atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetUnkB8(0);
+        atn::EffectManager::GetInstance()->SetKind(0);
         mModelEfpPlaying = 1;
     }
 }
@@ -914,7 +914,7 @@ void Em201ZanGurgFinal::UpdateAction10() {
     move.Transform(atn::EulerMatrix(mRotation));
     atn::ColliEntry entry;
     atn::Sphere shape = GetColliSphere(mPosition);
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
     const atn::Vector3& hit = entry.mPosition;
     atn::Vector3 position = hit;
     position -= mColliOffset;
@@ -1082,7 +1082,7 @@ void Em201ZanGurgFinal::UpdateRush() {
     move.y += -98.1f / (fps * fps);
     atn::ColliEntry entry;
     atn::Sphere shape = GetColliSphere(mPosition);
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
     const atn::Vector3& hit = entry.mPosition;
     atn::Vector3 position = hit;
     position -= mColliOffset;
@@ -1455,7 +1455,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         start.y += 10.0f;
         atn::Vector3 end = start;
         end.y -= 30.0f;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mSwordEnd = entry.mContact;
         }
         mSwordEnd.y = mPosition.y;
@@ -1489,7 +1489,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         atn::Vector3 side = (direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) - direction).GetNormalize();
         end += side * 40.0f;
         mSwordEnd = end;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mSwordEnd = entry.mContact - side * 5.0f;
         }
         mSwordEnd.y = mPosition.y;
@@ -1569,7 +1569,7 @@ void Em201ZanGurgFinal::UpdateSword() {
         mSword->GetModel()->SetMatrix(matrix);
         if (check) {
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
+            if (gColliList->FindSegmentHit(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
                 entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 atn::Vector3 hitPosition = entry.mContact;
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
@@ -1607,7 +1607,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     side.Normalize();
                     end += side * 20.0f;
                     mSwordEnd = end;
-                    if (lbl_8087EE98->FindSegmentHit(&wall, start, end, 0x80000000, 0, 0)) {
+                    if (gColliList->FindSegmentHit(&wall, start, end, 0x80000000, 0, 0)) {
                         mSwordEnd = wall.mContact - side * 5.0f;
                     }
                     mSwordEnd.y = mPosition.y;
@@ -1733,7 +1733,7 @@ void Em201ZanGurgFinal::GetWarpPosition(int place, atn::Vector3& position, float
         }
         atn::ColliEntry entry;
         atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + position;
-        if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
             position = entry.mPosition;
         }
         rotationY = atn::GetRotationFromDirection(mTarget->GetPosition() - position).y;
@@ -1746,7 +1746,7 @@ void Em201ZanGurgFinal::StartExplosion(const char* nodeName) {
     atn::Vector3 position = mPosition + offset;
     atn::ColliEntry entry;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + position;
-    if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
     int hitId = BattleTask::Order()->GetHitId();

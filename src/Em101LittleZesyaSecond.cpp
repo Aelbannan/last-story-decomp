@@ -541,7 +541,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     }
     atn::ColliEntry entry;
     atn::Vector3 end = atn::Vector3(0.0f, -200.0f, 0.0f) + position;
-    if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
     int no = GameTask::instance_->mScene->FindMovePoint(position, 0, 0, 0, -1.0f, 1);

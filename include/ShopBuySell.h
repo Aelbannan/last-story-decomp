@@ -18,7 +18,7 @@ public:
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };
 
-    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);  // 0x80584FE8, name descriptive, creates lbl_8087F9C8
+    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);  // 0x80584FE8, name descriptive, creates gShopBuySell
 
     ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
@@ -50,6 +50,6 @@ private:
     int mListTop;                                  // +0x25C94, 0x805850C8, first visible line in buy list
 };
 
-extern ShopBuySell* lbl_8087F9C8;  // the instance, the original name is unknown
+extern ShopBuySell* gShopBuySell;  // the instance, the name is descriptive
 
 #endif  // SHOPBUYSELL_H

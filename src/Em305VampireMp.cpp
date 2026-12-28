@@ -288,10 +288,10 @@ void Em305VampireMp::Draw() {
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
             if (mModel.FindMaterial("em305_body") != 0) {
-                mModel.FindMaterial("em305_body")->SetUnk18(atn::ToGXColor(color));
+                mModel.FindMaterial("em305_body")->SetMatColor(atn::ToGXColor(color));
             }
             if (mModel.FindMaterial("em305_option") != 0) {
-                mModel.FindMaterial("em305_option")->SetUnk18(atn::ToGXColor(color));
+                mModel.FindMaterial("em305_option")->SetMatColor(atn::ToGXColor(color));
             }
         }
     }
@@ -357,14 +357,14 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == 13 && mActionMode != 13) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
-        if (lbl_8087F610 != 0) {
-            lbl_8087F610->ShowNotice(4);
-            lbl_8087F610->fn_804DA4A4(0);
+        if (gManager2 != 0) {
+            gManager2->ShowNotice(4);
+            gManager2->fn_804DA4A4(0);
         }
     }
-    if (vampireState->mActionMode == 14 && mActionMode != 14 && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(5);
-        lbl_8087F610->fn_804DA4A4(1);
+    if (vampireState->mActionMode == 14 && mActionMode != 14 && gManager2 != 0) {
+        gManager2->ShowNotice(5);
+        gManager2->fn_804DA4A4(1);
     }
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);
@@ -398,7 +398,7 @@ void Em305VampireMp::SelectAction() {
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliEntry entry;
-            if (!lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
+            if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
                 direction.Normalize();
                 mRotation.y = atn::GetRotationFromDirection(direction).y;

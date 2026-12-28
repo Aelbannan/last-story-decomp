@@ -6,14 +6,14 @@
 #include "MP/PacketPackMP.h"
 #include "atn/net/Manager.h"
 
-extern int lbl_8087F630;  // number of players of a LAN match
+extern int gLanPlayerNum;  // number of players of a LAN match
 
 // Callbacks of the network thread in MP/Manager2.cpp, also used by the menus.
 int SaveUserList(atn::net::UserData* list, int size);  // 0x804F7EF4, name descriptive: writes the user data to the file
 int IsProcessingUserList();                           // 0x804F7F1C, name descriptive: is something being loaded or saved
 
 // Condition of every search with ManagerMP::GetVersionKey(), in MP/Manager2.cpp: 1.
-extern int lbl_8087E160;
+extern int gMatchVersion;
 
 namespace MP {
 
@@ -28,12 +28,12 @@ public:
     // before those of ManagerMP::Create(). The name is descriptive.
     static void CreateInstances() {
         Create();
-        lbl_8087F628 = instance_;
+        gNetManager = instance_;
         PacketPackMP::Create();
-        lbl_8087F62C = PacketPackMP::instance_;
+        gPacketPack = PacketPackMP::instance_;
     }
 
-    // Name of lbl_8087E160 in the search. The place of the text (0x80791B00, among those of inline functions) shows that a
+    // Name of gMatchVersion in the search. The place of the text (0x80791B00, among those of inline functions) shows that a
     // function returns it; the name is descriptive.
     static const char* GetVersionKey() { return "lw_debug"; }
 

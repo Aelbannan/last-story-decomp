@@ -12,7 +12,7 @@ namespace MP {
 class D2AMpMenuLobby;
 }
 
-extern MP::D2AMpMenuLobby* lbl_8087F5C4;
+extern MP::D2AMpMenuLobby* gD2AMpMenuLobby;
 
 namespace MP {
 
@@ -21,7 +21,7 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenuLobby : public atn::Task {
 public:
-    static D2AMpMenuLobby* GetInstance() { return lbl_8087F5C4; }  // 0x804D5FC4, weak
+    static D2AMpMenuLobby* GetInstance() { return gD2AMpMenuLobby; }  // 0x804D5FC4, weak
     static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int arg1, int mode);  // 0x804BBBA0, name descriptive
 
     D2AMpMenuLobby(atn::Task* parent, int arg1, int mode);
@@ -177,6 +177,6 @@ private:
 
 }  // namespace MP
 
-extern unsigned int lbl_8087F5C8;  // counts the frames of the map choice
+extern unsigned int gMapChoiceFrame;  // counts the frames of the map choice
 
 #endif  // MP_D2AMPMENULOBBY_H

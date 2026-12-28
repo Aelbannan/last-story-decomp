@@ -77,7 +77,7 @@ void MiniMapTask::LoopExecute() {
             mIcons[iconNo].mVisible = 0;
         }
     }
-    mModel.SetMatrix(lbl_807C7060);
+    mModel.SetMatrix(MTX34_IDENTITY);
     mModel.CalcMatrixStack(0);
 }
 
@@ -85,9 +85,9 @@ void MiniMapTask::LoopExecute() {
 void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
     atn::Material* material = model.FindMaterial(name);
     if (material != 0) {
-        atn::Color color(material->GetUnk18());
+        atn::Color color(material->GetMatColor());
         color.a = alpha;
-        material->SetUnk18(color);
+        material->SetMatColor(color);
         if (alpha < 0.99f) {
             material->SetPixelMode(3);
             model.AddAttribute(0x10);
@@ -416,13 +416,13 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     int width = atn::GraphicsDevice::Order()->GetWidth();
     int height = atn::GraphicsDevice::Order()->GetHeight();
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
-    int flags = layer->GetUnk0C();
+    int flags = layer->GetPassMask();
     pParam->CopyFrameBuffer(1);
     atn::GraphicsDevice::Order()->SetScissor((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
-    layer->SetUnk0C(flags & ~2);
+    layer->SetPassMask(flags & ~2);
     mModel.Render(pParam);
     if (mModel.IsUnk004_10()) {
-        layer->SetUnk0C(flags & ~1);
+        layer->SetPassMask(flags & ~1);
         mModel.Render(pParam);
     }
     atn::GraphicsDevice::Order()->ResetViewport();
@@ -472,7 +472,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
     atn::GraphicsDevice::Order()->SetDefaultState();
-    layer->SetUnk0C(flags);
+    layer->SetPassMask(flags);
     pParam->SetCamera(camera);
     atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
@@ -498,14 +498,14 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     atn::GraphicsDevice::Order()->GetHeight();
 
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
-    int flags = layer->GetUnk0C();
-    layer->SetUnk0C(flags & ~1);
+    int flags = layer->GetPassMask();
+    layer->SetPassMask(flags & ~1);
     mModel.AddAttribute(0x10);
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
-        atn::Color color(material->GetUnk18());
+        atn::Color color(material->GetMatColor());
         color.a *= 0.6f;
-        material->SetUnk18(color);
+        material->SetMatColor(color);
         material->SetPixelMode(5);
     }
     mModel.SetMaterialVisible("m_house_alpha", 0);
@@ -526,15 +526,15 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
-        atn::Color color(material->GetUnk18());
+        atn::Color color(material->GetMatColor());
         color.a = 1.0f;
-        material->SetUnk18(color);
+        material->SetMatColor(color);
         material->SetPixelMode(1);
         mModel.SetMaterialVisibleCrc(material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::Order()->ResetViewport();
     atn::GraphicsDevice::Order()->ResetScissor();
-    layer->SetUnk0C(flags);
+    layer->SetPassMask(flags);
     manager->SetCamera(oldCamera);
     atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(oldCamera.GetProjectionMtx());
 }

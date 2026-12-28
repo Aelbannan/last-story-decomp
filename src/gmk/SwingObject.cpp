@@ -186,9 +186,9 @@ bool SwingObject::Query() {
         }
         if ((mLocData & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->PlayEfp(mEffect, &mModel, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         mState = 1;
         mSwing = &mSwings[0];
@@ -348,10 +348,10 @@ int SwingObjectInstance::QuerySwing() {
         }
         if ((mFlags & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         mSwing = &mSwings[0];
         mWork.Update(*mSwing);

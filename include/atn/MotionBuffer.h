@@ -9,13 +9,14 @@ namespace atn {
 
 // Pose of one node, sizeof 0x2C (element stride in 0x800977F0).
 // 0x800A08E0 zeroes everything except the last vector, which is set to 1.
+// Member names without a source in their comment are descriptive.
 class MotionBuffer {
 public:
     MotionBuffer() { fn_800A08E0(); }  // 0x8008A4B0
 
     void fn_800A08E0();  // 0x800A08E0
 
-    unsigned int mUnk00;   // +0x00
+    unsigned int mFlags;   // +0x00
     Vector3 mTranslation;  // +0x04
     Quaternion mRotation;  // +0x10
     Vector3 mScale;        // +0x20

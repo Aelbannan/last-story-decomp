@@ -101,8 +101,8 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
     mCtrlModeSub = 4;
     StartMotion(320, 1, 1.0f);
     mCapsuleActive = 0;
-    if (mColorType != color && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(3);
+    if (mColorType != color && gManager2 != 0) {
+        gManager2->ShowNotice(3);
     }
     mColorType = color;
 }
@@ -326,7 +326,7 @@ void Em204MulueMp::Draw() {
                 color = sMaterialColors[i].mBlue;
             }
             mColor[i] = atn::Lerp(mColor[i], color, 0.1f);
-            mModel.FindMaterial(sMaterialColors[i].mName)->SetUnk18(atn::ToGXColor(mColor[i]));
+            mModel.FindMaterial(sMaterialColors[i].mName)->SetMatColor(atn::ToGXColor(mColor[i]));
         }
     }
     DrawRegister();
@@ -672,9 +672,9 @@ void Em204MulueMp::ShootStings(int fire, int arg) {
     }
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-    if (fire != 0 && lbl_8087F610 != 0) {
+    if (fire != 0 && gManager2 != 0) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
-        int num = lbl_8087F610->GetPlayerNum();
+        int num = gManager2->GetPlayerNum();
         for (int i = 0; i < num; i++) {
             MP::PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
             if (player == 0 || player->mValid != 1 || player->mChara == 0) {
@@ -1037,8 +1037,8 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
     mColorType = mulueState->mColorType;
     mCapsuleActive = mulueState->mCapsuleActive;
     mSecondHalfMusic = mulueState->mSecondHalfMusic;
-    if (color != mColorType && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(3);
+    if (color != mColorType && gManager2 != 0) {
+        gManager2->ShowNotice(3);
     }
 }
 

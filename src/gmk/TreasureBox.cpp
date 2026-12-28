@@ -167,10 +167,10 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         break;
     case 1:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
         if (mModel.GetMotion(2) != 0) {
             mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
         } else {

@@ -46,7 +46,7 @@ static inline const LevelEntry* FindLevelEntry(int charaId) {
 }
 
 static inline bool IsMode0Or1() {
-    return lbl_8087F610 != 0 && (lbl_8087F610->mMode540 == 0 || lbl_8087F610->mMode540 == 1);
+    return gManager2 != 0 && (gManager2->mMode540 == 0 || gManager2->mMode540 == 1);
 }
 
 // 0x8012AE50
@@ -240,7 +240,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
         param->mLv = MIN(99, MAX(1, level));
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
-    if (lbl_8087F610 == 0 && mOwner != 0 && mOwner->mType == 2) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == 2) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
             param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
@@ -253,7 +253,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
     if (curve == 0) {
         return;
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         int limit = 60;
         if (mOwner != 0 && mOwner->mType == 2) {
             limit = 120;
@@ -357,7 +357,7 @@ void CharaStatus::SetPlayerSkills() {
     if (param == 0) {
         return;
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         return;
     }
     UpdateLevelSkills(type);
@@ -670,15 +670,15 @@ void CharaStatus::Update() {
             }
             if (attacker != 0 && BattleTask::Order() != 0) {
                 unsigned char old = 0;
-                if (lbl_8087F610 != 0) {
-                    old = lbl_8087F610->mUnk99BC;
+                if (gManager2 != 0) {
+                    old = gManager2->mUnk99BC;
                     if (!old) {
-                        lbl_8087F610->mUnk99BC = 1;
+                        gManager2->mUnk99BC = 1;
                     }
                 }
                 BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetFront());
-                if (lbl_8087F610 != 0) {
-                    lbl_8087F610->mUnk99BC = old;
+                if (gManager2 != 0) {
+                    gManager2->mUnk99BC = old;
                 }
             } else {
                 mHP = 1.0f;
@@ -1351,7 +1351,7 @@ int CharaStatus::fn_80133BD8(int a) const {
         }
     }
     level += (int)mGrowth.mLv;
-    if (lbl_8087F610 == 0 || a != 0) {
+    if (gManager2 == 0 || a != 0) {
         const LevelEntry* entry = FindLevelEntry(mOwner->mCharaId);
         if (entry != 0) {
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
@@ -1361,7 +1361,7 @@ int CharaStatus::fn_80133BD8(int a) const {
             }
         }
     }
-    if (lbl_8087F610 == 0 && mOwner != 0 && mOwner->mType == 2) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == 2) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
             level = MIN(69, MAX(1, level));
         } else {

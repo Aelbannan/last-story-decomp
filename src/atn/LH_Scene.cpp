@@ -31,7 +31,7 @@ void LoadScene::fn_804778DC(const SceneChunk* chunk) {
         camera.SetAspectRate(aspect);
         camera.SetNearClip(GetCurveValue(cameraChunk->mCurves[11], 0.0f));
         camera.SetFarClip(GetCurveValue(cameraChunk->mCurves[12], 0.0f));
-        if (cameraChunk->mUnk14 == 1) {
+        if (cameraChunk->mHasTarget == 1) {
             float targetX = GetCurveValue(cameraChunk->mCurves[3], 0.0f);
             float targetY = GetCurveValue(cameraChunk->mCurves[4], 0.0f);
             float targetZ = GetCurveValue(cameraChunk->mCurves[5], 0.0f);
@@ -45,7 +45,7 @@ void LoadScene::fn_804778DC(const SceneChunk* chunk) {
             camera.mRotation = Vector3(angleX, angleY, angleZ);
             camera.mType = Camera::CAM_TYPE_1;
         }
-        if (cameraChunk->mUnk18 == 1) {
+        if (cameraChunk->mIsPerspective == 1) {
             camera.SetAngleOfView(GetCurveValue(cameraChunk->mCurves[13], 0.0f));
             camera.SetProjection(Camera::CAM_PROJECTION_0);
         } else {

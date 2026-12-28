@@ -310,7 +310,7 @@ void Em308ParmCrab::LoopExecute() {
         line.mEnd = mPosition;
         line.mEnd.y -= 5.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mTransform != 0) {
+        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mTransform != 0) {
             unsigned int attribute = entry.mTransform->mField00;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
@@ -333,11 +333,11 @@ void Em308ParmCrab::Draw() {
     if (mModel.FindMaterial("em202_body") != 0 && mModel.FindMaterial("em202_tail") != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
         if (mStatus.fn_80267B30()) {
-            color = lbl_807C8398;
+            color = gGuardOffColor;
         }
         mBodyColor = Lerp(mBodyColor, color, 0.15f);
-        mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
-        mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
+        mModel.FindMaterial("em202_body")->SetMatColor(atn::ToGXColor(mBodyColor));
+        mModel.FindMaterial("em202_tail")->SetMatColor(atn::ToGXColor(mBodyColor));
     }
     DrawRegister();
 }
@@ -488,7 +488,7 @@ void Em308ParmCrab::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mRange;

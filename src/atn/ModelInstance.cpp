@@ -9,7 +9,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 
-atn::Matrix3x4* lbl_8087EF40;  // 0x8087EF40: 256 matrices, shared by all instances
+atn::Matrix3x4* gSavedNodeMtx;  // 0x8087EF40: 256 matrices, shared by all instances
 
 namespace atn {
 
@@ -24,8 +24,8 @@ ModelInstance::ModelInstance(ModelInstanceEntry* entry)
     mLightMapOffset.y = 0.0f;
     mLightMap = 0;
     mNodeMtx = 0;
-    if (lbl_8087EF40 == 0) {
-        lbl_8087EF40 = new (MEMORY_TAG_6, "", "", 0) Matrix3x4[256];
+    if (gSavedNodeMtx == 0) {
+        gSavedNodeMtx = new (MEMORY_TAG_6, "", "", 0) Matrix3x4[256];
     }
     mFlag.mAll = 0;
     mEntry->AddRef();
@@ -190,12 +190,12 @@ void ModelInstance::SetMatrix(const Matrix3x4& matrix) {
         mSphere.mCenter = mEntry->mModel.mBoundCenter;
         mSphere.mRadius = mEntry->mModel.mBoundRadius;
         mSphere.mCenter.Transform(mtx);
-        mSphere.mRadius *= maxScale * GetModel()->GetUnk0AC();
+        mSphere.mRadius *= maxScale * GetModel()->GetBoundScale();
         if (mEntry->mModel.GetChunk() != 0) {
             mAABB.mMin = mEntry->mModel.GetChunk()->GetMin();
             mAABB.mMax = mEntry->mModel.GetChunk()->GetMax();
             mAABB = mAABB.GetTransformed(mtx);
-            mAABB = mAABB.GetScaled(GetModel()->GetUnk0AC());
+            mAABB = mAABB.GetScaled(GetModel()->GetBoundScale());
         }
     }
 }
@@ -208,7 +208,7 @@ void ModelInstance::OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel) {
 inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
     Matrix3x4* nodeMtx = pModel->mPose.mNodeMtx.GetData();
     for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
-        nodeMtx[i] = lbl_8087EF40[i];
+        nodeMtx[i] = gSavedNodeMtx[i];
     }
 }
 
@@ -224,7 +224,7 @@ void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     }
     Matrix3x4* nodeMtx = &pModel->mPose.mNodeMtx[0];
     for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
-        lbl_8087EF40[i] = nodeMtx[i];
+        gSavedNodeMtx[i] = nodeMtx[i];
         nodeMtx[i] = mNodeMtx != 0 ? mNodeMtx[i] : mtx * nodeMtx[i];
     }
     pModel->CalcDrawMatrices(RenderManager::instance_->mCamera.mViewMtx,

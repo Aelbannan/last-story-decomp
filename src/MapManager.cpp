@@ -62,7 +62,7 @@ void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
         if (map->mUnk0F8 != 0) {
             continue;
         }
-        if (lbl_8087F610 != 0 && map->mType == 0) {
+        if (gManager2 != 0 && map->mType == 0) {
             continue;
         }
         MapPartsArea* area = map->GetCurrentArea();
@@ -99,7 +99,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     } else {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
-            if (map->mType != 6 && map->mUnk0F8 == 0 && (lbl_8087F610 == 0 || map->mType != 0) &&
+            if (map->mType != 6 && map->mUnk0F8 == 0 && (gManager2 == 0 || map->mType != 0) &&
                 map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {

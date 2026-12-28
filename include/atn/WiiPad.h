@@ -75,8 +75,8 @@ public:
     int mMotorTime[CHANNEL_MAX];                   // +0x40AC: frames until the motor stops
     int mUnk40BC;                                  // +0x40BC
     int mConnected[CHANNEL_MAX];                   // +0x40C0
-    int mUnk40D0[CHANNEL_MAX];                     // +0x40D0: a controller is disconnected if it is 0
-    int mUnk40E0[CHANNEL_MAX];                     // +0x40E0: 0 while the home button menu is open
+    int mChannelEnabled[CHANNEL_MAX];              // +0x40D0: a controller is disconnected if it is 0
+    int mRequireFreestyle[CHANNEL_MAX];            // +0x40E0: 0 while the home button menu is open
     int mAutoSleepTime;                            // +0x40F0: minutes
 
 private:

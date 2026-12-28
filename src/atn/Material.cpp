@@ -1005,7 +1005,7 @@ void Material::AddShaderSuffix(char* shader) {
     if (FindTexture(21) != 0) {
         strcat(shader, "_FB");
     }
-    if (lbl_8087EFE0->FindShaderLod(shader) == 0) {
+    if (gShaderManager->FindShaderLod(shader) == 0) {
         char message[256];
         sprintf(message, "WARNING Shader was not found '%s'\n", shader);
         message[255] = 0;

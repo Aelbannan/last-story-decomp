@@ -106,7 +106,7 @@ public:
     // +0x15DC: tail padding or an unused member
 };
 
-// Color of the body while the guard is disabled; the original name is unknown.
-extern const atn::Color lbl_807C8398;
+// Color of the body while the guard is disabled; the name is descriptive.
+extern const atn::Color gGuardOffColor;
 
 #endif  // EM202SPIDERBASE_H

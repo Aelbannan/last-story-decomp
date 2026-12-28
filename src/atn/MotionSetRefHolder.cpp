@@ -19,8 +19,8 @@ void MotionSetRefHolder::Load(const char* name, int inPlace, int temporary, int 
     }
     if (mPtr != 0) {
         mPtr->Load();
-        mPtr->mUnk70 = inPlace;
-        mPtr->mUnk74 = temporary;
+        mPtr->mUseInPlace = inPlace;
+        mPtr->mAutoDelete = temporary;
     } else {
         ErrorMessage::instance_->AddLoadError(name);
     }
@@ -36,8 +36,8 @@ void MotionSetRefHolder::fn_8047043C(const char* name, int inPlace, int temporar
     }
     if (mPtr != 0) {
         mPtr->LoadWait();
-        mPtr->mUnk70 = inPlace;
-        mPtr->mUnk74 = temporary;
+        mPtr->mUseInPlace = inPlace;
+        mPtr->mAutoDelete = temporary;
     } else {
         ErrorMessage::instance_->AddLoadError(name);
     }

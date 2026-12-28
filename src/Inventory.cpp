@@ -288,7 +288,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         Battle::ApplySkillChara(&result, skill, target, target, 0, Battle::gNullFactor, 0, 0);
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 && (skill->mFlags & 0x80000) != 0x80000 &&
-                            (lbl_8087F610 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
+                            (gManager2 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
                             battle->PopupDamage(result, target->GetChantCountPos(), target, target, 0, 0);
                         }
                     }
@@ -362,8 +362,8 @@ int Inventory::SubItem(int id, int num) {
         item.mNum = result - num;
         result = num;
     }
-    if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(id) && item.mNum <= 0) {
-        lbl_8087F578->fn_804A28F8(id);
+    if (gMarketTask != 0 && gMarketTask->fn_804A24C4(id) && item.mNum <= 0) {
+        gMarketTask->fn_804A28F8(id);
     }
     return result;
 }
@@ -504,27 +504,27 @@ atn::Vector4 Inventory::GetIconUv(int cell) const {
 
 int Inventory::GetItemMessage(wchar_t* text, int id, int num, int showName) {
     const db::Item* item = db::GetItem(id);
-    if (item == 0 || text == 0 || lbl_8087F1E4 == 0 || item->mName == 0) {
+    if (item == 0 || text == 0 || gGameTextList == 0 || item->mName == 0) {
         return 0;
     }
     if (db::IsWeaponItemId(item->mId)) {
         if (showName) {
-            atn::swprintf(text, lbl_8087F1E4->GetText(321), item->mName);
+            atn::swprintf(text, gGameTextList->GetText(321), item->mName);
         } else {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                const wchar_t* category = lbl_8087F1E4->GetText(weapon->mKind + 235);
-                atn::swprintf(text, lbl_8087F1E4->GetText(234), category);
+                const wchar_t* category = gGameTextList->GetText(weapon->mKind + 235);
+                atn::swprintf(text, gGameTextList->GetText(234), category);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
-        atn::swprintf(text, lbl_8087F1E4->GetText(321), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(321), item->mName);
     } else if (item->mId == ITEM_MONEY || item->mId == ITEM_MONEY_2) {
-        atn::swprintf(text, lbl_8087F1E4->GetText(323), num);
+        atn::swprintf(text, gGameTextList->GetText(323), num);
     } else if (num == 1) {
-        atn::swprintf(text, lbl_8087F1E4->GetText(321), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(321), item->mName);
     } else {
-        atn::swprintf(text, lbl_8087F1E4->GetText(322), item->mName, num);
+        atn::swprintf(text, gGameTextList->GetText(322), item->mName, num);
     }
     return 1;
 }
@@ -1152,7 +1152,7 @@ void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level
 }
 
 void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float rate) {
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         int first = 0;
         int second = 0;
         CalcReward(first, second, level, num, base, rate);

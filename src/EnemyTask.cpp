@@ -87,7 +87,7 @@ EnemyTask* EnemyTask::GetPrev() {
 }
 
 int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mUnk14A8_01 && lbl_8087F610 == 0) {
+    if (mUnk14A8_01 && gManager2 == 0) {
         bool enable = false;
         int count = 0;
         EnemyTask* last = 0;

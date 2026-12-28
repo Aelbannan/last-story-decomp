@@ -68,7 +68,7 @@ int CompositeIntensityTint::IsLoading() {
 }
 
 void CompositeIntensityTint::Composite() {
-    mUnk008 = 1;
+    mHasStarted = 1;
     if (mComposited == 0) {
         Texture* result = mResult.fn_800D8808();
         result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
@@ -140,7 +140,7 @@ int CompositeIntensityTintMulti::IsLoading() {
 }
 
 void CompositeIntensityTintMulti::Composite() {
-    mUnk008 = 1;
+    mHasStarted = 1;
     if (mComposited == 0) {
         Texture* result = mResult.fn_800D8808();
         result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),

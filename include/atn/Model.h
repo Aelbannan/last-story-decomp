@@ -88,15 +88,15 @@ public:
         return motion != 0 ? motion->GetLastFrame() : 30.0f;
     }
     void PlayMotion(int motionNo, int loop, float speed) {
-        SetUnk34C(1);
-        SetUnk20(0, 1.0f);
+        SetActiveSetNum(1);
+        SetMotionWeight(0, 1.0f);
         SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
         SetMotionSpeed(0, speed);
     }
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
-    void fn_8031F2A4(MotionCallback callback) { mMotionCallback = callback; }  // weak at 0x8031F2A4, name unknown
-    void SetUnk370(const MotionCallback& callback) { mUnk370 = callback; } // inlined in 0x8011D424
+    void SetMotionCallback(MotionCallback callback) { mMotionCallback = callback; }  // weak at 0x8031F2A4, name descriptive
+    void SetMotionBufferCallback(const MotionCallback& callback) { mMotionBufferCallback = callback; }  // inlined in 0x8011D424
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     MotionBuffer* GetMotionBuffers() { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive
@@ -111,10 +111,10 @@ public:
         }
         return GetMotionFrame(set) >= GetMotionEndFrame(set) - GetMotionSpeed(set);
     }
-    void SetUnk34C(int a) { mActiveSetNum = a; }                           // 0x80139F24, the name is unknown
-    int GetUnk34C() const { return mActiveSetNum; }                        // 0x8013C3DC, the name is unknown
-    float GetUnk20(int set) const { return mMotionSets[set].mWeight; }     // 0x8013C3E4, the name is unknown
-    void SetUnk20(int set, float a) { mMotionSets[set].mWeight = a; }      // 0x8013C554, the name is unknown
+    void SetActiveSetNum(int a) { mActiveSetNum = a; }                     // 0x80139F24, name descriptive
+    int GetActiveSetNum() const { return mActiveSetNum; }                  // 0x8013C3DC, name descriptive
+    float GetMotionWeight(int set) const { return mMotionSets[set].mWeight; }  // 0x8013C3E4, name descriptive
+    void SetMotionWeight(int set, float a) { mMotionSets[set].mWeight = a; }  // 0x8013C554, name descriptive
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
     void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }  // 0x80139F3C
     void SetMotionBlend(int set, float blend) { mMotionSets[set].mBlend = blend; }              // 0x80339F5C
@@ -124,11 +124,11 @@ public:
     SimpleArray<Motion> mMotions;                     // +0x224
     MotionSet mMotionSets[6];                         // +0x22C
     int mActiveSetNum;                                // +0x34C: 1, number of leading sets that are updated
-    float GetUnk350() const { return mMotionSpeed; }  // inlined in 0x80140588
+    float GetModelMotionSpeed() const { return mMotionSpeed; }  // inlined in 0x80140588
     float mMotionSpeed;                               // +0x350: 1, multiplies the frame step (0x80098698)
     SimpleArray<MotionDBHandle> mMotionDBHandles;     // +0x354
     MotionCallback mMotionCallback;                   // +0x35C: called by 0x80097E80
-    MotionCallback mUnk370;                           // +0x370: called by 0x800991D0
+    MotionCallback mMotionBufferCallback;             // +0x370: called by 0x800991D0
     // Inlined in 0x80557F88; the name is descriptive.
     const static_vector<PBoneInterface*, 8>& GetPBones() const { return mPBones; }
     static_vector<PBoneInterface*, 8> mPBones;        // +0x384

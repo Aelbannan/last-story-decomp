@@ -5,11 +5,12 @@
 namespace atn {
 
 // One value of a node over the time, sizeof 0xC (element stride in 0x800A0610).
+// Member names without a source in their comment are descriptive.
 struct MotionCurve {
     unsigned short mUnk00;  // +0x00
     unsigned short mType;   // +0x02: 0 constant, 3 linear keys, 4 one value for each frame, others with tangents
     unsigned short mCount;  // +0x04
-    unsigned short mUnk06;  // +0x06: scale of the quantised values
+    unsigned short mScale;  // +0x06: scale of the quantised values
     float* mValues;         // +0x08: only the first one is a float if the values are quantised
 };
 

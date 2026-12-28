@@ -53,16 +53,16 @@ static const char* const sActionName[] = {
 };
 static const char* const sKindName[] = {"[TPC]", "[Enemy]", "[Friend]", "[Player]", "[NPC]", 0};
 
-AIManager* lbl_8087EE68;
+AIManager* gAIManager;
 
 // One bit for each HidePoint that 0x800197A4 has tested.
 static unsigned int sTestedPoints[128];
 
 AIManager* AIManager::SetTask(atn::Task* parent) {
-    if (lbl_8087EE68 == 0) {
-        lbl_8087EE68 = new (MEMORY_TAG_3, "", "", 0) AIManager(parent);
+    if (gAIManager == 0) {
+        gAIManager = new (MEMORY_TAG_3, "", "", 0) AIManager(parent);
     }
-    return lbl_8087EE68;
+    return gAIManager;
 }
 
 AIManager::AIManager(atn::Task* parent)
@@ -98,7 +98,7 @@ AIManager::AIManager(atn::Task* parent)
 }
 
 AIManager::~AIManager() {
-    lbl_8087EE68 = 0;
+    gAIManager = 0;
     DeleteScriptLibrary();
 }
 
@@ -991,15 +991,15 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
     while (target != mUnk48C.end()) {
         if (target->mOwner == chara) {
             if (skill == 0) {
-                if (lbl_8087F9F8 != 0) {
-                    lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
+                if (gTacView != 0) {
+                    gTacView->StartCommandMotion(target->mOwner, 6);
                 }
                 mUnk48C.erase(target);
             } else {
                 const db::Skill* baseSkill = skill->mBaseSkillId > 0 ? db::GetSkill(skill->mBaseSkillId) : 0;
                 if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
-                    if (lbl_8087F9F8 != 0) {
-                        lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
+                    if (gTacView != 0) {
+                        gTacView->StartCommandMotion(target->mOwner, 6);
                     }
                     mUnk48C.erase(target);
                 } else {
@@ -1051,8 +1051,8 @@ void AIManager::UpdateTargets() {
         }
         if (remove) {
             if (target->mOwner != 0) {
-                if (lbl_8087F9F8 != 0) {
-                    lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
+                if (gTacView != 0) {
+                    gTacView->StartCommandMotion(target->mOwner, 6);
                 }
                 mUnk48C.erase(target);
             } else {

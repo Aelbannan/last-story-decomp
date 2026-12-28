@@ -38,8 +38,8 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     if (GameTask::Order()->GetGlobalFlag(0x65) && mCursorPosition.y > 55.0f) {
         mCursorPosition.y = 55.0f;
     }
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(205));
@@ -114,14 +114,14 @@ int ControlWallUp::Execute() {
         }
     }
     if (result != 0 && mSlashNext && mSlashTarget == 0) {
-        if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             mBasePosition.y = mCursorPosition.y = mStartHeight;
         }
         atn::Vector3 start(mBasePosition);
         start.y = mBasePosition.y;
         AdjustGoalPosition(mOwner, start, mCursorPosition);
-        if (lbl_8087F610 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             atn::ColliEntry entry;
             atn::Vector3 top(mCursorPosition);
@@ -193,8 +193,8 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
     if (goal != 0) {
         mReturnPosition = *goal;
     }
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x16C, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     atn::Vector3 direction(mTargetPosition.x - mStartPosition.x, 0.0f, mTargetPosition.z - mStartPosition.z);
@@ -238,7 +238,7 @@ int ControlWallSlash::Execute() {
                 mOwner->mMainArms->mUnk288 = MAX(mOwner->mMainArms->mUnk288 - 1, 0);
             }
         }
-        if (lbl_8087F610 == 0) {
+        if (gManager2 == 0) {
             if (mTimer > 7.0f) {
                 atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
             } else {

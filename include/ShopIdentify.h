@@ -26,7 +26,7 @@ public:
         int mIsIdentified;  // +0x0C, 1 after the player has paid
     };
 
-    static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80588688, name descriptive, creates lbl_8087F9D8
+    static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80588688, name descriptive, creates gShopIdentify
 
     ShopIdentify(atn::Task* parent, int shopNo, int town);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
@@ -68,6 +68,6 @@ private:
     unsigned char mUnk25C34[0x4];   // +0x25C34, unknown
 };
 
-extern ShopIdentify* lbl_8087F9D8;  // the instance, the original name is unknown
+extern ShopIdentify* gShopIdentify;  // the instance, the name is descriptive
 
 #endif  // SHOPIDENTIFY_H

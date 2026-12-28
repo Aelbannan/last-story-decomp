@@ -32,11 +32,11 @@ inline void ResetShutdown::StopGame() {
 }
 
 inline void ResetShutdown::StartFade() {
-    if (lbl_8087F530 != 0 && ErrorManager::instance_ != 0 && !ErrorManager::instance_->IsLoading()) {
-        mUnk18 = atn::FadeColor::fn_8006A250(lbl_8087F530, 20, 0, 0xFF000000);
+    if (gRootTask != 0 && ErrorManager::instance_ != 0 && !ErrorManager::instance_->IsLoading()) {
+        mUnk18 = atn::FadeColor::fn_8006A250(gRootTask, 20, 0, 0xFF000000);
         mUnk18->mHold = 300000;
         mUnk18->mDepth = -1000000.0f;
-        mUnk18->mUnk78 = 1;
+        mUnk18->mDrawOnTop = 1;
         mUnk18->mActive = 1;
         StopGame();
     } else {

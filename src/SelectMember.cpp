@@ -115,7 +115,7 @@ void SelectMember::Draw() {
                 sprintf(name, "cursur_point%d", mCursor);
             }
             atn::D2ARect rect = mSelectBase->GetRect(name);
-            lbl_8087F580->SetCursor(0, 0, &rect, 0);
+            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
         case 3: {
@@ -124,7 +124,7 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
             atn::D2ARect rect = mSelectInfo->GetRect(name);
-            lbl_8087F580->SetCursor(0, 0, &rect, 0);
+            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
         case 4: {
@@ -133,7 +133,7 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
             atn::D2ARect rect = mSelectInfo->GetRect(name);
-            lbl_8087F580->SetCursor(0, 0, &rect, 0);
+            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
     }
@@ -148,12 +148,12 @@ void SelectMember::SetState(int state) {
             if (mPlaceId == 0x13A) {
                 mSelectInfo->GetVars().SetVariableString("check_msg", GetMenuText(0, 9000152));
             } else {
-                mSelectInfo->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(440));
+                mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(440));
             }
             break;
         case 4:
             mInfoCursor = 0;
-            mSelectInfo->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(441));
+            mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(441));
             break;
         case 5:
             MenuSaveTask::SetTask(this);

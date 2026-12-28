@@ -18,17 +18,17 @@
 #include "db/SpText.h"
 #include "gmk/DropItem.h"
 
-MP::Popup* lbl_8087F840;
+MP::Popup* gPopup;
 
 namespace MP {
 
 static const char* const sUnk80887680 = "/data/d2a/ui_item_pop2.d2a";
 
 Popup* Popup::SetTask(atn::Task* parent) {
-    if (lbl_8087F840 == 0) {
-        lbl_8087F840 = new (MEMORY_TAG_1, "", "", 0) Popup(parent);
+    if (gPopup == 0) {
+        gPopup = new (MEMORY_TAG_1, "", "", 0) Popup(parent);
     }
-    return lbl_8087F840;
+    return gPopup;
 }
 
 Popup::Popup(atn::Task* parent) : atn::Task(parent) {
@@ -39,7 +39,7 @@ Popup::Popup(atn::Task* parent) : atn::Task(parent) {
 }
 
 Popup::~Popup() {
-    lbl_8087F840 = 0;
+    gPopup = 0;
 }
 
 bool Popup::Query() {
@@ -53,20 +53,20 @@ bool Popup::Query() {
 }
 
 void Popup::LoopExecute() {
-    if (lbl_8087F610 == 0 || !lbl_8087F610->IsUnkA()) {
+    if (gManager2 == 0 || !gManager2->IsUnkA()) {
         return;
     }
-    if (lbl_8087F610->GetMyPlayerInfo() == 0) {
+    if (gManager2->GetMyPlayerInfo() == 0) {
         return;
     }
-    if (lbl_8087F610->GetMyPlayerInfo()->mChara == 0) {
+    if (gManager2->GetMyPlayerInfo()->mChara == 0) {
         return;
     }
     if (GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {
         return;
     }
 
-    CharaTask* chara = lbl_8087F610->GetMyPlayerInfo()->mChara;
+    CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
     GimmickCommon* gimmick = GimmickManager::instance_ != 0 ? GimmickManager::instance_->GetHead() : 0;
     while (gimmick != 0) {
         if (gimmick->GetKind() == 18 && gimmick->IsActive()) {

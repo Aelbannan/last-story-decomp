@@ -353,8 +353,8 @@ void GraphicsDevice::EndFrame() {
     OSRestoreInterrupts(enabled);
 }
 
-void GraphicsDevice::fn_80071D60(int enable) {
-    mUnkCC = enable;
+void GraphicsDevice::SetSkipOddRetrace(int enable) {
+    mSkipOddRetrace = enable;
 }
 
 void GraphicsDevice::SetProjectionMatrixPerspective(const Matrix4x4& matrix) {
@@ -580,7 +580,7 @@ void GraphicsDevice::OnBreakPoint() {
 
 void GraphicsDevice::OnPreRetrace(unsigned long count) {
     GraphicsDevice* device = instance_;
-    if (device->mUnkCC != 0 && (count & 1)) {
+    if (device->mSkipOddRetrace != 0 && (count & 1)) {
         VIFlush();
         return;
     }
@@ -596,7 +596,7 @@ void GraphicsDevice::OnPreRetrace(unsigned long count) {
 }
 
 void GraphicsDevice::OnPostRetrace(unsigned long count) {
-    if (instance_->mUnkCC != 0 && (count & 1)) {
+    if (instance_->mSkipOddRetrace != 0 && (count & 1)) {
         return;
     }
     if (sPictureWaits && sPictureShown) {

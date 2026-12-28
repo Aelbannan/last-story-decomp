@@ -431,9 +431,9 @@ void NewCampPartsMapSelect::LoopExecute() {
 
     if (mMapSelectState == STATE_NORMAL) {
         if (mZoom == 1) {
-            lbl_8087F580->AddButtonHint(2, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(2, atn::constant::VEC3_ZERO, 0);
         } else {
-            lbl_8087F580->AddButtonHint(1, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(1, atn::constant::VEC3_ZERO, 0);
         }
         mUiCursor->SetTimerStep(1.0f);
         if (mUiCursor->GetTimer() >= 5.0f) {
@@ -783,7 +783,7 @@ inline void NewCampPartsMapSelect::UpdateClose() {
 }
 
 inline void NewCampPartsMapSelect::UpdateConfirm() {
-    if (lbl_8087F580->mQuestionCursor == 0) {
+    if (gMenuCommonTask->mQuestionCursor == 0) {
         PlaySystemSe(1);
         SetState(STATE_LEAVE);
     } else {
@@ -833,7 +833,7 @@ void NewCampPartsMapSelect::ExecutePage() {
                 mCampTask->fn_80530CD4(15);
             } else if (30.0f <= mLeaveFrame) {
                 if (GameTask::instance_ != 0) {
-                    GameTask::instance_->mFadeCapture->SetUnk78(18);
+                    GameTask::instance_->mFadeCapture->SetLayer(18);
                     GameTask::instance_->mFadeCapture->fn_8006A900();
                     mUnkD5 = true;
                 }
@@ -875,18 +875,18 @@ void NewCampPartsMapSelect::SetState(int state) {
             break;
         }
         case STATE_CONFIRM:
-            lbl_8087F580->SetCheckMessage(0, 1);
+            gMenuCommonTask->SetCheckMessage(0, 1);
             break;
         case STATE_LEAVE: {
             mZoom = 2;
             mLeaveFrame = 0.0f;
             if (atn::SoundManager::instance_ != 0) {
-                atn::SoundManager::instance_->mUnk34C8 = 0;
+                atn::SoundManager::instance_->mRefuseSilent = 0;
             }
             atn::SoundHandle sound = PlaySystemSe(7);
             sound.SetVolume(0.0f, 55);
             if (atn::SoundManager::instance_ != 0) {
-                atn::SoundManager::instance_->mUnk34C8 = 1;
+                atn::SoundManager::instance_->mRefuseSilent = 1;
             }
             break;
         }
@@ -964,8 +964,8 @@ void NewCampPartsMapSelect::GoToMap() {
     if (GameTask::instance_->GetCurrentMap()->mType == 1 && place->mMapType == 1) {
         GameTask::instance_->fn_8036FB4C(place->mPointNo);
     } else {
-        if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-            lbl_8087F9F8->Close();
+        if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+            gTacView->Close();
             GameTask::instance_->fn_803743AC();
         }
         GameTask::instance_->ChangeMap(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
@@ -1370,7 +1370,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
             mBoard == sWayRanges[i].mBoard) {
             Unk19D0* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
-                atn::EffectManager::instance_->mDirector.mUnk70 = 1;
+                atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
                 atn::EffectManager::instance_->mDirector.mKind = 6;
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
@@ -1383,7 +1383,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
                     atn::EffectManager::instance_->PlayEfp(mUnk47E8, position, rotation, 1.0f);
                 }
                 atn::EffectManager::instance_->mDirector.mKind = 0;
-                atn::EffectManager::instance_->mDirector.mUnk70 = 0;
+                atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
             }
         }
     }

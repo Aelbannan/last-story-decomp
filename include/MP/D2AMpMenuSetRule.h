@@ -9,7 +9,7 @@ namespace MP {
 class D2AMpMenuSetRule;
 }
 
-extern MP::D2AMpMenuSetRule* lbl_8087F5F0;
+extern MP::D2AMpMenuSetRule* gD2AMpMenuSetRule;
 
 namespace MP {
 
@@ -18,7 +18,7 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenuSetRule : public atn::Task {
 public:
-    static D2AMpMenuSetRule* GetInstance() { return lbl_8087F5F0; }  // 0x804D5FDC, weak
+    static D2AMpMenuSetRule* GetInstance() { return gD2AMpMenuSetRule; }  // 0x804D5FDC, weak
     static D2AMpMenuSetRule* CreateInstance(atn::Task* parent);  // 0x804CD97C, name descriptive
 
     explicit D2AMpMenuSetRule(atn::Task* parent);

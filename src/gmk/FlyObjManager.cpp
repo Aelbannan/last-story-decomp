@@ -48,7 +48,7 @@ void FlyObjManager::Unit::Update() {
 
     mModel.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     matrix.PreMultiply(atn::EulerMatrix(mRotation));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.SetMatrix(matrix);
@@ -63,8 +63,8 @@ void FlyObjManager::Unit::Update() {
 
 void FlyObjManager::Unit::Start() {
     mState = 2;
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0, 1.0f, 1, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     float endFrame = mModel.GetMotionEndFrame(0);
@@ -213,8 +213,8 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
     if (nearest >= 0 && nearest < mUnitNum) {
         Unit& unit = mUnits[nearest];
         unit.mState = 3;
-        unit.mModel.SetUnk34C(1);
-        unit.mModel.SetUnk20(0, 1.0f);
+        unit.mModel.SetActiveSetNum(1);
+        unit.mModel.SetMotionWeight(0, 1.0f);
         unit.mModel.SetMotion(0, 1, 0.0f, 1, 1, 0.1f, 1);
         unit.mModel.SetMotionSpeed(0, 1.0f);
         unit.mFallTimer = 60;
@@ -224,10 +224,10 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
         exp = 0;
         bonus = 0;
         Inventory::CalcReward(exp, bonus, 1, 0, 0, 1.0f);
-        if (lbl_8087F8A8 != 0) {
+        if (gPopupTask != 0) {
             wchar_t text[32];
             swprintf(text, 32, L"%d", exp);
-            lbl_8087F8A8->AddPopup(2, text, unit.mPosition, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            gPopupTask->AddPopup(2, text, unit.mPosition, 0, 0, 1, false, 0, 0, 1, -1, -1);
         }
     }
     return 0;

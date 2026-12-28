@@ -187,7 +187,7 @@ Loader::Loader(Task* parent)
       mLoadingSpeedUpWait(60),
       mBatteryTested(0),
       mBatteryLow(0),
-      mUnk3EF4(1),
+      mLoadingScreenEnabled(1),
       mUnk3EF8(1),
       mUnk3EFC("/"),
       mTestDirectory("/test"),
@@ -276,7 +276,7 @@ void Loader::LoopExecute() {
 
 void Loader::Draw() {
     if (mLoadingTask != 0 && mLoadingTask->IsQueriedTask()) {
-        if (mUnk3EF4 == 0) {
+        if (mLoadingScreenEnabled == 0) {
             HideLoading();
         }
         if (mLoadingScreenTime > 0) {
@@ -328,7 +328,7 @@ void Loader::Draw() {
                 }
             }
             if (!waiting) {
-                if (pack->mUnk74 != 0) {
+                if (pack->mAutoDelete != 0) {
                     it = mPreloadPacks.erase(it);
                     delete pack;
                 } else {
@@ -401,7 +401,7 @@ void Loader::SetNowLoading(int showBattery) {
             mLoadingTask->GetVars().SetVariableFloat("batteryMsg", mBatteryLow != 0 ? 1.0f : 0.0f);
         }
     }
-    if (mUnk3EF4 != 0) {
+    if (mLoadingScreenEnabled != 0) {
         mLoadingScreenTime = 10;
     }
 }

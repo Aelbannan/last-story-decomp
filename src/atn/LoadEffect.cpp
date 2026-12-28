@@ -169,9 +169,9 @@ void ConvertUnits(EffectSub* sub) {
                 keys[k].mValue = math::DegreeToRadian(keys[k].mValue);
             }
         }
-        DegreeToRadian(param->mUnk1F8);
-        DegreeToRadian(param->mUnk228);
-        DegreeToRadian(param->mUnk210);
+        DegreeToRadian(param->mOrbitRotation);
+        DegreeToRadian(param->mOrbitRotationRandom);
+        DegreeToRadian(param->mOrbitRotationAdd);
         for (unsigned int j = CURVE_19; j <= CURVE_19 + 2; j++) {
             const EffectCurve& curve = sub->mCurves[i].mCurves[j];
             EffectCurveKey* keys = curve.mKeys;
@@ -235,12 +235,12 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
                 1.0f == param->mColorScale.g && 1.0f == param->mColorScale.b && 1.0f == param->mColorScale.a) {
                 sub->mFixedFlags[i] |= 0x10;
             }
-            if ((sub->mCurveFlags[i] & 0x40) != 0x40 && 0.0f == param->mUnk1EC && 1.0f == param->mUnk1F0) {
+            if ((sub->mCurveFlags[i] & 0x40) != 0x40 && 0.0f == param->mOrbitRadiusAdd && 1.0f == param->mOrbitRadiusScale) {
                 sub->mFixedFlags[i] |= 0x20;
             }
-            if ((sub->mCurveFlags[i] & 0x80) != 0x80 && 0.0f == param->mUnk210.x && 0.0f == param->mUnk210.y &&
-                0.0f == param->mUnk210.z && 1.0f == param->mUnk21C.x && 1.0f == param->mUnk21C.y &&
-                1.0f == param->mUnk21C.z) {
+            if ((sub->mCurveFlags[i] & 0x80) != 0x80 && 0.0f == param->mOrbitRotationAdd.x && 0.0f == param->mOrbitRotationAdd.y &&
+                0.0f == param->mOrbitRotationAdd.z && 1.0f == param->mOrbitRotationScale.x && 1.0f == param->mOrbitRotationScale.y &&
+                1.0f == param->mOrbitRotationScale.z) {
                 sub->mFixedFlags[i] |= 0x40;
             }
         }

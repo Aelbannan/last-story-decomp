@@ -26,7 +26,7 @@
 // The second source file of CosEditProtector: the pages for colors, effects and parts. The name of the file is
 // descriptive.
 
-static const atn::Vector3 lbl_807C7D28(0.0f, -600.0f, 0.0f);  // its initializer is 0x801D8080; not used in this file
+static const atn::Vector3 sColorPosition(0.0f, -600.0f, 0.0f);  // its initializer is 0x801D8080; not used in this file
 
 inline CosEditProtector::UnkCF8* CosEditProtector::GetCursorIcon() {
     if (mState == 8) {
@@ -184,7 +184,7 @@ void CosEditProtector::fn_801D59A8() {
 void CosEditProtector::fn_801D5AB0() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
-        if (lbl_8087F580->mQuestionCursor == 0) {
+        if (gMenuCommonTask->mQuestionCursor == 0) {
             int playerType = GetEditChara()->mUnk4C;
             CharaTask* chara = GetEditChara()->mUnk48;
             int set;
@@ -202,7 +202,7 @@ void CosEditProtector::fn_801D5AB0() {
         return;
     }
     if (mUnk1B94 != 0) {
-        lbl_8087F580->OpenMessage(lbl_8087F1E4->GetText(443));
+        gMenuCommonTask->OpenMessage(gGameTextList->GetText(443));
         mUnk1B94 = 0;
         return;
     }
@@ -216,7 +216,7 @@ void CosEditProtector::fn_801D5AB0() {
             PlaySystemSe(11);
         } else if (mIsOtherSets == 1) {
             if (mOtherSetCursor < (int)mOtherSets.size()) {
-                lbl_8087F580->SetCheckMessage(4, 1);
+                gMenuCommonTask->SetCheckMessage(4, 1);
                 mUnk1B90 = 1;
                 PlaySystemSe(1);
             } else {
@@ -226,7 +226,7 @@ void CosEditProtector::fn_801D5AB0() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 263));
             PlaySystemSe(11);
         } else {
-            lbl_8087F580->SetCheckMessage(4, 1);
+            gMenuCommonTask->SetCheckMessage(4, 1);
             mUnk1B90 = 1;
             PlaySystemSe(1);
         }
@@ -269,14 +269,14 @@ void CosEditProtector::fn_801D5AB0() {
 void CosEditProtector::fn_801D5F04() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
-        if (lbl_8087F580->mQuestionCursor == 0) {
+        if (gMenuCommonTask->mQuestionCursor == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
             const Inventory::ColorSet& colors = Inventory::instance_->mColors[playerType];
             Inventory::ColorSet& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
-            lbl_8087F580->OpenMessage(lbl_8087F1E4->GetText(280));
+            gMenuCommonTask->OpenMessage(gGameTextList->GetText(280));
             fn_801D6F84();
             PlaySystemSe(12);
         } else {
@@ -293,7 +293,7 @@ void CosEditProtector::fn_801D5F04() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
             PlaySystemSe(11);
         } else {
-            lbl_8087F580->SetCheckMessage(3, 1);
+            gMenuCommonTask->SetCheckMessage(3, 1);
             mUnk1B90 = 1;
             PlaySystemSe(1);
         }

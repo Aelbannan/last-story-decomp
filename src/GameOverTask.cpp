@@ -21,7 +21,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 
-GameOverTask* lbl_8087F440;
+GameOverTask* gGameOverTask;
 
 namespace {
 
@@ -41,10 +41,10 @@ const int sUnk8074DE88[3] = { 4, 1, 2 };
 }  // namespace
 
 GameOverTask* GameOverTask::fn_80376B68(atn::Task* parent, int arg1) {
-    if (parent != 0 && lbl_8087F440 == 0) {
-        lbl_8087F440 = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, arg1);
+    if (parent != 0 && gGameOverTask == 0) {
+        gGameOverTask = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, arg1);
     }
-    return lbl_8087F440;
+    return gGameOverTask;
 }
 
 GameOverTask::GameOverTask(atn::Task* parent, int arg1)
@@ -65,7 +65,7 @@ GameOverTask::GameOverTask(atn::Task* parent, int arg1)
 }
 
 GameOverTask::~GameOverTask() {
-    lbl_8087F440 = 0;
+    gGameOverTask = 0;
 }
 
 bool GameOverTask::Query() {
@@ -86,11 +86,11 @@ bool GameOverTask::Query() {
             mUnk50->SetFlag4();
         }
 
-        atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
+        atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetDamage();
         param.mZoom = -0.55f;
         param.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
         param.mEnabled = 1;
-        atn::RenderConfig::Order()->SetUnk374(param);
+        atn::RenderConfig::Order()->SetDamage(param);
 
         atn::RenderConfig::Order()->SetClearColor(atn::Color(0.6f, 0.6f, 0.6f, 1.0f));
         atn::RenderConfig::Bloom bloom;
@@ -107,7 +107,7 @@ bool GameOverTask::Query() {
 
 void GameOverTask::fn_80377298() {
     mUnk7C.clear();
-    if (GameTask::instance_ != 0 && lbl_8087DCCC != 0) {
+    if (GameTask::instance_ != 0 && gHasCheckPoint != 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
             mUnk6C = 5;
             for (int i = 0; i < (int)(sizeof(sUnk8074DE88) / sizeof(sUnk8074DE88[0])); i++) {
@@ -162,8 +162,8 @@ void GameOverTask::SetState(int state) {
 }
 
 void GameOverTask::LoopExecute() {
-    if (lbl_8087F580 != 0) {
-        lbl_8087F580->mTargets.clear();
+    if (gMenuCommonTask != 0) {
+        gMenuCommonTask->mTargets.clear();
     }
 
     if (mUnk28C != 0) {
@@ -304,23 +304,23 @@ void GameOverTask::LoopExecute() {
             }
         }
         if (loadFailed) {
-            lbl_8087DCCC = 0;
-            lbl_8087F434 = 1;
+            gHasCheckPoint = 0;
+            gIsCheckPointBroken = 1;
             GameLoadTask* load = mUnk64;
             if (load != 0) {
                 load->mUnkD60 = 0;
                 load->mUnkC84 = 0;
             }
             fn_80377298();
-            lbl_8087F580->Show();
-            lbl_8087F580->SetWarningMessage(lbl_8087F1E4->GetText(283));
+            gMenuCommonTask->Show();
+            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
             SetState(4);
             PlaySystemSe(11);
         }
     } else if (mUnk70 == 4) {
-        if (lbl_8087F580->mIsInfo6Open == 0) {
-            lbl_8087F580->HideWithoutCursor();
-            lbl_8087F580->Hide();
+        if (gMenuCommonTask->mIsInfo6Open == 0) {
+            gMenuCommonTask->HideWithoutCursor();
+            gMenuCommonTask->Hide();
             SetState(1);
             PlaySystemSe(1);
         }
@@ -383,9 +383,9 @@ void GameOverTask::LoopExecute() {
     mUnk4C->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
     mUnk4C->GetVars().SetVariableFloat("wRate", rect.mField08);
     mUnk4C->GetVars().SetVariableFloat("hRate", rect.mField0C);
-    if (lbl_8087F580 != 0) {
+    if (gMenuCommonTask != 0) {
         sprintf(varName, "select_text%02d", cursorIndex);
-        lbl_8087F580->MarkText(mUnk48, varName);
+        gMenuCommonTask->MarkText(mUnk48, varName);
     }
 
     if (fadeOut) {

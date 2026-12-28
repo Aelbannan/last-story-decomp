@@ -183,7 +183,7 @@ void NewCampPartsTop::Draw() {
             mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
         } else {
             mCampInfo3->GetVars().SetVariableFloat("enableLoad", mEnableLoad != 0 ? 1.0f : 0.5f);
-            if (lbl_8087DCCC != 0) {
+            if (gHasCheckPoint != 0) {
                 mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
             } else {
                 mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
@@ -193,7 +193,7 @@ void NewCampPartsTop::Draw() {
     if (mState == 1) {
         char textName[0x40];
         sprintf(textName, "lw_list_text_select%02d", mInfoCursor);
-        lbl_8087F580->SetTextCursor(mCampInfo3, textName, 0);
+        gMenuCommonTask->SetTextCursor(mCampInfo3, textName, 0);
     }
 }
 
@@ -256,8 +256,8 @@ void NewCampPartsTop::ExecutePage() {
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
-                    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-                        lbl_8087F9F8->Close();
+                    if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+                        gTacView->Close();
                         GameTask::instance_->fn_803743AC();
                     }
                     if (GameBgm::instance_ != 0) {
@@ -321,19 +321,19 @@ void NewCampPartsTop::ExecutePage() {
             fade->mDepth = -100000.0f;
             fade->mActive = 1;
         } else if (isError != 0) {
-            lbl_8087DCCC = 0;
-            lbl_8087F434 = 1;
+            gHasCheckPoint = 0;
+            gIsCheckPointBroken = 1;
             GameLoadTask* load = mLoadTask;
             if (load != 0) {
                 load->mUnkD60 = 0;
                 load->mUnkC84 = 0;
             }
-            lbl_8087F580->SetWarningMessage(lbl_8087F1E4->GetText(283));
+            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
             mState = 6;
             PlaySystemSe(11);
         }
     } else if (mState == 2) {
-        if (lbl_8087F580->mQuestionCursor == 0) {
+        if (gMenuCommonTask->mQuestionCursor == 0) {
             if (table[mInfoCursor] == 0) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mUnkD60 == 0) {
@@ -376,8 +376,8 @@ void NewCampPartsTop::ExecutePage() {
                         PlaySystemSe(11);
                         return;
                     }
-                    if (lbl_8087DCCC != 0) {
-                        lbl_8087F580->SetCheckMessage(2, 0);
+                    if (gHasCheckPoint != 0) {
+                        gMenuCommonTask->SetCheckMessage(2, 0);
                         mState = 2;
                     } else {
                         PlaySystemSe(11);
@@ -395,11 +395,11 @@ void NewCampPartsTop::ExecutePage() {
                     }
                     break;
                 case 2:
-                    lbl_8087F580->SetCheckMessage(1, 0);
+                    gMenuCommonTask->SetCheckMessage(1, 0);
                     mState = 2;
                     break;
                 case 3:
-                    lbl_8087F580->SetCheckMessage(10, 0);
+                    gMenuCommonTask->SetCheckMessage(10, 0);
                     mState = 2;
                     break;
             }
@@ -409,7 +409,7 @@ void NewCampPartsTop::ExecutePage() {
             PlaySystemSe(2);
         }
     } else if (mState == 6) {
-        if (lbl_8087F580->mIsInfo6Open == 0) {
+        if (gMenuCommonTask->mIsInfo6Open == 0) {
             mState = 1;
             PlaySystemSe(1);
         }
@@ -454,7 +454,7 @@ void NewCampPartsTop::ExecutePage() {
                 case 7:
                     mState = 1;
                     mInfoCursor = 2;
-                    mEnableLoad = lbl_8087DCC8;
+                    mEnableLoad = gHasSaveData;
                     if (mEnableLoad != 0) {
                         mInfoCursor = 1;
                     }

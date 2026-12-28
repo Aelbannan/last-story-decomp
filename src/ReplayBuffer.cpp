@@ -72,7 +72,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
     } else {
         model->SetNodeCallback(0);
     }
-    model->fn_8031F2A4(0);
+    model->SetMotionCallback(0);
     model->SetMatrix(matrix);
     for (int i = 0; i < num; i++) {
         const ReplayMotion& motion = motions[i];
@@ -100,7 +100,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
         atn::MotionBuffer& reference = buffer[model->GetNodeNoByName("reference", 0)];
-        reference.mUnk00 = chara->mUnk86;
+        reference.mFlags = chara->mUnk86;
         reference.mTranslation = chara->mReference;
     }
     model->CalcMatrixStack(0);
@@ -109,7 +109,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
         model->mMotionSets[i].mBlendSpeed = ByteToFloat(motions[i].mBlendSpeed);
     }
     model->SetNodeCallback(nodeCallback);
-    model->fn_8031F2A4(motionCallback);
+    model->SetMotionCallback(motionCallback);
 }
 
 // Sets the pose of a character of a PlayersFrameBuffer or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the
@@ -167,7 +167,7 @@ void PlayersFrameBuffer::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inv
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
-        entry.mUnk86 = reference.mUnk00;
+        entry.mUnk86 = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
@@ -277,7 +277,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
-        entry.mUnk86 = reference.mUnk00;
+        entry.mUnk86 = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;

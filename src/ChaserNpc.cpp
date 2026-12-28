@@ -149,7 +149,7 @@ void ChaserNpc::UpdateRun() {
     }
     mUnk14C8++;
     if (distance > config->mChaseNpc.mRunToWalkDistance &&
-        lbl_8087EE98->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
+        gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
                                      0)) {
         if (++mUnk14CC > config->mChaseNpc.mRunToWalkFrames) {
             SetState(2);
@@ -336,7 +336,7 @@ bool ChaserNpc::CheckPlayer() {
         front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliEntry entry;
-            result = !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
+            result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
             if (Config::instance_->mChaseNpc.mDrawDebugInfo != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);

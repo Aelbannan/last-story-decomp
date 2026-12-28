@@ -262,25 +262,25 @@ void Loader::LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int 
     int compressedSize = pack->GetEntry(index)->mCompressedSize;
     unsigned int bufferSize = ROUND_UP(size + 1, 32);
     char* buffer = 0;
-    if (pack->mUnk70 == 0) {
+    if (pack->mUseInPlace == 0) {
         buffer = (char*)MemoryManager::Instance()->AllocFromMem2(bufferSize, 0x20, MEMORY_TAG_2, "", "", 0, 0);
     }
     const char* data = pack->GetData(index);
     if (compressedSize != 0) {
         CXUncompressAny(data, buffer);
         DCFlushRangeNoSync(buffer, bufferSize);
-    } else if (pack->mUnk70 == 0) {
+    } else if (pack->mUseInPlace == 0) {
         memcpy(buffer, data, size);
     } else {
         buffer = (char*)data;
     }
-    if (pack->mUnk70 == 0) {
+    if (pack->mUseInPlace == 0) {
         buffer[size] = 0;
     }
     core->mBuffer = buffer;
     core->mBufferSize = size;
     core->SetState(2);
-    if (pack->mUnk70 != 0) {
+    if (pack->mUseInPlace != 0) {
         core->mPack = pack;
     }
 }

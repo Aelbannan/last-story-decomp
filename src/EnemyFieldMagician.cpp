@@ -198,7 +198,7 @@ void EnemyFieldMagician::LoopExecute() {
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     mModel.mActiveSetNum = 1;
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetUnk20(0, 1.0f);
+                    mModel.SetMotionWeight(0, 1.0f);
                     atn::eff::nbEffGroup(&mBs007aEfp, 0);
                     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                                   atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
@@ -207,7 +207,7 @@ void EnemyFieldMagician::LoopExecute() {
                     mActionMode = 6;
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
                     mModel.mActiveSetNum = 1;
-                    mModel.SetUnk20(0, 1.0f);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mFieldActive = 0;
                 }
@@ -260,7 +260,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
         mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
         mModel.mActiveSetNum = 1;
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetUnk20(0, 1.0f);
+        mModel.SetMotionWeight(0, 1.0f);
     }
 }
 
@@ -269,7 +269,7 @@ void EnemyFieldMagician::AppearAtNextPoint() {
     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
     mModel.mActiveSetNum = 1;
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetMotionWeight(0, 1.0f);
     if (mWarpPoints.empty()) {
         mPosition = mSetPoint->mPosition;
         mRotation.y = mSetPoint->mRotationY;
@@ -307,7 +307,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             atn::ColliSegment segment;
             segment.mStart = start;
             segment.mEnd = end;
-            atn::ColliEntry* entries = lbl_8087EE98->GetEntries();
+            atn::ColliEntry* entries = gColliList->GetEntries();
             if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
                 if (attacker->mCtrlMode == 6) {
@@ -341,9 +341,9 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                     atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 1);
                     PlayFieldEfp(1);
                     if (atn::SoundManager::instance_ != 0) {
-                        atn::SoundManager::instance_->mUnk34D8 = this;
+                        atn::SoundManager::instance_->mNextOwner = this;
                         atn::SE::Play(sFieldSounds[1], mPosition, 1.0f, 0, -1);
-                        atn::SoundManager::instance_->mUnk34D8 = 0;
+                        atn::SoundManager::instance_->mNextOwner = 0;
                     }
                     StartLocalFlag(mFieldWeakLocalFlag);
                 }

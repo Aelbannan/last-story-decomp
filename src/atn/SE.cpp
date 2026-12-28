@@ -10,7 +10,7 @@ namespace SE {
 
 int LoadBank(const char* name) {
     if (AudioDevice::instance_->HasGroup(name) && SoundManager::instance_ != 0 &&
-        SoundManager::instance_->mUnk34B8 != 0) {
+        SoundManager::instance_->mLoadBankEnabled != 0) {
         return AudioDevice::instance_->LoadBank(name);
     }
     return 0;
@@ -67,7 +67,7 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
         if (core == 0) {
             return handle;
         }
-        core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
+        core->mPlayerParam = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
         core->StartSound(sound);
         core->SetVolume(volume, 0);
@@ -97,7 +97,7 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         if (core == 0) {
             return handle;
         }
-        core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
+        core->mPlayerParam = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
         if (SoundManager::instance_->m3DSoundEnabled != 0) {
             core->StartSound(name, position);

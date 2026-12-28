@@ -58,6 +58,6 @@ private:
     atn::MindowsScopePtr mMindows;                // +0xAC, debug menu "Library"
 };
 
-extern LibraryTask* lbl_8087F508;  // the instance, the original name is unknown
+extern LibraryTask* gLibraryTask;  // the instance, the name is descriptive
 
 #endif  // LIBRARYTASK_H

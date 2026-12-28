@@ -331,9 +331,9 @@ _RECORD_VOID_POINTERS = {
     # atn::Task (0x803A47A4), but the slot of an item has neither a virtual table nor a base class and passes its own
     # address (0x8044E7E4, 0x8044EC2C, 0x8044ED2C).
     "include/atn/SoundManager.h": re.compile(
-        r"^\s*(?:const void\* mUnk34D8;|void StopOwner\(const void\* owner, int fadeFrames\);)"
+        r"^\s*(?:const void\* mNextOwner;|void StopOwner\(const void\* owner, int fadeFrames\);)"
     ),
-    "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
+    "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mOwner;"),
     "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::StopOwner\(const void\* owner, int fadeFrames\) \{"),
     # Callbacks of the DWC library, whose types end with void* param (the DWC...Callback types in dwc/dwc.h). The manager
     # passes these functions to the library (0x80509F4C, 0x8050AB5C, 0x8050B228, 0x8050CFCC).
@@ -429,7 +429,7 @@ _RECORD_VOID_POINTERS = {
         r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
         r"|FrameCallback\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
         r"|void fn_80(?:479EA0|47A158)\(FrameCallback::Function function, void\* arg\) \{"
-        r"|void fn_8049103C\(SceneCallback callback, void\* arg\) \{|void\* mUnk314;)"
+        r"|void fn_8049103C\(SceneCallback callback, void\* arg\) \{|void\* mSceneCallbackParam;)"
     ),
     "src/atn/RenderManager.cpp": re.compile(
         r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"

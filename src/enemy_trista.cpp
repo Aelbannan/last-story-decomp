@@ -502,7 +502,7 @@ bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
     start.y += 4.0f;
     end.y += 4.0f;
     atn::ColliEntry entry;
-    atn::ColliList* list = lbl_8087EE98;
+    atn::ColliList* list = gColliList;
     if (!list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mBackStepPosition = end;
         mBackStepPosition.y -= 4.0f;

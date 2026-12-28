@@ -8,7 +8,7 @@ namespace MP {
 class D2ACommonDialog;
 }
 
-extern MP::D2ACommonDialog* lbl_8087F588;
+extern MP::D2ACommonDialog* gD2ACommonDialog;
 
 namespace MP {
 
@@ -17,8 +17,8 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2ACommonDialog : public atn::Task {
 public:
-    static D2ACommonDialog* GetInstance() { return lbl_8087F588; }  // 0x804D16E0, weak
-    static D2ACommonDialog* CreateInstance(atn::Task* parent);  // 0x804AC430, name descriptive, creates lbl_8087F588
+    static D2ACommonDialog* GetInstance() { return gD2ACommonDialog; }  // 0x804D16E0, weak
+    static D2ACommonDialog* CreateInstance(atn::Task* parent);  // 0x804AC430, name descriptive, creates gD2ACommonDialog
 
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
     virtual ~D2ACommonDialog();                   // 0x804AC588

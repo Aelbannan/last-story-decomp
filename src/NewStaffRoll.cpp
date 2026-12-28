@@ -172,10 +172,10 @@ void NewStaffRoll::Draw() {
                         x = screenW * 0.5f + 20.0f;
                         break;
                 }
-                atn::DrawHelper::instance_->mUnkA0 = 0x13;
+                atn::DrawHelper::instance_->mLayer = 0x13;
                 atn::DrawHelper::instance_->DrawD2UVWholeMask(x, y, -1.05f, texW, texH, 0.0f, 0.0f, 1.0f, 1.0f,
                                                               0xFFFFFFFF, 0, &mUnk7C);
-                atn::DrawHelper::instance_->mUnkA0 = 0x12;
+                atn::DrawHelper::instance_->mLayer = 0x12;
             } else {
                 float textW =
                     atn::Font::instance_->GetFontSizeUnicode(item.mFontSize, item.mText.c_str(), true, 1, 0.0f);
@@ -197,23 +197,23 @@ void NewStaffRoll::Draw() {
                         x = screenW * 0.5f + 20.0f;
                         break;
                 }
-                atn::DrawHelper::instance_->mUnkA0 = 0x13;
+                atn::DrawHelper::instance_->mLayer = 0x13;
                 atn::DrawHelper::instance_->DrawFontU(x + 1.0f, y + 1.0f, -1.05f, item.mFontSize, item.mFontSize,
                                                       item.mText.c_str(), 0xFF000000, true, 1, 0.0f, false, 0, 0.0f,
                                                       0.0f, 0xFF000000);
                 atn::DrawHelper::instance_->DrawFontU(x, y, -1.05f, item.mFontSize, item.mFontSize, item.mText.c_str(),
                                                       0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-                atn::DrawHelper::instance_->mUnkA0 = 0x12;
+                atn::DrawHelper::instance_->mLayer = 0x12;
             }
         }
     }
     if (mUnk60 > 300.0f) {
         float rate = MIN(MAX((mUnk60 - 300.0f) / 90.0f, 0.0f), 1.0f);
         unsigned int alpha = (unsigned int)(rate * 255.0f) << 24;
-        atn::DrawHelper::instance_->mUnkA0 = 0x13;
+        atn::DrawHelper::instance_->mLayer = 0x13;
         atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, -3.0f, (float)atn::GraphicsDevice::instance_->mWidth,
                                                (float)atn::GraphicsDevice::instance_->mHeight, alpha);
-        atn::DrawHelper::instance_->mUnkA0 = 0x12;
+        atn::DrawHelper::instance_->mLayer = 0x12;
     }
 }
 

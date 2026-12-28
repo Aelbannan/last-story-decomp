@@ -88,7 +88,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
 }
 
 int Manager::Shutdown() {
-    lbl_8087F628->mThread.StartCommand(7, 0);
+    gNetManager->mThread.StartCommand(7, 0);
     if (mIsLan == 1 && mLanPlayerNum != 1) {
         fn_806A8DB0();
     }
@@ -156,13 +156,13 @@ int Manager::Update() {
         case STATE_INITIALIZE:
             return 1;
         case STATE_REGISTER:
-            lbl_8087F628->mLanStarted = 0;
-            lbl_8087F628->mThread.StartCommand(2, 0);
+            gNetManager->mLanStarted = 0;
+            gNetManager->mThread.StartCommand(2, 0);
             mState = STATE_REGISTER2;
             break;
         case STATE_REGISTER2:
-            if (lbl_8087F628->mThread.mIdle == 1) {
-                if (lbl_8087F628->mThread.mResult != 0) {
+            if (gNetManager->mThread.mIdle == 1) {
+                if (gNetManager->mThread.mResult != 0) {
                     if (mState == STATE_REGISTER2) {
                         mState = STATE_REGISTERING;
                     }
@@ -183,7 +183,7 @@ int Manager::Update() {
             }
             break;
         case STATE_UNREGISTER:
-            lbl_8087F628->mThread.StartCommand(7, 0);
+            gNetManager->mThread.StartCommand(7, 0);
             mState = STATE_INITIALIZE;
             return 1;
         default:
@@ -191,10 +191,10 @@ int Manager::Update() {
     }
 
     if (mIsLan == 0) {
-        if (lbl_8087F628->mThread.mIdle == 1) {
+        if (gNetManager->mThread.mIdle == 1) {
             DWC_ProcessFriendsMatch();
         }
-    } else if (mLanPlayerNum > 1 && lbl_8087F628->mLanStarted == 1) {
+    } else if (mLanPlayerNum > 1 && gNetManager->mLanStarted == 1) {
         fn_806A8290();
     }
 
@@ -217,16 +217,16 @@ int Manager::Update() {
                 }
             } else {
                 OnConnect(0, 0, 0, 0, 0, 0);
-                lbl_8087F628->mFriendsMatchStarted = 1;
-                lbl_8087F628->mLoginDone = 1;
-                lbl_8087F628->mJoinStarted = 1;
-                lbl_8087F628->mJoined = 1;
-                lbl_8087F628->mUnk01F8_2 = 1;
-                lbl_8087F628->mUnk01F8_3 = 1;
+                gNetManager->mFriendsMatchStarted = 1;
+                gNetManager->mLoginDone = 1;
+                gNetManager->mJoinStarted = 1;
+                gNetManager->mJoined = 1;
+                gNetManager->mUnk01F8_2 = 1;
+                gNetManager->mUnk01F8_3 = 1;
             }
             break;
         case STATE_JOINING:
-            if (lbl_8087F628->mConnectStarted == 0) {
+            if (gNetManager->mConnectStarted == 0) {
                 AddError(18, 0);
                 mState = STATE_ERROR;
             }
@@ -302,8 +302,8 @@ int Manager::fn_80509B24(s64 value) {
 inline int Manager::Open(int send) {
     if (mJoined == 1) {
         if (send) {
-            lbl_8087F62C->AddMessage(-1, 20, 0, 1);
-            lbl_8087F62C->Flush(-1, 1);
+            gPacketPack->AddMessage(-1, 20, 0, 1);
+            gPacketPack->Flush(-1, 1);
         }
         if (mSuspendMatchReady == 0) {
             return 0;
@@ -315,8 +315,8 @@ inline int Manager::Open(int send) {
         mSuspendMatchReady = 0;
         if (mIsLan == 0) {
             int result = DWC_RequestSuspendMatchAsync(0, OnSuspendMatch, 0);
-            lbl_8087F628->mSuspendMatchReady = 1;
-            lbl_8087F628->mMatchSuspended = 0;
+            gNetManager->mSuspendMatchReady = 1;
+            gNetManager->mMatchSuspended = 0;
             if (result == 0) {
                 mSuspendMatchReady = 1;
             }
@@ -333,8 +333,8 @@ inline int Manager::Close(int send) {
     }
     if (mJoined == 1) {
         if (send) {
-            lbl_8087F62C->AddMessage(-1, 19, 0, 1);
-            lbl_8087F62C->Flush(-1, 1);
+            gPacketPack->AddMessage(-1, 19, 0, 1);
+            gPacketPack->Flush(-1, 1);
         }
         if (mSuspendMatchReady == 0) {
             return 0;
@@ -363,8 +363,8 @@ int Manager::StartGame(s64 value) {
     mUnk00D0 = value;
     Close(1);
     if (mJoined == 1) {
-        lbl_8087F62C->AddMessage(-1, 8, 0, 1);
-        lbl_8087F62C->Flush(-1, 1);
+        gPacketPack->AddMessage(-1, 8, 0, 1);
+        gPacketPack->Flush(-1, 1);
         mState = STATE_PLAY;
     }
     return 1;
@@ -439,26 +439,26 @@ int Manager::fn_80509F4C() {
         if (!DWC_LoginAsync(name, 0, fn_8050AAE4, 0)) {
             return 0;
         }
-        lbl_8087F628->mFriendsMatchStarted = 1;
-        lbl_8087F628->mLoginDone = 0;
+        gNetManager->mFriendsMatchStarted = 1;
+        gNetManager->mLoginDone = 0;
     } else {
         if (mLanPlayerNum != 1) {
             fn_806A8270(fn_8050AAD4);
             fn_806A8280(fn_8050AA90);
         }
         if (mLanPlayerNum == 1) {
-            lbl_8087F628->mOffline = 1;
+            gNetManager->mOffline = 1;
             OnConnect(0, 0, 0, 0, 0, 0);
         } else {
             fn_806A8D90(mLanPlayerNum, fn_8050B65C);
         }
-        lbl_8087F628->mFriendsMatchStarted = 1;
-        lbl_8087F628->mLoginDone = 1;
-        lbl_8087F628->mJoinStarted = 1;
-        lbl_8087F628->mJoined = 1;
-        lbl_8087F628->mUnk01F8_2 = 1;
-        lbl_8087F628->mUnk01F8_3 = 1;
-        lbl_8087F628->mLanStarted = 1;
+        gNetManager->mFriendsMatchStarted = 1;
+        gNetManager->mLoginDone = 1;
+        gNetManager->mJoinStarted = 1;
+        gNetManager->mJoined = 1;
+        gNetManager->mUnk01F8_2 = 1;
+        gNetManager->mUnk01F8_3 = 1;
+        gNetManager->mLanStarted = 1;
     }
     return 1;
 }
@@ -468,7 +468,7 @@ int Manager::SearchSession() {
     memset(mFilter, 0, sizeof(mFilter));
     mMatchingType = 0;
     mAcceptNum = 0;
-    DWC_AddMatchKeyInt(0, MP::ManagerMP::GetVersionKey(), &lbl_8087E160);
+    DWC_AddMatchKeyInt(0, MP::ManagerMP::GetVersionKey(), &gMatchVersion);
     ResetFilter();
     for (int i = 0; i < 8; i++) {
         SessionKey& condition = mSearchKeys[i];
@@ -493,23 +493,23 @@ int Manager::SearchSession() {
         }
     }
 
-    lbl_8087F628->mConnectStarted = 1;
+    gNetManager->mConnectStarted = 1;
     int started = 0;
     if (mConnectType == 0) {
-        if (lbl_8087F628->mIsLan == 0) {
-            lbl_8087F628->mJoined = 0;
-            started = lbl_8087F628->mThread.StartCommand(5, 0);
+        if (gNetManager->mIsLan == 0) {
+            gNetManager->mJoined = 0;
+            started = gNetManager->mThread.StartCommand(5, 0);
         }
     } else {
-        lbl_8087F628->mJoined = 0;
-        started = lbl_8087F628->mThread.StartCommand(6, 0);
+        gNetManager->mJoined = 0;
+        started = gNetManager->mThread.StartCommand(6, 0);
     }
     if (!started) {
         return 0;
     }
-    lbl_8087F628->mJoinStarted = 1;
-    lbl_8087F628->mJoined = 0;
-    lbl_8087F628->mOffline = 0;
+    gNetManager->mJoinStarted = 1;
+    gNetManager->mJoined = 0;
+    gNetManager->mOffline = 0;
     return 1;
 }
 
@@ -541,8 +541,8 @@ int Manager::fn_8050A638(int closed) {
     if (mIsLan == 0) {
         int result = DWC_RequestSuspendMatchAsync(closed, OnSuspendMatch, 0);
         if (closed == 0) {
-            lbl_8087F628->mSuspendMatchReady = 1;
-            lbl_8087F628->mMatchSuspended = 0;
+            gNetManager->mSuspendMatchReady = 1;
+            gNetManager->mMatchSuspended = 0;
         }
         if (result == 0) {
             mSuspendMatchReady = 1;
@@ -553,47 +553,47 @@ int Manager::fn_8050A638(int closed) {
 }
 
 void Manager::fn_8050A730(unsigned int index, const Player* player) {
-    if (index >= lbl_8087F628->mPlayers.size()) {
+    if (index >= gNetManager->mPlayers.size()) {
         return;
     }
     if (player->mId != index) {
         return;
     }
-    if (lbl_8087F628->mPlayers[index].mConnected == 0 && player->mConnected != 0 && lbl_8087F628->mUnk000C == 1) {
+    if (gNetManager->mPlayers[index].mConnected == 0 && player->mConnected != 0 && gNetManager->mUnk000C == 1) {
         return;
     }
-    int old = lbl_8087F628->mPlayers[index].mLatency;
-    lbl_8087F628->mPlayers[index] = *player;
-    lbl_8087F628->mPlayers[index].mLatency = old;
+    int old = gNetManager->mPlayers[index].mLatency;
+    gNetManager->mPlayers[index] = *player;
+    gNetManager->mPlayers[index].mLatency = old;
 }
 
 void Manager::fn_8050A7F8(unsigned int index, const unsigned char* data) {
-    lbl_8087F628->Close(0);
+    gNetManager->Close(0);
 }
 
 void Manager::fn_8050A8A8(unsigned int index, const unsigned char* data) {
-    lbl_8087F628->Open(0);
+    gNetManager->Open(0);
 }
 
 void Manager::fn_8050A964(unsigned int index, const unsigned char* data) {
-    if (lbl_8087F628->mJoined == 1) {
-        lbl_8087F628->mState = STATE_PLAY;
+    if (gNetManager->mJoined == 1) {
+        gNetManager->mState = STATE_PLAY;
     }
 }
 
 void Manager::fn_8050A984(unsigned int index, const unsigned char* data) {
-    lbl_8087F628->mState = STATE_JOINED;
+    gNetManager->mState = STATE_JOINED;
 }
 
 void Manager::fn_8050A994(unsigned int index, const unsigned char* data) {
     unsigned char id = *data;
-    if (index < lbl_8087F628->mPlayers.size() && lbl_8087F628->GetMyId() == lbl_8087F628->GetHostId()) {
+    if (index < gNetManager->mPlayers.size() && gNetManager->GetMyId() == gNetManager->GetHostId()) {
         DWC_CloseConnectionHard(id);
     }
 }
 
 void Manager::fn_8050AA70(int size, u8 id, void* param) {
-    lbl_8087F628->mProfiler.AddSent(size);
+    gNetManager->mProfiler.AddSent(size);
 }
 
 void Manager::fn_8050AA90(int size, int id) {
@@ -601,9 +601,9 @@ void Manager::fn_8050AA90(int size, int id) {
 }
 
 void Manager::fn_8050AA9C(u8 id, u8* data, int size, void* param) {
-    lbl_8087F628->mProfiler.AddReceived(size);
-    if (lbl_8087F628->mCallbacks.mReceive != 0) {
-        lbl_8087F628->mCallbacks.mReceive(id, data, size);
+    gNetManager->mProfiler.AddReceived(size);
+    if (gNetManager->mCallbacks.mReceive != 0) {
+        gNetManager->mCallbacks.mReceive(id, data, size);
     }
 }
 
@@ -616,44 +616,44 @@ void Manager::fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int ind
 void Manager::fn_8050AAE4(int error, int profile, void* param) {
     sLoginResult.mError = error;
     sLoginResult.mProfile = profile;
-    lbl_8087F628->mThread.StartCommand(3, &sLoginResult);
+    gNetManager->mThread.StartCommand(3, &sLoginResult);
 }
 
 void Manager::fn_8050AB5C(int error, int profile) {
-    if (lbl_8087F628->mState != STATE_REGISTERING) {
+    if (gNetManager->mState != STATE_REGISTERING) {
         return;
     }
     if (error == 0) {
         if (DWC_GetIngamesnCheckResult() == DWC_INGAMESN_INVALID) {
-            lbl_8087F628->AddError(7, 0);
-            lbl_8087F628->mState = STATE_ERROR;
+            gNetManager->AddError(7, 0);
+            gNetManager->mState = STATE_ERROR;
             return;
         }
-        lbl_8087F628->mLoginDone = 1;
+        gNetManager->mLoginDone = 1;
         DWC_SetBuddyFriendCallback(OnSetFriend, 0);
-        if (lbl_8087F628->mState == STATE_REGISTERING) {
-            lbl_8087F628->mUnk01F8_3 = 1;
+        if (gNetManager->mState == STATE_REGISTERING) {
+            gNetManager->mUnk01F8_3 = 1;
             if (!DWC_UpdateServersAsync(0, OnUpdateServers, 0, OnFriendStatus, 0, OnDeleteFriend, 0)) {
-                lbl_8087F628->AddError(10, 0);
-                lbl_8087F628->mState = STATE_ERROR;
+                gNetManager->AddError(10, 0);
+                gNetManager->mState = STATE_ERROR;
             } else {
-                lbl_8087F628->mUserData.SendName();
-                lbl_8087F628->mUpdateServersStarted = 1;
-                lbl_8087F628->mUpdateServersDone = 0;
+                gNetManager->mUserData.SendName();
+                gNetManager->mUpdateServersStarted = 1;
+                gNetManager->mUpdateServersDone = 0;
             }
         }
-        lbl_8087F628->mProfile = profile;
-        lbl_8087F628->mUnk01F8_2 = 1;
-        lbl_8087F628->mUnk01F8_3 = 0;
+        gNetManager->mProfile = profile;
+        gNetManager->mUnk01F8_2 = 1;
+        gNetManager->mUnk01F8_3 = 0;
     } else {
-        lbl_8087F628->mState = STATE_ERROR;
+        gNetManager->mState = STATE_ERROR;
     }
 }
 
 inline void Manager::SaveFriends() {
-    if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-        lbl_8087F628->mUserData.UpdateCheckSum();
-        lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mUserData, 0x9F0);
+    if (gNetManager->mCallbacks.mSaveFriends != 0) {
+        gNetManager->mUserData.UpdateCheckSum();
+        gNetManager->mCallbacks.mSaveFriends(&gNetManager->mUserData, 0x9F0);
     }
 }
 
@@ -670,33 +670,33 @@ void Manager::OnUpdateServers(int error, BOOL changed, void* param) {
         if (changed != 0) {
             SaveFriends();
         }
-        if (lbl_8087F628->mState == STATE_REGISTERING) {
-            lbl_8087F628->mUpdateServersDone = 1;
-            lbl_8087F628->mUserData.CreateFriendKey();
-            if (lbl_8087F628->mUserData.IsDirty()) {
-                if (DWC_CheckDirtyFlag(&lbl_8087F628->mUserData.mUserData)) {
-                    DWC_ClearDirtyFlag(&lbl_8087F628->mUserData.mUserData);
+        if (gNetManager->mState == STATE_REGISTERING) {
+            gNetManager->mUpdateServersDone = 1;
+            gNetManager->mUserData.CreateFriendKey();
+            if (gNetManager->mUserData.IsDirty()) {
+                if (DWC_CheckDirtyFlag(&gNetManager->mUserData.mUserData)) {
+                    DWC_ClearDirtyFlag(&gNetManager->mUserData.mUserData);
                 }
                 SaveFriends();
-                lbl_8087F628->mState = STATE_UNK_7;
+                gNetManager->mState = STATE_UNK_7;
             } else {
-                lbl_8087F628->mState = STATE_REGISTERED;
+                gNetManager->mState = STATE_REGISTERED;
             }
-            lbl_8087F628->SetTimeout(lbl_8087F628->mTimeoutDisabled);
+            gNetManager->SetTimeout(gNetManager->mTimeoutDisabled);
         }
     } else {
-        lbl_8087F628->AddError(12, 0);
-        lbl_8087F628->mState = STATE_ERROR;
+        gNetManager->AddError(12, 0);
+        gNetManager->mState = STATE_ERROR;
     }
 }
 
 void Manager::OnRecvTimeout(u8 id, void* param) {
-    if (lbl_8087F628->GetMyId() != lbl_8087F628->GetHostId() && id != lbl_8087F628->GetHostId()) {
+    if (gNetManager->GetMyId() != gNetManager->GetHostId() && id != gNetManager->GetHostId()) {
         Packet<ClientTimeout> packet;
         packet.mId = 16;
         packet.mData.mId = id;
-        lbl_8087F62C->AddMessage(-1, 16, &packet.mData, 1);
-        lbl_8087F62C->Flush(-1, 1);
+        gPacketPack->AddMessage(-1, 16, &packet.mData, 1);
+        gPacketPack->Flush(-1, 1);
     }
 }
 
@@ -711,13 +711,13 @@ void Manager::OnFriendStatus(int index, u8 status, const char* statusString, voi
 
 void Manager::OnSuspendMatch(int error, int closed, void* param) {
     if (error == 0) {
-        lbl_8087F628->mSuspendMatchReady = 1;
-        lbl_8087F628->mMatchSuspended = closed != 0;
+        gNetManager->mSuspendMatchReady = 1;
+        gNetManager->mMatchSuspended = closed != 0;
     }
 }
 
 void Manager::OnPing(int latency, u8 id, void* param) {
-    Player* player = lbl_8087F628->GetPlayer(id);
+    Player* player = gNetManager->GetPlayer(id);
     if (player != 0) {
         player->mLatency = latency;
     }
@@ -726,39 +726,39 @@ void Manager::OnPing(int latency, u8 id, void* param) {
 void Manager::OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param) {
     if (error == 0) {
         if (cancel == 0) {
-            lbl_8087F628->mPlayers.resize(lbl_8087F628->mPlayerMax);
-            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.size(); i++) {
-                Player& player = lbl_8087F628->mPlayers[i];
+            gNetManager->mPlayers.resize(gNetManager->mPlayerMax);
+            for (unsigned int i = 0; i < gNetManager->mPlayers.size(); i++) {
+                Player& player = gNetManager->mPlayers[i];
                 memset(player.mName, 0, sizeof(player.mName));
                 player.mExp = 0;
             }
-            if (lbl_8087F628->GetMyId() > lbl_8087F628->mPlayers.size()) {
-                lbl_8087F628->AddError(13, 0);
-                lbl_8087F628->mState = STATE_ERROR;
+            if (gNetManager->GetMyId() > gNetManager->mPlayers.size()) {
+                gNetManager->AddError(13, 0);
+                gNetManager->mState = STATE_ERROR;
                 return;
             }
-            lbl_8087F628->SendPlayerInfo();
-            lbl_8087F628->SetReceiveBuffers();
-            if (lbl_8087F628->mIsLan == 0) {
+            gNetManager->SendPlayerInfo();
+            gNetManager->SetReceiveBuffers();
+            if (gNetManager->mIsLan == 0) {
                 DWC_SetUserSendCallback(fn_8050AA70, 0);
                 DWC_SetUserRecvCallback(fn_8050AA9C, 0);
                 DWC_SetUserRecvTimeoutCallback(OnRecvTimeout, 0);
                 DWC_SetConnectionClosedCallback(fn_8050AAE0, 0);
                 DWC_SetUserPingCallback(OnPing, 0);
             }
-            lbl_8087F628->UpdateUnk026C();
-            lbl_8087F628->mJoined = 1;
-            lbl_8087F628->mState = STATE_JOINED;
+            gNetManager->UpdateMatchingType();
+            gNetManager->mJoined = 1;
+            gNetManager->mState = STATE_JOINED;
         } else if (self != 0 || isServer != 0) {
-            lbl_8087F628->AddError(14, 0);
-            lbl_8087F628->mState = STATE_ERROR;
+            gNetManager->AddError(14, 0);
+            gNetManager->mState = STATE_ERROR;
         }
     } else {
-        lbl_8087F628->AddError(15, 0);
-        lbl_8087F628->mState = STATE_ERROR;
+        gNetManager->AddError(15, 0);
+        gNetManager->mState = STATE_ERROR;
     }
-    if (lbl_8087F628->mJoiningNum > 0 && --lbl_8087F628->mJoiningNum == 0) {
-        lbl_8087F628->mJoiningTimeout = 0;
+    if (gNetManager->mJoiningNum > 0 && --gNetManager->mJoiningNum == 0) {
+        gNetManager->mJoiningTimeout = 0;
     }
 }
 
@@ -782,26 +782,26 @@ inline void Manager::SetReceiveBuffers() {
 }
 
 void Manager::OnNewClient(int index, void* param) {
-    lbl_8087F628->SetReceiveBuffers();
+    gNetManager->SetReceiveBuffers();
 }
 
 int Manager::OnEvalPlayer(int index, void* param) {
-    if (lbl_8087F628->mCallbacks.mEvaluate != 0) {
-        return lbl_8087F628->mCallbacks.mEvaluate(index, param);
+    if (gNetManager->mCallbacks.mEvaluate != 0) {
+        return gNetManager->mCallbacks.mEvaluate(index, param);
     }
     return 1;
 }
 
 int Manager::fn_8050B780(u8* data, void* param) {
-    if (lbl_8087F628->mSuspendMatch != 0) {
+    if (gNetManager->mSuspendMatch != 0) {
         return 0;
     }
     int result = 1;
-    if (lbl_8087F628->mCallbacks.mAccept != 0) {
-        result = lbl_8087F628->mCallbacks.mAccept(data, param);
+    if (gNetManager->mCallbacks.mAccept != 0) {
+        result = gNetManager->mCallbacks.mAccept(data, param);
     }
     if (result == 1) {
-        lbl_8087F628->mAcceptNum++;
+        gNetManager->mAcceptNum++;
     }
     return result;
 }
@@ -871,14 +871,14 @@ const char* Manager::GetStateName(int state) const {
 }
 
 int Manager::GetIdList(unsigned char** ids) {
-    if (lbl_8087F628->mIsLan == 0) {
+    if (gNetManager->mIsLan == 0) {
         return DWC_GetAIDList(ids);
     }
     *ids = sIds;
-    for (int i = 0; i < lbl_8087F628->mLanPlayerNum; i++) {
+    for (int i = 0; i < gNetManager->mLanPlayerNum; i++) {
         sIds[i] = i;
     }
-    return lbl_8087F628->mLanPlayerNum;
+    return gNetManager->mLanPlayerNum;
 }
 
 int Manager::UpdatePlayers() {
@@ -936,7 +936,7 @@ int Manager::SendPlayerInfo() {
     packet.mId = 6;
     packet.mData = *player;
     packet.mData.mIsMe = 0;
-    lbl_8087F62C->AddMessage(-1, 6, &packet.mData, 0);
+    gPacketPack->AddMessage(-1, 6, &packet.mData, 0);
     return 1;
 }
 
@@ -976,9 +976,9 @@ bool Manager::HasServiceError() const {
     int code;
     u32 type;
     int error = DWC_GetLastErrorEx(&code, &type);
-    lbl_8087F628->mLastErrorCode = code - code * 2;
-    lbl_8087F628->mLastError = error;
-    lbl_8087F628->mLastErrorType = type;
+    gNetManager->mLastErrorCode = code - code * 2;
+    gNetManager->mLastError = error;
+    gNetManager->mLastErrorType = type;
     return type > 1;
 }
 
@@ -1121,13 +1121,13 @@ int Ranking::End() {
 }
 
 int Ranking::CanRequest(unsigned int kind) {
-    if (lbl_8087F628 == 0 || kind > 3) {
+    if (gNetManager == 0 || kind > 3) {
         return 0;
     }
     if (mTimes[kind] == -1) {
         return 1;
     }
-    return lbl_8087F628->GetFrame() - mTimes[kind] >= 4500;
+    return gNetManager->GetFrame() - mTimes[kind] >= 4500;
 }
 
 int Ranking::RequestTop(int category, int num, int since, Callback callback) {
@@ -1142,7 +1142,7 @@ int Ranking::RequestTop(int category, int num, int since, Callback callback) {
                                                           &request));
     if (result) {
         mState = 6;
-        mTimes[1] = lbl_8087F628->GetFrame();
+        mTimes[1] = gNetManager->GetFrame();
     } else {
         Abort();
     }
@@ -1161,7 +1161,7 @@ int Ranking::RequestNear(int category, int num, int since, Callback callback) {
                                                           &request));
     if (result) {
         mState = 6;
-        mTimes[0] = lbl_8087F628->GetFrame();
+        mTimes[0] = gNetManager->GetFrame();
     } else {
         Abort();
     }
@@ -1177,16 +1177,16 @@ int Ranking::RequestFriends(int category, int num, int since, Callback callback)
     request.friends.sort = DWC_RNK_ORDER_DES;
     request.friends.limit = num > 2 ? num : 2;
     request.friends.since = since;
-    int i = lbl_8087F628->GetUserData()->GetFirstFriend(1);
+    int i = gNetManager->GetUserData()->GetFirstFriend(1);
     for (int friendNum = 0; i != -1; friendNum++) {
-        request.friends.friends[friendNum] = lbl_8087F628->GetUserData()->GetFriendProfileId(i);
-        i = lbl_8087F628->GetUserData()->GetNextFriend(1);
+        request.friends.friends[friendNum] = gNetManager->GetUserData()->GetFriendProfileId(i);
+        i = gNetManager->GetUserData()->GetNextFriend(1);
     }
     bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_FRIENDS, category, DWC_RNK_REGION_US,
                                                           &request));
     if (result) {
         mState = 6;
-        mTimes[2] = lbl_8087F628->GetFrame();
+        mTimes[2] = gNetManager->GetFrame();
     } else {
         Abort();
     }
@@ -1208,7 +1208,7 @@ int Ranking::SendScore(int category, int score, const wchar_t* name, int size) {
     int result = Authenticate(category, score, name, size);
     if (result) {
         mState = 3;
-        mTimes[3] = lbl_8087F628->GetFrame();
+        mTimes[3] = gNetManager->GetFrame();
     } else {
         Abort();
     }
@@ -1265,66 +1265,66 @@ void SessionThread::CancelCommand() {
 int Manager::ThreadMain() {
     for (;;) {
         bool next = false;
-        switch (lbl_8087F628->GetNetThread()->GetCommand()) {
+        switch (gNetManager->GetNetThread()->GetCommand()) {
             case 1:
-                lbl_8087F628->mThread.mResult =
-                    lbl_8087F628->StartSDK(static_cast<Callbacks*>(lbl_8087F628->GetNetThread()->mArg));
-                lbl_8087F628->GetNetThread()->mCommand = 11;
+                gNetManager->mThread.mResult =
+                    gNetManager->StartSDK(static_cast<Callbacks*>(gNetManager->GetNetThread()->mArg));
+                gNetManager->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 2:
-                lbl_8087F628->mThread.mResult = lbl_8087F628->fn_80509F4C();
-                lbl_8087F628->GetNetThread()->mCommand = 11;
+                gNetManager->mThread.mResult = gNetManager->fn_80509F4C();
+                gNetManager->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 3: {
-                LoginResult* result = static_cast<LoginResult*>(lbl_8087F628->GetNetThread()->mArg);
-                lbl_8087F628->fn_8050AB5C(result->mError, result->mProfile);
-                lbl_8087F628->GetNetThread()->mCommand = 11;
+                LoginResult* result = static_cast<LoginResult*>(gNetManager->GetNetThread()->mArg);
+                gNetManager->fn_8050AB5C(result->mError, result->mProfile);
+                gNetManager->GetNetThread()->mCommand = 11;
                 break;
             }
             case 7:
-                lbl_8087F628->Disconnect();
-                lbl_8087F628->GetNetThread()->mCommand = 11;
+                gNetManager->Disconnect();
+                gNetManager->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 5: {
-                int result = DWC_ConnectToAnybodyAsync(lbl_8087F628->GetUnk260(), 6, lbl_8087F628->mFilter, OnConnect, 0, OnNewClient,
+                int result = DWC_ConnectToAnybodyAsync(gNetManager->GetMatchType(), 6, gNetManager->mFilter, OnConnect, 0, OnNewClient,
                                          0, OnEvalPlayer, 0, fn_8050B780, 0, 0);
-                lbl_8087F628->mJoinStarted = 1;
-                lbl_8087F628->mJoined = 0;
-                lbl_8087F628->mOffline = 0;
-                lbl_8087F628->mConnectStarted = result;
-                lbl_8087F628->GetNetThread()->mCommand = 8;
+                gNetManager->mJoinStarted = 1;
+                gNetManager->mJoined = 0;
+                gNetManager->mOffline = 0;
+                gNetManager->mConnectStarted = result;
+                gNetManager->GetNetThread()->mCommand = 8;
                 next = true;
                 break;
             }
             case 6: {
                 int result;
-                if (lbl_8087F628->mIsGameServer == 1) {
-                    result = DWC_SetupGameServer(lbl_8087F628->mMatchType, 6, OnConnect, 0, OnNewClient, 0, fn_8050B780, 0, 0);
+                if (gNetManager->mIsGameServer == 1) {
+                    result = DWC_SetupGameServer(gNetManager->mMatchType, 6, OnConnect, 0, OnNewClient, 0, fn_8050B780, 0, 0);
                 } else {
-                    result = DWC_ConnectToGameServerAsync(lbl_8087F628->mMatchType, lbl_8087F628->mServerIndex, OnConnect, 0, OnNewClient, 0,
-                                         0, lbl_8087F628->mSessionMode, 0);
+                    result = DWC_ConnectToGameServerAsync(gNetManager->mMatchType, gNetManager->mServerIndex, OnConnect, 0, OnNewClient, 0,
+                                         0, gNetManager->mSessionMode, 0);
                 }
-                lbl_8087F628->mJoinStarted = 1;
-                lbl_8087F628->mJoined = 0;
-                lbl_8087F628->mOffline = 0;
-                lbl_8087F628->mConnectStarted = result;
-                lbl_8087F628->GetNetThread()->mCommand = 8;
+                gNetManager->mJoinStarted = 1;
+                gNetManager->mJoined = 0;
+                gNetManager->mOffline = 0;
+                gNetManager->mConnectStarted = result;
+                gNetManager->GetNetThread()->mCommand = 8;
                 next = true;
                 break;
             }
             case 8:
-                if (lbl_8087F628->GetNetThread()->mCancel == 1) {
-                    lbl_8087F628->GetNetThread()->mCancel = 0;
-                    lbl_8087F628->GetNetThread()->mCommand = 11;
-                } else if (lbl_8087F628->IsJoined() == 1) {
-                    lbl_8087F628->GetNetThread()->mCommand = 11;
+                if (gNetManager->GetNetThread()->mCancel == 1) {
+                    gNetManager->GetNetThread()->mCancel = 0;
+                    gNetManager->GetNetThread()->mCommand = 11;
+                } else if (gNetManager->IsJoined() == 1) {
+                    gNetManager->GetNetThread()->mCommand = 11;
                 } else {
-                    lbl_8087F628->mIsProcessing = 1;
+                    gNetManager->mIsProcessing = 1;
                     DWC_ProcessFriendsMatch();
-                    lbl_8087F628->mIsProcessing = 0;
+                    gNetManager->mIsProcessing = 0;
                     OSSleepTicks(OS_USEC_TO_TICKS((s64)16666));
                 }
                 next = true;
@@ -1332,10 +1332,10 @@ int Manager::ThreadMain() {
             case 12:
                 goto end;
             default:
-                lbl_8087F628->GetNetThread()->mCancel = 0;
-                lbl_8087F628->GetNetThread()->mIdle = 1;
-                OSSleepThread(&lbl_8087F628->GetNetThread()->mQueue);
-                lbl_8087F628->GetNetThread()->mIdle = 0;
+                gNetManager->GetNetThread()->mCancel = 0;
+                gNetManager->GetNetThread()->mIdle = 1;
+                OSSleepThread(&gNetManager->GetNetThread()->mQueue);
+                gNetManager->GetNetThread()->mIdle = 0;
                 next = true;
                 break;
         }
@@ -1345,7 +1345,7 @@ int Manager::ThreadMain() {
     }
 
 end:
-    lbl_8087F628->GetNetThread()->mIdle = 1;
+    gNetManager->GetNetThread()->mIdle = 1;
     return 0;
 }
 

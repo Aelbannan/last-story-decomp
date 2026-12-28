@@ -27,15 +27,15 @@
 #include "gs/NpcSetPoint.h"
 
 // The mirror of the room: its normal, its center and its left end. The names are descriptive.
-static const atn::Vector3 lbl_807C8300(0.0f, 0.0f, 1.0f);
-static const atn::Vector3 lbl_807C830C(0.0f, 0.0f, 26.81f);
-static const atn::Vector3 lbl_807C8318(-130.0f, 0.0f, 26.81f);
+static const atn::Vector3 sMirrorNormal(0.0f, 0.0f, 1.0f);
+static const atn::Vector3 sMirrorCenter(0.0f, 0.0f, 26.81f);
+static const atn::Vector3 sMirrorLeftEnd(-130.0f, 0.0f, 26.81f);
 
-static int lbl_8087F3D8;  // set once per frame after the search for a copied magic area, cleared by Draw
+static int sIsAreaSearched;  // set once per frame after the search for a copied magic area, cleared by Draw
 
 // Position on the other side of the mirror.
 static inline float GetMirrorZ(const float& z) {
-    return 2.0f * lbl_807C830C.z - z;
+    return 2.0f * sMirrorCenter.z - z;
 }
 
 namespace {
@@ -139,7 +139,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
 
 Em005DoppelGanger::~Em005DoppelGanger() {
     if (atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->ClearUnkEC(8);
+        atn::EffectManager::instance_->ClearInfoFlags(8);
     }
 }
 
@@ -307,7 +307,7 @@ void Em005DoppelGanger::LoopExecute() {
             if (effect->mSkill == 0 || effect->mSkill->mType != 4) {
                 continue;
             }
-            if (effect->mPosition.z > lbl_807C830C.z) {
+            if (effect->mPosition.z > sMirrorCenter.z) {
                 const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mEffectId);
                 if (efp != 0) {
                     atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 1);
@@ -315,11 +315,11 @@ void Em005DoppelGanger::LoopExecute() {
                     mMirrorAreaRadius = 0.8f * effect->GetRadius();
                     mMirrorAreaCenter = effect->mPosition;
                     mMirrorAreaCenter.z = GetMirrorZ(mMirrorAreaCenter.z);
-                    if (mMirrorAreaCenter.z + mMirrorAreaRadius > lbl_807C830C.z) {
-                        mMirrorAreaCenter.z = lbl_807C830C.z - mMirrorAreaRadius;
+                    if (mMirrorAreaCenter.z + mMirrorAreaRadius > sMirrorCenter.z) {
+                        mMirrorAreaCenter.z = sMirrorCenter.z - mMirrorAreaRadius;
                     }
                     if (mCopyRobot != 0 && (mMirrorAreaCenter - mCopyRobot->mPosition).GetLength() <= mMirrorAreaRadius) {
-                        if (lbl_807C8318.x > mPosition.x) {
+                        if (sMirrorLeftEnd.x > mPosition.x) {
                             mMirrorAreaCenter.x += mMirrorAreaRadius;
                         } else {
                             mMirrorAreaCenter.x -= mMirrorAreaRadius;
@@ -480,7 +480,7 @@ void Em005DoppelGanger::LoopExecute() {
 
     UpdateHate();
 
-    if (lbl_8087F3D8 == 0) {
+    if (sIsAreaSearched == 0) {
         if (GameTask::Order()->GetLocalFlag(234) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
                 SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
@@ -490,7 +490,7 @@ void Em005DoppelGanger::LoopExecute() {
                 }
             }
         }
-        lbl_8087F3D8 = 1;
+        sIsAreaSearched = 1;
     }
     if (mMirrorState != 0 && (mStatus.mCondition & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
@@ -502,7 +502,7 @@ void Em005DoppelGanger::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         if (mMirrorState == 0) {
             mDamageSpheres[0].mRadius = 5.0f;
-            mDamageSpheres[0].mPosition += lbl_807C8300 * -3.0f;
+            mDamageSpheres[0].mPosition += sMirrorNormal * -3.0f;
         } else {
             mDamageSpheres[0].mRadius = 5.0f;
         }
@@ -510,7 +510,7 @@ void Em005DoppelGanger::UpdateDamageSphere() {
 }
 
 void Em005DoppelGanger::Draw() {
-    lbl_8087F3D8 = 0;
+    sIsAreaSearched = 0;
     DrawRegister();
 }
 
@@ -716,7 +716,7 @@ void Em005DoppelGanger::fn_802531F4() {
             mPosition = mCopySource->mPosition;
             mPosition.z = GetMirrorZ(mPosition.z);
             atn::Vector3 direction = atn::GetFront(mCopySource->mRotation);
-            float angle = acos(-1.0f * direction.Dot(lbl_807C8300));
+            float angle = acos(-1.0f * direction.Dot(sMirrorNormal));
             if (direction.x < 0.0f) {
                 angle *= -1.0f;
             }

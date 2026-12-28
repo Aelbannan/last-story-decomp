@@ -112,7 +112,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk5694() != 0) {
+    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->IsDungeonFinished() != 0) {
         return 0;
     }
     switch (param->mState) {
@@ -129,21 +129,21 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     case 2:
         mState = param->mState;
         if (atn::EffectManager::instance_->GroupCheck(this, 2) == 0) {
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::eff::nbEffGroup(this, 2);
             atn::EffectManager::instance_->PlayEfp(mEfpOn, mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 4, 1);
         }
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->mUnk34C8 = 0;
+            atn::SoundManager::instance_->mRefuseSilent = 0;
         }
         mSoundHandle.Stop(15, 0);
         mSoundHandle = atn::SE::Play(sUnk807533A8[0], mPosition, 0.3f, 0, -1);
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->mUnk34C8 = 1;
+            atn::SoundManager::instance_->mRefuseSilent = 1;
         }
         break;
     case 3:
@@ -163,10 +163,10 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 2, 1);
         }
         if (atn::EffectManager::instance_->GroupCheck(this, 4) == 0) {
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::eff::nbEffGroup(this, 4);
             atn::EffectManager::instance_->PlayEfp(mEfpWait, mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         mSoundHandle.Stop(15, 0);
         break;

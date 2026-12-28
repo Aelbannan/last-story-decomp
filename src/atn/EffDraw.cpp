@@ -178,8 +178,8 @@ void DrawModelsAndStrips() {
     if (sModelNum != 0) {
         SortByDepth(sBuckets, sModels, sModelNum, BUCKET_NUM, sModelMaxDepth, sModelMinDepth);
         GraphicsDevice::instance_->SetDefaultState();
-        int oldValue = RenderManager::instance_->GetUnk954() != 0 && !RenderManager::instance_->mElements.full();
-        RenderManager::instance_->SetUnk954(0);
+        int oldValue = RenderManager::instance_->GetQueueEnabled() != 0 && !RenderManager::instance_->mElements.full();
+        RenderManager::instance_->SetQueueEnabled(0);
         ModelBase* model;
         for (int i = BUCKET_NUM - 1; i >= 0; i--) {
             for (item = static_cast<DrawModel*>(sBuckets[i]); item != 0;
@@ -228,7 +228,7 @@ void DrawModelsAndStrips() {
                 model->Render(RenderManager::instance_);
             }
         }
-        RenderManager::instance_->SetUnk954(oldValue);
+        RenderManager::instance_->SetQueueEnabled(oldValue);
     }
     if (sStripNum != 0) {
         RenderState state;

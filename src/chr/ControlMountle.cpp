@@ -27,8 +27,8 @@ ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, 
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
     }
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x60, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -132,8 +132,8 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
     mSpeed = 40.0f / model->GetMotionEndFrame(0);
     mStartPosition = mOwner->GetPosition();
     mFallSpeed = 0.0f;
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
 }
 
@@ -209,8 +209,8 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     mOwner->SetUnk12A7_10(0);
     mOwner->fn_801446F0();
     model->SetMotion(0, 0x213, 0.0f, 0, 0, 0.1f, 1);
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.2f);
     if (a != 0) {
         model->SetMotionFrame(0, 10.0f);
@@ -283,8 +283,8 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const a
     mOwner->SetUnk12A7_10(0);
     mOwner->fn_801446F0();
     model->SetMotion(0, 0x214, 0.0f, 0, 1, 0.1f, 1);
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotionFrame(0, 0.0f);
     mDirection = direction;

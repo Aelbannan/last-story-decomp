@@ -22,9 +22,9 @@
 #include "gs/NpcSetPoint.h"
 
 static inline void ChangeMusic(int no, int a) {
-    if (lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(no);
-        lbl_8087F610->fn_804DA4A4(a);
+    if (gManager2 != 0) {
+        gManager2->ShowNotice(no);
+        gManager2->fn_804DA4A4(a);
     }
 }
 
@@ -487,7 +487,7 @@ void Em305Vampire::UpdateMode7() {
     } else if (mActionState == 1) {
         bool isHit = false;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }
         CalcBaseMatrix();

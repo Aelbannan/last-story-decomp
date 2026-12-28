@@ -73,10 +73,10 @@ static const ItemCategory sItemCategories[] = {
     {806, 1, 6, {-1, -1, -1, -1}},
 };
 
-const atn::Color lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
-const atn::Color lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
-const atn::Color lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
-const atn::Color lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
+const atn::Color gBetterColor(20.0f, 100.0f, 200.0f, 255.0f);
+const atn::Color gWorseColor(205.0f, 90.0f, 90.0f, 255.0f);
+const atn::Color gSameColor(50.0f, 50.0f, 50.0f, 255.0f);
+const atn::Color gShopSameColor(220.0f, 220.0f, 220.0f, 255.0f);
 
 static std::wstring sText = L"";
 static wchar_t sUnk807C78F0[0x100];
@@ -96,7 +96,7 @@ const wchar_t* GetMenuText(int list, int index) {
         return sText.c_str();
     }
     if (list == 1) {
-        const wchar_t* text = lbl_8087F1E4->GetText(index);
+        const wchar_t* text = gGameTextList->GetText(index);
         if (text != 0) {
             return text;
         }
@@ -120,11 +120,11 @@ int GetPaletteColorIndex(int index) {
 
 atn::SoundHandle PlaySystemSe(int sound) {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 5;
+        atn::SoundManager::instance_->mNextCategory = 5;
     }
     atn::SoundHandle handle = atn::SE::Play(sUnk807368F8[sound], 1.0f, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 0;
+        atn::SoundManager::instance_->mNextCategory = 0;
     }
     return handle;
 }

@@ -14,7 +14,7 @@ public:
         mString = 0;
         mLength = 0;
         mPosition = 0;
-        mUnk630 = 0;
+        mTrimLeft = 0;
         memset(mCell, 0, 0x400 * sizeof(T));
         memset(mTrimStr, 0, sizeof(mTrimStr));
     }
@@ -23,7 +23,7 @@ public:
         mString = 0;
         mLength = 0;
         mPosition = 0;
-        mUnk630 = 0;
+        mTrimLeft = 0;
         memset(mCell, 0, 0x400 * sizeof(T));
         memset(mTrimStr, 0, sizeof(mTrimStr));
         SetData(str, len);
@@ -46,7 +46,7 @@ public:
     }
 
     T* GetNextCell();                 // returns mCell; <c,44,13,34>: 0x8005B3CC, <c,9,13,34>: 0x8005B9CC
-    void fn_80499388(int value) { mUnk630 = value; }  // 0x80499388, weak function, name unknown
+    void SetTrimLeft(int value) { mTrimLeft = value; }  // 0x80499388, weak function, name descriptive: blanks at the start of a cell are left out
     T* GetCell() { return mCell; }    // the last cell again, 0x800422CC; the name is descriptive
     int NextLine();                   // 0 at the end; <c,44,13,34>: 0x8005B5F8, <c,9,13,34>: 0x8005BBF8
     void SetTrimStr(const T* str);    // <c,44,13,34>: 0x8005B6E8, <c,9,13,34>: 0x8005BCE8
@@ -56,7 +56,7 @@ public:
     unsigned int mPosition;  // +0x0C
     T mCell[0x600];          // +0x10, only 0x400 bytes are cleared
     T mTrimStr[0x20];        // +0x610, characters removed from the ends of a cell
-    int mUnk630;             // +0x630
+    int mTrimLeft;           // +0x630, name descriptive
 };
 
 // Comma-separated file, used by the db tables. The constructors set the characters to trim.

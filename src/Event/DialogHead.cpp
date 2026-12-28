@@ -147,7 +147,7 @@ void DialogHead::LoopExecute() {
     mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
     mModel.SetMatrix(atn::TransMatrix(GetSettings().mPos));
     for (int i = 0; i < mModel.GetChunk()->mNodeCount; i++) {
-        mModel.GetMotionBuffers()[i].mUnk00 = 0;
+        mModel.GetMotionBuffers()[i].mFlags = 0;
     }
     mLipSyncControl.fn_8007A7BC(&mModel);
     if (--mBlinkTime <= 0) {

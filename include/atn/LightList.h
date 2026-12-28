@@ -18,13 +18,13 @@ struct NearLights {
 
     int mCount;               // +0x00
     const Light* mLights[4];  // +0x04
-    float mUnk14[4];          // +0x14: distances, 1e16 if there is none
+    float mDistances[4];      // +0x14: distances, 1e16 if there is none
 };
 
 // Lights that are added to those of the scene, sizeof 0xC (0x8007A100). The name is descriptive.
 class LightList {
 public:
-    static void CreateInstance();  // 0x8007A100, name descriptive: creates lbl_8087EEF8
+    static void CreateInstance();  // 0x8007A100, name descriptive: creates gLightList
 
     // Inlined in 0x80485028; the name is descriptive.
     void Add(Light light) { mLights.push_back(light); }
@@ -40,6 +40,6 @@ public:
 
 }  // namespace atn
 
-extern atn::LightList* lbl_8087EEF8;
+extern atn::LightList* gLightList;
 
 #endif  // ATN_LIGHTLIST_H

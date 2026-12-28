@@ -42,7 +42,7 @@ void Task::Init(Task* parent) {
     mChildCount = 0;
     mDeleteCallBackTask = 0;
     mDeleteCallBackId = 0;
-    mUnk40 = 0;
+    mDeleteDelay = 0;
     mRoot->mChildCount++;
     gTaskInfo.mCount++;
     mUnk44 = 0;
@@ -64,7 +64,7 @@ Task::~Task() {
 void Task::DeleteTask() {
     CheckTask(this);
     if (!IsDeleteRequestedTask()) {
-        mUnk40 = 1;
+        mDeleteDelay = 1;
         sDeleteRequested = 1;
         mFlags |= 0xDEAD0000;
     }
@@ -205,8 +205,8 @@ void Task::DestroyDeletedChildren() {
     if (task != 0) {
         do {
             if (task->IsDeleteRequestedTask()) {
-                task->mUnk40--;
-                if (task->mUnk40 <= 0) {
+                task->mDeleteDelay--;
+                if (task->mDeleteDelay <= 0) {
                     task->DestroyChildren();
                     Task* next = task->GetNextSibling();
                     task->Destroy();

@@ -378,7 +378,7 @@ bool Em308InvertCrab::IsOverWater() {
     end = mPosition;
     end.y -= 100.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mTransform != 0) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mTransform != 0) {
         unsigned int attribute = entry.mTransform->mField00;
         if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
             result = true;
@@ -522,7 +522,7 @@ void Em308InvertCrab::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mRange;

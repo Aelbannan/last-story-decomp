@@ -23,8 +23,8 @@ ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int 
         mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x84, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
@@ -53,8 +53,8 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int rele
     mOwner->SetCtrlModeSub(0x65);
     mOwner->fn_8016DA4C();
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x85, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mUnk18 = 30;
@@ -130,8 +130,8 @@ int ControlChaseAssist::Execute() {
         atn::Model* model = mOwner->GetModel();
         if (squareLength <= 25.0f || mMoveTime > 30) {
             mArrived = true;
-            model->SetUnk34C(1);
-            model->SetUnk20(0, 1.0f);
+            model->SetActiveSetNum(1);
+            model->SetMotionWeight(0, 1.0f);
             model->SetMotion(0, 0x8A, 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             direction = player->GetPosition() - mOwner->GetPosition();
@@ -139,8 +139,8 @@ int ControlChaseAssist::Execute() {
             mOwner->SetRotation(atn::GetRotationFromDirection(direction));
         } else {
             atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
-            model->SetUnk34C(1);
-            model->SetUnk20(0, 1.0f);
+            model->SetActiveSetNum(1);
+            model->SetMotionWeight(0, 1.0f);
             model->SetMotion(0, mOwner->GetBaseMotions(3), 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mOwner->ControlActionSub(1.0f, rotation, 1.5f, 1);
@@ -200,8 +200,8 @@ int ControlChaseFollow::Execute() {
 ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
     mOwner->SetCtrlModeSub(0x69);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x87, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(owner->GetPosition() + atn::Vector3(0.0f, -0.5f, 0.0f));

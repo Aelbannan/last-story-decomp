@@ -86,11 +86,11 @@ inline bool Brazier::CheckCrush() {
     dir.y = 0.0f;
     atn::Vector3 start = mPosition + dir * mRadius;
     start.y += mRadius;
-    if (lbl_8087EE98->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius, 0x80000000, 0,
+    if (gColliList->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius, 0x80000000, 0,
                                             0) != 0) {
         return true;
     }
-    if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius, 0x40000000, 0,
+    if (gColliList->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius, 0x40000000, 0,
                                             0) != 0) {
         return true;
     }
@@ -252,11 +252,11 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mModelCrush.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.mPose.mMtx);
         mColli.SetFlags(1);
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
         break;
     case 3:
     case 4: {
@@ -338,7 +338,7 @@ void Brazier::UpdateRoll() {
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mRollDirection, sphere.mRadius, 0, 0, 0) != 0) {
+    if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollDirection, sphere.mRadius, 0, 0, 0) != 0) {
         mRollDirection.y = 0.0f;
     } else {
         mRollDirection.y += Config::instance_->GetGravity();
@@ -402,9 +402,9 @@ bool Brazier::CanReset() {
             }
         }
     }
-    if (lbl_8087F610 != 0) {
-        for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-            MP::PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+    if (gManager2 != 0) {
+        for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
+            MP::PlayerInfo* player = gManager2->GetPlayer(i);
             if (player == 0) {
                 continue;
             }

@@ -9,7 +9,7 @@ namespace MP {
 class D2AMpMenuCockpit;
 }
 
-extern MP::D2AMpMenuCockpit* lbl_8087F5A8;
+extern MP::D2AMpMenuCockpit* gD2AMpMenuCockpit;
 
 namespace MP {
 
@@ -18,7 +18,7 @@ namespace MP {
 // address.
 class D2AMpMenuCockpit : public atn::Task {
 public:
-    static D2AMpMenuCockpit* GetInstance() { return lbl_8087F5A8; }  // 0x804D16D8, weak
+    static D2AMpMenuCockpit* GetInstance() { return gD2AMpMenuCockpit; }  // 0x804D16D8, weak
     static D2AMpMenuCockpit* CreateInstance(atn::Task* parent);  // 0x804B4C50, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuCockpit(atn::Task* parent);  // 0x804B4CB8

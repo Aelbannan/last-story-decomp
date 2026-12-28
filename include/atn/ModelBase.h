@@ -162,7 +162,7 @@ public:
         return mPose.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
-    void SetUnk200(AABBTree::Handle handle) { mTreeHandle = handle; }  // inlined in 0x8049C688, name unknown
+    void SetTreeHandle(AABBTree::Handle handle) { mTreeHandle = handle; }  // inlined in 0x8049C688, name descriptive
 
     void LoadRequest(const char* name, const char* material);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
@@ -337,13 +337,13 @@ public:
     }
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
     int GetLodNo() const { return mPose.mLodNo; }            // inlined in 0x80145334, the name is descriptive
-    float GetUnk0AC() const { return mBoundScale; }        // inlined in 0x8009EE30, the name is descriptive
+    float GetBoundScale() const { return mBoundScale; }    // inlined in 0x8009EE30, the name is descriptive
     // Inlined in 0x8056BD38, the name is descriptive.
     void SetLodNo(int lodNo) {
         mSavedLodNo = mPose.mLodNo;
         mPose.mLodNo = lodNo;
     }
-    int GetUnk20F_20() const { return mHasShadowLod; }  // inlined in 0x80145334
+    int HasShadowLod() const { return mHasShadowLod; }  // inlined in 0x80145334
     const Matrix3x4& GetMatrix() const { return mPose.mMtx; }  // weak at 0x80266154, name descriptive
     const Color& fn_80417F14() const { return mPose.mColor; }  // weak at 0x80417F14, name unknown
     void fn_80417F1C(const Color& color) { mPose.mColor = color; }  // weak at 0x80417F1C, name unknown
@@ -411,7 +411,7 @@ public:
     signed int mHasShadowLod : 1;         //         clear
     signed int mUseShadowLod : 1;         //         clear
     signed int mSkipTextures : 1;         //         argument of 0x8008B978
-    signed int mUnk20F_04 : 1;            //         clear
+    signed int mReloadTextures : 1;       //         clear
     signed int mKeepFirstLod : 1;         //         argument of 0x80093014
     unsigned int mHasMaterialAnimation : 1;  //         some material has a non-zero byte at +0x4B
     MindowsScopePtr mMindows;             // +0x210

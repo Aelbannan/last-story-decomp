@@ -120,12 +120,12 @@
 #include <revolution/vi/vi.h>
 
 // Results of the last save, see GameSaveLoadCommon.
-int lbl_8087DCC8 = 1;  // 1 after a save to another slot
-int lbl_8087DCCC = 1;  // 1 after a save to slot 0
+int gHasSaveData = 1;  // a slot can be loaded: one with data was found or written
+int gHasCheckPoint = 1;  // slot 0, the check point, can be loaded
 
 GameTask::StageSelectData GameTask::stageSelectData_;
 GameTask* GameTask::instance_;
-int lbl_8087F434;  // 1 after a game over, 0 after a save
+int gIsCheckPointBroken;  // 1 after loading slot 0 has failed, 0 after a save
 
 // Sounds of the debug menu.
 static const char* const s_soundNames[] = {
@@ -362,8 +362,8 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (ErrorManager::instance_ != 0) {
         ErrorManager::instance_->SetLoading(0);
     }
-    if (lbl_8087EE98 != 0) {
-        lbl_8087EE98->SetUnk9034(lbl_8087F610 == 0);
+    if (gColliList != 0) {
+        gColliList->SetUnk9034(gManager2 == 0);
     }
     mSaveBuffer.reset(new (MEMORY_TAG_1, "", "", 0) GameSaveWriteBuffer);
     if (mOption.mSaveData != 0) {
@@ -380,14 +380,14 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         mUnk5630 = 1;
     }
     mGameSaveBackground = GameSaveBackground::SetTask(this);
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         if (mOption.mMapType == 2 && mOption.mMapId == 9) {
             mChapter = db::GetChapterTableInSubId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
         } else {
             mChapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
         }
     }
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         SetConfig::instance_->fn_8057EF44();
     }
     ReleaseUpgradeItemAll();
@@ -421,12 +421,12 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     MarketTask::fn_804A1DDC(this);
     db::MotionCommandCommon::SetTask(this);
     atn::SoundManager::instance_->Start();
-    atn::SoundManager::instance_->mUnk34D4 = 1;
+    atn::SoundManager::instance_->mNextScope = 1;
     memset(mGlobalFlag, 0, sizeof(mGlobalFlag));
     memset(mLocalFlag, 0, sizeof(mLocalFlag));
     mSystemMessages.LoadRequest("/game_message/system_xx.u16");
     MenuCommonTask::CreateInstance(this);
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         mCampTask = NewCampTask::SetTask(this);
     }
     if (atn::AudioDevice::Order() != 0) {
@@ -440,9 +440,9 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         BattleTask::instance_->LoadBattleResource();
         PopupTask::GetInstance()->LoadLayouts();
     }
-    lbl_8087EF8C->GetMotionBlur()->CreateFrames(IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
+    gPostFxManager->GetMotionBlur()->CreateFrames(IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
     CreateBattleEffSe(option.mMapType, option.mMapId);
-    if (atn::AudioDevice::Order() != 0 && lbl_8087F610 == 0) {
+    if (atn::AudioDevice::Order() != 0 && gManager2 == 0) {
         const char* names[] = {"GROUP_SYSTEM", "GROUP_PC001"};
         atn::AudioDevice::Order()->LoadBankStatic(names, 2);
     }
@@ -477,17 +477,17 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
     FriendManager::instance_->SetTaskPause(1);
-    lbl_8087F580->SetTaskPause(1);
+    gMenuCommonTask->SetTaskPause(1);
     if (mCampTask != 0) {
         mCampTask->SetTaskPause(1);
     }
-    lbl_8087F120->SetTaskPause(1);
+    gCrossbowMenuTask->SetTaskPause(1);
     mBattleCameraFile.LoadRequest("/camera/battle/cm000_lv000_00.xsca");
     HomeButtonMenu::instance_->mIsEnabled = 0;
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         ErrorManager::instance_->mUnk0C = 1;
         if (atn::WiiPad::instance_ != 0) {
-            atn::WiiPad::instance_->mUnk40E0[0] = 1;
+            atn::WiiPad::instance_->mRequireFreestyle[0] = 1;
         }
     }
     fn_8037177C();
@@ -503,8 +503,8 @@ GameTask::~GameTask() {
         atn::EffectManager::instance_->mUnkF0 = 0;
         atn::EffectManager::instance_->mCallback = 0;
     }
-    if (lbl_8087EE98 != 0) {
-        lbl_8087EE98->SetUnk9034(1);
+    if (gColliList != 0) {
+        gColliList->SetUnk9034(1);
     }
     if (mReplayBuffer != 0) {
         delete mReplayBuffer;
@@ -520,7 +520,7 @@ GameTask::~GameTask() {
     }
     DeleteBattleEffSe();
     Inventory::Destroy();
-    if (atn::AudioDevice::Order() != 0 && lbl_8087F610 == 0) {
+    if (atn::AudioDevice::Order() != 0 && gManager2 == 0) {
         atn::AudioDevice::Order()->ReleaseBankStatic();
     }
     if (atn::AudioDevice::Order() != 0) {
@@ -528,7 +528,7 @@ GameTask::~GameTask() {
         atn::AudioDevice::Order()->ReleaseOneFile();
     }
     atn::SoundManager::instance_->End();
-    atn::SoundManager::instance_->mUnk34D4 = 0;
+    atn::SoundManager::instance_->mNextScope = 0;
     atn::SoundManager::instance_->mOutputMode = 0;
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
@@ -537,19 +537,19 @@ GameTask::~GameTask() {
         stageSelectData_.mEnable = 0;
     }
     GameLoadTask::saveData_ = 0;
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
     atn::RenderManager::instance_->GetMainScene()->fn_800C289C(0);
     atn::RenderManager::Order()->mUseCameraPosition = 0;
 
     atn::RenderConfig::Order()->ResetEffects();
     atn::RenderConfig::Order()->ResetShadow();
-    atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetUnk374();
+    atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetDamage();
     param.mEnabled = 0;
-    atn::RenderConfig::instance_->SetUnk374(param);
+    atn::RenderConfig::instance_->SetDamage(param);
     atn::RenderConfig::instance_->SetMotionBlurEnabled(0);
     atn::RenderConfig::instance_->SetFrameStep(1.0f);
 
-    if (lbl_8087F610 == 0 && HomeButtonMenu::instance_ != 0) {
+    if (gManager2 == 0 && HomeButtonMenu::instance_ != 0) {
         HomeButtonMenu::instance_->mIsEnabled = 1;
     }
     if (atn::Pad::instance_ != 0) {
@@ -557,14 +557,14 @@ GameTask::~GameTask() {
     }
     VIEnableDimming(1);
     VISetTimeToDimming(0);
-    if (lbl_8087F610 == 0) {
+    if (gManager2 == 0) {
         SetConfig::instance_->fn_8057EF44();
         ErrorManager::instance_->mUnk0C = 0;
         if (atn::WiiPad::instance_ != 0) {
-            atn::WiiPad::instance_->mUnk40E0[0] = 0;
+            atn::WiiPad::instance_->mRequireFreestyle[0] = 0;
         }
     }
-    lbl_8087EF8C->GetMotionBlur()->CreateFrames(2);
+    gPostFxManager->GetMotionBlur()->CreateFrames(2);
 }
 
 // Inlined in 0x80366E54; the name is descriptive. Parameters of a member of the party, 0 if there is none.
@@ -581,11 +581,11 @@ bool GameTask::Query() {
     static int isStarted = 0;  // 0x8087F438, the time of the start is stored
     if (isStarted == 0) {
         isStarted = 1;
-        lbl_8087F534->StartLoad();
+        gSystemProfiler->StartLoad();
     }
     atn::Loader::sInstance->SetNowLoading(1);
     if (mQueryStep == 0) {
-        if (IsChildTaskAllQueried() && !Inventory::instance_->IsLoading() && lbl_8087F470 == 0) {
+        if (IsChildTaskAllQueried() && !Inventory::instance_->IsLoading() && gGameSaveBanner == 0) {
             mQueryStep++;
             if (mOption.mSaveData != 0) {
                 mOption.mSaveData->LoadCommon();
@@ -694,13 +694,13 @@ bool GameTask::Query() {
             EnemyManager::instance_->SetTaskPause(0);
             NpcManager::instance_->SetTaskPause(0);
             FriendManager::instance_->SetTaskPause(0);
-            lbl_8087F580->SetTaskPause(0);
-            lbl_8087F580->FreezeTask();
+            gMenuCommonTask->SetTaskPause(0);
+            gMenuCommonTask->FreezeTask();
             if (mCampTask != 0) {
                 mCampTask->SetTaskPause(0);
                 mCampTask->FreezeTask();
             }
-            lbl_8087F120->SetTaskPause(0);
+            gCrossbowMenuTask->SetTaskPause(0);
             if (mOption.mSaveData != 0) {
                 mOption.mSaveData->LoadMap();
             }
@@ -728,12 +728,12 @@ bool GameTask::Query() {
             mFadeColor->mActive = 1;
             mFadeState = 2;
             mControlLockTime = 4;
-            lbl_8087F534->EndLoad();
+            gSystemProfiler->EndLoad();
             isStarted = 0;
             if (stageSelectData_.mEnable != 0) {
                 stageSelectData_.mEnable = 0;
             }
-            if (lbl_8087F610 == 0) {
+            if (gManager2 == 0) {
                 HomeButtonMenu::instance_->mIsEnabled = 1;
             }
             if (IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId)) {
@@ -912,13 +912,13 @@ void GameTask::LoopExecute() {
     }
     mGlobalFlag[3280] = mPlayTime / 30 / 60;
 
-    if (mNextSceneInfo.GetUnk2C() != 0) {
-        switch (mNextSceneInfo.GetUnk2C()) {
+    if (mNextSceneInfo.GetStep() != 0) {
+        switch (mNextSceneInfo.GetStep()) {
         case 1: {
             if (mFadeCapture->mActive == 0) {
                 mFadeCapture->mActive = 1;
             }
-            lbl_8087F534->StartLoad();
+            gSystemProfiler->StartLoad();
             char name[0x100];
             MapTask::GetMapNameFromId(name, mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
             char path[0x100];
@@ -1001,14 +1001,14 @@ void GameTask::LoopExecute() {
                 break;
             }
             if (mState == 14) {
-                lbl_8087F9F8->Close();
+                gTacView->Close();
                 instance_->fn_803743AC();
                 mCamera.mBirdViewCheckCollision = 0;
                 mCamera.SetMode(0);
             }
             BattleTask::instance_->SetTaskPause(1);
-            lbl_8087EE68->FreezeTask();
-            lbl_8087EE68->fn_80017060();
+            gAIManager->FreezeTask();
+            gAIManager->fn_80017060();
             MapManager::instance_->FreezeTask();
             PlayerManager::instance_->SetLeader(PlayerManager::instance_->GetUnk54(), 0);
             PlayerManager::instance_->GetCharaTop()->fn_800EBA5C();
@@ -1025,7 +1025,7 @@ void GameTask::LoopExecute() {
             SkillEffectManager::instance_->FreezeTask();
             BattleTask::instance_->fn_800F3D28();
             BattleResult::instance_->fn_800F13B0();
-            lbl_8087F8A8->ClearTexts();
+            gPopupTask->ClearTexts();
             LogMessageTask::instance_->mMessages.clear();
             if (mNextSceneInfo.mSaveData != 0) {
                 PlayerManager::instance_->DeleteAll();
@@ -1066,13 +1066,13 @@ void GameTask::LoopExecute() {
             mFinishCameraRequest = 0;
             if (HasNoBattleUI(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                 BattleTask::instance_->ReleaseBattleResource();
-                lbl_8087F8A8->DeleteLayouts();
+                gPopupTask->DeleteLayouts();
                 GameUI::instance_->ReleaseBattleLayouts();
             }
             GameUI::instance_->ClearAll();
             GameUI::instance_->SetTaskPause(1);
-            if (lbl_8087F120 != 0) {
-                lbl_8087F120->ResetCursor();
+            if (gCrossbowMenuTask != 0) {
+                gCrossbowMenuTask->ResetCursor();
             }
             atn::RenderConfig::Order()->SetFrameStep(1.0f);
             atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
@@ -1159,12 +1159,12 @@ void GameTask::LoopExecute() {
             }
             break;
         case 6:
-            lbl_8087EF8C->GetMotionBlur()->CreateFrames(
+            gPostFxManager->GetMotionBlur()->CreateFrames(
                         IsTown(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId) ? 4 : 2);
             ChangeBattleEffSeMap(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
             if (!HasNoBattleUI(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                 BattleTask::instance_->LoadBattleResource();
-                lbl_8087F8A8->LoadLayouts();
+                gPopupTask->LoadLayouts();
                 GameUI::instance_->LoadBattleLayouts();
             }
             mNextSceneInfo.mStep = 7;
@@ -1173,7 +1173,7 @@ void GameTask::LoopExecute() {
         case 7:
             atn::Loader::sInstance->SetNowLoading(1);
             if (!BattleTask::instance_->IsLoadingBattleResource() && !GameUI::instance_->IsLoadingLayouts() &&
-                lbl_8087F8A8->IsChildTaskAllQueried()) {
+                gPopupTask->IsChildTaskAllQueried()) {
                 mPreload.Release();
                 mNextSceneInfo.mStep = 8;
             }
@@ -1197,7 +1197,7 @@ void GameTask::LoopExecute() {
                 break;
             }
             BattleTask::instance_->SetTaskPause(0);
-            lbl_8087EE68->MeltTask();
+            gAIManager->MeltTask();
             MapManager::instance_->MeltTask();
             SkillEffectManager::instance_->MeltTask();
             atn::EffectManager::instance_->SetTaskPause(0);
@@ -1320,7 +1320,7 @@ void GameTask::LoopExecute() {
                 GameBgm::instance_->SetPause(0, 16, 45);
             }
             HomeButtonMenu::instance_->mIsEnabled = 1;
-            lbl_8087F534->EndLoad();
+            gSystemProfiler->EndLoad();
             break;
         }
         }
@@ -1375,8 +1375,8 @@ void GameTask::LoopExecute() {
                 if (mTutorialPopup != 0) {
                     mTutorialPopup->FreezeTask();
                 }
-                if (lbl_8087F580 != 0) {
-                    lbl_8087F580->Hide();
+                if (gMenuCommonTask != 0) {
+                    gMenuCommonTask->Hide();
                 }
                 atn::EffectManager::instance_->SetTaskPause(0);
                 Event::Manager::s_Instance->FreezeTask();
@@ -1476,7 +1476,7 @@ void GameTask::LoopExecute() {
                     mReplayBuffer->IsFull() != 0 && mReplayReady != 0 && mReplayReadyTime > 0) {
                     StartReplay();
                 } else {
-                    if (mCamera.mMode == 6 && mCamera.mMode == mCamera.mPrevMode && lbl_8087F9F8->mUnkA70 == 0) {
+                    if (mCamera.mMode == 6 && mCamera.mMode == mCamera.mPrevMode && gTacView->mUnkA70 == 0) {
                         mCamera.ControlBirdView();
                     }
                     UpdateCamera();
@@ -1496,7 +1496,7 @@ void GameTask::LoopExecute() {
         mFinishCamera.Update();
         break;
     case 6:
-        if (lbl_8087F440 != 0 && !lbl_8087F440->IsQueriedTask() && mFadeCapture != 0 && mFadeCapture->mActive != 0 &&
+        if (gGameOverTask != 0 && !gGameOverTask->IsQueriedTask() && mFadeCapture != 0 && mFadeCapture->mActive != 0 &&
             mFadeCapture->mTime <= 1) {
             mFadeCapture->mTime = 0;
             mFadeCapture->mStart = 2;
@@ -1532,7 +1532,7 @@ void GameTask::LoopExecute() {
         atn::EffectManager::instance_->fn_8023A614(7);
         mFinishCamera.Update();
         mScene->GetMap()->SetHidingPartsVisible(0, PlayerManager::instance_->GetCharaTop()->mPosition);
-        if (lbl_8087F9F8->mUnkA70 == 0) {
+        if (gTacView->mUnkA70 == 0) {
             fn_803743AC();
         }
         break;
@@ -1552,7 +1552,7 @@ void GameTask::LoopExecute() {
             case 2:
                 if (mEventSkipTime > 0) {
                     mEventSkipTime--;
-                    lbl_8087F580->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
+                    gMenuCommonTask->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                     if (Config::instance_->mKeyInput.Press(40) != 0) {
                         Event::Manager::s_Instance->AddCommand(0, 0);
                     }
@@ -1638,12 +1638,12 @@ void GameTask::LoopExecute() {
     case 13:
         if (mTutorialTask->IsQueriedTask() && mTutorialTask->mState == TutorialTask::STATE_LOAD) {
             mTutorialTask->Start(instance_->mCamera.mDrawCamera);
-            if (lbl_8087F580 != 0) {
-                lbl_8087F580->Show();
+            if (gMenuCommonTask != 0) {
+                gMenuCommonTask->Show();
             }
         } else if (mTutorialTask->mState == TutorialTask::STATE_END) {
-            if (lbl_8087F580 != 0) {
-                lbl_8087F580->Hide();
+            if (gMenuCommonTask != 0) {
+                gMenuCommonTask->Hide();
             }
             EndTutorial();
         }
@@ -1770,7 +1770,7 @@ inline void GameTask::DrawBattleViewButton(GameUI* ui, int type) {
 // 0x8036B7F4
 void GameTask::Draw() {
     if (Config::instance_->GetDrawGameInfo() != 0) {
-        atn::DrawHelper::instance_->mUnkA0 = 19;
+        atn::DrawHelper::instance_->mLayer = 19;
         float y = 45.0f;
         wchar_t text[0x100];
         wchar_t name[0x100];
@@ -1813,7 +1813,7 @@ void GameTask::Draw() {
                 }
             }
             if (Config::instance_->mIsDemo != 0) {
-                unsigned int second = GetUnk5744() / 30;
+                unsigned int second = GetPlayTime() / 30;
                 atn::swprintf(text, L"PlayTime: %02d:%02d", second / 60, second % 60);
                 width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
                 atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true,
@@ -1839,7 +1839,7 @@ void GameTask::Draw() {
         width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, -1000000.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
                                               true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-        atn::DrawHelper::instance_->mUnkA0 = 18;
+        atn::DrawHelper::instance_->mLayer = 18;
     }
 
     mFadeColor->FreezeTask();
@@ -1855,15 +1855,15 @@ void GameTask::Draw() {
         mFadeCapture->fn_8006A900();
         mFadeCaptureType = -1;
     }
-    if (lbl_8087F120->IsFreezeTask()) {
-        lbl_8087F120->Open();
+    if (gCrossbowMenuTask->IsFreezeTask()) {
+        gCrossbowMenuTask->Open();
     }
-    lbl_8087F120->FreezeTask();
+    gCrossbowMenuTask->FreezeTask();
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mState == 0 && mCamera.mMode != 6 && mCamera.mMode != 5) {
         if ((player->mMainArms != 0 && player->mMainArms->mCategory == 1) ||
             (player->mCrouch && (player->GetCharaId() == 700022 || player->GetCharaId() == 700023))) {
-            lbl_8087F120->MeltTask();
+            gCrossbowMenuTask->MeltTask();
         }
     }
     GameUI::instance_->UpdateScreen();
@@ -1894,7 +1894,7 @@ void GameTask::Draw() {
             hide = true;
         } else if (mCamera.mMode == 5) {
             PlayerTask* head = PlayerManager::instance_->GetCharaTop();
-            if (lbl_8087F610 != 0 && head != 0 && head->mCtrlMode == 6 && head->mCtrlModeSub == 13) {
+            if (gManager2 != 0 && head != 0 && head->mCtrlMode == 6 && head->mCtrlModeSub == 13) {
                 showIcon = true;
                 hide = true;
             }
@@ -1919,7 +1919,7 @@ void GameTask::Draw() {
         if (mFinishCamera.mUnk394 != 0) {
             ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
             showIcon = true;
-            if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 == 0) {
+            if (gTacView != 0 && gTacView->mUnkA70 == 0) {
                 hide = true;
             }
         }
@@ -2054,7 +2054,7 @@ void GameTask::UpdateCamera() {
         }
         atn::RenderConfig::instance_->SetDof(render);
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         atn::RenderConfig::instance_->mDof.mEnabled = 0;
     }
     UpdateSpecialAttackCamera();
@@ -2426,19 +2426,19 @@ bool GameTask::CanOpenMenu() {
         if (mState != 3) {
             return false;
         }
-        if (lbl_8087F9C8 != 0 && lbl_8087F9C8->mIsActive == 0) {
+        if (gShopBuySell != 0 && gShopBuySell->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9E0 != 0 && lbl_8087F9E0->mIsActive == 0) {
+        if (gShopUpGrade != 0 && gShopUpGrade->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9D0 != 0 && lbl_8087F9D0->mIsActive == 0) {
+        if (gShopColor != 0 && gShopColor->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9D8 != 0 && lbl_8087F9D8->mIsActive == 0) {
+        if (gShopIdentify != 0 && gShopIdentify->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F508 != 0) {
+        if (gLibraryTask != 0) {
             return false;
         }
     }
@@ -2452,7 +2452,7 @@ bool GameTask::CanOpenMenu() {
     if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
         return false;
     }
-    if (mGlobalFlag[108] != 0 || lbl_8087F610 != 0) {
+    if (mGlobalFlag[108] != 0 || gManager2 != 0) {
         return false;
     }
     if (GameUI::instance_->GetMessageWindow() != 0 && GameUI::instance_->GetMessageWindow()->GetState() != 0) {
@@ -2611,17 +2611,17 @@ void GameTask::CloseShop() {
         instance_->SetGlobalFlag(916, 0, 0);
     }
     ResumeGame();
-    if (lbl_8087F9C8 != 0) {
-        lbl_8087F9C8->DeleteTask();
+    if (gShopBuySell != 0) {
+        gShopBuySell->DeleteTask();
     }
-    if (lbl_8087F9E0 != 0) {
-        lbl_8087F9E0->DeleteTask();
+    if (gShopUpGrade != 0) {
+        gShopUpGrade->DeleteTask();
     }
-    if (lbl_8087F9D0 != 0) {
-        lbl_8087F9D0->DeleteTask();
+    if (gShopColor != 0) {
+        gShopColor->DeleteTask();
     }
-    if (lbl_8087F9D8 != 0) {
-        lbl_8087F9D8->DeleteTask();
+    if (gShopIdentify != 0) {
+        gShopIdentify->DeleteTask();
     }
 }
 
@@ -2656,8 +2656,8 @@ void GameTask::OpenLibrary() {
 // 0x8036EA3C
 void GameTask::CloseLibrary() {
     ResumeGame();
-    if (lbl_8087F508 != 0) {
-        lbl_8087F508->DeleteTask();
+    if (gLibraryTask != 0) {
+        gLibraryTask->DeleteTask();
     }
 }
 
@@ -2674,29 +2674,29 @@ void GameTask::PauseGame(int state) {
             EnemyManager::instance_->FreezeTask();
             NpcManager::instance_->FreezeTask();
             ChaseManager::sInstance->FreezeTask();
-            lbl_8087EE68->FreezeTask();
+            gAIManager->FreezeTask();
             GimmickManager::instance_->FreezeTask();
             atn::EffectManager::instance_->FreezeTask();
             MapManager::instance_->SetUnk14C(6);
             GameSoundControl::instance_->FreezeTask();
             GameUI::instance_->FreezeTask();
-            if (lbl_8087F9F8 != 0) {
-                lbl_8087F9F8->FreezeTask();
+            if (gTacView != 0) {
+                gTacView->FreezeTask();
             }
-            if (lbl_8087F9C8 != 0) {
-                lbl_8087F9C8->FreezeTask();
+            if (gShopBuySell != 0) {
+                gShopBuySell->FreezeTask();
             }
-            if (lbl_8087F9E0 != 0) {
-                lbl_8087F9E0->FreezeTask();
+            if (gShopUpGrade != 0) {
+                gShopUpGrade->FreezeTask();
             }
-            if (lbl_8087F9D0 != 0) {
-                lbl_8087F9D0->FreezeTask();
+            if (gShopColor != 0) {
+                gShopColor->FreezeTask();
             }
-            if (lbl_8087F9D8 != 0) {
-                lbl_8087F9D8->FreezeTask();
+            if (gShopIdentify != 0) {
+                gShopIdentify->FreezeTask();
             }
-            if (lbl_8087F508 != 0) {
-                lbl_8087F508->FreezeTask();
+            if (gLibraryTask != 0) {
+                gLibraryTask->FreezeTask();
             }
             SkillEffectManager::instance_->FreezeTask();
             if (Event::Manager::s_Instance != 0) {
@@ -2711,7 +2711,7 @@ void GameTask::PauseGame(int state) {
             PlayerManager::instance_->SetTaskPause(1);
             EnemyManager::instance_->SetTaskPause(1);
             NpcManager::instance_->SetTaskPause(1);
-            lbl_8087EE68->SetTaskPause(1);
+            gAIManager->SetTaskPause(1);
             atn::EffectManager::instance_->SetTaskPause(1);
             EnvSeManager::instance_->SetTaskPause(1);
             mScene->SetTaskPause(1);
@@ -2726,14 +2726,14 @@ void GameTask::PauseGame(int state) {
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
         TownTask::instance_->mMiniMap->FreezeTask();
     }
-    lbl_8087F580->Show();
-    lbl_8087F580->HideWithoutCursor();
+    gMenuCommonTask->Show();
+    gMenuCommonTask->HideWithoutCursor();
     GameUI::instance_->GetMessageWindow()->FreezeTask();
     GameUI::instance_->GetTextMessageWindow()->FreezeTask();
-    lbl_8087F578->FreezeTask();
+    gMarketTask->FreezeTask();
     GameTimer::instance_->FreezeTask();
     atn::SoundManager::instance_->SetScopeVolume(1, 0.2f, 30);
-    atn::SoundManager::instance_->mUnk34D4 = 2;
+    atn::SoundManager::instance_->mNextScope = 2;
     atn::SoundManager::instance_->SetPauseCategory(8, 1, 4, 15);
     if (atn::SoundManager::instance_->GetStreamSoundNum(1, 1) > 0 && GameBgm::instance_ != 0 &&
         GameBgm::instance_->GetNumber() != 0x67) {
@@ -2752,29 +2752,29 @@ void GameTask::ResumeGame() {
             EnemyManager::instance_->MeltTask();
             NpcManager::instance_->MeltTask();
             ChaseManager::sInstance->MeltTask();
-            lbl_8087EE68->MeltTask();
+            gAIManager->MeltTask();
             GimmickManager::instance_->MeltTask();
             atn::EffectManager::instance_->MeltTask();
             MapManager::instance_->SetUnk14C(0);
             GameSoundControl::instance_->MeltTask();
             GameUI::instance_->MeltTask();
-            if (lbl_8087F9F8 != 0) {
-                lbl_8087F9F8->MeltTask();
+            if (gTacView != 0) {
+                gTacView->MeltTask();
             }
-            if (lbl_8087F9C8 != 0) {
-                lbl_8087F9C8->MeltTask();
+            if (gShopBuySell != 0) {
+                gShopBuySell->MeltTask();
             }
-            if (lbl_8087F9E0 != 0) {
-                lbl_8087F9E0->MeltTask();
+            if (gShopUpGrade != 0) {
+                gShopUpGrade->MeltTask();
             }
-            if (lbl_8087F9D0 != 0) {
-                lbl_8087F9D0->MeltTask();
+            if (gShopColor != 0) {
+                gShopColor->MeltTask();
             }
-            if (lbl_8087F9D8 != 0) {
-                lbl_8087F9D8->MeltTask();
+            if (gShopIdentify != 0) {
+                gShopIdentify->MeltTask();
             }
-            if (lbl_8087F508 != 0) {
-                lbl_8087F508->MeltTask();
+            if (gLibraryTask != 0) {
+                gLibraryTask->MeltTask();
             }
             SkillEffectManager::instance_->MeltTask();
             if (Event::Manager::s_Instance != 0) {
@@ -2789,7 +2789,7 @@ void GameTask::ResumeGame() {
             PlayerManager::instance_->SetTaskPause(0);
             EnemyManager::instance_->SetTaskPause(0);
             NpcManager::instance_->SetTaskPause(0);
-            lbl_8087EE68->SetTaskPause(0);
+            gAIManager->SetTaskPause(0);
             atn::EffectManager::instance_->SetTaskPause(0);
             EnvSeManager::instance_->SetTaskPause(0);
             mScene->SetTaskPause(0);
@@ -2805,7 +2805,7 @@ void GameTask::ResumeGame() {
 
     bool hide = mPrevState == 1 || mPrevState == 3 || mPrevState == 4 || mPrevState == 5 || mPrevState == 14;
     if (!hide) {
-        lbl_8087F580->Hide();
+        gMenuCommonTask->Hide();
         GameTimer::instance_->MeltTask();
     }
     if (!hide) {
@@ -2814,12 +2814,12 @@ void GameTask::ResumeGame() {
         }
         GameUI::instance_->mMessageWindow->MeltTask();
         GameUI::instance_->mTextMessageWindow->MeltTask();
-        lbl_8087F578->MeltTask();
+        gMarketTask->MeltTask();
     }
-    lbl_8087F580->HideWithoutCursor();
+    gMenuCommonTask->HideWithoutCursor();
     if (!(1 <= mPrevState && mPrevState <= 5)) {
         atn::SoundManager::instance_->SetScopeVolume(1, 1.0f, 30);
-        atn::SoundManager::instance_->mUnk34D4 = 1;
+        atn::SoundManager::instance_->mNextScope = 1;
         atn::SoundManager::instance_->SetPauseCategory(8, 0, 4, 15);
         atn::SoundManager::instance_->SetPauseCategory(2, 0, 4, 15);
         Config::instance_->mKeyInput.mLocked[36] = true;
@@ -2828,17 +2828,17 @@ void GameTask::ResumeGame() {
     if (mState == 1 && (mPrevState == 3 || mPrevState == 4 || mPrevState == 5)) {
         mState = mPrevState;
         mPrevState = 0;
-        if (lbl_8087F9C8 != 0) {
-            lbl_8087F9C8->RefreshList();
+        if (gShopBuySell != 0) {
+            gShopBuySell->RefreshList();
         }
-        if (lbl_8087F9E0 != 0) {
-            lbl_8087F9E0->RefreshList();
+        if (gShopUpGrade != 0) {
+            gShopUpGrade->RefreshList();
         }
-        if (lbl_8087F9D0 != 0) {
-            lbl_8087F9D0->RefreshList();
+        if (gShopColor != 0) {
+            gShopColor->RefreshList();
         }
-        if (lbl_8087F9D8 != 0) {
-            lbl_8087F9D8->RefreshList();
+        if (gShopIdentify != 0) {
+            gShopIdentify->RefreshList();
         }
     } else {
         mState = mPrevState;
@@ -3034,7 +3034,7 @@ void GameTask::fn_8036FB4C(int pointId) {
     PlayerManager::instance_->SetTaskPause(1);
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
-    lbl_8087EE68->SetTaskPause(1);
+    gAIManager->SetTaskPause(1);
     atn::EffectManager::instance_->SetTaskPause(1);
     mWarpFrame = 0;
     mFadeCapture->mTime = 0;
@@ -3059,7 +3059,7 @@ void GameTask::fn_8036FC58() {
     PlayerManager::instance_->SetTaskPause(0);
     EnemyManager::instance_->SetTaskPause(0);
     NpcManager::instance_->SetTaskPause(0);
-    lbl_8087EE68->SetTaskPause(0);
+    gAIManager->SetTaskPause(0);
     atn::EffectManager::instance_->SetTaskPause(0);
     mFadeCapture->mTime = 0;
     mFadeCapture->mHold = 0;
@@ -3096,7 +3096,7 @@ bool GameTask::IsLoadingNextScene() {
     if (GameUI::instance_->IsLoadingLayouts() != 0) {
         loading = true;
     }
-    if (!lbl_8087F8A8->IsChildTaskAllQueried()) {
+    if (!gPopupTask->IsChildTaskAllQueried()) {
         loading = true;
     }
     if (!BattleResult::instance_->IsChildTaskAllQueried()) {
@@ -3279,7 +3279,7 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
         GameUI::instance_->fn_803E4434(1, -1);
     }
     if (index == 109 && value != 0) {
-        lbl_8087F120->ResetCursor();
+        gCrossbowMenuTask->ResetCursor();
     }
     if (index == 37 && value == 0 && oldValue != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -3402,7 +3402,7 @@ void GameTask::StartGameOver() {
     GameUI::instance_->mMessageWindow->CloseChoice();
     GameUI::instance_->mTextMessageWindow->Close(1);
     BattleTask::instance_->FreezeTask();
-    lbl_8087EE68->FreezeTask();
+    gAIManager->FreezeTask();
     PlayerManager::instance_->SetTaskPause(1);
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
@@ -3445,15 +3445,15 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int arg3) {
     }
     GameUI::instance_->MeltTask();
     BattleTask::instance_->MeltTask();
-    lbl_8087EE68->MeltTask();
+    gAIManager->MeltTask();
     PlayerManager::instance_->SetTaskPause(1);
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
     SkillEffectManager::instance_->MeltTask();
     GameUI::instance_->mMessageWindow->Close(1);
     GameUI::instance_->mTextMessageWindow->Close(1);
-    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-        lbl_8087F9F8->Close();
+    if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+        gTacView->Close();
         instance_->fn_803743AC();
     }
     Event::Manager::s_Instance->MeltTask();
@@ -3529,9 +3529,9 @@ void GameTask::StartEvent() {
     mEventSkipTime = 0;
     mEventDelay = 0.0f;
     mEventSkipRequest = 0;
-    lbl_8087F580->Show();
+    gMenuCommonTask->Show();
     BattleTask::instance_->fn_80371664();
-    lbl_8087F8A8->ClearTexts();
+    gPopupTask->ClearTexts();
     if (mTutorialPopup != 0) {
         mTutorialPopup->DeleteTask();
         mTutorialPopup = 0;
@@ -3540,9 +3540,9 @@ void GameTask::StartEvent() {
     gmk::ItemSlot::FreezeLayouts();
     BattleResult::instance_->fn_800F1378();
 
-    atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
+    atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetDamage();
     param.mEnabled = 0;
-    atn::RenderConfig::Order()->SetUnk374(param);
+    atn::RenderConfig::Order()->SetDamage(param);
     atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
     render.mNearEnd = GetCurrentMap()->mUnk0F0;
     atn::RenderConfig::instance_->SetDof(render);
@@ -3577,7 +3577,7 @@ void GameTask::EndEvent() {
     }
     mEventFrame = 0;
     mEventSkipTime = 0;
-    lbl_8087F580->Hide();
+    gMenuCommonTask->Hide();
     mCamera.SetShake(0, 0.0f, 0.0f);
     mChargeEnabled = 0;
     SkillEffectManager::instance_->MeltTask();
@@ -3690,8 +3690,8 @@ void GameTask::fn_80371790() {
                     } else {
                         chara->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
                     }
-                    chara->mModel.SetUnk34C(1);
-                    chara->mModel.SetUnk20(0, 1.0f);
+                    chara->mModel.SetActiveSetNum(1);
+                    chara->mModel.SetMotionWeight(0, 1.0f);
                     chara->mModel.SetMotionSpeed(0, 1.0f);
 
                     atn::Matrix3x4 matrix = atn::TransMatrix(position);
@@ -3720,12 +3720,12 @@ void GameTask::fn_80371790() {
     mState = 9;
     GameUI::instance_->mMessageWindow->Close(1);
     GameUI::instance_->mTextMessageWindow->Close(1);
-    lbl_8087F580->Show();
+    gMenuCommonTask->Show();
     BattleTask::instance_->fn_80371664();
-    lbl_8087F8A8->ClearTexts();
-    atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetUnk374();
+    gPopupTask->ClearTexts();
+    atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetDamage();
     param.mEnabled = 0;
-    atn::RenderConfig::instance_->SetUnk374(param);
+    atn::RenderConfig::instance_->SetDamage(param);
     if (Config::instance_->mUnk0D0 == 1) {
         PlayerManager::instance_->SetTaskPause(1);
     } else {
@@ -3757,7 +3757,7 @@ void GameTask::fn_803727DC() {
     FriendManager::instance_->SetTaskPause(0);
     EnemyManager::instance_->MeltTask();
     mScene->SetTaskPause(0);
-    lbl_8087F580->Hide();
+    gMenuCommonTask->Hide();
     Inventory::instance_->fn_8044D028();
     if (Inventory::instance_->mLearnResult.mPlayer != 0) {
         Inventory::instance_->mLearnResult.mPlayer = 0;
@@ -3838,8 +3838,8 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
         } else {
             member->GetModel()->SetMotion(0, member->GetBaseMotions(0), 1.0f, 0, 1, 0.1f, 1);
         }
-        member->GetModel()->SetUnk34C(1);
-        member->GetModel()->SetUnk20(0, 1.0f);
+        member->GetModel()->SetActiveSetNum(1);
+        member->GetModel()->SetMotionWeight(0, 1.0f);
         member->GetModel()->SetMotionSpeed(0, 1.0f);
 
         atn::Vector3 offset;
@@ -3879,9 +3879,9 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
     color.mMonoEnable = 0;
     atn::RenderConfig::Order()->SetColorMatrix(color);
     atn::RenderConfig::Order()->SetFrameStep(1.0f);
-    atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
+    atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetDamage();
     param.mEnabled = 0;
-    atn::RenderConfig::Order()->SetUnk374(param);
+    atn::RenderConfig::Order()->SetDamage(param);
     MP::Manager2::Instance()->fn_804DA3F8();
 }
 
@@ -3941,7 +3941,7 @@ void GameTask::StartReplay() {
     EnemyManager::instance_->FreezeTask();
     NpcManager::instance_->FreezeTask();
     FriendManager::instance_->FreezeTask();
-    lbl_8087EE68->FreezeTask();
+    gAIManager->FreezeTask();
     mScene->SetTaskPause(1);
     GimmickManager::instance_->fn_803EE514();
     BattleTask::instance_->fn_8010129C();
@@ -4010,7 +4010,7 @@ void GameTask::EndReplay() {
     EnemyManager::instance_->MeltTask();
     NpcManager::instance_->MeltTask();
     FriendManager::instance_->MeltTask();
-    lbl_8087EE68->MeltTask();
+    gAIManager->MeltTask();
     mScene->SetTaskPause(0);
     GimmickManager::instance_->fn_803EE560();
     GameTimer::instance_->MeltTask();
@@ -4135,11 +4135,11 @@ void GameTask::fn_80373FC4() {
     mFinishCamera.SaveCameraMode();
 
     BattleTask::instance_->SetTaskPause(1);
-    lbl_8087F8A8->FreezeTask();
+    gPopupTask->FreezeTask();
     PlayerManager::instance_->SetTaskPause(1);
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
-    lbl_8087EE68->FreezeTask();
+    gAIManager->FreezeTask();
     mScene->SetTaskPause(1);
     GimmickManager::instance_->SetTaskPause(1);
     gmk::ItemSlot::FreezeLayouts();
@@ -4155,7 +4155,7 @@ void GameTask::fn_80373FC4() {
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->fn_8023A60C(5);
-    lbl_8087F580->Show();
+    gMenuCommonTask->Show();
     atn::SoundManager::instance_->SetPausePlayer(1, 1, 2, 10);
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->GetVolume() * 0.5f, 10);
@@ -4179,7 +4179,7 @@ void GameTask::fn_80373FC4() {
     atn::EffectManager::instance_->fn_80373084(0);
     atn::EffectManager::instance_->SetTaskPause(1);
     if (mFinishCamera.mUnk394 != 0) {
-        lbl_8087F9F8->Open();
+        gTacView->Open();
     }
     atn::SE::Play("SE_UICOM_022", 1.0f, 0, -1);
     GameUI::instance_->mMessageWindow->FreezeTask();
@@ -4195,11 +4195,11 @@ void GameTask::fn_803743AC() {
     mUnk55BC = 0;
 
     BattleTask::instance_->SetTaskPause(0);
-    lbl_8087F8A8->MeltTask();
+    gPopupTask->MeltTask();
     PlayerManager::instance_->SetTaskPause(0);
     EnemyManager::instance_->SetTaskPause(0);
     NpcManager::instance_->SetTaskPause(0);
-    lbl_8087EE68->MeltTask();
+    gAIManager->MeltTask();
     mScene->SetTaskPause(0);
     GimmickManager::instance_->SetTaskPause(0);
     gmk::ItemSlot::MeltLayouts();
@@ -4212,7 +4212,7 @@ void GameTask::fn_803743AC() {
         GameBgm::instance_->SetVolume(GameBgm::instance_->mUnkE0, 30);
     }
     SkillEffectManager::instance_->ClearAllEff(1);
-    lbl_8087F580->Hide();
+    gMenuCommonTask->Hide();
     BattleTask::instance_->fn_801058F8();
 
     atn::RenderConfig::instance_->SetMotionBlurEnabled(0);
@@ -4283,8 +4283,8 @@ void GameTask::SetBattleState(int state) {
         if (GameSoundControl::instance_ != 0) {
             GameSoundControl::instance_->fn_803CDB68();
         }
-        if (lbl_8087F9F8 != 0) {
-            lbl_8087F9F8->fn_805ADC04();
+        if (gTacView != 0) {
+            gTacView->fn_805ADC04();
         }
         return;
     }
@@ -4301,8 +4301,8 @@ void GameTask::SetBattleState(int state) {
             GameSoundControl::instance_->fn_803CDC48();
         }
     }
-    if (lbl_8087F9F8 != 0) {
-        lbl_8087F9F8->fn_805ADC14();
+    if (gTacView != 0) {
+        gTacView->fn_805ADC14();
     }
     if (mBattleState != 2) {
         AddSkillTutorials();
@@ -4349,8 +4349,8 @@ void GameTask::SetBattleState(int state) {
         }
     }
     SkillEffectManager::instance_->FinishAll(0);
-    lbl_8087EE68->ClearTargets();
-    lbl_8087F120->ResetCursor();
+    gAIManager->ClearTargets();
+    gCrossbowMenuTask->ResetCursor();
     GameUI::instance_->ClearIcons();
 }
 

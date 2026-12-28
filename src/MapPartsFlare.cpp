@@ -15,7 +15,7 @@ MapPartsFlare::MapPartsFlare(atn::Task* parent, int type, atn::CsvTab& csv) : Ma
     int count = atoi(csv.GetNextCell());
     mFlare = new (MEMORY_TAG_6, "", "", 0) atn::LensFlare(1, count, atn::Vector3(0.0f, 0.0f, 0.0f), 30.0f);
     for (int i = 0; i < count; i++) {
-        atn::LensFlare::Element& element = mFlare->mUnk18[i];
+        atn::LensFlare::Element& element = mFlare->mFlares[i];
         element.mType = atoi(csv.GetNextCell());
         element.mPosition = atof(csv.GetNextCell());
         element.mSize = atof(csv.GetNextCell());

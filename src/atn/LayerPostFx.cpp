@@ -12,14 +12,14 @@ LayerPostFx::LayerPostFx() : IRenderLayer("PostFX", -1, -1) {}
 void LayerPostFx::Render(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (; list != 0; list = list->mNext) {
-        lbl_8087EF8C->ClearBuffers();
+        gPostFxManager->ClearBuffers();
         list->mRender->Render(manager);
-        lbl_8087EF8C->fn_800A9794();
+        gPostFxManager->fn_800A9794();
     }
 }
 
 void LayerPostFx::Begin() {
-    mUnk14 = GraphicsDevice::instance_->GetOffset();
+    mSavedOffset = GraphicsDevice::instance_->GetOffset();
     GraphicsDevice::instance_->SetOffset(Vector2(0.0f, 0.0f));
     GraphicsDevice::instance_->SetDefaultState();
     GraphicsDevice::instance_->SetCopyFilter(0);
@@ -27,7 +27,7 @@ void LayerPostFx::Begin() {
 }
 
 void LayerPostFx::End() {
-    GraphicsDevice::instance_->SetOffset(mUnk14);
+    GraphicsDevice::instance_->SetOffset(mSavedOffset);
     GraphicsDevice::instance_->SetCopyFilter(1);
 }
 

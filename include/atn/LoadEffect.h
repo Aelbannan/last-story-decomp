@@ -13,17 +13,18 @@ namespace atn {
 class ModelBase;
 
 // Element of the effect file, sizeof 0x138.
+// Member names without a source in their comment are descriptive.
 struct EffectEntry {
     char mName[0x80];            // +0x00: model or texture file
     char mName80[0x84];          // +0x80: second file: material of the model or second texture
     unsigned int mType104;       // +0x104: 1 model, 2 two textures, otherwise one texture
     int mFrameNum;               // +0x108: frames of the texture animation (0x8022D790)
-    float mUnk10C;               // +0x10C: mFrameNum * mTexRect[2] (0x8022D754)
+    float mTotalTexWidth;        // +0x10C: mFrameNum * mTexRect[2] (0x8022D754)
     float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)
     float mTexRect[4];           // +0x118: position and size of the first frame
     unsigned int mRandomFrame;   // +0x128: 1 to begin with a random frame (0x80230808)
     unsigned int mAnimeType;     // +0x12C: 0 to 6, see 0x8022D790
-    float mUnk130;               // +0x130: number of loops, 0 for no end
+    float mLoopNum;              // +0x130: number of loops, 0 for no end
     float mRadius;               // +0x134: size without the scale (0x80230FF4)
 };
 
@@ -55,7 +56,7 @@ struct EffectParam {
     int mDuration;                // +0x054: frames in which particles are made, 0 for no end
     int mInterval;                // +0x058
     int mNum;                     // +0x05C: particles at a time
-    float mUnk60;                 // +0x060: moved towards the camera when it is drawn (0x8022DF6C)
+    float mCameraOffset;          // +0x060: moved towards the camera when it is drawn (0x8022DF6C)
     float mScale;                 // +0x064
     float mUnk68;                 // +0x068: passed on when it is drawn (0x8022F868)
     unsigned int mPositionMul;    // +0x06C: bit 0: the random value is a factor
@@ -69,8 +70,8 @@ struct EffectParam {
     unsigned int mColorMul;       // +0x08C
     unsigned int mColorLock;      // +0x090
     unsigned char mUnk94[8];      // +0x094
-    unsigned int mUnk9C;          // +0x09C
-    unsigned int mUnkA0;          // +0x0A0
+    unsigned int mOrbitMul;       // +0x09C
+    unsigned int mOrbitLock;      // +0x0A0
     Vector3 mPosition;            // +0x0A4
     unsigned char mUnkB0[0xC];    // +0x0B0
     Vector3 mEmitterSpeed;        // +0x0BC
@@ -96,18 +97,18 @@ struct EffectParam {
     Color mColorAdd;              // +0x1B4
     Color mColorScale;            // +0x1C4
     Color mColorRandom;           // +0x1D4
-    float mUnk1E4;                // +0x1E4: for eff::NB_PTCL::mOrbitRadius
+    float mOrbitRadius;           // +0x1E4: for eff::NB_PTCL::mOrbitRadius
     unsigned char mUnk1E8[4];     // +0x1E8
-    float mUnk1EC;                // +0x1EC
-    float mUnk1F0;                // +0x1F0
-    float mUnk1F4;                // +0x1F4
-    Vector3 mUnk1F8;              // +0x1F8: for eff::NB_PTCL::mOrbitRotation
+    float mOrbitRadiusAdd;        // +0x1EC
+    float mOrbitRadiusScale;      // +0x1F0
+    float mOrbitRadiusRandom;     // +0x1F4
+    Vector3 mOrbitRotation;       // +0x1F8: for eff::NB_PTCL::mOrbitRotation
     unsigned char mUnk204[0xC];   // +0x204
-    Vector3 mUnk210;              // +0x210
-    Vector3 mUnk21C;              // +0x21C
-    Vector3 mUnk228;              // +0x228
+    Vector3 mOrbitRotationAdd;    // +0x210
+    Vector3 mOrbitRotationScale;  // +0x21C
+    Vector3 mOrbitRotationRandom;  // +0x228
     unsigned int mBlendType;      // +0x234: 1 to 5
-    int mUnk238;                  // +0x238: frames in which the particle follows the locator, negative for no end
+    int mFollowTime;              // +0x238: frames in which the particle follows the locator, negative for no end
     float mAnimeSpeed;            // +0x23C: of the texture animation
     int mGround;                  // +0x240: the particle falls to a ground
     float mGravity;               // +0x244
@@ -116,10 +117,10 @@ struct EffectParam {
     float mFriction;              // +0x250
     float mRollSpeed;             // +0x254
     float mGroundHeight;          // +0x258
-    unsigned int mUnk25C;         // +0x25C: 1: fewer particles in the distance (0x80230034)
-    float mUnk260;                // +0x260
-    float mUnk264;                // +0x264
-    float mUnk268;                // +0x268
+    unsigned int mDistanceFlags;  // +0x25C: 1: fewer particles in the distance (0x80230034)
+    float mDistanceStart;         // +0x260
+    float mDistanceRange;         // +0x264
+    float mDistanceIntervalScale;  // +0x268
 };
 
 // Curve of one value over the life of a particle (0x8023329C). The names are descriptive.

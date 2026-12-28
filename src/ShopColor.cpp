@@ -17,13 +17,13 @@
 #include "atn/StringUtil.h"
 #include "db/Item.h"
 
-ShopColor* lbl_8087F9D0;
+ShopColor* gShopColor;
 
 ShopColor* ShopColor::CreateInstance(atn::Task* parent, int shopNo, int town) {
-    if (lbl_8087F9D0 == 0) {
-        lbl_8087F9D0 = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, shopNo, town);
+    if (gShopColor == 0) {
+        gShopColor = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, shopNo, town);
     }
-    return lbl_8087F9D0;
+    return gShopColor;
 }
 
 ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
@@ -47,8 +47,8 @@ ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
 }
 
 ShopColor::~ShopColor() {
-    if (lbl_8087F9D0 != 0) {
-        lbl_8087F9D0 = 0;
+    if (gShopColor != 0) {
+        gShopColor = 0;
     }
 }
 
@@ -135,7 +135,7 @@ void ShopColor::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
+        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7: {
@@ -147,7 +147,7 @@ void ShopColor::Draw() {
             char name[64];
             sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
             atn::D2ARect rect = mColorListBase->GetRect(name);
-            lbl_8087F580->SetLayoutCursor(mColorList[mListCursor - mListTop], 0, &rect, 0);
+            gMenuCommonTask->SetLayoutCursor(mColorList[mListCursor - mListTop], 0, &rect, 0);
         }
         break;
     }
@@ -285,7 +285,7 @@ void ShopColor::UpdateColorList() {
             const db::Item* item = db::GetItem(entry->mItemId);
             if (item != 0) {
                 wchar_t text[64];
-                atn::swprintf(text, lbl_8087F1E4->GetText(425), item->mName);
+                atn::swprintf(text, gGameTextList->GetText(425), item->mName);
                 mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);
@@ -367,7 +367,7 @@ void ShopColor::DrawMaterials(Unk25BBC* entry) {
     Inventory* inventory = Inventory::instance_;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {
-        lbl_8087F580->SetHelp(item->mHelp, 0);
+        gMenuCommonTask->SetHelp(item->mHelp, 0);
     }
     atn::D2ARect rect;
     for (int i = 0; i < NEED_MAX; i++) {

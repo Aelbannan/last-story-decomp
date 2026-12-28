@@ -242,8 +242,8 @@ void Augur::SetState(int state) {
     case STATE_2:
         if (mAugurChara != 0) {
             CharaTask* chara = mAugurChara;
-            chara->mModel.SetUnk34C(1);
-            chara->mModel.SetUnk20(0, 1.0f);
+            chara->mModel.SetActiveSetNum(1);
+            chara->mModel.SetMotionWeight(0, 1.0f);
             chara->mModel.SetMotionSpeed(0, 1.0f);
             chara->mModel.SetMotion(0, 0x9C, 0.0f, 1, 0, 0.1f, 1);
         }

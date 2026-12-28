@@ -13,7 +13,7 @@
 namespace atn {
 
 PostFxMotionBlur::PostFxMotionBlur()
-    : mFrameNo(-1), mFrameNum(0), mUnk9C(0.0f), mUnkA0(1.0f), mIsEnabled(0), mFade(0.0f), mDivisor(0) {
+    : mFrameNo(-1), mFrameNum(0), mShift(0.0f), mScale(1.0f), mIsEnabled(0), mFade(0.0f), mDivisor(0) {
     for (int i = 0; i < 4; i++) {
         mBuffers[i] = 0;
     }
@@ -59,16 +59,16 @@ void PostFxMotionBlur::Render(RenderManager* render) {
             return;
         }
     }
-    mUnkA0 = RenderConfig::Order()->GetMotionBlur().mScale;
-    mUnk9C = RenderConfig::Order()->GetMotionBlur().mShift;
+    mScale = RenderConfig::Order()->GetMotionBlur().mScale;
+    mShift = RenderConfig::Order()->GetMotionBlur().mShift;
 
     // Weights of the current picture and of the frames before it; the sum is 1.
     float weights[5];
     float sum = 0.0f;
     for (int i = 0; i < mFrameNum + 1; i++) {
         float x = i;
-        float a = powf(x, mUnkA0);
-        float b = powf(x, mUnk9C);
+        float a = powf(x, mScale);
+        float b = powf(x, mShift);
         weights[i] = (1.0f + b) / (1.0f + a);
         sum += weights[i];
     }

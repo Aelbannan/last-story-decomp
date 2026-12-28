@@ -102,12 +102,12 @@ static Material* sUnk807C75A0[4];
 
 }  // namespace atn
 
-atn::ShaderManager* lbl_8087EFE0;
+atn::ShaderManager* gShaderManager;
 
 namespace atn {
 
 void ShaderManager::CreateInstance() {
-    lbl_8087EFE0 = new (MEMORY_TAG_6, "", "", 0) ShaderManager;
+    gShaderManager = new (MEMORY_TAG_6, "", "", 0) ShaderManager;
 }
 
 ShaderManager::ShaderManager() {

@@ -7,15 +7,15 @@
 
 namespace atn {
 
-Bgm::Bgm() : mUnk04(0), mUnk0C(0), mUnk10(0) {}
+Bgm::Bgm() : mPrepareState(0), mPlayer(0), mFlags(0) {}
 
 Bgm::~Bgm() {
     Stop(0);
-    mUnk08.Release();
+    mHandle.Release();
 }
 
 bool Bgm::Load(const char* name, int startTime) {
-    mUnk08.Release();
+    mHandle.Release();
     if (!AudioDevice::Order()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
@@ -23,19 +23,19 @@ bool Bgm::Load(const char* name, int startTime) {
     if (core == 0) {
         return false;
     }
-    core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
+    core->mPlayerParam = SoundManager::instance_->GetPlayerParam(mPlayer);
     core->SetStartOffset(startTime);
     core->PrepareSound(name);
-    mUnk04 = 0;
-    if (core->mUnk90 == 0) {
-        mUnk04 = 1;
+    mPrepareState = 0;
+    if (core->mStartResult == 0) {
+        mPrepareState = 1;
     }
-    mUnk08.Set(core);
-    return mUnk04 == 1;
+    mHandle.Set(core);
+    return mPrepareState == 1;
 }
 
 bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) {
-    mUnk08.Release();
+    mHandle.Release();
     if (!AudioDevice::Order()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
@@ -43,47 +43,47 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     if (core == 0) {
         return false;
     }
-    core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
+    core->mPlayerParam = SoundManager::instance_->GetPlayerParam(mPlayer);
     core->SetStartOffset(startTime);
     if (SoundManager::instance_->m3DSoundEnabled != 0) {
         core->PrepareSound(name, position);
     } else {
         core->PrepareSound(name);
     }
-    mUnk04 = 0;
-    if (core->mUnk90 == 0) {
-        mUnk04 = 1;
+    mPrepareState = 0;
+    if (core->mStartResult == 0) {
+        mPrepareState = 1;
     }
-    mUnk08.Set(core);
-    return mUnk04 == 1;
+    mHandle.Set(core);
+    return mPrepareState == 1;
 }
 
 bool Bgm::fn_8004B0E4() {
-    if (mUnk08.GetCore() == 0) {
+    if (mHandle.GetCore() == 0) {
         return false;
     }
-    if (mUnk04 == 1) {
-        if (mUnk08.IsLoading() != 0) {
+    if (mPrepareState == 1) {
+        if (mHandle.IsLoading() != 0) {
             return true;
         }
-        mUnk04 = 2;
+        mPrepareState = 2;
         return false;
     }
     return false;
 }
 
 bool Bgm::Start(float volume, int frame) {
-    mUnk08.StartPrepared();
-    mUnk08.SetVolume(volume, 0);
-    mUnk08.SetFxSend(0.0f, 0.0f, 0.0f);
-    mUnk08.FadeIn(frame);
-    SoundManager::instance_->AddLog(mUnk08.GetCore(), 1.0f);
+    mHandle.StartPrepared();
+    mHandle.SetVolume(volume, 0);
+    mHandle.SetFxSend(0.0f, 0.0f, 0.0f);
+    mHandle.FadeIn(frame);
+    SoundManager::instance_->AddLog(mHandle.GetCore(), 1.0f);
     return true;
 }
 
 void Bgm::Stop(int frame) {
-    if (mUnk08.GetCore() != 0) {
-        mUnk08.GetCore()->mHandle.Stop(frame);
+    if (mHandle.GetCore() != 0) {
+        mHandle.GetCore()->mHandle.Stop(frame);
     }
 }
 

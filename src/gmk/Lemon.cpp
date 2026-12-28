@@ -66,7 +66,7 @@ void Lemon::LoopExecute() {
     }
     mPosition.y += 0.5f;
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
@@ -114,7 +114,7 @@ void Lemon::ParseFile() {
 void Lemon::Start() {
     mState = 2;
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
@@ -181,7 +181,7 @@ int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const at
     atn::Vector3 velocity = move;
     int isHit = 0;
     int hitCount = 0;
-    atn::ColliEntry* entries = lbl_8087EE98->GetEntries();
+    atn::ColliEntry* entries = gColliList->GetEntries();
     atn::ColliTransform* transform = 0;
     unsigned int state = 0;
     sphere.mCenter = start;
@@ -191,7 +191,7 @@ int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const at
     if (velocity.GetSquareLength() > 0.25f * (radius * radius)) {
         atn::ColliEntry entry;
         atn::Vector3 end = velocity + start;
-        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
+        if (gColliList->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
             velocity = entry.mContact - start;
             velocity += (entry.mContactNormal * radius) * 0.5f;
         }
@@ -201,7 +201,7 @@ int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const at
         atn::Vector3 last;
         last = sphere.mCenter;
         sphere.mCenter += velocity;
-        int count = lbl_8087EE98->FindSphereHits(entries, 0x100, &sphere, 0xE, 0, 0);
+        int count = gColliList->FindSphereHits(entries, 0x100, &sphere, 0xE, 0, 0);
         if (count == 0) {
             break;
         }

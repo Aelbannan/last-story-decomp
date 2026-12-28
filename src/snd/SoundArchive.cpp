@@ -129,13 +129,13 @@ ut::FileStream* SoundArchive::detail_OpenFileStream(u32 id, void* pBuffer, int b
 
     const char* pExtPath = fileInfo.extFilePath;
     if (pExtPath != NULL) {
-        if (lbl_8087EE88[id / 32] & (1 << (id % 32))) {
+        if (gStreamDirFlags[id / 32] & (1 << (id % 32))) {
             char path[FILE_PATH_MAX];
             const char* pName = strrchr(pExtPath, '/');
             if (pName != NULL) {
-                sprintf(path, "%s%s\0", lbl_8087EE8C, pName);
+                sprintf(path, "%s%s\0", gStreamDirectory, pName);
             } else {
-                sprintf(path, "%s/%s\0", lbl_8087EE8C, pExtPath);
+                sprintf(path, "%s/%s\0", gStreamDirectory, pExtPath);
             }
             return OpenExtStreamImpl(pBuffer, bufferSize, path, 0, fileInfo.fileSize);
         }

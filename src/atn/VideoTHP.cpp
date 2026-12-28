@@ -10,7 +10,7 @@
 #include "atn/MemoryManager.h"
 #include "atn/RenderManager.h"
 
-atn::VideoTHP* lbl_8087F010;
+atn::VideoTHP* gVideoTHP;
 
 namespace atn {
 
@@ -37,7 +37,7 @@ void VideoTHP::Open() {
     }
     THPSimpleSetBuffer(mBuffer);
     mState = STATE_READY;
-    lbl_8087F010 = this;
+    gVideoTHP = this;
 }
 
 void VideoTHP::Close() {
@@ -50,7 +50,7 @@ void VideoTHP::Close() {
         THPSimpleQuit();
         MemoryManager::Instance()->Free(mBuffer);
         mState = STATE_CLOSED;
-        lbl_8087F010 = 0;
+        gVideoTHP = 0;
     }
 }
 

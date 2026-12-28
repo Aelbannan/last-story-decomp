@@ -12,7 +12,7 @@ template <>
 void CharaManager<PlayerTask>::LoopExecute() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mUnk20F_04) {
+        if (task->mModel.mReloadTextures) {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {
@@ -150,7 +150,7 @@ template <>
 void CharaManager<EnemyTask>::LoopExecute() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mUnk20F_04) {
+        if (task->mModel.mReloadTextures) {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {
@@ -249,7 +249,7 @@ template <>
 void CharaManager<NpcTask>::LoopExecute() {
     NpcTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mUnk20F_04) {
+        if (task->mModel.mReloadTextures) {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {

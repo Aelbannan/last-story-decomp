@@ -529,7 +529,7 @@ void NewCampPartsOption::Draw() {
                 rect.mField08 = 2.1f;
                 rect.mField0C = 0.2f;
                 rect.mField10 = 0.0f;
-                lbl_8087F580->SetCursor(mBrightnessBar, 0, &rect, 0);
+                gMenuCommonTask->SetCursor(mBrightnessBar, 0, &rect, 0);
             }
         } else if (mOptionState == STATE_COMMAND) {
             if (mIsCommandChange == 0) {
@@ -625,10 +625,10 @@ void NewCampPartsOption::Draw() {
 
     if (isActive) {
         if (mOptionState == STATE_PAGE) {
-            lbl_8087F580->AddButtonHint(4, atn::constant::VEC3_ZERO, 0);
-            lbl_8087F580->AddButtonHint(3, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(4, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(3, atn::constant::VEC3_ZERO, 0);
         } else if (mOptionState != STATE_BRIGHTNESS && mOptionState != STATE_DEFAULT) {
-            lbl_8087F580->AddButtonHint(5, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(5, atn::constant::VEC3_ZERO, 0);
         }
     }
 }
@@ -769,7 +769,7 @@ void NewCampPartsOption::EnterPage() {
 }
 
 inline void NewCampPartsOption::UpdateDefault() {
-    if (lbl_8087F580->mQuestionCursor == 0) {
+    if (gMenuCommonTask->mQuestionCursor == 0) {
         SetConfig::instance_->fn_8057EF44();
         LoadSettings();
         ReadCommandNames();
@@ -953,7 +953,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_DEFAULT:
-            lbl_8087F580->SetCheckMessage(8, 1);
+            gMenuCommonTask->SetCheckMessage(8, 1);
             break;
     }
     if (isItems) {

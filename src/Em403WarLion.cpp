@@ -116,7 +116,7 @@ bool Em403WarLion::Query() {
         mModel.SetNodeCallback(boost::bind(&Em403WarLion::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
-        mModel.fn_8031F2A4(boost::bind(&Em403WarLion::MotionCallback, this, _1, _2));
+        mModel.SetMotionCallback(boost::bind(&Em403WarLion::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 4, (float)M_PI / 5, 0.0f);
         mSightControl.SetUnk24(limit);
         if (mGimmick != 0) {
@@ -527,7 +527,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& direction, float
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -844,7 +844,7 @@ void Em403WarLion::SelectAction() {
 // Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
 int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
-    return lbl_8087EE98->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
+    return gColliList->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
 
 void Em403WarLion::StartAction8(int fast) {
@@ -1066,7 +1066,7 @@ void Em403WarLion::UpdateAction11() {
         atn::ColliEntry entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
-        if (lbl_8087EE98->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x80000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x80000000, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1141,7 +1141,7 @@ void Em403WarLion::UpdateAction15() {
     start.y += 15.0f;
     atn::Vector3 end = mPosition;
     end.y -= 15.0f;
-    if (lbl_8087EE98->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0)) {
         mPosition.y = hit.y;
     }
 }
@@ -1263,7 +1263,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
+                if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
                     attackRotation = atn::GetRotationFromDirection(direction).y;
@@ -1306,7 +1306,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const a
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

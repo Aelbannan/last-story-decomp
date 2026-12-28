@@ -201,13 +201,13 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                 if (command.mType == TYPE_EFP_PLAY || command.mPlayed == 0) {
                     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                     if (command.mType == TYPE_EFP_LOOP) {
-                        atn::EffectManager::instance_->SetUnkB8(1);
+                        atn::EffectManager::instance_->SetKind(1);
                     }
                     atn::eff::nbEffGroup(this, motionNo);
                     atn::EffectManager::instance_->PlayEfp(mEfps[command.mIndex], model, command.mOffset, rotation,
                                                            command.mScale);
                     if (command.mType == TYPE_EFP_LOOP) {
-                        atn::EffectManager::instance_->SetUnkB8(0);
+                        atn::EffectManager::instance_->SetKind(0);
                     }
                     command.mPlayed = 1;
                 }
@@ -225,10 +225,10 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                         position += gimmick->mPosition;
                     }
                     if (CanPlaySound(mNames[command.mIndex].c_str(), 7, 0) != 0) {
-                        atn::SoundManager::instance_->mUnk34D0 = 7;
+                        atn::SoundManager::instance_->mNextCategory = 7;
                         atn::SoundHandle handle =
                             atn::SE::Play(mNames[command.mIndex].c_str(), position, command.mScale, 0, -1);
-                        atn::SoundManager::instance_->mUnk34D0 = 0;
+                        atn::SoundManager::instance_->mNextCategory = 0;
                         if (command.mType == TYPE_SE_LOOP) {
                             mSounds[command.mIndex] = handle;
                         }
@@ -386,7 +386,7 @@ void GimmickStateCommand::LoopExecute() {
                             other->mSound.Stop(15, 0);
                         }
                     }
-                    atn::SoundManager::instance_->mUnk34D0 = 7;
+                    atn::SoundManager::instance_->mNextCategory = 7;
                     if ((table->mFlags & gmk::SeTable::FLAG_2D) != gmk::SeTable::FLAG_2D) {
                         atn::Vector3 position = table->mOffset;
                         position.Transform(atn::RotMatrixY(mGimmick->mRotation.y));
@@ -416,7 +416,7 @@ void GimmickStateCommand::LoopExecute() {
                 if ((table->mFlags & gmk::SeTable::FLAG_PITCH_DOWN) == gmk::SeTable::FLAG_PITCH_DOWN) {
                     handle.SetPitch(0.5f, 240);
                 }
-                atn::SoundManager::instance_->mUnk34D0 = 0;
+                atn::SoundManager::instance_->mNextCategory = 0;
             }
             if ((table->mFlags & gmk::SeTable::FLAG_LOOP) == gmk::SeTable::FLAG_LOOP) {
                 command->mSound = handle;

@@ -121,8 +121,8 @@ public:
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
         NextSceneInfo() : mPointId(0), mScene(0), mStep(0), mSaveData(0), mUnk34(0) {}
-        int GetUnk2C() const { return mStep; }         // inlined in 0x80368280, the name is descriptive
-        bool HasUnk2C() const { return mStep != 0; }  // 0x803D7044, weak
+        int GetStep() const { return mStep; }          // inlined in 0x80368280, the name is descriptive
+        bool HasStep() const { return mStep != 0; }   // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
         int mMapId;                      // +0x0C
@@ -153,7 +153,7 @@ public:
 
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
 
-    void SetUnk8A0(CharaTask* chara) { mCamera.mTarget = chara; }
+    void SetCameraTarget(CharaTask* chara) { mCamera.mTarget = chara; }
 
     // Flags saved with the game. Out-of-range indexes are reported by name (strings in the four functions).
     int GetSceneNo() const { return mSceneNo; }            // 0x8052C650, name descriptive
@@ -278,11 +278,11 @@ public:
     atn::FadeColor* GetFadeColor() { return mFadeColor; }
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
     const Option& GetOption() const { return mOption; }  // inlined in 0x80228AF8, the name is descriptive
-    int GetUnk5694() const { return mIsDungeonFinished; }  // inlined in 0x80422084, name is descriptive
-    int GetUnk54E4() const { return mState; }                                 // 0x803D6E24, weak
+    int IsDungeonFinished() const { return mIsDungeonFinished; }  // inlined in 0x80422084, name is descriptive
+    int GetState() const { return mState; }                                   // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetScene() { return mScene; }
-    unsigned int GetUnk5744() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
+    unsigned int GetPlayTime() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
     void fn_805BB598(int value) { mFadeCaptureType = value; }  // 0x805BB598
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 
@@ -400,8 +400,8 @@ public:
 };
 
 // The original names are unknown.
-extern int lbl_8087DCC8;  // 1 after a save to another slot
-extern int lbl_8087DCCC;  // 1 after a save to slot 0
-extern int lbl_8087F434;  // 1 after a game over, 0 after a save
+extern int gHasSaveData;  // a slot can be loaded: one with data was found or written
+extern int gHasCheckPoint;  // slot 0, the check point, can be loaded
+extern int gIsCheckPointBroken;  // 1 after loading slot 0 has failed, 0 after a save
 
 #endif  // GAMETASK_H

@@ -115,7 +115,7 @@ static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, Seq
 static int fn_8057D518(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 
-static const ChunkEntry lbl_80760DE8[] = {
+static const ChunkEntry sChunkEntries[] = {
     {'CAT ', fn_805767D8},
     {'SEQ2', fn_8057683C},
     {'SENA', fn_80576B08},
@@ -193,8 +193,8 @@ static void fn_80576404(Event::Action* action) {
             float nearest = 999999.0f;
             int layout = 0;
             for (int i = 0; i < 3; i++) {
-                float dx = x - lbl_807C8AB0[i].x;
-                float dy = y - lbl_807C8AB0[i].y;
+                float dx = x - gMessagePositions[i].x;
+                float dy = y - gMessagePositions[i].y;
                 float distance = dx * dx + dy * dy;
                 if (distance < nearest) {
                     nearest = distance;
@@ -801,10 +801,10 @@ static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, Seq
 static int ReadChunk(const ChunkHeader& header, const char* data, SequenceReader* reader) {
     int i;
     int used = -1;
-    for (i = 0; i < (int)(sizeof(lbl_80760DE8) / sizeof(lbl_80760DE8[0])); i++) {
-        const ChunkEntry& entry = lbl_80760DE8[i];
+    for (i = 0; i < (int)(sizeof(sChunkEntries) / sizeof(sChunkEntries[0])); i++) {
+        const ChunkEntry& entry = sChunkEntries[i];
         if (entry.mFunction != 0 && entry.mId == header.mId) {
-            used = lbl_80760DE8[i].mFunction(header.mId, header.mSize, data, reader);
+            used = sChunkEntries[i].mFunction(header.mId, header.mSize, data, reader);
             break;
         }
     }

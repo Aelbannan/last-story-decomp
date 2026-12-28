@@ -87,7 +87,7 @@ bool DropItem::Query() {
 
 // Is the game over? The name is descriptive.
 static inline int IsGameOver() {
-    return GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 8;
+    return GameTask::instance_ != 0 && GameTask::instance_->GetState() == 8;
 }
 
 void DropItem::LoopExecute() {
@@ -177,7 +177,7 @@ void DropItem::LoopExecute() {
             if (mItemSlot.IsRollingOrPop()) {
                 mItemSlot.StopSlot(0);
             }
-            if (lbl_8087F610 == 0) {
+            if (gManager2 == 0) {
                 mItemSlot.ShowItem();
                 GiveItem();
             } else {
@@ -186,7 +186,7 @@ void DropItem::LoopExecute() {
                     player->mModel.SetMotionSpeed(0, 0.4f);
                 }
                 if (mOwnerPlayerId == 0xFF) {
-                    mOwnerPlayerId = lbl_8087F628->GetMyId();
+                    mOwnerPlayerId = gNetManager->GetMyId();
                 }
             }
             ScriptParam param(5);
@@ -211,7 +211,7 @@ void DropItem::LoopExecute() {
                 }
             }
             if (mNameAlpha > 0.8f && (!mItemSlot.mHasSlot || (!mItemSlot.HasItem() && !mItemSlot.IsRollingOrPop())) &&
-                (mIsMpWeapon == 0 || lbl_8087F610 == 0)) {
+                (mIsMpWeapon == 0 || gManager2 == 0)) {
                 mItemSlot.mShowRareWaiting = 1;
                 mItemSlot.mHideRare = 0;
             } else {
@@ -233,10 +233,10 @@ void DropItem::LoopExecute() {
         int isVisible = !IsGameOver() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetUnkB8(1);
+                atn::EffectManager::instance_->SetKind(1);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
-                atn::EffectManager::instance_->SetUnkB8(0);
+                atn::EffectManager::instance_->SetKind(0);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
@@ -254,7 +254,7 @@ void DropItem::LoopExecute() {
     case 6:
         if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            if (mPendingMessage == -1 || lbl_8087F610 == 0) {
+            if (mPendingMessage == -1 || gManager2 == 0) {
                 FreezeTask();
             } else {
                 mState = 7;
@@ -264,18 +264,18 @@ void DropItem::LoopExecute() {
     case 7: {
         bool isDone = true;
         if (mPendingMessage == -2) {
-            if (mOwnerPlayerId == lbl_8087F628->GetMyId()) {
+            if (mOwnerPlayerId == gNetManager->GetMyId()) {
                 if (mItem != 0) {
                     mItemSlot.ShowItem();
                 }
                 GiveItem();
             }
         } else if (mPendingMessage != -1) {
-            int state = lbl_8087F610->GetPendingState(mPendingMessage);
+            int state = gManager2->GetPendingState(mPendingMessage);
             if (state == MP::PendingMessage::WAIT) {
                 isDone = false;
             } else if (state == MP::PendingMessage::ANSWERED) {
-                int* data = lbl_8087F610->GetPendingData(mPendingMessage);
+                int* data = gManager2->GetPendingData(mPendingMessage);
                 if (data != 0 && data[0] == mId && data[1] == mNo) {
                     if (mItem != 0) {
                         mItemSlot.ShowItem();
@@ -286,7 +286,7 @@ void DropItem::LoopExecute() {
         }
         if (isDone == true) {
             mState = 8;
-            lbl_8087F610->ReleasePending(mPendingMessage);
+            gManager2->ReleasePending(mPendingMessage);
         }
         break;
     }
@@ -315,7 +315,7 @@ void DropItem::Draw() {
     mSlotOk.FreezeTask();
     mSlotOk.SetTimer(10.0f);
     mSlotOk.SetStep(0.0f);
-    if (lbl_8087F610 != 0 && !lbl_8087F610->IsUnkA()) {
+    if (gManager2 != 0 && !gManager2->IsUnkA()) {
         return;
     }
     if (mNameAlpha > 0.0f) {
@@ -442,14 +442,14 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         if (mFallToGround != 0) {
             atn::Vector3 hit;
-            if (lbl_8087EE98->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
+            if (gColliList->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                      mPosition + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0)) {
                 mPosition = hit;
                 mPosition.y += 0.5f;
             }
         }
         mIsMpWeapon = 0;
-        if (lbl_8087F610 != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
+        if (gManager2 != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
             mShowName = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(mItem->mId);
             if (weapon != 0 && weapon->mCategory == 0) {
@@ -467,10 +467,10 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             mNameAlpha = 0.0f;
             mItemSlot.SetItem(mPosition + mNameOffset, 25, 25, mItem, mItemNum, mShowName, mTreasureTable);
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetUnkB8(1);
+                atn::EffectManager::instance_->SetKind(1);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
-                atn::EffectManager::instance_->SetUnkB8(0);
+                atn::EffectManager::instance_->SetKind(0);
             }
         } else {
             ScriptParam endParam(6);
@@ -523,19 +523,19 @@ void DropItem::GiveItem() {
     if (mIsMpWeapon != 0 && player != 0 && weapon != 0) {
         player->EquipSpecialArms(weapon->mCategory, weapon->mNumber, 1);
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         switch (mItem->mId) {
         case 1101:
-            lbl_8087F610->AddScore(player, 1);
+            gManager2->AddScore(player, 1);
             break;
         case 1102:
-            lbl_8087F610->AddScore(player, 3);
+            gManager2->AddScore(player, 3);
             break;
         case 1103:
-            lbl_8087F610->AddScore(player, 5);
+            gManager2->AddScore(player, 5);
             break;
         case 1104:
-            lbl_8087F610->AddScore(player, 10);
+            gManager2->AddScore(player, 10);
             break;
         }
     }

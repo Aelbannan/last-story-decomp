@@ -169,8 +169,8 @@ inline void Em206CocoonMp::StartRage() {
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
-    if (lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(5);
+    if (gManager2 != 0) {
+        gManager2->ShowNotice(5);
     }
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
@@ -186,8 +186,8 @@ inline void Em206CocoonMp::StartRoll() {
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
-    if (lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(2);
+    if (gManager2 != 0) {
+        gManager2->ShowNotice(2);
     }
 }
 
@@ -236,8 +236,8 @@ inline void Em206CocoonMp::StartRollEnd() {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
-    if (lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(2);
+    if (gManager2 != 0) {
+        gManager2->ShowNotice(2);
     }
 }
 
@@ -582,7 +582,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     shape = mColliSphere;
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -899,7 +899,7 @@ void Em206CocoonMp::UpdateAction13() {
     atn::Vector3 rotation = mRotation;
     float rate = 1.0f;
     float speed = 2.0f;
-    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetUnk350();
+    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     speed *= time;
     mInertia *= 0.85f;
     if (mInertia < 0.001f) {
@@ -940,7 +940,7 @@ void Em206CocoonMp::UpdateAction13() {
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -982,7 +982,7 @@ void Em206CocoonMp::UpdateAction14() {
     float rate = 1.0f;
     float speed = 0.01f;
     float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
-    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetUnk350();
+    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     speed *= time;
     float y = rotation.y;
     float turnSpeed = 0.1f;
@@ -1037,7 +1037,7 @@ void Em206CocoonMp::UpdateAction14() {
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
-    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -1125,13 +1125,13 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
         StartDead();
         return;
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         if ((cocoonState->mActionMode == 12 && mActionMode != 12) ||
             (cocoonState->mActionMode == 17 && mActionMode != 17)) {
-            lbl_8087F610->ShowNotice(2);
+            gManager2->ShowNotice(2);
         }
         if (cocoonState->mUnk0D != 0 && mUnk1908 == 0) {
-            lbl_8087F610->ShowNotice(5);
+            gManager2->ShowNotice(5);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
                 GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);

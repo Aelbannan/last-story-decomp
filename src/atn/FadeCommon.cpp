@@ -53,19 +53,19 @@ FadeColor::~FadeColor() {}
 void FadeColor::Draw() {
     if (mActive != 0) {
         unsigned int color = GetColor();
-        if (mUnk78 != 0) {
-            DrawHelper::instance_->mUnkA0 = 19;
+        if (mDrawOnTop != 0) {
+            DrawHelper::instance_->mLayer = 19;
         }
         DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, mDepth, GraphicsDevice::instance_->GetWidth(),
                                           GraphicsDevice::instance_->GetHeight(), color);
-        if (mUnk78 != 0) {
-            DrawHelper::instance_->mUnkA0 = 18;
+        if (mDrawOnTop != 0) {
+            DrawHelper::instance_->mLayer = 18;
         }
     }
 }
 
 FadeCapture::FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer)
-    : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(14), mUnkAC(0) {
+    : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(14), mIsCaptured(0) {
     if (isOwnBuffer) {
         mMember7C.Create(GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight(), 6, 0,
                          "ResolveTexture");
@@ -93,7 +93,7 @@ void FadeCapture::Draw() {
 
 void FadeCapture::fn_8006A900() {
     RenderManager::instance_->AddResolveTexture(&mMember7C, mLayer);
-    mUnkAC = 1;
+    mIsCaptured = 1;
 }
 
 }  // namespace atn

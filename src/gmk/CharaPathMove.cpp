@@ -209,8 +209,8 @@ void CharaPathMove::PathChara::Start() {
     }
     int interval = mOwner->mUpperMotionInterval;
     mUpperMotionTimer = rand() % interval;
-    mChara->mModel.SetUnk34C(1);
-    mChara->mModel.SetUnk20(0, 1.0f);
+    mChara->mModel.SetActiveSetNum(1);
+    mChara->mModel.SetMotionWeight(0, 1.0f);
     mChara->mModel.SetMotionSpeed(0, 1.0f);
     mChara->mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
     mIsMoving = 1;

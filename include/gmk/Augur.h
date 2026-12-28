@@ -42,8 +42,8 @@ private:
     void SetState(int state);            // 0x8041F6A4, name descriptive
     // Inlined in 0x8041F6A4, the name is descriptive.
     void SetMotion(atn::Model* model, int motionNo, int loop) {
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotionSpeed(0, 1.0f);
         model->SetMotion(0, motionNo, 0.0f, loop, 1, 0.1f, 1);
     }

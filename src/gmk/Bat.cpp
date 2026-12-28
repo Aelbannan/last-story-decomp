@@ -75,7 +75,7 @@ void Bat::LoopExecute() {
         mUnits[j].mModel.UpdateLod();
         if (mUnits[j].mState != 1) {
             atn::Matrix3x4 matrix;
-            matrix = lbl_807C7060;
+            matrix = MTX34_IDENTITY;
             matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[j].mRotation));
             matrix.SetTranslation(mPosition + mUnits[j].mOffset);
             mUnits[j].mModel.SetMatrix(matrix);
@@ -96,7 +96,7 @@ void Bat::Draw() {
 
 inline void Bat::UpdateModel(int index) {
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[index].mRotation));
     matrix.SetTranslation(mPosition + mUnits[index].mOffset);
     mUnits[index].mModel.SetMatrix(matrix);
@@ -109,8 +109,8 @@ void Bat::Reset() {
     mStartTimer = mStartDelay;
     for (int i = 0; i < mNum; i++) {
         mUnits[i].mFunc = &Bat::UpdateWait;
-        mUnits[i].mModel.SetUnk34C(1);
-        mUnits[i].mModel.SetUnk20(0, 1.0f);
+        mUnits[i].mModel.SetActiveSetNum(1);
+        mUnits[i].mModel.SetMotionWeight(0, 1.0f);
         mUnits[i].mModel.SetMotionSpeed(0, 1.2f);
         mUnits[i].mModel.SetMotion(0, 0, 1.0f, 1, 0, 0.1f, 1);
         mUnits[i].mModel.SetMotionFrame(0, mUnits[i].mModel.GetMotionEndFrame(0));

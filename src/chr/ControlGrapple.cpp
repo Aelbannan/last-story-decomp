@@ -20,8 +20,8 @@ ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, Cha
     mOwner->SetCtrlModeSub(0x7B);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x146, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(position);
@@ -88,8 +88,8 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
         mOwner->SetGuard(0);
     }
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x1DA, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
@@ -164,8 +164,8 @@ int ControlGrappleThrown::Execute() {
 ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
     mOwner->SetCtrlModeSub(0x7F);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x1DB, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }

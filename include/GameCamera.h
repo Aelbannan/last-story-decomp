@@ -435,8 +435,8 @@ public:
         mAttention.mEnable = false;
     }
 
-    const atn::Vector3& GetUnk8A4() const { return mBirdViewTarget; }  // inlined in 0x803903E0
-    float GetUnk8A0() const { return mBirdViewRotationY; }       // inlined in 0x80387DE4
+    const atn::Vector3& GetBirdViewTarget() const { return mBirdViewTarget; }  // inlined in 0x803903E0
+    float GetBirdViewRotationY() const { return mBirdViewRotationY; }  // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
     // Inlined in 0x8019356C (stack layout), the name is descriptive.

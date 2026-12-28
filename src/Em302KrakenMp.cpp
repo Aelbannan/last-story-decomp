@@ -713,7 +713,7 @@ void Em302KrakenMp::UpdateShadesAttack() {
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, mAttackPosition, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -813,8 +813,8 @@ void Em302KrakenMp::StartAppearAction(int type) {
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu022Efp, position, atn::constant::VEC3_ZERO, 1.0f);
-    if (lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(0);
+    if (gManager2 != 0) {
+        gManager2->ShowNotice(0);
     }
 }
 
@@ -831,8 +831,8 @@ void Em302KrakenMp::StartDisappear() {
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
-    if (mBattleTimer >= 150 && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(1);
+    if (mBattleTimer >= 150 && gManager2 != 0) {
+        gManager2->ShowNotice(1);
     }
 }
 
@@ -852,7 +852,7 @@ void Em302KrakenMp::StartLaserCharge() {
     mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(155);
+    const wchar_t* format = gGameTextList->GetText(155);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -934,11 +934,11 @@ void Em302KrakenMp::SetSyncState(const SyncState* state) {
         StartDeath();
         return;
     }
-    if (kraken->mActionMode == 6 && mActionMode != 6 && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(0);
+    if (kraken->mActionMode == 6 && mActionMode != 6 && gManager2 != 0) {
+        gManager2->ShowNotice(0);
     }
-    if (kraken->mActionMode == 7 && mActionMode != 7 && mBattleTimer >= 150 && lbl_8087F610 != 0) {
-        lbl_8087F610->ShowNotice(1);
+    if (kraken->mActionMode == 7 && mActionMode != 7 && mBattleTimer >= 150 && gManager2 != 0) {
+        gManager2->ShowNotice(1);
     }
     mActionMode = kraken->mActionMode;
     mAction.mState = kraken->mActionState;

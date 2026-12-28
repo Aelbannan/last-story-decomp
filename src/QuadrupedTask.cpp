@@ -74,7 +74,7 @@ bool QuadrupedTask::Query() {
         mModel.SetNodeCallback(boost::bind(&QuadrupedTask::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
-        mModel.fn_8031F2A4(boost::bind(&QuadrupedTask::MotionCallback, this, _1, _2));
+        mModel.SetMotionCallback(boost::bind(&QuadrupedTask::MotionCallback, this, _1, _2));
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x1C015;
         mStatus.mImmuneCondition |= 0x3000000;
@@ -430,7 +430,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& direction, floa
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;
@@ -503,8 +503,8 @@ void QuadrupedTask::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 62500.0f) {
-        mModel.SetUnk34C(1);
-        mModel.SetUnk20(0, 1.0f);
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         if (rate < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -516,7 +516,7 @@ void QuadrupedTask::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.SetUnk34C(3);
+        mModel.SetActiveSetNum(3);
         float idleBlend = 1.0f - rate;
         if (idleBlend < 0.0f) {
             idleBlend = 0.0f;
@@ -525,7 +525,7 @@ void QuadrupedTask::ControlMotion() {
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetUnk20(0, idleBlend);
+        mModel.SetMotionWeight(0, idleBlend);
 
         float walkBlend = 1.0f - fabsf(1.0f - rate);
         if (walkBlend < 0.0f) {
@@ -535,7 +535,7 @@ void QuadrupedTask::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.SetUnk20(1, walkBlend);
+        mModel.SetMotionWeight(1, walkBlend);
 
         float runBlend = rate - 1.0f;
         if (runBlend < 0.0f) {
@@ -545,7 +545,7 @@ void QuadrupedTask::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.SetUnk20(2, runBlend);
+        mModel.SetMotionWeight(2, runBlend);
     }
 }
 

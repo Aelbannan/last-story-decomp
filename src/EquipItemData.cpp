@@ -117,7 +117,7 @@ void EquipItemData::applyMatrix() {
     if (mCopyMotion) {
         mModel.CopyMotionBuffers(mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
-        buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
+        buffers[mModel.GetNodeNoByName("head", 0)].mFlags = 0;
     }
     mModel.CalcMatrixStack(0);
 }

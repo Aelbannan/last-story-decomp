@@ -51,6 +51,6 @@ public:
     int mUnk94;           // +0x94, no access is known
 };
 
-extern SystemProfiler* lbl_8087F534;
+extern SystemProfiler* gSystemProfiler;
 
 #endif  // SYSTEMPROFILER_H

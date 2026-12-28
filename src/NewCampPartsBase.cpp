@@ -482,11 +482,11 @@ void fn_80511668(int type) {}
 void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     fn_80511668(1);
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
-    if (manager != 0 && lbl_8087F580 != 0) {
+    if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            lbl_8087F580->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
         } else if (manager->mDrawTask != 0) {
-            lbl_8087F580->fn_804A660C(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->fn_804A660C(manager->mDrawTask, part, color, optColor);
         }
     }
 }
@@ -526,7 +526,7 @@ void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, Layout
                                    int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    lbl_8087F580->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
+    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
                               rect->mField10, isDecided);
 }
 
@@ -534,7 +534,7 @@ void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, con
                                      const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    lbl_8087F580->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
+    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
                               rect->mField10, isDecided);
 }
 

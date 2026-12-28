@@ -173,7 +173,7 @@ void SkillEffectManager::LoopExecute() {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mBaseParam.mMaxHP) {
         fn_8059D17C();
-    } else if (lbl_8087F610 != 0) {
+    } else if (gManager2 != 0) {
         for (i = 0; i < 32; i++, effects++) {
             if (effects->IsActive() && effects->mUnk60 > 90) {
                 effects->ClearEff(0);
@@ -207,7 +207,7 @@ SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* own
         SkillEffect* effect = FindFree();
         if (effect != 0) {
             effect->Start(skill, owner, target, position, rotation, scale, callback);
-            if (lbl_8087F610 != 0 && IsSkillType5(skill)) {
+            if (gManager2 != 0 && IsSkillType5(skill)) {
                 effect->PlayEff(&mUnk28A0);
             }
         }
@@ -256,9 +256,9 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                             nextSkill = db::GetSkill(nextSkill->mBaseSkillId);
                         }
                         if (fn_8021A8D0(nextSkill) || fn_8021A918(nextSkill)) {
-                            list2.push_back(std::make_pair(nextSkill, lbl_8087F610 == 0 ? effect->mOwner : owner));
+                            list2.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         } else {
-                            list1.push_back(std::make_pair(nextSkill, lbl_8087F610 == 0 ? effect->mOwner : owner));
+                            list1.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         }
                     }
                     if (owner->mRemote) {
@@ -418,7 +418,7 @@ bool SkillEffectManager::HasEffect(const db::Skill* skill, const CharaTask* owne
 // 0x8059C804
 void SkillEffectManager::StartGroup10(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 10);
-    const atn::EfpFile& efp = (chara->mType == 2 && lbl_8087F610 == 0) ? mUnk2858 : mUnk284C;
+    const atn::EfpFile& efp = (chara->mType == 2 && gManager2 == 0) ? mUnk2858 : mUnk284C;
     atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
@@ -442,7 +442,7 @@ void SkillEffectManager::StopGroup11(const CharaTask* chara) {
 // 0x8059C9A0
 void SkillEffectManager::StartGroup12(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 12);
-    const atn::EfpFile& efp = (chara->mType == 2 && lbl_8087F610 == 0) ? mUnk287C : mUnk2870;
+    const atn::EfpFile& efp = (chara->mType == 2 && gManager2 == 0) ? mUnk287C : mUnk2870;
     atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }

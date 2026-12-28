@@ -139,8 +139,8 @@ public:
     atn::MindowsScopePtr mFolder;           // +0x7DC
 };
 
-extern AIManager* lbl_8087EE68;  // the original name is unknown
+extern AIManager* gAIManager;    // the name is descriptive
 
-inline AIManager* AIManager::Instance() { return lbl_8087EE68; }
+inline AIManager* AIManager::Instance() { return gAIManager; }
 
 #endif  // AIMANAGER_H

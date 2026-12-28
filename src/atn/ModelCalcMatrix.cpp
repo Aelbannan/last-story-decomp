@@ -248,7 +248,7 @@ void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix, const Mot
     }
 }
 
-// ModelNodeVariation::mUnk04
+// ModelNodeVariation::mFlags
 enum VariationFlag {
     VARIATION_TRANSLATION = 1,
     VARIATION_ROTATION = 2,
@@ -256,7 +256,7 @@ enum VariationFlag {
     VARIATION_NO_MOTION = 8  // the values of the model file instead of those of the motion
 };
 
-// MotionBuffer::mUnk00: the values that the motion has
+// MotionBuffer::mFlags: the values that the motion has
 enum MotionFlag {
     MOTION_TRANSLATION = 1,
     MOTION_ROTATION = 2,
@@ -284,8 +284,8 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent,
         const ModelNodeVariation* variation = param->GetVariation(no);
 
         Vector3 translation = node->GetTranslation();
-        if (variation != 0 && HasFlag(variation->mUnk04, VARIATION_TRANSLATION)) {
-            translation += variation->mUnk08;
+        if (variation != 0 && HasFlag(variation->mFlags, VARIATION_TRANSLATION)) {
+            translation += variation->mTranslation;
         }
         if (node->mUnk30 == 0) {
             if (parentScale != 0) {
@@ -298,30 +298,30 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent,
         Vector3 angles = node->GetRotation();
         Quaternion rotation;
         if (angles.IsZero()) {
-            rotation = lbl_807C7050;
+            rotation = QUAT_IDENTITY;
         } else {
             rotation = RotQuaternion(angles);
         }
-        if (variation != 0 && HasFlag(variation->mUnk04, VARIATION_ROTATION)) {
-            rotation *= RotQuaternion(variation->mUnk14);
+        if (variation != 0 && HasFlag(variation->mFlags, VARIATION_ROTATION)) {
+            rotation *= RotQuaternion(variation->mRotation);
         }
 
         Matrix3x4 matrix = parentMtx * MakeMatrix(rotation, translation);
 
         Vector3 scale = node->GetScale();
-        if (variation != 0 && HasFlag(variation->mUnk04, VARIATION_SCALE)) {
-            scale *= variation->mUnk20;
+        if (variation != 0 && HasFlag(variation->mFlags, VARIATION_SCALE)) {
+            scale *= variation->mScale;
         }
 
         // The nodes are in the same order in the list.
         if (param->mNodeCallback) {
-            for (unsigned int i = param->mUnk48; i < param->mNodeNum; i++) {
+            for (unsigned int i = param->mDoneNum; i < param->mNodeNum; i++) {
                 if (no == param->mNodes[i]) {
                     ModelNodeCallbackContext context;
                     context.mParentMtx = &parentMtx;
                     context.mRotation = &rotation;
                     param->mNodeCallback(&matrix, *node, context);
-                    param->mUnk48 = i + 1;
+                    param->mDoneNum = i + 1;
                     break;
                 }
             }
@@ -353,13 +353,13 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
         Matrix3x4 parentMtx(*parent);
         const ModelNodeVariation* variation = param->GetVariation(no);
 
-        Vector3 translation = HasFlag(pose->mUnk00, MOTION_TRANSLATION) ? pose->mTranslation : node->GetTranslation();
+        Vector3 translation = HasFlag(pose->mFlags, MOTION_TRANSLATION) ? pose->mTranslation : node->GetTranslation();
         if (variation != 0) {
-            unsigned int flags = variation->mUnk04;
+            unsigned int flags = variation->mFlags;
             if (HasFlag(flags, VARIATION_NO_MOTION)) {
                 translation = node->GetTranslation();
             } else if (HasFlag(flags, VARIATION_TRANSLATION)) {
-                translation += variation->mUnk08;
+                translation += variation->mTranslation;
             }
         }
         if (node->mUnk30 == 0) {
@@ -372,25 +372,25 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
 
         Quaternion rotation;
         if (variation != 0) {
-            if (HasFlag(pose->mUnk00, MOTION_ROTATION) && !HasFlag(variation->mUnk04, VARIATION_NO_MOTION)) {
+            if (HasFlag(pose->mFlags, MOTION_ROTATION) && !HasFlag(variation->mFlags, VARIATION_NO_MOTION)) {
                 rotation = pose->mRotation;
             } else {
                 Vector3 angles = node->GetRotation();
                 if (angles.IsZero()) {
-                    rotation = lbl_807C7050;
+                    rotation = QUAT_IDENTITY;
                 } else {
                     rotation = RotQuaternion(angles);
                 }
             }
-            if (HasFlag(variation->mUnk04, VARIATION_ROTATION)) {
-                rotation *= RotQuaternion(variation->mUnk14);
+            if (HasFlag(variation->mFlags, VARIATION_ROTATION)) {
+                rotation *= RotQuaternion(variation->mRotation);
             }
-        } else if (HasFlag(pose->mUnk00, MOTION_ROTATION)) {
+        } else if (HasFlag(pose->mFlags, MOTION_ROTATION)) {
             rotation = pose->mRotation;
         } else {
             Vector3 angles = node->GetRotation();
             if (angles.IsZero()) {
-                rotation = lbl_807C7050;
+                rotation = QUAT_IDENTITY;
             } else {
                 rotation = RotQuaternion(angles);
             }
@@ -398,25 +398,25 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
 
         Matrix3x4 matrix = parentMtx * MakeMatrix(rotation, translation);
 
-        Vector3 scale = HasFlag(pose->mUnk00, MOTION_SCALE) ? pose->mScale : node->GetScale();
+        Vector3 scale = HasFlag(pose->mFlags, MOTION_SCALE) ? pose->mScale : node->GetScale();
         if (variation != 0) {
-            if (HasFlag(variation->mUnk04, VARIATION_NO_MOTION)) {
+            if (HasFlag(variation->mFlags, VARIATION_NO_MOTION)) {
                 scale = node->GetScale();
             }
-            if (HasFlag(variation->mUnk04, VARIATION_SCALE)) {
-                scale *= variation->mUnk20;
+            if (HasFlag(variation->mFlags, VARIATION_SCALE)) {
+                scale *= variation->mScale;
             }
         }
 
         // The nodes are in the same order in the list.
         if (param->mNodeCallback) {
-            for (unsigned int i = param->mUnk48; i < param->mNodeNum; i++) {
+            for (unsigned int i = param->mDoneNum; i < param->mNodeNum; i++) {
                 if (no == param->mNodes[i]) {
                     ModelNodeCallbackContext context;
                     context.mParentMtx = &parentMtx;
                     context.mRotation = &rotation;
                     param->mNodeCallback(&matrix, *node, context);
-                    param->mUnk48 = i + 1;
+                    param->mDoneNum = i + 1;
                     break;
                 }
             }
@@ -432,11 +432,11 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
             param->mNodeMtx[no] = matrix;
         }
 
-        if (param->mUnk2C) {
+        if (param->mAllNodeCallback) {
             ModelNodeCallbackContext context;
             context.mParentMtx = &parentMtx;
             context.mRotation = &rotation;
-            param->mUnk2C(&param->mNodeMtx[no], *node, context);
+            param->mAllNodeCallback(&param->mNodeMtx[no], *node, context);
         }
 
         if (node->mChildNo >= 0) {

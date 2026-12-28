@@ -14,7 +14,7 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     owner->mCtrlModeSub = 0x81;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x237, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     GameCamera::FixProgramParam param;

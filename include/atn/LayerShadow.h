@@ -12,6 +12,7 @@
 namespace atn {
 
 // Layer "Shadow", sizeof 0x500 (allocation in 0x800BC874). Primary vtable 0x807791A0.
+// Member names without a source in their comment are descriptive.
 class LayerShadow : public Layer3D {
 public:
     LayerShadow();                          // 0x800B6BEC
@@ -21,11 +22,11 @@ public:
     virtual void End();                     // slot 6 0x800B8F40
 
     // Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the names are descriptive.
-    GXTexObj* GetShadowTexture() { return &mUnk460; }
-    GXTexObj* GetDepthTexture() { return &mUnk480; }
-    const Matrix3x4& GetRampMatrix() const { return mUnk4A0; }
-    const Camera& GetCamera() const { return mUnk074; }  // inlined in 0x8009D58C
-    const Matrix3x4& GetDepthMatrix() const { return mUnk4D0; }
+    GXTexObj* GetShadowTexture() { return &mShadowTexObj; }
+    GXTexObj* GetDepthTexture() { return &mDepthTexObj; }
+    const Matrix3x4& GetRampMatrix() const { return mRampMatrix; }
+    const Camera& GetCamera() const { return mCamera; }  // inlined in 0x8009D58C
+    const Matrix3x4& GetDepthMatrix() const { return mDepthMatrix; }
 
 private:
     // 0x800B6C70: the box with its corners moved outwards to multiples of the grid
@@ -34,13 +35,13 @@ private:
     Camera fn_800B7090(const AABB& box, const Vector3& direction) const;
 
     AABB mBounds;                 // +0x05C, volume that is rendered (0x800B808C)
-    Camera mUnk074;               // +0x074, copy of the camera of the RenderManager
-    Camera mUnk268;               // +0x268, computed by 0x800B7090 and copied to +0x318 of the RenderManager
-    unsigned char* mUnk45C;       // +0x45C, texture memory (0x800B89D4)
-    GXTexObj mUnk460;             // +0x460: picture of the shadow, mUnk45C (0x800B89E8)
-    GXTexObj mUnk480;             // +0x480: depth buffer of the RenderManager (0x800B8A2C)
-    Matrix3x4 mUnk4A0;            // +0x4A0: texture matrix for the depth ramp of the RenderManager (0x800B94D4)
-    Matrix3x4 mUnk4D0;            // +0x4D0: texture matrix for the picture of the shadow (0x800B9530)
+    Camera mCamera;               // +0x074, copy of the camera of the RenderManager
+    Camera mShadowCamera;         // +0x268, computed by 0x800B7090 and copied to +0x318 of the RenderManager
+    unsigned char* mShadowBuffer;  // +0x45C, texture memory (0x800B89D4)
+    GXTexObj mShadowTexObj;       // +0x460: picture of the shadow, mShadowBuffer (0x800B89E8)
+    GXTexObj mDepthTexObj;        // +0x480: depth buffer of the RenderManager (0x800B8A2C)
+    Matrix3x4 mRampMatrix;        // +0x4A0: texture matrix for the depth ramp of the RenderManager (0x800B94D4)
+    Matrix3x4 mDepthMatrix;       // +0x4D0: texture matrix for the picture of the shadow (0x800B9530)
 };
 
 }  // namespace atn

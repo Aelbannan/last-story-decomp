@@ -13,7 +13,7 @@ namespace MP {
 class Popup;
 }
 
-extern MP::Popup* lbl_8087F840;
+extern MP::Popup* gPopup;
 
 namespace MP {
 
@@ -21,7 +21,7 @@ namespace MP {
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class Popup : public atn::Task {
 public:
-    static Popup* GetInstance() { return lbl_8087F840; }  // 0x804D640C, weak
+    static Popup* GetInstance() { return gPopup; }        // 0x804D640C, weak
     // sizeof 0xC.
     struct Unk5C {
         Unk5C() : mUnk00(0), mUnk04(1e16f), mUnk08(0.0f) {}

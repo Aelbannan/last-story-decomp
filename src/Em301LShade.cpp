@@ -361,39 +361,39 @@ void Em301LShade::LoopExecute() {
             mEndBattleState = 1;
         }
         // The color of the body moves to that of the magic: type 0 is red, type 1 green.
-        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.FindMaterial("em301_outer")->mMatColor = atn::ToGXColor(color);
         mModel.FindMaterial("em301_outer")->mAmbColor = atn::ToGXColor(color * 0.5f);
     } else if (mActionMode == 2) {
-        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.FindMaterial("em301_outer")->mMatColor = atn::ToGXColor(color);
         mModel.FindMaterial("em301_outer")->mAmbColor = atn::ToGXColor(color * 0.5f);
     } else {
-        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
         mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
@@ -765,7 +765,7 @@ int Em301LShade::SelectAttack() {
                 StartMotion(0x145, 0);
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
-                const wchar_t* format = lbl_8087F1E4->GetText(145);
+                const wchar_t* format = gGameTextList->GetText(145);
                 atn::swprintf(text, format, mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
@@ -795,7 +795,7 @@ int Em301LShade::UpdateHiddenWait() {
         StartDisappear();
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(144);
+        const wchar_t* format = gGameTextList->GetText(144);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -855,7 +855,7 @@ void Em301LShade::UpdateShadesAttack() {
     }
     if (mActionTimer == 65) {
         BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-        const wchar_t* format = lbl_8087F1E4->GetText(138);
+        const wchar_t* format = gGameTextList->GetText(138);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
@@ -942,7 +942,7 @@ void Em301LShade::UpdateRoar() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(141);
+        const wchar_t* format = gGameTextList->GetText(141);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -955,7 +955,7 @@ void Em301LShade::UpdateCallEnemies() {
         atn::EffectManager::instance_->PlayEfp(mSk006aEfp, &mModel, offset, atn::constant::VEC3_ZERO, 1.0f);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(142);
+        const wchar_t* format = gGameTextList->GetText(142);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -1016,7 +1016,7 @@ void Em301LShade::AppearAtPoint(int no) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(143);
+    const wchar_t* format = gGameTextList->GetText(143);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     mUnk1504 = 0;
@@ -1186,7 +1186,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(147);
+    const wchar_t* format = gGameTextList->GetText(147);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }

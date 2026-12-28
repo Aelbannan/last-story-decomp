@@ -466,7 +466,7 @@ void Config::InitMindows() {
     mTitle.AddMenu(config->AddFolder("Title"));
     mGameOver.AddMenu(config->AddFolder("GameOver"));
 
-    config->AddInt("Profile Layer", &lbl_8087EED0, 0, 100000, 1, 0, 0);
+    config->AddInt("Profile Layer", &gProfileLayer, 0, 100000, 1, 0, 0);
     config->AddBool("Town All Load", &mTownAllLoad, 0, 0);
 
     atn::MindowsFolder* player = config->AddFolder("Player");

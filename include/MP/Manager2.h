@@ -528,7 +528,7 @@ public:
     void fn_804FB66C();
 
     // Inlined in 0x80149A30, name unknown.
-    bool IsUnkA() const { return mState == STATE_PLAY && GetUnk50C() < 5; }
+    bool IsUnkA() const { return mState == STATE_PLAY && GetPlayStep() < 5; }
     // Inlined in 0x801004FC. Descriptive name.
     bool IsUnkMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }
     PlayMessageTable& GetMessages() { return mMessages; }
@@ -552,21 +552,21 @@ public:
         }
         return 0;
     }
-    short GetUnk508() const { return mLobbyTimer; }
+    short GetLobbyTimer() const { return mLobbyTimer; }
 
     // Inlined in the menus.
     unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(GetMyPlayerInfo(), arg); }
     void SendLocalPlayer(int arg) { fn_804D8250(GetMyPlayerInfo(), arg); }
 
     unsigned char GetUnk5A8() const { return mRule.mUnk5A8; }
-    int GetUnk50C() const { return mPlayStep; }            // 0x803D6E1C
-    void SetUnk50C(int value) { mPlayStep = value; }       // 0x804D6010
+    int GetPlayStep() const { return mPlayStep; }          // 0x803D6E1C
+    void SetPlayStep(int value) { mPlayStep = value; }     // 0x804D6010
     void fn_804D5F6C() { mTimeout--; }                     // 0x804D5F6C
-    void SetUnk99B8(int time) { mTimeout = time; }         // 0x804D6388
-    bool IsUnk99B8Over() const { return mTimeout <= 0; }   // 0x804D6394
+    void SetTimeoutTime(int time) { mTimeout = time; }     // 0x804D6388
+    bool IsTimeoutOver() const { return mTimeout <= 0; }   // 0x804D6394
     void SetUnk99BC(unsigned char a) { mUnk99BC = a; }     // 0x804D6040
     void fn_804D605C() { mUnk99A4.clear(); }               // 0x804D605C
-    void SetUnk5B0(int a) { mRule.mUseHealer = a; }        // 0x804D620C
+    void SetUseHealer(int a) { mRule.mUseHealer = a; }     // 0x804D620C
     int GetTimeLimit() const { return mRule.mTimeLimit; }  // 0x804E5BC8
     int GetMode() const { return mMode540; }               // 0x804D63D4
     bool fn_804D6650() const { return mJoinWait > 0; }     // 0x804D6650
@@ -643,7 +643,7 @@ public:
     }
     int GetPlayerNum() const { return mPlayers.size(); }  // 0x804D5F3C
     void SetState(int state) { mState.fn_804FB224(state); }  // 0x804D6030
-    void SetUnk5A4(int value) {
+    void SetComPlayerMax(int value) {
         mRule.mComPlayerMax = value;
         if (value > 6) {
             mRule.mComPlayerMax = 6;
@@ -658,7 +658,7 @@ public:
     ListEntry* GetEntry(int index) { return &mEntries[index]; }
 
     void SetSyncFlag(unsigned char id, int flag) { mSyncFlags[id] = flag; }
-    void SetUnk9A34(unsigned char id, int flag) { mReadyFlags[id] = flag; }
+    void SetReadyFlag(unsigned char id, int flag) { mReadyFlags[id] = flag; }
     int GetState() const;  // state, 0x804EE034, name descriptive
     void fn_804EE03C(short frames);
     PlayerInfo* FindComputerPlayer(const unsigned char id) {
@@ -852,20 +852,20 @@ public:
 
 }  // namespace MP
 
-extern MP::Manager2* lbl_8087F610;
-extern int lbl_8087F5D8;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
+extern MP::Manager2* gManager2;
+extern int gMessagePage;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
 
 // Both are defined in unk/unk_805010C4.cpp.
 void fn_805010C4(MP::CharaSlot* slot);  // 0x805010C4: kills the character of a slot without the event hooks
 void fn_805011D0(MP::CharaSlot* slot);  // 0x805011D0: brings the character back
 
-inline MP::Manager2* MP::Manager2::Instance() { return lbl_8087F610; }
+inline MP::Manager2* MP::Manager2::Instance() { return gManager2; }
 
 inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
-    if (lbl_8087F610 == 0) {
-        lbl_8087F610 = new (MEMORY_TAG_1, "", "", 0) Manager2(parent);
+    if (gManager2 == 0) {
+        gManager2 = new (MEMORY_TAG_1, "", "", 0) Manager2(parent);
     }
-    return lbl_8087F610;
+    return gManager2;
 }
 
 #endif  // MP_MANAGER2_H

@@ -59,7 +59,7 @@ void LoadMotionSet::fn_80476ED4() {
                     lines.push_back(line);
                 }
             } else if (strcmp(cell, "PACK") == 0) {
-                if (mUnk70 == 0) {
+                if (mSkipPack == 0) {
                     mRefHolder.Load(csv.GetNextCell(), 0, 0, 1);
                 }
             }
@@ -86,7 +86,7 @@ void LH_MotionSet::fn_80477694(const char* name) {
     LoadMotionSet* core = Loader::sInstance->Request<LoadMotionSet>(name, 0);
     mCore = core;
     core->mLoadParam = mLoadParam;
-    ((LoadMotionSet*)mCore)->mUnk70 = 1;
+    ((LoadMotionSet*)mCore)->mSkipPack = 1;
 }
 
 void LH_MotionSet::LoadMotion(Model& model) {

@@ -46,7 +46,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
         mOwner->SetCrouch(0);
     }
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     if (fromBehind) {
         motionNo = 0x37;
     } else if (motionNo == -1) {
@@ -67,7 +67,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     }
     model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         model.SetMotionSpeed(0, 1.2f);
     }
     mTimer = 2.0f * model.GetMotionEndFrame(0);
@@ -102,7 +102,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
         mRotation = mOwner->mRotation;
     }
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[26], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mTimer = 2.0f * model.GetMotionEndFrame(0);
@@ -130,7 +130,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
         mRotation = mOwner->GetFront();
     }
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -166,7 +166,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         mOwner->SetCrouch(0);
     }
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     if (motionNo >= 0 && model.GetMotion(motionNo) == 0) {
         motionNo = -1;
     }
@@ -382,7 +382,7 @@ ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x1B;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     int motionNo = model.mMotionSets[0].mMotionNo;
     if (motionNo == 0x3D || motionNo == 0x1E0) {
         model.SetMotion(0, 0x3E, 0.0f, 0, 0, 0.1f, 1);
@@ -399,8 +399,8 @@ int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
-        if (mOwner->mType == 0 && lbl_8087F610 != 0 && lbl_8087F610->mMode540 != 2) {
-            lbl_8087F610->fn_804DA694();
+        if (mOwner->mType == 0 && gManager2 != 0 && gManager2->mMode540 != 2) {
+            gManager2->fn_804DA694();
         }
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
@@ -440,7 +440,7 @@ ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : Contr
     mOwner->mCtrlModeSub = 0x1C;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
     model.SetMotionSpeed(0, -1.0f);
@@ -469,7 +469,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
     mDirection.Set(0.0f, 0.0f, 1.0f);
     mDirection.Transform(atn::RotMatrixY(newRotation.y));
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     if (fabsf(atn::NormalizeAngle(newRotation.y - mOwner->mRotation.y)) < (float)M_PI / 2.0f) {
         model.SetMotion(0, 0x1D3, 0.0f, 0, 0, 0.1f, 1);
         mOwner->mRotation = newRotation;
@@ -560,7 +560,7 @@ ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mU
     atn::Model& model = mOwner->mModel;
     mOwner->fn_801446F0();
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, a ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (mOwner->mType != 2) {
@@ -606,7 +606,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
         mOwner->SetGuard(0);
     }
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     switch (mKind) {
     case 9:
     case 10:

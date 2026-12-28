@@ -1136,11 +1136,11 @@ bool GameEventScript::HasPage(const gs::NpcSetPoint& point) {
 // 0x803935AC
 atn::SoundHandle PlayEventSe(const char* name, float volume) {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 5;
+        atn::SoundManager::instance_->mNextCategory = 5;
     }
     atn::SoundHandle sound = atn::SE::Play(name, volume, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34D0 = 0;
+        atn::SoundManager::instance_->mNextCategory = 0;
     }
     return sound;
 }
@@ -3229,7 +3229,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptComm
         }
     }
     if (chara != 0) {
-        lbl_8087EE68->SetAimGimmick(chara, com->mGimmickId, com->mNo);
+        gAIManager->SetAimGimmick(chara, com->mGimmickId, com->mNo);
     } else if (atn::ErrorMessage::instance_ != 0) {
         char text[0x100];
         sprintf(text, "ScriptError: ExecComAimGimmick chara not found [gm%03d_%03d_%04d]\0", com->mGimmickId / 1000,
@@ -3245,7 +3245,7 @@ void GameEventScript::ExecComAimChara(ExecResult& result, const gs::ScriptComman
     const Com027* com = static_cast<const Com027*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-    lbl_8087EE68->AddMaxHate(chara, target);
+    gAIManager->AddMaxHate(chara, target);
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
 }
@@ -4073,7 +4073,7 @@ void GameEventScript::ExecComBirdView(ExecResult& result, const gs::ScriptComman
             GameTask::instance_->TurnCameraToPoint(com->mUnk0C);
         } else if (GameTask::instance_->mCamera.mMode == 6) {
             if (com->mType == 2) {
-                lbl_8087F9F8->Open();
+                gTacView->Open();
             }
             wait = 1;
         }
@@ -4088,8 +4088,8 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::ScriptComman
     int wait = 0;
     if (GameTask::instance_ != 0) {
         if (com->mType == 2) {
-            if (lbl_8087F9F8->mUnkA70 == 0) {
-                lbl_8087F9F8->Close();
+            if (gTacView->mUnkA70 == 0) {
+                gTacView->Close();
                 GameTask::instance_->fn_803748E0(1);
                 wait = 0;
             } else {
@@ -4293,9 +4293,9 @@ void GameEventScript::ExecComPlayStopSe(ExecResult& result, const gs::ScriptComm
             if (strncmp(com->mName, "SE_VOTWN_041", 12) == 0) {
                 atn::SoundManager::instance_->StopOwner(GameTask::instance_, 15);
             }
-            atn::SoundManager::instance_->mUnk34D8 = GameTask::instance_;
+            atn::SoundManager::instance_->mNextOwner = GameTask::instance_;
             PlayEventSe(name, com->mVolume);
-            atn::SoundManager::instance_->mUnk34D8 = 0;
+            atn::SoundManager::instance_->mNextOwner = 0;
         } else {
             atn::SoundManager::instance_->StopOwner(GameTask::instance_, 15);
         }
@@ -5382,7 +5382,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
                 atn::ColliEntry entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if ((com->mFlags & 1) == 1) {
-                    if (lbl_8087EE98->FindSegmentHit(&entry, gimmick->mPosition + direction * 12.0f + height,
+                    if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 12.0f + height,
                                                      gimmick->mPosition + height, 0x80000000, 0, 0)) {
                         position = entry.mPosition + direction * distance;
                     }
@@ -5392,7 +5392,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
                 }
                 position += side;
                 height.Set(0.0f, 12.0f, 0.0f);
-                if (lbl_8087EE98->FindSegmentHit(&entry, position + height, position - height * 2.0f, 0x80000000, 0,
+                if (gColliList->FindSegmentHit(&entry, position + height, position - height * 2.0f, 0x80000000, 0,
                                                  0)) {
                     position = entry.mPosition;
                 }
@@ -5842,7 +5842,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Script
             if ((com->mFlags & 2) == 2) {
                 atn::ColliEntry entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
-                if (lbl_8087EE98->FindSegmentHit(&entry, gimmick->mPosition + direction * 20.0f + height,
+                if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 20.0f + height,
                                                  gimmick->mPosition + height, 0x80000000, 0, 0)) {
                     position = entry.mPosition + direction * distance;
                 }
@@ -6142,7 +6142,7 @@ void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::ScriptComman
     const Com109* com = static_cast<const Com109*>(command);
     int wait = 1;
     if (MenuSaveTask::instance_ == 0) {
-        if (lbl_8087D990 >= 0) {
+        if (gSavedSlot >= 0) {
             ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, 1);
         } else {
             ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, 0);

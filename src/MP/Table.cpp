@@ -123,7 +123,7 @@ static inline int CountMissing(const GameSaveData* save, const ItemTable::Group*
 }
 
 int ItemTable::fn_80506560(int mode, int index, int rank) const {
-    const GameSaveData* save = lbl_8087F610->mSaveLoad->GetSaveData();
+    const GameSaveData* save = gManager2->mSaveLoad->GetSaveData();
     if (mode == 0 || mode == 1) {
         int no = 0;
         const Group* group = Find(mPvp[rank][no]);

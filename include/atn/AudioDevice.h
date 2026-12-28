@@ -29,6 +29,7 @@ class SoundCore;
 
 // Sound archive, its player and the effects, sizeof 0x92C. SetSoundHeap__Q23atn11AudioDeviceFUi and
 // instance___Q23atn11AudioDevice are listed in LastWorld_tools.rso. Vtable 0x80777520.
+// Member names without a source in their comment are descriptive.
 class AudioDevice {
 public:
     // Group of the sound archive that is loaded into a heap, sizeof 0x54. The names are descriptive.
@@ -172,8 +173,8 @@ public:
     Group mExtraGroup;                            // +0x3AC
     int mIsLoadingCommon;                         // +0x400
     int mIsLoadingExtra;                          // +0x404
-    int mUnk408;                                  // +0x408: the reverb is used
-    int mUnk40C;                                  // +0x40C: reasons for switching the reverb off
+    int mReverbEnabled;                           // +0x408: the reverb is used
+    int mReverbOffMask;                           // +0x40C: reasons for switching the reverb off
     nw4r::snd::FxReverbStdDpl2 mReverb;           // +0x410
     nw4r::snd::FxChorusDpl2 mChorus;              // +0x640
     nw4r::snd::FxDelayDpl2 mDelay;                // +0x7C4
@@ -197,10 +198,10 @@ public:
 } // namespace atn
 
 // For nw4r::snd::DvdSoundArchive and nw4r::snd::SoundArchive, which the game builds itself. The names are unknown.
-extern int lbl_8087EE80;            // 0x8087EE80: a read of DvdSoundArchive has ended
-extern int lbl_8087EE84;            // 0x8087EE84: its result
-extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each sound that has the third column of the table
-extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
+extern int gArchiveReadDone;        // 0x8087EE80: a read of DvdSoundArchive has ended
+extern int gArchiveReadResult;      // 0x8087EE84: its result
+extern unsigned int* gStreamDirFlags;  // 0x8087EE88: one bit for each sound that has the third column of the table
+extern char* gStreamDirectory;      // 0x8087EE8C: "stream"
 
 void fn_80046228();                               // 0x80046228: called while a read is not finished
 void OnDvdRead(s32 result, DVDFileInfo* info);    // 0x80046398, name descriptive: a read is finished

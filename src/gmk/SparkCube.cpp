@@ -214,10 +214,10 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     switch (mState) {
     case 1:
         if (mEfp[mState].mField00 != 0) {
-            atn::EffectManager::instance_->SetUnkB8(2);
+            atn::EffectManager::instance_->SetKind(2);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         mVisible = 1;
         mColli.SetFlags(1);
@@ -285,7 +285,7 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
     }
     if (mId != 48000) {
         if (param->mAttacker == 0 ||
-            (param->mAttacker->mType != 2 && lbl_8087F610 == 0)) {
+            (param->mAttacker->mType != 2 && gManager2 == 0)) {
             return 0;
         }
         if (param->mSkill != 0) {

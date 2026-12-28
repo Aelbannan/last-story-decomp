@@ -191,7 +191,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
         }
     }
 
-    model->SetUnk34C(1);
+    model->SetActiveSetNum(1);
     model->SetMotionSpeed(0, 1.0f);
     mMoving = mAutoMove;
 }
@@ -240,7 +240,7 @@ int ControlCliffhang::LoadPoint(int pointId) {
         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
             side.Normalize();
         }
-        if (lbl_8087EE98->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f, 0x80000000, 0,
+        if (gColliList->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f, 0x80000000, 0,
                                                  0) != 0) {
             normal = side;
         } else {

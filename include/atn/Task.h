@@ -11,6 +11,7 @@ namespace atn {
 //   Task(Task* parent), ~Task(), Query(), LoopExecute(), Draw(), DeleteCallBack(Task*),
 //   DeleteTask(), FreezeTask(), MeltTask(), IsFreezeTask() const, IsQueriedTask() const,
 //   IsChildTaskAllQueried(), SetTaskPause(int)
+// Member names without a source in their comment are descriptive.
 class Task : public TaskBase {
 public:
     explicit Task(Task* parent);
@@ -102,7 +103,7 @@ protected:
     unsigned long long mDeleteCallBackId;  // +0x30, mId of that task; the call is skipped if it changed
     unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
     unsigned int mChildCount;            // +0x3C
-    int mUnk40;                          // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
+    int mDeleteDelay;                    // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
     void (*mUnk44)(Task* task);          // +0x44, called instead of the virtual destructor when set (0x800D2398)
 };
 

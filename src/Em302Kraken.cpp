@@ -735,7 +735,7 @@ void Em302Kraken::UpdateShadesAttack() {
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, mAttackPosition, end, 0, &mTarget->mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, &mTarget->mColliCapsule, 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -772,7 +772,7 @@ void Em302Kraken::UpdateAbsorb() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(150);
+        const wchar_t* format = gGameTextList->GetText(150);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -815,7 +815,7 @@ void Em302Kraken::UpdateAbsorb() {
             BattleTask::instance_->PopupDamage(result, position, 0, this, 0, 0);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = lbl_8087F1E4->GetText(151);
+            const wchar_t* format = gGameTextList->GetText(151);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -998,7 +998,7 @@ void Em302Kraken::StartDisappear() {
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(154);
+    const wchar_t* format = gGameTextList->GetText(154);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1019,7 +1019,7 @@ void Em302Kraken::StartLaserCharge() {
     mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(155);
+    const wchar_t* format = gGameTextList->GetText(155);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1157,7 +1157,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->fn_80166760();
         }
-        const wchar_t* format = lbl_8087F1E4->GetText(156);
+        const wchar_t* format = gGameTextList->GetText(156);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
@@ -1167,7 +1167,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
             targets[i]->mStatus.SetConditionWithTime(1, 900, 0);
             targets[i]->fn_80167F1C();
         }
-        const wchar_t* format = lbl_8087F1E4->GetText(157);
+        const wchar_t* format = gGameTextList->GetText(157);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
@@ -1233,7 +1233,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(158);
+    const wchar_t* format = gGameTextList->GetText(158);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1253,7 +1253,7 @@ void Em302Kraken::ReviveFeet() {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = lbl_8087F1E4->GetText(159);
+    const wchar_t* format = gGameTextList->GetText(159);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }

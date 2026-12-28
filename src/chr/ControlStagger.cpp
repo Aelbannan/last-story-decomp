@@ -137,7 +137,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace
     mOwner->fn_8016DA4C();
     mOwner->SetGuard(0);
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mDirection = mOwner->GetFront();

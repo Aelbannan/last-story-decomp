@@ -105,7 +105,7 @@ void NB_EFF_DIRECTOR::UpdateEfps(float step) {
 
 // 0x80238148
 EfpInstance::EfpInstance()
-    : mSub(0), mUnk04(0), mId(0), mIndex(0), mTime(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.0f), mUnk20(0.0f),
+    : mSub(0), mUnk04(0), mId(0), mIndex(0), mTime(0.0f), mIsStopping(0), mFadeType(0), mFadeSpeed(0.0f), mFade(0.0f),
       mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mUnk8C(0) {
     mMatrix.SetIdentity();
 }
@@ -133,22 +133,22 @@ void EfpInstance::Update(float step) {
         return;
     }
     CalcWorldValues(&position, &scale, &color);
-    if (mUnk14 != 0) {
-        if (mUnk20 >= 1.0f) {
+    if (mIsStopping != 0) {
+        if (mFade >= 1.0f) {
             Clear();
             return;
         }
-        switch (mUnk18) {
+        switch (mFadeType) {
             case 0:
-                scale *= 1.0f - mUnk20;
+                scale *= 1.0f - mFade;
                 break;
             case 1:
-                color.r *= 1.0f - mUnk20;
-                color.g *= 1.0f - mUnk20;
-                color.b *= 1.0f - mUnk20;
+                color.r *= 1.0f - mFade;
+                color.g *= 1.0f - mFade;
+                color.b *= 1.0f - mFade;
                 break;
         }
-        mUnk20 += mUnk1C;
+        mFade += mFadeSpeed;
     }
 }
 
@@ -169,7 +169,7 @@ int EfpInstance::Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int in
     mSpeed = emitter->mSpeed;
     mIndex = index;
     mTime = 0.0f;
-    mUnk14 = 0;
+    mIsStopping = 0;
     mFlags = 0;
     mUnk8C = 0;
     Vector3 position;
@@ -194,7 +194,7 @@ void EfpInstance::Clear() {
     mId = 0;
     mIndex = 0;
     mTime = 0.0f;
-    mUnk14 = 0;
+    mIsStopping = 0;
     mFlags = 0;
 }
 

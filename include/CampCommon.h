@@ -13,13 +13,13 @@ class Item;
 
 // Helpers of the menus (src/CampCommon.cpp). The name of the header is descriptive.
 
-extern const atn::Color lbl_807C7898;  // for a better value
-extern const atn::Color lbl_807C78A8;  // for a worse one
-extern const atn::Color lbl_807C78B8;  // for the same one, in the equipment page
-extern const atn::Color lbl_807C78C8;  // for the same one, in the shop
+extern const atn::Color gBetterColor;  // for a better value
+extern const atn::Color gWorseColor;   // for a worse one
+extern const atn::Color gSameColor;    // for the same one, in the equipment page
+extern const atn::Color gShopSameColor;  // for the same one, in the shop
 
 const wchar_t* GetMenuText(const MenuTextId* text);  // 0x80116EB8, name descriptive: the text of a reference
-// 0x80116FC0, name descriptive: menu text by number; list 1 is lbl_8087F1E4, list 0 the texts of the D2A_Common object
+// 0x80116FC0, name descriptive: menu text by number; list 1 is gGameTextList, list 0 the texts of the D2A_Common object
 // (0x801F3E20)
 const wchar_t* GetMenuText(int list, int index);
 const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument);  // 0x801170C8, name descriptive: a menu text with an argument

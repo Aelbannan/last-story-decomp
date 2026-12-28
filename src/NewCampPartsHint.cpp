@@ -248,7 +248,7 @@ void NewCampPartsHint::SetupLayouts() {
     for (int i = 0; i < CATEGORY_NUM; i++) {
         LayoutPart* part = &mParts[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
-            const wchar_t* text = lbl_8087F1E4->GetText(sCategories[i].mText);
+            const wchar_t* text = gGameTextList->GetText(sCategories[i].mText);
             part->mAnime->GetModel()->SetVariableString("name", text);
             part->mAnime->GetModel()->SetTimerStep(0.0f);
             part->mAnime->GetModel()->SetTimer(10.0f);

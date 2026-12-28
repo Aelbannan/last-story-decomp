@@ -93,7 +93,7 @@ static inline void GetIndirectMatrix(Matrix3x4& matrix, const MaterialTexture* t
 
 void ModelDraw::fn_8009B93C() {
     Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();
-    if ((mAttributes & ModelBase::ATTRIBUTE_20000) && !lbl_8087EFB0) {
+    if ((mAttributes & ModelBase::ATTRIBUTE_20000) && !gIsDepthOnly) {
         sDepthPass = 1;
         fn_8009E448(mChunk->mNodes[0]);
         sDepthPass = 0;
@@ -119,7 +119,7 @@ void LoadMeshMatrices(const Material* material, const MeshChunk* mesh, const Sub
         LoadMatrix(matrices, mesh->mMatrixNo, normal, GX_PNMTX0);
         GXLoadPosMtxImm(normal.m, GX_PNMTX1);
         GXSetCurrentMtx(GX_PNMTX0);
-    } else if ((!sShadowAlphaTest && lbl_8087EFB0) || RenderConfig::instance_->mShowMips) {
+    } else if ((!sShadowAlphaTest && gIsDepthOnly) || RenderConfig::instance_->mShowMips) {
         for (int i = 0; i < 10; i++) {
             int no = subMesh->mMatrixNo[i];
             if (no == -1) {
@@ -208,9 +208,9 @@ void fn_8009DCE0(const Material* material);
 // the scene times that of the material. Inline asm: the original reads and writes the bytes of the colors through GQR6, the
 // same in both copies (0x8009C05C, 0x8009C2F8).
 static inline void SetSceneColors(const Material* material, const Scene* scene, const Color& color) {
-    GXColor matColor = material->GetUnk18();
+    GXColor matColor = material->GetMatColor();
     GXColor ambColor;
-    Color matAmbient(material->GetUnk1C());
+    Color matAmbient(material->GetAmbColor());
     register const Color* matAmb = &matAmbient;
     register GXColor* matCol = &matColor;
     register GXColor* ambCol = &ambColor;
@@ -262,7 +262,7 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
 // uses of SetSceneColors on the stack (0x8009C1C4). The name is descriptive.
 static inline void SetMaterialColors(const Material* material) {
     const MaterialChunk* chunk = material->mShader->mChunk;
-    GXColor specular = material->GetUnk20();
+    GXColor specular = material->GetSpecColor();
     sMaterial = material;
     GXSetChanMatColor(GX_COLOR1A1, specular);
     GXSetChanAmbColor(GX_COLOR1A1, chunk->mAmbColor);
@@ -332,7 +332,7 @@ void fn_8009C508(const Material* material) {
             isLit = false;
         }
         if (isLit) {
-            const NearLights& nearLights = lbl_8087EEF8->FindNearLights();
+            const NearLights& nearLights = gLightList->FindNearLights();
             for (int j = 0; j < nearLights.mCount; j++) {
                 lights |= 1 << (j + 2);
                 GraphicsDevice::instance_->SetLight(j + 2, nearLights.mLights[j]);
@@ -594,7 +594,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         }
         material = mMaterialSet->mMaterials[materialNo];
     } else {
-        material = lbl_8087EFE0->GetSystemMaterial(materialNo);
+        material = gShaderManager->GetSystemMaterial(materialNo);
     }
     if (material == 0) {
         return;
@@ -604,7 +604,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
     }
     const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
     unsigned char pass = material->mPass;
-    if (!lbl_8087EFB0 && (pass & layer->GetUnk0C()) != pass) {
+    if (!gIsDepthOnly && (pass & layer->GetPassMask()) != pass) {
         return;
     }
 
@@ -640,7 +640,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
                          TestAttribute(ModelBase::ATTRIBUTE_100000);
         hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_200000);
         if (hasClouds) {
-            if (mScene->GetUnk074() != 0) {
+            if (mScene->GetCloudMap() != 0) {
                 flags |= 8;
             }
         }
@@ -651,19 +651,19 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
             flags &= ~4;
         }
     }
-    flags &= layer->GetUnk10();
+    flags &= layer->GetFlagMask();
     if (mIsShadowLod) {
         flags |= 0x40;
     }
 
     const VertexArray* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->fn_8047614C(nodeMesh->mMeshNo);
-    int priority = !lbl_8087EFB0 ? material->mSortPriority : 0;
+    int priority = !gIsDepthOnly ? material->mSortPriority : 0;
     RenderElement element(flags, material, mesh, mDrawMtx, mScene, mModel->fn_80476170(nodeMesh->mMeshNo), arrays, 0,
                           *mColor, mProjection,
                           mSwapParamPack);
     element.mName = mChunk->mMaterialNames[nodeMesh->mMaterialNo];
     float distance = 0.0f;
-    if (lbl_8087EFB0) {
+    if (gIsDepthOnly) {
         const LayerShadow* shadow = static_cast<const LayerShadow*>(RenderManager::instance_->mLayers[3]);
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
@@ -721,7 +721,7 @@ void DrawElement(const RenderElement* element, float distance) {
     if (element->mSwapParamPack.mFunc0 != 0) {
         element->mSwapParamPack.mFunc0(element->mSwapParamPack.mInstance, element->mSwapParamPack.mModel);
     }
-    if (lbl_8087EFB0) {
+    if (gIsDepthOnly) {
         SetShadowMaterial(mesh, material, shader, (flags & 0x40) != 0, distance);
     } else if (RenderConfig::instance_->mShowMips) {
         SetMipmapMaterial(material);
@@ -740,7 +740,7 @@ void DrawElement(const RenderElement* element, float distance) {
         } else {
             RenderConfig::instance_->mSimpleProject = 1;
         }
-        GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, light, scene->GetUnk074(),
+        GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, light, scene->GetCloudMap(),
                                                      element->mProjection);
         const MaterialChunk* chunk = shader->mChunk;
         int stage = chunk->mStageNum - 1;
@@ -754,7 +754,7 @@ void DrawElement(const RenderElement* element, float distance) {
         GXSetArray(arrays->mAttr, arrays->mData, arrays->mStride);
         arrays++;
     }
-    if (!lbl_8087EFB0 && !RenderConfig::instance_->mShowMips) {
+    if (!gIsDepthOnly && !RenderConfig::instance_->mShowMips) {
         LoadTextureMatrices(material, mesh, matrices);
     }
     int loaded[10];

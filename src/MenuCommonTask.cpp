@@ -28,13 +28,13 @@
 #include "db/Item.h"
 #include "std/vector.h"
 
-MenuCommonTask* lbl_8087F580;
+MenuCommonTask* gMenuCommonTask;
 
 MenuCommonTask* MenuCommonTask::CreateInstance(atn::Task* parent) {
-    if (parent != 0 && lbl_8087F580 == 0) {
-        lbl_8087F580 = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);
+    if (parent != 0 && gMenuCommonTask == 0) {
+        gMenuCommonTask = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);
     }
-    return lbl_8087F580;
+    return gMenuCommonTask;
 }
 
 MenuCommonTask::MenuCommonTask(atn::Task* parent)
@@ -80,8 +80,8 @@ MenuCommonTask::MenuCommonTask(atn::Task* parent)
 }
 
 MenuCommonTask::~MenuCommonTask() {
-    if (lbl_8087F580 != 0) {
-        lbl_8087F580 = 0;
+    if (gMenuCommonTask != 0) {
+        gMenuCommonTask = 0;
     }
 }
 
@@ -363,11 +363,11 @@ void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int, float step, int
 
 void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
-    if (manager != 0 && lbl_8087F580 != 0) {
+    if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            lbl_8087F580->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
         } else if (manager->mDrawTask != 0) {
-            lbl_8087F580->fn_804A660C(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->fn_804A660C(manager->mDrawTask, part, color, optColor);
         }
     }
 }
@@ -688,7 +688,7 @@ void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int is
     rect.mField08 = 0.01f * (width + 1.0f + 1.0f);
     rect.mField0C = 0.01f * rect.mField0C;
     rect.mField10 -= 10.0f;
-    lbl_8087F580->SetCursor(task, name, &rect, isDecided);
+    gMenuCommonTask->SetCursor(task, name, &rect, isDecided);
 }
 
 void MenuCommonTask::MarkText(atn::D2A_Task* task, const char* name) {
@@ -819,7 +819,7 @@ void MenuCommonTask::SetCheckMessage(int no, int isYes) {
             mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 272));
             break;
         default:
-            mCampInfo2->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(438));
+            mCampInfo2->GetVars().SetVariableString("check_msg", gGameTextList->GetText(438));
             break;
         }
         mIsQuestionOpen = 1;
@@ -900,7 +900,7 @@ void MenuCommonTask::DrawItemName(int itemId) {
     if (item != 0) {
         wchar_t text[128];
         float y = 120.0f;
-        atn::swprintf(text, lbl_8087F1E4->GetText(439), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(439), item->mName);
         float width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false,
                                               0, 0.0f, 0.0f, 0xFF000000);

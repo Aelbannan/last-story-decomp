@@ -213,8 +213,8 @@ void MeetingSpot::LoopExecute() {
 
 void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
     mChara[index]->SetControlMode(9);
-    mChara[index]->mModel.SetUnk34C(1);
-    mChara[index]->mModel.SetUnk20(0, 1.0f);
+    mChara[index]->mModel.SetActiveSetNum(1);
+    mChara[index]->mModel.SetMotionWeight(0, 1.0f);
     mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
     mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }

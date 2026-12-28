@@ -71,7 +71,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     atn::Vector3 front = mOwner->GetFront();
     float dot = front.Dot(direction);
@@ -196,7 +196,7 @@ int ControlPushedDown::Execute() {
                 mRotation = mOwner->mRotation;
                 mStep = 2;
                 model.mActiveSetNum = 1;
-                model.SetUnk20(0, 1.0f);
+                model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
             }
@@ -281,7 +281,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     if (motionNo != -1) {
         model.SetMotion(0, motionNo, 0.0f, 0, 1, 0.1f, 1);
@@ -336,7 +336,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 0, 0, 0.1f, 1);
     model.mActiveSetNum = 1;
-    model.SetUnk20(0, 1.0f);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, -2.0f);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
     atn::Vector3 side = chara->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));

@@ -26,13 +26,13 @@ private:
 
 } // namespace atn
 
-extern atn::WaitCallback* lbl_8087EE94;
+extern atn::WaitCallback* gWaitCallback;
 
 namespace atn {
 
 inline void WaitCallback::Create() {
-    if (lbl_8087EE94 == 0) {
-        lbl_8087EE94 = new (MEMORY_TAG_1, "", "", 0) WaitCallback;
+    if (gWaitCallback == 0) {
+        gWaitCallback = new (MEMORY_TAG_1, "", "", 0) WaitCallback;
     }
 }
 

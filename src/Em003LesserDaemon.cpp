@@ -514,8 +514,8 @@ void Em003LesserDaemon::UpdateGlowColor() {
     for (unsigned int i = 0; i < 6; i++) {
         const atn::Material* material = mModel.GetMaterialVariation(skinNames[i]);
         atn::Color color(mSkinGlow, mSkinGlow, mSkinGlow, 1.0f);
-        mModel.SetMaterialColor(skinNames[i], color, atn::Color(material->GetUnk20()),
-                                atn::Color(material->GetUnk1C()));
+        mModel.SetMaterialColor(skinNames[i], color, atn::Color(material->GetSpecColor()),
+                                atn::Color(material->GetAmbColor()));
     }
 
     float light;
@@ -537,7 +537,7 @@ void Em003LesserDaemon::UpdateGlowColor() {
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
-    mModel.SetMaterialColor(lightName, color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+    mModel.SetMaterialColor(lightName, color, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
 
     if (mActionMode == 1 || mActionMode == 12) {
         mWeaponGlow += 0.02f;
@@ -547,7 +547,7 @@ void Em003LesserDaemon::UpdateGlowColor() {
     mWeaponGlow = MAX(0.0f, MIN(1.0f, mWeaponGlow));
     material = mModel.GetMaterialVariation(weaponLightName);
     atn::Color weaponColor(mWeaponGlow, mWeaponGlow, mWeaponGlow, 1.0f);
-    mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+    mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
 }
 
 void Em003LesserDaemon::Draw() {

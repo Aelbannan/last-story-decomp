@@ -86,6 +86,6 @@ private:
 
 }  // namespace MP
 
-extern MP::D2AMpMenuSetMessage* lbl_8087F5EC;
+extern MP::D2AMpMenuSetMessage* gD2AMpMenuSetMessage;
 
 #endif  // MP_D2AMPMENUSETMESSAGE_H

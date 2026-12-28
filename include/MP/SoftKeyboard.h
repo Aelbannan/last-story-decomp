@@ -67,6 +67,6 @@ private:
 
 }  // namespace MP
 
-extern MP::SoftKeyboard* lbl_8087F860;
+extern MP::SoftKeyboard* gSoftKeyboard;
 
 #endif  // MP_SOFTKEYBOARD_H

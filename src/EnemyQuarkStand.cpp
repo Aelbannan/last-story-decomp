@@ -1517,8 +1517,8 @@ void EnemyQuarkStand::UpdateShockWaveHit() {
 }
 
 void EnemyQuarkStand::StartMotion(int motionNo, int loop, float speed) {
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -1786,8 +1786,8 @@ void EnemyQuarkStand::fn_80354110() {
     mUnk1809 = true;
     SetVisible(0);
     mUnk54C |= 0x2000;
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 481, 0.0f, 0, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 0.01f);
 }

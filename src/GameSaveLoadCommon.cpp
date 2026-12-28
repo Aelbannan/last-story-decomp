@@ -178,8 +178,8 @@ void GameSaveLoadCommon::StartReadHeaders(int slot) {
     } else {
         mUnkC8C = SLOT_MAX - 1;
         mUnkC88 = 0;
-        lbl_8087DCCC = 0;
-        lbl_8087DCC8 = 0;
+        gHasCheckPoint = 0;
+        gHasSaveData = 0;
     }
     mUnkD60 = 0;
 }
@@ -229,11 +229,11 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
                 memcpy(&mUnk4C[mUnkC88], mUnkCA0, sizeof(GameSaveDataHeader));
                 if (mUnk4C[mUnkC88].IsEnable()) {
                     if (mUnkC88 == 0) {
-                        if (lbl_8087F434 == 0) {
-                            lbl_8087DCCC = 1;
+                        if (gIsCheckPointBroken == 0) {
+                            gHasCheckPoint = 1;
                         }
                     } else {
-                        lbl_8087DCC8 = 1;
+                        gHasSaveData = 1;
                     }
                 }
                 mUnkC88++;

@@ -47,6 +47,6 @@ public:
     NANDBanner mUnkF200;             // +0xF200, the banner of the last save
 };
 
-extern GameSaveBanner* lbl_8087F470;  // the instance, the original name is unknown
+extern GameSaveBanner* gGameSaveBanner;  // the instance, the name is descriptive
 
 #endif  // GAMESAVEBANNER_H

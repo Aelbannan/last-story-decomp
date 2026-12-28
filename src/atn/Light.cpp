@@ -97,10 +97,10 @@ void Light::SetFrame(float frame) {
 void Light::DrawDebug() {
     switch (mType) {
         case 3:
-            DrawHelper::instance_->DrawLineSphere(mPosition, GetUnk24(), 0.0f, mColor.ToArgb());
+            DrawHelper::instance_->DrawLineSphere(mPosition, GetRadius(), 0.0f, mColor.ToArgb());
             break;
         case 2:
-            DrawHelper::instance_->DrawCone(mPosition, mDirection, 2.0f * GetUnk24(), mAngle, 0.0f, mColor.ToArgb());
+            DrawHelper::instance_->DrawCone(mPosition, mDirection, 2.0f * GetRadius(), mAngle, 0.0f, mColor.ToArgb());
             break;
     }
 }

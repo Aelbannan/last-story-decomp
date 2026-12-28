@@ -170,10 +170,10 @@ void Em306GurgBeast::LoopExecute() {
     if (mRider != 0) {
         // The rider plays the motions of the beast.
         mRider->Deactivate();
-        int count = mModel.GetUnk34C();
-        mRider->mModel.SetUnk34C(count);
+        int count = mModel.GetActiveSetNum();
+        mRider->mModel.SetActiveSetNum(count);
         for (int i = 0; i < count; i++) {
-            mRider->GetModel()->SetUnk20(i, mModel.mMotionSets[i].mWeight);
+            mRider->GetModel()->SetMotionWeight(i, mModel.mMotionSets[i].mWeight);
             mRider->GetModel()->SetMotionSpeed(i, mModel.GetMotionSpeed(i));
             mRider->GetModel()->SetMotionFrame(i, mModel.GetMotionFrame(i));
             mRider->GetModel()->SetMotion(i, mModel.GetMotionNo(i), 0.0f, mModel.mMotionSets[i].mLoop, 0, 0.1f, 1);
@@ -196,8 +196,8 @@ void Em306GurgBeast::LoopExecute() {
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
                 mRider->mSightControl.ClearTarget(0.3f);
-                mRider->mModel.SetUnk34C(1);
-                mRider->mModel.SetUnk20(0, 1.0f);
+                mRider->mModel.SetActiveSetNum(1);
+                mRider->mModel.SetMotionWeight(0, 1.0f);
                 mRider->mModel.SetMotionSpeed(0, 1.0f);
                 mRider->mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
                 mRider = 0;
@@ -734,7 +734,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     atn::Vector3 prevPosition(position);
     atn::ColliEntry entry;
     atn::Sphere sphere = GetColliSphere(position);
-    int hit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, GetColliMask(), &mColliCapsule,
+    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, GetColliMask(), &mColliCapsule,
                                           0);
     position = entry.mPosition;
     position -= mColliOffset;
@@ -768,8 +768,8 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
 }
 
 void Em306GurgBeast::SelectRiddenMotion() {
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mMoveLength > 0.3f) {
         atn::Vector3 direction(mVelocity.x, 0.0f, mVelocity.z);
@@ -799,8 +799,8 @@ void Em306GurgBeast::PlaceRider() {
         if (mUnk154C && mMoveLength >= 4.0f) {
             motionNo = 497;
         }
-        mRidingPlayer->mModel.SetUnk34C(1);
-        mRidingPlayer->mModel.SetUnk20(0, 1.0f);
+        mRidingPlayer->mModel.SetActiveSetNum(1);
+        mRidingPlayer->mModel.SetMotionWeight(0, 1.0f);
         mRidingPlayer->mModel.SetMotionSpeed(0, 0.0f);
         mRidingPlayer->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
         mRidingPlayer->mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);

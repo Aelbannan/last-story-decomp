@@ -137,8 +137,8 @@ void TownTask::LoopExecute() {
         }
     }
     if (atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
-        if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
-            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->Update();
+        if (atn::RenderManager::instance_->GetMainScene()->GetCloudMap() != 0) {
+            atn::RenderManager::instance_->GetMainScene()->GetCloudMap()->Update();
         }
     }
 }

@@ -4,21 +4,21 @@
 
 #include "MemoryTag.h"
 
-atn::LightList* lbl_8087EEF8;
+atn::LightList* gLightList;
 
 namespace atn {
 
 NearLights::NearLights() : mCount(0) {
     for (int i = 0; i < 4; i++) {
         mLights[i] = 0;
-        mUnk14[i] = 1.0e16f;
+        mDistances[i] = 1.0e16f;
     }
 }
 
 void NearLights::fn_80079EFC(const Light* light, float distance) {
     int index = -1;
     for (int i = 0; i < mCount; i++) {
-        if (distance < mUnk14[i]) {
+        if (distance < mDistances[i]) {
             index = i;
             break;
         }
@@ -26,22 +26,22 @@ void NearLights::fn_80079EFC(const Light* light, float distance) {
     if (index != -1) {
         for (int i = 3; i > index; i--) {
             mLights[i] = mLights[i - 1];
-            mUnk14[i] = mUnk14[i - 1];
+            mDistances[i] = mDistances[i - 1];
         }
         mLights[index] = light;
-        mUnk14[index] = distance;
+        mDistances[index] = distance;
         if (mCount < 4) {
             mCount++;
         }
     } else if (mCount < 4) {
         mLights[mCount] = light;
-        mUnk14[mCount] = distance;
+        mDistances[mCount] = distance;
         mCount++;
     }
 }
 
 void LightList::CreateInstance() {
-    lbl_8087EEF8 = new (MEMORY_TAG_6, "", "", 0) LightList;
+    gLightList = new (MEMORY_TAG_6, "", "", 0) LightList;
 }
 
 void LightList::Remove(int index) {

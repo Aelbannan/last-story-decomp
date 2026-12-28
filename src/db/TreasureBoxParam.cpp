@@ -180,7 +180,7 @@ static inline float GetRate(const TreasureItem& item, unsigned int flags) {
     if ((flags & 0x40) == 0x40 && IsItemKind(item.mItemId, 6)) {
         rate = 0.0f;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mMode540 == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
+    if (gManager2 != 0 && gManager2->mMode540 == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
         rate = 0.0f;
     }
     return rate;

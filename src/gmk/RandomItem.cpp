@@ -330,17 +330,17 @@ void RandomItem::UpdateItem() {
                 atn::Vector3 position = mItemPosition + atn::Vector3(0.0f, 13.0f, 0.0f);
                 atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->PlayEfp(mEfpGet, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-                if (lbl_8087F8A8 != 0) {
+                if (gPopupTask != 0) {
                     PopupTask::Unk50 param;
                     param.mType = 9;
-                    param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mTakenNum);
+                    param.mCombo = gPopupTask->TakeComboLayout(player, mTakenNum);
                     if (mTakenNum >= mTakenNumMax) {
                         param.mComboNum = 100;
                     }
                     param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                     param.mPosition = position;
                     param.mComboNum = mTakenNum;
-                    lbl_8087F8A8->AddText(param);
+                    gPopupTask->AddText(param);
                 }
                 const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
                 char name[16];
@@ -437,10 +437,10 @@ void RandomItem::SetState(int state) {
             mHasItem = 1;
             mVisibleTimer = mArea->mVisibleTime;
             if (atn::EffectManager::instance_ != 0) {
-                atn::EffectManager::instance_->SetUnkB8(1);
+                atn::EffectManager::instance_->SetKind(1);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-                atn::EffectManager::instance_->SetUnkB8(0);
+                atn::EffectManager::instance_->SetKind(0);
             }
         }
         break;
@@ -450,10 +450,10 @@ void RandomItem::SetState(int state) {
         mHasItem = 1;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpItem, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         break;
     case 4:

@@ -24,12 +24,12 @@ extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AAB
 namespace atn {
 
 void AABBTree::Prerender(RenderManager* render) {
-    int* visible = mUnk08.GetData();
+    int* visible = mVisible.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
-        memset(visible, 0, mUnk08.size());
+        memset(visible, 0, mVisible.size());
         mRoot->fn_80045C88(RenderManager::instance_->mCamera.GetFrustum(), visible);
     } else {
-        memset(visible, 1, mUnk08.size());
+        memset(visible, 1, mVisible.size());
     }
 }
 
@@ -41,7 +41,7 @@ AABBTree::Node::~Node() {
 
 void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
     int isVisible = frustum.IsVisible(mAabb);
-    visible[mUnk00] = isVisible;
+    visible[mIndex] = isVisible;
     if (isVisible) {
         isVisible = RenderManager::instance_->IsBoxVisible(mAabb);
     }

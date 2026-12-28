@@ -61,7 +61,7 @@ int SongManager::IsSongScene(int type, int sceneId, int subId) {
 SongManager::~SongManager() {
     if (mBgm != 0) {
         mBgm->Stop(GetFadeFrame());
-        mBgm->mUnk08.Release();
+        mBgm->mHandle.Release();
         mBgm = 0;
     }
     instance_ = 0;
@@ -88,7 +88,7 @@ void SongManager::LoopExecute() {
                 }
             }
         }
-        if (mBgm->mUnk08.HasCore()) {
+        if (mBgm->mHandle.HasCore()) {
             mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 0);
             mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 0);
         }
@@ -100,8 +100,8 @@ void SongManager::LoopExecute() {
     mUnkD0.Update();
     mUnkB0.Update();
 
-    if (mBgm->mUnk08.HasCore()) {
-        mBgm->mUnk08.SetPosition(mPosition.mValue);
+    if (mBgm->mHandle.HasCore()) {
+        mBgm->mHandle.SetPosition(mPosition.mValue);
         mBgm->GetHandle().GetCore()->SetSound3d(mUnk90.mValue, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -109,7 +109,7 @@ void SongManager::LoopExecute() {
             return;
         }
 
-        atn::Vector3 diff = mBgm->mUnk08.GetPosition() - player->mPosition;
+        atn::Vector3 diff = mBgm->mHandle.GetPosition() - player->mPosition;
         float dist = diff.GetLengthXZ();
         if (dist > 0.0f) {
             diff.Normalize();
@@ -123,7 +123,7 @@ void SongManager::LoopExecute() {
         float rate = MIN(MAX(dist / mUnk90.mValue, 0.0f), 1.0f);
         float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
 
-        if (mBgm->mUnk08.HasCore()) {
+        if (mBgm->mHandle.HasCore()) {
             if (sSongs[mUnk4C].mUnk0C != 0) {
                 float ratio = 1.0f;
                 if (dot >= 0.9659258f) {
@@ -169,9 +169,9 @@ void SongManager::SetState(int state) {
     if (prevState == 0 && mState == 1) {
         GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
         mBgm = GameBgm::instance_->mUnk74[1];
-        atn::SoundManager::instance_->mUnk34D0 = 1;
+        atn::SoundManager::instance_->mNextCategory = 1;
         mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, 0);
-        atn::SoundManager::instance_->mUnk34D0 = 0;
+        atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     } else if (prevState == 1 && mState == 0) {
         if (mBgm != 0) {
@@ -191,15 +191,15 @@ void SongManager::fn_805A32CC(int value) {
     mUnk4C = value;
     if (mState == 1 && prev != mUnk4C) {
         int startTime = 0;
-        if (mBgm != 0 && mBgm->mUnk08.GetCore() != 0 && mBgm->mUnk08.IsAttachedSound()) {
+        if (mBgm != 0 && mBgm->mHandle.GetCore() != 0 && mBgm->mHandle.IsAttachedSound()) {
             startTime = mBgm->GetHandle().GetCore()->GetPlayBufferPositionMsec() + 133;
             mBgm->Stop(GetFadeFrame());
         }
         GameBgm::instance_->ChangeBgm(mUnk4C * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
         mBgm = GameBgm::instance_->mUnk74[1];
-        atn::SoundManager::instance_->mUnk34D0 = 1;
+        atn::SoundManager::instance_->mNextCategory = 1;
         mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, startTime);
-        atn::SoundManager::instance_->mUnk34D0 = 0;
+        atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     }
 }

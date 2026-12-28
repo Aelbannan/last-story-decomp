@@ -20,13 +20,13 @@
 #include "db/Item.h"
 #include "std/basic_string.h"
 
-ShopIdentify* lbl_8087F9D8;
+ShopIdentify* gShopIdentify;
 
 ShopIdentify* ShopIdentify::CreateInstance(atn::Task* parent, int shopNo, int town) {
-    if (lbl_8087F9D8 == 0) {
-        lbl_8087F9D8 = new (MEMORY_TAG_1, "", "", 0) ShopIdentify(parent, shopNo, town);
+    if (gShopIdentify == 0) {
+        gShopIdentify = new (MEMORY_TAG_1, "", "", 0) ShopIdentify(parent, shopNo, town);
     }
-    return lbl_8087F9D8;
+    return gShopIdentify;
 }
 
 ShopIdentify::ShopIdentify(atn::Task* parent, int shopNo, int town)
@@ -46,8 +46,8 @@ ShopIdentify::ShopIdentify(atn::Task* parent, int shopNo, int town)
 }
 
 ShopIdentify::~ShopIdentify() {
-    if (lbl_8087F9D8 != 0) {
-        lbl_8087F9D8 = 0;
+    if (gShopIdentify != 0) {
+        gShopIdentify = 0;
     }
 }
 
@@ -139,7 +139,7 @@ void ShopIdentify::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
+        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7: {
@@ -150,7 +150,7 @@ void ShopIdentify::Draw() {
         char name[64];
         sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
         atn::D2ARect rect = mIdentifyListBase->GetRect(name);
-        lbl_8087F580->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 0);
+        gMenuCommonTask->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 0);
         break;
     }
     case 8:
@@ -417,7 +417,7 @@ void ShopIdentify::DrawTopMenu() {
         char name[64];
         sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
         atn::D2ARect rect = mIdentifyListBase->GetRect(name);
-        lbl_8087F580->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 1);
+        gMenuCommonTask->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 1);
     }
 }
 
@@ -449,7 +449,7 @@ void ShopIdentify::DrawItemList() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mIdentifyList[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
+                    mIdentifyList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
                 } else {
                     mIdentifyList[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -486,13 +486,13 @@ void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
         if (entry->mIsIdentified) {
             const db::Item* help = db::GetItem(entry->mItemId);
             if (help != 0) {
-                lbl_8087F580->SetHelp(help->mHelp, 0);
+                gMenuCommonTask->SetHelp(help->mHelp, 0);
             }
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
         if (Config::instance_->mUI.mUnk18 != 0) {
-            lbl_8087F580->DrawItemName(entry->mItemId);
+            gMenuCommonTask->DrawItemName(entry->mItemId);
         }
     }
 }
@@ -503,7 +503,7 @@ void ShopIdentify::DrawResult(Entry* entry) {
     const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
     std::wstring name;
     if (weapon != 0) {
-        name = lbl_8087F1E4->GetText(weapon->mKind + 235);
+        name = gGameTextList->GetText(weapon->mKind + 235);
     }
     mIdentify->GetVars().SetVariableString("before", GetMenuTextFormat(0, 10080, name.c_str()));
     mIdentify->GetVars().SetVariableString("after", item->mName);

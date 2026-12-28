@@ -879,7 +879,7 @@ int Em204BigMulue::GetWallCenterOffset(atn::Vector3* offset) {
         start.y += 20.0f;
         atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
         direction.Transform(matrix);
-        if (!lbl_8087EE98->FindSphereHitPosition(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
+        if (!gColliList->FindSphereHitPosition(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
             break;
         }
         points[i] = hit;

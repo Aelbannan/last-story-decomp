@@ -29,14 +29,14 @@
 
 Battle::ApplyFactor Battle::gNullFactor;
 
-static CharaStatus* lbl_8087EE70;
+static CharaStatus* sEmptyStatus;
 
 // Used where there is no attacker. The name is descriptive.
 static CharaStatus* GetEmptyStatus() {
-    if (lbl_8087EE70 == 0) {
-        lbl_8087EE70 = new (MEMORY_TAG_3, "", "", 0) CharaStatus;
+    if (sEmptyStatus == 0) {
+        sEmptyStatus = new (MEMORY_TAG_3, "", "", 0) CharaStatus;
     }
-    return lbl_8087EE70;
+    return sEmptyStatus;
 }
 
 // 0x8003EA3C
@@ -205,7 +205,7 @@ static float GetHitRate(int num) {
     float rate = 1.0f;
     float step = 1.2f;
     float max = 2.0f;
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         step = 1.07f;
         max = 2.6f;
     } else if (Config::instance_->mCurrentLevel == 3) {
@@ -280,7 +280,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         total = total * rate;
         damage = total * skill->mEffect.mDamageRate;
 
-        if (lbl_8087F610 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
+        if (gManager2 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
             if ((config.mLvBonusType == 0 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
@@ -332,7 +332,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
 
         if (IsAbsorbed(skill, attacker, target, flags)) {
             float rate = -1.0f;
-            if (lbl_8087F610 != 0) {
+            if (gManager2 != 0) {
                 rate = -0.1f;
             }
             damage *= rate;
@@ -386,11 +386,11 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         }
         result = MIN(result, 99999);
     }
-    if (lbl_8087F610 != 0) {
-        if (lbl_8087F610->mPlayStep != 0) {
+    if (gManager2 != 0) {
+        if (gManager2->mPlayStep != 0) {
             result = 0;
         } else if (target->mOwner != 0) {
-            const MP::PlayerInfo* player = lbl_8087F610->FindPlayerByChara(target->mOwner);
+            const MP::PlayerInfo* player = gManager2->FindPlayerByChara(target->mOwner);
             if (player != 0 && ((player->mUnkD4C & 0x400) || (player->mUnkD4C & 0x800))) {
                 result = 0;
             }
@@ -702,30 +702,30 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mUnk18 = fn_800407F4(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
-        if (lbl_8087F628 != 0 && !lbl_8087F628->IsOffline() && lbl_8087F610 != 0) {
-            own = lbl_8087F610->mUnk99BC;
+        if (gNetManager != 0 && !gNetManager->IsOffline() && gManager2 != 0) {
+            own = gManager2->mUnk99BC;
             if (own == 0 && target->mOwner != 0) {
                 CharaTask* targetChara = target->mOwner;
                 CharaTask* attackerChara = attacker->mOwner;
-                lbl_8087F610->FindPlayerByChara(attackerChara);
-                const MP::PlayerInfo* player = lbl_8087F610->FindPlayerByChara(targetChara);
-                if (lbl_8087F610->GetMode() == MP::GAME_MODE_TEAM || lbl_8087F610->GetMode() == MP::GAME_MODE_PLAYER) {
+                gManager2->FindPlayerByChara(attackerChara);
+                const MP::PlayerInfo* player = gManager2->FindPlayerByChara(targetChara);
+                if (gManager2->GetMode() == MP::GAME_MODE_TEAM || gManager2->GetMode() == MP::GAME_MODE_PLAYER) {
                     if (player != 0 && player->mValid == 1 &&
-                        (player->mUnk0D0_40000000 == 1 || lbl_8087F610->IsOwnComPlayer(player))) {
+                        (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) {
                         own = 1;
                     }
                 } else {
-                    lbl_8087F610->FindEntryByChara(attackerChara);
-                    const MP::ListEntry* entry = lbl_8087F610->FindEntryByChara(targetChara);
+                    gManager2->FindEntryByChara(attackerChara);
+                    const MP::ListEntry* entry = gManager2->FindEntryByChara(targetChara);
                     if (attackerChara != 0) {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mUnk0D0_40000000 == 1 || lbl_8087F610->IsOwnComPlayer(player))) ||
+                             (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mValid == 1)) {
                             own = 1;
                         }
                     } else {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mUnk0D0_40000000 == 1 || lbl_8087F610->IsOwnComPlayer(player))) ||
+                             (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mValid == 1)) {
                             own = 1;
                         }
@@ -809,11 +809,11 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         direction.Normalize();
         atn::Vector3 start = target->GetPosition();
         start.y += 10.0f;
-        atn::ColliList* list = lbl_8087EE98;
+        atn::ColliList* list = gColliList;
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | 0x80000000, 0, 0)) {
             front = attacker->IsInFront(target);
-            rate += target->mBoss == 1 || lbl_8087F610 != 0 ? 0.05f : 0.3f;
+            rate += target->mBoss == 1 || gManager2 != 0 ? 0.05f : 0.3f;
         }
     }
     if (rand() % 1001 / 1000.0f < rate) {
@@ -823,7 +823,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
                 if (front) {
                     result = 4;
                 } else if (attacker->IsInFront(target)) {
-                    if (target->CanSwap(attacker) && rand() % 3 == 0 && lbl_8087F610 == 0) {
+                    if (target->CanSwap(attacker) && rand() % 3 == 0 && gManager2 == 0) {
                         result = 5;
                     } else {
                         result = 2;

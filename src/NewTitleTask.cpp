@@ -95,7 +95,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     mFadeColor->SetActive(1);
     mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
     mFadeCapture->SetTaskPause(1);
-    mFadeCapture->SetUnk78(18);
+    mFadeCapture->SetLayer(18);
     atn::SoundManager::instance_->Start();
     const char* groups[] = {"GROUP_SYSTEM"};
     atn::AudioDevice::Order()->LoadBankStatic(groups, 1);
@@ -137,7 +137,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
         ErrorManager::instance_->mUnk0C = 1;
     }
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0[0] = 1;
+        atn::WiiPad::instance_->mRequireFreestyle[0] = 1;
     }
 }
 
@@ -149,9 +149,9 @@ NewTitleTask::~NewTitleTask() {
     blur.mEnabled = 0;
     blur.mEndBlend = 0;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
-    atn::RenderConfig::DamageEffect effect = atn::RenderConfig::Order()->GetUnk374();
+    atn::RenderConfig::DamageEffect effect = atn::RenderConfig::Order()->GetDamage();
     effect.mEnabled = 0;
-    atn::RenderConfig::Order()->SetUnk374(effect);
+    atn::RenderConfig::Order()->SetDamage(effect);
     atn::AudioDevice::Order()->ReleaseBankStatic();
     atn::SoundManager::instance_->End();
     if (atn::EffectManager::instance_ != 0) {
@@ -161,7 +161,7 @@ NewTitleTask::~NewTitleTask() {
         ErrorManager::instance_->mUnk0C = 0;
     }
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0[0] = 0;
+        atn::WiiPad::instance_->mRequireFreestyle[0] = 0;
     }
     if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
         ResetShutdown::instance_->mUnk24 = 0;
@@ -406,16 +406,16 @@ void NewTitleTask::SetState(int state) {
             mFadeCapture->SetStart(0);
             mFadeCapture->SetColorStart(0xFFFFFFFF);
             mFadeCapture->SetColorEnd(0x00FFFFFF);
-            mFadeCapture->SetUnk78(18);
+            mFadeCapture->SetLayer(18);
             mFadeCapture->SetDuration(60);
             mFadeCapture->SetTime(0);
             mFadeCapture->SetDepth(-100.0f);
             mFadeCapture->fn_8006A900();
             mFrame = 0;
-            if (mLogoBgm.mUnk08.GetCore() != 0) {
+            if (mLogoBgm.mHandle.GetCore() != 0) {
                 mLogoBgm.Stop(90);
             }
-            if (mTitleBgm.mUnk08.GetCore() != 0) {
+            if (mTitleBgm.mHandle.GetCore() != 0) {
                 mTitleBgm.Start(1.0f, 90);
             }
             break;
@@ -493,7 +493,7 @@ void NewTitleTask::SetState(int state) {
             }
             break;
         case STATE_END:
-            if (mTitleBgm.mUnk08.GetCore() != 0) {
+            if (mTitleBgm.mHandle.GetCore() != 0) {
                 mTitleBgm.Stop(90);
             }
             mFadeColor->SetTaskPause(0);
@@ -549,7 +549,7 @@ void NewTitleTask::LoopExecute() {
                     mFadeColor->mTime = mFadeColor->mDuration + mFadeColor->mStart + mFadeColor->mHold;
                 }
             }
-            if (mIsLogoBgmStarted == 0 && mFrame >= config->mTitle.mBgmStart && mLogoBgm.mUnk08.GetCore() != 0) {
+            if (mIsLogoBgmStarted == 0 && mFrame >= config->mTitle.mBgmStart && mLogoBgm.mHandle.GetCore() != 0) {
                 mLogoBgm.Start(1.0f, config->mTitle.mBgmFadeTime);
                 mIsLogoBgmStarted = 1;
             }
@@ -907,7 +907,7 @@ void NewTitleTask::LoopExecute() {
                 if (mSaveBackground == 0) {
                     mSaveBackground = GameSaveBackground::SetTask(this);
                 }
-                if (lbl_8087F470 == 0) {
+                if (gGameSaveBanner == 0) {
                     GameSaveBanner::SetTask(this, mSaveBackground);
                 }
                 SetState(STATE_CHECK_SPACE);
@@ -920,7 +920,7 @@ void NewTitleTask::LoopExecute() {
                 char name[0x100];
                 int size;
                 GameSaveLoadCommon::GetWholeSaveFilename(name, size);
-                size += lbl_8087F470->GetSize();
+                size += gGameSaveBanner->GetSize();
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
                     int error;
@@ -982,16 +982,16 @@ void NewTitleTask::LoopExecute() {
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
                     if (Config::instance_->mNoSave == 0) {
-                        if (lbl_8087F470 != 0 && lbl_8087F470->IsQueriedTask()) {
-                            if (lbl_8087F470 != 0) {
-                                lbl_8087F470->SaveBanner();
+                        if (gGameSaveBanner != 0 && gGameSaveBanner->IsQueriedTask()) {
+                            if (gGameSaveBanner != 0) {
+                                gGameSaveBanner->SaveBanner();
                             }
                             SetState(STATE_WAIT_SAVE);
                         } else {
                             if (mSaveBackground == 0) {
                                 mSaveBackground = GameSaveBackground::SetTask(this);
                             }
-                            if (lbl_8087F470 == 0) {
+                            if (gGameSaveBanner == 0) {
                                 GameSaveBanner::SetTask(this, mSaveBackground);
                             }
                             SetState(STATE_WAIT_BANNER);
@@ -1011,8 +1011,8 @@ void NewTitleTask::LoopExecute() {
             break;
         }
         case STATE_WAIT_BANNER:
-            if (lbl_8087F470 == 0 || lbl_8087F470->IsQueriedTask()) {
-                GameSaveBanner* banner = lbl_8087F470;
+            if (gGameSaveBanner == 0 || gGameSaveBanner->IsQueriedTask()) {
+                GameSaveBanner* banner = gGameSaveBanner;
                 if (banner != 0) {
                     banner->SaveBanner();
                 }
@@ -1024,8 +1024,8 @@ void NewTitleTask::LoopExecute() {
             if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {
                 break;
             }
-            if (lbl_8087F470 != 0) {
-                lbl_8087F470->DeleteTask();
+            if (gGameSaveBanner != 0) {
+                gGameSaveBanner->DeleteTask();
             }
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
@@ -1083,9 +1083,9 @@ void NewTitleTask::LoopExecute() {
             if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
                 ResetShutdown::instance_->mUnk24 = 0;
             }
-            if (mFadeColor->mTime >= 60 && !mTitleBgm.mUnk08.IsFading()) {
-                mLogoBgm.mUnk08.Release();
-                mTitleBgm.mUnk08.Release();
+            if (mFadeColor->mTime >= 60 && !mTitleBgm.mHandle.IsFading()) {
+                mLogoBgm.mHandle.Release();
+                mTitleBgm.mHandle.Release();
                 DeleteTask();
                 switch (mChoice) {
                     case 0: {
@@ -1178,7 +1178,7 @@ void NewTitleTask::Draw() {
             effect.mZoom = atn::Lerp(effect.mZoom, mCurrentDamageEff->mZoom, 0.15f);
             effect.mColor = mCurrentDamageEff->mColor;
             effect.mEnabled = mCurrentDamageEff->mEnabled;
-            atn::RenderConfig::instance_->SetUnk374(effect);
+            atn::RenderConfig::instance_->SetDamage(effect);
         }
 
         if (mIsAreaChange != 0 && mMap->IsAreaBlendEnd()) {

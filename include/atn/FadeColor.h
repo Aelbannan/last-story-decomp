@@ -6,10 +6,11 @@
 namespace atn {
 
 // sizeof 0x80 (0x8006A278).
+// Member names without a source in their comment are descriptive.
 class FadeColor : public FadeCommon {
 public:
     FadeColor(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd)
-        : FadeCommon(parent, duration, colorStart, colorEnd), mUnk78(0) {}
+        : FadeCommon(parent, duration, colorStart, colorEnd), mDrawOnTop(0) {}
     virtual ~FadeColor();
     virtual void Draw();
 
@@ -17,7 +18,7 @@ public:
     static FadeColor* fn_8006A250(Task* parent, int duration, unsigned int colorStart,
                                   unsigned int colorEnd);  // 0x8006A250
 
-    int mUnk78;  // +0x78, 0; if it is set, it is drawn in layer 19
+    int mDrawOnTop;  // +0x78, 0; if it is set, it is drawn in layer 19
     int mUnk7C;  // +0x7C, not set by 0x8006A250
 };
 

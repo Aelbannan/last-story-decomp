@@ -9,7 +9,7 @@ namespace MP {
 class D2AMpMenuResult;
 }
 
-extern MP::D2AMpMenuResult* lbl_8087F5E4;
+extern MP::D2AMpMenuResult* gD2AMpMenuResult;
 
 namespace MP {
 
@@ -18,7 +18,7 @@ namespace MP {
 // address.
 class D2AMpMenuResult : public atn::Task {
 public:
-    static D2AMpMenuResult* GetInstance() { return lbl_8087F5E4; }  // 0x804D5FD4, weak
+    static D2AMpMenuResult* GetInstance() { return gD2AMpMenuResult; }  // 0x804D5FD4, weak
     enum State {
         STATE_NONE = 0,
         STATE_TIMEUP = 1,        // "time up", only a pause in some matches

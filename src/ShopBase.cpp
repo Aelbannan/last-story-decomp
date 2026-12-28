@@ -297,7 +297,7 @@ void ShopBase::fn_80580268() {
             if (mCampInfo2->IsFinished()) {
                 sprintf(name, "cursor_point%d", mQuestionCursor + 1);
                 atn::D2ARect rect = mCampInfo2->GetRect(name);
-                lbl_8087F580->SetCursor(0, 0, &rect, 0);
+                gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             }
         } else {
             mCampInfo2->SetTimerStep(-3.0f);
@@ -316,8 +316,8 @@ void ShopBase::DrawTitle() {
         mScrollBar->MeltTask();
         mIsScrollBarShown = 0;
     }
-    mShopLogo->GetVars().SetVariableString("title", lbl_8087F1E4->GetText(mShopTitle + MENU_TEXT_SHOP));
-    mShopLogo->GetVars().SetVariableString("shopName", lbl_8087F1E4->GetText(mShopName + MENU_TEXT_SHOP));
+    mShopLogo->GetVars().SetVariableString("title", gGameTextList->GetText(mShopTitle + MENU_TEXT_SHOP));
+    mShopLogo->GetVars().SetVariableString("shopName", gGameTextList->GetText(mShopName + MENU_TEXT_SHOP));
     switch (GetShopType()) {
     case 0:
         mShopLogo->GetVars().SetVariableFloat("iconType", 0.0f);
@@ -401,7 +401,7 @@ void ShopBase::fn_805807A8() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mMaterialList[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + MENU_TEXT_WEAPON));
+                    mMaterialList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + MENU_TEXT_WEAPON));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -485,13 +485,13 @@ void ShopBase::fn_80580DE4() {
 void ShopBase::fn_8058100C(int id) {
     char text[32];
 
-    if (!lbl_8087F578->fn_804A24C4(id)) {
+    if (!gMarketTask->fn_804A24C4(id)) {
         return;
     }
     mMaterialContent2->MeltTask();
     int num = Inventory::instance_->GetItemNum(id);
-    int average = lbl_8087F578->fn_804A2724(id);
-    int price = lbl_8087F578->fn_804A251C(id);
+    int average = gMarketTask->fn_804A2724(id);
+    int price = gMarketTask->fn_804A251C(id);
     if (mShopType == 4) {
         price = 1.2f * price;
     }
@@ -591,7 +591,7 @@ void ShopBase::SetHelpText(int id, int isKnown) {
         if (isKnown != 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                lbl_8087F580->SetHelp(weapon->mHelp, 0);
+                gMenuCommonTask->SetHelp(weapon->mHelp, 0);
             }
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
@@ -599,10 +599,10 @@ void ShopBase::SetHelpText(int id, int isKnown) {
     } else if (db::IsArmorItemId(item->mId)) {
         const EquipParam* armor = db::GetArmorByItemId(item->mId);
         if (armor != 0) {
-            lbl_8087F580->SetHelp(armor->mHelp, 0);
+            gMenuCommonTask->SetHelp(armor->mHelp, 0);
         }
     } else {
-        lbl_8087F580->SetHelp(item->mHelp, 0);
+        gMenuCommonTask->SetHelp(item->mHelp, 0);
     }
 }
 
@@ -648,10 +648,10 @@ void ShopBase::ShowMessage(int show, int no, const wchar_t* name) {
         mCampInfo->SetTimerStep(3.0f);
         if (name != 0) {
             wchar_t text[256];
-            atn::swprintf(text, lbl_8087F1E4->GetText(sMessages[no]), name);
+            atn::swprintf(text, gGameTextList->GetText(sMessages[no]), name);
             mCampInfo->GetVars().SetVariableString("warning_msg", text);
         } else {
-            const wchar_t* text = lbl_8087F1E4->GetText(sMessages[no]);
+            const wchar_t* text = gGameTextList->GetText(sMessages[no]);
             if (text != 0) {
                 mCampInfo->GetVars().SetVariableString("warning_msg", text);
             }
@@ -675,7 +675,7 @@ void ShopBase::ShowQuestion(int show, int no, int cancel) {
         mIsQuestionOpen = 1;
         mQuestion = no;
         mCampInfo2->SetTimerStep(3.0f);
-        const wchar_t* text = lbl_8087F1E4->GetText(sQuestions[no]);
+        const wchar_t* text = gGameTextList->GetText(sQuestions[no]);
         if (text != 0) {
             mCampInfo2->GetVars().SetVariableString("check_msg", text);
         }
@@ -692,8 +692,8 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
     if (item == 0) {
         return 0;
     }
-    if (item->mItemType == ITEM_TYPE_MARKET && lbl_8087F578 != 0) {
-        return rate * (num * lbl_8087F578->fn_804A251C(item->mId));
+    if (item->mItemType == ITEM_TYPE_MARKET && gMarketTask != 0) {
+        return rate * (num * gMarketTask->fn_804A251C(item->mId));
     }
     return rate * (item->mPrice * num);
 }
@@ -702,8 +702,8 @@ void ShopBase::ParseFile(const char* text, unsigned int size) {
     atn::Csv csv;
     UnkFC entry;
 
-    if (lbl_8087F578 != 0) {
-        lbl_8087F578->fn_804A26DC();
+    if (gMarketTask != 0) {
+        gMarketTask->fn_804A26DC();
     }
     mShopItems.clear();
     int gameChapter = 0;
@@ -816,11 +816,11 @@ struct SellItemLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mIsOwned == 0 && weaponA != 0) {
-            nameA = lbl_8087F1E4->GetText(weaponA->mKind + MENU_TEXT_WEAPON);
+            nameA = gGameTextList->GetText(weaponA->mKind + MENU_TEXT_WEAPON);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mIsOwned == 0 && weaponB != 0) {
-            nameB = lbl_8087F1E4->GetText(weaponB->mKind + MENU_TEXT_WEAPON);
+            nameB = gGameTextList->GetText(weaponB->mKind + MENU_TEXT_WEAPON);
         }
         // The names without the number of upgrades
         wchar_t textA[64];
@@ -923,7 +923,7 @@ void ShopBase::SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 
 
     sprintf(name, "list_cursor%d", cursor - scroll + 1);
     atn::D2ARect rect = base->GetRect(name);
-    lbl_8087F580->SetLayoutCursor(list, 0, &rect, isDecided);
+    gMenuCommonTask->SetLayoutCursor(list, 0, &rect, isDecided);
 }
 
 void ShopBase::MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum) {
@@ -985,8 +985,8 @@ void ShopBase::BuyItem(UnkFC* item, int num) {
         mUnk25B30.push_back(entry);
     }
     Inventory::instance_->SubMoney(price);
-    if (lbl_8087F578->fn_804A24C4(item->mItemId)) {
-        lbl_8087F578->fn_804A2800(item->mItemId, num);
+    if (gMarketTask->fn_804A24C4(item->mItemId)) {
+        gMarketTask->fn_804A2800(item->mItemId, num);
     }
 }
 
@@ -1005,8 +1005,8 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
         return 0;
     }
     if (item->mItemType == ITEM_TYPE_MARKET) {
-        if (lbl_8087F578 != 0) {
-            return marketRate * (rate * lbl_8087F578->fn_804A251C(item->mId));
+        if (gMarketTask != 0) {
+            return marketRate * (rate * gMarketTask->fn_804A251C(item->mId));
         }
         return marketRate * (item->mPrice * rate);
     }

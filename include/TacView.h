@@ -263,8 +263,8 @@ public:
     atn::SoundHandle mUnk16C0;                 // +0x16C0, constructed at 0x805A73A8
 };
 
-extern TacView* lbl_8087F9F8;  // the running task, null outside of battles
+extern TacView* gTacView;      // the running task, null outside of battles
 
-inline TacView* TacView::GetInstance() { return lbl_8087F9F8; }
+inline TacView* TacView::GetInstance() { return gTacView; }
 
 #endif  // TACVIEW_H

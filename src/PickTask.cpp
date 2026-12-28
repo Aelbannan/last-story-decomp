@@ -89,7 +89,7 @@ void PickTask::LoopExecute() {
                     if (distSq < sightRadius * sightRadius) {
                         if (diff.Dot(chara->GetFront()) >= 0.5f &&
                             (!other->mHide || diff.Dot(other->GetFront()) > 0.0f)) {
-                            if (lbl_8087EE98->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
+                            if (gColliList->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
                                                                      other->mColliCapsule.mShape.mEnd, 0x80000000, 0, 0) == 0) {
                                 mFlags[i][j] |= 1;
                             }

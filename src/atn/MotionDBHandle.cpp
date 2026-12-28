@@ -76,20 +76,20 @@ void FindCurveNos(short* curveNos, const Model* model, const Motion& motion) {  
 }
 
 void MotionDBHandle::Load(Model* model, Motion& motion) {
-    if (mUnk00 != 0) {
-        MotionDB::GetInstance().Release(mUnk00);
+    if (mKey != 0) {
+        MotionDB::GetInstance().Release(mKey);
     }
     MotionDB::Result result = MotionDB::GetInstance().Load(model, motion);
-    mUnk08 = result.mCurveNos;
-    mUnk00 = result.mKey;
+    mCurveNos = result.mCurveNos;
+    mKey = result.mKey;
 }
 
 void MotionDBHandle::Release() {
-    if (mUnk00 != 0) {
-        MotionDB::GetInstance().Release(mUnk00);
+    if (mKey != 0) {
+        MotionDB::GetInstance().Release(mKey);
     }
-    mUnk00 = 0;
-    mUnk08 = 0;
+    mKey = 0;
+    mCurveNos = 0;
 }
 
 // Hash of a block of characters (djb2). Inlined in 0x800A130C, the name is descriptive.

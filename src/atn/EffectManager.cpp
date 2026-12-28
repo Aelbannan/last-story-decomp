@@ -33,7 +33,7 @@ EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particle
 }
 
 EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum)
-    : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mUnkF0(0), mUnkF4(0) {
+    : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mUnkF0(0), mDrawGroup(0) {
     mDirector.Create(emitterNum, particleNum, efpNum);
     mEfpInfoMax = efpInfoNum;
     mEfpInfos.reserve(efpInfoNum, MEMORY_TAG_7, "EfpInfoList");
@@ -71,8 +71,8 @@ void EffectManager::Draw() {
 }
 
 void EffectManager::Render(RenderManager* renderManager) {
-    eff::DrawEffects(&mDirector, mUnkF4);
-    mUnkF4 = 0;
+    eff::DrawEffects(&mDirector, mDrawGroup);
+    mDrawGroup = 0;
 }
 
 int EffectManager::GroupCheck(const void* key, int group) {
@@ -243,7 +243,7 @@ void EffectManager::StopFile(const EfpFile* efp) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
                 }
-                if (data->mEntries[i].mUnk00 != 0) {
+                if (data->mEntries[i].mEnabled != 0) {
                     unsigned int id = info->mId + i;
                     StopById(id, 0);
                 }
@@ -270,7 +270,7 @@ void EffectManager::fn_8023A614(int group) {
 }
 
 void EffectManager::fn_8023A664(int arg0) {
-    mUnkF4 = arg0;
+    mDrawGroup = arg0;
     Draw();
 }
 
@@ -358,7 +358,7 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mIndex = index;
     info.mUnk46 = arg8;
     info.mKind = mDirector.mKind;
-    info.mUnk4A = mDirector.mUnk70;
+    info.mDrawGroup = mDirector.mDrawGroup;
     info.mColor = color;
     info.mStep = 1.0f;
     info.mTime = 0.0f;
@@ -400,7 +400,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     continue;
                 }
                 const EfpData::Entry& entry = data->mEntries[i];
-                if (entry.mUnk00 == 0) {
+                if (entry.mEnabled == 0) {
                     continue;
                 }
                 unsigned int id = info->mId + i;
@@ -443,7 +443,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     rotation += info->mRotation;
                     scale *= info->mScale;
                     mDirector.mKind = info->mKind;
-                    mDirector.mUnk70 = info->mUnk4A;
+                    mDirector.mDrawGroup = info->mDrawGroup;
                     eff::nbEffGroup(info->mKey, info->mGroup);
                     eff::SetEffectId(id);
                     PlayEx(&entry.mFile, info->mUnk46, type, source, &position, &rotation, scale, &color, entry.mUnk40,
@@ -452,7 +452,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     mDirector.SetFlagsById(id, info->mFlags);
                     eff::nbEffGroup(0, 0);
                     eff::SetEffectId(0);
-                    mDirector.mUnk70 = 0;
+                    mDirector.mDrawGroup = 0;
                     mDirector.mKind = 0;
                 } else if (entry.mEnd != 0 && entry.mEnd == info->mFrame) {
                     StopById(id, 1);
@@ -462,7 +462,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
             info->mTime -= 1.0f;
         }
         data = info->mFile->mField00;
-        if (info->mFrame >= data->mUnk10 && data->mUnk10 != 0 &&
+        if (info->mFrame >= data->mLastFrame && data->mLastFrame != 0 &&
             mDirector.fn_802346BC(info->mId) == 0) {
             info = mEfpInfos.erase(info);
         } else {

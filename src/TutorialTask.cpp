@@ -70,8 +70,8 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     mFile.LoadRequest(path);
     if (mChara != 0) {
-        mChara->GetModel()->SetUnk34C(1);
-        mChara->GetModel()->SetUnk20(0, 1.0f);
+        mChara->GetModel()->SetActiveSetNum(1);
+        mChara->GetModel()->SetMotionWeight(0, 1.0f);
         mChara->GetModel()->SetMotionSpeed(0, 0.0f);
     }
 }

@@ -43,7 +43,7 @@ public:
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
     // The name is descriptive.
     struct FlyingItem {
-        FlyingItem() : mState(0), mMatrix(lbl_807C7060), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
+        FlyingItem() : mState(0), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
 
         int mState;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
         atn::Matrix3x4 mMatrix;        // +0x04

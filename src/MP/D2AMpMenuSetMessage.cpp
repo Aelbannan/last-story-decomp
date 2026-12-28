@@ -41,8 +41,8 @@ static inline const wchar_t* GetCategoryName(int category) {
         if (table != 0) {
             return table->mName;
         }
-    } else if (lbl_8087F86C != 0) {
-        return lbl_8087F86C->GetText(category + 46);
+    } else if (gMpText != 0) {
+        return gMpText->GetText(category + 46);
     }
     return 0;
 }
@@ -62,21 +62,21 @@ static inline const wchar_t* GetCharaName(int category, int index) {
     if (category < 0) {
         return 0;
     }
-    return GetCharaName(lbl_8087F610->GetMessages().Get(category, index));
+    return GetCharaName(gManager2->GetMessages().Get(category, index));
 }
 
 static inline const wchar_t* GetSpeakerName(int speaker) {
     if (speaker == 19) {
-        return lbl_8087F86C->GetText(68);
+        return gMpText->GetText(68);
     }
     return GetCategoryName(speaker);
 }
 
 D2AMpMenuSetMessage* D2AMpMenuSetMessage::CreateInstance(atn::Task* parent) {
-    if (lbl_8087F5EC == 0) {
-        lbl_8087F5EC = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuSetMessage(parent);
+    if (gD2AMpMenuSetMessage == 0) {
+        gD2AMpMenuSetMessage = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuSetMessage(parent);
     }
-    return lbl_8087F5EC;
+    return gD2AMpMenuSetMessage;
 }
 
 D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
@@ -125,21 +125,21 @@ D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
     }
     SetCategoryTexts();
     mLayouts.SetTaskPause(1);
-    if (lbl_8087F580 == 0) {
+    if (gMenuCommonTask == 0) {
         MenuCommonTask::CreateInstance(this);
     }
 }
 
 D2AMpMenuSetMessage::~D2AMpMenuSetMessage() {
-    atn::net::UserData* data = lbl_8087F628->GetUserData();
+    atn::net::UserData* data = gNetManager->GetUserData();
     if (mChanged != 0) {
         mChanged = 0;
         data->UpdateCheckSum();
         SaveUserList(data, 0x9F0);
     }
     mLayouts.clear();
-    if (lbl_8087F5EC != 0) {
-        lbl_8087F5EC = 0;
+    if (gD2AMpMenuSetMessage != 0) {
+        gD2AMpMenuSetMessage = 0;
     }
 }
 
@@ -189,9 +189,9 @@ void D2AMpMenuSetMessage::SetState(int state) {
             mScrollTimer = 0.0f;
             break;
         case 3:
-            lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
-            lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(248), 0);
+            gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
+            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->SetTextLine(gMpText->GetText(248), 0);
             break;
         case 4:
             SetCategoryTexts();
@@ -240,8 +240,8 @@ void D2AMpMenuSetMessage::EndPrevState() {
         mSlot = mCursor;
         break;
     case 3:
-        lbl_8087F588->Close();
-        lbl_8087F588->fn_804ACDBC();
+        gD2ACommonDialog->Close();
+        gD2ACommonDialog->fn_804ACDBC();
         break;
     case 4:
         if (mState != 5) {
@@ -304,11 +304,11 @@ void D2AMpMenuSetMessage::LoopExecute() {
         UpdateSlots();
         break;
     case 3:
-        if (lbl_8087F588->mState != 0) {
-            if (lbl_8087F588->fn_804AC79C()) {
-                lbl_8087F628->GetUserData()->mSetting.ResetMessages();
+        if (gD2ACommonDialog->mState != 0) {
+            if (gD2ACommonDialog->fn_804AC79C()) {
+                gNetManager->GetUserData()->mSetting.ResetMessages();
                 SetState(2);
-            } else if (lbl_8087F588->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->fn_804AC7EC()) {
                 SetState(2);
             }
         }
@@ -335,7 +335,7 @@ void D2AMpMenuSetMessage::LoopExecute() {
         if (input == 1) {
             if (mCursor < GROUP_COUNT && mGroupEnabled[mCursor] != 0) {
                 SetState(6);
-                mSelectedText[1]->GetVars().SetVariableString("string0029(1)", lbl_8087F86C->GetText(mGroup + 69));
+                mSelectedText[1]->GetVars().SetVariableString("string0029(1)", gMpText->GetText(mGroup + 69));
             }
         } else if (input == 2) {
             SetState(4);
@@ -416,7 +416,7 @@ inline void D2AMpMenuSetMessage::PlayMessageVoice(const PlayMessage* message) {
 
 void D2AMpMenuSetMessage::UpdateSlots() {
     int input = MoveCursor(1, atn::net::UserSetting::PAGE_SIZE);
-    int before = lbl_8087F5D8;
+    int before = gMessagePage;
     int page = before;
     if (input == 1) {
         SetState(4);
@@ -431,7 +431,7 @@ void D2AMpMenuSetMessage::UpdateSlots() {
         if (page < 0) {
             page += atn::net::UserSetting::PAGE_COUNT;
         }
-        lbl_8087F5D8 = page;
+        gMessagePage = page;
         PlaySystemSe(3);
     } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3) ||
                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
@@ -439,7 +439,7 @@ void D2AMpMenuSetMessage::UpdateSlots() {
         if (page >= atn::net::UserSetting::PAGE_COUNT) {
             page -= atn::net::UserSetting::PAGE_COUNT;
         }
-        lbl_8087F5D8 = page;
+        gMessagePage = page;
         PlaySystemSe(3);
     }
     if (page != before) {
@@ -447,8 +447,8 @@ void D2AMpMenuSetMessage::UpdateSlots() {
     }
     if (Config::instance_->mKeyInput.Press(0x34)) {
         const atn::net::MessageSlot& slot =
-            lbl_8087F628->GetUserData()->mSetting.mMessages[mCursor + lbl_8087F5D8 * atn::net::UserSetting::PAGE_SIZE];
-        PlayMessageVoice(lbl_8087F610->GetMessages().Get(slot.mCategory, slot.mIndex));
+            gNetManager->GetUserData()->mSetting.mMessages[mCursor + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
+        PlayMessageVoice(gManager2->GetMessages().Get(slot.mCategory, slot.mIndex));
     }
 }
 
@@ -461,7 +461,7 @@ void D2AMpMenuSetMessage::UpdateMessages() {
     int input = MoveCursor(0, 0);
     if (input == 1) {
         atn::net::MessageSlot& slot =
-            lbl_8087F628->GetUserData()->mSetting.mMessages[mSlot + lbl_8087F5D8 * atn::net::UserSetting::PAGE_SIZE];
+            gNetManager->GetUserData()->mSetting.mMessages[mSlot + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         slot.mCategory = mCategory;
         slot.mIndex = mRows[mCursor];
         SetState(1);
@@ -474,7 +474,7 @@ void D2AMpMenuSetMessage::UpdateMessages() {
     }
     if (mCount != 0) {
         if (Config::instance_->mKeyInput.Press(0x34)) {
-            PlayMessageVoice(lbl_8087F610->GetMessages().Get(mCategory, mRows[mCursor]));
+            PlayMessageVoice(gManager2->GetMessages().Get(mCategory, mRows[mCursor]));
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
             if (--mCursor < 0) {
@@ -538,7 +538,7 @@ void D2AMpMenuSetMessage::UpdateMessages() {
             ScrollMessages(mTop - top);
         }
     }
-    const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, mRows[mCursor]);
+    const PlayMessage* message = gManager2->GetMessages().Get(mCategory, mRows[mCursor]);
     if (message != 0 && message->mInfo.mSpeaker < PlayMessageTable::CATEGORY_COUNT) {
         mSelectBase->GetVars().SetVariableColor("col0035", 255.0f, 1);
         mSelectBase->GetVars().SetVariableColor("col0035", 255.0f, 2);
@@ -629,7 +629,7 @@ void D2AMpMenuSetMessage::Draw() {
 }
 
 void D2AMpMenuSetMessage::DrawCursor() {
-    if (lbl_8087F580 != 0 && lbl_8087F588->mState == 0 && (mState != 6 || mCount != 0)) {
+    if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == 0 && (mState != 6 || mCount != 0)) {
         char name[64];
         atn::D2ARect rect;
         if (mState == 2) {
@@ -652,7 +652,7 @@ void D2AMpMenuSetMessage::DrawCursor() {
             rect.mField0C = 0.24f;
             rect.mField10 = -10.0f;
         }
-        lbl_8087F580->SetCursor(0, 0, &rect, 0);
+        gMenuCommonTask->SetCursor(0, 0, &rect, 0);
     }
 }
 
@@ -663,21 +663,21 @@ void D2AMpMenuSetMessage::DrawSlots() {
     float fade = 0.05f;
     float speed = 1.5f;
     float width = 220.0f;
-    atn::net::UserSetting& setting = lbl_8087F628->GetUserData()->mSetting;
+    atn::net::UserSetting& setting = gNetManager->GetUserData()->mSetting;
 
-    if (lbl_8087F588->mState == 0) {
+    if (gD2ACommonDialog->mState == 0) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
-    mBase->SetVInt("page", lbl_8087F5D8 + 1, 0);
+    mBase->SetVInt("page", gMessagePage + 1, 0);
     if (SetConfig::instance_->mController.mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", L"$Bu");
     } else {
         mBase->GetVars().SetVariableString("controllerType", L"$Bd");
     }
     for (int i = 0; i < atn::net::UserSetting::PAGE_SIZE; i++) {
-        const atn::net::MessageSlot& slot = setting.mMessages[i + lbl_8087F5D8 * atn::net::UserSetting::PAGE_SIZE];
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(slot.mCategory, slot.mIndex);
+        const atn::net::MessageSlot& slot = setting.mMessages[i + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
+        const PlayMessage* message = gManager2->GetMessages().Get(slot.mCategory, slot.mIndex);
         const wchar_t* text = message == 0 ? 0 : message->GetText();
         sprintf(name, "message_list%02d", i + 1);
         rect = mBase->GetRect(name);
@@ -718,10 +718,10 @@ void D2AMpMenuSetMessage::DrawCategories() {
     DrawCursor();
     if (mCursor < 19) {
         const wchar_t* name = GetCategoryName(mCursor);
-        atn::swprintf(text, lbl_8087F86C->GetText(259), name);
-        lbl_8087F580->SetHelp(text, 0);
+        atn::swprintf(text, gMpText->GetText(259), name);
+        gMenuCommonTask->SetHelp(text, 0);
     } else if (mCursor < 22) {
-        lbl_8087F580->SetHelp(lbl_8087F86C->GetText(mCursor + 241), 0);
+        gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 241), 0);
     }
 }
 
@@ -743,9 +743,9 @@ void D2AMpMenuSetMessage::DrawGroups() {
     }
     DrawCursor();
     if (mCursor < GROUP_COUNT) {
-        const wchar_t* text = lbl_8087F86C->GetText(mCursor + 263);
+        const wchar_t* text = gMpText->GetText(mCursor + 263);
         if (wcscmp(text, L"") != 0) {
-            lbl_8087F580->SetHelp(text, 0);
+            gMenuCommonTask->SetHelp(text, 0);
         }
     }
 }
@@ -779,13 +779,13 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
     float textWidth = 310.0f;
     float nameWidth = 120.0f;
 
-    if (lbl_8087F588->mState == 0) {
+    if (gD2ACommonDialog->mState == 0) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
     for (unsigned int i = 0; i < ROW_COUNT; i++) {
         int index = mRows[i];
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, index);
+        const PlayMessage* message = gManager2->GetMessages().Get(mCategory, index);
         if (message != 0) {
             sprintf(name, "message_list%02d", i + ROW_COUNT + 1);
             rect = mMessageWindow->GetRect(name);
@@ -849,9 +849,9 @@ void D2AMpMenuSetMessage::SetCategoryTexts() {
 // Whether the category has a message of that group.
 bool D2AMpMenuSetMessage::HasMessage(int category, int group) {
     bool found = false;
-    int count = lbl_8087F610->GetMessages().GetCount(category);
+    int count = gManager2->GetMessages().GetCount(category);
     for (int i = 0; i < count; i++) {
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(category, i);
+        const PlayMessage* message = gManager2->GetMessages().Get(category, i);
         if (message != 0 && (message->mInfo.mGroups & (1 << group))) {
             found = true;
             break;
@@ -867,7 +867,7 @@ void D2AMpMenuSetMessage::SetGroupTexts() {
     for (int i = 0; i < LIST_COUNT; i++) {
         mList[i]->SetVString("string0029(1)", "");
         if (i < GROUP_COUNT) {
-            const wchar_t* name = lbl_8087F86C->GetText(i + 69);
+            const wchar_t* name = gMpText->GetText(i + 69);
             if (name != 0) {
                 mList[i]->GetVars().SetVariableString("string0029(1)", name);
             }
@@ -892,10 +892,10 @@ void D2AMpMenuSetMessage::FindMessages() {
     char name[64] = {0};
     GetCategoryName(mCategory);
 
-    unsigned int count = lbl_8087F610->GetMessages().GetCount(mCategory);
+    unsigned int count = gManager2->GetMessages().GetCount(mCategory);
     mCount = 0;
     for (i = 0; i < count; i++) {
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, i);
+        const PlayMessage* message = gManager2->GetMessages().Get(mCategory, i);
         if (message != 0 && (message->mInfo.mGroups & (1 << mGroup))) {
             mCount++;
         }
@@ -908,7 +908,7 @@ void D2AMpMenuSetMessage::FindMessages() {
         if (skipped >= mTop) {
             break;
         }
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, index);
+        const PlayMessage* message = gManager2->GetMessages().Get(mCategory, index);
         index++;
         if (message != 0 && (message->mInfo.mGroups & (1 << mGroup))) {
             skipped++;
@@ -916,7 +916,7 @@ void D2AMpMenuSetMessage::FindMessages() {
     }
 
     for (; index < count; index++) {
-        const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, index);
+        const PlayMessage* message = gManager2->GetMessages().Get(mCategory, index);
         if (message != 0 && (message->mInfo.mGroups & (1 << mGroup)) && row < ROW_COUNT) {
             mRows[row] = index;
             mList[row]->GetVars().SetVariableString("string0029(1)", L"");
@@ -932,7 +932,7 @@ void D2AMpMenuSetMessage::FindMessages() {
     mSelectBase->SetVInt("string0038(1)", mCount == 0 ? 0 : mTop + mCursor + 1, 0);
     mSelectBase->GetVars().SetVariableString("string0039(1)", L"/");
     mSelectBase->GetVars().SetVariableString("string0035(1)", L"$B-");
-    mSelectBase->GetVars().SetVariableString("string0029(1)", lbl_8087F1E4->GetText(444));
+    mSelectBase->GetVars().SetVariableString("string0029(1)", gGameTextList->GetText(444));
 }
 
 void D2AMpMenuSetMessage::ScrollMessages(int delta) {
@@ -940,7 +940,7 @@ void D2AMpMenuSetMessage::ScrollMessages(int delta) {
         return;
     }
     int index = delta > 0 ? mRows[ROW_COUNT - 1] : mRows[0];
-    int count = lbl_8087F610->GetMessages().GetCount(mCategory);
+    int count = gManager2->GetMessages().GetCount(mCategory);
     // The original clears the buffer and looks the names up, but uses neither.
     wchar_t text[256] = {0};
 
@@ -952,7 +952,7 @@ void D2AMpMenuSetMessage::ScrollMessages(int delta) {
             }
             mRows[ROW_COUNT - 1] = -1;
             for (; next < count; next++) {
-                const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, next);
+                const PlayMessage* message = gManager2->GetMessages().Get(mCategory, next);
                 if (message != 0 && (message->mInfo.mGroups & (1 << mGroup))) {
                     const wchar_t* name =
                         GetCharaName(message) == 0 ? GetSpeakerName(message->mInfo.mSpeaker) : GetCharaName(message);
@@ -970,7 +970,7 @@ void D2AMpMenuSetMessage::ScrollMessages(int delta) {
             }
             mRows[0] = -1;
             for (; next >= 0; next--) {
-                const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, next);
+                const PlayMessage* message = gManager2->GetMessages().Get(mCategory, next);
                 if (message != 0 && (message->mInfo.mGroups & (1 << mGroup))) {
                     const wchar_t* name =
                         GetCharaName(message) == 0 ? GetSpeakerName(message->mInfo.mSpeaker) : GetCharaName(message);
@@ -985,4 +985,4 @@ void D2AMpMenuSetMessage::ScrollMessages(int delta) {
 
 }  // namespace MP
 
-MP::D2AMpMenuSetMessage* lbl_8087F5EC;
+MP::D2AMpMenuSetMessage* gD2AMpMenuSetMessage;

@@ -13,7 +13,7 @@ typedef struct NWC24WorkHeader {
     u64 userId;    // +0x08
 } NWC24WorkHeader;
 
-NWC24WorkHeader* lbl_808803F8;  // nothing that is left in the game sets it
+NWC24WorkHeader* NWC24WorkP;    // nothing that is left in the game sets it
 
 static inline NWC24Err CheckUserId(u64* userId) {
     *userId = OS_NWC24_USER_ID;
@@ -58,7 +58,7 @@ NWC24Err NWC24GetMyUserId(u64* userId) {
     NWC24Err error;
 
     if (NWC24IsMsgLibOpened() || NWC24IsMsgLibOpenedByTool()) {
-        *userId = lbl_808803F8->userId;
+        *userId = NWC24WorkP->userId;
     } else {
         error = CheckUserId(userId);
         if (error == NWC24_OK) {

@@ -196,20 +196,20 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::SE::Play(mSeShoot.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 6:
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
         atn::SE::Play(mSeCrush.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 7:
         if (mState != 6) {
-            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->GroupClear(this, 1, 1);
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
-            atn::EffectManager::instance_->SetUnkB8(0);
+            atn::EffectManager::instance_->SetKind(0);
         }
         break;
     }

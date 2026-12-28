@@ -12,7 +12,7 @@ namespace MP {
 class D2AMpMenu;
 }
 
-extern MP::D2AMpMenu* lbl_8087F59C;
+extern MP::D2AMpMenu* gD2AMpMenu;
 
 namespace MP {
 
@@ -22,7 +22,7 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenu : public atn::Task {
 public:
-    static D2AMpMenu* GetInstance() { return lbl_8087F59C; }  // 0x804D16D0, weak
+    static D2AMpMenu* GetInstance() { return gD2AMpMenu; }    // 0x804D16D0, weak
     static D2AMpMenu* CreateInstance(atn::Task* parent);  // 0x804AE820, name descriptive: creates the instance when needed
 
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888

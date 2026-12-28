@@ -428,19 +428,19 @@ public:
     ~Material();                                // 0x8007C3F8
 
     unsigned int GetNameCrc() const { return mNameCrc; }     // 0x804AC3D0, name descriptive
-    GXColor GetUnk18() const { return mMatColor; }              // 0x8000DD98
-    void SetUnk18(const GXColor& color) { mMatColor = color; }  // 0x80316F9C
-    GXColor GetUnk1C() const { return mAmbColor; }
-    GXColor GetUnk20() const { return mSpecColor; }
-    void SetUnk1C(const GXColor& color) { mAmbColor = color; }
-    void SetUnk20(const GXColor& color) { mSpecColor = color; }
+    GXColor GetMatColor() const { return mMatColor; }           // 0x8000DD98
+    void SetMatColor(const GXColor& color) { mMatColor = color; }  // 0x80316F9C
+    GXColor GetAmbColor() const { return mAmbColor; }
+    GXColor GetSpecColor() const { return mSpecColor; }
+    void SetAmbColor(const GXColor& color) { mAmbColor = color; }
+    void SetSpecColor(const GXColor& color) { mSpecColor = color; }
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
     int IsBlend() const { return mState.mBlend; }
     int IsCullBack() const { return mState.mCullBack; }  // inlined in 0x8009BF3C
     // Bits of mFlags, inlined in 0x80094BD8.
-    int TestUnk48(int flags) const { return mFlags & flags; }
-    void SetUnk48(int flags) { mFlags |= flags; }
-    void ClearUnk48(int flags) { mFlags = mFlags & ~flags; }
+    int TestFlags(int flags) const { return mFlags & flags; }
+    void SetFlags(int flags) { mFlags |= flags; }
+    void ClearFlags(int flags) { mFlags = mFlags & ~flags; }
     bool HasTexture(int type) const { return GetTextureByType(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }

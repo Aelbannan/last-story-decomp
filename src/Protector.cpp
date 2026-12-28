@@ -268,8 +268,8 @@ void Protector::LoadModel() {
             name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(name));
             ShowLevelOptions(*mEditInfo, name.c_str());
             if (Inventory::instance_ != 0) {
-                if (lbl_8087F610 != 0) {
-                    MP::Equip* info = lbl_8087F610->GetPlayerProtector(mOwner, mKind);
+                if (gManager2 != 0) {
+                    MP::Equip* info = gManager2->GetPlayerProtector(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
                     SetPartColors(&info->mUnk0C, *mEditInfo, mEditParam);
                 } else {
@@ -469,7 +469,7 @@ void Protector::StartEffect() {
         return;
     }
     int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->mCharaId) : -1;
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         if (mOwner == 0 || mOwner->mStatus.mArmorEffect == 0) {
             StopEffect(1);
             return;
@@ -494,13 +494,13 @@ void Protector::StartEffect() {
     }
     mEffectTime = 20;
     int no;
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         no = mOwner->mStatus.mArmorEffect - 1;
     } else {
         no = Inventory::instance_->mStatus[type].mArmorEffect - 1;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
-        atn::EffectManager::instance_->mDirector.mUnk70 = 1;
+        atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
         atn::EffectManager::instance_->mDirector.mKind = 6;
     } else {
         atn::EffectManager::instance_->mDirector.mKind = 2;
@@ -514,7 +514,7 @@ void Protector::StartEffect() {
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mKind = 0;
-        atn::EffectManager::instance_->mDirector.mUnk70 = 0;
+        atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
     } else {
         atn::EffectManager::instance_->mDirector.mKind = 0;
     }

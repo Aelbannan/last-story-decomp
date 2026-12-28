@@ -33,14 +33,14 @@ static unsigned int GetSoundNumber(const char* name) {
 // New core for a sound of a voice. SoundManager does not refuse it if it is too quiet.
 static atn::SoundCore* PrepareCore(const char* name, int startOffset) {
     unsigned int id = atn::AudioDevice::Order()->GetSoundId(name);
-    atn::SoundManager::instance_->mUnk34C8 = 0;
+    atn::SoundManager::instance_->mRefuseSilent = 0;
     atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
-    atn::SoundManager::instance_->mUnk34C8 = 1;
+    atn::SoundManager::instance_->mRefuseSilent = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
+    core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
+    core->mCategoryParam = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->PrepareSound(name);
     return core;
@@ -48,28 +48,28 @@ static atn::SoundCore* PrepareCore(const char* name, int startOffset) {
 
 static atn::SoundCore* PrepareCore(const char* name, const atn::Vector3& position, int startOffset) {
     unsigned int id = atn::AudioDevice::Order()->GetSoundId(name);
-    atn::SoundManager::instance_->mUnk34C8 = 0;
+    atn::SoundManager::instance_->mRefuseSilent = 0;
     atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
-    atn::SoundManager::instance_->mUnk34C8 = 1;
+    atn::SoundManager::instance_->mRefuseSilent = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
+    core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
+    core->mCategoryParam = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->PrepareSound(name, position);
     return core;
 }
 
 static atn::SoundCore* PrepareCore(unsigned int id, int startOffset) {
-    atn::SoundManager::instance_->mUnk34C8 = 0;
+    atn::SoundManager::instance_->mRefuseSilent = 0;
     atn::SoundCore* core = atn::SoundManager::instance_->GetEmptySoundBuffer(id);
-    atn::SoundManager::instance_->mUnk34C8 = 1;
+    atn::SoundManager::instance_->mRefuseSilent = 1;
     if (core == 0) {
         return 0;
     }
-    core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
+    core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
+    core->mCategoryParam = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
     core->PrepareSound(id);
     return core;

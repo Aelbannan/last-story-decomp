@@ -36,7 +36,7 @@ int EfpFile::IsLoading() {
 
 // 0x802378C4
 int EfpFile::GetEndFrame() const {
-    return mField00 != 0 ? mField00->mUnk0C : 0;
+    return mField00 != 0 ? mField00->mLength : 0;
 }
 
 }  // namespace atn

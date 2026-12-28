@@ -19,7 +19,7 @@ struct CharaFlag {
     int mCharaId;  // +0x04
 };
 
-static const CharaFlag lbl_807433F0[3][6] = {
+static const CharaFlag sCharaFlags[3][6] = {
     {{200, 100401}, {201, 100201}, {202, 0}, {203, 101101}, {204, 100601}, {205, 0}},
     {{200, 0}, {201, 100401}, {202, 100201}, {203, 0}, {204, 101101}, {205, 100601}},
     {{200, 100601}, {201, 0}, {202, 100401}, {203, 100201}, {204, 0}, {205, 101101}},
@@ -174,7 +174,7 @@ void Em002_01BlackSkelton::fn_80247C68(CharaTask* chara) {
         index = 2;
     }
     int charaId = chara->mCharaId;
-    const CharaFlag* flags = lbl_807433F0[index];
+    const CharaFlag* flags = sCharaFlags[index];
     bool found = false;
     for (int i = 0; i < 6; i++) {
         if (charaId == flags[i].mCharaId) {

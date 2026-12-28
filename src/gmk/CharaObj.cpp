@@ -47,8 +47,8 @@ void CharaObj::Start() {
     if (mChara != 0) {
         mChara->mPosition = mPosition;
         mChara->mRotation = mRotation;
-        mChara->mModel.SetUnk34C(1);
-        mChara->mModel.SetUnk20(0, 1.0f);
+        mChara->mModel.SetActiveSetNum(1);
+        mChara->mModel.SetMotionWeight(0, 1.0f);
         mChara->mModel.SetMotionSpeed(0, 1.0f);
         mChara->mModel.SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
         if (mHasFaceMotion != 0) {

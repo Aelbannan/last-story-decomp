@@ -17,6 +17,7 @@ namespace atn {
 // All sounds that are playing, sizeof 0x46E8. The names of SetPauseAll, StopAll, StopCategory, StopSoundStream,
 // SetPlayerMute, SetCategoryMute and SoundLog are in LastWorld_tools.rso with these parameters; the inline setters
 // without an address are named like them.
+// Member names without a source in their comment are descriptive.
 class SoundManager {
 public:
     typedef boost::function<void(SoundCore&)> Function;
@@ -145,7 +146,7 @@ private:
 public:
     SoundCore mSounds[SOUND_MAX];                  // +0x0004
     Sound3dListener mListener;                     // +0x2984
-    int mUnk2A0C;                                  // +0x2A0C: index of the core used last
+    int mLastCoreNo;                               // +0x2A0C: index of the core used last
     int mOutputMode;                               // +0x2A10: "OutputMode", also set by BootTask
     float mMasterVolume;                           // +0x2A14: "MasterVolume"
     SoundParam mPlayerParam[PLAYER_MAX];           // +0x2A18
@@ -162,17 +163,17 @@ public:
     float mInteriorSize;                           // +0x34AC: "InteriorSize"
     int mSoundFxEnabled;                           // +0x34B0: "Enabled" of "SoundFx"
     int mSoundFx2DEnabled;                         // +0x34B4: "2D Enabled", 1 while the field menu is open (0x8036E494)
-    int mUnk34B8;                                  // +0x34B8
+    int mLoadBankEnabled;                          // +0x34B8
     int mCompressor;                               // +0x34BC: "Compressor"
     int mDupLimitFrame;                            // +0x34C0: "DupLimitFrame"
     float mMinimumVolume;                          // +0x34C4: "MinimumVolume"
-    int mUnk34C8;                                  // +0x34C8: refuse sounds that are too quiet
+    int mRefuseSilent;                             // +0x34C8: refuse sounds that are too quiet
     float mRandomPitch;                            // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
-    int mUnk34D0;                                  // +0x34D0: category of the next sound
-    int mUnk34D4;                                  // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
-    const void* mUnk34D8;                          // +0x34D8: owner of the next sound (0x803A47A4)
+    int mNextCategory;                             // +0x34D0: category of the next sound
+    int mNextScope;                                // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
+    const void* mNextOwner;                        // +0x34D8: owner of the next sound (0x803A47A4)
     int mDebugLevel;                               // +0x34DC: "DebugLevel"
-    static_vector<SoundLog, 32> mUnk34E0;          // +0x34E0
+    static_vector<SoundLog, 32> mSoundLogs;        // +0x34E0
     MindowsScopePtr mMindows;                      // +0x46E4
 };
 

@@ -55,7 +55,7 @@ int PacketPack::SendMessage(int reliable, int id) {
                 } else {
                     buffer = data->GetBuffer();
                 }
-                lbl_8087F628->Send((const unsigned char*)buffer, size, (unsigned char)it->mId, reliable);
+                gNetManager->Send((const unsigned char*)buffer, size, (unsigned char)it->mId, reliable);
                 DebugPrint(GetEndId() == data->mBuffer[data->mSize], "assert in sendmessage\n");
                 sent[sentNum++] = index;
                 result = 1;
@@ -97,7 +97,7 @@ void PacketPack::UpdateUsers() {
     unsigned char* ids;
     int num = Manager::GetIdList(&ids);
     for (int i = 0; i < num; i++) {
-        if (ids[i] != lbl_8087F628->GetMyId()) {
+        if (ids[i] != gNetManager->GetMyId()) {
             int found = 0;
             for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
                 if (it->mValid == 1 && ids[i] == it->mId) {
@@ -114,7 +114,7 @@ void PacketPack::UpdateUsers() {
         if (it->mValid == 1) {
             int found = 0;
             for (int i = 0; i < num; i++) {
-                if (ids[i] != lbl_8087F628->GetMyId() && ids[i] == it->mId) {
+                if (ids[i] != gNetManager->GetMyId() && ids[i] == it->mId) {
                     found = 1;
                     break;
                 }

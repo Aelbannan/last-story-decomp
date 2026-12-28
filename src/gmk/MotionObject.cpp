@@ -151,7 +151,7 @@ void MotionObject::LoopExecute() {
             line.mStart.y += 10.0f;
             line.mEnd.y -= 10.0f;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
+            if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
                 entry.mOwner == colli.mObject) {
                 player->mPosition = entry.mContact;
                 player->CalcBaseMatrix();
@@ -182,7 +182,7 @@ void MotionObject::UpdateCollision() {
     }
     ColliParam::TargetColli* target = colli.mColli;
     if (target != 0) {
-        atn::Vector3 pos = model != 0 ? model->mPose.mMtx.GetTranslation() : lbl_807C7060.GetTranslation();
+        atn::Vector3 pos = model != 0 ? model->mPose.mMtx.GetTranslation() : MTX34_IDENTITY.GetTranslation();
         atn::Sphere sphere;
         sphere.mCenter = pos + target->mBase.mCenter.GetTransformed(atn::RotMatrixY(mRotation.y));
         sphere.mRadius = target->mBase.mRadius;

@@ -60,9 +60,9 @@ struct ScriptCharas {
     CharaTask* mList[16];     // +0x08
 };
 
-extern ScriptInput lbl_807C68C0;
-extern ScriptOutput lbl_807C6A40;
-extern ScriptCharas lbl_807C6B30;
+extern ScriptInput gScriptInput;
+extern ScriptOutput gScriptOutput;
+extern ScriptCharas gScriptCharas;
 
 ScriptInput* GetScriptInput();  // 0x8001C260, name descriptive
 ScriptOutput* GetScriptOutput();  // 0x8001C26C, name descriptive

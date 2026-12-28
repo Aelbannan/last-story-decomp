@@ -18,9 +18,10 @@ class ColliTree;
 
 // Draws text and simple shapes, sizeof 0x504 (0x8005DD60). The nested classes are the queued commands; their
 // vtables follow that of DrawHelper (0x807777C0), so they are defined inside of it.
+// Member names without a source in their comment are descriptive.
 class DrawHelper {
 public:
-    DrawHelper() : mUnkA0(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
+    DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
     virtual ~DrawHelper();                                // 0x8005DE30
 
     static void CreateInstance();  // 0x8005DD60, name descriptive: creates the instance
@@ -329,9 +330,9 @@ public:
     Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
     Texture mGray;               // +0x40: "common/sys_gray.texture"
     Texture mUnk70;              // +0x70: "common/sys_fade.texture"
-    int mUnkA0;                  // +0xA0: layer of the commands, set by atn::D2A_Task::Draw. 6, 8 and 13 are 3D
+    int mLayer;                  // +0xA0: layer of the commands, set by atn::D2A_Task::Draw. 6, 8 and 13 are 3D
     Matrix3x4 mMatrix;           // +0xA4: applied to the corners of the 2D shapes
-    Matrix3x4 mUnkD4;            // +0xD4: view matrix, saved and set by D3AnimeInstance (0x80203328)
+    Matrix3x4 mViewMtx;          // +0xD4: view matrix, saved and set by D3AnimeInstance (0x80203328)
     wchar_t mTextBuffer[512];    // +0x104: converted text of DrawFont
 };
 

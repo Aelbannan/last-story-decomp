@@ -235,7 +235,7 @@ int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara,
         result->mPosition.y = 0.0f;
         return mForceAttrId;
     }
-    atn::ColliList* colliList = lbl_8087EE98;
+    atn::ColliList* colliList = gColliList;
     if (colliList->FindSegmentHit(result, start, end, chara->GetColliMask(), &chara->mColliCapsule, 0)) {
         if (result->mTransform != 0) {
             return result->mTransform->mField00;

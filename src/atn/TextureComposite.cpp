@@ -67,10 +67,10 @@ void SwizzleDxt1(unsigned char* dst, const unsigned char* src, int width, int he
 void EncodeCMPR(unsigned char* src, unsigned char* dst, int width, int height) {
     unsigned long pixelSize = GXGetTexBufferSize(width, height, GX_TF_RGBA8, GX_FALSE, 0);
     unsigned long blockSize = GXGetTexBufferSize(width, height, GX_TF_CMPR, GX_FALSE, 0);
-    lbl_8087EF8C->mAllocator.Clear();
-    unsigned char* pixels = lbl_8087EF8C->mAllocator.Alloc(pixelSize, 0x20, MEMORY_TAG_6, "UnswizzledTemp");
+    gPostFxManager->mAllocator.Clear();
+    unsigned char* pixels = gPostFxManager->mAllocator.Alloc(pixelSize, 0x20, MEMORY_TAG_6, "UnswizzledTemp");
     DCInvalidateRange(pixels, pixelSize);
-    unsigned char* blocks = lbl_8087EF8C->mAllocator.Alloc(blockSize, 0x20, MEMORY_TAG_6, "DxtTemp");
+    unsigned char* blocks = gPostFxManager->mAllocator.Alloc(blockSize, 0x20, MEMORY_TAG_6, "DxtTemp");
     DCInvalidateRange(blocks, blockSize);
     GXInvalidateTexAll();
     for (int i = 0; i < width * height; i++) {
@@ -89,7 +89,7 @@ void EncodeCMPR(unsigned char* src, unsigned char* dst, int width, int height) {
     memset(pixels, 0, pixelSize);
     SwizzleDxt1(dst, blocks, width, height);
     memset(blocks, 0, blockSize);
-    lbl_8087EF8C->mAllocator.Clear();
+    gPostFxManager->mAllocator.Clear();
     DCFlushRange(dst, blockSize);
 }
 

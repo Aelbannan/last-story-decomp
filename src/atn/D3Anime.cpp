@@ -117,11 +117,11 @@ void D3Anime::fn_80202460() {
     float width = (float)GraphicsDevice::Order()->GetWidth();
     float height = (float)GraphicsDevice::Order()->GetHeight();
 
-    Matrix3x4 savedView = DrawHelper::GetInstance()->mUnkD4;
+    Matrix3x4 savedView = DrawHelper::GetInstance()->mViewMtx;
     Matrix3x4 viewMtx = RenderManager::Order()->GetCamera().mViewMtx;
-    DrawHelper::GetInstance()->mUnkD4 = viewMtx;
+    DrawHelper::GetInstance()->mViewMtx = viewMtx;
 
-    int savedLayer = DrawHelper::GetInstance()->mUnkA0;
+    int savedLayer = DrawHelper::GetInstance()->mLayer;
     Matrix3x4 savedMatrix = DrawHelper::GetInstance()->mMatrix;
 
     Matrix3x4 mat;
@@ -147,16 +147,16 @@ void D3Anime::fn_80202460() {
     verts[2] = Vector3(0.0f, 1.0f, 0.0f) * mat;
     verts[3] = Vector3(1.0f, 1.0f, 0.0f) * mat;
 
-    DrawHelper::GetInstance()->mUnkA0 = 13;
+    DrawHelper::GetInstance()->mLayer = 13;
     DrawHelper::GetInstance()->mMatrix = mat;
 
     if (mModel != 0) {
         mModel->DrawLayout(1);
     }
 
-    DrawHelper::GetInstance()->mUnkA0 = savedLayer;
+    DrawHelper::GetInstance()->mLayer = savedLayer;
     DrawHelper::GetInstance()->mMatrix = savedMatrix;
-    DrawHelper::GetInstance()->mUnkD4 = savedView;
+    DrawHelper::GetInstance()->mViewMtx = savedView;
 }
 
 } // namespace atn

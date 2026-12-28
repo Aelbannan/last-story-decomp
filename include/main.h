@@ -6,6 +6,6 @@ namespace atn {
 class Task;
 }  // namespace atn
 
-extern atn::Task* lbl_8087F530;  // parent of the tasks that always exist, the original name is unknown
+extern atn::Task* gRootTask;     // parent of the tasks that always exist, the name is descriptive
 
 #endif  // MAIN_H

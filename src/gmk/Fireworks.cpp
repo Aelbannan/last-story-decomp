@@ -17,7 +17,7 @@ static float sUnk8087DF90 = 0.1f;
 namespace gmk {
 
 static void fn_8041CD24(MapArea* area, void* data) {
-    area->mScene.SetUnk074((atn::CoverageMap*)data);
+    area->mScene.SetCloudMap((atn::CoverageMap*)data);
     area->mScene.mCloudTargets = -1;
 }
 
@@ -51,7 +51,7 @@ Fireworks::Fireworks(atn::Task* parent, int id, int no)
 }
 
 Fireworks::~Fireworks() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
     if (MapManager::instance_ != 0) {
         MapManager::instance_->ForEachArea(fn_8041CD24, 0);
     }
@@ -66,7 +66,7 @@ bool Fireworks::Query() {
 }
 
 void Fireworks::Start() {
-    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
+    atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
     MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);

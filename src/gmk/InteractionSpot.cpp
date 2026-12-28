@@ -104,8 +104,8 @@ void InteractionSpot::LoopExecute() {
 // has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
 void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
     mChara[index]->SetControlMode(9);
-    mChara[index]->mModel.SetUnk34C(1);
-    mChara[index]->mModel.SetUnk20(0, 1.0f);
+    mChara[index]->mModel.SetActiveSetNum(1);
+    mChara[index]->mModel.SetMotionWeight(0, 1.0f);
     mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
     mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
 }

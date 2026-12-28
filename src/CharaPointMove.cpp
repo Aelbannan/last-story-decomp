@@ -441,7 +441,7 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
                     atn::Vector3 offset(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = position + offset;
                     atn::Vector3 to = next->mPosition + offset;
-                    if (lbl_8087EE98->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
+                    if (gColliList->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
                         mNext = mNow;
                     }
                 }
@@ -584,8 +584,8 @@ bool CharaPointMove::CanGoStraight() const {
     }
     side.Normalize();
     side *= mOwner->GetCollisionRadius();
-    if (lbl_8087EE98->FindSegmentHitPosition(0, from + side, to + side, 0x80000000, 0, 0) ||
-        lbl_8087EE98->FindSegmentHitPosition(0, from - side, to - side, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(0, from + side, to + side, 0x80000000, 0, 0) ||
+        gColliList->FindSegmentHitPosition(0, from - side, to - side, 0x80000000, 0, 0)) {
         return false;
     }
     return true;

@@ -146,7 +146,7 @@ inline void NB_EFF_DIRECTOR::InitParticles() {
         FreeTrail(&mParticles[i]);
         mParticles[i].mTexture = 0;
     }
-    InitLists(&mUnk1C, &mFreeParticles, mParticles, sizeof(NB_PTCL), mParticleNum);
+    InitLists(&mUsedParticles, &mFreeParticles, mParticles, sizeof(NB_PTCL), mParticleNum);
 }
 
 // 0x8022B850
@@ -186,7 +186,7 @@ void NB_EFF_DIRECTOR::Destroy() {
         mParticleNum = 0;
     }
     mFreeParticles = 0;
-    mUnk1C = 0;
+    mUsedParticles = 0;
     if (mEfps != 0) {
         delete[] mEfps;
         mEfps = 0;
@@ -426,7 +426,7 @@ int fn_8022D328(const Emitter* emitter, int arg1) {
         (emitter->mFlags & Emitter::FLAG_8000) != Emitter::FLAG_8000) {
         return 0;
     }
-    if (emitter->mUnk38 != arg1) {
+    if (emitter->mDrawGroup != arg1) {
         return 0;
     }
     unsigned int flags = emitter->mParam->mFlags;
@@ -527,7 +527,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
 
 // 0x8022D754
 void InitTextureAnimation(EffectEntry* entry) {
-    entry->mUnk10C = entry->mFrameNum * entry->mTexRect[2];
+    entry->mTotalTexWidth = entry->mFrameNum * entry->mTexRect[2];
 }
 
 // 0x8022D790: the part of the texture that is shown at a time, returns the number of the frame.
@@ -542,7 +542,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
     }
     int loop = time / num;
     int step = time - loop * num;
-    if (entry->mUnk130 > 0.0f && loop >= entry->mUnk130) {
+    if (entry->mLoopNum > 0.0f && loop >= entry->mLoopNum) {
         step = num - 1;
     }
     float rate = (float)step / (float)num;
@@ -580,7 +580,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
     } else {
         step = (*randomFrame + current) % entry->mFrameNum;
     }
-    rect->x += step * (entry->mUnk10C / entry->mFrameNum);
+    rect->x += step * (entry->mTotalTexWidth / entry->mFrameNum);
     if (rect->x >= 1.0f) {
         int row = (int)rect->x;
         rect->x -= row;
@@ -622,9 +622,9 @@ int NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, cons
 void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene) {
     const EffectParam* param = emitter->mParam;
-    if ((param->mUnk25C & 2) != 0) {
+    if ((param->mDistanceFlags & 2) != 0) {
         Vector3 distance = GetTranslation(*inverseView) - particle->mPosition;
-        if (distance.GetLength() > param->mUnk260 + param->mUnk264) {
+        if (distance.GetLength() > param->mDistanceStart + param->mDistanceRange) {
             return;
         }
     }
@@ -648,10 +648,10 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
     rect.w = particle->mTexRect.w;
     Color color = emitter->mColor * particle->mColor;
     Vector3 position;
-    if (0.0f != param->mUnk60) {
+    if (0.0f != param->mCameraOffset) {
         Vector3 direction = GetTranslation(*inverseView) - particle->mPosition;
         direction.Normalize();
-        position = direction * param->mUnk60;
+        position = direction * param->mCameraOffset;
         position += particle->mPosition;
     } else {
         position = particle->mPosition;
@@ -901,7 +901,7 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         emitter->mInfoId = sUnk2C;
         emitter->mId = sLastId;
         emitter->mKind = mKind;
-        emitter->mUnk38 = mUnk70;
+        emitter->mDrawGroup = mDrawGroup;
         emitter->mScale = scale * emitter->mParam->mScale;
         emitter->mColor = *color;
         emitter->mLocator.mType = type;
@@ -946,11 +946,11 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
     int newTime = *time;
     int newInterval = *interval;
     int newNum = *num;
-    if ((param->mUnk25C & 1) != 0 && param->mUnk260 > 0.0f) {
+    if ((param->mDistanceFlags & 1) != 0 && param->mDistanceStart > 0.0f) {
         float rate = 1.0f;
         float distance = (RenderManager::instance_->mCamera.mPosition - GetTranslation(*matrix)).GetLength();
-        if (distance > param->mUnk260) {
-            float value = (distance - param->mUnk260) / param->mUnk264;
+        if (distance > param->mDistanceStart) {
+            float value = (distance - param->mDistanceStart) / param->mDistanceRange;
             if (value > 1.0f) {
                 value = 1.0f;
             }
@@ -961,7 +961,7 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
             rate = 0.0f;
         }
         if (rate > 0.0f) {
-            float value = rate * (param->mUnk268 - 1.0f) + 1.0f;
+            float value = rate * (param->mDistanceIntervalScale - 1.0f) + 1.0f;
             value *= newInterval;
             if (value > newNum) {
                 value = value / newNum;
@@ -1106,11 +1106,11 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         particle->mOrbitRadius = CalcCurve(CURVE_18, index, emitter->mSub, 0.0f, particle->mRandomCC, 0);
         particle->mOrbitRadius *= emitter->mScale;
     } else {
-        particle->mOrbitRadius = param->mUnk1E4 + particle->mRandomCC;
+        particle->mOrbitRadius = param->mOrbitRadius + particle->mRandomCC;
         particle->mOrbitRadius *= emitter->mScale;
     }
     fn_80233810(&particle->mOrbitRotation, particle, index, emitter);
-    if (param->mUnkA0 != 0) {
+    if (param->mOrbitLock != 0) {
         particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
         particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
     }
@@ -1275,7 +1275,7 @@ void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matri
     const EffectParam* param = emitter->mParam;
     for (; particle != 0; particle = static_cast<NB_PTCL*>(particle->mNext)) {
         Vector3 oldPosition = particle->mPosition;
-        if (param->mUnk238 < 0 || particle->mTime < param->mUnk238) {
+        if (param->mFollowTime < 0 || particle->mTime < param->mFollowTime) {
             CalcLocatorMatrix(&sLocator, 0, &particle->mMatrix, &particle->mBasePosition, param->mFlags);
             particle->mMatrix.ClearTranslation();
             particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
@@ -1357,30 +1357,30 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
             particle->mOrbitRadius = CalcCurve(CURVE_18, index, sub, rate, particle->mRandomCC, 0);
             particle->mOrbitRadius *= emitter->mScale;
         } else {
-            particle->mOrbitRadius += sStep * (param->mUnk1EC * emitter->mScale);
+            particle->mOrbitRadius += sStep * (param->mOrbitRadiusAdd * emitter->mScale);
             if (sFullStep != 0) {
-                particle->mOrbitRadius *= param->mUnk1F0;
+                particle->mOrbitRadius *= param->mOrbitRadiusScale;
             }
         }
     }
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x40) != 0x40) {
         if (HasCurve(sub, index, CURVE_FLAG_80)) {
-            int multiply = param->mUnk9C & 1;
+            int multiply = param->mOrbitMul & 1;
             particle->mOrbitRotation.x = CalcCurve(CURVE_19, index, sub, rate, particle->mRandomD0.x, multiply);
             particle->mOrbitRotation.y = CalcCurve(CURVE_19 + 1, index, sub, rate, particle->mRandomD0.y, multiply);
             particle->mOrbitRotation.z = CalcCurve(CURVE_19 + 2, index, sub, rate, particle->mRandomD0.z, multiply);
         } else {
-            particle->mOrbitRotation.x += sStep * param->mUnk210.x;
-            particle->mOrbitRotation.y += sStep * param->mUnk210.y;
-            particle->mOrbitRotation.z += sStep * param->mUnk210.z;
+            particle->mOrbitRotation.x += sStep * param->mOrbitRotationAdd.x;
+            particle->mOrbitRotation.y += sStep * param->mOrbitRotationAdd.y;
+            particle->mOrbitRotation.z += sStep * param->mOrbitRotationAdd.z;
             if (sFullStep != 0) {
-                particle->mOrbitRotation.x *= param->mUnk21C.x;
-                particle->mOrbitRotation.y *= param->mUnk21C.y;
-                particle->mOrbitRotation.z *= param->mUnk21C.z;
+                particle->mOrbitRotation.x *= param->mOrbitRotationScale.x;
+                particle->mOrbitRotation.y *= param->mOrbitRotationScale.y;
+                particle->mOrbitRotation.z *= param->mOrbitRotationScale.z;
             }
         }
-        if (param->mUnkA0 != 0) {
+        if (param->mOrbitLock != 0) {
             particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
             particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
         }
@@ -1931,11 +1931,11 @@ void fn_80233810(Vector3* value, NB_PTCL* particle, int index, const Emitter* em
         value->y = CalcCurve(CURVE_19 + 1, index, sub, 0.0f, 0.0f, 0);
         value->z = CalcCurve(CURVE_19 + 2, index, sub, 0.0f, 0.0f, 0);
     } else {
-        value->x = param->mUnk1F8.x;
-        value->y = param->mUnk1F8.y;
-        value->z = param->mUnk1F8.z;
+        value->x = param->mOrbitRotation.x;
+        value->y = param->mOrbitRotation.y;
+        value->z = param->mOrbitRotation.z;
     }
-    if (param->mUnkA0 == 2) {
+    if (param->mOrbitLock == 2) {
         if (value->x) {
             particle->mRatioD0[0] = value->y / value->x;
             particle->mRatioD0[1] = value->z / value->x;
@@ -1947,7 +1947,7 @@ void fn_80233810(Vector3* value, NB_PTCL* particle, int index, const Emitter* em
         particle->mRatioD0[0] = 1.0f;
         particle->mRatioD0[1] = 1.0f;
     }
-    if ((param->mUnk9C & 1) != 0) {
+    if ((param->mOrbitMul & 1) != 0) {
         value->x *= particle->mRandomD0.x;
         value->y *= particle->mRandomD0.y;
         value->z *= particle->mRandomD0.z;
@@ -2067,11 +2067,11 @@ void fn_80233D74(NB_PTCL* particle, const EffectParam* param) {
     particle->mRandomRotation.y = base + Random(param->mRotationRandom.y);
     particle->mRandomRotation.z = base + Random(param->mRotationRandom.z);
     base = 0.0f;
-    particle->mRandomCC = base + Random(param->mUnk1F4);
-    base = (param->mUnk9C & 1) != 0 ? 1.0f : 0.0f;
-    particle->mRandomD0.x = base + Random(param->mUnk228.x);
-    particle->mRandomD0.y = base + Random(param->mUnk228.y);
-    particle->mRandomD0.z = base + Random(param->mUnk228.z);
+    particle->mRandomCC = base + Random(param->mOrbitRadiusRandom);
+    base = (param->mOrbitMul & 1) != 0 ? 1.0f : 0.0f;
+    particle->mRandomD0.x = base + Random(param->mOrbitRotationRandom.x);
+    particle->mRandomD0.y = base + Random(param->mOrbitRotationRandom.y);
+    particle->mRandomD0.z = base + Random(param->mOrbitRotationRandom.z);
 }
 
 // 0x802346AC

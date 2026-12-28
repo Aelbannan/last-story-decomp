@@ -46,8 +46,8 @@ public:
         atn::Vector3 rotation(mOwner->GetDirection());
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
         mOwner->SetRotation(rotation);
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, 0x16D, 0.4f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }

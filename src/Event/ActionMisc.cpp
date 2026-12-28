@@ -531,8 +531,8 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
         float x = 0.5f;
         float y = 0.5f;
         if (place >= 0 && place <= 2) {
-            x = lbl_807C8AB0[place].x;
-            y = lbl_807C8AB0[place].y;
+            x = gMessagePositions[place].x;
+            y = gMessagePositions[place].y;
         }
         const GameMessage* text = sequence->mMessages.GetMessage(id);
         if (place == 0 && align == 0 && sequence->mType == 3 && GameUI::instance_ != 0 && GameUI::instance_->mTextMessageWindow != 0) {
@@ -592,9 +592,9 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                     unsigned int number = device != 0 ? device->GetSoundId(name->GetName().c_str()) : 0;
                     if (number != 0 && (number == atn::AudioDevice::Order()->GetSoundId("SE_EV0605_001") ||
                                         number == atn::AudioDevice::Order()->GetSoundId("SE_EV2527_001"))) {
-                        atn::SoundManager::instance_->mUnk34D0 = 5;
+                        atn::SoundManager::instance_->mNextCategory = 5;
                     } else {
-                        atn::SoundManager::instance_->mUnk34D0 = 3;
+                        atn::SoundManager::instance_->mNextCategory = 3;
                     }
                     atn::SoundHandle sound;
                     if (CanPlaySound(name->GetName().c_str(), 3, 0) != 0) {
@@ -605,7 +605,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                             sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                         }
                     }
-                    atn::SoundManager::instance_->mUnk34D0 = 0;
+                    atn::SoundManager::instance_->mNextCategory = 0;
                     if (action->mFadeIn > 0) {
                         sound.FadeIn(action->mFadeIn);
                     }
@@ -676,11 +676,11 @@ int ActionEnvSound::Notify(Action* action, int mode) {
                 atn::SoundHandle* sound = sequence->GetEnvSound(slot);
                 if (name != 0 && sound != 0) {
                     sound->Stop(0, 0);
-                    atn::SoundManager::instance_->mUnk34D0 = 3;
-                    atn::SoundManager::instance_->mUnk34C8 = 0;
+                    atn::SoundManager::instance_->mNextCategory = 3;
+                    atn::SoundManager::instance_->mRefuseSilent = 0;
                     *sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
-                    atn::SoundManager::instance_->mUnk34C8 = 1;
-                    atn::SoundManager::instance_->mUnk34D0 = 0;
+                    atn::SoundManager::instance_->mRefuseSilent = 1;
+                    atn::SoundManager::instance_->mNextCategory = 0;
                     if (action->mFadeIn > 0) {
                         sound->FadeIn(action->mFadeIn);
                     }
@@ -877,7 +877,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             int stopBgm = 1;
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
                 atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
-                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && bgm->mUnk08.IsStreamSound() == 0 &&
+                if (bgm != 0 && bgm->mHandle.GetCore() != 0 && bgm->mHandle.IsStreamSound() == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
@@ -1176,9 +1176,9 @@ int ActionCameraChange::Update(Action* action) {
                     ignored = camera->mTargetPlace.mActor->GetColli();
                 }
                 atn::Vector3 hit;
-                int hitFront = lbl_8087EE98->FindSegmentHitPosition(&hit, camera->mPosition, camera->mTarget, 0,
+                int hitFront = gColliList->FindSegmentHitPosition(&hit, camera->mPosition, camera->mTarget, 0,
                                                                     ignored, 0);
-                int hitBack = lbl_8087EE98->FindSegmentHitPosition(&hit, camera->mTarget, camera->mPosition, 0, ignored,
+                int hitBack = gColliList->FindSegmentHitPosition(&hit, camera->mTarget, camera->mPosition, 0, ignored,
                                                                    0);
                 if (hitFront == 0 && hitBack == 0) {
                     selected = number - 1;

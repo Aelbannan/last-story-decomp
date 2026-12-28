@@ -253,7 +253,7 @@ struct Emitter : NB_LINK {
     unsigned int mInfoId;       // +0x2C: set by 0x802346AC
     unsigned int mId;           // +0x30: number of the effect
     int mKind;                  // +0x34: what started the effect: 1 gimmick, 2 character, 3 bullet, 5 skill, 6 camp menu
-    int mUnk38;                 // +0x38: compared with the scene that is drawn (0x8022D350)
+    int mDrawGroup;             // +0x38: compared with the scene that is drawn (0x8022D350)
     Matrix3x4 mMatrix;          // +0x3C
     Matrix3x4 mStartMatrix;     // +0x6C
     Vector3 mPosition;          // +0x9C: in the world
@@ -287,10 +287,10 @@ struct EfpInstance {
 
     // Fades it out. The name is descriptive.
     void Stop() {
-        mUnk14 = 1;
-        mUnk18 = 0;
-        mUnk1C = 0.1f;
-        mUnk20 = 0.0f;
+        mIsStopping = 1;
+        mFadeType = 0;
+        mFadeSpeed = 0.1f;
+        mFade = 0.0f;
     }
 
     const EffectSub* mSub;    // +0x00: 0 while it is not used
@@ -298,10 +298,10 @@ struct EfpInstance {
     unsigned int mId;         // +0x08: number of the effect
     int mIndex;               // +0x0C
     float mTime;              // +0x10
-    unsigned char mUnk14;     // +0x14
-    int mUnk18;               // +0x18
-    float mUnk1C;             // +0x1C
-    float mUnk20;             // +0x20
+    unsigned char mIsStopping;  // +0x14
+    int mFadeType;            // +0x18
+    float mFadeSpeed;         // +0x1C
+    float mFade;              // +0x20
     const EffFile* mFile;     // +0x24
     const void* mKey;         // +0x28
     int mGroup;               // +0x2C
@@ -322,9 +322,9 @@ class NB_EFF_DIRECTOR {
 public:
     NB_EFF_DIRECTOR()  // inlined in 0x80239828
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
-          mFreeParticles(0), mUnk1C(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
+          mFreeParticles(0), mUsedParticles(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0), mKind(0),
-          mUnk70(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
+          mDrawGroup(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
 
     void Create(int emitterNum, int particleNum, int efpNum);       // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
@@ -381,7 +381,7 @@ public:
     int mParticleNum;          // +0x10
     NB_PTCL* mParticles;      // +0x14
     NB_LINK* mFreeParticles;  // +0x18
-    NB_LINK* mUnk1C;          // +0x1C: the used particles are in the lists of the emitters
+    NB_LINK* mUsedParticles;  // +0x1C: the used particles are in the lists of the emitters
     int mEfpNum;               // +0x20
     EfpInstance* mEfps;        // +0x24
     int mUnk28;                // +0x28
@@ -395,8 +395,8 @@ public:
     int mModelNum;             // +0x60
     unsigned int mUsedLayers;  // +0x64: layers that have something to draw
     int mStepCount;            // +0x68: steps so far
-    int mKind;                 // +0x6C: for Emitter::mKind, set by EffectManager::SetUnkB8
-    int mUnk70;                // +0x70: for Emitter::mUnk38
+    int mKind;                 // +0x6C: for Emitter::mKind, set by EffectManager::SetKind
+    int mDrawGroup;            // +0x70: for Emitter::mDrawGroup, 1 for the effects of the menus
     volatile int mBusy;        // +0x74: 1 while a function works on the lists of the effects
     int mUnk78;                // +0x78: new emitters get flag 0x20
     int mUnk7C;                // +0x7C: new emitters get flag 0x100

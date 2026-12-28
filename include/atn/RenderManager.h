@@ -166,19 +166,19 @@ public:
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
-    void SetUnk318(const Camera& camera) { mShadowCamera = camera; }  // inlined in 0x800B79E4; the name is descriptive
+    void SetShadowCamera(const Camera& camera) { mShadowCamera = camera; }  // inlined in 0x800B79E4; the name is descriptive
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
     Texture& GetFrameBuffer() { return mFrameBuffer; }  // 0x804ABF44, name descriptive
-    void fn_8052C6C4() { mUnk554 = 1; }  // 0x8052C6C4
-    void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
+    void fn_8052C6C4() { mUseReflectionCamera = 1; }  // 0x8052C6C4
+    void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }  // 0x8052C6D0; the name is descriptive
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     Light* GetFirstLight() const;  // 0x804848C4, name descriptive: first light of mScene; the body is in Event/Manager.cpp
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
-    int GetUnk954() const { return mQueueEnabled; }
-    void SetUnk954(int value) { mQueueEnabled = value; }
+    int GetQueueEnabled() const { return mQueueEnabled; }
+    void SetQueueEnabled(int value) { mQueueEnabled = value; }
 
     // Inlined twice in 0x8009D58C, the name is descriptive.
     void AddElement(const RenderElement& element) {
@@ -202,11 +202,11 @@ private:
     void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
 
 public:
-    // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
+    // Finds the scene of an object; the second argument is mSceneCallbackParam. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;
     void fn_8049103C(SceneCallback callback, void* arg) {  // weak at 0x8049103C
         mSceneCallback = callback;
-        mUnk314 = arg;
+        mSceneCallbackParam = arg;
     }
 
     static RenderManager* instance_;  // 0x8087EFB4
@@ -223,14 +223,14 @@ public:
     int mKind;                     // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     SceneCallback mSceneCallback;  // +0x300
-    void* mUnk314;                 // +0x314: second argument for mSceneCallback
+    void* mSceneCallbackParam;     // +0x314: second argument for mSceneCallback
     Camera mShadowCamera;          // +0x318: LayerShadow copies its second camera here
     GXTexObj mDepthRamp;           // +0x50C: depth to brightness (0x800BC618)
     unsigned short* mDepthRampBuffer;  // +0x52C
     GXTexObj mRampTexObj;          // +0x530: ramp of 256 x 1 pixels (0x800BC468)
-    unsigned char* mUnk550;        // +0x550: pixels of mRampTexObj if it is set, 0 otherwise
-    int mUnk554;                   // +0x554: mUnk558 is used, 1 while the camp menu is open
-    Camera mUnk558;                // +0x558
+    unsigned char* mRampBuffer;    // +0x550: pixels of mRampTexObj if it is set, 0 otherwise
+    int mUseReflectionCamera;      // +0x554: mReflectionCamera is used, 1 while the camp menu is open
+    Camera mReflectionCamera;      // +0x558
     Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
     GXTexObj mDepthTexture;        // +0x77C
     unsigned char* mDepthBuffer;   // +0x79C
@@ -259,6 +259,6 @@ int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned 
 
 }  // namespace atn
 
-extern unsigned char lbl_8087EFB0;  // set while the shadow or the depth only pass is drawn, the original name is unknown
+extern unsigned char gIsDepthOnly;  // set while the shadow or the depth only pass is drawn, the name is descriptive
 
 #endif  // ATN_RENDERMANAGER_H

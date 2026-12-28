@@ -9,6 +9,7 @@ namespace atn {
 struct UserDataChunk;
 
 // One node of a model file; ModelBase::NodeCallback gets it as well. Only the members used so far are listed.
+// Member names without a source in their comment are descriptive.
 class NodeChunk {
 public:
     // Mesh that belongs to the node, sizeof 0xC. The names are descriptive.
@@ -26,7 +27,7 @@ public:
     Vector3 GetScale() const { return mScale; }
     bool HasBox() const {  // the name is descriptive
         bool result = mUnk2C != 0;
-        if (mUnk70 == 0) {
+        if (mMeshNum == 0) {
             result = false;
         }
         return result;
@@ -47,7 +48,7 @@ public:
     Vector3 mTranslation;        // +0x4C
     Vector3 mMin;                // +0x58: bounding box (0x8008EEDC)
     Vector3 mMax;                // +0x64
-    int mUnk70;                  // +0x70: number of meshes, 0 if there is nothing to draw (0x8008EEDC)
+    int mMeshNum;                // +0x70: number of meshes, 0 if there is nothing to draw (0x8008EEDC)
     Mesh* mMeshes;               // +0x74 (0x8009E448)
     UserDataChunk* mUserData;    // +0x78 (0x80471A68); the type is not proven
 };

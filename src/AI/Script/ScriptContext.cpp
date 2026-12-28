@@ -10,12 +10,12 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-CharaTask* lbl_8087EE60;
-TeamAIManager::Team* lbl_8087EE64;
+CharaTask* gScriptChara;
+TeamAIManager::Team* gScriptTeam;
 
-void SetScriptChara(CharaTask* chara) { lbl_8087EE60 = chara; }
+void SetScriptChara(CharaTask* chara) { gScriptChara = chara; }
 
-void SetScriptTeam(TeamAIManager::Team* team) { lbl_8087EE64 = team; }
+void SetScriptTeam(TeamAIManager::Team* team) { gScriptTeam = team; }
 
 int GetSlowTimeFriend(const CharaTask* chara) {
     int time = 0;

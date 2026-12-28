@@ -49,7 +49,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
             }
         }
         for (unsigned int j = 0; j < (*mTypes)[i].mNum; j++) {
-            int point = lbl_8087EE68->GetRandomMovePoint((*mTypes)[i].mCharaId, 0);
+            int point = gAIManager->GetRandomMovePoint((*mTypes)[i].mCharaId, 0);
             mPersons[index].mTypeNo = i;
             mPersons[index].mUnk04 = point;
             mPersons[index].mUnk08 = point;
@@ -84,7 +84,7 @@ void CrowdSimulation::LoopExecute() {
 
         if (person.mUnk30 == 0) {
             if (person.mUnk04 == person.mUnk08 || person.mUnk04 <= 0 || person.mUnk08 <= 0) {
-                person.mUnk08 = lbl_8087EE68->FindMovePointInDirection(
+                person.mUnk08 = gAIManager->FindMovePointInDirection(
                     person.mUnk04, person.mUnk0C, person.mUnk24.y, (*mTypes)[person.mTypeNo].mCharaId, 360.0f,
                     100.0f, 10000.0f, 0, 1);
                 if (person.mUnk08 != 0 && person.mUnk04 != person.mUnk08) {

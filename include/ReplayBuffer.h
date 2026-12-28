@@ -106,7 +106,7 @@ struct ReplayChara {
     HalfMatrix mMatrix;        // +0x08
     ReplayMotion mMotions[4];  // +0x20
     HalfVector mReference;     // +0x80, translation of the node "reference"
-    unsigned short mUnk86;     // +0x86, atn::MotionBuffer::mUnk00 of this node
+    unsigned short mUnk86;     // +0x86, atn::MotionBuffer::mFlags of this node
     short mAngle;              // +0x88, half: direction of CharaTask +0xFA4 against the rotation of the character
 };
 

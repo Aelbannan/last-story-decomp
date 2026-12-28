@@ -85,7 +85,7 @@ T* CsvBase<T, Separator, CarriageReturn, Quote>::GetNextCell() {
     if (atEnd && length + mPosition >= mLength) {
         mPosition = mLength;
     }
-    if (mUnk630 != 0) {
+    if (mTrimLeft != 0) {
         TrimLeft(mCell, mTrimStr);
     }
     return mCell;

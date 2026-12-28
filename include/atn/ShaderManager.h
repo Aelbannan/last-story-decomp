@@ -11,7 +11,7 @@ namespace atn {
 class ShaderManager {
 public:
     ShaderManager();            // inlined in 0x800C5644
-    static void CreateInstance();  // 0x800C5644, name descriptive: creates lbl_8087EFE0
+    static void CreateInstance();  // 0x800C5644, name descriptive: creates gShaderManager
 
     ShaderLod* FindShaderLod(const char* name) const;  // 0x800C5F5C, name descriptive
     ShaderLod* FindShaderLod(unsigned int crc) const;  // 0x800C5FF0, name descriptive
@@ -31,6 +31,6 @@ private:
 
 }  // namespace atn
 
-extern atn::ShaderManager* lbl_8087EFE0;
+extern atn::ShaderManager* gShaderManager;
 
 #endif  // ATN_SHADERMANAGER_H

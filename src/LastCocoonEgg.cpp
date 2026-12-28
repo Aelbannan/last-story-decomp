@@ -394,7 +394,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         StartAction8();
         atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        lbl_8087F8A8->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
+        gPopupTask->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
     } else {
         PlayGuardEffect();
         info.mUnk64.mAmount = 0;
@@ -458,7 +458,7 @@ void LastCocoonEgg::UpdateLightColor() {
         atn::Color color(0.0f, 0.0f, 0.0f, 1.0f);
         if (mLightOn != 0) {
             if (mActionMode == 8) {
-                atn::Color current = atn::Color(material->GetUnk18());
+                atn::Color current = atn::Color(material->GetMatColor());
                 color = Lerp(current, atn::Color(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
                 mLightPhase += mLightSpeed;
@@ -470,7 +470,7 @@ void LastCocoonEgg::UpdateLightColor() {
             }
             color.a = 1.0f;
         }
-        mModel.SetMaterialColor("light", color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+        mModel.SetMaterialColor("light", color, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
     }
 }
 

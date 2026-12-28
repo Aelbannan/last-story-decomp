@@ -10,7 +10,7 @@ namespace MP {
 class D2AMpMenuFriendRoom;
 }
 
-extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
+extern MP::D2AMpMenuFriendRoom* gD2AMpMenuFriendRoom;
 
 namespace MP {
 
@@ -18,7 +18,7 @@ namespace MP {
 // RTTI; member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
-    static D2AMpMenuFriendRoom* GetInstance() { return lbl_8087F5B8; }  // 0x804D5FBC, weak
+    static D2AMpMenuFriendRoom* GetInstance() { return gD2AMpMenuFriendRoom; }  // 0x804D5FBC, weak
     static D2AMpMenuFriendRoom* CreateInstance(atn::Task* parent);  // 0x804B9D44, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC

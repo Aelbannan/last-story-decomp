@@ -123,11 +123,11 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
         StopSkillEffect();
         break;
     case 2:
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
         StartSkillEffect();
         break;
     }

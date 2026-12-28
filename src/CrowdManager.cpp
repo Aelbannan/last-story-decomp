@@ -237,7 +237,7 @@ void CrowdManager::AddNpc() {
         }
         npc->mPosition = pos;
 
-        lbl_8087EE68->ExecuteScript(npc);
+        gAIManager->ExecuteScript(npc);
         npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mNow;
         npc->SetControlMode(2);
         npc->mUnk54C |= 0x20;

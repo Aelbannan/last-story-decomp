@@ -7,6 +7,7 @@
 namespace atn {
 
 // Mixes the last frames into the picture, sizeof 0xB0.
+// Member names without a source in their comment are descriptive.
 class PostFxMotionBlur : public IPostFx {
 public:
     PostFxMotionBlur();                          // 0x800AFE40
@@ -19,8 +20,8 @@ private:
     unsigned char* mBuffers[4];  // +0x84: pixels of mFrames
     int mFrameNo;                // +0x94: last frame that was written, -1 at the beginning
     int mFrameNum;               // +0x98: number of older frames that are used, at most 3
-    float mUnk9C;                // +0x9C: exponents for the weight of a frame
-    float mUnkA0;                // +0xA0
+    float mShift;                // +0x9C: exponents for the weight of a frame
+    float mScale;                // +0xA0
     int mIsEnabled;              // +0xA4
     float mFade;                 // +0xA8: 1 to 0 after the effect was switched on or off
     int mDivisor;                // +0xAC

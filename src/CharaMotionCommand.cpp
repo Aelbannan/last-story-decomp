@@ -164,13 +164,13 @@ void CharaMotionCommand::fn_8012111C() {
         return;
     }
     const atn::Model* model = mUnk00->GetModel();
-    int setNum = model->GetUnk34C();
+    int setNum = model->GetActiveSetNum();
     mUnk08 = 0;
     if (setNum > 1) {
         float weight = 0.0f;
         for (int i = 0; i < setNum; i++) {
-            if (model->GetUnk20(i) > weight) {
-                weight = model->GetUnk20(i);
+            if (model->GetMotionWeight(i) > weight) {
+                weight = model->GetMotionWeight(i);
                 mUnk08 = i;
             }
         }
@@ -181,7 +181,7 @@ void CharaMotionCommand::fn_8012111C() {
         mUnk04 = motionNo;
     }
     if (mUnk00->mType == 0 && atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34C8 = 0;
+        atn::SoundManager::instance_->mRefuseSilent = 0;
     }
     const atn::Motion* motion = model->mMotionSets[mUnk08].mMotion;
     if (motion != 0) {
@@ -197,7 +197,7 @@ void CharaMotionCommand::fn_8012111C() {
         }
     }
     if (mUnk00->mType == 0 && atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mUnk34C8 = 1;
+        atn::SoundManager::instance_->mRefuseSilent = 1;
     }
     if (mUnk28.GetCore() != 0 && mUnk2C != 0) {
         mUnk28.SetPosition(mUnk2C->GetTranslation());
@@ -308,7 +308,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                     break;
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
-                    atn::EffectManager::instance_->SetUnkB8(2);
+                    atn::EffectManager::instance_->SetKind(2);
                 }
                 if ((command.mUnk30 & 1) == 1) {
                     atn::EffectManager::instance_->fn_8031564C(1);
@@ -342,7 +342,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                     atn::EffectManager::instance_->mDirector.mUnk7C = 0;
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
-                    atn::EffectManager::instance_->SetUnkB8(0);
+                    atn::EffectManager::instance_->SetKind(0);
                     mUnk24 = &data->mEfps[command.mIndex];
                 }
                 played = 1;

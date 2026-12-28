@@ -49,10 +49,10 @@ void GameSaveBackground::LoopExecute() {
 
     if (mSlot >= 0) {
         if (mSlot == 0) {
-            lbl_8087DCCC = 1;
-            lbl_8087F434 = 0;
+            gHasCheckPoint = 1;
+            gIsCheckPointBroken = 0;
         } else {
-            lbl_8087DCC8 = 1;
+            gHasSaveData = 1;
         }
         mSlot = -1;
     }
@@ -77,7 +77,7 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
 void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a) {
     int error;
 
-    if (a != 0 && atn::Loader::sInstance->mUnk3EF4 != 0) {
+    if (a != 0 && atn::Loader::sInstance->mLoadingScreenEnabled != 0) {
         if (atn::Loader::sInstance != 0) {
             atn::Loader::sInstance->HideLoading();
         }

@@ -248,9 +248,9 @@ public:
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
     // Inlined in 0x803DBD44, descriptive.
-    int GetUnk3E2F0() const { return mReticleOnEnemy; }
-    atn::Task* GetUnk3E2E0() const { return mReticleChara; }
-    atn::ColliBase* GetUnk3E2E8() { return mReticleColli; }
+    int GetReticleOnEnemy() const { return mReticleOnEnemy; }
+    atn::Task* GetReticleChara() const { return mReticleChara; }
+    atn::ColliBase* GetReticleColli() { return mReticleColli; }
     static BattleTask* Order() { return instance_; }  // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
 
     void fn_8013A19C(int a) { mDisableSP = a; }  // weak function in the game, name unknown

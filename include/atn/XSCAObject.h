@@ -15,6 +15,7 @@ class XSFNode;
 
 // Contents of an xsca file, sizeof 0x20. The class, GetInstance and the vector with its element type are in
 // LastWorld_tools.rso.
+// Member names without a source in their comment are descriptive.
 class XSCAObject {
 public:
     explicit XSCAObject(char* buffer);  // 0x805BDD20
@@ -40,7 +41,7 @@ private:
 
     char* mBuffer;                     // +0x00
     unsigned int mCount;               // +0x04
-    int mUnk08;                        // +0x08: result of 0x805BD4BC
+    int mIsValid;                      // +0x08: result of 0x805BD4BC
     int mIsSwapped;                    // +0x0C
     std::vector<Instance> mInstances;  // +0x10: the block of the file and its animation
     boost::scoped_array<std::string> mNames;  // +0x1C

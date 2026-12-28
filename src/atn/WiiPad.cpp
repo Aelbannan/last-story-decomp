@@ -70,9 +70,9 @@ WiiPad::WiiPad() : mRepeatDelay(15), mRepeatInterval(5), mPointerEnabled(0), mUn
     memset(mMotorTime, 0, sizeof(mMotorTime));
     memset(mConnected, 0, sizeof(mConnected));
     for (int i = 0; i < CHANNEL_MAX; i++) {
-        mUnk40D0[i] = 1;
+        mChannelEnabled[i] = 1;
     }
-    memset(mUnk40E0, 0, sizeof(mUnk40E0));
+    memset(mRequireFreestyle, 0, sizeof(mRequireFreestyle));
     memset(mStatus, 0, sizeof(mStatus));
     EnableAimingMode();
     Read();
@@ -230,7 +230,7 @@ void WiiPad::Update() {
             mAnalog[i][4] = mStatus[i][0].acc.x;
             mAnalog[i][5] = mStatus[i][0].acc.y;
             mAnalog[i][6] = mStatus[i][0].acc.z;
-            if (mStatus[i][0].dev_type == WPAD_DEV_FREESTYLE || mUnk40E0[i] == 0) {
+            if (mStatus[i][0].dev_type == WPAD_DEV_FREESTYLE || mRequireFreestyle[i] == 0) {
                 for (int key = 0; key < PRESSURE_MAX; key++) {
                     unsigned int button = 1 << key;
                     if (key >= KEY_16) {
@@ -278,7 +278,7 @@ void WiiPad::Update() {
     }
 
     for (int i = 0; i < CHANNEL_MAX; i++) {
-        if (mUnk40D0[i] == 0 && mConnected[i] != 0) {
+        if (mChannelEnabled[i] == 0 && mConnected[i] != 0) {
             WPADDisconnect(i);
         }
     }

@@ -11,13 +11,13 @@
 #include "db/Item.h"
 #include "db/MarketPrice.h"
 
-MarketTask* lbl_8087F578;
+MarketTask* gMarketTask;
 
 MarketTask* MarketTask::fn_804A1DDC(atn::Task* parent) {
-    if (lbl_8087F578 == 0) {
-        lbl_8087F578 = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
+    if (gMarketTask == 0) {
+        gMarketTask = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
     }
-    return lbl_8087F578;
+    return gMarketTask;
 }
 
 MarketTask::MarketTask(atn::Task* parent)
@@ -45,7 +45,7 @@ MarketTask::MarketTask(atn::Task* parent)
 }
 
 MarketTask::~MarketTask() {
-    lbl_8087F578 = 0;
+    gMarketTask = 0;
     mSound.Stop(0, 0);
 }
 

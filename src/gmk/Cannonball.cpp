@@ -137,7 +137,7 @@ void Cannonball::LoopExecute() {
         return;
     }
     if (GameTask::Order() != 0) {
-        switch (GameTask::Order()->GetUnk54E4()) {
+        switch (GameTask::Order()->GetState()) {
         case 8:
         case 9:
         case 10:

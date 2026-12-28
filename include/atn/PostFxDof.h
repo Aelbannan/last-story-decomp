@@ -9,6 +9,7 @@
 namespace atn {
 
 // Depth of field, sizeof 0x7C.
+// Member names without a source in their comment are descriptive.
 class PostFxDof : public IPostFx {
 public:
     PostFxDof();  // 0x800AC5F4
@@ -23,10 +24,10 @@ private:
     GXTexObj mTexture1;      // +0x28
     GXTexObj mDepthTexture;  // +0x48: 256 x 256 pixels, how sharp each depth is
     unsigned char* mDepthBuffer;  // +0x68: pixels of mDepthTexture
-    int mUnk6C;                   // +0x6C: depths that belong to mDepthTexture, 0 to 65535
-    int mUnk70;                   // +0x70
-    int mUnk74;                   // +0x74
-    int mUnk78;                   // +0x78
+    int mStartDepth;              // +0x6C: depths that belong to mDepthTexture, 0 to 65535
+    int mEndDepth;                // +0x70
+    int mNearStartDepth;          // +0x74
+    int mNearEndDepth;            // +0x78
 };
 
 }  // namespace atn

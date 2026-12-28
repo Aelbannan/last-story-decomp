@@ -40,18 +40,18 @@
 #include "main.h"
 
 // The original names are unknown.
-atn::Task* lbl_8087F530;      // parent of the tasks that always exist
-SystemProfiler* lbl_8087F534;
+atn::Task* gRootTask;         // parent of the tasks that always exist
+SystemProfiler* gSystemProfiler;
 
 void InitSystem();  // 0x8047A4C8, name descriptive
 
 // The renderer calls the two before and after it draws the layers of a frame.
 static void OnFrameStart(void*) {  // 0x80479998, name descriptive
-    lbl_8087F534->mUnk30.Start();
+    gSystemProfiler->mUnk30.Start();
 }
 
 static void OnFrameEnd(void*) {  // 0x804799CC, name descriptive
-    lbl_8087F534->mUnk30.End();
+    gSystemProfiler->mUnk30.End();
 }
 
 int main() {
@@ -61,44 +61,44 @@ int main() {
         atn::RenderManager::instance_->fn_80479EA0(OnFrameStart, 0);
         atn::RenderManager::instance_->fn_8047A158(OnFrameEnd, 0);
 
-        lbl_8087F534->fn_805A6BD8();
-        lbl_8087F534->mUnk00.Start();
+        gSystemProfiler->fn_805A6BD8();
+        gSystemProfiler->mUnk00.Start();
         if (Event::Manager::s_Instance != 0) {
-            Event::Manager::s_Instance->mFps = lbl_8087F534->fn_805A6D14();
+            Event::Manager::s_Instance->mFps = gSystemProfiler->fn_805A6D14();
         }
 
         atn::Pad::instance_->Update();
         atn::RenderManager::instance_->Render();
 
-        lbl_8087F534->mUnk18.Start();
+        gSystemProfiler->mUnk18.Start();
         if (!HomeButtonMenu::instance_->IsOpen()) {
-            lbl_8087F530->ExecuteRoot();
-            lbl_8087EE98->UpdateActives();
+            gRootTask->ExecuteRoot();
+            gColliList->UpdateActives();
         }
-        lbl_8087F534->mUnk18.End();
+        gSystemProfiler->mUnk18.End();
 
-        lbl_8087F530->DestroyDeletedRoot();
-        lbl_8087F530->DrawRoot();
+        gRootTask->DestroyDeletedRoot();
+        gRootTask->DrawRoot();
         HomeButtonMenu::instance_->fn_8044073C();
         if (Config::instance_->mDrawCollision) {
-            lbl_8087EE98->DrawObjects(1, 0, Config::instance_->mDrawColliAttrColor, -1,
+            gColliList->DrawObjects(1, 0, Config::instance_->mDrawColliAttrColor, -1,
                                       Config::instance_->mDrawBirdViewColli);
         }
         atn::ErrorMessage::instance_->fn_80069E50(Config::instance_->mDrawErrorMessage);
         atn::RenderManager::instance_->fn_800BFAC4();
 
-        lbl_8087F534->mUnk48.Start();
+        gSystemProfiler->mUnk48.Start();
         atn::AudioDevice::instance_->Update();
         atn::SoundManager::instance_->Update();
         atn::SoundManager::instance_->DrawDebug();
-        lbl_8087F534->mUnk48.End();
+        gSystemProfiler->mUnk48.End();
 
-        lbl_8087F534->mUnk00.End();
-        lbl_8087F534->fn_805A6BDC();
+        gSystemProfiler->mUnk00.End();
+        gSystemProfiler->fn_805A6BDC();
 
-        atn::GraphicsDevice::instance_->fn_80071D60(Config::instance_->mFrameRate == 30);
+        atn::GraphicsDevice::instance_->SetSkipOddRetrace(Config::instance_->mFrameRate == 30);
         ResetShutdown::instance_->Update();
-        lbl_8087EE94->CallAll();
+        gWaitCallback->CallAll();
 
         if (state == 2) {
             state = 0;
@@ -128,16 +128,16 @@ void InitSystem() {
     atn::GraphicsDevice::CreateInstance();
     atn::GraphicsDevice::instance_->Create(640, 448);
     OSReport("0\n");
-    lbl_8087F530 = new (MEMORY_TAG_1, "", "", 0) atn::Task(0);
-    atn::Mindows::Create(lbl_8087F530);
+    gRootTask = new (MEMORY_TAG_1, "", "", 0) atn::Task(0);
+    atn::Mindows::Create(gRootTask);
     atn::RenderConfig::Create();
     ErrorManager::CreateInstance();
     ErrorManager::instance_->SetLoading(1);
 
     atn::WaitCallback::Create();
-    lbl_8087EE94->fn_8047AEBC(boost::bind(&ResetShutdown::Update, ResetShutdown::instance_));
-    lbl_8087EE94->fn_8047AEBC(boost::bind(&ErrorManager::Update, ErrorManager::instance_));
-    lbl_8087EE94->fn_8047AEBC(boost::bind(&ErrorManager::Draw, ErrorManager::instance_));
+    gWaitCallback->fn_8047AEBC(boost::bind(&ResetShutdown::Update, ResetShutdown::instance_));
+    gWaitCallback->fn_8047AEBC(boost::bind(&ErrorManager::Update, ErrorManager::instance_));
+    gWaitCallback->fn_8047AEBC(boost::bind(&ErrorManager::Draw, ErrorManager::instance_));
 
     OSReport("0.1\n");
     Config::CreateInstance();
@@ -146,10 +146,10 @@ void InitSystem() {
     Config::instance_->InitMindows();
     OSReport("0.2\n");
     SetConfig::instance_->fn_8057EAF4();
-    Sequence::Create(lbl_8087F530);
-    lbl_8087F534 = new (MEMORY_TAG_1, "", "", 0) SystemProfiler;
+    Sequence::Create(gRootTask);
+    gSystemProfiler = new (MEMORY_TAG_1, "", "", 0) SystemProfiler;
     atn::ErrorMessage::fn_800696C8();
-    atn::Loader::SetTask(lbl_8087F530);
+    atn::Loader::SetTask(gRootTask);
     OSReport("1\n");
     atn::Loader::sInstance->mDiscFirst = Config::instance_->mLoadDiscFiles;
     OSReport("2\n");
@@ -163,7 +163,7 @@ void InitSystem() {
     OSReport("5\n");
     atn::RenderManager::CreateInstance();
     OSReport("6\n");
-    atn::PostFxManager::CreateInstance(lbl_8087F530);
+    atn::PostFxManager::CreateInstance(gRootTask);
     OSReport("7\n");
     atn::RenderManager::instance_->Create(0x40000, "");
     atn::DrawHelper::CreateInstance();
@@ -173,9 +173,9 @@ void InitSystem() {
 
     atn::Pad::CreateInstance();
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40D0[1] = 0;
-        atn::WiiPad::instance_->mUnk40D0[2] = 0;
-        atn::WiiPad::instance_->mUnk40D0[3] = 0;
+        atn::WiiPad::instance_->mChannelEnabled[1] = 0;
+        atn::WiiPad::instance_->mChannelEnabled[2] = 0;
+        atn::WiiPad::instance_->mChannelEnabled[3] = 0;
     }
 
     atn::AudioDevice::Create();
@@ -192,9 +192,9 @@ void InitSystem() {
     atn::SoundManager::instance_->SetScopeParam(atn::SoundParam(1));
     atn::SoundManager::instance_->SetScopeParam(atn::SoundParam(2));
 
-    atn::D2A_Manager::SetTask(lbl_8087F530);
-    atn::NandManager::SetTask(lbl_8087F530);
-    HomeButtonMenu::fn_804405F8(lbl_8087F530);
+    atn::D2A_Manager::SetTask(gRootTask);
+    atn::NandManager::SetTask(gRootTask);
+    HomeButtonMenu::fn_804405F8(gRootTask);
     db::Create();
     bootPack.Release();
     ErrorManager::instance_->SetLoading(0);

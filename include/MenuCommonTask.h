@@ -131,7 +131,7 @@ public:
     float mDescOfs;                                       // +0x1FC, debug label "4:3 Desc Ofs"
 };
 
-extern MenuCommonTask* lbl_8087F580;  // the instance, the original name is unknown
+extern MenuCommonTask* gMenuCommonTask;  // the instance, the name is descriptive
 
 // Helpers of the menus. Whether they are static members is unknown.
 // Start a layout; the second argument is not used. The first two also color the marked texts.
@@ -157,7 +157,7 @@ void SetFaceTexture(atn::D2A_Task* task, const db::CharaIdTable* chara, int colu
 void SetFaceTexture(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);  // 0x804A4CE4, name descriptive
 
 inline MenuCommonTask* MenuCommonTask::GetInstance() {
-    return lbl_8087F580;
+    return gMenuCommonTask;
 }
 
 #endif  // MENUCOMMONTASK_H

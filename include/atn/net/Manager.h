@@ -25,8 +25,8 @@ class PacketPack;
 
 // The session and its messages, set by the constructor of MP::Manager2. They have the types of the base classes: the
 // slots 1 and 3 of MP::ManagerMP come with its vtable (0x804FC26C, 0x804FC294), so no caller names them.
-extern atn::net::Manager* lbl_8087F628;
-extern atn::net::PacketPack* lbl_8087F62C;
+extern atn::net::Manager* gNetManager;
+extern atn::net::PacketPack* gPacketPack;
 
 namespace atn {
 namespace net {
@@ -211,7 +211,7 @@ struct UserData {
     UserData* fn_804D6024() { return this; }          // 0x804D6024
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
-    int GetUnk1E8() const { return mPenalty; }        // inlined in 0x804DB478
+    int GetPenalty() const { return mPenalty; }       // inlined in 0x804DB478
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
     // Inlined in 0x804B83F4 and 0x804B9014; the names are descriptive.
     u64 GetKey() const { return mKey; }
@@ -335,10 +335,10 @@ public:
         StateFunc mUnk24;       // +0x24, 0x804F7F38
     };
 
-    static Manager* Instance() { return lbl_8087F628; }  // 0x804D1698
+    static Manager* Instance() { return gNetManager; }   // 0x804D1698
     // 0x804AE3BC. Called through Instance(), that is why it is never inlined: where a caller is over the limit of the
     // compiler both calls are left (0x804D27A8, 0x804D4228).
-    static PacketPack* GetPacketPack() { return lbl_8087F62C; }
+    static PacketPack* GetPacketPack() { return gPacketPack; }
 
     Manager();
     virtual ~Manager();     // slot 0, 0x80508CF0
@@ -447,29 +447,29 @@ public:
     }
 
     int IsConnected() const { return mState >= STATE_REGISTERED; }  // 0x804D5F80
-    int GetUnkBEC4() const { return mLastErrorCode; }            // the last error
-    int GetUnkBE80() const { return mErrors.size(); }            // number of errors
-    int GetUnkBECC() const { return mLastErrorType; }            // 0x804D5FE4
+    int GetLastErrorCode() const { return mLastErrorCode; }      // the last error
+    int GetErrorNum() const { return mErrors.size(); }           // number of errors
+    int GetLastErrorType() const { return mLastErrorType; }      // 0x804D5FE4
     // Rates in bytes for the debug text, inlined in 0x804F8468.
     float GetUpRate() const { return mProfiler.GetRate(mProfiler.mSent.mLast, 3); }
     float GetUpRateMax() const { return mProfiler.GetRate(mProfiler.mSent.mMax, 3); }
     float GetDownRate() const { return mProfiler.GetRate(mProfiler.mReceived.mLast, 3); }
     float GetDownRateMax() const { return mProfiler.GetRate(mProfiler.mReceived.mMax, 3); }
     int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in 0x804F7F58
-    void ClearUnkBE80() { mErrors.clear(); }                     // 0x804D5FF0
+    void ClearErrors() { mErrors.clear(); }                      // 0x804D5FF0
     void SetUnkC(int a) { mUnk000C = a; }                        // 0x804D6164
-    int GetUnkC0() const { return mIsProcessing; }     // 0x804D6224
-    int GetUnk264() const { return mPlayerMax; }                 // 0x804D6204
-    int GetUnk260() const { return mMatchType; }                 // inlined in 0x8050CFCC
+    int GetIsProcessing() const { return mIsProcessing; }  // 0x804D6224
+    int GetPlayerMax() const { return mPlayerMax; }              // 0x804D6204
+    int GetMatchType() const { return mMatchType; }              // inlined in 0x8050CFCC
     unsigned char GetByteC0() const { return mIsProcessing; }    // inlined in 0x804B2C20, the same as a byte
     // Mode of the session, sent with it. Inlined in 0x804B274C; the names are descriptive.
     unsigned char* GetSessionMode() { return mSessionMode; }
     void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
-    int GetUnkE38() const { return mProfile; }                   // inlined in 0x804B3EFC
+    int GetProfile() const { return mProfile; }                  // inlined in 0x804B3EFC
     bool fn_804D6360() const { return false; }                   // 0x804D6360
     bool fn_804D616C() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C
-    int GetUnkC8() const { return mState; }        // 0x804D5F9C
-    int GetUnk25C() const { return mConnectType; }  // 0x804D6214
+    int GetConnectionState() const { return mState; }  // 0x804D5F9C
+    int GetConnectType() const { return mConnectType; }  // 0x804D6214
     // Conditions of the search for other players, inlined in 0x804DB478.
     void ClearKeys() {
         for (int i = 0; i < 8; i++) {
@@ -477,12 +477,12 @@ public:
         }
     }
     void SetKey(int index, const char* name, int value, int a) { mSearchKeys[index] = SessionKey(name, value, a); }
-    void SetUnk25C(int value) { mConnectType = value; }
-    void SetUnk264(int value) { mPlayerMax = value; }
+    void SetConnectType(int value) { mConnectType = value; }
+    void SetPlayerMax(int value) { mPlayerMax = value; }
     void SetInternet(int internet) { mIsLan = internet == 0; }
-    void SetUnkC218(int value) { mLanPlayerNum = value; }
+    void SetLanPlayerNum(int value) { mLanPlayerNum = value; }
     const SessionKey& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
-    void SetUnk4(int a) {  // inlined in 0x804EDCD0
+    void BeginJoining(int a) {  // inlined in 0x804EDCD0
         mJoiningNum++;
         mJoiningTimeout = a;
     }
@@ -494,12 +494,12 @@ public:
     // name is descriptive.
     void ResetFilter() { strcpy(mFilter, "lw_debug = 1"); }
     const Player& GetPlayerData(int index) const { return mPlayers[index]; }
-    bool GetUnkC215() const { return mIsLan; }
+    bool GetIsLan() const { return mIsLan; }
     int fn_804D634C() const { return mIsLan; }  // 0x804D634C, the same as int
-    int GetUnkC218() const { return mLanPlayerNum; }
-    bool IsOnline() const { return mIsGameServer; }
-    void SetOnline(bool online) { mIsGameServer = online; }  // inlined in 0x804BA970, the name is descriptive
-    void SetUnkC214(int friendNo) { mServerIndex = friendNo; }  // inlined in 0x804BA970: the friend whose room is entered
+    int GetLanPlayerNum() const { return mLanPlayerNum; }
+    bool IsGameServer() const { return mIsGameServer; }
+    void SetGameServer(bool server) { mIsGameServer = server; }  // inlined in 0x804BA970, name descriptive: opens a room instead of entering one
+    void SetServerIndex(int friendNo) { mServerIndex = friendNo; }  // inlined in 0x804BA970: the friend whose room is entered
 
     // Number of a connected console, 0xFF if there is none.
     unsigned char GetMemberId(int index) const {
@@ -555,7 +555,7 @@ protected:
             }
         }
     }
-    void UpdateUnk026C() { mMatchingType = DWC_GetLastMatchingType(); }
+    void UpdateMatchingType() { mMatchingType = DWC_GetLastMatchingType(); }
     int IsJoined() const { return mJoinStarted == 1 && mJoined == 1; }
     int Open(int send);
     int Close(int send);

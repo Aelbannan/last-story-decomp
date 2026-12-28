@@ -51,6 +51,6 @@ private:
 
 }  // namespace atn
 
-extern atn::VideoTHP* lbl_8087F010;  // 0x8087F010: the movie that is open
+extern atn::VideoTHP* gVideoTHP;     // 0x8087F010: the movie that is open
 
 #endif  // ATN_VIDEOTHP_H

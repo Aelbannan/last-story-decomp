@@ -141,9 +141,9 @@ void PassBoard::LoopExecute() {
     for (int i = 0; i < 2; i++) {
         atn::Material* mat = mModel.FindMaterial(mMaterialName[i]);
         if (mat != 0) {
-            atn::Color color(mat->GetUnk18());
+            atn::Color color(mat->GetMatColor());
             color.a = alpha;
-            mat->SetUnk18(color);
+            mat->SetMatColor(color);
             mat->SetPixelMode(3);
         }
     }

@@ -98,8 +98,8 @@ XSCameraAnimation* XSCAObject::GetInstance(unsigned int index) {
 std::string XSCAObject::GetName(unsigned int index) const { return mNames[index]; }
 
 // 0x805BDD20
-XSCAObject::XSCAObject(char* buffer) : mBuffer(buffer), mCount(0), mUnk08(0), mIsSwapped(0) {
-    mUnk08 = fn_805BD4BC();
+XSCAObject::XSCAObject(char* buffer) : mBuffer(buffer), mCount(0), mIsValid(0), mIsSwapped(0) {
+    mIsValid = fn_805BD4BC();
 }
 
 // 0x805BDD78

@@ -167,7 +167,7 @@ float ControlAttackBase::GetMotionSpeed() const {
     if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
-    if (SetConfig::instance_->mController.mAttackType != 0 && lbl_8087F610 != 0) {
+    if (SetConfig::instance_->mController.mAttackType != 0 && gManager2 != 0) {
         speed *= 0.85f;
     }
     return speed;
@@ -598,7 +598,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
 
 int ControlMultiAttack::Execute() {
     atn::Model& model = mOwner->mModel;
-    if (lbl_8087F610 == 0 && mOwner->mType == 0) {
+    if (gManager2 == 0 && mOwner->mType == 0) {
         if (model.GetMotionFrame(0) >= 11.0f && model.GetMotionFrame(0) <= 16.0f) {
             atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
         } else {
@@ -667,7 +667,7 @@ int ControlGuardCounter::Execute() {
     if (model->GetMotionFrame(0) >= 12.0f) {
         if (mGuarded == 0) {
             result = 1;
-        } else if (lbl_8087F610 == 0 && mOwner->mType == 0) {
+        } else if (gManager2 == 0 && mOwner->mType == 0) {
             if (model->GetMotionFrame(0) >= 18.0f) {
                 atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             } else {
@@ -851,7 +851,7 @@ int ControlAttackLastOne::Execute() {
         result = 1;
     }
     if (frame >= 28.0f) {
-        if (mOwner->mType == 0 && lbl_8087F610 == 0) {
+        if (mOwner->mType == 0 && gManager2 == 0) {
             float step = MIN(1.0f, 0.2f + atn::RenderConfig::instance_->GetFrameStep());
             atn::RenderConfig::instance_->SetFrameStep(step);
         }
@@ -862,7 +862,7 @@ int ControlAttackLastOne::Execute() {
             }
         }
     } else if (frame >= 23.0f) {
-        if (mOwner->mType == 0 && lbl_8087F610 == 0) {
+        if (mOwner->mType == 0 && gManager2 == 0) {
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.2f);
             atn::RenderConfig::instance_->SetFrameStep(step);
         }

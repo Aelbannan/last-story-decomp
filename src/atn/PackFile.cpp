@@ -34,7 +34,7 @@ struct Directory {
 }  // namespace
 
 PackFile::PackFile(const char* name, const char* headerName, int flags)
-    : mHasDirectory(0), mRefCount(0), mUnk70(0), mUnk74(0), mHeaderLoaded(0) {
+    : mHasDirectory(0), mRefCount(0), mUseInPlace(0), mAutoDelete(0), mHeaderLoaded(0) {
     mName = name[0] == '/' ? name + 1 : name;
     mNameCrc = crc32(mName.c_str());
     if (flags & FLAG_ASYNC) {

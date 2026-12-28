@@ -29,6 +29,6 @@ private:
 
 }  // namespace MP
 
-extern MP::Text* lbl_8087F86C;
+extern MP::Text* gMpText;
 
 #endif  // MP_TEXT_H

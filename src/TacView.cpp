@@ -30,7 +30,7 @@
 #include "std/basic_string.h"
 #include "std/vector.h"
 
-TacView* lbl_8087F9F8;
+TacView* gTacView;
 
 // The next helpers are inlined at every use, their names are descriptive.
 static inline int PressKey(atn::Pad::Key key) {
@@ -112,10 +112,10 @@ db::Skill sCommonSkill[COMMON_SKILL_NUM];
 }  // namespace
 
 TacView* TacView::SetTask(atn::Task* parent) {
-    if (lbl_8087F9F8 == 0) {
-        lbl_8087F9F8 = new (MEMORY_TAG_3, "", "", 0) TacView(parent);
+    if (gTacView == 0) {
+        gTacView = new (MEMORY_TAG_3, "", "", 0) TacView(parent);
     }
-    return lbl_8087F9F8;
+    return gTacView;
 }
 
 TacView::TacView(atn::Task* parent)
@@ -151,20 +151,20 @@ TacView::TacView(atn::Task* parent)
         sCommonSkill[i].mId = COMMON_SKILL_ID[i];
         sCommonSkill[i].mEffect.mTargetType = 0;
         if (COMMON_SKILL_NAME2[i] < 0) {
-            sCommonSkill[i].mName = lbl_8087F1E4->GetText(COMMON_SKILL_NAME[i]);
+            sCommonSkill[i].mName = gGameTextList->GetText(COMMON_SKILL_NAME[i]);
         } else {
-            sCommonSkill[i].mName = lbl_8087F1E4->GetText(COMMON_SKILL_NAME2[i]);
+            sCommonSkill[i].mName = gGameTextList->GetText(COMMON_SKILL_NAME2[i]);
         }
         if (COMMON_SKILL_HELP2[i] < 0) {
-            sCommonSkill[i].mHelp = lbl_8087F1E4->GetText(COMMON_SKILL_HELP[i]);
+            sCommonSkill[i].mHelp = gGameTextList->GetText(COMMON_SKILL_HELP[i]);
         } else {
-            sCommonSkill[i].mHelp = lbl_8087F1E4->GetText(COMMON_SKILL_HELP2[i]);
+            sCommonSkill[i].mHelp = gGameTextList->GetText(COMMON_SKILL_HELP2[i]);
         }
     }
 }
 
 TacView::~TacView() {
-    lbl_8087F9F8 = 0;
+    gTacView = 0;
 }
 
 bool TacView::Query() {
@@ -327,8 +327,8 @@ void TacView::LoopExecute() {
             if (GameUI::instance_ != 0) {
                 offset = 60.0f * GameUI::instance_->fn_803E4A48();
             }
-            lbl_8087F580->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
-            lbl_8087F580->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            gMenuCommonTask->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            gMenuCommonTask->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
     } else if (mMode == 1) {
         camera.ControlBirdView();
@@ -365,24 +365,24 @@ void TacView::LoopExecute() {
             offset = 60.0f * GameUI::instance_->fn_803E4A48();
         }
         if (mUnk48.mUnk04 == 0) {
-            lbl_8087F580->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
         } else {
             const db::Skill* skill = mUnk54.GetSkill();
             switch (db::GetPlayerTypeFromCharaId(mUnk48.mUnk04->mCharaId)) {
                 case 0:
-                    lbl_8087F580->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
                 case 2:
                 case 3:
                     if (skill == 0 || IsSkillType0(skill)) {
-                        lbl_8087F580->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
-                        lbl_8087F580->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        gMenuCommonTask->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     }
                     break;
                 case 4:
                 case 6:
-                    lbl_8087F580->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
             }
         }

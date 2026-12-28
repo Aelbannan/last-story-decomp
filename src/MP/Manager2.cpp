@@ -85,8 +85,8 @@
 #include "gmk/Item.h"
 #include "std/ios_base/Init.h"
 
-MP::Manager2* lbl_8087F610;
-int lbl_8087E160 = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
+MP::Manager2* gManager2;
+int gMatchVersion = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
 
 extern "C" {
 int NETGetStartupErrorCode(int type);
@@ -114,7 +114,7 @@ typedef atn::static_vector<const gs::WarpPoint*, 32> StartPoints;
 namespace MP {
 
 // Maps of the three modes by number (MatchRule::mPlayStage).
-static const GameTask::Option lbl_807C8B10[3][10] = {
+static const GameTask::Option sStageOptions[3][10] = {
     {GameTask::Option(4, 1, 3), GameTask::Option(4, 1, 1), GameTask::Option(4, 1, 9),
      GameTask::Option(4, 1, 8), GameTask::Option(4, 1, 2), GameTask::Option(4, 1, 7),
      GameTask::Option(4, 1, 4), GameTask::Option(4, 1, 5), GameTask::Option(4, 1, 6),
@@ -206,7 +206,7 @@ void fn_804CF198(const MotionPacket* packet, atn::Model* model, int set) {
     model->SetMotionSpeed(set, speed);
     model->SetMotionBlend(set, packet->mBlend / 255.0f);
     model->mMotionSets[set].mBlendSpeed = packet->mBlendSpeed / 255.0f;
-    model->SetUnk20(set, packet->mUnk06 / 255.0f);
+    model->SetMotionWeight(set, packet->mUnk06 / 255.0f);
 }
 
 void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
@@ -216,7 +216,7 @@ void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
     packet->mSpeed = model->GetMotionSpeed(set) * 12.7f;
     packet->mBlend = motion.mBlend * 255.0f;
     packet->mBlendSpeed = motion.mBlendSpeed * 255.0f;
-    packet->mUnk06 = model->GetUnk20(set) * 255.0f;
+    packet->mUnk06 = model->GetMotionWeight(set) * 255.0f;
     packet->mLoop = model->IsMotionLoop(set);
 }
 
@@ -248,7 +248,7 @@ void fn_804CF468(CharaPacket* packet, const CharaTask* chara) {
     packet->mUnk12_04 = chara->mUnk12AB_02;
     packet->mUnk12_01 = chara->mHide && chara->mHideSide != 0;
     packet->mUnk12_02 = 0;
-    packet->mTarget = lbl_8087F610->GetTargetId(chara->mAIData.mTarget);
+    packet->mTarget = gManager2->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(0x80000);
     packet->mCondition4 = chara->mStatus.CheckCondition(4);
     packet->mCondition2000000 = chara->mStatus.CheckCondition(0x2000000);
@@ -449,21 +449,21 @@ int fn_804D0140(atn::CubePad::Key key) {
 }
 
 // Files and sounds.
-static const char* const lbl_80887594 = "/database/online/setting.csv";
-static const char* const lbl_80887598 = "/database/online/wave_table.csv";
-static const char* const lbl_8088759C = "/database/online/item_table.csv";
-static const char* const lbl_808875A0 = "/database/online/voice_table_xx.u16";
+static const char* const sSettingPath = "/database/online/setting.csv";
+static const char* const sWaveTablePath = "/database/online/wave_table.csv";
+static const char* const sItemTablePath = "/database/online/item_table.csv";
+static const char* const sVoiceTablePath = "/database/online/voice_table_xx.u16";
 static const char* const lbl_808875A4 = "/data/effect/ef_ms001e.efp";
 static const char* const lbl_808875A8 = "/data/effect/ef_mw003f_01.eff";
 
 // What is sent in which frame: 2 the positions, 4 the characters, 8 the status.
-static int lbl_80790F78[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2,
+static int sSendSchedule[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2,
                                0,  2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0};
-static const char* lbl_80790FF0[10] = {
+static const char* sDownVoices[10] = {
     "VO_ARCOM_010", "VO_ARCOM_020", "VO_ARCOM_030", "VO_ARCOM_040", "VO_ARCOM_050",
     "VO_ARCOM_060", "VO_ARCOM_070", "VO_ARCOM_071", "VO_ARCOM_080", "VO_ARCOM_090",
 };
-static const char* lbl_80791018[36] = {
+static const char* sCommentVoices[36] = {
     "VO_AR001_040", "VO_AR001_050", "VO_AR001_100", "VO_AR001_120", "VO_AR001_150", "VO_AR001_160",
     "VO_AR001_170", "VO_AR001_180", "VO_AR001_200", "VO_AR001_230", "VO_AR002_020", "VO_AR002_040",
     "VO_AR002_080", "VO_AR002_150", "VO_AR002_160", "VO_AR002_230", "VO_AR002_270", "VO_AR002_280",
@@ -471,17 +471,17 @@ static const char* lbl_80791018[36] = {
     "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
     "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
 };
-static const char lbl_80759AF0[] = "VO_AR001_210";
-static const char lbl_80759B00[] = "VO_AR003_620";
+static const char sOtherVoice0[] = "VO_AR001_210";
+static const char sOtherVoice1[] = "VO_AR003_620";
 static const char* lbl_807910A8[2] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
-static const char* const lbl_808875AC = "SE_DG009_003_MP";
+static const char* const sStartSe = "SE_DG009_003_MP";
 
 // Says one of the two other comments of the arena.
 // Removed by the linker. Reconstructed from the texts 0x80759AF0 and 0x80759B00, which nothing else uses; the name and
 // body are not proven. Compare Manager2::PlayRandomVoice().
 void PlayOtherVoice() {
     GameVoice* voice = GameVoice::instance_;
-    voice->fn_803E9608((rand() & 1) == 0 ? lbl_80759AF0 : lbl_80759B00, 1.0f, 0, 1);
+    voice->fn_803E9608((rand() & 1) == 0 ? sOtherVoice0 : sOtherVoice1, 1.0f, 0, 1);
 }
 
 void fn_804D0304(atn::RenderConfig* config, const atn::Color& color);
@@ -545,10 +545,10 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         HomeButtonMenu::instance_->mIsEnabled = 0;
     }
     ManagerMP::CreateInstances();
-    if (lbl_8087F630 > 0) {
-        ManagerMP::Instance()->SetUnkC218(lbl_8087F630);
+    if (gLanPlayerNum > 0) {
+        ManagerMP::Instance()->SetLanPlayerNum(gLanPlayerNum);
     }
-    ManagerMP::Instance()->SetInternet(!lbl_8087F630);
+    ManagerMP::Instance()->SetInternet(!gLanPlayerNum);
     Ranking::Create();
     mState = STATE_INIT;
     mRespawnTime = 450;
@@ -632,10 +632,10 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     gameplay->AddInt("Respawn time", &mRespawnTime, 0, 10000, 30, 0, 0);
     gameplay->AddFloat("CharaSpeedInterpK", &mCharaSpeedInterpK, 0.0f, 1.0f, 0.02f, 0, 0);
     atn::MindowsFolder* schedule = folder->AddFolder("Schedule");
-    for (int i = 0; i < sizeof(lbl_80790F78) / sizeof(lbl_80790F78[0]); i++) {
+    for (int i = 0; i < sizeof(sSendSchedule) / sizeof(sSendSchedule[0]); i++) {
         char name[256];
         sprintf(name, "%d\0", i);
-        schedule->AddInt(name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
+        schedule->AddInt(name, &sSendSchedule[i], 0, 255, 1, 0, 0);
     }
 
     SetConfig::instance_->mEventUI.mShowTutorial = 0;
@@ -670,7 +670,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     ManagerMP::Instance()->GetNetThread()->Create((OSThreadFunc)atn::net::Manager::ThreadMain, 17);
     ErrorManager::GetInstance()->mUnk0C = 1;
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0[0] = 1;
+        atn::WiiPad::instance_->mRequireFreestyle[0] = 1;
     }
     mFadeColor = atn::FadeColor::fn_8006A250(this, 15, 0xFF000000, 0);
     mFadeColor->mDeleteAtEnd = 1;
@@ -679,15 +679,15 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
 }
 
 // The characters in the order of the menu.
-static const int lbl_80759B78[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
+static const int sCharaMenuOrder[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
 
 // The choices for the computer players and their numbers. Three tables are one entry longer than what is used of them.
-static const int lbl_80759BD4[] = {0, 6, 1, 2, 3, 5, 4, 8, 7, 10, 9, 11, 13, 19, 20, 14, 15, 23, 17, 18, 22};
-static const int lbl_80759C28[16] = {0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 17, 18, 22, 23, 19};
-static const int lbl_80759C68[] = {3, 4, 5, 6, 15, 20};
-static const int lbl_80759C80[] = {0, 6, 1, 2, 3, 5, 4, 21};
-static const int lbl_80759CA0[4] = {0, 1, 2};
-static const int lbl_80759CB0[] = {3, 4, 5, 6};
+static const int sVersusCharas[] = {0, 6, 1, 2, 3, 5, 4, 8, 7, 10, 9, 11, 13, 19, 20, 14, 15, 23, 17, 18, 22};
+static const int sVersusWarriors[16] = {0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 17, 18, 22, 23, 19};
+static const int sVersusWizards[] = {3, 4, 5, 6, 15, 20};
+static const int sRaidCharas[] = {0, 6, 1, 2, 3, 5, 4, 21};
+static const int sRaidWarriors[4] = {0, 1, 2};
+static const int sRaidWizards[] = {3, 4, 5, 6};
 
 Manager2::~Manager2() {
     atn::AudioDevice::Order()->ReleaseBankAll();
@@ -704,10 +704,10 @@ Manager2::~Manager2() {
     Ranking::Delete();
     ManagerMP::Instance()->Shutdown();
     ManagerMP::Delete();
-    lbl_8087F62C = 0;
-    lbl_8087F628 = 0;
+    gPacketPack = 0;
+    gNetManager = 0;
     EventHookList::GetInstance()->Clear();
-    lbl_8087F610 = 0;
+    gManager2 = 0;
     if (mUnk9974 != 0) {
         mUnk9974 = 0;
     }
@@ -716,7 +716,7 @@ Manager2::~Manager2() {
     }
     ErrorManager::GetInstance()->mUnk0C = 0;
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0[0] = 0;
+        atn::WiiPad::instance_->mRequireFreestyle[0] = 0;
     }
     if (HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->mIsEnabled == 0) {
         HomeButtonMenu::instance_->mIsEnabled = 1;
@@ -727,9 +727,9 @@ bool Manager2::Query() {
     mFadeColor->mStart = 99999;
     if (!atn::SE::IsLoadingBank(0) && !mMenuEfp.IsLoading() && IsChildTaskAllQueried()) {
         atn::eff::nbEffGroup(this, 0);
-        lbl_8087F59C->SetTaskPause(0);
-        lbl_8087F59C->SetUnk299C2(0);
-        lbl_8087F588->SetTaskPause(0);
+        gD2AMpMenu->SetTaskPause(0);
+        gD2AMpMenu->SetUnk299C2(0);
+        gD2ACommonDialog->SetTaskPause(0);
         mFadeColor->mStart = 0;
         return true;
     }
@@ -854,7 +854,7 @@ struct ScoreData : atn::net::FuncMessagePayload {
 #pragma pack(pop)
 
 void Manager2::LoopExecute() {
-    if (mState == STATE_PLAY && !GetUnk50C()) {
+    if (mState == STATE_PLAY && !GetPlayStep()) {
         for (int i = 0; i < GetPlayerNum(); i++) {
             PlayerInfo* player = GetPlayer(i);
             if (player != 0 && player->mValid == 1 && player->mChara != 0) {
@@ -892,7 +892,7 @@ void Manager2::LoopExecute() {
     } else {
         mUnk9978[0] = 0;
     }
-    if ((ManagerMP::Instance()->GetUnkC8() == 3 || Ranking::GetInstance()->GetState() == 2) && mState.GetState() != -1 &&
+    if ((ManagerMP::Instance()->GetConnectionState() == 3 || Ranking::GetInstance()->GetState() == 2) && mState.GetState() != -1 &&
         mState.GetState() != STATE_ERROR && mState.GetState() != -2 && mState.GetState() != -3) {
         SetError(-2, 22);
     }
@@ -953,10 +953,10 @@ void Manager2::LoopExecute() {
         }
         mState = -1;
         int layout = 1;
-        if (ManagerMP::Instance()->GetUnkBECC() == 3) {
+        if (ManagerMP::Instance()->GetLastErrorType() == 3) {
             layout = 3;
         }
-        ManagerMP::Instance()->ClearUnkBE80();
+        ManagerMP::Instance()->ClearErrors();
         ManagerMP::Instance()->ClearError();
         fn_804DBD0C(layout);
         if (lost || (mErrorNextState == 22 && mErrorTextNo != 161 && mErrorTextNo != 162)) {
@@ -981,7 +981,7 @@ void Manager2::LoopExecute() {
             } else {
                 mState = -3;
             }
-            SetUnk50C(0);
+            SetPlayStep(0);
         }
         break;
     }
@@ -1053,10 +1053,10 @@ void Manager2::LoopExecute() {
         Text::SetTask(this);
         mBackgroundMap = MapTask::SetTask(this, "titlle_white.map");
         mBackgroundMap->SetTaskPause(1);
-        mWaveTableFile.LoadRequest(lbl_80887598);
-        mItemTableFile.LoadRequest(lbl_8088759C);
-        mVoiceTableFile.LoadRequest(lbl_808875A0);
-        mSettingFile.LoadRequest(lbl_80887594);
+        mWaveTableFile.LoadRequest(sWaveTablePath);
+        mItemTableFile.LoadRequest(sItemTablePath);
+        mVoiceTableFile.LoadRequest(sVoiceTablePath);
+        mSettingFile.LoadRequest(sSettingPath);
         mCallbacks.mWithoutFriends = 0;
         // Both buttons of the controller or Z of the keyboard: without the friends.
         if ((fn_804D0140(atn::CubePad::KEY_6) && fn_804D0140(atn::CubePad::KEY_5)) || fn_804D00DC('Z')) {
@@ -1083,7 +1083,7 @@ void Manager2::LoopExecute() {
         if (ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) {
             mState = 5;
             SetUnk99BC(0);
-            SetUnk50C(0);
+            SetPlayStep(0);
             atn::net::UserData* list = ManagerMP::Instance()->GetUserData();
             const atn::net::UserSetting* setting = list->GetSetting();
             list->SetExp(setting->mExp);
@@ -1177,17 +1177,17 @@ void Manager2::LoopExecute() {
         bool joined = false;
         if (ManagerMP::Instance()->fn_804D616C()) {
             joined = true;
-        } else if (ManagerMP::Instance()->IsOnline() == 1 && ManagerMP::Instance()->GetMyId() == 0) {
+        } else if (ManagerMP::Instance()->IsGameServer() == 1 && ManagerMP::Instance()->GetMyId() == 0) {
             joined = true;
             ManagerMP::Instance()->GetNetThread()->CancelCommand();
         }
         bool leave = false;
         bool friends = false;
         if (joined == true) {
-            mPlayers.resize(ManagerMP::Instance()->GetUnk264());
+            mPlayers.resize(ManagerMP::Instance()->GetPlayerMax());
             InitSlots();
             fn_804FB66C();
-            SetUnk5B0(0);
+            SetUseHealer(0);
             leave = true;
             unsigned char id = ManagerMP::Instance()->GetMyId();
             if (id >= mPlayers.size()) {
@@ -1200,9 +1200,9 @@ void Manager2::LoopExecute() {
                 mState = STATE_LOBBY;
                 MP::Manager2::Instance()->mUnk9978[1] = PLAYER_ID_NONE;
                 mPlayedMode = 0;
-                if (ManagerMP::Instance()->GetUnk25C() == 1) {
+                if (ManagerMP::Instance()->GetConnectType() == 1) {
                     fn_804DC35C();
-                    if (ManagerMP::Instance()->IsOnline() == 1) {
+                    if (ManagerMP::Instance()->IsGameServer() == 1) {
                         ManagerMP::Instance()->SendPlayerInfo();
                     }
                     D2AMpMenu::GetInstance()->SetState(13);
@@ -1214,8 +1214,8 @@ void Manager2::LoopExecute() {
         } else if (--mJoinWait <= 0) {
             if ((ManagerMP::Instance()->GetNetThread()->GetCommand() == 8 ||
                  ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) &&
-                atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_5) && !ManagerMP::Instance()->GetUnkC0()) {
-                if (ManagerMP::Instance()->GetUnk25C() == 1) {
+                atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_5) && !ManagerMP::Instance()->GetIsProcessing()) {
+                if (ManagerMP::Instance()->GetConnectType() == 1) {
                     MP::Manager2::Instance()->SendStatus(0);
                 }
                 ManagerMP::Instance()->GetNetThread()->CancelCommand();
@@ -1231,7 +1231,7 @@ void Manager2::LoopExecute() {
                 leave = true;
             }
         }
-        if (leave && ManagerMP::Instance()->GetUnk25C() == 1) {
+        if (leave && ManagerMP::Instance()->GetConnectType() == 1) {
             if (friends) {
                 D2AMpMenuFriendRoom::GetInstance()->SetState(1);
             } else {
@@ -1246,9 +1246,9 @@ void Manager2::LoopExecute() {
             if (mPrevMode != mMode540) {
                 fn_804DC35C();
             }
-            if (ManagerMP::Instance()->GetUnk25C() == 1) {
+            if (ManagerMP::Instance()->GetConnectType() == 1) {
                 unsigned char hostId = ManagerMP::Instance()->GetHostId();
-                if (MP::Manager2::Instance()->mUnk9978[1] != PLAYER_ID_NONE && !ManagerMP::Instance()->IsOnline()) {
+                if (MP::Manager2::Instance()->mUnk9978[1] != PLAYER_ID_NONE && !ManagerMP::Instance()->IsGameServer()) {
                     if (hostId != mUnk9978[1] || ManagerMP::Instance()->IsHost(player->mId) == 1) {
                         SetError(160, 9);
                         break;
@@ -1256,7 +1256,7 @@ void Manager2::LoopExecute() {
                 }
                 mUnk9978[1] = hostId;
             }
-            if (mFrame % mLobbyUpdateTimer == 1 || ManagerMP::Instance()->GetUnkC8() == 13) {
+            if (mFrame % mLobbyUpdateTimer == 1 || ManagerMP::Instance()->GetConnectionState() == 13) {
                 if (player != 0) {
                     if (ManagerMP::Instance()->IsHost(player->mId) == 1) {
                         fn_804D8250(player, 2);
@@ -1272,7 +1272,7 @@ void Manager2::LoopExecute() {
                     }
                 }
             }
-            if (ManagerMP::Instance()->GetUnkC8() == 13) {
+            if (ManagerMP::Instance()->GetConnectionState() == 13) {
                 if (D2AMpMenuLobby::GetInstance() != 0) {
                     if (D2AMpMenuLobby::GetInstance()->fn_804D62E8()) {
                         mState = 14;
@@ -1295,7 +1295,7 @@ void Manager2::LoopExecute() {
                         mLobbyTimerWait = 0;
                         fn_804FC0D8(0);
                     }
-                    if (ManagerMP::Instance()->IsOnline() == 1) {
+                    if (ManagerMP::Instance()->IsGameServer() == 1) {
                         SendStatus(1);
                     }
                 }
@@ -1313,9 +1313,9 @@ void Manager2::LoopExecute() {
             } else {
                 mLobbyLocked = 0;
             }
-            if (ManagerMP::Instance()->IsHost(player->mId) == 1 && ManagerMP::Instance()->GetUnk25C() == 1) {
+            if (ManagerMP::Instance()->IsHost(player->mId) == 1 && ManagerMP::Instance()->GetConnectType() == 1) {
                 int screen = D2AMpMenuLobby::GetInstance() != 0 ? D2AMpMenuLobby::GetInstance()->GetState() : 0;
-                if (screen != 8 && screen != 9 && ManagerMP::Instance()->IsOnline() == 1) {
+                if (screen != 8 && screen != 9 && ManagerMP::Instance()->IsGameServer() == 1) {
                     fn_804DC378(mLobbyLocked == 1 ? 5 : 1);
                 }
             }
@@ -1409,7 +1409,7 @@ void Manager2::LoopExecute() {
         if (mStepDone[2] == 1) {
             unsigned char id = ManagerMP::Instance()->GetMyId();
             if (ManagerMP::Instance()->IsHost(id)) {
-                SetUnk99B8(300);
+                SetTimeoutTime(300);
                 fn_804E67A0();
             }
             mState = 13;
@@ -1431,7 +1431,7 @@ void Manager2::LoopExecute() {
                 atn::EffectManager::GetInstance()->GroupClear(this, 0, 0);
                 atn::EffectManager::GetInstance()->DeleteTask();
             }
-        } else if (IsUnk99B8Over() == 1) {
+        } else if (IsTimeoutOver() == 1) {
             SetError(158, 9);
         }
         break;
@@ -1446,7 +1446,7 @@ void Manager2::LoopExecute() {
             if (mState.GetState() != STATE_ERROR) {
                 mState = 19;
                 D2AMpMenu::GetInstance()->SetState(21);
-                SetUnk99B8(1800);
+                SetTimeoutTime(1800);
             }
         }
         if (player->mSetting.mChara == -1) {
@@ -1507,7 +1507,7 @@ void Manager2::LoopExecute() {
             mState = 26;
             atn::net::PacketHeader packet(0x1010);
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1010, 0, 1);
-        } else if (IsUnk99B8Over() == 1) {
+        } else if (IsTimeoutOver() == 1) {
             SetError(158, 9);
         } else if (mGameTask != 0 && mGameTask->IsQueriedTask()) {
             mGameTask->DelayFade();
@@ -1518,7 +1518,7 @@ void Manager2::LoopExecute() {
         D2AMpMenu::GetInstance()->SetState(15);
         RemoveLeftPlayers();
         fn_804E651C();
-        if (IsUnk99B8Over() == 1) {
+        if (IsTimeoutOver() == 1) {
             SetError(158, 9);
         } else if (IsAllPlayersLoaded()) {
             PlayerInfo* player = GetMyPlayerInfo();
@@ -1526,14 +1526,14 @@ void Manager2::LoopExecute() {
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(ManagerMP::Instance()->GetHostId(), 0x1044, 0, 1);
                 ManagerMP::Instance()->GetPacketPack()->Flush(ManagerMP::Instance()->GetHostId(), 1);
             }
-            SetUnk99B8(900);
+            SetTimeoutTime(900);
             mState = 27;
         }
         break;
     case 27: {
         atn::Loader::Order()->SetNowLoading(0);
         RemoveLeftPlayers();
-        if (IsUnk99B8Over() == 1) {
+        if (IsTimeoutOver() == 1) {
             SetError(158, 9);
             break;
         }
@@ -1717,7 +1717,7 @@ void Manager2::LoopExecute() {
                 mClockSynced = 1;
             }
         }
-        switch (GetUnk50C()) {
+        switch (GetPlayStep()) {
         case 0:
             if (mGameTask != 0) {
                 mGameTask->SetLocalFlag(255, GetPlayTime() * 30);
@@ -1739,9 +1739,9 @@ void Manager2::LoopExecute() {
                 fn_804EA8BC(0);
                 fn_804D00B8(251, 3);
                 mCountdown = 900;
-                SetUnk99B8(300);
-            } else if (IsUnk99B8Over() == 1) {
-                SetUnk50C(3);
+                SetTimeoutTime(300);
+            } else if (IsTimeoutOver() == 1) {
+                SetPlayStep(3);
             } else {
                 int ready = 0;
                 int num = 0;
@@ -1758,14 +1758,14 @@ void Manager2::LoopExecute() {
                         ManagerMP::Instance()->GetPacketPack()->AddMessage(ManagerMP::Instance()->GetHostId(), 0x1042, 0, 1);
                         ManagerMP::Instance()->GetPacketPack()->Flush(ManagerMP::Instance()->GetHostId(), 1);
                     }
-                    SetUnk50C(2);
-                    SetUnk99B8(300);
+                    SetPlayStep(2);
+                    SetTimeoutTime(300);
                 }
             }
             break;
         case 2:
-            if (IsUnk99B8Over() == 1) {
-                SetUnk50C(3);
+            if (IsTimeoutOver() == 1) {
+                SetPlayStep(3);
             } else if (ManagerMP::Instance()->IsHost(player->mId) == 1) {
                 int ready = 0;
                 int num = 0;
@@ -1791,7 +1791,7 @@ void Manager2::LoopExecute() {
                     data->mResult = mResult.mUnk00;
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1043, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
-                    SetUnk50C(3);
+                    SetPlayStep(3);
                 }
             }
             break;
@@ -1801,12 +1801,12 @@ void Manager2::LoopExecute() {
             mResultPrepared = 0;
             if (mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM) {
                 mUnk997C = 1;
-                SetUnk50C(4);
+                SetPlayStep(4);
                 D2AMpMenuResult::GetInstance()->SetUnk104(1);
                 mCountdown = 900;
             } else if (mMode540 == GAME_MODE_RAID) {
                 mUnk997C = 1;
-                SetUnk50C(4);
+                SetPlayStep(4);
                 D2AMpMenuResult::GetInstance()->SetUnk104(1);
                 mCountdown = 450;
                 D2AMpMenuCockpit::GetInstance()->SetState(3);
@@ -1815,10 +1815,10 @@ void Manager2::LoopExecute() {
             if (D2AMpMenuMessageList::GetInstance() != 0 && !D2AMpMenuMessageList::GetInstance()->IsEnd()) {
                 D2AMpMenuMessageList::GetInstance()->SetState(3);
             }
-            SetUnk99B8(150);
+            SetTimeoutTime(150);
             break;
         case 4:
-            if (IsUnk99B8Over() == 1) {
+            if (IsTimeoutOver() == 1) {
                 if (mResultPrepared == 0) {
                     mResultPrepared = 1;
                     if (mUnk997C == 1) {
@@ -1839,7 +1839,7 @@ void Manager2::LoopExecute() {
                     D2AMpMenuResult::GetInstance()->Start();
                     D2AMpMenuResult::GetInstance()->ClearRaidText(mCountdown / 30 + 1);
                 }
-                SetUnk50C(5);
+                SetPlayStep(5);
             }
             break;
         case 5:
@@ -1868,12 +1868,12 @@ void Manager2::LoopExecute() {
                              atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4))) {
                             MatchResult* result = GetResult();
                             if (result->mIsRankUp != 0) {
-                                SetUnk50C(6);
+                                SetPlayStep(6);
                                 fn_804D9BF8(result->mTotalExp, result->mUnk968C, result->mUnk9690);
                                 D2AMpMenuResult::GetInstance()->SetState(8);
                                 D2AMpMenuResult::GetInstance()->SetNewTitle(result->mTotalExp, -1, 0);
                             } else {
-                                SetUnk50C(7);
+                                SetPlayStep(7);
                                 GiveResultItem();
                                 D2AMpMenuResult::GetInstance()->SetState(9);
                             }
@@ -1885,7 +1885,7 @@ void Manager2::LoopExecute() {
             break;
         case 6:
             if (D2AMpMenuResult::GetInstance()->fn_804D65CC() == 1) {
-                SetUnk50C(7);
+                SetPlayStep(7);
                 GiveResultItem();
                 D2AMpMenuResult::GetInstance()->SetState(9);
             }
@@ -1898,7 +1898,7 @@ void Manager2::LoopExecute() {
                 } else if (screen == 12) {
                     mState = 31;
                     mReturnToLobby = 1;
-                    SetUnk50C(0);
+                    SetPlayStep(0);
                     if (D2AMpMenuResult::GetInstance() != 0) {
                         D2AMpMenuResult::GetInstance()->DeleteTask();
                     }
@@ -1950,7 +1950,7 @@ void Manager2::LoopExecute() {
                 nextState = STATE_MENU;
             } else {
                 nextState = STATE_LOBBY;
-                SetUnk50C(0);
+                SetPlayStep(0);
                 fn_804DC35C();
                 D2AMpMenu::GetInstance()->fn_804D6018();
                 D2AMpMenu::GetInstance()->fn_804D60F0(15);
@@ -1973,7 +1973,7 @@ void Manager2::LoopExecute() {
                         mPlayers[i].Clear();
                     }
                     mPlayers[i].mUnk0D0_00000C00 = 2;
-                    if (GetMode() == GAME_MODE_TEAM && !ManagerMP::Instance()->GetUnk25C()) {
+                    if (GetMode() == GAME_MODE_TEAM && !ManagerMP::Instance()->GetConnectType()) {
                         mPlayers[i].mTeam = 0;
                     }
                 }
@@ -2071,13 +2071,13 @@ void Manager2::LoopExecute() {
             (mState.GetState() >= 35 && mState.GetState() <= 42)) {
             GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 30, 1, 0);
         } else if (mState.GetState() == STATE_PLAY && GetMode() != GAME_MODE_RAID) {
-            if (!GetUnk50C()) {
+            if (!GetPlayStep()) {
                 if (mIsLastMinuteBgm == 0) {
                     GameBgm::GetInstance()->ChangeBgm(102, 0.7f, 30, 1, 0);
                 } else {
                     GameBgm::GetInstance()->ChangeBgm(2232, 1.0f, 30, 1, 0);
                 }
-            } else if (GetUnk50C() == 5) {
+            } else if (GetPlayStep() == 5) {
                 if (mResult.mOutcome == 0 || mResult.mOutcome == 3) {
                     GameBgm::GetInstance()->ChangeBgm(2251, 0.8f, 30, 1, 0);
                 } else if (mResult.mOutcome == 1 || mResult.mOutcome == 4) {
@@ -2118,13 +2118,13 @@ void Manager2::fn_804D8250(PlayerInfo* player, int type) {
     switch (type) {
     case 0:
         for (int i = 0; i < sizeof(mLobbySequences) / sizeof(mLobbySequences[0]); i++) {
-            lbl_8087F610->SetLobbySequence(i, -1);
+            gManager2->SetLobbySequence(i, -1);
         }
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
                 mLobbySequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(mPlayers[i].mId, 0x1040, data, 1);
-                lbl_8087F610->AddPending(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
+                gManager2->AddPending(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
             }
         }
         break;
@@ -2177,9 +2177,9 @@ inline void SendWeapon(GameSaveData* save, PlayerInfo* player, int chara, int sl
 }
 
 void Manager2::fn_804D8914() {
-    PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
-    if (lbl_8087F610->mSaveLoad != 0) {
-        GameSaveData* save = lbl_8087F610->mSaveLoad->mUnk48;
+    PlayerInfo* player = gManager2->GetMyPlayerInfo();
+    if (gManager2->mSaveLoad != 0) {
+        GameSaveData* save = gManager2->mSaveLoad->mUnk48;
         if (save != 0) {
             int chara = 700000 + player->mSetting.mChara;
             atn::net::Packet<EquipData> equip(0x1009);
@@ -2200,7 +2200,7 @@ void Manager2::fn_804D8914() {
         if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
             mLoadSequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
             ManagerMP::Instance()->GetPacketPack()->AddMessage(mPlayers[i].mId, 0x1041, data, 1);
-            lbl_8087F610->AddPending(mPlayers[i].mId, 300, mLoadSequences[mPlayers[i].mId]);
+            gManager2->AddPending(mPlayers[i].mId, 300, mLoadSequences[mPlayers[i].mId]);
         }
     }
     ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
@@ -2242,8 +2242,8 @@ void Manager2::fn_804D97F4() {
     if (IsHost() == 1) {
         mTimeout = 300;
     } else {
-        ManagerMP::Instance()->GetPacketPack()->AddMessage(lbl_8087F628->GetHostId(), 0x1042, 0, 1);
-        ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
+        ManagerMP::Instance()->GetPacketPack()->AddMessage(gNetManager->GetHostId(), 0x1042, 0, 1);
+        ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
     }
 }
 
@@ -2297,7 +2297,7 @@ unsigned int Manager2::fn_804D9C18(PlayerInfo* player, int) {
                     bool answered = false;
                     if (state == PendingMessage::ANSWERED) {
                         answered = true;
-                    } else if (lbl_8087F628->GetMemberNum() <= 1) {
+                    } else if (gNetManager->GetMemberNum() <= 1) {
                         answered = true;
                     }
                     if (answered == true) {
@@ -2318,15 +2318,15 @@ bool Manager2::fn_804DA2D4(int a) {
             return 1;
         }
     }
-    if (lbl_8087F5C4 != 0) {
-        lbl_8087F5C4->SetMapTime(mCountdown);
+    if (gD2AMpMenuLobby != 0) {
+        gD2AMpMenuLobby->SetMapTime(mCountdown);
     }
     return mCountdown == 0;
 }
 
 void Manager2::fn_804DA350() {
     if (mMode540 != GAME_MODE_RAID) {
-        atn::SE::Play(lbl_808875AC, 1.0f, 0, -1);
+        atn::SE::Play(sStartSe, 1.0f, 0, -1);
     }
 }
 
@@ -2346,14 +2346,14 @@ void Manager2::fn_804DA3F8() {
 }
 
 void Manager2::SkipNotices() {
-    if (lbl_8087F5A8 != 0) {
-        lbl_8087F5A8->SkipNotices();
+    if (gD2AMpMenuCockpit != 0) {
+        gD2AMpMenuCockpit->SkipNotices();
     }
 }
 
 void Manager2::ShowNotice(int no) {
-    if (lbl_8087F5A8 != 0) {
-        lbl_8087F5A8->ShowNotice(no);
+    if (gD2AMpMenuCockpit != 0) {
+        gD2AMpMenuCockpit->ShowNotice(no);
     }
 }
 
@@ -2434,7 +2434,7 @@ void Manager2::AddScore(CharaTask* chara, int score) {
         if (mMode540 != GAME_MODE_RAID && player == GetMyPlayerInfo()) {
             const PlayerScore& now = player->mScore;
             if (old.mScore != now.mScore) {
-                PopupTask* popup = lbl_8087F8A8;
+                PopupTask* popup = gPopupTask;
                 if (popup != 0) {
                     popup->AddPopup(8, L"", player->mChara->GetPopupDefaultPos(), now.mScore - old.mScore, 0, 1, 0, 0,
                                     0, 1, -1,
@@ -2464,7 +2464,7 @@ int Manager2::fn_804DB478() {
     ManagerMP::Instance()->SetKey(0, list->GetKeyName(0), mMode540, 0);
     ManagerMP::Instance()->SetKey(1, list->GetKeyName(1), mMatchGroup, 0);
     ManagerMP::Instance()->SetKey(2, list->GetKeyName(2), mPlayerLevel, 1);
-    ManagerMP::Instance()->SetKey(3, list->GetKeyName(3), list->GetUnk1E8(), 1);
+    ManagerMP::Instance()->SetKey(3, list->GetKeyName(3), list->GetPenalty(), 1);
     int result = ManagerMP::Instance()->fn_80509B24(0);
     SetState(STATE_WAIT_JOIN);
     return result;
@@ -2482,22 +2482,22 @@ int Manager2::fn_804DBD0C(int a) {
         }
     }
     if (a == 3) {
-        return lbl_8087F628->CloseConnection();
+        return gNetManager->CloseConnection();
     }
     if (!a || a == 1) {
-        return lbl_8087F628->LeaveSession();
+        return gNetManager->LeaveSession();
     }
     return 1;
 }
 
-static const char* lbl_80791190[] = {"0", "1", "2", "3", "4", "5"};
-static const char* lbl_807911A8[] = {"0", "1", "2"};
+static const char* sStatusTexts[] = {"0", "1", "2", "3", "4", "5"};
+static const char* sMatchModeTexts[] = {"0", "1", "2"};
 
 static const char* GetStatusText(int status) {
-    if (status < 0 || status >= sizeof(lbl_80791190) / sizeof(lbl_80791190[0])) {
+    if (status < 0 || status >= sizeof(sStatusTexts) / sizeof(sStatusTexts[0])) {
         return 0;
     }
-    return lbl_80791190[status];
+    return sStatusTexts[status];
 }
 
 const char* GetMatchModeText(int mode) {
@@ -2507,7 +2507,7 @@ const char* GetMatchModeText(int mode) {
     if (mode < 0) {
         return "9";
     }
-    return lbl_807911A8[mode];
+    return sMatchModeTexts[mode];
 }
 
 // Splits the status text of a friend.
@@ -2535,7 +2535,7 @@ int Manager2::SplitFields(char* text, char** fields) {
 }
 
 int Manager2::GetFriendFields(int no, char* text, char** fields, int* state) {
-    atn::net::UserData list = *lbl_8087F628->GetUserData();
+    atn::net::UserData list = *gNetManager->GetUserData();
     if (list.GetFriendStatus(no, text, state)) {
         return SplitFields(text, fields);
     }
@@ -2552,7 +2552,7 @@ inline const char* Manager2::GetModeText() {
     case GAME_MODE_RAID:
         break;
     }
-    if (lbl_8087F628->GetUnk25C() != 1) {
+    if (gNetManager->GetConnectType() != 1) {
         mode = -1;
     }
     return GetMatchModeText(mode);
@@ -2574,28 +2574,28 @@ int Manager2::fn_804DC118(int no) {
     if (strcmp(mode, "9") == 0 || strcmp(own, "9") == 0) {
         return -1;
     }
-    if (strcmp(mode, lbl_807911A8[GAME_MODE_RAID]) == 0) {
+    if (strcmp(mode, sMatchModeTexts[GAME_MODE_RAID]) == 0) {
         if (strcmp(mode, own) != 0) {
             return -1;
         }
-    } else if (strcmp(mode, lbl_807911A8[GAME_MODE_PLAYER]) == 0 || strcmp(mode, lbl_807911A8[GAME_MODE_TEAM]) == 0) {
-        if (strcmp(own, lbl_807911A8[GAME_MODE_PLAYER]) != 0 && strcmp(own, lbl_807911A8[GAME_MODE_TEAM]) != 0) {
+    } else if (strcmp(mode, sMatchModeTexts[GAME_MODE_PLAYER]) == 0 || strcmp(mode, sMatchModeTexts[GAME_MODE_TEAM]) == 0) {
+        if (strcmp(own, sMatchModeTexts[GAME_MODE_PLAYER]) != 0 && strcmp(own, sMatchModeTexts[GAME_MODE_TEAM]) != 0) {
             return -1;
         }
     }
-    if (strcmp(fields[FIELD_STATUS], lbl_80791190[1]) == 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[1]) == 0) {
         return 1;
     }
-    if (strcmp(fields[FIELD_STATUS], lbl_80791190[2]) == 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[2]) == 0) {
         return 2;
     }
-    if (strcmp(fields[FIELD_STATUS], lbl_80791190[3]) == 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[3]) == 0) {
         return 3;
     }
-    if (strcmp(fields[FIELD_STATUS], lbl_80791190[4]) == 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[4]) == 0) {
         return 4;
     }
-    if (strcmp(fields[FIELD_STATUS], lbl_80791190[5]) != 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[5]) != 0) {
         return -1;
     }
     return 5;
@@ -2603,14 +2603,14 @@ int Manager2::fn_804DC118(int no) {
 
 int Manager2::fn_804DC35C() {
     int status = 2;
-    if (lbl_8087F628->IsOnline() == 1) {
+    if (gNetManager->IsGameServer() == 1) {
         status = 1;
     }
     return SendStatus(status);
 }
 
 int Manager2::fn_804DC378(int status) {
-    if (!lbl_8087F628->IsOnline()) {
+    if (!gNetManager->IsGameServer()) {
         return 0;
     }
     char text[256];
@@ -2620,11 +2620,11 @@ int Manager2::fn_804DC378(int status) {
         return 0;
     }
     if (status == 1) {
-        if (strcmp(fields[FIELD_STATUS], lbl_80791190[1]) != 0) {
+        if (strcmp(fields[FIELD_STATUS], sStatusTexts[1]) != 0) {
             SendStatus(1);
         }
     } else if (status == 5) {
-        if (strcmp(fields[FIELD_STATUS], lbl_80791190[5]) != 0) {
+        if (strcmp(fields[FIELD_STATUS], sStatusTexts[5]) != 0) {
             SendStatus(5);
         }
     }
@@ -2638,14 +2638,14 @@ int Manager2::SendStatus(int status) {
     }
     const char* statusText = GetStatusText(status);
     const char* modeText = GetModeText();
-    atn::net::UserData* list = lbl_8087F628->GetUserData();
+    atn::net::UserData* list = gNetManager->GetUserData();
     char name[17];
     char num[8];
     char max[8];
     char key[32];
     char text[256];
     atn::Font::instance_->ConvertSjis(name, list->mName, sizeof(name));
-    int memberNum = lbl_8087F628->GetMemberNum();
+    int memberNum = gNetManager->GetMemberNum();
     fn_800DC97C(memberNum, num, 10);
     fn_800DC97C(6, max, 10);
     atn::Font::instance_->ConvertSjis(key, list->GetFriendKeyText().c_str(),
@@ -2659,7 +2659,7 @@ bool Manager2::fn_804DC688() {
     if (mState.mState == -1) {
         return 0;
     }
-    atn::net::UserData* list = lbl_8087F628->GetUserData();
+    atn::net::UserData* list = gNetManager->GetUserData();
     char name[17];
     char key[32];
     char text[256];
@@ -2671,7 +2671,7 @@ bool Manager2::fn_804DC688() {
     atn::Font::instance_->ConvertSjis(key, list->GetFriendKeyText().c_str(),
                                       list->GetFriendKeyText().size() * sizeof(wchar_t));
     const char* mode = "9";
-    sprintf(text, "%s,%s,%s,%s,%s,%s", lbl_80791190[0], mode, name, "", "", key);
+    sprintf(text, "%s,%s,%s,%s,%s,%s", sStatusTexts[0], mode, name, "", "", key);
     return DWC_SetOwnStatusString(text) != 0;
 }
 
@@ -2700,7 +2700,7 @@ inline bool Manager2::CheckFriendKey(int no) {
     if (!GetFriendFields(no, text, fields, 0) || fields[FIELD_KEY] == 0) {
         return false;
     }
-    u64 friendKey = lbl_8087F628->GetUserData()->GetFriendKey(no);
+    u64 friendKey = gNetManager->GetUserData()->GetFriendKey(no);
     char key[24];
     atn::Font::instance_->ConvertSjis(key, atn::net::UserData::MakeFriendKeyText(friendKey).c_str(),
                 atn::net::UserData::MakeFriendKeyText(friendKey).size() * sizeof(wchar_t));
@@ -2709,7 +2709,7 @@ inline bool Manager2::CheckFriendKey(int no) {
 
 // Takes over the names that the friends have now.
 void Manager2::fn_804DC85C() {
-    atn::net::UserData* list = lbl_8087F628->GetUserData();
+    atn::net::UserData* list = gNetManager->GetUserData();
     bool changed = false;
     for (int i = list->GetFirstFriend(0); i != -1; i = list->GetNextFriend(0)) {
         if (CheckFriendKey(i) == true) {
@@ -2727,7 +2727,7 @@ void Manager2::fn_804DC85C() {
         }
     }
     if (changed) {
-        lbl_8087F628->GetUserData()->UpdateCheckSum();
+        gNetManager->GetUserData()->UpdateCheckSum();
         SaveUserList(list, FRIEND_LIST_SAVE_SIZE);
     }
 }
@@ -2744,8 +2744,8 @@ inline int GetRandom(int num) {
 // Number of players of each team.
 inline void CountTeams(int* counts) {
     memset(counts, 0, 3 * sizeof(int));
-    for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
+        PlayerInfo* player = gManager2->GetPlayer(i);
         if (player->mValid == 1) {
             counts[player->mTeam]++;
         }
@@ -2754,7 +2754,7 @@ inline void CountTeams(int* counts) {
 
 // Adds the computer players and sends them to the others.
 void Manager2::AddComPlayers() {
-    int consoleNum = lbl_8087F628->GetMemberNum();
+    int consoleNum = gNetManager->GetMemberNum();
     int num;
     switch (mMode540) {
     case GAME_MODE_RAID:
@@ -2801,7 +2801,7 @@ void Manager2::AddComPlayers() {
                     team = 1;
                     mSlotTeams[i] = 2;
                 }
-                if (lbl_8087F628->GetUnkC215() == 1 && lbl_8087F628->GetUnkC218() == 1) {
+                if (gNetManager->GetIsLan() == 1 && gNetManager->GetLanPlayerNum() == 1) {
                     team = FindPlayerById(0)->mTeam;
                 }
             } else {
@@ -2810,7 +2810,7 @@ void Manager2::AddComPlayers() {
             }
             bool found = false;
             for (int j = 0; j < consoleNum; j++) {
-                unsigned int id = lbl_8087F628->GetMemberId(j);
+                unsigned int id = gNetManager->GetMemberId(j);
                 PlayerInfo* player = FindPlayerById(id);
                 if (player != 0 && player->mTeam == team) {
                     bool used = false;
@@ -2886,7 +2886,7 @@ PlayerInfo* Manager2::FindPlayerById(unsigned int id) {
 int Manager2::fn_804DD1AC(int id) {
     PlayerInfo* player = FindPlayerById(id & 0xF);
     if (mMode540 == GAME_MODE_TEAM) {
-        if (lbl_8087F628->GetUnkC215() == 1 && lbl_8087F628->GetUnkC218() == 1) {
+        if (gNetManager->GetIsLan() == 1 && gNetManager->GetLanPlayerNum() == 1) {
             for (int i = 0; i < 8; i++) {
                 if (id == mSlotIds[i]) {
                     return mSlotTeams[i];
@@ -2912,11 +2912,11 @@ void Manager2::fn_804DD298(int, int* chara) {
     const int* table;
     int num;
     if (mMode540 == GAME_MODE_RAID) {
-        table = lbl_80759C80;
+        table = sRaidCharas;
         num = 7;
     } else {
-        table = lbl_80759BD4;
-        num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
+        table = sVersusCharas;
+        num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
     }
     bool found = false;
     bool done = false;
@@ -2944,11 +2944,11 @@ void Manager2::fn_804DD340(int, int* chara) {
     int num;
     const int* table;
     if (mMode540 == GAME_MODE_RAID) {
-        table = lbl_80759C80;
+        table = sRaidCharas;
         num = 7;
     } else {
-        table = lbl_80759BD4;
-        num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
+        table = sVersusCharas;
+        num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
     }
     bool found = false;
     bool done = false;
@@ -2975,8 +2975,8 @@ void Manager2::fn_804DD340(int, int* chara) {
 // Removed by the linker. Reconstructed from the table 0x80759B78, which nothing else uses; the name and body are not
 // proven.
 int GetCharaMenuIndex(int chara) {
-    for (int i = 0; i < (int)(sizeof(lbl_80759B78) / sizeof(lbl_80759B78[0])); i++) {
-        if (chara == lbl_80759B78[i]) {
+    for (int i = 0; i < (int)(sizeof(sCharaMenuOrder) / sizeof(sCharaMenuOrder[0])); i++) {
+        if (chara == sCharaMenuOrder[i]) {
             return i;
         }
     }
@@ -3006,14 +3006,14 @@ inline int GetRandomChara(const int* table, int num) {
     int counts[22];
     for (int i = 0; i < num; i++) {
         counts[i] = 0;
-        for (int j = 0; j < lbl_8087F610->GetPlayerNum(); j++) {
-            PlayerInfo* player = lbl_8087F610->GetPlayer(j);
+        for (int j = 0; j < gManager2->GetPlayerNum(); j++) {
+            PlayerInfo* player = gManager2->GetPlayer(j);
             if (player->mValid == 1 && player->mSetting.mChara == table[i]) {
                 counts[i]++;
             }
         }
         for (int j = 0; j < 8; j++) {
-            if (table[i] == lbl_8087F610->mSlotCharas[j]) {
+            if (table[i] == gManager2->mSlotCharas[j]) {
                 counts[i]++;
             }
         }
@@ -3063,31 +3063,31 @@ int Manager2::fn_804DD578(int id, int healer) {
         if (computer != 0) {
             if (mMode540 == GAME_MODE_RAID) {
                 if (mRule.mUnk5B4 & 4) {
-                    table = lbl_80759CA0;
+                    table = sRaidWarriors;
                     num = 3;
                 } else if (mRule.mUnk5B4 & 8) {
-                    table = lbl_80759CB0;
-                    num = sizeof(lbl_80759CB0) / sizeof(lbl_80759CB0[0]);
+                    table = sRaidWizards;
+                    num = sizeof(sRaidWizards) / sizeof(sRaidWizards[0]);
                 } else {
-                    table = lbl_80759C80;
+                    table = sRaidCharas;
                     num = 7;
                 }
             } else if (mRule.mUnk5B4 & 4) {
-                table = lbl_80759C28;
+                table = sVersusWarriors;
                 num = 15;
             } else if (mRule.mUnk5B4 & 8) {
-                table = lbl_80759C68;
-                num = sizeof(lbl_80759C68) / sizeof(lbl_80759C68[0]);
+                table = sVersusWizards;
+                num = sizeof(sVersusWizards) / sizeof(sVersusWizards[0]);
             } else {
-                table = lbl_80759BD4;
-                num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
+                table = sVersusCharas;
+                num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
             }
         } else if (mMode540 == GAME_MODE_RAID) {
-            table = lbl_80759C80;
+            table = sRaidCharas;
             num = 7;
         } else {
-            table = lbl_80759BD4;
-            num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
+            table = sVersusCharas;
+            num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
         }
         chara = GetRandomChara(table, num);
     } else if (mMode540 == GAME_MODE_RAID) {
@@ -3115,7 +3115,7 @@ int Manager2::SetPlayerTeam(PlayerInfo* player, int team) {
 // Puts the players into the teams, in a random order.
 void Manager2::ShuffleTeams() {
     atn::static_vector<int, 16> order;
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         order.push_back(i);
     }
     for (int i = 0; i < (int)order.size(); i++) {
@@ -3125,7 +3125,7 @@ void Manager2::ShuffleTeams() {
         order[other] = no;
     }
     for (int i = 0; i < (int)order.size(); i++) {
-        PlayerInfo* player = FindPlayerById(lbl_8087F628->GetMemberId(order[i]));
+        PlayerInfo* player = FindPlayerById(gNetManager->GetMemberId(order[i]));
         if (player != 0) {
             if (mMode540 == GAME_MODE_TEAM) {
                 int teamNum[3];
@@ -3155,7 +3155,7 @@ void Manager2::ShuffleTeams() {
 }
 
 void Manager2::fn_804DDD54() {
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
+    if (gNetManager->IsHost(gNetManager->GetMyId())) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1047, 0, 1);
         ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
     }
@@ -3177,8 +3177,8 @@ int Manager2::fn_804DDE38(int) {
 
 // Chooses the characters of the players that left it open.
 inline void Manager2::ChooseRandomCharas() {
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-        PlayerInfo* player = FindPlayerById(lbl_8087F628->GetMemberId(i));
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        PlayerInfo* player = FindPlayerById(gNetManager->GetMemberId(i));
         if (player != 0 && player->mValid == 1 && player->mSetting.mChara == -1) {
             fn_804DD578(player->mId, 0);
         }
@@ -3221,14 +3221,14 @@ int Manager2::fn_804DE2FC(int type) {
         if (!fn_804DE564(0, 0)) {
             return 0;
         }
-        lbl_8087F628->StartGame(0);
+        gNetManager->StartGame(0);
     }
     return 1;
 }
 
 // Whether all other players have answered, and how many.
 int Manager2::fn_804DE564(int* num, unsigned char* found) {
-    if (!lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
+    if (!gNetManager->IsHost(gNetManager->GetMyId())) {
         return 0;
     }
     PlayerInfo* own = GetMyPlayerInfo();
@@ -3238,9 +3238,9 @@ int Manager2::fn_804DE564(int* num, unsigned char* found) {
     bool any = false;
     bool result = true;
     int count = 0;
-    int consoleNum = lbl_8087F628->GetMemberNum();
+    int consoleNum = gNetManager->GetMemberNum();
     for (int i = 0; i < consoleNum; i++) {
-        int id = lbl_8087F628->GetMemberId(i);
+        int id = gNetManager->GetMemberId(i);
         if (own->mId != id) {
             PlayerInfo* player = FindPlayerById(id);
             if (player != 0) {
@@ -3261,7 +3261,7 @@ int Manager2::fn_804DE564(int* num, unsigned char* found) {
     if (found != 0) {
         *found = any;
     }
-    if (result == true && count + 1 != lbl_8087F628->GetMemberNum()) {
+    if (result == true && count + 1 != gNetManager->GetMemberNum()) {
         result = false;
     }
     return result;
@@ -3269,7 +3269,7 @@ int Manager2::fn_804DE564(int* num, unsigned char* found) {
 
 // Creates the game and the characters of the other players.
 int Manager2::CreateGameTask() {
-    mGameTask = static_cast<GameTask*>(GameTask::SetTask(this, lbl_807C8B10[mMode540][mRule.mPlayStage]));
+    mGameTask = static_cast<GameTask*>(GameTask::SetTask(this, sStageOptions[mMode540][mRule.mPlayStage]));
     mGameTask->SetBattleState(0);
     mGameTask->fn_8037624C(0);
     mGameTask->SetLocalFlag(252, mRule.mRandom % 10);
@@ -3280,8 +3280,8 @@ int Manager2::CreateGameTask() {
     mUnk60C = 0;
     ClearResult();
     D2AMpMenuResult::CreateInstance(this);
-    lbl_8087F5E4->SetTaskPause(1);
-    mHostId = lbl_8087F628->GetHostId();
+    gD2AMpMenuResult->SetTaskPause(1);
+    mHostId = gNetManager->GetHostId();
     mUnk604 = 1;
     mRaidHelpPending = 1;
     mIsLastMinuteBgm = 0;
@@ -3293,7 +3293,7 @@ int Manager2::CreateGameTask() {
                     player->mValid = 1;
                     player->mId = mSlotIds[i];
                     player->mSetting.mChara = (signed char)mSlotCharas[i];
-                    player->mTeam = lbl_8087F610->fn_804DD1AC(mSlotIds[i]);
+                    player->mTeam = gManager2->fn_804DD1AC(mSlotIds[i]);
                     player->mUnk0D0_003FC000 = mMode540 == GAME_MODE_RAID ? 80 : 60;
                     break;
                 }
@@ -3314,7 +3314,7 @@ int Manager2::CreateGameTask() {
             player->mUnk0D0_00001000 = 0;
             if (player != own && player->mChara == 0) {
                 mSetupPlayer = player;
-                player->mChara = Chara<EnemyTask>::SetTask(lbl_8087F610, 700000 + player->mSetting.mChara);
+                player->mChara = Chara<EnemyTask>::SetTask(gManager2, 700000 + player->mSetting.mChara);
                 if (player->mTeam == 0) {
                     return 0;
                 }
@@ -3334,7 +3334,7 @@ int Manager2::CreateGameTask() {
                 }
                 if (IsComPlayerIndex(i) == 1) {
                     ((BattleCharaTask*)player->mChara)->SetUnk14A8_02(1);
-                    if ((player->mId & 0xF) == lbl_8087F628->GetMyId()) {
+                    if ((player->mId & 0xF) == gNetManager->GetMyId()) {
                         player->mChara->SetControlMode(2);
                         player->mChara->mActionMode = 0;
                         player->mChara->ResetStrategyAi(0, atn::constant::VEC3_ZERO, 0.0f);
@@ -3347,7 +3347,7 @@ int Manager2::CreateGameTask() {
     }
     mSetupPlayer = GetMyPlayerInfo();
     Popup::SetTask(this);
-    lbl_8087F840->SetTaskPause(1);
+    gPopup->SetTaskPause(1);
     mUnk96B4.LoadRequest(lbl_808875A4);
     mUnk96C0.LoadRequest(lbl_808875A8);
     int num1 = 0;
@@ -3415,8 +3415,8 @@ void Manager2::DeleteGameTask(bool a) {
             }
         }
     }
-    if (lbl_8087F840 != 0) {
-        lbl_8087F840->DeleteTask();
+    if (gPopup != 0) {
+        gPopup->DeleteTask();
     }
     mUnk96B4.Destroy();
     mUnk96C0.Destroy();
@@ -3432,8 +3432,8 @@ void Manager2::DeleteGameTask(bool a) {
 void Manager2::InitSlots() {
     memset(mSlotIds, 0, sizeof(mSlotIds));
     memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
-    for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
+        PlayerInfo* player = gManager2->GetPlayer(i);
         player->mSetting.mChara = 0;
         player->mId = PLAYER_ID_NONE;
         player->mValid = 0;
@@ -3524,7 +3524,7 @@ void Manager2::MakeResult() {
     } else {
         result = place == 0 ? 3 : 4;
     }
-    atn::net::UserData* list = lbl_8087F628->GetUserData();
+    atn::net::UserData* list = gNetManager->GetUserData();
     mResult.mOutcome = result;
     mResult.mRank = place;
     mResult.mUnk9670 = fn_804E4A64(player);
@@ -3545,7 +3545,7 @@ void Manager2::MakeResult() {
     }
     list->mSetting.mExp += mResult.mExp;
     list->mExp = list->mSetting.mExp;
-    lbl_8087F628->GetUserData()->UpdateCheckSum();
+    gNetManager->GetUserData()->UpdateCheckSum();
     SaveUserList(list, FRIEND_LIST_SAVE_SIZE);
     mResult.mItemId = mItemTable.fn_80506560(mMode540, mRule.mPlayStage, place);
     mResult.mItemNum = 1;
@@ -3576,7 +3576,7 @@ void Manager2::MakeResult() {
     }
     mResultConsoles.resize(PLAYER_MAX);
     for (int i = 0; i < mResultConsoles.size(); i++) {
-        mResultConsoles[i] = lbl_8087F628->GetPlayerData(i);
+        mResultConsoles[i] = gNetManager->GetPlayerData(i);
     }
     atn::net::Packet<ResultItemData> packet(0x1012);
     ResultItemData* data = packet.GetData();
@@ -3695,13 +3695,13 @@ int Manager2::fn_804E4D74(const PlayerInfo* player) {
 }
 
 int Manager2::RequestRanking(int type, bool a) {
-    if (lbl_8087F628->GetUnkC215() == 1 && lbl_8087F628->GetUnkC218() == 1) {
+    if (gNetManager->GetIsLan() == 1 && gNetManager->GetLanPlayerNum() == 1) {
         return 0;
     }
     if (!Ranking::instance_->CanRequest(type)) {
         return 0;
     }
-    Ranking::instance_->Start(lbl_8087F628->GetUserData());
+    Ranking::instance_->Start(gNetManager->GetUserData());
     SetState(a == true ? 35 : 37);
     return 1;
 }
@@ -3715,7 +3715,7 @@ void Manager2::fn_804E4E78() {
 inline void ShowHelp(int helpFlag, int index) {
     const unsigned int once = 1 << (index * 2);
     const unsigned int twice = 2 << (index * 2);
-    atn::net::UserData* list = lbl_8087F628->GetUserData();
+    atn::net::UserData* list = gNetManager->GetUserData();
     if ((list->mSetting.mHelpFlags & once) == once && (list->mSetting.mHelpFlags & twice) == twice) {
         return;
     }
@@ -3843,7 +3843,7 @@ void Manager2::fn_804E4EB4() {
 // One of the comments of the arena.
 inline void Manager2::PlayRandomVoice() {
     GameVoice* voice = GameVoice::instance_;
-    mCommentVoice = voice->fn_803E9608(lbl_80791018[rand() % (sizeof(lbl_80791018) / sizeof(lbl_80791018[0]))], 1.0f, 0, 1);
+    mCommentVoice = voice->fn_803E9608(sCommentVoices[rand() % (sizeof(sCommentVoices) / sizeof(sCommentVoices[0]))], 1.0f, 0, 1);
 }
 
 // Update during a match: looks for the end and shows the score.
@@ -3956,7 +3956,7 @@ void Manager2::fn_804E5BC8() {
         }
     }
     if (mGameInfo != 0) {
-        lbl_8087F5A8->SetTime(time);
+        gD2AMpMenuCockpit->SetTime(time);
         if (mMode540 != GAME_MODE_RAID && mPlayStep == 0 && mState.mState != 31) {
             int score2 = 0;
             int score1 = 0;
@@ -3970,8 +3970,8 @@ void Manager2::fn_804E5BC8() {
                     }
                 }
             }
-            lbl_8087F5A8->SetTeamScore(score2, 0);
-            lbl_8087F5A8->SetTeamScore(score1, 1);
+            gD2AMpMenuCockpit->SetTeamScore(score2, 0);
+            gD2AMpMenuCockpit->SetTeamScore(score1, 1);
         }
     }
     fn_804E4EB4();
@@ -4001,7 +4001,7 @@ void Manager2::fn_804E651C() {
     PlayerInfo* player = GetMyPlayerInfo();
     int phase = GameTask::instance_ != 0 ? GameTask::instance_->GetLocalFlag(251) : 0;
     player->mUnk0D0_00001000 = phase == 3;
-    int schedule = lbl_80790F78[mFrame % (sizeof(lbl_80790F78) / sizeof(lbl_80790F78[0]))];
+    int schedule = sSendSchedule[mFrame % (sizeof(sSendSchedule) / sizeof(sSendSchedule[0]))];
     if ((schedule & 2) == 2) {
         fn_804E7AC4();
     }
@@ -4011,7 +4011,7 @@ void Manager2::fn_804E651C() {
     if ((schedule & 8) == 8) {
         fn_804E6DD4();
     }
-    if (lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() == 4) {
+    if (gD2AMpMenuMessageList != 0 && gD2AMpMenuMessageList->GetState() == 4) {
         CharaTask* chara = player->mChara;
         if (chara != 0 && !chara->GetCrouch() && (!chara->GetHide() || !chara->IsUnkM())) {
             int key = -1;
@@ -4029,7 +4029,7 @@ void Manager2::fn_804E651C() {
                 key = 2;
             }
             if (key >= 0 && key < 5) {
-                fn_804E82C8(lbl_8087F628->GetUserData()->mSetting.mUnkB8[key]);
+                fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[key]);
             }
         }
     }
@@ -4139,7 +4139,7 @@ void Manager2::fn_804E6DD4() {
     {
         atn::net::Packet<StatusData> packet(0x1015);
         StatusData* data = packet.GetData();
-        data->mId = lbl_8087F628->GetMyId();
+        data->mId = gNetManager->GetMyId();
         data->mHP = chara->mStatus.mHP;
         data->mScore = own->mScore.mScore;
         data->mUnk06 = own->mUnkE0;
@@ -4152,7 +4152,7 @@ void Manager2::fn_804E6DD4() {
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         if (IsComPlayerIndex(i)) {
             PlayerInfo* player = GetPlayer(i);
-            if (player->mValid && (player->mId & 0xF) == lbl_8087F628->GetMyId() && player->mChara != 0 &&
+            if (player->mValid && (player->mId & 0xF) == gNetManager->GetMyId() && player->mChara != 0 &&
                 !player->mChara->IsFreezeTask()) {
                 atn::net::Packet<StatusData> packet(0x101C);
                 StatusData* data = packet.GetData();
@@ -4188,14 +4188,14 @@ void Manager2::fn_804E762C() {
     {
         atn::net::Packet<CharaData> packet(0x1014);
         CharaData* data = packet.GetData();
-        data->mId = lbl_8087F628->GetMyId();
+        data->mId = gNetManager->GetMyId();
         fn_804CF468(&data->mChara, chara);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1014, data, 0);
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         if (IsComPlayerIndex(i)) {
             PlayerInfo* player = GetPlayer(i);
-            if (player->mValid && (player->mId & 0xF) == lbl_8087F628->GetMyId() && player->mChara != 0 &&
+            if (player->mValid && (player->mId & 0xF) == gNetManager->GetMyId() && player->mChara != 0 &&
                 !player->mChara->IsFreezeTask()) {
                 atn::net::Packet<CharaData> packet(0x101A);
                 CharaData* data = packet.GetData();
@@ -4352,7 +4352,7 @@ int Manager2::fn_804E82C8(int no) {
         return 0;
     }
     const atn::net::MessageSlot* voice =
-        &lbl_8087F628->GetUserData()->mSetting.mMessages[lbl_8087F5D8 * 10 + no];
+        &gNetManager->GetUserData()->mSetting.mMessages[gMessagePage * 10 + no];
     int chara = voice->mCategory;
     int textNo = voice->mIndex;
     PlayMessage* text = mMessages.Get(chara, textNo);
@@ -4390,7 +4390,7 @@ int Manager2::fn_804E82C8(int no) {
         data->mUnk04 = 0;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1030, data, 0);
     }
-    fn_804F50E0(FindPlayerById(lbl_8087F628->GetMyId()), chara, textNo);
+    fn_804F50E0(FindPlayerById(gNetManager->GetMyId()), chara, textNo);
     atn::net::Packet<VoiceNoData> packet(0x103E);
     VoiceNoData* data = packet.GetData();
     data->mChara = chara;
@@ -4443,7 +4443,7 @@ int Manager2::fn_804E8BF8(const CharaTask* attacker, const CharaTask* target) {
         }
     }
     if (type != 0) {
-        fn_804F50E0(lbl_8087F610->GetMyPlayerInfo(), type, no);
+        fn_804F50E0(gManager2->GetMyPlayerInfo(), type, no);
         atn::net::Packet<VoiceNoData> packet(0x103E);
         VoiceNoData* data = packet.GetData();
         data->mChara = type;
@@ -4512,7 +4512,7 @@ void Manager2::RemoveLeftPlayers() {
         }
     }
     if (mState.mState == STATE_PLAY && mPlayStep == 0) {
-        unsigned char host = lbl_8087F628->GetHostId();
+        unsigned char host = gNetManager->GetHostId();
         if (host != mHostId) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
@@ -4552,8 +4552,8 @@ void Manager2::RemoveLeftPlayers() {
         mHostId = host;
     }
     if (left) {
-        if (mState.mState == STATE_LOBBY && mMode540 == GAME_MODE_TEAM && lbl_8087F628->GetUnk25C() == 0 &&
-            lbl_8087F5C4 != 0 && lbl_8087F5C4->GetState() < 7) {
+        if (mState.mState == STATE_LOBBY && mMode540 == GAME_MODE_TEAM && gNetManager->GetConnectType() == 0 &&
+            gD2AMpMenuLobby != 0 && gD2AMpMenuLobby->GetState() < 7) {
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = &mPlayers[i];
                 if (player->mValid) {
@@ -4569,8 +4569,8 @@ void Manager2::RemoveLeftPlayers() {
 
 // Shares the enemies out among the consoles: each console moves every n-th enemy.
 void Manager2::fn_804E9C68() {
-    int own = lbl_8087F628->GetMemberIndex(lbl_8087F628->GetMyId());
-    int consoles = lbl_8087F628->GetMemberNum();
+    int own = gNetManager->GetMemberIndex(gNetManager->GetMyId());
+    int consoles = gNetManager->GetMemberNum();
     int num = 0;
     mEntries.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -4712,15 +4712,15 @@ void Manager2::fn_804EA8BC(int pause) {
 }
 
 int Manager2::fn_804EAA54() {
-    return lbl_8087F628->GetUnk25C();
+    return gNetManager->GetConnectType();
 }
 
 void Manager2::fn_804EAA60(int value) {
-    lbl_8087F628->SetUnk25C(value);
+    gNetManager->SetConnectType(value);
 }
 
 void Manager2::fn_804EAA6C(int num) {
-    lbl_8087F628->SetUnk264(num < PLAYER_MAX ? num : PLAYER_MAX);
+    gNetManager->SetPlayerMax(num < PLAYER_MAX ? num : PLAYER_MAX);
 }
 
 // The two helpers of the debug text stand here and not in front of Draw(): their numbers 16.0f and 15.0f (0x80887604,
@@ -4923,7 +4923,7 @@ int Manager2::fn_804EB014(const CharaTask* chara) {
 
 // Whether this console is the host.
 int Manager2::IsHost() {
-    return lbl_8087F628->IsHost(lbl_8087F628->GetMyId());
+    return gNetManager->IsHost(gNetManager->GetMyId());
 }
 
 // Whether all players are ready, and how many.
@@ -5081,7 +5081,7 @@ ListEntry* Manager2::FindEntryByChara(const CharaTask* chara) {
 }
 
 PlayerInfo* Manager2::GetMyPlayerInfo() {
-    return FindPlayerById(lbl_8087F628->GetMyId());
+    return FindPlayerById(gNetManager->GetMyId());
 }
 
 #pragma pack(push, 1)
@@ -5212,31 +5212,31 @@ struct ReviveData : atn::net::FuncMessagePayload {
 
 // Called when something happens in the game; tells it to the other players.
 void Manager2::OnEvent(int type, void* target, void* param) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     switch (type) {
     case 5: {
-        PlayerInfo* player = lbl_8087F610->FindPlayerByChara((const CharaTask*)target);
+        PlayerInfo* player = gManager2->FindPlayerByChara((const CharaTask*)target);
         if (player == 0) {
             break;
         }
-        if (player == lbl_8087F610->GetMyPlayerInfo() || lbl_8087F610->IsOwnComPlayer(player) == 1) {
-            player->mRespawnTime = lbl_8087F610->GetRespawnTime();
-            if (player == lbl_8087F610->GetMyPlayerInfo()) {
-                lbl_8087F610->fn_804E82C8(lbl_8087F628->GetUserData()->mSetting.mUnkB8[4]);
+        if (player == gManager2->GetMyPlayerInfo() || gManager2->IsOwnComPlayer(player) == 1) {
+            player->mRespawnTime = gManager2->GetRespawnTime();
+            if (player == gManager2->GetMyPlayerInfo()) {
+                gManager2->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[4]);
             }
         }
-        if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
+        if (gManager2->mMode540 != GAME_MODE_RAID) {
             if (GameVoice::instance_ != 0 && GameVoice::instance_->fn_803EBA54() &&
-                !lbl_8087F610->mCommentVoice.IsAttachedSound()) {
+                !gManager2->mCommentVoice.IsAttachedSound()) {
                 GameVoice* voice = GameVoice::instance_;
-                lbl_8087F610->mCommentVoice =
-                    voice->fn_803E9608(lbl_80790FF0[rand() % (sizeof(lbl_80790FF0) / sizeof(lbl_80790FF0[0]))], 1.0f, 0, 1);
+                gManager2->mCommentVoice =
+                    voice->fn_803E9608(sDownVoices[rand() % (sizeof(sDownVoices) / sizeof(sDownVoices[0]))], 1.0f, 0, 1);
             }
-            lbl_8087F610->mUnk2B78.Stop(15, 0);
-            lbl_8087F610->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
-            lbl_8087F610->mUnk2B78.FadeIn(10);
+            gManager2->mUnk2B78.Stop(15, 0);
+            gManager2->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
+            gManager2->mUnk2B78.FadeIn(10);
         }
         break;
     }
@@ -5267,7 +5267,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                         attacker->mUnkE0++;
                     }
                     if (attacker == own) {
-                        MP::Manager2::Instance()->fn_804E82C8(lbl_8087F628->GetUserData()->mSetting.mUnkB8[3]);
+                        MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[3]);
                     }
                     break;
                 }
@@ -5288,7 +5288,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             BattleTask::instance_->AddHate(event->mTarget, event->mAttacker, 90, -1);
             BattleTask::instance_->fn_801031D0(event->mAttacker, event->mTarget, 0);
         }
-        lbl_8087F610->GetMyPlayerInfo();
+        gManager2->GetMyPlayerInfo();
         atn::net::Packet<HitData> packet;
         int id;
         if (type == 7) {
@@ -5306,15 +5306,15 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                 packet.mData.mSPs[i] = event->mAttacker->GetStatus()->mSPs[i];
             }
         }
-        packet.mData.mAttacker = lbl_8087F610->GetTargetId(event->mAttacker);
-        packet.mData.mTarget = lbl_8087F610->GetTargetId(event->mTarget);
+        packet.mData.mAttacker = gManager2->GetTargetId(event->mAttacker);
+        packet.mData.mTarget = gManager2->GetTargetId(event->mTarget);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, id, &packet.mData, 1);
         break;
     }
     case 8: {
         const AttackInfo* info = (const AttackInfo*)param;
-        TargetId attacker = lbl_8087F610->GetTargetId(info->mAttacker);
-        TargetId target = lbl_8087F610->GetTargetId(info->mTarget);
+        TargetId attacker = gManager2->GetTargetId(info->mAttacker);
+        TargetId target = gManager2->GetTargetId(info->mTarget);
         atn::net::Packet<EnemyHitData> packet(0x1023);
         EnemyHitData* data = packet.GetData();
         data->mSkill = info->mSkill->mId;
@@ -5341,8 +5341,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         atn::net::Packet<NumberData> packet(0x103F);
         NumberData* data = packet.GetData();
         data->mValue = -1;
-        for (int i = 0; i < lbl_8087F610->mEntries.size(); i++) {
-            if (lbl_8087F610->mEntries[i].mChara == (CharaTask*)param) {
+        for (int i = 0; i < gManager2->mEntries.size(); i++) {
+            if (gManager2->mEntries[i].mChara == (CharaTask*)param) {
                 data->mValue = i;
                 break;
             }
@@ -5357,7 +5357,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (event->mHoming == 0) {
             atn::net::Packet<BulletData> packet(0x1024);
             BulletData* data = packet.GetData();
-            data->mOwner = lbl_8087F610->GetTargetId(event->mOwner);
+            data->mOwner = gManager2->GetTargetId(event->mOwner);
             data->mSkill = event->mSkill;
             data->mPosition = event->mPosition;
             data->mDirection = event->mDirection;
@@ -5366,12 +5366,12 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         } else {
             atn::net::Packet<HomingBulletData> packet(0x1025);
             HomingBulletData* data = packet.GetData();
-            data->mOwner = lbl_8087F610->GetTargetId(event->mOwner);
+            data->mOwner = gManager2->GetTargetId(event->mOwner);
             data->mSkill = event->mSkill;
             data->mPosition = event->mPosition;
             data->mDirection = event->mDirection;
             data->mFlags = event->mFlags;
-            data->mTarget = lbl_8087F610->GetTargetId(event->mHoming->mTarget);
+            data->mTarget = gManager2->GetTargetId(event->mHoming->mTarget);
             data->mUnk28 = event->mHoming->mUnk04;
             data->mSpeed = event->mHoming->mSpeed;
             data->mUnk30 = event->mHoming->mUnk0C;
@@ -5387,7 +5387,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         const DamageEvent* event = (const DamageEvent*)param;
         atn::net::Packet<DamageData> packet(0x102E);
         DamageData* data = packet.GetData();
-        data->mTarget = lbl_8087F610->GetTargetId((const CharaTask*)target);
+        data->mTarget = gManager2->GetTargetId((const CharaTask*)target);
         data->mUnk1C = event->mUnk00;
         data->mUnk00 = event->mUnk04;
         data->mUnk0C = event->mUnk10;
@@ -5412,7 +5412,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         atn::net::Packet<SkillEffectData> packet(messageId);
         SkillEffectData* data = packet.GetData();
-        data->mChara = lbl_8087F610->GetTargetId((const CharaTask*)target);
+        data->mChara = gManager2->GetTargetId((const CharaTask*)target);
         data->mSkill = event->mSkill;
         data->mPosition = event->mPosition;
         data->mDirection = event->mDirection;
@@ -5431,34 +5431,34 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mUnk04 = scriptParam->mUnk04;
         data->mUnk08 = scriptParam->mUnk08;
         data->mUnk10 = scriptParam->mPosition;
-        data->mChara = lbl_8087F610->GetTargetId(scriptParam->mChara);
+        data->mChara = gManager2->GetTargetId(scriptParam->mChara);
         if (gimmick->mKind == 18 && scriptParam->mState == 5) {
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
-            if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
+            if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 item->mPendingMessage = -2;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
             } else {
-                data->mSequence = lbl_8087F610->GetMyPlayerInfo()->GetNextSequence();
-                if (lbl_8087F610->AddPending(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
+                data->mSequence = gManager2->GetMyPlayerInfo()->GetNextSequence();
+                if (gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
                     item->mPendingMessage = data->mSequence;
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
-                    ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
+                    ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
                 }
             }
         } else if (gimmick->mKind == 7) {
             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
-            if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
+            if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 ball->SetPendingMessage(-2);
-                if (scriptParam->mState == 3 && scriptParam->mUnk08 == -1 && ball->GetUserPlayerId() == lbl_8087F628->GetMyId()) {
+                if (scriptParam->mState == 3 && scriptParam->mUnk08 == -1 && ball->GetUserPlayerId() == gNetManager->GetMyId()) {
                     ball->SetUserPlayerId(PLAYER_ID_NONE);
                 }
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
             } else {
-                data->mSequence = lbl_8087F610->GetMyPlayerInfo()->GetNextSequence();
-                if (lbl_8087F610->AddPending(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
+                data->mSequence = gManager2->GetMyPlayerInfo()->GetNextSequence();
+                if (gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
                     ball->SetPendingMessage(data->mSequence);
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1027, data, 1);
-                    ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
+                    ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
                 }
             }
         } else {
@@ -5494,13 +5494,13 @@ int fn_804ED76C(atn::net::UserSetting* data, int write) {
 // How well a match of the matchmaking service fits, -1 if it does not.
 int fn_804EDB10(int server, void* param) {
     int result = 128 << 16;
-    const atn::net::UserData* list = lbl_8087F628->GetUserData();
+    const atn::net::UserData* list = gNetManager->GetUserData();
     int version = DWC_GetMatchIntValue(server, ManagerMP::GetVersionKey(), 66666);
-    if (version == 66666 || version != lbl_8087E160) {
+    if (version == 66666 || version != gMatchVersion) {
         goto error;
     }
     for (int i = 0; i < 8; i++) {
-        const atn::net::Manager::SessionKey& key = lbl_8087F628->GetKey(i);
+        const atn::net::Manager::SessionKey& key = gNetManager->GetKey(i);
         if (key.mType == 1) {
             if ((key.mFlags & 1) != 1) {
                 const char* none = "notexiststring";
@@ -5520,7 +5520,7 @@ int fn_804EDB10(int server, void* param) {
             break;
         }
     }
-    if (lbl_8087F628->GetUnk25C() != 1) {
+    if (gNetManager->GetConnectType() != 1) {
         int value = DWC_GetMatchIntValue(server, list->GetKeyName(3), 66666);
         if (value == 66666) {
             goto error;
@@ -5534,29 +5534,29 @@ error:
 
 // Whether another console may join.
 int fn_804EDCD0(const unsigned char* data, void* param) {
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
-        if (lbl_8087F628->GetUnk25C() == 1 && lbl_8087F610->mState.mState != STATE_LOBBY) {
+    if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
+        if (gNetManager->GetConnectType() == 1 && gManager2->mState.mState != STATE_LOBBY) {
             return 0;
         }
         if (data != 0) {
-            if (data[0] != lbl_8087F628->GetUnk25C()) {
+            if (data[0] != gNetManager->GetConnectType()) {
                 return 0;
             }
-            if (lbl_8087F628->GetUnk25C() == 1) {
+            if (gNetManager->GetConnectType() == 1) {
                 unsigned char mode = data[1];
-                if (mode != lbl_8087F610->mMode540 && (mode == GAME_MODE_RAID || lbl_8087F610->mMode540 == GAME_MODE_RAID)) {
+                if (mode != gManager2->mMode540 && (mode == GAME_MODE_RAID || gManager2->mMode540 == GAME_MODE_RAID)) {
                     return 0;
                 }
             }
         }
     }
-    if (lbl_8087F610->mLobbyLocked == 1) {
+    if (gManager2->mLobbyLocked == 1) {
         return 0;
     }
-    lbl_8087F628->SetUnk4(5400);
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
-        lbl_8087F610->fn_804EE03C(450);
-        lbl_8087F610->fn_804FC0D8(1);
+    gNetManager->BeginJoining(5400);
+    if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
+        gManager2->fn_804EE03C(450);
+        gManager2->fn_804FC0D8(1);
     }
     return 1;
 }
@@ -5888,7 +5888,7 @@ struct LobbyStateData : PlayerStateData {
 
 // Takes over a position that the console of the character has sent.
 bool fn_804EE4F4(CharaSlot* slot, const MoveData* data) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return false;
     }
     CharaTask* chara = slot->mChara;
@@ -5929,29 +5929,29 @@ void fn_804EE838(PlayerInfo* player) {
         const PlayerMoveData* data = (const PlayerMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         if (player->mChara != 0) {
             fn_804CF198(&data->mMotion, player->mChara->GetModel(), 0);
-            player->mChara->GetModel()->SetUnk34C(1);
+            player->mChara->GetModel()->SetActiveSetNum(1);
         }
     }
 }
 
 // Message 0x1014.
 void fn_804EE908(PlayerInfo* player) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const CharaData* data = (const CharaData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    if (data->mId != lbl_8087F628->GetMyId() && player->mChara != 0) {
+    if (data->mId != gNetManager->GetMyId() && player->mChara != 0) {
         fn_804CF640(&data->mChara, player->mChara);
     }
 }
 
 // Message 0x1015.
 void fn_804EE9F4(PlayerInfo* player) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const StatusData* data = (const StatusData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    if (data->mId == lbl_8087F628->GetMyId()) {
+    if (data->mId == gNetManager->GetMyId()) {
         return;
     }
     if (player->mChara != 0) {
@@ -6047,13 +6047,13 @@ void fn_804EF0F4(unsigned int id) {
                 if (data->mState == 2) {
                     request = 1;
                     start = param.mUnk08 != -1;
-                    if (id == lbl_8087F628->GetHostId() && ball != 0) {
+                    if (id == gNetManager->GetHostId() && ball != 0) {
                         ball->SetUserPlayerId(id);
                     }
                 } else if (data->mState == 3) {
                     if (param.mUnk08 == -1) {
                         start = 0;
-                        if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
+                        if (gNetManager->IsHost(gNetManager->GetMyId())) {
                             CharaTask* chara = param.mChara;
                             if (chara != 0 && chara->mCannonball != 0) {
                                 chara->mCannonball = 0;
@@ -6086,13 +6086,13 @@ void fn_804EF0F4(unsigned int id) {
                     }
                 }
             }
-            if (!(request && lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) && start) {
+            if (!(request && gNetManager->IsHost(gNetManager->GetMyId())) && start) {
                 gimmick->ScriptTrigger(&param);
             }
         } else {
             gimmick->ScriptTrigger(&param);
         }
-        if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
+        if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
             if (request == 1) {
                 gmk::Cannonball* ball = dynamic_cast<gmk::Cannonball*>(gimmick);
                 if (ball != 0) {
@@ -6195,7 +6195,7 @@ void fn_804EFC98() {
 
 // Message 0x1030.
 void fn_804EFE9C(PlayerInfo* player) {
-    if (lbl_8087F628 != 0 && ManagerMP::Instance()->GetPacketPack() != 0 && ManagerMP::Instance()->GetPacketPack()->GetBuffer() != 0) {
+    if (gNetManager != 0 && ManagerMP::Instance()->GetPacketPack() != 0 && ManagerMP::Instance()->GetPacketPack()->GetBuffer() != 0) {
         const VoiceData* data = (const VoiceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         if (GameVoice::instance_ != 0) {
             GameVoice::instance_->fn_803E9B7C(data->mVoice, 1.0f, data->mUnk04, 1);
@@ -6377,31 +6377,31 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
 
 // Message 0x1001.
 void fn_804F106C() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mStage = *data;
+    gManager2->mRule.mStage = *data;
 }
 
 // Message 0x1002.
 void fn_804F1128() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mTimeLimit = *data;
-    if (lbl_8087F610->mState.mState == STATE_PLAY && lbl_8087F610->mMode540 == GAME_MODE_RAID) {
+    gManager2->mRule.mTimeLimit = *data;
+    if (gManager2->mState.mState == STATE_PLAY && gManager2->mMode540 == GAME_MODE_RAID) {
         if (GameBgm::instance_ != 0) {
             GameBgm::instance_->ChangeBgm(1341, 0.7f, 15, 1, 0);
         }
-        if ((lbl_8087F628->GetUserData()->mSetting.mHelpFlags & 1) == 1 && (lbl_8087F628->GetUserData()->mSetting.mHelpFlags & 2) == 2) {
+        if ((gNetManager->GetUserData()->mSetting.mHelpFlags & 1) == 1 && (gNetManager->GetUserData()->mSetting.mHelpFlags & 2) == 2) {
             return;
         }
-        if ((lbl_8087F628->GetUserData()->mSetting.mHelpFlags & 1) != 1) {
-            lbl_8087F628->GetUserData()->mSetting.mHelpFlags |= 1;
-        } else if ((lbl_8087F628->GetUserData()->mSetting.mHelpFlags & 2) != 2) {
-            lbl_8087F628->GetUserData()->mSetting.mHelpFlags |= 2;
+        if ((gNetManager->GetUserData()->mSetting.mHelpFlags & 1) != 1) {
+            gNetManager->GetUserData()->mSetting.mHelpFlags |= 1;
+        } else if ((gNetManager->GetUserData()->mSetting.mHelpFlags & 2) != 2) {
+            gNetManager->GetUserData()->mSetting.mHelpFlags |= 2;
         }
         if (GameTask::instance_ != 0) {
             SetConfig::instance_->mEventUI.mShowTutorial = 1;
@@ -6413,26 +6413,26 @@ void fn_804F1128() {
 
 // Message 0x1003.
 void fn_804F12A4() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mScoreLimit = *data;
+    gManager2->mRule.mScoreLimit = *data;
 }
 
 // Message 0x1004.
 void fn_804F1360() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const RuleData* data = (const RuleData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mPlayStage = data->mStage;
-    lbl_8087F610->mRule.mTimeLimit = data->mTimeLimit;
-    lbl_8087F610->mRule.mScoreLimit = data->mScoreLimit;
-    memcpy(lbl_8087F610->mRule.mStartPoints, data->mUnk0C, sizeof(data->mUnk0C));
-    memcpy(lbl_8087F610->mRule.mItemIndices, data->mUnk2C, sizeof(data->mUnk2C));
-    lbl_8087F610->mRule.mRandom = data->mRandom;
-    lbl_8087F610->mRule.mIsDecided = 1;
+    gManager2->mRule.mPlayStage = data->mStage;
+    gManager2->mRule.mTimeLimit = data->mTimeLimit;
+    gManager2->mRule.mScoreLimit = data->mScoreLimit;
+    memcpy(gManager2->mRule.mStartPoints, data->mUnk0C, sizeof(data->mUnk0C));
+    memcpy(gManager2->mRule.mItemIndices, data->mUnk2C, sizeof(data->mUnk2C));
+    gManager2->mRule.mRandom = data->mRandom;
+    gManager2->mRule.mIsDecided = 1;
 }
 
 void fn_804F147C(PlayerInfo* player) {
@@ -6444,7 +6444,7 @@ void fn_804F148C(PlayerInfo* player) {
 }
 
 void fn_804F149C(PlayerInfo* player) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6454,7 +6454,7 @@ void fn_804F149C(PlayerInfo* player) {
 // Takes over the teams and characters that the host has sent.
 inline void SetPlayers(const unsigned char* teams, const signed char* charas) {
     for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
-        PlayerInfo* other = lbl_8087F610->GetPlayer(i);
+        PlayerInfo* other = gManager2->GetPlayer(i);
         if (other != 0) {
             other->mTeam = teams[i];
             other->mSetting.mChara = charas[i];
@@ -6467,7 +6467,7 @@ void fn_804F1568(PlayerInfo* player, unsigned char type) {
     if (MP::Manager2::Instance()->mUnk999C == 1) {
         return;
     }
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const PlayerStateData* data = (const PlayerStateData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6475,7 +6475,7 @@ void fn_804F1568(PlayerInfo* player, unsigned char type) {
     player->mMapVote = data->mFlags.mMapVote;
     player->mMapNumber = data->mFlags.mMapNumber;
     player->mUnk0D0_00000002 = data->mFlags.mUnk0D0_00000002;
-    if (lbl_8087F628->IsHost(player->mId) == 1) {
+    if (gNetManager->IsHost(player->mId) == 1) {
         player->mSetting = data->mSetting;
         player->mTeam = data->mFlags.mTeam;
         player->mUnk0D0_00000C00 = data->mFlags.mUnk0D0_00000C00;
@@ -6495,7 +6495,7 @@ void fn_804F1568(PlayerInfo* player, unsigned char type) {
 
 // Message 0x1009.
 void fn_804F1954(PlayerInfo* player) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const EquipData* data = (const EquipData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6517,7 +6517,7 @@ void fn_804F1954(PlayerInfo* player) {
 
 // Message 0x100A.
 void fn_804F1CA4(PlayerInfo* player) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const WeaponData* data = (const WeaponData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6526,7 +6526,7 @@ void fn_804F1CA4(PlayerInfo* player) {
 
 // Message 0x100B.
 void fn_804F1D74(PlayerInfo* player) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const PlayerStatus* data = (const PlayerStatus*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6540,7 +6540,7 @@ void fn_804F1F28(PlayerInfo* player) {
 // Message 0x1013: the match is over for a player.
 void fn_804F1F38(PlayerInfo* player) {
     int i;
-    Manager2* manager = lbl_8087F610;
+    Manager2* manager = gManager2;
     player->mPlayEnd = 1;
     if (player->mChara != 0) {
         player->mChara->SetTaskPause(0);
@@ -6554,24 +6554,24 @@ void fn_804F1F38(PlayerInfo* player) {
             }
         }
     }
-    lbl_8087F610->mLoadSequences[player->mId & 0xF] = 1;
+    gManager2->mLoadSequences[player->mId & 0xF] = 1;
 }
 
 // Messages 0x101A and 0x101B.
 void fn_804F2044(unsigned char type) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const CharaData* data = (const CharaData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mChara.mUnk12_02) {
-        Manager2* manager = lbl_8087F610;
+        Manager2* manager = gManager2;
         PlayerInfo* player = manager->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_status\n");
         if (data->mId != ManagerMP::Instance()->GetMyId() && player->mChara != 0) {
             fn_804CF640(&data->mChara, player->mChara);
         }
     } else {
-        BattleCharaTask* chara = (BattleCharaTask*)lbl_8087F610->mEntries[data->mId].mChara;
+        BattleCharaTask* chara = (BattleCharaTask*)gManager2->mEntries[data->mId].mChara;
         if (chara != 0) {
             fn_804CF640(&data->mChara, chara);
             if (type == 26) {
@@ -6598,12 +6598,12 @@ void fn_804F2044(unsigned char type) {
 
 // Message 0x101C.
 void fn_804F225C() {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const StatusData* data = (const StatusData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mIsEntry) {
-        Manager2* manager = lbl_8087F610;
+        Manager2* manager = gManager2;
         PlayerInfo* player = manager->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_sync\n");
         if (player->mChara != 0) {
@@ -6615,16 +6615,16 @@ void fn_804F225C() {
         player->mUnk0D0_00002000 = data->mUnk08_40;
         player->mUnk0D0_00001000 = data->mUnk08_20;
     } else {
-        ListEntry* entry = &lbl_8087F610->mEntries[data->mId];
+        ListEntry* entry = &gManager2->mEntries[data->mId];
         CharaTask* chara = entry->mChara;
         if (chara != 0) {
-            lbl_8087F610->mUnk99BC = 1;
+            gManager2->mUnk99BC = 1;
             if (chara->mStatus.CheckCondition(0x20) && data->mHP > 0) {
                 fn_805011D0(entry);
             } else if (!chara->mStatus.CheckCondition(0x20) && data->mHP <= 0) {
                 fn_805010C4(entry);
             }
-            lbl_8087F610->mUnk99BC = 0;
+            gManager2->mUnk99BC = 0;
             chara->mStatus.mHP = data->mHP;
         }
     }
@@ -6632,21 +6632,21 @@ void fn_804F225C() {
 
 // Messages 0x101D and 0x101E.
 void fn_804F2454(unsigned char type) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const CharaMoveData* data = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mIsEntry) {
-        CharaSlot* player = lbl_8087F610->FindComputerPlayer(data->mId);
+        CharaSlot* player = gManager2->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mId,
-                    lbl_8087F610->mUnk5C0, lbl_8087F610->mState);
+                    gManager2->mUnk5C0, gManager2->mState);
         if (fn_804EE4F4(player, (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer()) == true) {
             const CharaMoveData* move = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
             fn_804CF198(&move->mMotion, player->mChara->GetModel(), 0);
-            player->mChara->GetModel()->SetUnk34C(1);
+            player->mChara->GetModel()->SetActiveSetNum(1);
         }
     } else {
-        CharaTask* chara = lbl_8087F610->mEntries[data->mId].mChara;
+        CharaTask* chara = gManager2->mEntries[data->mId].mChara;
         if (chara != 0) {
             chara->SetPosition(data->mPosition);
             atn::Vector3 move = data->mMove;
@@ -6667,7 +6667,7 @@ void fn_804F2454(unsigned char type) {
             if (type == 29) {
                 const CharaMoveData* move = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
                 fn_804CF198(&move->mMotion, chara->GetModel(), 0);
-                chara->GetModel()->SetUnk34C(1);
+                chara->GetModel()->SetActiveSetNum(1);
                 if (!chara->GetModel()->mMotionSets[0].mLoop &&
                     chara->GetModel()->GetMotionNo(0) != chara->mMotionCommand.GetUnk04() &&
                     chara->GetModel()->GetMotionFrame(0) > 0.0f) {
@@ -6722,7 +6722,7 @@ void fn_804F2998() {
 
 // Message 0x1028.
 void fn_804F2C48(PlayerInfo* player) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6739,42 +6739,42 @@ void fn_804F2CE8() {
 }
 
 void fn_804F2CEC(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A730(id, (const atn::net::Manager::Player*)ManagerMP::Instance()->GetPacketPack()->GetBuffer());
 }
 
 void fn_804F2DB0(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A964(id, 0);
 }
 
 void fn_804F2E40(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A984(id, 0);
 }
 
 void fn_804F2ED0(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A994(id, ManagerMP::Instance()->GetPacketPack()->GetBuffer());
 }
 
 void fn_804F2F94(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A7F8(id, 0);
 }
 
 void fn_804F3024(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     atn::net::Manager::fn_8050A8A8(id, 0);
@@ -6782,30 +6782,30 @@ void fn_804F3024(unsigned int id) {
 
 // Message 0x1033.
 void fn_804F30B4() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const signed char* data = (const signed char*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mUnk5A0 = *data;
+    gManager2->mRule.mUnk5A0 = *data;
 }
 
 // Message 0x1034.
 void fn_804F3174() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const SlotData* data = (const SlotData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    memcpy(lbl_8087F610->mSlotIds, data->mIds, sizeof(data->mIds));
-    memcpy(lbl_8087F610->mSlotCharas, data->mCharas, sizeof(data->mCharas));
+    memcpy(gManager2->mSlotIds, data->mIds, sizeof(data->mIds));
+    memcpy(gManager2->mSlotCharas, data->mCharas, sizeof(data->mCharas));
 }
 
 // Message 0x1035: the answer to a message.
 void fn_804F325C() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const AnswerData* data = (const AnswerData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PendingMessage* pending = lbl_8087F610->FindPending(data->mSequence);
+    PendingMessage* pending = gManager2->FindPending(data->mSequence);
     if (pending != 0) {
         pending->mState = PendingMessage::ANSWERED;
         pending->mTime = 300;
@@ -6815,19 +6815,19 @@ void fn_804F325C() {
 
 // Message 0x1036: a player wants to change the team.
 void fn_804F34B8(PlayerInfo* player, unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
+    if (gNetManager->IsHost(gNetManager->GetMyId())) {
         const TeamData* data = (const TeamData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         atn::net::Packet<AnswerData> packet(0x1035);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
-        answer->mValues[0] = lbl_8087F610->SetPlayerTeam(player, data->mTeam);
+        answer->mValues[0] = gManager2->SetPlayerTeam(player, data->mTeam);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(id, 0x1035, answer, 1);
-        lbl_8087F610->mFlushRequest = 1;
-        lbl_8087F610->mFlushId = id;
-        lbl_8087F610->mFlushReliable = 1;
+        gManager2->mFlushRequest = 1;
+        gManager2->mFlushId = id;
+        gManager2->mFlushReliable = 1;
     }
 }
 
@@ -6836,13 +6836,13 @@ void fn_804F36F8(PlayerInfo* player, unsigned int id) {
 
 // Message 0x1039: a player has chosen a character.
 void fn_804F36FC(PlayerInfo* player) {
-    if (lbl_8087F610->mUnk999C == 1) {
+    if (gManager2->mUnk999C == 1) {
         return;
     }
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
+    if (gNetManager->IsHost(gNetManager->GetMyId())) {
         const signed char* data = (const signed char*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         player->mSetting.mChara = *data;
         player->mPrevChara = *data;
@@ -6851,11 +6851,11 @@ void fn_804F36FC(PlayerInfo* player) {
 
 // Message 0x103A: a player gets or loses the protection.
 void fn_804F3884() {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const PlayerFlagData* data = (const PlayerFlagData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PlayerInfo* player = lbl_8087F610->FindPlayerById(data->mId);
+    PlayerInfo* player = gManager2->FindPlayerById(data->mId);
     unsigned char on = data->mOn;
     if (player != 0 && player->mChara != 0) {
         if (on) {
@@ -6878,11 +6878,11 @@ void fn_804F3884() {
 
 // Message 0x103B: a player dies or comes back.
 void fn_804F39D8() {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const PlayerLifeData* data = (const PlayerLifeData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PlayerInfo* player = lbl_8087F610->FindPlayerById(data->mId);
+    PlayerInfo* player = gManager2->FindPlayerById(data->mId);
     if (player == 0) {
         return;
     }
@@ -6899,11 +6899,11 @@ void fn_804F39D8() {
 
 // Message 0x103C.
 void fn_804F3AF4() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const unsigned char* data = ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->mRule.mUnk5A8 = *data;
+    gManager2->mRule.mUnk5A8 = *data;
 }
 
 // Message 0x103D: the characters go back to their start positions.
@@ -6912,7 +6912,7 @@ void fn_804F3BB0() {
         return;
     }
     for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+        PlayerInfo* player = gManager2->GetPlayer(i);
         if (player->mValid && player->mChara != 0 &&
             (player->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayer(player))) {
             MP::Manager2::Instance()->SetStartPosition(player->mChara, 1, 0);
@@ -6922,24 +6922,24 @@ void fn_804F3BB0() {
 
 // Message 0x103E.
 void fn_804F3D84(PlayerInfo* player) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const VoiceNoData* data = (const VoiceNoData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    lbl_8087F610->fn_804F50E0(player, data->mChara, data->mNo);
+    gManager2->fn_804F50E0(player, data->mChara, data->mNo);
 }
 
 // Message 0x103F: an enemy comes back.
 void fn_804F3E54() {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     int no = *data;
-    if (no < 0 || (int)lbl_8087F610->mEntries.size() <= no) {
+    if (no < 0 || (int)gManager2->mEntries.size() <= no) {
         return;
     }
-    ListEntry* entry = &lbl_8087F610->mEntries[no];
+    ListEntry* entry = &gManager2->mEntries[no];
     if (entry->mChara != 0) {
         fn_805011D0(entry);
     }
@@ -6947,7 +6947,7 @@ void fn_804F3E54() {
 
 // A player has defeated another one.
 void fn_804F3EF0() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const DamagedData* data = (const DamagedData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6969,82 +6969,82 @@ void fn_804F3EF0() {
             attacker->mUnkE0++;
         }
         if (attacker == MP::Manager2::Instance()->GetMyPlayerInfo()) {
-            MP::Manager2::Instance()->fn_804E82C8(lbl_8087F628->GetUserData()->mSetting.mUnkB8[3]);
+            MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[3]);
         }
     }
 }
 
 // Message 0x1012: the item that a player has won.
 void fn_804F472C() {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const LobbySequenceData* data = (const LobbySequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (data->mId <= 7) {
-        lbl_8087F610->mResult.mPlayerItemIds[data->mId] = data->mResult;
+        gManager2->mResult.mPlayerItemIds[data->mId] = data->mResult;
     }
 }
 
 // Messages 0x1040 and 0x1048.
 void fn_804F4800(PlayerInfo* player, unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
-    if (lbl_8087F610->mState.mState == STATE_PLAY && lbl_8087F610->mPlayStep != 0) {
+    if (gManager2->mState.mState == STATE_PLAY && gManager2->mPlayStep != 0) {
         return;
     }
     const LobbyData* data = (const LobbyData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
+    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
         PlayerInfo* other = MP::Manager2::Instance()->GetPlayer(i);
         other->mPrevChara = data->mPrevCharas[i];
         other->mPrevTeam = data->mPrevTeams[i];
     }
     if (data->mType != 2) {
-        lbl_8087F610->mRule.mStage = data->mStage;
+        gManager2->mRule.mStage = data->mStage;
     }
-    lbl_8087F610->mRule.mTimeLimit = data->mTimeLimit;
-    lbl_8087F610->mRule.mUnk5A0 = (signed char)data->mUnk66;
-    lbl_8087F610->mRule.mUnk5A8 = data->mUnk67;
-    lbl_8087F610->mMode540 = data->mMode;
-    lbl_8087F610->SetUnk5A4(data->mUnk6B);
-    lbl_8087F610->mRule.mUseHealer = data->mUnk08;
-    lbl_8087F610->mLobbyTimer = data->mUnk64;
+    gManager2->mRule.mTimeLimit = data->mTimeLimit;
+    gManager2->mRule.mUnk5A0 = (signed char)data->mUnk66;
+    gManager2->mRule.mUnk5A8 = data->mUnk67;
+    gManager2->mMode540 = data->mMode;
+    gManager2->SetComPlayerMax(data->mUnk6B);
+    gManager2->mRule.mUseHealer = data->mUnk08;
+    gManager2->mLobbyTimer = data->mUnk64;
     player->mReady = data->mFlags.mReady;
     player->mMapVote = data->mFlags.mMapVote;
     player->mMapNumber = data->mFlags.mMapNumber;
     player->mUnk0D0_00000002 = data->mFlags.mUnk0D0_00000002;
-    if (lbl_8087F628->IsHost(player->mId) == 1) {
+    if (gNetManager->IsHost(player->mId) == 1) {
         player->mSetting = data->mSetting;
         player->mTeam = data->mFlags.mTeam;
         player->mUnk0D0_00000C00 = data->mFlags.mUnk0D0_00000C00;
     }
-    if (lbl_8087F610->GetMyPlayerInfo() != 0) {
+    if (gManager2->GetMyPlayerInfo() != 0) {
         SetPlayers(data->mTeams, data->mCharas);
     }
-    lbl_8087F610->mRule.mUnk5B4 = data->mUnk69;
+    gManager2->mRule.mUnk5B4 = data->mUnk69;
     switch (data->mType) {
     case 0: {
         atn::net::Packet<AnswerData> packet(0x1035);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(id, 0x1035, answer, 1);
-        lbl_8087F610->mFlushRequest = 1;
-        lbl_8087F610->mFlushId = id;
-        lbl_8087F610->mFlushReliable = 1;
-        if (lbl_8087F5C4 != 0) {
-            lbl_8087F5C4->SetUnkF90(2);
+        gManager2->mFlushRequest = 1;
+        gManager2->mFlushId = id;
+        gManager2->mFlushReliable = 1;
+        if (gD2AMpMenuLobby != 0) {
+            gD2AMpMenuLobby->SetUnkF90(2);
         }
         break;
     }
     case 1:
-        lbl_8087F610->mStepDone[0] = 1;
+        gManager2->mStepDone[0] = 1;
         break;
     }
 }
 
 // Message 0x1041.
 void fn_804F4CBC(unsigned int id) {
-    if (lbl_8087F628 == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
+    if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const SequenceData* data = (const SequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -7052,15 +7052,15 @@ void fn_804F4CBC(unsigned int id) {
     AnswerData* answer = packet.GetData();
     answer->mSequence = data->mSequence;
     ManagerMP::Instance()->GetPacketPack()->AddMessage(id, 0x1035, answer, 1);
-    lbl_8087F610->mFlushRequest = 1;
-    lbl_8087F610->mFlushId = id;
-    lbl_8087F610->mFlushReliable = 1;
+    gManager2->mFlushRequest = 1;
+    gManager2->mFlushId = id;
+    gManager2->mFlushReliable = 1;
 }
 
 // Message 0x1042.
 void fn_804F4E20(unsigned int id) {
     if (id < PLAYER_MAX) {
-        lbl_8087F610->SetSyncFlag(id, 1);
+        gManager2->SetSyncFlag(id, 1);
     }
 }
 
@@ -7068,39 +7068,39 @@ void fn_804F4E20(unsigned int id) {
 void fn_804F4E44() {
     const ScoreData* data = (const ScoreData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     for (int i = 0; i < PLAYER_MAX; i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+        PlayerInfo* player = gManager2->GetPlayer(i);
         if (player != 0) {
             player->mScore.SetScore(data->mScores[i]);
         }
     }
-    lbl_8087F610->mResult.mUnk00 = data->mResult;
-    lbl_8087F610->mIsTimeUp = data->mResult == 1;
-    lbl_8087F610->mPlayStep = 3;
+    gManager2->mResult.mUnk00 = data->mResult;
+    gManager2->mIsTimeUp = data->mResult == 1;
+    gManager2->mPlayStep = 3;
 }
 
 // Message 0x1044.
 void fn_804F4F44(unsigned int id) {
     if (id < PLAYER_MAX) {
-        lbl_8087F610->SetUnk9A34(id, 1);
+        gManager2->SetReadyFlag(id, 1);
     }
 }
 
 // Message 0x1045: the match starts.
 void fn_804F4F68() {
-    lbl_8087F610->mState = 29;
-    lbl_8087F59C->SetState(16);
-    lbl_8087F5A8->SetTaskPause(0);
-    lbl_8087F5A8->SetState(1);
-    lbl_8087F5A8->SetTime(lbl_8087F610->mRule.mTimeLimit);
+    gManager2->mState = 29;
+    gD2AMpMenu->SetState(16);
+    gD2AMpMenuCockpit->SetTaskPause(0);
+    gD2AMpMenuCockpit->SetState(1);
+    gD2AMpMenuCockpit->SetTime(gManager2->mRule.mTimeLimit);
 }
 
 // Message 0x1046: a player asks for the time.
 void fn_804F4FC8(unsigned int id) {
-    if (lbl_8087F610->mState.mState != STATE_PLAY) {
+    if (gManager2->mState.mState != STATE_PLAY) {
         return;
     }
     const SequenceData* data = (const SequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    s64 time = OSGetTime() - lbl_8087F610->mStartTime;
+    s64 time = OSGetTime() - gManager2->mStartTime;
     atn::net::Packet<TimeAnswerData> packet(0x1035);
     TimeAnswerData* answer = packet.GetData();
     answer->mTime = time;
@@ -7109,8 +7109,8 @@ void fn_804F4FC8(unsigned int id) {
 }
 
 void fn_804F50C8(unsigned int id) {
-    if (lbl_8087F5C4 != 0) {
-        lbl_8087F5C4->SetUnkF90(1);
+    if (gD2AMpMenuLobby != 0) {
+        gD2AMpMenuLobby->SetUnkF90(1);
     }
 }
 
@@ -7128,7 +7128,7 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
         text[0] = 0;
         PlayMessage* voice = mMessages.Get(chara, no);
         if (voice != 0) {
-            const atn::net::Manager::Player* console = lbl_8087F628->GetPlayer(player->mId);
+            const atn::net::Manager::Player* console = gNetManager->GetPlayer(player->mId);
             if (console != 0) {
                 atn::swprintf(text, L"%s: %s\0", console->mName, voice->GetText());
                 text[63] = 0;
@@ -7146,10 +7146,10 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
                     if (!IsEnemy(target)) {
                         own = 1;
-                        atn::swprintf(text, lbl_8087F1E4->GetText(8), attacker->mChara->GetIdTable()->mName,
+                        atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetIdTable()->mName,
                                       target->mChara->GetIdTable()->mName);
                     } else {
-                        atn::swprintf(text, lbl_8087F1E4->GetText(7), attacker->mChara->GetIdTable()->mName,
+                        atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetIdTable()->mName,
                                       target->mChara->GetIdTable()->mName);
                     }
                 }
@@ -7157,7 +7157,7 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* attacker = FindPlayerById(no >> 8);
                 ListEntry* target = &mEntries[no & 0xFF];
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, lbl_8087F1E4->GetText(7), attacker->mChara->GetIdTable()->mName,
+                    atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetIdTable()->mName,
                                   target->mChara->GetIdTable()->mName);
                 }
             } else if (type == 2) {
@@ -7165,7 +7165,7 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* target = FindPlayerById(no & 0xFF);
                 own = 1;
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, lbl_8087F1E4->GetText(8), attacker->mChara->GetIdTable()->mName,
+                    atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetIdTable()->mName,
                                   target->mChara->GetIdTable()->mName);
                 }
             }
@@ -7174,7 +7174,7 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
             }
         }
     } else {
-        D2AMpMenuLobby* lobby = lbl_8087F5C4;
+        D2AMpMenuLobby* lobby = gD2AMpMenuLobby;
         if (lobby == 0) {
             return 0;
         }
@@ -7187,16 +7187,16 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
             if (voice == 0) {
                 return 0;
             }
-            lbl_8087F5C4->fn_804C2D5C(player, voice->GetText(), voice->mTime + 10, 0);
+            gD2AMpMenuLobby->fn_804C2D5C(player, voice->GetText(), voice->mTime + 10, 0);
         } else {
-            if (lbl_8087F86C == 0) {
+            if (gMpText == 0) {
                 return 0;
             }
             // The texts of the menu.
             if (no < 223 || no > 229) {
                 return 0;
             }
-            const wchar_t* text = lbl_8087F86C->GetText(no);
+            const wchar_t* text = gMpText->GetText(no);
             if (text == 0) {
                 return 0;
             }
@@ -7322,29 +7322,29 @@ void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
 }  // namespace MP
 
 int LoadUserList(atn::net::UserData* list, int size) {
-    if (lbl_8087F610->mSaveLoad != 0) {
-        return lbl_8087F610->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_LOAD, list, size);
+    if (gManager2->mSaveLoad != 0) {
+        return gManager2->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_LOAD, list, size);
     }
     return 0;
 }
 
 int SaveUserList(atn::net::UserData* list, int size) {
-    if (lbl_8087F610->mSaveLoad != 0) {
-        return lbl_8087F610->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_SAVE, list, size);
+    if (gManager2->mSaveLoad != 0) {
+        return gManager2->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_SAVE, list, size);
     }
     return 0;
 }
 
 int IsProcessingUserList() {
-    if (lbl_8087F610->mSaveLoad != 0) {
-        return lbl_8087F610->mSaveLoad->IsProcessing();
+    if (gManager2->mSaveLoad != 0) {
+        return gManager2->mSaveLoad->IsProcessing();
     }
     return 0;
 }
 
 int fn_804F7F38() {
-    if (lbl_8087F610->mSaveLoad != 0) {
-        return lbl_8087F610->mSaveLoad->mUnk370;
+    if (gManager2->mSaveLoad != 0) {
+        return gManager2->mSaveLoad->mUnk370;
     }
     return 0;
 }
@@ -7352,14 +7352,14 @@ int fn_804F7F38() {
 namespace MP {
 
 void Manager2::Draw() {
-    if (lbl_8087F628->IsDebugConnection()) {
+    if (gNetManager->IsDebugConnection()) {
         atn::DrawHelper::instance_->DrawFontU(450.0f, 30.0f, 0.0f, 16.0f, 16.0f, L"DEBUG CONNECTION", 0x88FFFFFF, true,
                                               1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
     }
     if (mState.mState == STATE_PLAY) {
-        FindPlayerById(lbl_8087F628->GetMyId());
+        FindPlayerById(gNetManager->GetMyId());
     }
-    if (lbl_8087F628->GetUnkC8() >= 11) {
+    if (gNetManager->GetConnectionState() >= 11) {
         DrawDebugInfo();
     }
     if (mControlInfo) {
@@ -7522,17 +7522,17 @@ void Manager2::DrawDebugInfo() {
     std::wstring net = L"Net: state=";
     // The game appends the length instead of the text.
     wchar_t length = atn::Font::Order()->ConvertUnicode(
-        number, lbl_8087F628->GetStateName(lbl_8087F628->GetUnkC8()), 256);
+        number, gNetManager->GetStateName(gNetManager->GetConnectionState()), 256);
     net.append(&length, 1);
     net += L", connect=";
     net += L", type=";
-    net += GetConnectTypeName(lbl_8087F628->GetUnk25C());
+    net += GetConnectTypeName(gNetManager->GetConnectType());
     DrawDebugLine(line++, net.c_str(), 0xFFFFFFFF);
 
     char profile[256];
     sprintf(profile, "Profiler: up=%.2f Kb/s (max=%.2f), down=%.2f Kb/s (max=%.2f)",
-            lbl_8087F628->GetUpRate() / 1024.0f, lbl_8087F628->GetUpRateMax() / 1024.0f,
-            lbl_8087F628->GetDownRate() / 1024.0f, lbl_8087F628->GetDownRateMax() / 1024.0f);
+            gNetManager->GetUpRate() / 1024.0f, gNetManager->GetUpRateMax() / 1024.0f,
+            gNetManager->GetDownRate() / 1024.0f, gNetManager->GetDownRateMax() / 1024.0f);
     atn::DrawHelper::GetInstance()->DrawFont(30.0f, GetDebugLineY(line++), -1000.0f, 15.0f, 15.0f, profile, 0xFFFFFFFF, true,
                                          0, 0.0f, false);
 
@@ -7572,16 +7572,16 @@ void Manager2::DrawDebugInfo() {
     if (mClientsInfo) {
         wchar_t number[256];
         std::wstring text = L"Hosts: num=";
-        fn_8068B2A0(lbl_8087F628->GetMemberNum(), number, 10);
+        fn_8068B2A0(gNetManager->GetMemberNum(), number, 10);
         text += number;
         DrawDebugLine(line++, text.c_str(), 0xFFFFFFFF);
-        for (int i = 0; i < lbl_8087F628->GetUnk264(); i++) {
-            const atn::net::Manager* manager = lbl_8087F628;
+        for (int i = 0; i < gNetManager->GetPlayerMax(); i++) {
+            const atn::net::Manager* manager = gNetManager;
             const atn::net::Manager::Player& host = manager->GetPlayerData(i);
             unsigned int color = 0xFFFFFFFF;
             if (host.mConnected == 0) {
                 color = 0xFF808080;
-            } else if (host.mId == lbl_8087F628->GetMyId()) {
+            } else if (host.mId == gNetManager->GetMyId()) {
                 color = 0xFFFFFF40;
             }
             fn_8068B2A0(i, number, 10);
@@ -7623,7 +7623,7 @@ void Manager2::DrawDebugInfo() {
             unsigned int color = 0xFFFFFFFF;
             if (!player.mValid) {
                 color = 0xFF808080;
-            } else if (player.mId == lbl_8087F628->GetMyId()) {
+            } else if (player.mId == gNetManager->GetMyId()) {
                 color = 0xFFFFFF40;
             } else if (player.mChara != 0 && player.mChara->mStatus.CheckCondition(0x20)) {
                 color = 0xFF800000;
@@ -7700,17 +7700,17 @@ void Manager2::DrawDebugInfo() {
 const wchar_t* Manager2::GetStageText(int mode, int no) {
     if (mode == GAME_MODE_PLAYER || mode == GAME_MODE_TEAM) {
         if (0 <= no && no < 9) {
-            return lbl_8087F86C->GetText(no + 43);
+            return gMpText->GetText(no + 43);
         }
         if (no == 9) {
-            return lbl_8087F86C->GetText(42);
+            return gMpText->GetText(42);
         }
     } else if (mode == GAME_MODE_RAID) {
         if (0 <= no && no < 5) {
-            return lbl_8087F86C->GetText(no + 56);
+            return gMpText->GetText(no + 56);
         }
         if (no == 5) {
-            return lbl_8087F86C->GetText(42);
+            return gMpText->GetText(42);
         }
     }
     return L"UNSUPPORTED";
@@ -7719,7 +7719,7 @@ const wchar_t* Manager2::GetStageText(int mode, int no) {
 const wchar_t* Manager2::GetRankName(int exp) {
     const RankMarkTable::Rank* level = mRankMarkTable.FindRankByPoint(exp);
     if (level != 0) {
-        return lbl_8087F86C->GetText(level->mNo);
+        return gMpText->GetText(level->mNo);
     }
     return L"UNSUPPORTED";
 }
@@ -7727,7 +7727,7 @@ const wchar_t* Manager2::GetRankName(int exp) {
 const wchar_t* Manager2::fn_804FA8EC(int exp) {
     const RankMarkTable::Rank* level = mRankMarkTable.FindRankByPoint(exp);
     if (level != 0) {
-        return lbl_8087F86C->GetText(level->mNo + 21);
+        return gMpText->GetText(level->mNo + 21);
     }
     return L"UNSUPPORTED";
 }
@@ -7737,9 +7737,9 @@ void Manager2::fn_804FA94C(int chara, bool now) {
     atn::net::Packet<SequenceData> packet(0x1039);
     SequenceData* data = packet.GetData();
     data->mSequence = chara;
-    ManagerMP::Instance()->GetPacketPack()->AddMessage(lbl_8087F628->GetHostId(), 0x1039, data, 1);
+    ManagerMP::Instance()->GetPacketPack()->AddMessage(gNetManager->GetHostId(), 0x1039, data, 1);
     if (now == true) {
-        ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
+        ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
     }
 }
 
@@ -7761,55 +7761,55 @@ bool Manager2::SendTeam(int team, PlayerInfo* player, int* sequence, bool now) {
     data->mSequence = player->GetNextSequence();
     data->mTeam = team;
     if (sequence != 0) {
-        if (!lbl_8087F610->AddPending(lbl_8087F628->GetHostId(), 150, data->mSequence)) {
+        if (!gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence)) {
             return false;
         }
         *sequence = data->mSequence;
     }
-    ManagerMP::Instance()->GetPacketPack()->AddMessage(lbl_8087F628->GetHostId(), 0x1036, data, 1);
+    ManagerMP::Instance()->GetPacketPack()->AddMessage(gNetManager->GetHostId(), 0x1036, data, 1);
     if (now == true) {
-        ManagerMP::Instance()->GetPacketPack()->Flush(lbl_8087F628->GetHostId(), 1);
+        ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
     }
     return true;
 }
 
 // Shows a message; -1 for the last error of the network.
 void Manager2::ShowErrorMessage(int message) {
-    if (lbl_8087F628 == 0 || lbl_8087F588 == 0) {
+    if (gNetManager == 0 || gD2ACommonDialog == 0) {
         return;
     }
-    if (lbl_8087F588 != 0) {
+    if (gD2ACommonDialog != 0) {
         const wchar_t* text = 0;
         wchar_t buffer[512];
         if (message != -1) {
-            text = lbl_8087F86C->GetText(message);
+            text = gMpText->GetText(message);
         } else if (SCCheckPCMessageRestriction()) {
-            text = lbl_8087F86C->GetText(141);
-        } else if (lbl_8087F628->HasServiceError()) {
-            int code = lbl_8087F628->GetUnkBEC4();
-            const wchar_t* format = lbl_8087F1E4->GetText(374);
+            text = gMpText->GetText(141);
+        } else if (gNetManager->HasServiceError()) {
+            int code = gNetManager->GetLastErrorCode();
+            const wchar_t* format = gGameTextList->GetText(374);
             const wchar_t* reason = GetErrorReason(&code, 0);
             atn::swprintf(buffer, format, code, reason);
             text = buffer;
-        } else if (lbl_8087F628->GetUnkBE80()) {
+        } else if (gNetManager->GetErrorNum()) {
             int type;
-            int code = lbl_8087F628->PopError(&type);
+            int code = gNetManager->PopError(&type);
             const wchar_t* reason = GetErrorReason(&code, type);
             if (code >= 10000) {
-                atn::swprintf(buffer, lbl_8087F1E4->GetText(374), code, reason);
+                atn::swprintf(buffer, gGameTextList->GetText(374), code, reason);
             } else {
                 atn::swprintf(buffer, L"%s", reason);
             }
             text = buffer;
         }
         if (text == 0) {
-            text = lbl_8087F86C->GetText(154);
+            text = gMpText->GetText(154);
         }
         if (text != 0) {
-            lbl_8087F588->OpenNotice(0, 1.0f, 2);
-            lbl_8087F588->ClearTexts();
-            lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->SetText(text);
+            gD2ACommonDialog->OpenNotice(0, 1.0f, 2);
+            gD2ACommonDialog->ClearTexts();
+            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->SetText(text);
         }
         if (Ranking::instance_->mState == 2) {
             Ranking::instance_->End();
@@ -7820,7 +7820,7 @@ void Manager2::ShowErrorMessage(int message) {
 // Text for an error code of the network. Codes below 10000 are errors of the service.
 const wchar_t* Manager2::GetErrorReason(int* code, int type) {
     bool known = false;
-    int error = lbl_8087F628->fn_8050C0B8();
+    int error = gNetManager->fn_8050C0B8();
     mErrorTextNo = -1;
     if (*code < 10000) {
         if (*code == 5) {
@@ -7894,7 +7894,7 @@ const wchar_t* Manager2::GetErrorReason(int* code, int type) {
     if (mErrorTextNo == -1) {
         return L"";
     }
-    return lbl_8087F86C->GetText(mErrorTextNo);
+    return gMpText->GetText(mErrorTextNo);
 }
 
 void StateMachine::fn_804FB224(int state) {
@@ -7910,7 +7910,7 @@ void StateMachine::fn_804FB224(int state) {
         MP::Manager2::Instance()->mCheatDetected = 0;
         MP::Manager2::Instance()->mUnk999C = 0;
         MP::Manager2::Instance()->mLobbyDataSent = 0;
-        lbl_8087F628->fn_8050A5F0();
+        gNetManager->fn_8050A5F0();
     }
     if (state == 11) {
         MP::Manager2::Instance()->mJoinWait = mPrevState != 11 ? 60 : 0;
@@ -7923,8 +7923,8 @@ void StateMachine::fn_804FB224(int state) {
 
 // Shows an error and goes to another state afterwards.
 void Manager2::SetError(int message, int nextState) {
-    if (lbl_8087F628->GetUnk25C() == 1 && lbl_8087F5B8 != 0 && lbl_8087F5B8->GetState() == 8) {
-        lbl_8087F5B8->SetState(9);
+    if (gNetManager->GetConnectType() == 1 && gD2AMpMenuFriendRoom != 0 && gD2AMpMenuFriendRoom->GetState() == 8) {
+        gD2AMpMenuFriendRoom->SetState(9);
     }
     mErrorTextNo = -1;
     if (message == -2) {
@@ -7939,7 +7939,7 @@ void Manager2::SetError(int message, int nextState) {
 }
 
 void Manager2::fn_804FB534() {
-    if (lbl_8087F628->GetUnkC8() >= 8) {
+    if (gNetManager->GetConnectionState() >= 8) {
         mUnk976C = 1;
     }
 }
@@ -7965,7 +7965,7 @@ void Manager2::fn_804FB554() {
 // Largest number of computer players.
 int Manager2::fn_804FB624(int mode) {
     if (mode == -1) {
-        mode = lbl_8087F610 != 0 ? lbl_8087F610->mMode540 : 0;
+        mode = gManager2 != 0 ? gManager2->mMode540 : 0;
     }
     int num;
     if (mode == GAME_MODE_RAID) {
@@ -8068,7 +8068,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
 }
 
 int Manager2::fn_804FC014() {
-    PlayerInfo* host = FindPlayerById(lbl_8087F628->GetHostId());
+    PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
     if (host != 0) {
         return host->mUnk0D0_00000002;
     }
@@ -8077,8 +8077,8 @@ int Manager2::fn_804FC014() {
 
 // Written by the host only.
 void Manager2::fn_804FC0D8(int a) {
-    if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
-        PlayerInfo* host = FindPlayerById(lbl_8087F628->GetHostId());
+    if (gNetManager->IsHost(gNetManager->GetMyId())) {
+        PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
         if (host != 0) {
             host->mUnk0D0_00000002 = a;
         }

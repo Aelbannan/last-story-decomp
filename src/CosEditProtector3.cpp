@@ -30,7 +30,7 @@
 // The third source file of CosEditProtector: input and lists of the equipment page. The name of the file is
 // descriptive.
 
-static const atn::Vector3 lbl_807C7D38(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
+static const atn::Vector3 sColorPosition(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
 
 // Order of the lists. All names are descriptive.
 struct ArmorValueLess08 {
@@ -204,7 +204,7 @@ void CosEditProtector::fn_801D80BC() {
             SetWeaponSkills(mEquipSelect, weapon, 1);
             const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
             if (item != 0) {
-                lbl_8087F580->SetHelp(item->mHelp, 0);
+                gMenuCommonTask->SetHelp(item->mHelp, 0);
             }
             break;
         }
@@ -215,7 +215,7 @@ void CosEditProtector::fn_801D80BC() {
             SetArmorSkills(mEquipSelect, armor, 1);
             const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
             if (item != 0) {
-                lbl_8087F580->SetHelp(item->mHelp, 0);
+                gMenuCommonTask->SetHelp(item->mHelp, 0);
             }
             break;
         }
@@ -295,7 +295,7 @@ void CosEditProtector::fn_801D8560() {
             SetArmorSkills(mEquipSelect, item->mArmor, 1);
             const db::Item* param = db::GetItem(db::GetItemIdByArmor(item->mArmor));
             if (param != 0) {
-                lbl_8087F580->SetHelp(param->mHelp, 0);
+                gMenuCommonTask->SetHelp(param->mHelp, 0);
             }
         }
     }
@@ -315,7 +315,7 @@ void CosEditProtector::fn_801D8560() {
             }
             Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
             if (mSlot == 1 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                MenuCommonTask::GetInstance()->OpenMessage(lbl_8087F1E4->GetText(442));
+                MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(442));
                 PlaySystemSe(11);
                 return;
             }
@@ -325,7 +325,7 @@ void CosEditProtector::fn_801D8560() {
                 if (!item->mCanEquip) {
                     PlaySystemSe(11);
                     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(item->mCharaId);
-                    const wchar_t* format = lbl_8087F1E4->GetText(274);
+                    const wchar_t* format = gGameTextList->GetText(274);
                     wchar_t text[256];
                     atn::swprintf(text, format, table->mName, db::GetItem(db::GetItemIdByArmor(armor))->mName);
                     MenuCommonTask::GetInstance()->SetWarningMessage(text);
@@ -350,7 +350,7 @@ void CosEditProtector::fn_801D8560() {
             } else {
                 if (!item->mCanEquip) {
                     PlaySystemSe(11);
-                    MenuCommonTask::GetInstance()->OpenMessage(lbl_8087F1E4->GetText(275));
+                    MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(275));
                     return;
                 }
                 changed = EquipArmor(playerType, chara, item, 1, 1);
@@ -405,7 +405,7 @@ void CosEditProtector::fn_801D8CC4() {
         SetWeaponSkills(mEquipSelect, weapon, item.mLostIndex < 0);
         const db::Item* param = db::GetItem(GetItemIdByWeapon(weapon));
         if (param != 0) {
-            lbl_8087F580->SetHelp(param->mHelp, 0);
+            gMenuCommonTask->SetHelp(param->mHelp, 0);
         }
     }
 
@@ -426,10 +426,10 @@ void CosEditProtector::fn_801D8CC4() {
                 if (!item.mCanEquip) {
                     PlaySystemSe(11);
                     if (!CanChangeWeapon(db::GetPlayerTypeFromCharaId(item.mCharaId), item.mSlot)) {
-                        MenuCommonTask::GetInstance()->OpenMessage(lbl_8087F1E4->GetText(273));
+                        MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(273));
                     } else {
                         const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(item.mCharaId);
-                        const wchar_t* format = lbl_8087F1E4->GetText(274);
+                        const wchar_t* format = gGameTextList->GetText(274);
                         wchar_t text[256];
                         atn::swprintf(text, format, table->mName, db::GetItem(GetItemIdByWeapon(weapon))->mName);
                         MenuCommonTask::GetInstance()->SetWarningMessage(text);
@@ -1413,7 +1413,7 @@ void CosEditProtector::fn_801E6B10() {
                 } else {
                     cell = Inventory::instance_->GetUnknownIconCell();
                     int text = weapon->mKind + 235;
-                    task->SetVariableString("item01", lbl_8087F1E4->GetText(text));
+                    task->SetVariableString("item01", gGameTextList->GetText(text));
                 }
                 atn::Vector4 iconUv = Inventory::instance_->GetIconUv(cell);
                 task->SetVariableUv("iconUv01", iconUv);
@@ -1547,7 +1547,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("mainIconUv", uv);
         } else {
             task->GetVars().SetVariableString("main", L"――――");
-            uv = lbl_807C7040;
+            uv = VEC4_ZERO;
             task->SetVariableUv("mainIconUv", uv);
         }
 
@@ -1560,7 +1560,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("subIconUv", uv);
         } else {
             task->GetVars().SetVariableString("sub", L"――――");
-            uv = lbl_807C7040;
+            uv = VEC4_ZERO;
             task->SetVariableUv("subIconUv", uv);
         }
 
@@ -1574,7 +1574,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("upIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector01", L"――――");
-            uv = lbl_807C7040;
+            uv = VEC4_ZERO;
             task->SetVariableUv("upIconUv", uv);
         }
 
@@ -1591,7 +1591,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("lowIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector02", L"――――");
-            uv = lbl_807C7040;
+            uv = VEC4_ZERO;
             task->SetVariableUv("lowIconUv", uv);
         }
     }
@@ -1675,16 +1675,16 @@ void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int,
         sprintf(subColor, "%scolSub", GetStatusParamName(i));
         if (diffs[i] > 0) {
             task->SetVariableFloat(arrow, 1.0f);
-            task->SetVColorRGB(name, lbl_807C7898.r, lbl_807C7898.g, lbl_807C7898.b);
-            task->SetVColorRGB(subColor, lbl_807C7898.r, lbl_807C7898.g, lbl_807C7898.b);
+            task->SetVColorRGB(name, gBetterColor.r, gBetterColor.g, gBetterColor.b);
+            task->SetVColorRGB(subColor, gBetterColor.r, gBetterColor.g, gBetterColor.b);
         } else if (diffs[i] == 0) {
             task->SetVariableFloat(arrow, 0.0f);
-            task->SetVColorRGB(name, lbl_807C78B8.r, lbl_807C78B8.g, lbl_807C78B8.b);
-            task->SetVColorRGB(subColor, lbl_807C78B8.r, lbl_807C78B8.g, lbl_807C78B8.b);
+            task->SetVColorRGB(name, gSameColor.r, gSameColor.g, gSameColor.b);
+            task->SetVColorRGB(subColor, gSameColor.r, gSameColor.g, gSameColor.b);
         } else {
             task->SetVariableFloat(arrow, 1.0f);
-            task->SetVColorRGB(name, lbl_807C78A8.r, lbl_807C78A8.g, lbl_807C78A8.b);
-            task->SetVColorRGB(subColor, lbl_807C78A8.r, lbl_807C78A8.g, lbl_807C78A8.b);
+            task->SetVColorRGB(name, gWorseColor.r, gWorseColor.g, gWorseColor.b);
+            task->SetVColorRGB(subColor, gWorseColor.r, gWorseColor.g, gWorseColor.b);
         }
     }
     for (int i = 0; i < 5; i++) {

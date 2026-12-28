@@ -75,8 +75,8 @@ int GetScriptGlobalFlag(int flag) {
 
 void ListTeamMembers(CharaTask** list) {
     int i = 0;
-    for (; i < lbl_8087EE64->mMemberNum && i < LIST_MAX; i++) {
-        list[i] = lbl_8087EE64->GetMember(i);
+    for (; i < gScriptTeam->mMemberNum && i < LIST_MAX; i++) {
+        list[i] = gScriptTeam->GetMember(i);
     }
     for (; i < LIST_MAX; i++) {
         list[i] = 0;
@@ -84,7 +84,7 @@ void ListTeamMembers(CharaTask** list) {
 }
 
 void ListAllies(CharaTask** list) {
-    CharaTask* self = lbl_8087EE60;
+    CharaTask* self = gScriptChara;
     int num = 0;
     const BattleTask::HateStruct* hate = BattleTask::instance_->mHate;
     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
@@ -119,7 +119,7 @@ void KeepActive(CharaTask** list) {
 void KeepLeaders(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         bool isLeader = false;
-        if (lbl_8087EE60 != 0 && !lbl_8087EE60->mStatus.CheckCondition(0x800)) {
+        if (gScriptChara != 0 && !gScriptChara->mStatus.CheckCondition(0x800)) {
             const atn::SimpleArray<TeamAI>& teams = TeamAIManager::instance_->GetTeams();
             for (int j = 0; j < (int)teams.size(); j++) {
                 if (list[i] == teams[j].GetLeader()) {
@@ -211,7 +211,7 @@ CharaTask* GetNpcByNo(int no) {
 }
 
 void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d) {
-    CharaTask* self = lbl_8087EE60;
+    CharaTask* self = gScriptChara;
     CharaAIData* data = self->GetAIData();
     float distance = -1.0f;  // its constant stands at 0x8088076C, before those of the first command
     switch (command) {
@@ -323,16 +323,16 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
     }
 }
 
-int GetScriptMoveSpeed() { return 100.0f * lbl_8087EE60->GetMoveSpeed(); }
+int GetScriptMoveSpeed() { return 100.0f * gScriptChara->GetMoveSpeed(); }
 
-void SetScriptMoveSpeed(int speed) { lbl_8087EE60->mMoveSpeed = speed / 100.0f; }
+void SetScriptMoveSpeed(int speed) { gScriptChara->mMoveSpeed = speed / 100.0f; }
 
 void PlayScriptMotion(const char* name, const CharaTask* chara) {
     if (chara != 0) {
         const atn::Matrix3x4* matrix = chara->GetModel()->GetNodeMatrix("neck");
-        lbl_8087EE60->StartOneMotionTarget(db::GetMotionIdFromMotionName(name), matrix, 0);
+        gScriptChara->StartOneMotionTarget(db::GetMotionIdFromMotionName(name), matrix, 0);
     } else {
-        lbl_8087EE60->StartOneMotion(db::GetMotionIdFromMotionName(name), 0, 0, -1.0f, -1.0f);
+        gScriptChara->StartOneMotion(db::GetMotionIdFromMotionName(name), 0, 0, -1.0f, -1.0f);
     }
 }
 
@@ -343,7 +343,7 @@ int FindNearMovePoint(const atn::Vector3* position, int b) {
 int FindHidePointForScript(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int a = 0;
-    return lbl_8087EE68->FindHidePoint(&position, &a, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
+    return gAIManager->FindHidePoint(&position, &a, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
 }
 
 int FindHidePointToTarget(const CharaTask* chara) {
@@ -354,7 +354,7 @@ int FindHidePointToTarget(const CharaTask* chara) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return lbl_8087EE68->FindHidePoint(&position, &a, chara, direction, 30.0f, 0);
+    return gAIManager->FindHidePoint(&position, &a, chara, direction, 30.0f, 0);
 }
 
 int FindHidePointBeside(const CharaTask* chara) {
@@ -369,10 +369,10 @@ int FindHidePointBeside(const CharaTask* chara) {
     float sign = 2.0f * (rand() % 2) - 1.0f;
     atn::Vector3 sideDirection;
     sideDirection = side * 2.0f * sign + direction;
-    int point = lbl_8087EE68->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
+    int point = gAIManager->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
     if (point == 0) {
         sideDirection = side * 2.0f * -sign + direction;
-        point = lbl_8087EE68->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
+        point = gAIManager->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
     }
     return point;
 }
@@ -385,7 +385,7 @@ int FindHidePointAway(const CharaTask* chara) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return lbl_8087EE68->FindHidePoint(&position, &a, chara, -direction, 60.0f, 0);
+    return gAIManager->FindHidePoint(&position, &a, chara, -direction, 60.0f, 0);
 }
 
 int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength,
@@ -393,7 +393,7 @@ int FindMovePointForScript(const CharaTask* chara, int point, float angle, float
     if (angle < 0.0f) {
         angle = 360.0f;
     }
-    return lbl_8087EE68->FindMovePointInDirection(chara, angle, minLength, maxLength, c, d);
+    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, c, d);
 }
 
 int CheckScriptFlag(const CharaTask* chara, int bit) {
@@ -524,9 +524,9 @@ int GetCharaHpRate(const CharaTask* chara) {
 
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other) { return 0; }
 
-int IsCharaOutOfAiArea(const CharaTask* chara) { return lbl_8087EE68->IsOutOfAiArea(chara); }
+int IsCharaOutOfAiArea(const CharaTask* chara) { return gAIManager->IsOutOfAiArea(chara); }
 
-int fn_8001BF58(const CharaTask* chara) { return lbl_8087EE68->fn_80018BAC(chara); }
+int fn_8001BF58(const CharaTask* chara) { return gAIManager->fn_80018BAC(chara); }
 
 int CountSkillEffects(const CharaTask* chara) {
     int num = 0;

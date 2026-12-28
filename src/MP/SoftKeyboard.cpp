@@ -20,7 +20,7 @@
 #include "atn/Pad.h"
 #include "atn/ptr_string.h"
 
-MP::SoftKeyboard* lbl_8087F860;
+MP::SoftKeyboard* gSoftKeyboard;
 
 namespace MP {
 
@@ -87,10 +87,10 @@ static inline const wchar_t* GetKeyText(int index) {
 }
 
 SoftKeyboard* SoftKeyboard::SetTask(atn::Task* parent) {
-    if (lbl_8087F860 == 0) {
-        lbl_8087F860 = new (MEMORY_TAG_1, "", "", 0) SoftKeyboard(parent);
+    if (gSoftKeyboard == 0) {
+        gSoftKeyboard = new (MEMORY_TAG_1, "", "", 0) SoftKeyboard(parent);
     }
-    return lbl_8087F860;
+    return gSoftKeyboard;
 }
 
 SoftKeyboard::SoftKeyboard(atn::Task* parent)
@@ -106,11 +106,11 @@ SoftKeyboard::SoftKeyboard(atn::Task* parent)
     }
     mKeyboard.SetMaxLength(16);
     mKeyboard.SetOnMove(boost::bind(&SoftKeyboard::fn_805058EC, this, _1, _2, _3, _4, _5, _6));
-    mKeyboard.SetUnk243C(boost::bind(&SoftKeyboard::fn_80505514, this, _1, _2, _3));
-    mKeyboard.SetUnk2450(boost::bind(&SoftKeyboard::fn_805058E8, this, _1, _2, _3));
-    mKeyboard.SetUnk2464(boost::bind(&SoftKeyboard::fn_80505974, this));
-    mKeyboard.SetUnk2478(boost::bind(&SoftKeyboard::fn_80505AB8, this));
-    mKeyboard.SetUnk248C(boost::bind(&SoftKeyboard::fn_80505BBC, this));
+    mKeyboard.SetOnPress(boost::bind(&SoftKeyboard::fn_80505514, this, _1, _2, _3));
+    mKeyboard.SetOnRelease(boost::bind(&SoftKeyboard::fn_805058E8, this, _1, _2, _3));
+    mKeyboard.SetOnFinish(boost::bind(&SoftKeyboard::fn_80505974, this));
+    mKeyboard.SetOnDelete(boost::bind(&SoftKeyboard::fn_80505AB8, this));
+    mKeyboard.SetOnCancel(boost::bind(&SoftKeyboard::fn_80505BBC, this));
     mKeyboard.SetOnDraw(boost::bind(&SoftKeyboard::fn_80505C20, this, _1, _2, _3, _4));
 
     mLogo = atn::D2A_Task::SetTask(this, "/data/d2anime/online_name_logo.d2a", 0);
@@ -132,7 +132,7 @@ SoftKeyboard::SoftKeyboard(atn::Task* parent)
 }
 
 SoftKeyboard::~SoftKeyboard() {
-    lbl_8087F860 = 0;
+    gSoftKeyboard = 0;
 }
 
 bool SoftKeyboard::Query() {
@@ -210,7 +210,7 @@ void SoftKeyboard::LoopExecute() {
         }
         break;
     case STATE_DIALOG:
-        if (!lbl_8087F588->IsClosed() && lbl_8087F588->IsAnswered()) {
+        if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
             mState = STATE_INPUT;
         }
         break;
@@ -232,7 +232,7 @@ void SoftKeyboard::Draw() {
         sprintf(name, "null_020%d", i + 1);
         atn::D2ARect rect = mBase->GetRect(name);
         mFunctionKey[i]->SetVRect("pos0068(1)", rect);
-        const wchar_t* text = lbl_8087F1E4->GetText(sFunctionKeyText[i]);
+        const wchar_t* text = gGameTextList->GetText(sFunctionKeyText[i]);
         mFunctionKey[i]->GetVars().SetVariableString("string0066(1)", text);
     }
     if (atn::Pad::instance_->IsClassicController(atn::Pad::Port(0))) {
@@ -244,8 +244,8 @@ void SoftKeyboard::Draw() {
     }
     sprintf(name, "cursor_%04d", mCursor + 1);
     atn::D2ARect rect = mBase->GetRect(name);
-    lbl_8087F580->SetCursor(0, 0, &rect, 0);
-    if (wcslen(lbl_8087F628->GetUserData()->GetName()) == 0) {
+    gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+    if (wcslen(gNetManager->GetUserData()->GetName()) == 0) {
         mBase->GetVars().SetVariablePos("pos0017", 1000.0f, 0);
         mBase->GetVars().SetVariablePos("pos0007", 1000.0f, 0);
     } else {
@@ -284,7 +284,7 @@ void SoftKeyboard::fn_80505514(int row, int column, const Key& key) {
     } else if (key.mCode == L'\x2190') {
         fn_80505AB8();
     } else if (key.mCode == L'+') {
-        const atn::ptr_string_base<wchar_t, 0> string(lbl_8087F86C->GetText(rand() % 50 + 89));
+        const atn::ptr_string_base<wchar_t, 0> string(gMpText->GetText(rand() % 50 + 89));
         if (wcslen(string.c_str()) != 0) {
             mKeyboard.SetText(string.c_str());
             mLength = wcslen(string.c_str());
@@ -362,9 +362,9 @@ void SoftKeyboard::fn_80505974() {
         PlaySystemSe(1);
         fn_8050541C();
     } else {
-        lbl_8087F588->OpenNotice(0, 1.0f, 0);
-        lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(460), 0);
-        lbl_8087F588->fn_804ACD10();
+        gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
+        gD2ACommonDialog->SetTextLine(gGameTextList->GetText(460), 0);
+        gD2ACommonDialog->fn_804ACD10();
         mState = STATE_DIALOG;
     }
 }
@@ -382,7 +382,7 @@ void SoftKeyboard::fn_80505AB8() {
 }
 
 void SoftKeyboard::fn_80505BBC() {
-    if (wcslen(lbl_8087F628->GetUserData()->GetName()) != 0) {
+    if (wcslen(gNetManager->GetUserData()->GetName()) != 0) {
         mUnk25B8 = 0;
         PlaySystemSe(2);
         fn_8050541C();

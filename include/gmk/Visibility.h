@@ -22,7 +22,7 @@ inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float 
         line.mEnd *= length - radius;
         line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->FindSegmentHitPosition(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
+    return gColliList->FindSegmentHitPosition(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
 }
 
 }  // namespace gmk

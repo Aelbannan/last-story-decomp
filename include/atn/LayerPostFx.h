@@ -8,6 +8,7 @@
 namespace atn {
 
 // Layer "PostFX" (two instances), sizeof 0x1C (allocations in 0x800BC874). Primary vtable 0x80779128.
+// Member names without a source in their comment are descriptive.
 class LayerPostFx : public IRenderLayer {
 public:
     LayerPostFx();                            // 0x800B675C
@@ -18,7 +19,7 @@ public:
     virtual void End();                       // slot 6 0x800B6860
 
 private:
-    Vector2 mUnk14;  // +0x14, saved copy of the GraphicsDevice member at +0x58; slot 6 restores it
+    Vector2 mSavedOffset;  // +0x14, saved copy of the GraphicsDevice member at +0x58; slot 6 restores it
 };
 
 }  // namespace atn

@@ -269,7 +269,7 @@ float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
         return curve->mValues[0];
     }
     if (curve->mType == 3) {
-        OSSetGQR6(OS_GQR_TYPE_S16, curve->mUnk06);
+        OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
         const LinearKey* keys = (const LinearKey*)curve->mValues;
         int count = curve->mCount;
         if (frame <= ReadFrame(&keys[0].mFrame)) {
@@ -300,7 +300,7 @@ float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
         return endValue * rate + (1.0f - rate) * startValue;
     }
     if (curve->mType == 4) {
-        OSSetGQR6(OS_GQR_TYPE_S16, curve->mUnk06);
+        OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
         const short* values = (const short*)curve->mValues;
         if (frame < 0.0f) {
             return ReadValue(values);
@@ -315,7 +315,7 @@ float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
         float endValue = ReadValue(start + 1);
         return endValue * rate + (1.0f - rate) * startValue;
     }
-    OSSetGQR6(OS_GQR_TYPE_S16, curve->mUnk06);
+    OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
     const HermiteKey* keys = (const HermiteKey*)curve->mValues;
     int count = curve->mCount;
     if (frame <= ReadFrame(&keys[0].mFrame)) {

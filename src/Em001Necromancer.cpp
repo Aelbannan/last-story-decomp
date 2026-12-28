@@ -333,7 +333,7 @@ void Em001Necromancer::Draw() {
             mUiPointSlash->MeltTask();
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.x, 0);
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
-            const wchar_t* text = lbl_8087F1E4->GetText(364);
+            const wchar_t* text = gGameTextList->GetText(364);
             if (text != 0) {
                 mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
                 mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
@@ -581,7 +581,7 @@ void Em001Necromancer::fn_80246E48() {
     atn::ColliEntry entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
+    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;
@@ -637,7 +637,7 @@ void Em001Necromancer::fn_80247258() {
             start.y += 10.0f;
             atn::Vector3 end = position;
             end.y -= 10.0f;
-            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 position = entry.mContact;
             }
             chara->mDeadDone = 0;
@@ -666,7 +666,7 @@ void Em001Necromancer::fn_80247258() {
     if (nameCount > 1) {
         wchar_t text[32];
         const db::CharaIdTable* firstTable = first->mIdTable;
-        atn::swprintf(text, lbl_8087F1E4->GetText(73), mIdTable->mName, firstTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(73), mIdTable->mName, firstTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }

@@ -112,8 +112,8 @@ void NewCampPartsGmk::Close() {
 
 void NewCampPartsGmk::StartPageEffects(int pageNo) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
-    atn::EffectManager::GetInstance()->mDirector.mUnk70 = 1;
-    atn::EffectManager::instance_->SetUnkB8(6);
+    atn::EffectManager::GetInstance()->mDirector.mDrawGroup = 1;
+    atn::EffectManager::instance_->SetKind(6);
     atn::eff::nbEffGroup(this, 1);
     UnkD4* part = &mBackParts[pageNo];
     if (part->FindModel() != 0) {
@@ -124,8 +124,8 @@ void NewCampPartsGmk::StartPageEffects(int pageNo) {
         atn::EffectManager::instance_->PlayEfp(mEfps[0], mBackParts[pageNo].mBaseMatrix.GetTranslation(), dir, 1.0f);
     }
     atn::EffectManager::instance_->GroupSkip(this, 1, 30);
-    atn::EffectManager::instance_->SetUnkB8(0);
-    atn::EffectManager::instance_->mDirector.mUnk70 = 0;
+    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
 }
 
 void NewCampPartsGmk::StartBack(int backType, int pageNo) {

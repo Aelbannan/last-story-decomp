@@ -13,7 +13,7 @@
 
 namespace atn {
 
-PostFxDof::PostFxDof() : mUnk6C(-1), mUnk70(-1), mUnk74(-1), mUnk78(-1) {
+PostFxDof::PostFxDof() : mStartDepth(-1), mEndDepth(-1), mNearStartDepth(-1), mNearEndDepth(-1) {
     unsigned int size = GXGetTexBufferSize(256, 256, GX_TF_I8, GX_FALSE, 0);
     mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, 256, 256, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -128,7 +128,7 @@ void PostFxDof::UpdateDepthTexture() {
         value2 = value3 + 1;
     }
 
-    if (mUnk6C != value0 || mUnk70 != value1 || mUnk74 != value2 || mUnk78 != value3 ||
+    if (mStartDepth != value0 || mEndDepth != value1 || mNearStartDepth != value2 || mNearEndDepth != value3 ||
         mClearFar != RenderConfig::instance_->mDof.mClearFar) {
         unsigned char* pixels = mDepthBuffer;
         for (int i = 0; i < 0x10000; i++) {
@@ -166,10 +166,10 @@ void PostFxDof::UpdateDepthTexture() {
         unsigned int size = GXGetTexBufferSize(256, 256, GX_TF_I8, GX_FALSE, 0);
         EncodeTexture(mDepthBuffer, GX_TF_I8, 256, 256);
         DCFlushRange(mDepthBuffer, size);
-        mUnk6C = value0;
-        mUnk70 = value1;
-        mUnk74 = value2;
-        mUnk78 = value3;
+        mStartDepth = value0;
+        mEndDepth = value1;
+        mNearStartDepth = value2;
+        mNearEndDepth = value3;
     }
     GXInitTexObj(&mDepthTexture, mDepthBuffer, 256, 256, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mDepthTexture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

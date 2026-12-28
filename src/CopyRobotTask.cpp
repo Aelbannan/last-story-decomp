@@ -107,10 +107,10 @@ void CopyRobotTask::LoopExecute() {
             }
             mUnk54C |= 0x2000;
             atn::Model* model = mUnk14B8->GetModel();
-            int count = model->GetUnk34C();
-            mModel.SetUnk34C(count);
+            int count = model->GetActiveSetNum();
+            mModel.SetActiveSetNum(count);
             for (int i = 0; i < count; i++) {
-                mModel.SetUnk20(i, model->GetUnk20(i));
+                mModel.SetMotionWeight(i, model->GetMotionWeight(i));
                 mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
@@ -138,10 +138,10 @@ void CopyRobotTask::LoopExecute() {
             }
             mUnk54C |= 0x2000;
             atn::Model* model = mUnk14B8->GetModel();
-            int count = model->GetUnk34C();
-            mModel.SetUnk34C(count);
+            int count = model->GetActiveSetNum();
+            mModel.SetActiveSetNum(count);
             for (int i = 0; i < count; i++) {
-                mModel.SetUnk20(i, model->GetUnk20(i));
+                mModel.SetMotionWeight(i, model->GetMotionWeight(i));
                 mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
@@ -170,7 +170,7 @@ void CopyRobotTask::fn_801CCD00(int mode) {
         return;
     }
     mUnk14B0 = mode;
-    atn::EffectManager::instance_->SetUnkB8(2);
+    atn::EffectManager::instance_->SetKind(2);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     if (mUnk14B0 == 1 || mUnk14B0 == 2) {
         atn::eff::nbEffGroup(this, 100);
@@ -180,5 +180,5 @@ void CopyRobotTask::fn_801CCD00(int mode) {
             atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
         }
     }
-    atn::EffectManager::instance_->SetUnkB8(0);
+    atn::EffectManager::instance_->SetKind(0);
 }

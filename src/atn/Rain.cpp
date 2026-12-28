@@ -81,12 +81,12 @@ void Rain::DrawDrops(RenderManager* render) {
     if (sUnk8087D878 == 0) {
         GXBegin(GX_POINTS, GX_VTXFMT0, mCount);
         for (unsigned int i = 0; i < mCount; i++) {
-            GXPosition3f32(mUnk08[i].mPosition.x, mUnk08[i].mPosition.y, mUnk08[i].mPosition.z);
+            GXPosition3f32(mDrops[i].mPosition.x, mDrops[i].mPosition.y, mDrops[i].mPosition.z);
         }
     } else {
         GXBegin(GX_LINES, GX_VTXFMT0, mCount * 2);
         for (unsigned int i = 0; i < mCount; i++) {
-            Vector3 p0 = mUnk08[i].mPosition;
+            Vector3 p0 = mDrops[i].mPosition;
             Vector3 p1 = p0 + mDirection * mLength;
             GXPosition3f32(p0.x, p0.y, p0.z);
             GXPosition3f32(p1.x, p1.y, p1.z);
@@ -95,9 +95,9 @@ void Rain::DrawDrops(RenderManager* render) {
 }
 
 void Rain::CreateDrops() {
-    mUnk08.resize(mCount, MEMORY_TAG_6);
+    mDrops.resize(mCount, MEMORY_TAG_6);
     for (int i = 0; i < mCount; i++) {
-        InitDrop(&mUnk08[i], true);
+        InitDrop(&mDrops[i], true);
     }
 }
 
@@ -123,10 +123,10 @@ void Rain::InitDrop(Drop* drop, bool init) {
     Vector3 start = Vector3(x, y, z) - mDirection * 250.0f;
     Vector3 end = Vector3(x, y, z) + mDirection * 1000.0f;
     Vector3 hit;
-    if (lbl_8087EE98->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0) == 0) {
-        drop->mUnk10 = mBox.mMin.y;
+    if (gColliList->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0) == 0) {
+        drop->mGroundY = mBox.mMin.y;
     } else {
-        drop->mUnk10 = Max(hit.y, mBox.mMin.y);
+        drop->mGroundY = Max(hit.y, mBox.mMin.y);
     }
 
     drop->mPosition = Vector3(x, y, z);
@@ -134,7 +134,7 @@ void Rain::InitDrop(Drop* drop, bool init) {
     drop->mLength = Max(0.0f, Min(42.0f, mLength + GetRandom(-0.5f * mLengthV, 0.5f * mLengthV)));
 
     if (init) {
-        float range = drop->mPosition.y - drop->mUnk10;
+        float range = drop->mPosition.y - drop->mGroundY;
         drop->mPosition.y += mDirection.y * (range * RANDOM_RATE());
     }
 }
@@ -142,7 +142,7 @@ void Rain::InitDrop(Drop* drop, bool init) {
 void Rain::Blend(const Rain* from, const Rain* to, float rate) {
     int count = MAX(from->mCount, to->mCount);  // not used, but compared in the game
     mCount = (int)Lerp((float)from->mCount, (float)to->mCount, rate);
-    mCount = mCount < (int)mUnk08.size() ? mCount : (int)mUnk08.size();
+    mCount = mCount < (int)mDrops.size() ? mCount : (int)mDrops.size();
     mBox.mMin = Lerp(from->mBox.mMin, to->mBox.mMin, rate);
     mBox.mMax = Lerp(from->mBox.mMax, to->mBox.mMax, rate);
     mColor = Lerp(from->mColor, to->mColor, rate);
@@ -156,9 +156,9 @@ void Rain::Blend(const Rain* from, const Rain* to, float rate) {
 
 void Rain::Update() {
     for (int i = 0; i < mCount; i++) {
-        Drop& drop = mUnk08[i];
+        Drop& drop = mDrops[i];
         drop.mPosition += mDirection * drop.mSpeed;
-        float dist = drop.mPosition.y - drop.mUnk10;
+        float dist = drop.mPosition.y - drop.mGroundY;
         if (dist < drop.mLength) {
             drop.mLength = dist;
             if (dist < 0.1f) {

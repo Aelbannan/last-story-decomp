@@ -18,6 +18,7 @@ struct ModelNodeCallbackContext {
 };
 
 // Arguments of the functions that calculate the node matrices, sizeof 0x4C. The class name is unknown.
+// Member names without a source in their comment are descriptive.
 struct NodeMatrixParam {
     NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, const int* remap, ModelBase::NodeCallback callback,
                     const unsigned int* nodes, unsigned int nodeNum);
@@ -26,7 +27,7 @@ struct NodeMatrixParam {
         mVariationNum = num;
         mVariationNo = variationNo;
     }
-    void fn_80090584(ModelBase::NodeCallback callback);
+    void SetAllNodeCallback(ModelBase::NodeCallback callback);
 
     // Inlined in 0x8009A5CC and 0x8009ADA4, the names are descriptive.
     int GetMatrixNo(const NodeChunk* node) const { return mRemap != 0 ? mRemap[node->mNodeNo] : node->mNodeNo; }
@@ -47,10 +48,10 @@ struct NodeMatrixParam {
     const ModelNodeVariation* mVariations;                    // +0x10
     unsigned int mVariationNum;                               // +0x14
     ModelBase::NodeCallback mNodeCallback;                    // +0x18
-    ModelBase::NodeCallback mUnk2C;                           // +0x2C: called for every node (0x8009ADA4)
+    ModelBase::NodeCallback mAllNodeCallback;                 // +0x2C: called for every node (0x8009ADA4)
     const unsigned int* mNodes;                               // +0x40
     unsigned int mNodeNum;                                    // +0x44
-    unsigned int mUnk48;                                      // +0x48: number of nodes of mNodes that are done
+    unsigned int mDoneNum;                                    // +0x48: number of nodes of mNodes that are done
 };
 
 // Matrices that are made from two or three others with weights (MatrixPalette). The second function moves *palette.

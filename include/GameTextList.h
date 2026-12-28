@@ -18,10 +18,10 @@ private:
     atn::ptr_string_base<wchar_t, 0> mTexts[515];  // +0x0000
 };
 
-extern GameTextList* lbl_8087F1E4;  // the original name is unknown
+extern GameTextList* gGameTextList;  // the name is descriptive
 
-inline GameTextList* GameTextList::GetInstance() { return lbl_8087F1E4; }
+inline GameTextList* GameTextList::GetInstance() { return gGameTextList; }
 
-void CreateGameTextList();  // 0x8020C028, name descriptive: creates lbl_8087F1E4
+void CreateGameTextList();  // 0x8020C028, name descriptive: creates gGameTextList
 
 #endif  // GAMETEXTLIST_H

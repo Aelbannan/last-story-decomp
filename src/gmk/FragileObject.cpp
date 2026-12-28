@@ -58,7 +58,7 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
     if (mId == 1110) {
         attribute |= 6;
     }
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         attribute |= 4;
     }
     mTargetCollision.SetAttribute(attribute);
@@ -620,9 +620,9 @@ void MaterialGlowRow::Update(atn::Model* model) {
         }
     }
     float alpha = atn::Lerp(mFarAlpha, mNearAlpha, rate);
-    atn::Color color = mMaterial->GetUnk18();
+    atn::Color color = mMaterial->GetMatColor();
     color.a = alpha;
-    mMaterial->SetUnk18(color);
+    mMaterial->SetMatColor(color);
     if (color.a < 0.99f) {
         mMaterial->SetPixelMode(3);
         model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);

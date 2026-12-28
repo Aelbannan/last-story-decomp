@@ -82,7 +82,7 @@ void FinishCamera::Start(int frame) {
         position.Transform(
             atn::RotMatrixY(1.2f * (float)M_PI + mUnk314.y - 0.4f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (lbl_8087EE98->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
             position = hit;
         }
         break;
@@ -92,7 +92,7 @@ void FinishCamera::Start(int frame) {
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (lbl_8087EE98->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
             position = hit;
         }
         break;
@@ -167,7 +167,7 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
     atn::ColliEntry entry;
     atn::Vector3 start = target;
     atn::Vector3 end = position;
-    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
         position = entry.mContact + entry.mNormal;
     }
     float step = (target - position).GetLength() / 4.0f;
@@ -180,7 +180,7 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
         move = (position - current).GetNormalize() * step;
         next = current + move;
         zero = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (lbl_8087EE98->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f, 0x80000008, 0, 0)) {
+        if (gColliList->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f, 0x80000008, 0, 0)) {
             current.x = entry.mPosition.x;
             current.y = (next.y + entry.mPosition.y) / 2.0f;
             current.z = entry.mPosition.z;
@@ -212,7 +212,7 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
         atn::Vector3 end;
         start = target;
         end = camera;
-        if (!lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+        if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
             break;
         }
     }
@@ -492,7 +492,7 @@ void FinishCamera::Update() {
             mUnk3A8 = mUnk210;
             atn::Model& model = mUnk3A8->mModel;
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-                if (lbl_8087F610) {
+                if (gManager2) {
                     mUnk3A8->mModel.SetMotion(0, mUnk3A8->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
                 } else if (mUnk3A8->mParam->mArmsType == 2) {
                     mUnk3A8->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
@@ -522,18 +522,18 @@ void FinishCamera::Update() {
             } else {
                 mUnk358++;
                 if (mUnk358 >= 3 && mUnk358 < endFrame - 5 && mUnk214[mUnk2F8].mSkillNum <= 0 &&
-                    Config::instance_->mKeyInput.Press(0) && !lbl_8087F610) {
+                    Config::instance_->mKeyInput.Press(0) && !gManager2) {
                     mUnk358 = endFrame - 5;
                 }
                 if (GameUI::Order()->HasNewSkill()) {
                     if (mUnk358 == endFrame - 5) {
                         if (GameUI::Order()->HasNewSkill()) {
-                            if (Config::instance_->mKeyInput.Press(0) || lbl_8087F610) {
+                            if (Config::instance_->mKeyInput.Press(0) || gManager2) {
                                 mUnk358 = endFrame - 5;
                             } else {
                                 mUnk358 = endFrame - 6;
                                 GameUI::Order()->mIsResultKept = 1;
-                                lbl_8087F580->AddButtonHint(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
+                                gMenuCommonTask->AddButtonHint(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
                     } else if (mUnk358 < endFrame - 5) {

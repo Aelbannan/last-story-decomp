@@ -11,6 +11,7 @@ namespace atn {
 // Grid of keys with a cursor and a text buffer. The only instance is <wchar_t, 0>, sizeof 0x24B4 (member of
 // MP::SoftKeyboard at +0xF8), constructor 0x800C62B4, primary vtable 0x807794D8. The meaning of the second
 // template argument is unknown.
+// Member names without a source in their comment are descriptive.
 template <typename T, int N>
 class SoftKeyboardBase {
 public:
@@ -58,29 +59,29 @@ public:
         mOnMove = callback;
         return old;
     }
-    KeyCallback SetUnk243C(KeyCallback callback) {
-        KeyCallback old = mUnk243C;
-        mUnk243C = callback;
+    KeyCallback SetOnPress(KeyCallback callback) {
+        KeyCallback old = mOnPress;
+        mOnPress = callback;
         return old;
     }
-    KeyCallback SetUnk2450(KeyCallback callback) {
-        KeyCallback old = mUnk2450;
-        mUnk2450 = callback;
+    KeyCallback SetOnRelease(KeyCallback callback) {
+        KeyCallback old = mOnRelease;
+        mOnRelease = callback;
         return old;
     }
-    Callback SetUnk2464(Callback callback) {
-        Callback old = mUnk2464;
-        mUnk2464 = callback;
+    Callback SetOnFinish(Callback callback) {
+        Callback old = mOnFinish;
+        mOnFinish = callback;
         return old;
     }
-    Callback SetUnk2478(Callback callback) {
-        Callback old = mUnk2478;
-        mUnk2478 = callback;
+    Callback SetOnDelete(Callback callback) {
+        Callback old = mOnDelete;
+        mOnDelete = callback;
         return old;
     }
-    Callback SetUnk248C(Callback callback) {
-        Callback old = mUnk248C;
-        mUnk248C = callback;
+    Callback SetOnCancel(Callback callback) {
+        Callback old = mOnCancel;
+        mOnCancel = callback;
         return old;
     }
     DrawCallback SetOnDraw(DrawCallback callback) {
@@ -110,7 +111,7 @@ public:
 private:
     static_string<0x400, T> mText;  // +0x0004
     Key mKeys[8][32];           // +0x0804
-    int mUnk2404;               // +0x2404: 1, the pad can be used
+    int mUsePad;                // +0x2404: 1, the pad can be used
     int mUsePointer;            // +0x2408: 1, the cursor follows the pointer
     int mUseKeyboard;           // +0x240C: 1, the cursor follows the keys that are pressed (0x800C6128)
     int mUnk2410;               // +0x2410: 0
@@ -120,11 +121,11 @@ private:
     int mMaxLength;             // +0x2420: 0x400, set by 0x80503B08
     Key* mPressedKey;           // +0x2424
     MoveCallback mOnMove;       // +0x2428: set by 0x80503B10
-    KeyCallback mUnk243C;       // +0x243C: set by 0x80503D3C
-    KeyCallback mUnk2450;       // +0x2450: set by 0x80503F68
-    Callback mUnk2464;          // +0x2464: set by 0x80504194
-    Callback mUnk2478;          // +0x2478: set by 0x805043C0, otherwise 0x800C6ED8 is called
-    Callback mUnk248C;          // +0x248C: set by 0x805045EC
+    KeyCallback mOnPress;       // +0x243C: set by 0x80503D3C
+    KeyCallback mOnRelease;     // +0x2450: set by 0x80503F68
+    Callback mOnFinish;         // +0x2464: set by 0x80504194
+    Callback mOnDelete;         // +0x2478: set by 0x805043C0, otherwise 0x800C6ED8 is called
+    Callback mOnCancel;         // +0x248C: set by 0x805045EC
     DrawCallback mOnDraw;       // +0x24A0: set by 0x80504818
 };
 

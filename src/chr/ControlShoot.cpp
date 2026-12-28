@@ -99,13 +99,13 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     }
     CharaStatus& status = mOwner->mStatus;
     int value = status.mBaseParam.mAgi;
-    if (lbl_8087F610 != 0) {
+    if (gManager2 != 0) {
         value -= 100;
     }
     float rate = MAX(0.0f, MIN(1.0f, 1.0f - 0.001f * value));
     float speed = 1.0f;
     if (scaleSpeed) {
-        if (lbl_8087F610 != 0) {
+        if (gManager2 != 0) {
             speed = atn::Lerp(1.0f, 1.3f, 1.0f - rate);
         } else {
             speed = atn::Lerp(1.0f, 1.5f, 1.0f - rate);
@@ -126,7 +126,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     chara->mShootWait = chara->mShootWaitMax = wait;
     mOwner->mUnk12AA_01 = 0;
     if (mOwner->mType == 0) {
-        lbl_8087F120->UseSelectedArrow();
+        gCrossbowMenuTask->UseSelectedArrow();
     }
     mOwner->mReloadTime = 0;
     mOwner->mShootCount = mSkill->mEffect.mBulletNum + mOwner->GetShootCount();

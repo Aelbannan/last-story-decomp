@@ -90,7 +90,7 @@ void LayerPrerender::End() {}
 void LayerZPrePass::Begin() {
     Layer3D::Begin();
     GraphicsDevice* device = GraphicsDevice::instance_;
-    lbl_8087EFB0 = 1;
+    gIsDepthOnly = 1;
     device->SetRenderState(STATE_TYPE_11, 0);
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
@@ -99,7 +99,7 @@ void LayerZPrePass::Begin() {
 }
 
 void LayerZPrePass::End() {
-    lbl_8087EFB0 = 0;
+    gIsDepthOnly = 0;
     RenderManager::instance_->mQueueEnabled = 0;
 }
 

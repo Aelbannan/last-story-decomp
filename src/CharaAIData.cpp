@@ -118,7 +118,7 @@ void CharaAIData::SetAction(int action) {
 // 0x8011C074
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
-    if (mActMode == 4 || (mActMode == 0 && !lbl_8087EE68->fn_80018BAC(chara))) {
+    if (mActMode == 4 || (mActMode == 0 && !gAIManager->fn_80018BAC(chara))) {
         chara->mGuard = 1;
         chara->mLookTarget = mTarget;
     } else {
@@ -199,7 +199,7 @@ void CharaAIData::fn_8011C4AC(CharaTask* chara) {
     }
     atn::Vector3 from = chara->mColliCapsule.GetEnd();
     atn::Vector3 to = mTarget->mColliCapsule.GetEnd();
-    if (lbl_8087EE98->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
+    if (gColliList->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
         mActModeSub = 0;
         mPointMove.SetTarget(mTarget, chara->mPosition, 0);
         mPointMove.Start();
@@ -254,7 +254,7 @@ void CharaAIData::fn_8011C850(CharaTask* chara) {
     StartAction(chara, 15);
     atn::Vector3 position;
     float radius;
-    if (lbl_8087EE68->FindNearestSkillEffect(chara, &position, &radius)) {
+    if (gAIManager->FindNearestSkillEffect(chara, &position, &radius)) {
         mUnkF8 = position;
         mUnk108 = 0.75f * radius;
     } else {

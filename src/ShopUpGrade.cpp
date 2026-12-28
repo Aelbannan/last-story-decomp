@@ -66,7 +66,7 @@ static const struct {
     int mNum;
 } sMenus[4] = {{sMenuNormal, 4}, {sMenuCrossbow, 5}, {sMenuArmor, 3}, {sMenuArmor, 3}};
 
-ShopUpGrade* lbl_8087F9E0;
+ShopUpGrade* gShopUpGrade;
 
 // Deletes the records of upgraded items that nobody has.
 static void fn_8058AAC0() {
@@ -101,10 +101,10 @@ static void fn_8058AAC0() {
 }
 
 ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town, int kind) {
-    if (lbl_8087F9E0 == 0) {
-        lbl_8087F9E0 = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, shopNo, town, kind);
+    if (gShopUpGrade == 0) {
+        gShopUpGrade = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, shopNo, town, kind);
     }
-    return lbl_8087F9E0;
+    return gShopUpGrade;
 }
 
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
@@ -171,8 +171,8 @@ ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
 }
 
 ShopUpGrade::~ShopUpGrade() {
-    if (lbl_8087F9E0 != 0) {
-        lbl_8087F9E0 = 0;
+    if (gShopUpGrade != 0) {
+        gShopUpGrade = 0;
     }
 }
 
@@ -313,7 +313,7 @@ void ShopUpGrade::Draw() {
     case 4:
         mTopBase->MeltTask();
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
+        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     case 7:
         DrawItemPage();
@@ -694,7 +694,7 @@ void ShopUpGrade::DrawItemPage() {
         int row = mListCursors[mTab] - mListTops[mTab];
         sprintf(name, "list_cursor%d", row + 1);
         atn::D2ARect rect = mUpgradeListBase->GetRect(name);
-        lbl_8087F580->SetLayoutCursor(mUpgradeList[row], 0, &rect, 0);
+        gMenuCommonTask->SetLayoutCursor(mUpgradeList[row], 0, &rect, 0);
     }
     mCampSort->MeltTask();
     atn::D2ARect rect;
@@ -1465,12 +1465,12 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             sprintf(name, "param%02d_color", i);
             if (change[index] > 0) {
                 arrow = mWeaponStatusUp[i];
-                mUpgradeContent->SetVColorRGB(name, lbl_807C7898.r, lbl_807C7898.g, lbl_807C7898.b);
+                mUpgradeContent->SetVColorRGB(name, gBetterColor.r, gBetterColor.g, gBetterColor.b);
             } else if (change[index] == 0) {
-                mUpgradeContent->SetVColorRGB(name, lbl_807C78C8.r, lbl_807C78C8.g, lbl_807C78C8.b);
+                mUpgradeContent->SetVColorRGB(name, gShopSameColor.r, gShopSameColor.g, gShopSameColor.b);
             } else {
                 arrow = mWeaponStatusDown[i];
-                mUpgradeContent->SetVColorRGB(name, lbl_807C78A8.r, lbl_807C78A8.g, lbl_807C78A8.b);
+                mUpgradeContent->SetVColorRGB(name, gWorseColor.r, gWorseColor.g, gWorseColor.b);
             }
             sprintf(name, "param%02d_before", i);
             mUpgradeContent->SetVInt(name, before[index], 0);
@@ -1482,7 +1482,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             }
         } else {
             sprintf(name, "param%02d_color", i);
-            mUpgradeContent->SetVColorRGB(name, lbl_807C78C8.r, lbl_807C78C8.g, lbl_807C78C8.b);
+            mUpgradeContent->SetVColorRGB(name, gShopSameColor.r, gShopSameColor.g, gShopSameColor.b);
             sprintf(name, "param%02d_before", i);
             mUpgradeContent->GetVars().SetVariableString(name, L"???");
             sprintf(name, "param%02d_after", i);
@@ -1497,7 +1497,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
         }
     }
     if (Config::instance_->mUI.mUnk18 != 0) {
-        lbl_8087F580->DrawItemName(entry->mItemId);
+        gMenuCommonTask->DrawItemName(entry->mItemId);
     }
 }
 
@@ -1508,7 +1508,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
         if (isKnown == 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                layout->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
+                layout->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
             } else {
                 layout->SetVariableString("itemName", L"--");
             }

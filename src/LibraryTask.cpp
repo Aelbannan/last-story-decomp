@@ -32,13 +32,13 @@ static const char* const sSoundNames[] = {
     "SE_EV1605_002"   // turn the page
 };
 
-LibraryTask* lbl_8087F508;
+LibraryTask* gLibraryTask;
 
 LibraryTask* LibraryTask::SetTask(atn::Task* parent) {
-    if (lbl_8087F508 == 0) {
-        lbl_8087F508 = new (MEMORY_TAG_1, "", "", 0) LibraryTask(parent);
+    if (gLibraryTask == 0) {
+        gLibraryTask = new (MEMORY_TAG_1, "", "", 0) LibraryTask(parent);
     }
-    return lbl_8087F508;
+    return gLibraryTask;
 }
 
 LibraryTask::LibraryTask(atn::Task* parent)
@@ -67,8 +67,8 @@ LibraryTask::LibraryTask(atn::Task* parent)
 }
 
 LibraryTask::~LibraryTask() {
-    if (lbl_8087F508 != 0) {
-        lbl_8087F508 = 0;
+    if (gLibraryTask != 0) {
+        gLibraryTask = 0;
     }
     atn::SE::ReleaseBank("GROUP_EV1605");
 }

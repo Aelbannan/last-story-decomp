@@ -11,7 +11,7 @@ namespace MP {
 class D2AMpMenuFriend;
 }
 
-extern MP::D2AMpMenuFriend* lbl_8087F5B0;
+extern MP::D2AMpMenuFriend* gD2AMpMenuFriend;
 
 namespace MP {
 
@@ -19,7 +19,7 @@ namespace MP {
 // member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenuFriend : public atn::Task {
 public:
-    static D2AMpMenuFriend* GetInstance() { return lbl_8087F5B0; }  // 0x804D5FB4, weak
+    static D2AMpMenuFriend* GetInstance() { return gD2AMpMenuFriend; }  // 0x804D5FB4, weak
     static D2AMpMenuFriend* CreateInstance(atn::Task* parent);  // 0x804B6988, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0

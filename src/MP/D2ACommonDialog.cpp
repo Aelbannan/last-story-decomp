@@ -13,13 +13,13 @@
 #include "std/basic_string.h"
 #include "std/vector.h"
 
-MP::D2ACommonDialog* lbl_8087F588;
+MP::D2ACommonDialog* gD2ACommonDialog;
 
 namespace MP {
 
 D2ACommonDialog* D2ACommonDialog::CreateInstance(atn::Task* parent) {
-    lbl_8087F588 = new (MEMORY_TAG_1, "", "", 0) D2ACommonDialog(parent);
-    return lbl_8087F588;
+    gD2ACommonDialog = new (MEMORY_TAG_1, "", "", 0) D2ACommonDialog(parent);
+    return gD2ACommonDialog;
 }
 
 D2ACommonDialog::D2ACommonDialog(atn::Task* parent) : atn::Task(parent), mCursor(0), mState(0) {
@@ -281,7 +281,7 @@ void D2ACommonDialog::LoopExecute() {
 }
 
 void D2ACommonDialog::Draw() {
-    if (lbl_8087F580 != 0 && mState == 3) {
+    if (gMenuCommonTask != 0 && mState == 3) {
         char name[64];
         atn::D2ARect rect;
         if (mType == 0) {
@@ -291,7 +291,7 @@ void D2ACommonDialog::Draw() {
             sprintf(name, "cursor_point%d", mCursor);
             rect = mLayouts[4]->GetRect(name);
         }
-        lbl_8087F580->SetCursor(0, 0, &rect, 0);
+        gMenuCommonTask->SetCursor(0, 0, &rect, 0);
     }
 }
 

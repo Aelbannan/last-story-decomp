@@ -24,8 +24,8 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     : ControlBase(owner), mBall(ball), mAimNext(true), mRequested(false), mPending(false) {
     mOwner->SetCtrlModeSub(0x20);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x6C, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 2.0f);
     mOwner->fn_801446F0();
@@ -34,7 +34,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
 int ControlCannonLift::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (mOwner->mCannonball == 0) {
-        if (lbl_8087F610 != 0) {
+        if (gManager2 != 0) {
             bool ok = false;
             bool fail = false;
             if (!mRequested) {
@@ -45,7 +45,7 @@ int ControlCannonLift::Execute() {
                     param.mChara = mOwner;
                     param.mUnk08 = -1;
                     EventHookList::GetInstance()->Call(11, mBall, &param);
-                    mBall->SetUserPlayerId(lbl_8087F628->GetMyId());
+                    mBall->SetUserPlayerId(gNetManager->GetMyId());
                 } else {
                     fail = true;
                 }
@@ -54,17 +54,17 @@ int ControlCannonLift::Execute() {
                 bool release = true;
                 int seq = mBall->mPendingMessage;
                 if (seq == -2) {
-                    if (mBall->GetUserPlayerId() == lbl_8087F628->GetMyId()) {
+                    if (mBall->GetUserPlayerId() == gNetManager->GetMyId()) {
                         ok = true;
                     } else {
                         fail = true;
                     }
                 } else if (seq != -1) {
-                    int state = lbl_8087F610->GetPendingState(seq);
+                    int state = gManager2->GetPendingState(seq);
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        int* data = lbl_8087F610->GetPendingData(mBall->mPendingMessage);
+                        int* data = gManager2->GetPendingData(mBall->mPendingMessage);
                         if (data != 0 && data[0] == mBall->GetId() && data[1] == mBall->GetNo()) {
                             ok = true;
                         } else {
@@ -75,7 +75,7 @@ int ControlCannonLift::Execute() {
                     }
                 }
                 if (release == true) {
-                    lbl_8087F610->ReleasePending(mBall->mPendingMessage);
+                    gManager2->ReleasePending(mBall->mPendingMessage);
                     mPending = false;
                 }
             }
@@ -106,7 +106,7 @@ int ControlCannonLift::Execute() {
         }
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
-        if (lbl_8087F610 != 0) {
+        if (gManager2 != 0) {
             if (mOwner->mCannonball != 0) {
                 return 1;
             }
@@ -126,9 +126,9 @@ boost::function<void()> ControlCannonLift::GetNextFunc() const {
 }
 
 void ControlCannonLift::Cancel() {
-    if (lbl_8087F610 != 0 && mOwner->mCannonball == 0) {
+    if (gManager2 != 0 && mOwner->mCannonball == 0) {
         if (mPending == true) {
-            lbl_8087F610->ReleasePending(mBall->mPendingMessage);
+            gManager2->ReleasePending(mBall->mPendingMessage);
             mPending = false;
         }
         gmk::ScriptParam param;
@@ -148,8 +148,8 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& tar
     : ControlBase(owner), mTargetPosition(target), mRadius(radius) {
     mOwner->SetCtrlModeSub(0x22);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x70, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->fn_801446F0();
@@ -205,8 +205,8 @@ int ControlCannonThrow::Execute() {
 ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(owner), mThrowNext(0) {
     mOwner->SetCtrlModeSub(0x21);
     atn::Model* model = mOwner->GetModel();
-    model->SetUnk34C(1);
-    model->SetUnk20(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mCursorPosition = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;

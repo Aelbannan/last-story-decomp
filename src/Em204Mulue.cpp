@@ -318,7 +318,7 @@ bool Em204Mulue::Query() {
         if (mSpinPoint.size() != 0) {
             mHomePosition = mSpinPoint[0]->mPosition;
         }
-        mDefaultShellColor = atn::Color(mModel.FindMaterial("em204_koura")->GetUnk18());
+        mDefaultShellColor = atn::Color(mModel.FindMaterial("em204_koura")->GetMatColor());
         atn::MindowsFolder* folder = mMindows.CreateFolder("em204");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddBool("Commentary", &mCommentary, 0, 0);
@@ -456,7 +456,7 @@ void Em204Mulue::LoopExecute() {
                     StartMotion(59, 1, 1.0f);
                     wchar_t text[256];
                     memset(text, 0, sizeof(text));
-                    const wchar_t* format = lbl_8087F1E4->GetText(119);
+                    const wchar_t* format = gGameTextList->GetText(119);
                     atn::swprintf(text, format, mIdTable->mName);
                     BattleTask::instance_->AddLogMessage(text);
                 }
@@ -542,7 +542,7 @@ void Em204Mulue::Draw() {
             color = atn::Color(0.95f, 0.1f, 0.1f, 1.0f);
         }
         mShellColor = atn::Lerp(mShellColor, color, 0.1f);
-        mModel.FindMaterial("em204_koura")->SetUnk18(atn::ToGXColor(mShellColor));
+        mModel.FindMaterial("em204_koura")->SetMatColor(atn::ToGXColor(mShellColor));
     }
     DrawRegister();
 }
@@ -864,10 +864,10 @@ void Em204Mulue::UpdateCatch() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             if (PlayerManager::instance_->GetCharaTop()->mCtrlModeSub == 17) {
-                atn::swprintf(text, lbl_8087F1E4->GetText(114), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(114), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
-                atn::swprintf(text, lbl_8087F1E4->GetText(115), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(115), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             }
         } else {
@@ -1207,7 +1207,7 @@ void Em204Mulue::StartCatch() {
     StartMotion(330, 0, 0.5f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(113), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(113), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1221,7 +1221,7 @@ void Em204Mulue::StartPress() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(116), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(116), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1252,7 +1252,7 @@ void Em204Mulue::StartSpin() {
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, lbl_8087F1E4->GetText(117), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(117), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -1273,7 +1273,7 @@ void Em204Mulue::StartSpinBack(int arg) {
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = lbl_8087F1E4->GetText(117);
+        const wchar_t* format = gGameTextList->GetText(117);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -1301,7 +1301,7 @@ void Em204Mulue::StartStagger() {
     atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(118), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(118), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mCommentary) {
         GameTask::instance_->SetLocalFlag(mStunFlag, 1);

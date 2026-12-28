@@ -31,8 +31,8 @@ private:
     };
 };
 
-extern CharaTask* lbl_8087EE60;            // the character whose script runs
-extern TeamAIManager::Team* lbl_8087EE64;  // its team
+extern CharaTask* gScriptChara;            // the character whose script runs
+extern TeamAIManager::Team* gScriptTeam;   // its team
 
 void SetScriptChara(CharaTask* chara);  // 0x800142C4, name descriptive
 void SetScriptTeam(TeamAIManager::Team* team);  // 0x800142CC, name descriptive

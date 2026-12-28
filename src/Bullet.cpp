@@ -95,12 +95,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
     mUnk78 = 0.0f;
     mUnk9C = 0;
     UpdateMatrix();
-    atn::EffectManager::GetInstance()->SetUnkB8(3);
+    atn::EffectManager::GetInstance()->SetKind(3);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::GetInstance()->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetUnkB8(0);
+    atn::EffectManager::GetInstance()->SetKind(0);
     if (hitId < 0) {
         mUnk7C = BattleTask::instance_->GetHitId();
     } else {
@@ -125,12 +125,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
 }
 
 void Bullet::PlayBulletEffect(const BulletParam& param) {
-    atn::EffectManager::GetInstance()->SetUnkB8(3);
+    atn::EffectManager::GetInstance()->SetKind(3);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetUnkB8(0);
+    atn::EffectManager::GetInstance()->SetKind(0);
 }
 
 void Bullet::End(int record, int arg1) {
@@ -146,13 +146,13 @@ void Bullet::End(int record, int arg1) {
 }
 
 void Bullet::StopBulletEffect() {
-    atn::EffectManager::GetInstance()->SetUnkB8(3);
+    atn::EffectManager::GetInstance()->SetKind(3);
     int clear = (mFlags & 0x40) != 0;
     atn::EffectManager::GetInstance()->GroupClear(this, 0, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 10, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 1, 1);
     atn::EffectManager::GetInstance()->GroupClear(this, 11, 1);
-    atn::EffectManager::GetInstance()->SetUnkB8(0);
+    atn::EffectManager::GetInstance()->SetKind(0);
 }
 
 void Bullet::UpdateMatrix() {
@@ -335,9 +335,9 @@ void Bullet::CheckHits() {
     }
     int hit;
     if ((mFlags & 0x10) == 0x10) {
-        hit = lbl_8087EE98->FindSphereHit(&entry, mUnk14, mPosition - mUnk14, mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
+        hit = gColliList->FindSphereHit(&entry, mUnk14, mPosition - mUnk14, mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
     } else {
-        hit = lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, ignore, 0);
+        hit = gColliList->FindSegmentHit(&entry, mUnk14, mPosition, mask, ignore, 0);
     }
     if (hit != 0 && (mFlags & 0x800) == 0x800 && (entry.mFlags & 1) != 1 && (entry.mFlags & 2) != 2) {
         hit = 0;
@@ -449,12 +449,12 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
                 mSpeed = 1.0f;
                 mUnk78 = mParam.mSkill->mEffect.mDistance - 15.0f * (30.0f * mSpeed);
                 UpdateMatrix();
-                atn::EffectManager::GetInstance()->SetUnkB8(3);
+                atn::EffectManager::GetInstance()->SetKind(3);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 0, 1);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 10, 1);
                 atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, 2);
                 atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, 2);
-                atn::EffectManager::GetInstance()->SetUnkB8(0);
+                atn::EffectManager::GetInstance()->SetKind(0);
             } else {
                 atn::Vector3 normal = entry.mNormal.Dot(mVelocity) * entry.mNormal;
                 atn::Vector3 tangent = mVelocity - normal;
@@ -479,10 +479,10 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         mSpeed = mVelocity.GetLength();
         mUnk78 = mParam.mSkill->mEffect.mDistance - 30.0f * mSpeed;
         type = -1;
-        atn::EffectManager::GetInstance()->SetUnkB8(3);
+        atn::EffectManager::GetInstance()->SetKind(3);
         atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
         atn::EffectManager::instance_->GroupClrFlag(this, 10, 2);
-        atn::EffectManager::GetInstance()->SetUnkB8(0);
+        atn::EffectManager::GetInstance()->SetKind(0);
     }
     if (mParam.mUnk08 != 0 && (mFlags & 0x80) != 0x80) {
         if (mParam.mSkill->mEffect.mExplodeDelay == 0) {
@@ -608,7 +608,7 @@ void Bullet::CheckMapHit() {
         mask |= 0x40000000;
     }
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
+    if (gColliList->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
         BattleTask::Order()->fn_800FB4B0(mOwner, mParam.mSkill, mUnk7C, mPosition, 0, 30, -1, 1);
         End(1, 0);
     }
@@ -620,7 +620,7 @@ void Bullet::CheckMapHitEffect() {
         mask |= 0x40000000;
     }
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
+    if (gColliList->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
         mUnk8C->PlayLoopEfp(entry.mPosition);
         End(1, 0);
     }

@@ -169,7 +169,7 @@ void OnOff::LoopExecute() {
     }
 
     if (mIsOn != 0) {
-        mMatrix = lbl_807C7060;
+        mMatrix = MTX34_IDENTITY;
         atn::Matrix3x4 rot = atn::EulerMatrix(mRotation);
         mMatrix.PreMultiply(atn::ScaleMatrix(mScale));
         mMatrix.PreMultiply(rot);
@@ -407,9 +407,9 @@ void OnOff::SetOn(int on) {
     atn::EffectManager::instance_->GroupClear(this, 0, (mOnOffFlags & 4) == 0);
     if (mIsOn != 0 || (mOnOffFlags & 0x100) == 0x100) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->SetKind(1);
         if (mId == 5049) {
-            atn::EffectManager::instance_->SetUnkB8(7);
+            atn::EffectManager::instance_->SetKind(7);
         }
         atn::EffectManager::GetInstance()->PlayEx(&mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 
@@ -430,7 +430,7 @@ void OnOff::SetOn(int on) {
         if ((mOnOffFlags & 0x40) == 0x40) {
             atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
         }
-        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::EffectManager::instance_->SetKind(0);
     }
 }
 

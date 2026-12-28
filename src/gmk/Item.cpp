@@ -29,7 +29,7 @@ void Item::LoopExecute() {
     }
 
     int isHost = 1;
-    if (lbl_8087F628 != 0 && lbl_8087F628->GetMyId() != lbl_8087F628->GetHostId()) {
+    if (gNetManager != 0 && gNetManager->GetMyId() != gNetManager->GetHostId()) {
         isHost = 0;
     }
     if (mState == 2) {

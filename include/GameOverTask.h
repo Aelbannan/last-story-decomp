@@ -47,6 +47,6 @@ public:
     unsigned char mUnk290[0x8];           // +0x290, unknown
 };
 
-extern GameOverTask* lbl_8087F440;
+extern GameOverTask* gGameOverTask;
 
 #endif  // GAMEOVERTASK_H

@@ -48,17 +48,17 @@ public:
     static void OnChangeReflectPlane(void* listener, void* value);  // 0x800C2EE0, name descriptive: the plane has been changed
 
     // Replaces mCloudMap; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
-    void SetUnk074(CoverageMap* data) {
+    void SetCloudMap(CoverageMap* data) {
         mCloudMapOverride = data;
         mCloudsEnabled = mCloudMapOverride != 0 || mCloudsEnabled != 0;
     }
     // Inlined in 0x8049ECE8 and 0x8049248C.
-    CoverageMap* GetUnk074() {
+    CoverageMap* GetCloudMap() {
         return mCloudsEnabled != 0 ? (mCloudMapOverride != 0 ? mCloudMapOverride : &mCloudMap) : 0;
     }
 
     // Inlined in 0x80495788.
-    CoverageMap* GetUnk0D0() {
+    CoverageMap* GetCoverageMap() {
         if (mHasCoverageMap != 0) {
             return &mCoverageMap;
         }

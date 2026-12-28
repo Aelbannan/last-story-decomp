@@ -204,7 +204,7 @@ void Em316LastLaser::LoopExecute() {
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
             end = entry.mPosition;
             mLaserTrace.fn_8031E8BC(entry.mPosition, entry.mNormal);
         }
@@ -292,7 +292,7 @@ void Em316LastLaser::UpdateLaser() {
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, mPosition, end, 0x40000000, &mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mPosition, end, 0x40000000, &mColliCapsule, 0)) {
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 const db::Skill* skill = db::GetSkill(1902);
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();

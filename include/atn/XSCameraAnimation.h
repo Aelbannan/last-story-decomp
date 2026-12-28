@@ -11,6 +11,7 @@ namespace atn {
 // Camera animation inside an xsca file, sizeof 0xF4 (0x805BDE4C). The class, the enum, KeyAnimData, IsAnimation,
 // GetKeyAnim and GetKeyAnimVectorValue are in LastWorld_tools.rso; the enumerators are not, their names say how
 // 0x803918EC and Em309Ghoul.cpp use them.
+// Member names without a source in their comment are descriptive.
 class XSCameraAnimation {
 public:
     enum AnimElement {
@@ -34,15 +35,15 @@ public:
     // sizeof 0x18.
     struct KeyAnimData {
         KeyAnimData(float value)
-            : mValue(value), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(0.0f), mIsCurve(false) {}
+            : mValue(value), mInTangentX(0.0f), mInTangentY(0.0f), mOutTangentX(0.0f), mOutTangentY(0.0f), mIsCurve(false) {}
         KeyAnimData(float value, float a, float b, float c, float d)
-            : mValue(value), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk10(d), mIsCurve(true) {}
+            : mValue(value), mInTangentX(a), mInTangentY(b), mOutTangentX(c), mOutTangentY(d), mIsCurve(true) {}
 
         float mValue;   // +0x00
-        float mUnk04;   // +0x04: tangent before the key
-        float mUnk08;   // +0x08
-        float mUnk0C;   // +0x0C: tangent after the key
-        float mUnk10;   // +0x10
+        float mInTangentX;  // +0x04: tangent before the key
+        float mInTangentY;  // +0x08
+        float mOutTangentX;  // +0x0C: tangent after the key
+        float mOutTangentY;  // +0x10
         bool mIsCurve;  // +0x14: has tangents
     };
     typedef std::map<float, KeyAnimData> KeyAnimMap;
@@ -68,7 +69,7 @@ public:
     }
 
     // The next four are inlined in 0x803918EC; the names are descriptive.
-    float GetEndFrame() const { return mUnk14; }
+    float GetEndFrame() const { return mEndFrame; }
     Vector3 GetPosition(float frame) const {
         Vector3 result;
         GetKeyAnimVectorValue(result, ANIM_ELEMENT_POSITION_X, ANIM_ELEMENT_POSITION_Y, ANIM_ELEMENT_POSITION_Z, frame);
@@ -89,8 +90,8 @@ public:
     float mUnk04;                        // +0x04: the next three are read from the file
     float mUnk08;                        // +0x08
     float mUnk0C;                        // +0x0C
-    float mUnk10;                        // +0x10: first frame
-    float mUnk14;                        // +0x14: last frame
+    float mStartFrame;                   // +0x10: first frame
+    float mEndFrame;                     // +0x14: last frame
     std::string mName;                   // +0x18
     KeyAnimMap mKeys[ANIM_ELEMENT_NUM];  // +0x24
 

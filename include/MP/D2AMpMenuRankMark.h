@@ -62,6 +62,6 @@ private:
 
 }  // namespace MP
 
-extern MP::D2AMpMenuRankMark* lbl_8087F5A0;
+extern MP::D2AMpMenuRankMark* gD2AMpMenuRankMark;
 
 #endif  // MP_D2AMPMENURANKMARK_H

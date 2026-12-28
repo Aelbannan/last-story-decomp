@@ -39,7 +39,7 @@
 #include <revolution/VI.h>
 #include <string.h>
 
-unsigned char lbl_8087EFB0;  // set while the shadow or the depth only pass is drawn
+unsigned char gIsDepthOnly;  // set while the shadow or the depth only pass is drawn
 
 namespace atn {
 
@@ -55,8 +55,8 @@ void RenderElement::fn_800BC438() {
 
 void RenderManager::fn_800BC468(GXTexObj* texture) {
     u32 size = GXGetTexBufferSize(256, 1, GX_TF_I8, GX_FALSE, 0);
-    unsigned char* buffer = mUnk550 == 0 ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
-                                         : mUnk550;
+    unsigned char* buffer = mRampBuffer == 0 ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
+                                         : mRampBuffer;
     for (int i = 0; i < 256; i++) {
         int block = (i >> 3) * 32;
         int x = i & 7;
@@ -118,8 +118,8 @@ void RenderManager::CreateInstance() {
 }
 
 RenderManager::RenderManager()
-    : mUnk0FC(0.0f, 0.0f), mKind(-1), mUnk314(0),
-      mDepthRampBuffer(0), mUnk550(0), mUnk554(0), mIsFogSet(0) {
+    : mUnk0FC(0.0f, 0.0f), mKind(-1), mSceneCallbackParam(0),
+      mDepthRampBuffer(0), mRampBuffer(0), mUseReflectionCamera(0), mIsFogSet(0) {
     mReflectionEnabled = 0;
     mUseCameraPosition = 0;
     memset(mLists, 0, sizeof(mLists));
@@ -237,20 +237,20 @@ void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float top = height * rateY;
     float right = width * (1.0f - rateX);
     float bottom = height * (1.0f - rateY);
-    DrawHelper::instance_->mUnkA0 = 19;
+    DrawHelper::instance_->mLayer = 19;
     DrawHelper::instance_->DrawD2Line(left, top, right, top, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(right, bottom, left, bottom, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, color);
-    DrawHelper::instance_->mUnkA0 = 18;
+    DrawHelper::instance_->mLayer = 18;
 }
 
 inline void RenderManager::CalcTextureMatrices() {
     mTextureMatrices[2] = CalcProjectionMatrix(1, -1, -1, 0);
-    if (mUnk554 != 0) {
+    if (mUseReflectionCamera != 0) {
         Matrix3x4 inverse = mCamera.mInverseViewMtx;
         inverse.ClearTranslation();
-        Matrix3x4 view = mUnk558.mViewMtx;
+        Matrix3x4 view = mReflectionCamera.mViewMtx;
         view.ClearTranslation();
         mTextureMatrices[2] = mTextureMatrices[2] * (view * inverse);
     }
@@ -330,17 +330,17 @@ void RenderManager::Render() {
         float right = width - (width - wide) * 0.5f;
         float top = 0.0f;
         float bottom = height;
-        DrawHelper::instance_->mUnkA0 = 19;
+        DrawHelper::instance_->mLayer = 19;
         DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->mUnkA0 = 18;
+        DrawHelper::instance_->mLayer = 18;
     }
     if (RenderConfig::instance_->mDebugParam.mDrawSafeArea != 0) {
         DrawSafeArea(0.844f, 0.808f, 0xFFFFFF00);
         DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
 
-    lbl_8087EF8C->fn_804ABF14();
+    gPostFxManager->fn_804ABF14();
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
     device->BeginFrame();
     SetScene(0);
@@ -348,7 +348,7 @@ void RenderManager::Render() {
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mDebugParam.mDrawLight != 0) {
-        lbl_8087EEF8->DrawDebug();
+        gLightList->DrawDebug();
     }
 
     for (int i = 0; i < 20; i++) {
@@ -743,7 +743,7 @@ int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned 
 
 Scene* RenderManager::FindScene(Sphere sphere) const {
     if (mSceneCallback) {
-        Scene* scene = mSceneCallback(sphere, mUnk314);
+        Scene* scene = mSceneCallback(sphere, mSceneCallbackParam);
         if (scene != 0) {
             return scene;
         }

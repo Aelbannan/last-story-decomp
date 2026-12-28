@@ -353,8 +353,8 @@ public:
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    float GetUnk08C() const { return mCameraRadius; }  // inlined in 0x8038E9B0
-    int GetUnk07C() const { return mEnableMindows; }  // weak at 0x8035FBF8
+    float GetCameraRadius() const { return mCameraRadius; }  // inlined in 0x8038E9B0
+    int GetEnableMindows() const { return mEnableMindows; }  // weak at 0x8035FBF8
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive
     int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak

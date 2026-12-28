@@ -40,8 +40,8 @@ void Gun::DrawRegister() {
     }
     int arrowVisible = 1;
     int boltVisible = 0;
-    if (lbl_8087F120 != 0) {
-        switch (lbl_8087F120->mItemIds[lbl_8087F120->mUnk150]) {
+    if (gCrossbowMenuTask != 0) {
+        switch (gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mUnk150]) {
         case ITEM_BOLT_70:
             boltVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_BOLT_70) > 0;
             arrowVisible = 0;

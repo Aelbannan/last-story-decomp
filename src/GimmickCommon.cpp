@@ -86,7 +86,7 @@ void MaterialAlphaRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
         mDuration = atoi(csv->GetNextCell());
-        mStartAlpha = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
+        mStartAlpha = atn::fn_8000DD14(mMaterial->GetMatColor()).a;
         mEndAlpha = atn::atof(csv->GetNextCell());
         mPixelMode = mMaterial->mMode;
     }
@@ -97,7 +97,7 @@ void MaterialAlphaRow::SetMaterial(atn::Model* model, const char* name, int star
     if (mMaterial != 0) {
         mStart = start;
         mDuration = duration;
-        mStartAlpha = atn::fn_8000DD14(mMaterial->GetUnk18()).a;
+        mStartAlpha = atn::fn_8000DD14(mMaterial->GetMatColor()).a;
         mEndAlpha = alpha;
         mPixelMode = mMaterial->mMode;
     }
@@ -117,9 +117,9 @@ void MaterialAlphaRow::Update(atn::Model* model) {
             rate = 1.0f - rate;
         }
         float alpha = mStartAlpha + (mEndAlpha - mStartAlpha) * rate;
-        atn::Color color = atn::fn_8000DD14(mMaterial->GetUnk18());
+        atn::Color color = atn::fn_8000DD14(mMaterial->GetMatColor());
         color.a = alpha;
-        mMaterial->SetUnk18(atn::fn_80316FC0(color));
+        mMaterial->SetMatColor(atn::fn_80316FC0(color));
         if (rate > 0.0f) {
             mMaterial->SetPixelMode(3);
             model->AddAttribute(atn::ModelBase::ATTRIBUTE_10);
@@ -531,7 +531,7 @@ void GimmickCommon::ParseFileAfterLoad() {
 void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
     model.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
@@ -546,7 +546,7 @@ void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
 void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
     model.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = lbl_807C7060;
+    matrix = MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);

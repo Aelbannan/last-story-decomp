@@ -176,22 +176,22 @@ void Em316LaserSphere::LoopExecute() {
         if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000 ||
             (mStatus.mCondition & 0x1000000) == 0x1000000) {
             atn::Material* material = mModel.FindMaterial("em316_light");
-            atn::Color color(material->GetUnk18());
+            atn::Color color(material->GetMatColor());
             color.r = MAX(0.2f, color.r - 0.1f);
             color.g = MAX(0.2f, color.g - 0.1f);
             color.b = MAX(0.2f, color.b - 0.1f);
-            material->SetUnk18(atn::fn_80316FC0(color));
+            material->SetMatColor(atn::fn_80316FC0(color));
         } else {
             atn::Material* material = mModel.FindMaterial("em316_light");
-            atn::Color color(material->GetUnk18());
+            atn::Color color(material->GetMatColor());
             color.r = MIN(0.6f, color.r + 0.1f);
             color.g = MIN(0.6f, color.g + 0.1f);
             color.b = MIN(0.6f, color.b + 0.1f);
-            material->SetUnk18(atn::fn_80316FC0(color));
+            material->SetMatColor(atn::fn_80316FC0(color));
         }
         for (int i = 2; i >= 0; i--) {
             atn::Material* material = mAfterimageModels[i].FindMaterial("em316_light");
-            material->SetUnk18(mModel.FindMaterial("em316_light")->GetUnk18());
+            material->SetMatColor(mModel.FindMaterial("em316_light")->GetMatColor());
         }
     }
     TurnToTarget();
@@ -504,7 +504,7 @@ void Em316LaserSphere::ControlDead() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
-        int isHit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
+        int isHit = gColliList->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
                                                 &mColliCapsule, 0);
         mFallMove.y += mFallAcceleration;
         if (isHit) {

@@ -12,6 +12,7 @@
 namespace atn {
 
 // Constructor 0x80077160.
+// Member names without a source in their comment are descriptive.
 class LensFlare : public IRender {
 public:
     // One light spot of the flare, sizeof 0x1C, constructor 0x80077418. The name is descriptive.
@@ -38,10 +39,10 @@ private:
     void DrawFlares(float rate);  // 0x80078938, name descriptive
 
 public:
-    int mUnk04;                 // +0x04
+    int mType;                  // +0x04
     Vector3 mPosition;          // +0x08
     float mRadius;              // +0x14
-    SimpleArray<Element> mUnk18;  // +0x18
+    SimpleArray<Element> mFlares;  // +0x18
     Texture mChild20[6];        // +0x20
     MindowsScopePtr mMindows;   // +0x140
 };

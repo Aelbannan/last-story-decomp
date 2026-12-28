@@ -190,7 +190,7 @@ void Em309Ghoul::LoopExecute() {
     if (mAIData.mUnkC0 != 0) {
         mStayTimer++;
     }
-    GameTask::instance_->SetUnk8A0(0);
+    GameTask::instance_->SetCameraTarget(0);
     if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
         switch (mActionMode) {
             case 1:
@@ -294,13 +294,13 @@ void Em309Ghoul::LoopExecute() {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 7;
             SetControlMode(3);
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = lbl_8087F1E4->GetText(161);
+            const wchar_t* format = gGameTextList->GetText(161);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -311,13 +311,13 @@ void Em309Ghoul::LoopExecute() {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 9;
             SetControlMode(3);
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = lbl_8087F1E4->GetText(162);
+            const wchar_t* format = gGameTextList->GetText(162);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -403,8 +403,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
             info.mUnk0C |= 0x80;
             info.mUnk10 *= 0.0f;
-            mModel.SetUnk34C(2);
-            mModel.SetUnk20(1, 1.0f);
+            mModel.SetActiveSetNum(2);
+            mModel.SetMotionWeight(1, 1.0f);
             mModel.SetMotionSpeed(1, 1.0f);
             mModel.SetMotion(1, 56, 0.0f, 0, 1, 0.1f, 1);
         } else {
@@ -431,8 +431,8 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
             SetControlMode(3);
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 55, 0.0f, 0, 0, 0.1f, 1);
             mUnk1684 = true;
@@ -449,8 +449,8 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
             SetControlMode(3);
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
             mUnk1684 = false;
@@ -766,13 +766,13 @@ void Em309Ghoul::StartMode1() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 1;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(160), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(160), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -783,8 +783,8 @@ void Em309Ghoul::StartMode6() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 6;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     if (mTarget != 0) {
@@ -799,13 +799,13 @@ void Em309Ghoul::StartMode9() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 9;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(162), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(162), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -816,8 +816,8 @@ void Em309Ghoul::StartMode10() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 10;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
     mRollMove.Set(0.0f, 0.0f, mDamageRollingSpeed);
@@ -828,7 +828,7 @@ void Em309Ghoul::StartMode10() {
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(163), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(163), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
@@ -844,8 +844,8 @@ void Em309Ghoul::StartMode11() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 11;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
     mRollMove.Set(0.0f, 0.0f, 0.0f);
@@ -867,16 +867,16 @@ void Em309Ghoul::StartMode12() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 12;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     SetParam(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(164), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(164), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    atn::swprintf(text, lbl_8087F1E4->GetText(165), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(165), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
@@ -890,8 +890,8 @@ void Em309Ghoul::StartMode13() {
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 13;
     SetControlMode(3);
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     GameTask::instance_->SetLocalFlag(0xA3, 1);
@@ -971,7 +971,7 @@ void Em309Ghoul::ControlDead() {
     position.Transform(matrix);
     target.Transform(matrix);
     atn::ColliEntry entry;
-    if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
+    if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
@@ -1000,8 +1000,8 @@ void Em309Ghoul::UpdateMode6() {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
             mActionState = 1;
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
             atn::eff::nbEffGroup(this, 0x12E);
@@ -1010,12 +1010,12 @@ void Em309Ghoul::UpdateMode6() {
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, lbl_8087F1E4->GetText(166), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(166), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -1052,14 +1052,14 @@ void Em309Ghoul::UpdateMode8() {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
             mActionState = 1;
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
         }
         if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -1129,7 +1129,7 @@ void Em309Ghoul::UpdateMode9() {
 
 void Em309Ghoul::UpdateMode10() {
     int isHoming = 1;
-    GameTask::instance_->SetUnk8A0(this);
+    GameTask::instance_->SetCameraTarget(this);
     float rollingRot = mDamageRollingRot;
     float speed = 0.0f;
     if (mUnk15C8 != 0) {
@@ -1144,8 +1144,8 @@ void Em309Ghoul::UpdateMode10() {
             atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
             mRollMove.Transform(matrix);
             mActionState = 0;
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -1192,14 +1192,14 @@ void Em309Ghoul::UpdateMode10() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
+        if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
             (entry.mFlags & 0x20) == 0x20) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mRollMove.GetNormalize() * 50.0f;
             atn::ColliEntry wall;
-            if (lbl_8087EE98->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
+            if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                 direction = mRollMove;
                 direction.y = 0.0f;
                 direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));
@@ -1318,8 +1318,8 @@ void Em309Ghoul::UpdateMode11() {
         }
         mPosition.y += 16.0f * rate;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
             atn::Vector3 rotation1 = atn::GetRotationFromDirection((target - mPosition).GetNormalize());
@@ -1401,8 +1401,8 @@ void Em309Ghoul::UpdateMode12() {
     if (mActionState == 0) {
         if (mModel.mMotionSets[0].mMotionNo == 333) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.SetUnk34C(1);
-                mModel.SetUnk20(0, 1.0f);
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 334, 0.0f, 1, 0, 0.1f, 1);
                 atn::eff::nbEffGroup(this, 0x131);
@@ -1440,8 +1440,8 @@ void Em309Ghoul::UpdateMode12() {
             fn_8014C540();
         }
         if (mModel.GetMotionFrame(0) >= 25.0f && mModel.GetMotionFrame(0) < 26.0f) {
-            mModel.SetUnk34C(1);
-            mModel.SetUnk20(0, 1.0f);
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
         }

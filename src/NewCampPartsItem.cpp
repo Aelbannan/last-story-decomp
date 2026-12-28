@@ -88,11 +88,11 @@ struct ItemTypeLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mIsOwned == 0 && weaponA != 0) {
-            nameA = lbl_8087F1E4->GetText(weaponA->mKind + 235);
+            nameA = gGameTextList->GetText(weaponA->mKind + 235);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mIsOwned == 0 && weaponB != 0) {
-            nameB = lbl_8087F1E4->GetText(weaponB->mKind + 235);
+            nameB = gGameTextList->GetText(weaponB->mKind + 235);
         }
         wchar_t baseA[64];
         wchar_t baseB[64];
@@ -258,7 +258,7 @@ void NewCampPartsItem::Draw() {
 
     if (mCampSort != 0) {
         mCampSort->FreezeTask();
-        if (mState == STATE_LIST && lbl_8087F580->fn_804A4264() >= -5.0f) {
+        if (mState == STATE_LIST && gMenuCommonTask->fn_804A4264() >= -5.0f) {
             mCampSort->MeltTask();
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;
@@ -454,7 +454,7 @@ void NewCampPartsItem::SetListTexts() {
                     } else {
                         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
                         model->SetVariableString("num", L"1");
-                        model->SetVariableString("item", lbl_8087F1E4->GetText(weapon->mKind + 235));
+                        model->SetVariableString("item", gGameTextList->GetText(weapon->mKind + 235));
                         icon = Inventory::instance_->GetUnknownIconCell();
                     }
                     atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
@@ -546,13 +546,13 @@ void NewCampPartsItem::UpdateList() {
         if (entry.mIsOwned != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
-                lbl_8087F580->SetHelp(item->mHelp, 0);
+                gMenuCommonTask->SetHelp(item->mHelp, 0);
             }
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
         if (Config::Order()->mUI.mUnk18 != 0) {
-            lbl_8087F580->DrawItemName(entry.mItemId);
+            gMenuCommonTask->DrawItemName(entry.mItemId);
         }
     }
 }

@@ -37,13 +37,13 @@ enum TextId {
 };
 
 static inline int IsHost() {
-    return lbl_8087F628->GetMyId() == lbl_8087F628->GetHostId();
+    return gNetManager->GetMyId() == gNetManager->GetHostId();
 }
 
 // Whether there is a player for every connected console.
 static inline bool AreAllPlayersKnown() {
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (player == 0) {
             return false;
         }
@@ -55,10 +55,10 @@ static inline bool AreAllPlayersKnown() {
 }
 
 D2AMpMenuLobby* D2AMpMenuLobby::CreateInstance(atn::Task* parent, int arg1, int mode) {
-    if (lbl_8087F5C4 == 0) {
-        lbl_8087F5C4 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuLobby(parent, arg1, mode);
+    if (gD2AMpMenuLobby == 0) {
+        gD2AMpMenuLobby = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuLobby(parent, arg1, mode);
     }
-    return lbl_8087F5C4;
+    return gD2AMpMenuLobby;
 }
 
 D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
@@ -128,7 +128,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
         mChara = 0;
         mUnkE70 = 0;
     } else {
-        PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
+        PlayerInfo* player = gManager2->GetMyPlayerInfo();
         if (player != 0) {
             mChara = player->mSetting.mChara;
             mUnkE70 = player->mSetting.mChara;
@@ -141,14 +141,14 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
         mArrowTimes[i] = -1;
     }
     D2AMpMenuSetRule::CreateInstance(this);
-    mFade = atn::FadeColor::fn_8006A250(lbl_8087F610, 15, 0, 0xFF000000);
+    mFade = atn::FadeColor::fn_8006A250(gManager2, 15, 0, 0xFF000000);
     mFade->mDepth = -100.0f;
 }
 
 D2AMpMenuLobby::~D2AMpMenuLobby() {
     mLayouts.clear();
-    if (lbl_8087F5C4 != 0) {
-        lbl_8087F5C4 = 0;
+    if (gD2AMpMenuLobby != 0) {
+        gD2AMpMenuLobby = 0;
     }
 }
 
@@ -166,15 +166,15 @@ bool D2AMpMenuLobby::Query() {
 // The rules shown at the top of the lobby.
 void D2AMpMenuLobby::ShowRule() {
     wchar_t text[32] = {0};
-    int mode = lbl_8087F59C->GetMode();
-    int timeColor = lbl_8087F610->mRule.mTimeLimit != -1 ? 255 : 0;
+    int mode = gD2AMpMenu->GetMode();
+    int timeColor = gManager2->mRule.mTimeLimit != -1 ? 255 : 0;
 
     mRaidBase->GetVars().SetVariableColor("time_color", timeColor, 0);
     mRaidBase->GetVars().SetVariableColor("healer_color", mode == 2 ? 255 : 0, 0);
-    mRaidBase->SetVInt("string0007(1)", lbl_8087F610->mRule.mComPlayerMax, 0);
-    mRaidBase->GetVars().SetVariableString("string0011(1)", lbl_8087F610->mRule.mUseHealer != 0 ? L"ON" : L"OFF");
-    if (lbl_8087F610->mRule.mTimeLimit != -1) {
-        atn::swprintf(text, L"%02d", lbl_8087F610->mRule.mTimeLimit / 60);
+    mRaidBase->SetVInt("string0007(1)", gManager2->mRule.mComPlayerMax, 0);
+    mRaidBase->GetVars().SetVariableString("string0011(1)", gManager2->mRule.mUseHealer != 0 ? L"ON" : L"OFF");
+    if (gManager2->mRule.mTimeLimit != -1) {
+        atn::swprintf(text, L"%02d", gManager2->mRule.mTimeLimit / 60);
         mRaidBase->GetVars().SetVariableString("string0014(1)", text);
     }
 }
@@ -186,17 +186,17 @@ void D2AMpMenuLobby::ShowModeButton(int mode) {
         mInfoStart->GetVars().SetVariableString("string0001(1)", L"");
     } else {
         mInfoStart->GetVars().SetVariableString("string0002(1)", L"$B+");
-        mInfoStart->GetVars().SetVariableString("string0001(1)", lbl_8087F86C->GetText(mode == 1 ? TEXT_208 : TEXT_209));
+        mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(mode == 1 ? TEXT_208 : TEXT_209));
     }
 }
 
 // Whether no player wants a map. Name descriptive.
 static inline int HasNoVotes() {
     int noVotes = 1;
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-        PlayerInfo* member = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        PlayerInfo* member = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (member != 0 && member->mValid == 1) {
-            if (member->mMapVote != lbl_8087F610->GetStageNum(lbl_8087F610->GetMode())) {
+            if (member->mMapVote != gManager2->GetStageNum(gManager2->GetMode())) {
                 noVotes = 0;
                 break;
             }
@@ -207,9 +207,9 @@ static inline int HasNoVotes() {
 
 void D2AMpMenuLobby::SetState(int state) {
     if (mState != state && state >= 0) {
-        PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
+        PlayerInfo* player = gManager2->GetMyPlayerInfo();
         int cursor = mMapCursor;
-        int mode = lbl_8087F59C->GetMode();
+        int mode = gD2AMpMenu->GetMode();
         mMapCursor = 0;
         mPrevState = mState;
         mState = state;
@@ -219,7 +219,7 @@ void D2AMpMenuLobby::SetState(int state) {
             OnOpen();
             fn_804BF550();
             ShowRule();
-            lbl_8087F580->SetHelpOffset(-100.0f);
+            gMenuCommonTask->SetHelpOffset(-100.0f);
             if (mode == 2) {
                 atn::D2A_Task::Play(mRaidLogo, 1.0f, 0);
             } else {
@@ -237,7 +237,7 @@ void D2AMpMenuLobby::SetState(int state) {
                 }
             }
             if (player != 0) {
-                mMapVote = lbl_8087F610->GetStageNum(lbl_8087F610->GetMode());
+                mMapVote = gManager2->GetStageNum(gManager2->GetMode());
                 if (player->mMapVote > mMapVote) {
                     player->mMapVote = mMapVote;
                 } else {
@@ -247,22 +247,22 @@ void D2AMpMenuLobby::SetState(int state) {
             mTimer = 0;
             break;
         case 2:
-            lbl_8087F588->Close();
-            lbl_8087F588->fn_804ACDBC();
-            lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
-            lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(241), 0);
+            gD2ACommonDialog->Close();
+            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
+            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->SetTextLine(gMpText->GetText(241), 0);
             break;
         case 3: {
-            lbl_8087F588->Close();
-            lbl_8087F588->fn_804ACDBC();
-            lbl_8087F588->OpenYesNo(0, 1.0f, 0, 0);
-            lbl_8087F588->fn_804ACD10();
+            gD2ACommonDialog->Close();
+            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->OpenYesNo(0, 1.0f, 0, 0);
+            gD2ACommonDialog->fn_804ACD10();
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* modeName = lbl_8087F86C->GetText(mode == 1 ? TEXT_208 : TEXT_209);
-            atn::swprintf(text, lbl_8087F86C->GetText(207), modeName);
-            lbl_8087F588->SetTextLine(text, 0);
+            const wchar_t* modeName = gMpText->GetText(mode == 1 ? TEXT_208 : TEXT_209);
+            atn::swprintf(text, gMpText->GetText(207), modeName);
+            gD2ACommonDialog->SetTextLine(text, 0);
             break;
         }
         case 4:
@@ -285,9 +285,9 @@ void D2AMpMenuLobby::SetState(int state) {
             mLastTime = 0x7FFFFFFF;
             break;
         case 5:
-            lbl_8087F5F0->SetState(1);
+            gD2AMpMenuSetRule->SetState(1);
             if (IsHost() == 1) {
-                lbl_8087F610->fn_804DDD54();
+                gManager2->fn_804DDD54();
             }
             break;
         case 6:
@@ -295,7 +295,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", 200.0f, 4);
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", 200.0f, 4);
             mInfoStart->GetVars().SetVariableString("string0002(1)", L"$Ba");
-            mInfoStart->GetVars().SetVariableString("string0001(1)", lbl_8087F86C->GetText(206));
+            mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(206));
             fn_804BF550();
             if (player != 0) {
                 player->mReady = 1;
@@ -303,23 +303,23 @@ void D2AMpMenuLobby::SetState(int state) {
             mLastTime = 0x7FFFFFFF;
             break;
         case 10:
-            lbl_8087F610->mLobbyLocked = 1;
-            lbl_8087F628->fn_8050A638(1);
-            lbl_8087F588->Close();
-            lbl_8087F588->fn_804ACDBC();
+            gManager2->mLobbyLocked = 1;
+            gNetManager->fn_8050A638(1);
+            gD2ACommonDialog->Close();
+            gD2ACommonDialog->fn_804ACDBC();
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
-            mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(258));
-            mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(258));
+            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(258));
+            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(258));
             mConnectTime = 30;
             break;
         case 7: {
-            lbl_8087F588->Close();
-            lbl_8087F588->fn_804ACDBC();
+            gD2ACommonDialog->Close();
+            gD2ACommonDialog->fn_804ACDBC();
             mNoVotes = HasNoVotes();
             mMapDecided = 0;
             fn_804C23E4();
             atn::D2A_Task::Play(mMapLogo, 1.0f, 0);
-            if (lbl_8087F610->GetMode() != 2) {
+            if (gManager2->GetMode() != 2) {
                 atn::D2A_Task::Play(mMapList9, 1.0f, 0);
                 atn::D2A_Task::Stop(mMapList5);
             } else {
@@ -348,8 +348,8 @@ void D2AMpMenuLobby::SetState(int state) {
         }
         case 8:
             mMapCursor = cursor;
-            lbl_8087F588->Close();
-            lbl_8087F588->fn_804ACDBC();
+            gD2ACommonDialog->Close();
+            gD2ACommonDialog->fn_804ACDBC();
             OnClose();
             atn::D2A_Task::Play(mMapBase, 1.0f, 0);
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
@@ -370,15 +370,15 @@ void D2AMpMenuLobby::SetState(int state) {
                 atn::D2A_Task::Play(mSlots[i].mReady, -1.0f, 0);
             }
             if (mMapDecided) {
-                lbl_8087F610->fn_804DE2FC(lbl_8087F59C->GetMode());
-                mMapCursor = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId())->mMapNumber;
+                gManager2->fn_804DE2FC(gD2AMpMenu->GetMode());
+                mMapCursor = gManager2->FindPlayer(gNetManager->GetHostId())->mMapNumber;
             }
             break;
         case 9:
             if (!mMapDecided) {
-                lbl_8087F610->fn_804DBD0C(0);
+                gManager2->fn_804DBD0C(0);
             } else {
-                mMapCursor = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId())->mMapNumber;
+                mMapCursor = gManager2->FindPlayer(gNetManager->GetHostId())->mMapNumber;
             }
             break;
         }
@@ -391,15 +391,15 @@ void D2AMpMenuLobby::OnClose() {}
 
 // Leaves the previous state.
 void D2AMpMenuLobby::EndPrevState() {
-    int mode = lbl_8087F59C->GetMode();
+    int mode = gD2AMpMenu->GetMode();
     switch (mPrevState) {
     case 2:
-        lbl_8087F588->Close();
-        lbl_8087F588->fn_804ACDBC();
+        gD2ACommonDialog->Close();
+        gD2ACommonDialog->fn_804ACDBC();
         break;
     case 3:
-        lbl_8087F588->Close();
-        lbl_8087F588->fn_804ACDBC();
+        gD2ACommonDialog->Close();
+        gD2ACommonDialog->fn_804ACDBC();
         break;
     case 4:
         atn::D2A_Task::Stop(mFaceSelect);
@@ -438,8 +438,8 @@ void D2AMpMenuLobby::EndPrevState() {
         atn::D2A_Task::Stop(mFaceSelect);
         break;
     case 7:
-        if (lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() >= 0 && lbl_8087F5D4->GetState() <= 2) {
-            lbl_8087F5D4->SetState(3);
+        if (gD2AMpMenuMessageList != 0 && gD2AMpMenuMessageList->GetState() >= 0 && gD2AMpMenuMessageList->GetState() <= 2) {
+            gD2AMpMenuMessageList->SetState(3);
         }
         mMapTime = 30;
         break;
@@ -464,18 +464,18 @@ void D2AMpMenuLobby::LoopExecute() {
         }
         break;
     case 2:
-        if (lbl_8087F588->mState != 0) {
-            if (lbl_8087F588->fn_804AC79C()) {
+        if (gD2ACommonDialog->mState != 0) {
+            if (gD2ACommonDialog->fn_804AC79C()) {
                 // Twice in the original.
                 mNextState = 9;
                 SetState(8);
                 mNextState = 9;
                 SetState(8);
-                lbl_8087F610->SendStatus(0);
-            } else if (lbl_8087F588->fn_804AC7EC()) {
+                gManager2->SendStatus(0);
+            } else if (gD2ACommonDialog->fn_804AC7EC()) {
                 SetState(mPrevState);
-            } else if (lbl_8087F610->GetUnk508() < 90 && lbl_8087F628->GetMemberNum() != 1) {
-                lbl_8087F588->fn_804AD738();
+            } else if (gManager2->GetLobbyTimer() < 90 && gNetManager->GetMemberNum() != 1) {
+                gD2ACommonDialog->fn_804AD738();
             }
         }
         fn_804C18A8();
@@ -492,7 +492,7 @@ void D2AMpMenuLobby::LoopExecute() {
         fn_804BE610();
         break;
     case 5:
-        if (lbl_8087F610->IsHost() && lbl_8087F5F0 != 0 && lbl_8087F5F0->GetState() == 5) {
+        if (gManager2->IsHost() && gD2AMpMenuSetRule != 0 && gD2AMpMenuSetRule->GetState() == 5) {
             mUnkF90 = 0;
             ShowRule();
             SetState(mNextState);
@@ -503,22 +503,22 @@ void D2AMpMenuLobby::LoopExecute() {
         break;
     case 10: {
         int connected = DWC_GetSuspendMatch();
-        if (--mConnectTime < 0 && (connected == 1 || lbl_8087F628->IsOffline())) {
-            lbl_8087F610->fn_804DE000();
+        if (--mConnectTime < 0 && (connected == 1 || gNetManager->IsOffline())) {
+            gManager2->fn_804DE000();
             SetState(7);
         }
         break;
     }
     case 7:
-        lbl_8087F5C8++;
-        if (lbl_8087F5C8 % 5 == 0 && lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() != 4) {
-            lbl_8087F5D4->SetState(8);
+        gMapChoiceFrame++;
+        if (gMapChoiceFrame % 5 == 0 && gD2AMpMenuMessageList != 0 && gD2AMpMenuMessageList->GetState() != 4) {
+            gD2AMpMenuMessageList->SetState(8);
         }
         break;
     case 8:
         fn_804C0430();
         if (mMapDecided) {
-            const PlayerInfo* host = lbl_8087F610->FindMember(lbl_8087F628->GetHostId());
+            const PlayerInfo* host = gManager2->FindMember(gNetManager->GetHostId());
             if (host != 0) {
                 mMapCursor = host->mMapNumber;
             }
@@ -526,7 +526,7 @@ void D2AMpMenuLobby::LoopExecute() {
         break;
     case 9:
         if (mMapDecided) {
-            const PlayerInfo* host = lbl_8087F610->FindMember(lbl_8087F628->GetHostId());
+            const PlayerInfo* host = gManager2->FindMember(gNetManager->GetHostId());
             if (host != 0) {
                 mMapCursor = host->mMapNumber;
             }
@@ -549,88 +549,88 @@ int D2AMpMenuLobby::GetInput(int count) {
         PlaySystemSe(2);
         result = 2;
     }
-    if (result == 0 && lbl_8087F5D4 != 0 && (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 90) &&
-        (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) && Config::instance_->mKeyInput.Press(0x34) && (mState == 4 || mState == 6)) {
+    if (result == 0 && gD2AMpMenuMessageList != 0 && (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90) &&
+        (gD2ACommonDialog->mState == 0 || gD2ACommonDialog->IsAnswered()) && Config::instance_->mKeyInput.Press(0x34) && (mState == 4 || mState == 6)) {
         PlaySystemSe(10);
-        lbl_8087F5D4->SetState(1);
-        lbl_8087F5D4->ShowButtonHelp(0);
+        gD2AMpMenuMessageList->SetState(1);
+        gD2AMpMenuMessageList->ShowButtonHelp(0);
     }
     return result;
 }
 
 // The question whether to change the mode.
 void D2AMpMenuLobby::fn_804BE4A4() {
-    if (lbl_8087F588->mState != 0) {
-        if (lbl_8087F588->fn_804AC79C()) {
-            if (lbl_8087F610->GetMode() == 0) {
-                lbl_8087F610->mMode540 = 1;
-                lbl_8087F59C->mMode = 1;
-                if (lbl_8087F628->GetUnk25C() == 1) {
-                    lbl_8087F610->ShuffleTeams();
+    if (gD2ACommonDialog->mState != 0) {
+        if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gManager2->GetMode() == 0) {
+                gManager2->mMode540 = 1;
+                gD2AMpMenu->mMode = 1;
+                if (gNetManager->GetConnectType() == 1) {
+                    gManager2->ShuffleTeams();
                 }
-            } else if (lbl_8087F610->GetMode() == 1) {
-                lbl_8087F610->mMode540 = 0;
-                lbl_8087F59C->mMode = 3;
+            } else if (gManager2->GetMode() == 1) {
+                gManager2->mMode540 = 0;
+                gD2AMpMenu->mMode = 3;
                 mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
             }
             SetState(mPrevState);
-        } else if (lbl_8087F588->fn_804AC7EC()) {
+        } else if (gD2ACommonDialog->fn_804AC7EC()) {
             SetState(mPrevState);
-        } else if (lbl_8087F610->GetUnk508() < 90 && lbl_8087F628->GetMemberNum() != 1) {
-            lbl_8087F588->fn_804AD738();
+        } else if (gManager2->GetLobbyTimer() < 90 && gNetManager->GetMemberNum() != 1) {
+            gD2ACommonDialog->fn_804AD738();
         }
     }
 }
 
 // Tells the player that the game starts soon.
 inline void D2AMpMenuLobby::ShowStartNotice() {
-    if (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) {
-        lbl_8087F588->OpenNotice(0, 1.0f, 1);
-        lbl_8087F588->fn_804ACD10();
-        lbl_8087F588->SetText(lbl_8087F86C->GetText(242));
+    if (gD2ACommonDialog->mState == 0 || gD2ACommonDialog->IsAnswered()) {
+        gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
+        gD2ACommonDialog->fn_804ACD10();
+        gD2ACommonDialog->SetText(gMpText->GetText(242));
         atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         mNoticeShown = 1;
     }
 }
 
 inline void D2AMpMenuLobby::LeaveBrokenSession() {
-    if (lbl_8087F610->GetMyPlayerInfo() == 0 || (!lbl_8087F610->GetMyPlayerInfo()->mReady && mTimer < 30)) {
-        lbl_8087F610->fn_804DBD0C(0);
-        lbl_8087F610->SetError(161, 9);
+    if (gManager2->GetMyPlayerInfo() == 0 || (!gManager2->GetMyPlayerInfo()->mReady && mTimer < 30)) {
+        gManager2->fn_804DBD0C(0);
+        gManager2->SetError(161, 9);
     } else {
         PlaySystemSe(6);
         SetState(10);
-        if (lbl_8087F5D4 != 0) {
-            lbl_8087F5D4->SetState(3);
+        if (gD2AMpMenuMessageList != 0) {
+            gD2AMpMenuMessageList->SetState(3);
         }
     }
 }
 
 inline bool D2AMpMenuLobby::StartGame() {
-    if (!lbl_8087F610->fn_804DDE38(lbl_8087F59C->GetMode())) {
+    if (!gManager2->fn_804DDE38(gD2AMpMenu->GetMode())) {
         return false;
     }
-    lbl_8087F610->mUnk999C = 1;
-    lbl_8087F628->CloseSession(1);
+    gManager2->mUnk999C = 1;
+    gNetManager->CloseSession(1);
     return true;
 }
 
 // Choice of the character and the map.
 void D2AMpMenuLobby::fn_804BE610() {
     atn::Pad* pad = atn::Pad::instance_;
-    PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
+    PlayerInfo* player = gManager2->GetMyPlayerInfo();
 
-    if (!lbl_8087F610->IsHost()) {
-        if (lbl_8087F610->GetUnk508() > mLastTime && lbl_8087F610->GetUnk508() <= 900 && !lbl_8087F610->fn_804EB2DC()) {
+    if (!gManager2->IsHost()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->fn_804EB2DC()) {
             ShowStartNotice();
         }
-        mLastTime = lbl_8087F610->GetUnk508();
+        mLastTime = gManager2->GetLobbyTimer();
     }
-    if (!lbl_8087F610->IsHost()) {
+    if (!gManager2->IsHost()) {
         fn_804C0094();
-    } else if (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 900 || lbl_8087F628->GetMemberNum() == 1) {
+    } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 || gNetManager->GetMemberNum() == 1) {
         if (Config::instance_->mKeyInput.Press(0x35)) {
-            if (lbl_8087F610->GetMode() != 2) {
+            if (gManager2->GetMode() != 2) {
                 SetState(3);
                 PlaySystemSe(10);
             }
@@ -648,19 +648,19 @@ void D2AMpMenuLobby::fn_804BE610() {
     if (mCharaRequest != -1 && mCharaRequest == player->mSetting.mChara) {
         mCharaRequest = -1;
     }
-    if (lbl_8087F588->mState != 0 && lbl_8087F588->IsAnswered()) {
-        lbl_8087F588->Close();
-        lbl_8087F588->fn_804ACDBC();
+    if (gD2ACommonDialog->mState != 0 && gD2ACommonDialog->IsAnswered()) {
+        gD2ACommonDialog->Close();
+        gD2ACommonDialog->fn_804ACDBC();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
     }
     int input = GetInput(0);
-    if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
+    if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
         input = 0;
     }
     if (input == 1) {
         SetState(6);
     } else if (input == 2) {
-        if (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 90 || lbl_8087F628->GetMemberNum() == 1) {
+        if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90 || gNetManager->GetMemberNum() == 1) {
             SetState(2);
             return;
         }
@@ -669,7 +669,7 @@ void D2AMpMenuLobby::fn_804BE610() {
         LeaveBrokenSession();
         return;
     }
-    if (lbl_8087F610->GetMode() == 1) {
+    if (gManager2->GetMode() == 1) {
         fn_804C0548();
     }
     if (player == 0) {
@@ -679,38 +679,38 @@ void D2AMpMenuLobby::fn_804BE610() {
     int& chara = mChara;
     int lastChara = chara;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
-        lbl_8087F610->fn_804DD340(0, &chara);
+        gManager2->fn_804DD340(0, &chara);
         mArrowTimes[0] = 0;
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
-        lbl_8087F610->fn_804DD298(0, &chara);
+        gManager2->fn_804DD298(0, &chara);
         mArrowTimes[1] = 0;
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
-        if (lbl_8087F610->GetUnk508() < 0 || lbl_8087F610->GetUnk508() > 90) {
+        if (gManager2->GetLobbyTimer() < 0 || gManager2->GetLobbyTimer() > 90) {
             mMapVote++;
-            if (mMapVote > lbl_8087F610->GetStageNum(lbl_8087F610->GetMode())) {
+            if (mMapVote > gManager2->GetStageNum(gManager2->GetMode())) {
                 mMapVote = 0;
             }
-            lbl_8087F610->GetMyPlayerInfo()->mMapVote = mMapVote;
+            gManager2->GetMyPlayerInfo()->mMapVote = mMapVote;
             mArrowTimes[3] = 0;
             PlaySystemSe(3);
         }
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
-        if (lbl_8087F610->GetUnk508() < 0 || lbl_8087F610->GetUnk508() > 90) {
+        if (gManager2->GetLobbyTimer() < 0 || gManager2->GetLobbyTimer() > 90) {
             mMapVote--;
             if (mMapVote < 0) {
-                mMapVote = lbl_8087F610->GetStageNum(lbl_8087F610->GetMode());
+                mMapVote = gManager2->GetStageNum(gManager2->GetMode());
             }
-            lbl_8087F610->GetMyPlayerInfo()->mMapVote = mMapVote;
+            gManager2->GetMyPlayerInfo()->mMapVote = mMapVote;
             mArrowTimes[2] = 0;
             PlaySystemSe(3);
         }
     }
     if (lastChara != chara) {
-        if (lbl_8087F610->IsHost() == 1) {
+        if (gManager2->IsHost() == 1) {
             player->mSetting.mChara = chara;
         } else {
             mCharaRequest = chara;
-            lbl_8087F610->fn_804FA94C(chara, 1);
+            gManager2->fn_804FA94C(chara, 1);
         }
         PlaySystemSe(3);
     }
@@ -720,17 +720,17 @@ void D2AMpMenuLobby::fn_804BE610() {
 void D2AMpMenuLobby::fn_804BEDB8() {
     atn::Pad* pad = atn::Pad::instance_;
 
-    if (!lbl_8087F610->IsHost()) {
+    if (!gManager2->IsHost()) {
         fn_804C0094();
     }
     fn_804C18A8();
     fn_804BFB54();
     fn_804BF550();
     fn_804BF9AC();
-    lbl_8087F610->fn_804EB270(0);
-    if (lbl_8087F588->mState != 0 && lbl_8087F588->IsAnswered()) {
-        lbl_8087F588->Close();
-        lbl_8087F588->fn_804ACDBC();
+    gManager2->fn_804EB270(0);
+    if (gD2ACommonDialog->mState != 0 && gD2ACommonDialog->IsAnswered()) {
+        gD2ACommonDialog->Close();
+        gD2ACommonDialog->fn_804ACDBC();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
         if (mNoticeShown) {
             mNoticeShown = 0;
@@ -739,36 +739,36 @@ void D2AMpMenuLobby::fn_804BEDB8() {
         }
     }
     int input = GetInput(0);
-    if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
+    if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
         input = 0;
     }
-    if (lbl_8087F610->GetUnk508() == 0) {
+    if (gManager2->GetLobbyTimer() == 0) {
         input = 1;
     }
-    if (lbl_8087F610->fn_804FC014() && input == 1) {
+    if (gManager2->fn_804FC014() && input == 1) {
         input = 0;
     }
-    if (!lbl_8087F610->IsHost()) {
-        if (lbl_8087F610->GetUnk508() > mLastTime && lbl_8087F610->GetUnk508() <= 900 && !lbl_8087F610->fn_804EB2DC()) {
+    if (!gManager2->IsHost()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->fn_804EB2DC()) {
             ShowStartNotice();
         }
-        mLastTime = lbl_8087F610->GetUnk508();
+        mLastTime = gManager2->GetLobbyTimer();
     }
     if (input == 1) {
-        if (lbl_8087F610->IsHost()) {
+        if (gManager2->IsHost()) {
             bool start = false;
-            if (lbl_8087F628->GetMemberNum() > 1 || lbl_8087F628->GetUnkC215()) {
-                if (lbl_8087F610->GetUnk508() == 0) {
-                    if (!lbl_8087F610->fn_804EB2DC()) {
-                        lbl_8087F610->mLobbyTimer = 900;
+            if (gNetManager->GetMemberNum() > 1 || gNetManager->GetIsLan()) {
+                if (gManager2->GetLobbyTimer() == 0) {
+                    if (!gManager2->fn_804EB2DC()) {
+                        gManager2->mLobbyTimer = 900;
                         ShowStartNotice();
                     } else if (StartGame() == true) {
                         start = true;
                     } else {
-                        lbl_8087F610->mLobbyTimer = 900;
+                        gManager2->mLobbyTimer = 900;
                     }
-                } else if (lbl_8087F610->fn_804EB2DC() == 1 && lbl_8087F610->fn_804EB270(0) == 1 &&
-                           lbl_8087F628->GetMemberNum() == lbl_8087F610->GetValidPlayerNum() && StartGame() == true) {
+                } else if (gManager2->fn_804EB2DC() == 1 && gManager2->fn_804EB270(0) == 1 &&
+                           gNetManager->GetMemberNum() == gManager2->GetValidPlayerNum() && StartGame() == true) {
                     start = true;
                 }
             }
@@ -779,32 +779,32 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     } else if (input == 2) {
         SetState(4);
     }
-    if (lbl_8087F59C->GetMode() != 2) {
+    if (gD2AMpMenu->GetMode() != 2) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
-            lbl_8087F610->fn_804E8A84(223);
+            gManager2->fn_804E8A84(223);
         }
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
-            lbl_8087F610->fn_804E8A84(224);
+            gManager2->fn_804E8A84(224);
         }
     }
     if (fn_804C2C14()) {
         LeaveBrokenSession();
-    } else if (lbl_8087F59C->GetMode() == 1 && lbl_8087F610->fn_804EB270(0) && !lbl_8087F610->fn_804EB2DC()) {
+    } else if (gD2AMpMenu->GetMode() == 1 && gManager2->fn_804EB270(0) && !gManager2->fn_804EB2DC()) {
         ShowStartNotice();
     }
 }
 
 // Colors of the buttons in the start layout.
 void D2AMpMenuLobby::fn_804BF550() {
-    if (lbl_8087F610->IsHost()) {
+    if (gManager2->IsHost()) {
         if (mState == 6) {
-            if (lbl_8087F610->fn_804FC014()) {
+            if (gManager2->fn_804FC014()) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 0.0f, 0);
                 mWaitTime = 5;
             } else {
                 int count;
-                if (lbl_8087F610->fn_804EB270(&count) && mWaitTime <= 0 && count > 1 &&
-                    (lbl_8087F628->GetMemberNum() > 1 || lbl_8087F628->GetUnkC215())) {
+                if (gManager2->fn_804EB270(&count) && mWaitTime <= 0 && count > 1 &&
+                    (gNetManager->GetMemberNum() > 1 || gNetManager->GetIsLan())) {
                     mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
                 } else {
                     mInfoStart->GetVars().SetVariableColor("col0003", 0.0f, 0);
@@ -815,12 +815,12 @@ void D2AMpMenuLobby::fn_804BF550() {
             }
         } else {
             unsigned char flag = true;
-            if (!lbl_8087F610->fn_804DE564(0, &flag) && !flag && lbl_8087F628->GetMemberNum() > 1 &&
-                lbl_8087F610->GetMode() != 2) {
+            if (!gManager2->fn_804DE564(0, &flag) && !flag && gNetManager->GetMemberNum() > 1 &&
+                gManager2->GetMode() != 2) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
-            } else if (lbl_8087F610->GetMode() != 2 &&
-                       (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 900 ||
-                        lbl_8087F628->GetMemberNum() == 1)) {
+            } else if (gManager2->GetMode() != 2 &&
+                       (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 ||
+                        gNetManager->GetMemberNum() == 1)) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
             } else {
                 mInfoStart->GetVars().SetVariableColor("col0003", 0.0f, 0);
@@ -831,7 +831,7 @@ void D2AMpMenuLobby::fn_804BF550() {
     }
     mInfoStart->GetVars().SetVariableColor("col0004", 255.0f, 0);
     mInfoStart->GetVars().SetVariableFloat("index", mMySlot);
-    if (mState == 4 && lbl_8087F59C->GetMode() == 1 && lbl_8087F628->GetUnk25C() == 1) {
+    if (mState == 4 && gD2AMpMenu->GetMode() == 1 && gNetManager->GetConnectType() == 1) {
         mInfoStart->GetVars().SetVariableColor("col0005", 255.0f, 0);
     } else {
         mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
@@ -899,33 +899,33 @@ void D2AMpMenuLobby::fn_804BFB54() {
 
 // Follows a change of the mode by the host.
 void D2AMpMenuLobby::fn_804C0094() {
-    if (lbl_8087F610->IsHost() == 1) {
+    if (gManager2->IsHost() == 1) {
         return;
     }
-    if (mMode != lbl_8087F610->GetMode()) {
-        if (lbl_8087F610->GetMode() == 0) {
-            lbl_8087F59C->mMode = 3;
-            if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
-                lbl_8087F588->fn_804AD738();
+    if (mMode != gManager2->GetMode()) {
+        if (gManager2->GetMode() == 0) {
+            gD2AMpMenu->mMode = 3;
+            if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
+                gD2ACommonDialog->fn_804AD738();
             }
-            lbl_8087F588->OpenNotice(0, 1.0f, 1);
-            lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->SetText(lbl_8087F86C->GetText(249));
+            gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
+            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->SetText(gMpText->GetText(249));
             SetState(4);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
-        } else if (lbl_8087F610->GetMode() == 1) {
-            lbl_8087F59C->mMode = 1;
-            if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
-                lbl_8087F588->fn_804AD738();
+        } else if (gManager2->GetMode() == 1) {
+            gD2AMpMenu->mMode = 1;
+            if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
+                gD2ACommonDialog->fn_804AD738();
             }
-            lbl_8087F588->OpenNotice(0, 1.0f, 1);
-            lbl_8087F588->fn_804ACD10();
-            int number = lbl_8087F628->GetUnk25C() == 1 ? TEXT_243 : TEXT_244;
-            lbl_8087F588->SetText(lbl_8087F86C->GetText(number));
+            gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
+            gD2ACommonDialog->fn_804ACD10();
+            int number = gNetManager->GetConnectType() == 1 ? TEXT_243 : TEXT_244;
+            gD2ACommonDialog->SetText(gMpText->GetText(number));
             SetState(4);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         }
-        mMode = lbl_8087F610->GetMode();
+        mMode = gManager2->GetMode();
     }
     ShowRule();
 }
@@ -954,38 +954,38 @@ void D2AMpMenuLobby::fn_804C0430() {
 // Asks the host for another team and waits for the answer.
 void D2AMpMenuLobby::fn_804C0548() {
     atn::Pad* pad = atn::Pad::instance_;
-    PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
+    PlayerInfo* player = gManager2->GetMyPlayerInfo();
     int team = player->mTeam;
 
     if (mTeamRequest == -1) {
-        if (lbl_8087F628->GetUnk25C() == 1 && pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        if (gNetManager->GetConnectType() == 1 && pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
             team--;
             if (team < 0) {
                 team += 3;
             }
-            player = lbl_8087F610->GetMyPlayerInfo();
-            if (lbl_8087F610->IsHost() == 1) {
-                lbl_8087F610->SetPlayerTeam(player, team);
+            player = gManager2->GetMyPlayerInfo();
+            if (gManager2->IsHost() == 1) {
+                gManager2->SetPlayerTeam(player, team);
             } else {
                 int request;
-                if (lbl_8087F610->SendTeam(team, player, &request, 1) == true) {
+                if (gManager2->SendTeam(team, player, &request, 1) == true) {
                     mTeamRequest = request;
                 }
             }
         }
     } else {
-        int result = lbl_8087F610->GetPendingState(mTeamRequest);
+        int result = gManager2->GetPendingState(mTeamRequest);
         if (result == -2) {
             mTeamRequest = -1;
         } else if (result == -1) {
-            lbl_8087F610->ReleasePending(mTeamRequest);
+            gManager2->ReleasePending(mTeamRequest);
             mTeamRequest = -1;
         } else if (result == 1) {
-            int* answer = lbl_8087F610->GetPendingData(mTeamRequest);
+            int* answer = gManager2->GetPendingData(mTeamRequest);
             if (answer != 0) {
                 player->mTeam = *answer;
             }
-            lbl_8087F610->ReleasePending(mTeamRequest);
+            gManager2->ReleasePending(mTeamRequest);
             mTeamRequest = -1;
         }
     }
@@ -1015,13 +1015,13 @@ void D2AMpMenuLobby::Draw() {
         fn_804C0EA4();
         break;
     case 5:
-        if (lbl_8087F59C->GetMode() == 1 || lbl_8087F59C->GetMode() == 3) {
+        if (gD2AMpMenu->GetMode() == 1 || gD2AMpMenu->GetMode() == 3) {
             mVersusLogo->ClearFlag4();
-        } else if (lbl_8087F59C->GetMode() == 2) {
+        } else if (gD2AMpMenu->GetMode() == 2) {
             mRaidLogo->ClearFlag4();
         }
         mRaidBase->ClearFlag4();
-        if (lbl_8087F628->GetMemberNum() >= 2) {
+        if (gNetManager->GetMemberNum() >= 2) {
             mRaidTime->ClearFlag4();
         }
         break;
@@ -1045,13 +1045,13 @@ void D2AMpMenuLobby::Draw() {
         break;
     }
 
-    if (lbl_8087F610->mRule.mUnk5B4 & 4) {
+    if (gManager2->mRule.mUnk5B4 & 4) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員戦士", 0xFF000000, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
         atn::DrawHelper::GetInstance()->DrawFontU(180.0f, 80.0f, 0.0f, size, size, L"全員戦士", 0xFFFFFF00, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
-    } else if (lbl_8087F610->mRule.mUnk5B4 & 8) {
+    } else if (gManager2->mRule.mUnk5B4 & 8) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員魔法使い", 0xFF000000, true, 1,
                                               0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1062,10 +1062,10 @@ void D2AMpMenuLobby::Draw() {
 
 // Shows the layouts of the lobby and its players.
 void D2AMpMenuLobby::fn_804C0A40() {
-    int mode = lbl_8087F59C->GetMode();
+    int mode = gD2AMpMenu->GetMode();
 
     mRaidBase->ClearFlag4();
-    if (lbl_8087F628->GetMemberNum() >= 2) {
+    if (gNetManager->GetMemberNum() >= 2) {
         mRaidTime->ClearFlag4();
     }
     if (mode == 1 || mode == 3) {
@@ -1092,7 +1092,7 @@ void D2AMpMenuLobby::fn_804C0A40() {
                 mSlots[i].mBalloon->ClearFlag4();
                 mSlots[i].mBalloon2->ClearFlag4();
             }
-            const PlayerInfo* player = lbl_8087F610->FindMember(lbl_8087F628->GetMemberId(i));
+            const PlayerInfo* player = gManager2->FindMember(gNetManager->GetMemberId(i));
             if (player != 0 && player->mValid == 1 && player->mReady == 1) {
                 mSlots[i].mReady->ClearFlag4();
                 atn::Color color = mSlots[i].mFace->GetColor("face1");
@@ -1114,56 +1114,56 @@ void D2AMpMenuLobby::fn_804C0EA4() {
     } else if (chara > 11) {
         chara -= 1;
     }
-    if (lbl_8087F588->mState == 0) {
+    if (gD2ACommonDialog->mState == 0) {
         if (chara >= 0) {
-            lbl_8087F580->SetHelp(lbl_8087F86C->GetText(chara + 179), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(chara + 179), 0);
         } else {
-            lbl_8087F580->SetHelp(lbl_8087F86C->GetText(201), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(201), 0);
         }
     }
 }
 
 // The help text while the player waits.
 void D2AMpMenuLobby::fn_804C0F88() {
-    bool isHost = lbl_8087F610->IsHost() != 0;
+    bool isHost = gManager2->IsHost() != 0;
 
-    if (lbl_8087F588->mState == 0) {
+    if (gD2ACommonDialog->mState == 0) {
         bool allReady = false;
-        if (lbl_8087F628->GetUnkC215()) {
-            if (lbl_8087F610->fn_804EB270(0) == 1) {
+        if (gNetManager->GetIsLan()) {
+            if (gManager2->fn_804EB270(0) == 1) {
                 allReady = true;
             }
         } else {
             int count = 0;
-            if (lbl_8087F610->fn_804EB270(&count) && lbl_8087F628->GetMemberNum() > 1 &&
-                count == lbl_8087F628->GetMemberNum()) {
+            if (gManager2->fn_804EB270(&count) && gNetManager->GetMemberNum() > 1 &&
+                count == gNetManager->GetMemberNum()) {
                 allReady = true;
             }
         }
-        if (mHelpTime < 120 || lbl_8087F59C->GetMode() == 2) {
+        if (mHelpTime < 120 || gD2AMpMenu->GetMode() == 2) {
             if (allReady == true) {
                 if (isHost) {
                     if (mWaitTime > 0) {
-                        lbl_8087F580->SetHelpLines(0, lbl_8087F86C->GetText(210), L"", L"");
+                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
                     } else {
-                        lbl_8087F580->SetHelpLines(0, lbl_8087F86C->GetText(203), L"", L"");
+                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(203), L"", L"");
                         mInfoStart->ClearFlag4();
                     }
-                } else if (lbl_8087F610->fn_804FC014()) {
-                    lbl_8087F580->SetHelpLines(0, lbl_8087F86C->GetText(210), L"", L"");
+                } else if (gManager2->fn_804FC014()) {
+                    gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
                 } else {
                     wchar_t text[256] = {0};
-                    const atn::net::Manager::Player* host = lbl_8087F628->GetPlayer(lbl_8087F628->GetHostId());
+                    const atn::net::Manager::Player* host = gNetManager->GetPlayer(gNetManager->GetHostId());
                     if (host != 0) {
-                        atn::swprintf(text, lbl_8087F86C->GetText(204), host->mName);
-                        lbl_8087F580->SetHelpLines(0, text, L"", L"");
+                        atn::swprintf(text, gMpText->GetText(204), host->mName);
+                        gMenuCommonTask->SetHelpLines(0, text, L"", L"");
                     }
                 }
             } else {
-                lbl_8087F580->SetHelpLines(0, lbl_8087F86C->GetText(202), L"", L"");
+                gMenuCommonTask->SetHelpLines(0, gMpText->GetText(202), L"", L"");
             }
         } else {
-            lbl_8087F580->SetHelp(lbl_8087F86C->GetText(225), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(225), 0);
         }
         if (!isHost) {
             mHelpTime++;
@@ -1187,10 +1187,10 @@ void D2AMpMenuLobby::fn_804C1370() {
 
     mMapLogo->ClearFlag4();
     mMapBase->ClearFlag4();
-    atn::D2A_Task* list = lbl_8087F610->GetMode() != 2 ? mMapList9 : mMapList5;
+    atn::D2A_Task* list = gManager2->GetMode() != 2 ? mMapList9 : mMapList5;
     list->ClearFlag4();
     mMapBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
-    if (lbl_8087F580 == 0) {
+    if (gMenuCommonTask == 0) {
         return;
     }
     if (list->GetTimer() < 2.0f) {
@@ -1201,7 +1201,7 @@ void D2AMpMenuLobby::fn_804C1370() {
     rect.mField08 = 2.56f;
     rect.mField0C = 0.24f;
     rect.mField10 = -10.0f;
-    lbl_8087F580->SetCursor(0, 0, &rect, mState == 7);
+    gMenuCommonTask->SetCursor(0, 0, &rect, mState == 7);
     for (int i = 0; i < MAP_COUNT; i++) {
         if (mMaps[i] != -1) {
             sprintf(name, "message_list%02d", i + 1);
@@ -1211,7 +1211,7 @@ void D2AMpMenuLobby::fn_804C1370() {
             unsigned int color = mMapVoted[i] ? 0xFFFFFFFF : 0xFF888888;
             atn::DrawHelper::GetInstance()->DrawFontU(
                 rect.mField00, rect.mField04, -10.0f, 17.0f, 17.0f,
-                lbl_8087F610->GetStageText(lbl_8087F610->GetMode(), mMaps[i]), color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
+                gManager2->GetStageText(gManager2->GetMode(), mMaps[i]), color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                 0xFF000000);
             count++;
         }
@@ -1249,12 +1249,12 @@ void D2AMpMenuLobby::fn_804C1634() {
 
 // Fills the slots from the players.
 void D2AMpMenuLobby::fn_804C18A8() {
-    const atn::net::Manager::Player* host = lbl_8087F628->GetPlayer(lbl_8087F628->GetHostId());
+    const atn::net::Manager::Player* host = gNetManager->GetPlayer(gNetManager->GetHostId());
     wchar_t text[64] = {0};
-    int mode = lbl_8087F59C->GetMode();
+    int mode = gD2AMpMenu->GetMode();
 
     for (int i = 0; i < SLOT_COUNT; i++) {
-        if (i >= lbl_8087F628->GetMemberNum()) {
+        if (i >= gNetManager->GetMemberNum()) {
             mSlots[i].mEmpty = 1;
             mSlots[i].mTeam = 0;
             mSlots[i].mTextTime = 0;
@@ -1267,11 +1267,11 @@ void D2AMpMenuLobby::fn_804C18A8() {
             atn::D2A_Task::Stop(mSlots[i].mReady);
             continue;
         }
-        unsigned char id = lbl_8087F628->GetMemberId(i);
-        const atn::net::Manager::Player* member = lbl_8087F628->GetPlayer(id);
-        PlayerInfo* player = lbl_8087F610->FindPlayer(id);
+        unsigned char id = gNetManager->GetMemberId(i);
+        const atn::net::Manager::Player* member = gNetManager->GetPlayer(id);
+        PlayerInfo* player = gManager2->FindPlayer(id);
         // The original does not use the result.
-        lbl_8087F610->mRankMarkTable.FindRankByPoint(member != 0 ? member->mExp : 0);
+        gManager2->mRankMarkTable.FindRankByPoint(member != 0 ? member->mExp : 0);
         if (player == 0) {
             mSlots[i].mEmpty = 1;
             mSlots[i].mTeam = 0;
@@ -1291,8 +1291,8 @@ void D2AMpMenuLobby::fn_804C18A8() {
         mSlots[i].mEmpty = 0;
         int chara = player->mSetting.mChara;
         int map = player->mMapVote;
-        if (map >= lbl_8087F610->GetStageNum(lbl_8087F610->GetMode())) {
-            map = lbl_8087F610->GetStageNum(lbl_8087F610->GetMode());
+        if (map >= gManager2->GetStageNum(gManager2->GetMode())) {
+            map = gManager2->GetStageNum(gManager2->GetMode());
         }
         if (player->mUnk0D0_40000000 == 1) {
             mMySlot = i;
@@ -1310,7 +1310,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
         }
 
         if (wcscmp(member->mName, L"") == 0) {
-            mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", lbl_8087F86C->GetText(205));
+            mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", gMpText->GetText(205));
             mSlots[i].mProfile->GetVars().SetVariableString("string0007(1)(1)", L"");
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)(1)", L"");
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)", L"");
@@ -1319,7 +1319,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
             mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", member->mName);
             const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(chara + 700000);
             if (chara == -1) {
-                atn::swprintf(text, lbl_8087F86C->GetText(42));
+                atn::swprintf(text, gMpText->GetText(42));
             } else if (0 <= chara && chara < 26) {
                 atn::swprintf(text, table->mName);
             } else {
@@ -1327,9 +1327,9 @@ void D2AMpMenuLobby::fn_804C18A8() {
             }
             mSlots[i].mProfile->GetVars().SetVariableString("string0007(1)(1)", text);
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)(1)",
-                                                            lbl_8087F610->GetRankName(member->mExp));
+                                                            gManager2->GetRankName(member->mExp));
             mSlots[i].mProfile->GetVars().SetVariableString(
-                "string0001(1)", lbl_8087F610->GetStageText(lbl_8087F610->GetMode(), map));
+                "string0001(1)", gManager2->GetStageText(gManager2->GetMode(), map));
             int pattern = table != 0 ? table->mFaceNo : 0;
             mSlots[i].mFace->GetVars().SetVariableFloat("patternIndex", pattern);
             mSlots[i].mFace->GetVars().SetVariableColor("col0006", pattern == 0 ? 255 : 0, 0);
@@ -1378,17 +1378,17 @@ void D2AMpMenuLobby::SetRaidTime(int seconds) {
 void D2AMpMenuLobby::fn_804C23E4() {
     int count = 0;
     for (int i = 0; i < sizeof(mMaps) / sizeof(mMaps[0]); i++) {
-        if (i < lbl_8087F610->GetStageNum(lbl_8087F610->GetMode())) {
+        if (i < gManager2->GetStageNum(gManager2->GetMode())) {
             mMaps[i] = i;
         } else {
             mMaps[i] = -1;
         }
         mMapVoted[i] = 0;
     }
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (player != 0 && player->mValid == 1) {
-            if (player->mMapVote != lbl_8087F610->GetStageNum(lbl_8087F610->GetMode()) &&
+            if (player->mMapVote != gManager2->GetStageNum(gManager2->GetMode()) &&
                 mMapVoted[player->mMapVote] == 0) {
                 mMapVoted[player->mMapVote] = 1;
                 count++;
@@ -1399,16 +1399,16 @@ void D2AMpMenuLobby::fn_804C23E4() {
         for (int i = 0; i < sizeof(mMapVoted) / sizeof(mMapVoted[0]); i++) {
             mMapVoted[i] = 1;
         }
-        count = lbl_8087F610->GetStageNum(lbl_8087F610->GetMode());
+        count = gManager2->GetStageNum(gManager2->GetMode());
     }
 
     if (count == 1) {
         mMapTimeEnd = 1;
         for (int i = 0; i < MAP_COUNT; i++) {
             if (mMapVoted[i]) {
-                Manager2* manager = lbl_8087F610;
+                Manager2* manager = gManager2;
                 manager->SetStage(mMaps[i], manager->IsHost());
-                lbl_8087F610->GetMyPlayerInfo()->mMapNumber = mMaps[i];
+                gManager2->GetMyPlayerInfo()->mMapNumber = mMaps[i];
                 fn_804C2994(mMaps[i]);
                 break;
             }
@@ -1416,7 +1416,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
     } else {
         mMapTimeEnd = 60;
         int number = 0;
-        if (lbl_8087F610->IsHost()) {
+        if (gManager2->IsHost()) {
             int skip = rand() % count;
             for (int i = 0; i < MAP_COUNT; i++) {
                 if (mMapVoted[i]) {
@@ -1427,14 +1427,14 @@ void D2AMpMenuLobby::fn_804C23E4() {
                     skip--;
                 }
             }
-            lbl_8087F610->GetMyPlayerInfo()->mMapNumber = number;
+            gManager2->GetMyPlayerInfo()->mMapNumber = number;
         } else {
-            PlayerInfo* host = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId());
+            PlayerInfo* host = gManager2->FindPlayer(gNetManager->GetHostId());
             if (host != 0) {
                 number = host->mMapNumber;
             }
         }
-        Manager2* manager = lbl_8087F610;
+        Manager2* manager = gManager2;
         manager->SetStage(mMaps[number], manager->IsHost());
         fn_804C2994(mMaps[number]);
     }
@@ -1448,7 +1448,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
             mMapCursor = (mMapCursor + 1) % count;
         } while (!mMapVoted[mMapCursor] && start != mMapCursor);
         if (mMapTimeEnd <= mMapTime) {
-            mMapCursor = lbl_8087F610->mRule.mStage;
+            mMapCursor = gManager2->mRule.mStage;
             fn_804C2994(mMaps[mMapCursor]);
             mMapDecided = 1;
             mNextState = 9;
@@ -1465,7 +1465,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
 void D2AMpMenuLobby::fn_804C2994(int map) {
     const int pictures[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
     const int raidPictures[5] = {0, 0, 0, 0, 2};
-    mMapPicture = lbl_8087F59C->GetMode() == 2 ? raidPictures[map] : pictures[map];
+    mMapPicture = gD2AMpMenu->GetMode() == 2 ? raidPictures[map] : pictures[map];
 
     const char* names[3] = {"draw1", "draw2", "draw3"};
     for (int i = 0; i < 3; i++) {
@@ -1475,8 +1475,8 @@ void D2AMpMenuLobby::fn_804C2994(int map) {
             mMapBase->GetVars().SetVariableFloat(names[i], 0.0f);
         }
     }
-    if (lbl_8087F610->mSaveLoad != 0) {
-        int value = lbl_8087F610->fn_804E4A24();
+    if (gManager2->mSaveLoad != 0) {
+        int value = gManager2->fn_804E4A24();
         mMapBase->GetVars().SetVariableColor("col0002(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableColor("col0009(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableFloat("ruriXposCorrection", value >= 407000 ? -100 : 0);
@@ -1485,11 +1485,11 @@ void D2AMpMenuLobby::fn_804C2994(int map) {
 
 // Whether a player has left the lobby (his two bits are 0); always 0 on the host.
 int D2AMpMenuLobby::fn_804C2C14() {
-    if (lbl_8087F610->IsHost()) {
+    if (gManager2->IsHost()) {
         return 0;
     }
-    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+    for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
+        PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (player != 0 && player->mValid == 1 && player->mUnk0D0_00000C00 == 0) {
             return 1;
         }
@@ -1499,7 +1499,7 @@ int D2AMpMenuLobby::fn_804C2C14() {
 
 // Opens the balloon of a player.
 void D2AMpMenuLobby::fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type) {
-    int index = lbl_8087F628->GetMemberIndex(player->mId);
+    int index = gNetManager->GetMemberIndex(player->mId);
     if (index < 0 || SLOT_COUNT <= index) {
         return;
     }
@@ -1534,5 +1534,5 @@ int D2AMpMenuLobby::fn_804C2F9C() {
 
 }  // namespace MP
 
-MP::D2AMpMenuLobby* lbl_8087F5C4;
-unsigned int lbl_8087F5C8;
+MP::D2AMpMenuLobby* gD2AMpMenuLobby;
+unsigned int gMapChoiceFrame;

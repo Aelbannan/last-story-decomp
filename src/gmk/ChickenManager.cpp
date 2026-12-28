@@ -126,8 +126,8 @@ void ChickenManager::Unit::PlaceRandom() {
     mRotation.y = atn::math::DegreeToRadian(rand() % 360);
     UpdateDirection();
     mDirection.Normalize();
-    mModel.SetUnk34C(1);
-    mModel.SetUnk20(0, 1.0f);
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionFrame(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);

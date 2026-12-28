@@ -47,8 +47,8 @@ public:
         mOwner->SetCtrlModeSub(0x66);
         mOwner->SetAttachMatrix(0);
         atn::Model* model = mOwner->GetModel();
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, 0x86, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
@@ -74,8 +74,8 @@ public:
     ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
         mOwner->SetCtrlModeSub(0x69);
         atn::Model* model = mOwner->GetModel();
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, 0x88, 0.0f, 1, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
@@ -93,8 +93,8 @@ public:
     ControlChaseReleased(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
         mOwner->SetCtrlModeSub(0x69);
         atn::Model* model = mOwner->GetModel();
-        model->SetUnk34C(1);
-        model->SetUnk20(0, 1.0f);
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, 0x89, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }

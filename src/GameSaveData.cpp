@@ -620,7 +620,7 @@ void InventorySaveData::Save() {
         mPlayerTypes[i] = inventory->mPlayerTypes[i];
     }
     if (GameTask::instance_ != 0) {
-        mUnk94C8 = GameTask::instance_->GetUnk5744();
+        mUnk94C8 = GameTask::instance_->GetPlayTime();
     }
 }
 

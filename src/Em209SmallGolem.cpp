@@ -223,11 +223,11 @@ void Em209SmallGolem::LoopExecute() {
     Update();
     const atn::Material* core = mModel.FindMaterial("em209_core");
     if (core != 0) {
-        mModel.SetMaterialColor("em209_core", mStoneColor, atn::Color(core->GetUnk20()), atn::Color(core->GetUnk1C()));
+        mModel.SetMaterialColor("em209_core", mStoneColor, atn::Color(core->GetSpecColor()), atn::Color(core->GetAmbColor()));
     }
     const atn::Material* light = mModel.FindMaterial("em209_core_light");
     if (light != 0) {
-        mModel.SetMaterialColor("em209_core_light", mStoneColor, atn::Color(light->GetUnk20()), atn::Color(light->GetUnk1C()));
+        mModel.SetMaterialColor("em209_core_light", mStoneColor, atn::Color(light->GetSpecColor()), atn::Color(light->GetAmbColor()));
     }
     if (IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;

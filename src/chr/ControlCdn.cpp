@@ -185,7 +185,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlB
     }
     mOwner->fn_8016DA4C();
     wchar_t buffer[64];
-    atn::swprintf(buffer, lbl_8087F1E4->GetText(27), mOwner->GetIdTable()->mName);
+    atn::swprintf(buffer, gGameTextList->GetText(27), mOwner->GetIdTable()->mName);
     BattleTask::instance_->AddLogMessage(buffer);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;

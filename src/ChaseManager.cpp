@@ -169,7 +169,7 @@ bool ChaseManager::Query() {
 void ChaseManager::LoopExecute() {
     if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
-        GameTask::instance_->SetUnk8A0(0);
+        GameTask::instance_->SetCameraTarget(0);
         if (PlayerManager::instance_->GetCharaTop()->mBaseMotions[3] != 31) {
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
@@ -195,11 +195,11 @@ void ChaseManager::LoopExecute() {
     }
     if (mState == STATE_2) {
         mFoundFrame++;
-        GameTask::instance_->SetUnk8A0(mFoundPlayer);
+        GameTask::instance_->SetCameraTarget(mFoundPlayer);
     }
 
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && GetTargetPointId() > 0 &&
+    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() == 0 && GetTargetPointId() > 0 &&
         !player->GetCrouch() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;

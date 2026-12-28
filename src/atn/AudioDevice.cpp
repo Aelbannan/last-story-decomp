@@ -23,14 +23,14 @@
 #include <string.h>
 
 // The sound library reads these; their names are unknown.
-int lbl_8087EE80;                  // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
-int lbl_8087EE84;                  // 0x8087EE84: its result
-unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that has the third column of the table
-char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
+int gArchiveReadDone;              // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
+int gArchiveReadResult;            // 0x8087EE84: its result
+unsigned int* gStreamDirFlags;     // 0x8087EE88: one bit for each sound that has the third column of the table
+char* gStreamDirectory;            // 0x8087EE8C: "stream"
 
 atn::AudioDevice* atn::AudioDevice::instance_;
 
-atn::WaitCallback* lbl_8087EE94;
+atn::WaitCallback* gWaitCallback;
 
 // 0x80046220
 static void OnSpeakerSetup(s32, s32) {}
@@ -40,16 +40,16 @@ static void OnSpeakerShutdown(s32, s32) {}
 
 // 0x80046228: called by nw4r::snd::DvdSoundArchive while it waits for a read
 void fn_80046228() {
-    if (lbl_8087EE94 != 0) {
-        lbl_8087EE94->CallAll();
+    if (gWaitCallback != 0) {
+        gWaitCallback->CallAll();
     }
     OSSleepTicks(OS_MSEC_TO_TICKS(1));
 }
 
 // 0x80046398
 void OnDvdRead(s32 result, DVDFileInfo*) {
-    lbl_8087EE80 = 1;
-    lbl_8087EE84 = result;
+    gArchiveReadDone = 1;
+    gArchiveReadResult = result;
 }
 
 namespace atn {
@@ -64,23 +64,23 @@ void AudioDevice::Create() {
 // 0x800463FC
 AudioDevice::AudioDevice()
     : mIsOpen(0), mHeader(0), mLabelData(0), mPlayerBuffer(0), mStreamBuffer(0), mCommonHeapBuffer(0),
-      mCommonHeapSize(0), mHeapBuffer(0), mExtraHeapBuffer(0), mExtraHeapSize(0x1E000), m3dManagerBuffer(0), mIsLoadingExtra(0), mUnk408(0),
-      mUnk40C(0), mReverbId(0), mLastReverbId(0), mReverbBuffer(0), mReverbBufferSize(0), mIsCompressorOn(1),
+      mCommonHeapSize(0), mHeapBuffer(0), mExtraHeapBuffer(0), mExtraHeapSize(0x1E000), m3dManagerBuffer(0), mIsLoadingExtra(0), mReverbEnabled(0),
+      mReverbOffMask(0), mReverbId(0), mLastReverbId(0), mReverbBuffer(0), mReverbBufferSize(0), mIsCompressorOn(1),
       mHasSoundRows(0), mUnk8E4(0) {
-    lbl_8087EE88 = new (MEMORY_TAG_10, "", "", 0) unsigned int[0x200];
-    memset(lbl_8087EE88, 0, 0x800);
-    lbl_8087EE8C = new (MEMORY_TAG_10, "", "", 0) char[0x100];
-    memset(lbl_8087EE8C, 0, 0x100);
-    sprintf(lbl_8087EE8C, "stream");
+    gStreamDirFlags = new (MEMORY_TAG_10, "", "", 0) unsigned int[0x200];
+    memset(gStreamDirFlags, 0, 0x800);
+    gStreamDirectory = new (MEMORY_TAG_10, "", "", 0) char[0x100];
+    memset(gStreamDirectory, 0, 0x100);
+    sprintf(gStreamDirectory, "stream");
 }
 
 // 0x800467E4
 AudioDevice::~AudioDevice() {
     Close();
-    delete[] lbl_8087EE88;
-    lbl_8087EE88 = 0;
-    delete[] lbl_8087EE8C;
-    lbl_8087EE8C = 0;
+    delete[] gStreamDirFlags;
+    gStreamDirFlags = 0;
+    delete[] gStreamDirectory;
+    gStreamDirectory = 0;
 }
 
 // 0x80046EE0
@@ -209,7 +209,7 @@ void AudioDevice::StartEffects() {
     if (mIsOpen == 0) {
         return;
     }
-    if (mUnk408 != 0) {
+    if (mReverbEnabled != 0) {
         mReverbBuffer = MemoryManager::Instance()->AllocFromMem2(mReverbBufferSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
         memset(mReverbBuffer, 0, mReverbBufferSize);
         mReverb.AssignWorkBuffer(mReverbBuffer, mReverbBufferSize);
@@ -222,7 +222,7 @@ void AudioDevice::StopEffects() {
     if (mIsOpen == 0) {
         return;
     }
-    if (mUnk408 != 0) {
+    if (mReverbEnabled != 0) {
         SetReverbPreset(0);
         mReverb.ReleaseWorkBuffer();
     }
@@ -721,7 +721,7 @@ void AudioDevice::ClearReverbPresets() {
 
 // 0x8004A1D4
 void AudioDevice::SetReverbPreset(int id) {
-    if (mUnk408 == 0) {
+    if (mReverbEnabled == 0) {
         return;
     }
     if (id == mReverbId) {
@@ -746,13 +746,13 @@ void AudioDevice::SetReverbPreset(int id) {
 // 0x8004A2CC
 void AudioDevice::SetPauseSoundFx(int isOff, unsigned int mask, int frame) {
     if (isOff != 0) {
-        if (mUnk40C == 0) {
+        if (mReverbOffMask == 0) {
             nw4r::snd::detail::AxManager::GetInstance().ClearEffect(nw4r::snd::AUX_A, frame * 1000 / 30);
         }
-        mUnk40C |= mask;
+        mReverbOffMask |= mask;
     } else {
-        mUnk40C &= ~mask;
-        if (mUnk40C == 0 && mReverbId > 0) {
+        mReverbOffMask &= ~mask;
+        if (mReverbOffMask == 0 && mReverbId > 0) {
             nw4r::snd::detail::AxManager::GetInstance().AppendEffect(nw4r::snd::AUX_A, &mReverb);
         }
     }
@@ -784,7 +784,7 @@ void AudioDevice::ReadSoundTable(const char* path) {
         unsigned int id = atoi(csv.GetNextCell());
         int number = atoi(csv.GetNextCell());
         if (atoi(csv.GetNextCell()) > 0) {
-            lbl_8087EE88[number / 32] |= 1 << (number % 32);
+            gStreamDirFlags[number / 32] |= 1 << (number % 32);
         }
         int last = atoi(csv.GetNextCell());
         SoundRow& row = mSoundRows[crc32(name)];

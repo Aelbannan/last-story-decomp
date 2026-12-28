@@ -16,14 +16,14 @@ class Matrix3x4;
 
 class PopupTask;
 
-extern PopupTask* lbl_8087F8A8;
+extern PopupTask* gPopupTask;
 
 // sizeof 0x17D8. Creator 0x8054A6EC, constructor 0x8054A754, destructor 0x8054A924, vtable 0x80794A84.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class PopupTask : public atn::Task {
 public:
-    static PopupTask* GetInstance() { return lbl_8087F8A8; }  // 0x8036635C, weak
+    static PopupTask* GetInstance() { return gPopupTask; }    // 0x8036635C, weak
     static PopupTask* SetTask(atn::Task* parent);  // 0x8054A6EC, creates and returns the instance
 
     // A layout that several texts share. sizeof 0xC. The name is descriptive.

@@ -360,7 +360,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             param.mAngle = action->GetParamFloat(2);
             param.mScale = action->GetParamFloat(3);
             param.mZoom = MIN(MAX(action->GetParamFloat(4), -1.0f), 0.05f);
-            atn::RenderConfig::instance_->SetUnk374(param);
+            atn::RenderConfig::instance_->SetDamage(param);
             break;
         }
         case 5: {
@@ -431,7 +431,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         case 4: {
             atn::RenderConfig::DamageEffect param;
             param.mEnabled = 0;
-            atn::RenderConfig::instance_->SetUnk374(param);
+            atn::RenderConfig::instance_->SetDamage(param);
             break;
         }
         case 7: {
@@ -491,7 +491,7 @@ int ActionCameraEffect::Update(Action* action) {
         param.mScale = action->GetParamFloat(3);
         float zoom = action->GetFadeRate(frame, start, end) * (1.0f + action->GetParamFloat(4));
         param.mZoom = MIN(MAX(zoom - 1.0f, -1.0f), 0.05f);
-        atn::RenderConfig::instance_->SetUnk374(param);
+        atn::RenderConfig::instance_->SetDamage(param);
         break;
     }
     case 7:

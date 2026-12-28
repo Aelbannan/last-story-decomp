@@ -395,11 +395,11 @@ void Em202Spider::LoopExecute() {
 void Em202Spider::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
     if (mStatus.fn_80267B30()) {
-        color = lbl_807C8398;
+        color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
-    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
-    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_body")->SetMatColor(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_tail")->SetMatColor(atn::ToGXColor(mBodyColor));
     DrawRegister();
 }
 
@@ -611,7 +611,7 @@ void Em202Spider::UpdateWallEffect() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
+        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -868,13 +868,13 @@ void Em202Spider::StartRunAway() {
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -GetFront().x, 0.0f, 0.0f);
     end += GetPosition();
-    int side = lbl_8087EE98->FindSegmentHit(&sideEntry, GetPosition(), end, 0x80000000, 0, 0);
+    int side = gColliList->FindSegmentHit(&sideEntry, GetPosition(), end, 0x80000000, 0, 0);
     if (side != 0 && (sideEntry.mOwner->GetFlags() & 4) != 4) {
         side = 0;
     }
     end = atn::Vector3(0.0f, 0.0f, 1000.0f * -GetFront().z);
     end += GetPosition();
-    int front = lbl_8087EE98->FindSegmentHit(&frontEntry, GetPosition(), end, 0x80000000, 0, 0);
+    int front = gColliList->FindSegmentHit(&frontEntry, GetPosition(), end, 0x80000000, 0, 0);
     if (front != 0 && (frontEntry.mOwner->GetFlags() & 4) != 4) {
         front = 0;
     }

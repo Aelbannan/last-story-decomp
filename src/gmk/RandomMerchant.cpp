@@ -147,8 +147,8 @@ void RandomMerchant::LoopExecute() {
                 int price;
                 if (DrawMerchantItem(table, &itemId, &num, &price) && itemId > 0) {
                     SetItem(itemId, num, price);
-                    if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(itemId)) {
-                        mPrice = 0.2f * (mItemNum * lbl_8087F578->fn_804A251C(mItem));
+                    if (gMarketTask != 0 && gMarketTask->fn_804A24C4(itemId)) {
+                        mPrice = 0.2f * (mItemNum * gMarketTask->fn_804A251C(mItem));
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
@@ -186,7 +186,7 @@ void RandomMerchant::LoopExecute() {
             RandomMerchantChara* chara = data.mChara;
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
-            chara->mModel.SetUnk34C(1);
+            chara->mModel.SetActiveSetNum(1);
             chara->mModel.SetMotion(0, data.mMotionNo, 0.0f, 1, 0, 0.1f, 1);
             chara->mModel.SetMotionSpeed(0, 1.0f);
             chara->Activate();
@@ -234,7 +234,7 @@ void RandomMerchant::LoopExecute() {
         }
     } else if (mMerchantState == 2) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetUnk34C(1);
+        chara->mModel.SetActiveSetNum(1);
         chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
         atn::Model* model = &chara->mModel;
@@ -246,13 +246,13 @@ void RandomMerchant::LoopExecute() {
                 }
             }
         } else {
-            model->SetUnk34C(1);
+            model->SetActiveSetNum(1);
             model->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
             chara->mModel.SetMotionSpeed(0, 1.0f);
         }
     } else if (mMerchantState == 3) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetUnk34C(1);
+        chara->mModel.SetActiveSetNum(1);
         chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
         if (mState == 1) {
@@ -260,7 +260,7 @@ void RandomMerchant::LoopExecute() {
         }
     } else if (mMerchantState == 4) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetUnk34C(1);
+        chara->mModel.SetActiveSetNum(1);
         chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
         chara->mModel.SetMotionSpeed(0, 1.0f);
     }
@@ -397,7 +397,7 @@ void RandomMerchant::Operate(CharaTask* chara) {
         if (mMerchantState == 2) {
             if (mTimeLimitTimer >= 0) {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
-                merchant->mModel.SetUnk34C(1);
+                merchant->mModel.SetActiveSetNum(1);
                 merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 0, 0, 0.1f, 1);
                 merchant->mModel.SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {
@@ -410,7 +410,7 @@ void RandomMerchant::Operate(CharaTask* chara) {
                 mMerchantState = 3;
             } else {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
-                merchant->mModel.SetUnk34C(1);
+                merchant->mModel.SetActiveSetNum(1);
                 merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 0, 0, 0.1f, 1);
                 merchant->mModel.SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {

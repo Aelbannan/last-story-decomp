@@ -18,10 +18,11 @@ struct RenderNode {
 
 // Base of the 20 layers created by the RenderManager constructor (0x800BC874), sizeof 0x14 (allocations of Layer2D).
 // RenderManager (0x800BE81C) skips a layer when mEnabled is 0, then calls slots 5, 3, 4 and 6 in this order.
+// Member names without a source in their comment are descriptive.
 class IRenderLayer {
 public:
     IRenderLayer(const char* name, int arg2, int arg3)
-        : mEnabled(1), mName(name), mUnk0C(arg2), mUnk10(arg3) {}
+        : mEnabled(1), mName(name), mPassMask(arg2), mFlagMask(arg3) {}
     virtual ~IRenderLayer() {}
     // slot 1 0x800B320C: adds a check box to the "Layers" debug folder
     virtual void AddMindows(MindowsFolder* folder) { folder->AddBool(mName, &mEnabled, 0, 0); }
@@ -35,15 +36,15 @@ public:
     // Inlined in 0x8049ED90, 0x804A1C4C and 0x804A1D2C; the names are descriptive.
     void SetEnabled(int enabled) { mEnabled = enabled; }
     int IsEnabled() const { return mEnabled; }
-    unsigned int GetUnk0C() const { return mUnk0C; }  // 0x804ABEF8, flags; unsigned as in 0x8009D58C
-    void SetUnk0C(int value) { mUnk0C = value; }  // 0x804ABF00
-    int GetUnk10() const { return mUnk10; }       // inlined in 0x8009D58C
+    unsigned int GetPassMask() const { return mPassMask; }  // 0x804ABEF8, flags; unsigned as in 0x8009D58C
+    void SetPassMask(int value) { mPassMask = value; }  // 0x804ABF00
+    int GetFlagMask() const { return mFlagMask; }  // inlined in 0x8009D58C
 
 protected:
     int mEnabled;       // +0x04
     const char* mName;  // +0x08
-    int mUnk0C;         // +0x0C, -1 for most layers
-    int mUnk10;         // +0x10, -1 for most layers
+    int mPassMask;      // +0x0C, -1 for most layers
+    int mFlagMask;      // +0x10, -1 for most layers
 };
 
 }  // namespace atn

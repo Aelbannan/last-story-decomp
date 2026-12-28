@@ -37,7 +37,7 @@ public:
         mNodeVisible = nodeVisible;
         mOnlyOpNodes = value;
     }
-    void SetUnk50(const short* values, unsigned int count) {
+    void SetMeshNodes(const short* values, unsigned int count) {
         mMeshNodes = values;
         mMeshNodeNum = count;
     }

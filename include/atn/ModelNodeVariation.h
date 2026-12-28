@@ -9,7 +9,8 @@
 namespace atn {
 
 // Per-node override, sizeof 0x2C (element stride in ModelBase). RSO: Set(const char*, const Vector3&,
-// const Vector3&, const Vector3&, unsigned int); which vector is which is not established.
+// const Vector3&, const Vector3&, unsigned int); the vectors are used as translation, rotation and scale (0x8009A5CC).
+// Member names without a source in their comment are descriptive.
 class ModelNodeVariation {
 public:
     ModelNodeVariation() {}  // 0x8000FAE4
@@ -22,10 +23,10 @@ public:
     void fn_80089EE4(CsvTab& csv);                                             // 0x80089EE4: reads the values of a line
 
     unsigned int mNameCrc;  // +0x00
-    unsigned int mUnk04;    // +0x04
-    Vector3 mUnk08;         // +0x08
-    Vector3 mUnk14;         // +0x14
-    Vector3 mUnk20;         // +0x20
+    unsigned int mFlags;    // +0x04
+    Vector3 mTranslation;   // +0x08
+    Vector3 mRotation;      // +0x14
+    Vector3 mScale;         // +0x20
 };
 
 // The variations of a text file. The name is descriptive: the destructor inlined in 0x80204230 shows that the vector is the

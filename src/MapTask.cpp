@@ -391,8 +391,8 @@ void MapTask::LoopExecute() {
         atn::ModelInstanceEntry::UpdateInstances();
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
-        if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
-            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->Update();
+        if (atn::RenderManager::instance_->GetMainScene()->GetCloudMap() != 0) {
+            atn::RenderManager::instance_->GetMainScene()->GetCloudMap()->Update();
         }
     }
 }
@@ -423,7 +423,7 @@ static int GetRenderConfigUnk398(int type, int id, int subId) {
 void MapTask::ReadMapFile() {
     atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
     if (GetUnk0F4() == 0) {
-        atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+        atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
         atn::RenderManager::instance_->GetMainScene()->fn_800C289C(0);
         atn::RenderConfig::instance_->ResetEffects();
         atn::RenderConfig::instance_->mGamma.mEnabled = 0;
@@ -431,7 +431,7 @@ void MapTask::ReadMapFile() {
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
         atn::RenderConfig::instance_->mNoDepth = fn_8049D2E4(mType, mId, mSubId);
         atn::RenderConfig::instance_->mDeferred = GetRenderConfigUnk398(mType, mId, mSubId);
-        lbl_8087EF8C->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {
                 atn::RenderManager::instance_->mLayers[i]->SetEnabled(1);
@@ -494,8 +494,8 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
             scene->fn_800C289C(csv.GetNextCell());
-            scene->GetUnk074()->mCenter = atn::Vector2(0.0f, 0.0f);
-            scene->GetUnk074()->mSize = atn::Vector2(x, y);
+            scene->GetCloudMap()->mCenter = atn::Vector2(0.0f, 0.0f);
+            scene->GetCloudMap()->mSize = atn::Vector2(x, y);
         } else if (strcmp(cell, "CAMERA_CLIP") == 0 && isLocked == 0) {
             float nearClip = atn::atof(csv.GetNextCell());
             float farClip = atn::atof(csv.GetNextCell());

@@ -138,6 +138,7 @@ private:
 
 // One playing sound. The class name and the names of the methods without fn_ are in LastWorld_tools.rso.
 // sizeof 0x14C.
+// Member names without a source in their comment are descriptive.
 class SoundCore {
 public:
     SoundCore();           // 0x800C8078
@@ -198,16 +199,16 @@ public:
 
     mutable nw4r::snd::SoundHandle mHandle;  // +0x04: mutable for the handles that const functions attach to the sound
     Sound3dActor mActor;             // +0x08
-    int mUnk90;                      // +0x90: StartResult of the library, 0 if the sound has been started or prepared
+    int mStartResult;                // +0x90: StartResult of the library, 0 if the sound has been started or prepared
     int mUnk94;                      // +0x94: unknown
     unsigned int mSoundId;           // +0x98
     unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
     int mPaused;                     // +0xA0
     int mRefCount;                   // +0xA4: number of handles
-    const SoundParam* mUnkA8;        // +0xA8: of the player
-    const SoundParam* mUnkAC;        // +0xAC: of the category
-    const SoundParam* mUnkB0;        // +0xB0: of the scope
-    const void* mUnkB4;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
+    const SoundParam* mPlayerParam;  // +0xA8: of the player
+    const SoundParam* mCategoryParam;  // +0xAC: of the category
+    const SoundParam* mScopeParam;   // +0xB0: of the scope
+    const void* mOwner;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC
     float mLpf;                      // +0xC0: not above 0
@@ -216,7 +217,7 @@ public:
     float mFilterValue;              // +0xCC
     int mStartOffset;                // +0xD0: in ms
     Sound3dParam m3dParam;           // +0xD4
-    int mUnkE8;                      // +0xE8: set if the sound may start without being heard (0x800D0AB0)
+    int mAllowSilent;                // +0xE8: set if the sound may start without being heard (0x800D0AB0)
     SoundFader mPitchFader;          // +0xEC
     SoundFader mLpfFader;            // +0x10C
     SoundFader mFilterFader;         // +0x12C

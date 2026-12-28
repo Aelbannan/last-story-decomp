@@ -47,8 +47,8 @@ void LoadHandle::LoadRequestWait(const char* name) {
     if (mCore != 0) {
         while (true) {
             Loader::sInstance->LoopExecute();
-            if (lbl_8087EE94 != 0) {
-                lbl_8087EE94->CallAll();
+            if (gWaitCallback != 0) {
+                gWaitCallback->CallAll();
             }
             mCore->Setup();
             if (!IsLoading()) {
