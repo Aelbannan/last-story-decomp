@@ -245,11 +245,12 @@ public:
 
         // Point of a segment, rate 0 to 1.
         atn::Vector3 GetSegmentPoint(int segment, float rate) const {
+            const std::vector<atn::Vector3>& points = mPoints;
             float rest = 1.0f - rate;
             int index = segment * 3;
             atn::Vector3 point;
-            point = mPoints[index] * rest * rest * rest + mPoints[index + 1] * 3.0f * rate * rest * rest +
-                   mPoints[index + 2] * 3.0f * rate * rate * rest + mPoints[index + 3] * rate * rate * rate;
+            point = points[index] * rest * rest * rest + points[index + 1] * 3.0f * rate * rest * rest +
+                    points[index + 2] * 3.0f * rate * rate * rest + points[index + 3] * rate * rate * rate;
             return point;
         }
 
