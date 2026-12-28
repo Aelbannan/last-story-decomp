@@ -55,8 +55,10 @@ public:
         }
     }
     void Read(wchar_t* buffer, int num) {
-        memcpy(buffer, mFile + mPosition, num * sizeof(wchar_t));
-        mPosition += num * sizeof(wchar_t);
+        // Inferred: the guard before the loop of 0x801FFA04 is made for a local that has the address of mPosition.
+        int& position = mPosition;
+        memcpy(buffer, mFile + position, num * sizeof(wchar_t));
+        position += num * sizeof(wchar_t);
     }
     template <typename T>
     void Read(const char* name, T& value);
