@@ -2,7 +2,7 @@
 
 #include "CharaTask.h"
 #include "SkillEffect.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 
 void AiTarget::fn_8003E918() {
     mOwner = 0;

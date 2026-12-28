@@ -17,7 +17,7 @@
 #include "MenuCommonTask.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
-#include "Unk80116EB8.h"
+#include "CampCommon.h"
 #include "atn/Color.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"

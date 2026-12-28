@@ -14,13 +14,13 @@
 
 static const char* const sLocatorSetName = "menu_back";
 
-// sizeof 0x24, 0x8075B32C.
-struct Unk8075B32C {
+// Building of the map for one part, sizeof 0x24, 0x8075B32C. The name is descriptive.
+struct PartBuilding {
     char mName[0x20];  // +0x00
     int mUnk20;        // +0x20
 };
 
-static const Unk8075B32C sUnk8075B32C[NewCampPartsGmk::PART_NUM] = {
+static const PartBuilding sPartBuildings[NewCampPartsGmk::PART_NUM] = {
     {"menu_back30_0000", 0},
     {"menu_back30_0007", 0},
     {"menu_back30_0004", 0},
@@ -89,7 +89,7 @@ void NewCampPartsGmk::VFunc05(MapTask* map) {
                 if (strstr(name, sLocatorSetName) != 0) {
                     for (int j = 0; j < set->GetBuildingNum(); j++) {
                         MapLocatorInstance* building = set->GetBuilding(j);
-                        if (building->GetNameCrc() == atn::crc32(sUnk8075B32C[i].mName)) {
+                        if (building->GetNameCrc() == atn::crc32(sPartBuildings[i].mName)) {
                             mUnkD4[i].mUnk08 = building;
                             mUnkD4[i].mUnk0C = mUnkD4[i].GetInstance()->mMtx;
                         }

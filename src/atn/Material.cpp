@@ -1,6 +1,6 @@
 #include "atn/Material.h"
 
-#include "atn/Shader.h"
+#include "atn/ShaderManager.h"
 
 #include <algorithm>
 #include <math.h>
@@ -15,7 +15,7 @@
 #include "atn/SimpleVector.h"
 #include "atn/StringUtil.h"
 #include "std/algorithm_more.h"
-#include "Unk800D1C60.h"
+#include "atn/StateConvert.h"
 
 extern "C" const char* fn_8007A994(const char* text, const char* delimiters, int* length) {
     int count = 0;

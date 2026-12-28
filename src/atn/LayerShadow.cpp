@@ -9,7 +9,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
-#include "atn/Unk800D5C84.h"
+#include "atn/TextureMatrix.h"
 
 #include <math.h>
 #include <revolution/GX.h>

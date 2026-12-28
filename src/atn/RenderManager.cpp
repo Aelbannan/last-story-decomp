@@ -27,8 +27,9 @@
 #include "atn/PostFxManager.h"
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
+#include "atn/ShaderManager.h"
 #include "atn/SimpleVector.h"
-#include "atn/Unk800D5C84.h"
+#include "atn/TextureMatrix.h"
 
 #include <algorithm>
 #include <revolution/GX.h>
@@ -182,7 +183,7 @@ RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFun
 
 void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
-    Unk8087EFE0::fn_800C5644();
+    ShaderManager::fn_800C5644();
     LightList::fn_8007A100();
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;

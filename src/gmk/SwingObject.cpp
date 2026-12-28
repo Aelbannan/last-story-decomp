@@ -7,7 +7,7 @@
 #include "Config.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/LocatorFile.h"

@@ -200,7 +200,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
                 const TreasureItem& entry = boxParam->mItems[mUnk55C];
                 itemId = entry.mItemId;
                 num = entry.mUnk04;
-                mUnk654 = Unk8044D710::fn_80450B84(mTreasure->mUnk08, 0, 1);
+                mUnk654 = ItemSlot::fn_80450B84(mTreasure->mUnk08, 0, 1);
                 if (Inventory::instance_ != 0) {
                     Inventory::instance_->CheckRandomDropItem(itemId, num, 1);
                 }

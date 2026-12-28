@@ -34,18 +34,18 @@ public:
     virtual void Slot26(int state);                                // 0x804274C8
 
     // Public: mUnk920 is cleared by the code at 0x80352E44.
-    atn::Model mModel;                      // +0x0F4
-    atn::Model mModelSpark;                 // +0x4C4
-    int mHasSparkModel;                     // +0x894
-    atn::ColliObject mColli;                // +0x898
-    float mUnk920;                          // +0x920
-    float mUnk924;                          // +0x924
-    atn::EfpFile mEfp[5];                   // +0x928
-    float mUnk964[5];                       // +0x964
-    float mUnk978[5];                       // +0x978
-    int mSkillId;                           // +0x98C
-    atn::SimpleArray<Unk803F3334> mUnk990;  // +0x990
-    int mUnk998;                            // +0x998
+    atn::Model mModel;                           // +0x0F4
+    atn::Model mModelSpark;                      // +0x4C4
+    int mHasSparkModel;                          // +0x894
+    atn::ColliObject mColli;                     // +0x898
+    float mUnk920;                               // +0x920
+    float mUnk924;                               // +0x924
+    atn::EfpFile mEfp[5];                        // +0x928
+    float mUnk964[5];                            // +0x964
+    float mUnk978[5];                            // +0x978
+    int mSkillId;                                // +0x98C
+    atn::SimpleArray<MaterialAlphaRow> mUnk990;  // +0x990
+    int mUnk998;                                 // +0x998
 };
 
 } // namespace gmk

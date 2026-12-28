@@ -5,7 +5,7 @@
 #include "atn/NodeMatrixParam.h"
 #include "atn/PBoneOutForce.h"
 #include "atn/StringUtil.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 
 // The game also computes the rotation of dir with the general helper and never reads it.
 void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {

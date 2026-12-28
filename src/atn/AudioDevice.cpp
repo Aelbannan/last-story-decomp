@@ -29,7 +29,7 @@ char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
 
 atn::AudioDevice* atn::AudioDevice::instance_;
 
-atn::Unk8087EE94* lbl_8087EE94;
+atn::WaitCallback* lbl_8087EE94;
 
 // 0x80046220
 static void OnSpeakerSetup(s32, s32) {}

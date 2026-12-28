@@ -1,0 +1,406 @@
+// Turns the file of an effect into its contents. The name of the file is descriptive.
+#include "MemoryTag.h"
+#include "atn/ErrorMessage.h"
+#include "atn/LoadEffect.h"
+#include "atn/MatrixUtil.h"
+#include "atn/SwapEndian.h"
+
+#include <string.h>
+
+#define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+using namespace atn;
+
+namespace atn {
+
+// Begin of the file. The pointers are offsets in the file.
+struct EffectFile {
+    char mMagic[4];                // +0x00
+    unsigned int mVersion;         // +0x04
+    unsigned int mUnk08;           // +0x08
+    unsigned int mParamNum;        // +0x0C
+    unsigned int mEntryNum;        // +0x10
+    EffectEntry* mEntries;         // +0x14
+    EffectParam* mParams;          // +0x18
+    unsigned int mEfpNum;          // +0x1C
+    EffectEfpParam* mEfps;         // +0x20
+    unsigned char mUnk24[4];       // +0x24
+    unsigned int* mCurveFlags;     // +0x28
+    EffectCurves* mCurves;         // +0x2C
+    int* mParamEnabled;            // +0x30
+    int* mEfpEnabled;              // +0x34
+    unsigned int* mEfpCurveFlags;  // +0x38
+    EffectEfpCurves* mEfpCurves;   // +0x3C
+    unsigned int* mFixedFlags;     // +0x40: only since version 36
+    EffectResource* mResults;      // +0x44: the same
+};
+
+}  // namespace atn
+
+// The names of the types and of the tables are descriptive.
+namespace {
+
+enum { CURVE_COLOR = 3, CURVE_ROTATION = 15, CURVE_19 = 19, CURVE_NUM = 22, EFP_CURVE_NUM = 13 };
+
+// 0x80783A18
+SwapFormat sFileFormat[] = {
+    {SwapFormat::TYPE_SKIP, 4}, {SwapFormat::TYPE_32, 8}, {SwapFormat::TYPE_SKIP, 4}, {SwapFormat::TYPE_32, 2},
+    {SwapFormat::TYPE_32, 2},   {SwapFormat::TYPE_32, 2}, {SwapFormat::TYPE_END},
+};
+// 0x80783A50: the five colors of an EffectParam
+SwapFormat sColorFormat[] = {
+    {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_32, 4},
+    {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_END},
+};
+// 0x80783A80
+SwapFormat sParamFormat[] = {
+    {SwapFormat::TYPE_SKIP, 0x40},
+    {SwapFormat::TYPE_32, 1},
+    {SwapFormat::TYPE_32, 10},
+    {SwapFormat::TYPE_32, 14},
+    {SwapFormat::TYPE_32, 15},
+    {SwapFormat::TYPE_32, 15},
+    {SwapFormat::TYPE_32, 15},
+    {SwapFormat::TYPE_32, 15},
+    {SwapFormat::TYPE_STRUCT, 1, sColorFormat},
+    {SwapFormat::TYPE_32, 5},
+    {SwapFormat::TYPE_32, 15},
+    {SwapFormat::TYPE_32, 3},
+    {SwapFormat::TYPE_32, 7},
+    {SwapFormat::TYPE_32, 4},
+    {SwapFormat::TYPE_END},
+};
+// 0x80783AF8: the first part of an EffectEntry
+SwapFormat sEntryNameFormat[] = {
+    {SwapFormat::TYPE_SKIP, 0x100},
+    {SwapFormat::TYPE_32, 1},
+    {SwapFormat::TYPE_32, 1},
+    {SwapFormat::TYPE_END},
+};
+// 0x80783B18
+SwapFormat sEntryFormat[] = {
+    {SwapFormat::TYPE_STRUCT, 1, sEntryNameFormat},
+    {SwapFormat::TYPE_32, 12},
+    {SwapFormat::TYPE_END},
+};
+// 0x80783B30: EffectEfpParam::Key
+SwapFormat sEfpKeyFormat[] = {
+    {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_32, 3}, {SwapFormat::TYPE_32, 2},
+    {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_END},
+};
+// 0x80783B60
+SwapFormat sEfpFormat[] = {
+    {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_SKIP, 0x20},              {SwapFormat::TYPE_32, 1},
+    {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_STRUCT, 4, sEfpKeyFormat}, {SwapFormat::TYPE_END},
+};
+// 0x80783B90
+SwapFormat sFlagFormat[] = {
+    {SwapFormat::TYPE_32, 1},
+    {SwapFormat::TYPE_END},
+};
+// 0x80783BA0
+SwapFormat sCurveKeyFormat[] = {
+    {SwapFormat::TYPE_32, 2},
+    {SwapFormat::TYPE_END},
+};
+
+// Makes a pointer from an offset in the file.
+template <class T>
+inline T* GetPointer(T* offset, const EffectFile* file) {
+    return (T*)((unsigned int)offset + (unsigned int)file);
+}
+
+// The same for an offset in the other byte order. The parts of the number come in another order here than in
+// SwapEndian() (0x80239104, 0x80239368), so it is a function of its own; both names are descriptive.
+template <class T>
+inline T* SwapPointer(T* const& value) {
+    unsigned int bits = *(const unsigned int*)&value;
+    bits = (bits >> 24) | (bits << 24) | ((bits >> 8) & 0xFF00) | ((bits << 8) & 0xFF0000);
+    return (T*)bits;
+}
+
+template <class T>
+inline T* GetSwappedPointer(T* offset, const EffectFile* file) {
+    return GetPointer(SwapPointer(offset), file);
+}
+
+}  // namespace
+
+// 0x802386FC
+int fn_802386FC(const EffectSub* sub, int frame) {
+    const EffectParam* param;
+    unsigned int result = 0;
+    for (unsigned int i = 0; i < sub->mParamNum; i++) {
+        if (sub->mParamEnabled[i] == 0) {
+            continue;
+        }
+        param = &sub->mParams[i];
+        if (param->mDuration <= 0 || param->mLife == 0) {
+            if (frame != 0 && param->mLife != 0) {
+                result = EFF_MAX(result, frame + param->mLife + param->mDelay - 1);
+            } else {
+                result = 0;
+                break;
+            }
+        } else {
+            if (frame != 0) {
+                result = EFF_MAX(result, param->mDelay + param->mLife + EFF_MIN(frame, param->mDuration) - 1);
+            } else {
+                result = EFF_MAX(result, param->mDuration + param->mLife + param->mDelay - 1);
+            }
+        }
+    }
+    return result;
+}
+
+// 0x80238808: angles to radians and colors to 0 to 1
+void fn_80238808(EffectSub* sub) {
+    for (unsigned int i = 0; i < sub->mParamNum; i++) {
+        EffectParam* param = &sub->mParams[i];
+        fn_80243EF8(param->mRotation);
+        fn_80243EF8(param->mRotationRandom);
+        fn_80243EF8(param->mRotationAdd);
+        for (unsigned int j = CURVE_ROTATION; j <= CURVE_ROTATION + 2; j++) {
+            const EffectCurve& curve = sub->mCurves[i].mCurves[j];
+            EffectCurveKey* keys = curve.mKeys;
+            unsigned int num = curve.mNum;
+            for (unsigned int k = 0; k < num; k++) {
+                keys[k].mValue = math::DegreeToRadian(keys[k].mValue);
+            }
+        }
+        fn_80243EF8(param->mUnk1F8);
+        fn_80243EF8(param->mUnk228);
+        fn_80243EF8(param->mUnk210);
+        for (unsigned int j = CURVE_19; j <= CURVE_19 + 2; j++) {
+            const EffectCurve& curve = sub->mCurves[i].mCurves[j];
+            EffectCurveKey* keys = curve.mKeys;
+            unsigned int num = curve.mNum;
+            for (unsigned int k = 0; k < num; k++) {
+                keys[k].mValue = math::DegreeToRadian(keys[k].mValue);
+            }
+        }
+        param->mColor.a /= 255.0f;
+        param->mColor.r /= 255.0f;
+        param->mColor.g /= 255.0f;
+        param->mColor.b /= 255.0f;
+        param->mColorRandom.a /= 255.0f;
+        param->mColorRandom.r /= 255.0f;
+        param->mColorRandom.g /= 255.0f;
+        param->mColorRandom.b /= 255.0f;
+        param->mColorAdd.a /= 255.0f;
+        param->mColorAdd.r /= 255.0f;
+        param->mColorAdd.g /= 255.0f;
+        param->mColorAdd.b /= 255.0f;
+        for (unsigned int j = CURVE_COLOR; j <= CURVE_COLOR + 3; j++) {
+            const EffectCurve& curve = sub->mCurves[i].mCurves[j];
+            EffectCurveKey* keys = curve.mKeys;
+            unsigned int num = curve.mNum;
+            for (unsigned int k = 0; k < num; k++) {
+                keys[k].mValue /= 255.0f;
+            }
+        }
+    }
+}
+
+// 0x80238CA0: finds the values that never change
+void fn_80238CA0(EffectFile* file, EffectSub* sub) {
+    if (file->mVersion <= 35) {
+        sub->mFixedFlags = new (MEMORY_TAG_7, "", "", 0) unsigned int[sub->mParamNum];
+        for (unsigned int i = 0; i < sub->mParamNum; i++) {
+            const EffectParam* param = &sub->mParams[i];
+            sub->mFixedFlags[i] = 0;
+            if ((sub->mCurveFlags[i] & 1) != 1 && 0.0f == param->mEmitterSpeed.x && 0.0f == param->mEmitterSpeed.y &&
+                0.0f == param->mEmitterSpeed.z && 1.0f == param->mEmitterSpeedScale.x &&
+                1.0f == param->mEmitterSpeedScale.y && 1.0f == param->mEmitterSpeedScale.z) {
+                sub->mFixedFlags[i] |= 1;
+            }
+            if ((sub->mCurveFlags[i] & 2) != 2 && 0.0f == param->mRotationAdd.x && 0.0f == param->mRotationAdd.y &&
+                0.0f == param->mRotationAdd.z && 1.0f == param->mRotationScale.x && 1.0f == param->mRotationScale.y &&
+                1.0f == param->mRotationScale.z) {
+                sub->mFixedFlags[i] |= 2;
+            }
+            if ((sub->mCurveFlags[i] & 4) != 4 && 0.0f == param->mSizeAdd.x && 0.0f == param->mSizeAdd.y &&
+                0.0f == param->mSizeAdd.z && 1.0f == param->mSizeScale.x && 1.0f == param->mSizeScale.y &&
+                1.0f == param->mSizeScale.z) {
+                sub->mFixedFlags[i] |= 4;
+            }
+            if ((sub->mCurveFlags[i] & 8) != 8 && param->mGround == 0 && 0.0f == param->mVelocityAdd.x &&
+                0.0f == param->mVelocityAdd.y && 0.0f == param->mVelocityAdd.z && 1.0f == param->mVelocityScale.x &&
+                1.0f == param->mVelocityScale.y && 1.0f == param->mVelocityScale.z) {
+                sub->mFixedFlags[i] |= 8;
+            }
+            if ((sub->mCurveFlags[i] & 0x10) != 0x10 && 0.0f == param->mColorAdd.r && 0.0f == param->mColorAdd.g &&
+                0.0f == param->mColorAdd.b && 0.0f == param->mColorAdd.a && 1.0f == param->mColorScale.r &&
+                1.0f == param->mColorScale.g && 1.0f == param->mColorScale.b && 1.0f == param->mColorScale.a) {
+                sub->mFixedFlags[i] |= 0x10;
+            }
+            if ((sub->mCurveFlags[i] & 0x40) != 0x40 && 0.0f == param->mUnk1EC && 1.0f == param->mUnk1F0) {
+                sub->mFixedFlags[i] |= 0x20;
+            }
+            if ((sub->mCurveFlags[i] & 0x80) != 0x80 && 0.0f == param->mUnk210.x && 0.0f == param->mUnk210.y &&
+                0.0f == param->mUnk210.z && 1.0f == param->mUnk21C.x && 1.0f == param->mUnk21C.y &&
+                1.0f == param->mUnk21C.z) {
+                sub->mFixedFlags[i] |= 0x40;
+            }
+        }
+    } else {
+        sub->mFixedFlags = file->mFixedFlags;
+    }
+}
+
+// 0x80239030
+int fn_80239030(EffectFile* file, EffectSub* sub) {
+    fn_802371BC((char*)file, sFileFormat);
+    if (file->mVersion < 34) {
+        return 0;
+    }
+    if (file->mVersion < 36) {
+        if (ErrorMessage::instance_ != 0) {
+            ErrorMessage::instance_->AddError("old eff version!");
+        }
+    }
+    sub->mVersion = file->mVersion;
+    EffectEntry* entries = GetPointer(file->mEntries, file);
+    EffectParam* params = GetPointer(file->mParams, file);
+    EffectEfpParam* efps = GetPointer(file->mEfps, file);
+    file->mCurveFlags = GetPointer(file->mCurveFlags, file);
+    file->mCurves = GetPointer(file->mCurves, file);
+    file->mParamEnabled = GetPointer(file->mParamEnabled, file);
+    file->mEfpEnabled = GetPointer(file->mEfpEnabled, file);
+    file->mEfpCurveFlags = GetPointer(file->mEfpCurveFlags, file);
+    file->mEfpCurves = GetPointer(file->mEfpCurves, file);
+    if (sub->mVersion > 35) {
+        file->mFixedFlags = GetSwappedPointer(file->mFixedFlags, file);
+        file->mResults = GetSwappedPointer(file->mResults, file);
+    }
+
+    sub->mParams = params;
+    for (unsigned int i = 0; i < file->mParamNum; i++) {
+        fn_802371BC((char*)&sub->mParams[i], sParamFormat);
+    }
+    sub->mParamNum = file->mParamNum;
+
+    sub->mEntries = entries;
+    for (unsigned int i = 0; i < file->mEntryNum; i++) {
+        fn_802371BC((char*)&sub->mEntries[i], sEntryFormat);
+        if (file->mVersion <= 34) {
+            sub->mEntries[i].mName80[0] = '\0';
+        }
+    }
+    sub->mCount = file->mEntryNum;
+
+    sub->mEfps = efps;
+    for (unsigned int i = 0; i < file->mEfpNum; i++) {
+        fn_802371BC((char*)&sub->mEfps[i], sEfpFormat);
+    }
+    sub->mEfpNum = file->mEfpNum;
+
+    sub->mCurveFlags = file->mCurveFlags;
+    for (unsigned int i = 0; i < sub->mParamNum; i++) {
+        fn_802371BC((char*)&sub->mCurveFlags[i], sFlagFormat);
+    }
+    if (sub->mVersion <= 35) {
+        const unsigned int* position = (const unsigned int*)file->mCurves;
+        sub->mCurves = new (MEMORY_TAG_7, "", "", 0) EffectCurves[sub->mParamNum];
+        for (unsigned int i = 0; i < sub->mParamNum; i++) {
+            for (int j = 0; j < CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mCurves[i].mCurves[j];
+                curve.mNum = SwapEndian(*position);
+                position++;
+                curve.mKeys = new (MEMORY_TAG_7, "", "", 0) EffectCurveKey[curve.mNum];
+                memcpy(curve.mKeys, position, curve.mNum * sizeof(EffectCurveKey));
+                for (unsigned int k = 0; k < curve.mNum; k++) {
+                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                }
+                position += curve.mNum * 2;
+            }
+        }
+    } else {
+        sub->mCurves = file->mCurves;
+        for (unsigned int i = 0; i < sub->mParamNum; i++) {
+            for (int j = 0; j < CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mCurves[i].mCurves[j];
+                curve.mNum = SwapEndian(curve.mNum);
+                curve.mKeys = GetSwappedPointer(curve.mKeys, file);
+                for (unsigned int k = 0; k < curve.mNum; k++) {
+                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                }
+            }
+        }
+    }
+
+    sub->mEfpCurveFlags = file->mEfpCurveFlags;
+    for (unsigned int i = 0; i < sub->mEfpNum; i++) {
+        fn_802371BC((char*)&sub->mEfpCurveFlags[i], sFlagFormat);
+    }
+    if (sub->mVersion <= 35) {
+        const unsigned int* position = (const unsigned int*)file->mEfpCurves;
+        sub->mEfpCurves = new (MEMORY_TAG_7, "", "", 0) EffectEfpCurves[sub->mEfpNum];
+        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
+            for (int j = 0; j < EFP_CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mEfpCurves[i].mCurves[j];
+                curve.mNum = SwapEndian(*position);
+                position++;
+                curve.mKeys = new (MEMORY_TAG_7, "", "", 0) EffectCurveKey[curve.mNum];
+                memcpy(curve.mKeys, position, curve.mNum * sizeof(EffectCurveKey));
+                for (unsigned int k = 0; k < curve.mNum; k++) {
+                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                }
+                position += curve.mNum * 2;
+            }
+        }
+    } else {
+        sub->mEfpCurves = file->mEfpCurves;
+        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
+            for (int j = 0; j < EFP_CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mEfpCurves[i].mCurves[j];
+                curve.mNum = SwapEndian(curve.mNum);
+                curve.mKeys = GetSwappedPointer(curve.mKeys, file);
+                for (unsigned int k = 0; k < curve.mNum; k++) {
+                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                }
+            }
+        }
+    }
+
+    sub->mParamEnabled = file->mParamEnabled;
+    sub->mEfpEnabled = file->mEfpEnabled;
+    for (unsigned int i = 0; i < sub->mParamNum; i++) {
+        sub->mParamEnabled[i] = file->mParamEnabled[i] != 0;
+    }
+    for (unsigned int i = 0; i < sub->mEfpNum; i++) {
+        sub->mEfpEnabled[i] = file->mEfpEnabled[i] != 0;
+    }
+    if (sub->mVersion <= 35) {
+        sub->mResults = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mCount];
+    } else {
+        sub->mResults = file->mResults;
+    }
+    sub->mEndFrame = fn_802386FC(sub, 0);
+    fn_80238808(sub);
+    fn_80238CA0(file, sub);
+    return 1;
+}
+
+// 0x802396A0
+void fn_802396A0(EffectSub* sub) {
+    if (sub->mVersion <= 35) {
+        for (unsigned int i = 0; i < sub->mParamNum; i++) {
+            for (unsigned int j = 0; j < CURVE_NUM; j++) {
+                delete[] sub->mCurves[i].mCurves[j].mKeys;
+            }
+        }
+        delete[] sub->mCurves;
+        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
+            for (unsigned int j = 0; j < EFP_CURVE_NUM; j++) {
+                delete[] sub->mEfpCurves[i].mCurves[j].mKeys;
+            }
+        }
+        delete[] sub->mEfpCurves;
+        if (sub->mFixedFlags != 0) {
+            delete[] sub->mFixedFlags;
+        }
+        delete[] sub->mResults;
+    }
+}

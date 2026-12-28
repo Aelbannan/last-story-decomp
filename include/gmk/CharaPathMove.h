@@ -3,7 +3,7 @@
 #define GMK_CHARAPATHMOVE_H
 
 #include "GimmickCommon.h"
-#include "Unk8032AF90.h"
+#include "atn/NaturalCubicCurve.h"
 #include "Event/CommonData.h"
 #include "gmk/GmkChara.h"
 #include "std/vector.h"
@@ -71,7 +71,7 @@ private:
     std::vector<Unk124*> mUnk124;        // +0x124, the objects are deleted by the destructor
     unsigned char mUnk130[4];            // +0x130, unknown
     std::vector<atn::Vector3> mUnk134;   // +0x134
-    Unk8032AF90 mPath;                   // +0x140
+    atn::NaturalCubicCurve mPath;        // +0x140
     unsigned char mUnk190[4];            // +0x190, unknown
     int mUnk194;                         // +0x194
     int mShowPath;                       // +0x198, debug label "ShowPath"

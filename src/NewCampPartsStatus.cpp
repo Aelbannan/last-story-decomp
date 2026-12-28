@@ -17,7 +17,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "TutorialTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/D3Anime.h"

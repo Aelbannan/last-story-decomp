@@ -20,6 +20,27 @@ static void AXFXReverbHiExpFreeDelayLine(AXFX_REVERBHI_EXP* reverb);
 static void AXFXReverbHiExpBzeroDelayLines(AXFX_REVERBHI_EXP* reverb);
 static BOOL AXFXReverbHiExpInitParams(AXFX_REVERBHI_EXP* reverb);
 
+// Removed by the linker. Its 32000.0f is the first constant of this file (0x808885C8); AXFXReverbStdExpGetMemSize, which
+// is in the game, does the same for the smaller reverb. The body follows github.com/SMGCommunity/Garigari.
+u32 AXFXReverbHiExpGetMemSize(const AXFX_REVERBHI_EXP* reverb) {
+    u32 i;
+    u32 size = sizeof(f32) * (__EarlySizeTable[8 - 1][2] + (u32)(reverb->preDelayTimeMax * (f32)32000));
+
+    for (i = 0; i < 3; i++) {
+        size += sizeof(f32) * __FilterSizeTable[6][i];
+    }
+
+    for (i = 0; i < 2; i++) {
+        size += sizeof(f32) * __FilterSizeTable[6][3 + i];
+    }
+
+    for (i = 0; i < 3; i++) {
+        size += sizeof(f32) * __FilterSizeTable[6][5 + i];
+    }
+
+    return size * 3;
+}
+
 BOOL AXFXReverbHiExpInit(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
     BOOL result = TRUE;
@@ -27,7 +48,6 @@ BOOL AXFXReverbHiExpInit(AXFX_REVERBHI_EXP* reverb) {
 
     reverb->active = 1;
 
-    (void)32000.0f;
     if (reverb->preDelayTimeMax < 0.0f) {
         AXFXReverbHiExpShutdown(reverb);
         OSRestoreInterrupts(mask);

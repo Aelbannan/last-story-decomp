@@ -1,5 +1,6 @@
 // Decompiled RVL_SDK/src/revolution/hbm/synenv - volume envelope setup/run
 #include <harness_catalog.h>
+#include <limits.h>
 #include <math.h>
 
 extern const s32 __HBMSYNAttackAttnTable[];
@@ -24,183 +25,153 @@ f32 __HBMSYNn128[128] = {
     0.937500f, 0.945313f, 0.953125f, 0.960938f, 0.968750f, 0.976563f, 0.984375f, 0.992188f,
 };
 
-typedef struct HBMSYNVoice {
-    u8  _pad0[0x08];
-    void* base;        // 0x08 - synth base pointer
-    u8  ch;            // 0x0C - column index
-    u8  note;          // 0x0D - note index
-    u8  idx;           // 0x0E
-    u8  _pad0F;
-    u8  _pad10[0x04];  // 0x10-0x13
-    void* params;      // 0x14 - volume envelope params
-    u8  _pad18[0x18];  // 0x18-0x2F
-    s32 volPhase;      // 0x30 - 0=attack, 1=decay, 2=sustain, 3=release
-    s32 vol;           // 0x34
-    s32 attackTicks;   // 0x38
-    s32 attackRate;    // 0x3C
-    s32 decayRate;     // 0x40
-    s32 sustain;       // 0x44
-    s32 release;       // 0x48
-} HBMSYNVoice;
+// Structure, function and member names follow the published source of this library
+// (github.com/robojumper/sdk_2009-12-11, homebuttonLib/sound/synenv.cpp and synprivate.h).
+enum {
+    EnvStateAttack,
+    EnvStateDecay,
+    EnvStateSustain,
+    EnvStateRelease,
+    EnvStateEnd,
+};
 
-typedef struct HBMSYNVolParams {
-    u8  _pad0[0x18];
-    s32 attack;        // 0x18
-    s32 decay;         // 0x1C
-    s32 sustain;       // 0x20
-    s32 release;       // 0x24
-    s32 attackExtra;   // 0x28
-    s32 decayExtra;    // 0x2C
-} HBMSYNVolParams;
+struct HBMSYNVOICE;
 
-// Volume envelope setup: attack/decay tick conversion via pow(2.0, ...).
-// int->float uses plain (f32) builtin casts (MWCC's xoris/lfd-pool/fsubs
-// idiom); 2.0 pools first via the (void)2.0 anchor (single r31 base, exact
-// retail pool layout [2.0, divA, mulMs, divB, magic]). A const-qualified or
-// function-scope powBase variable instead breaks pooling or frame shape.
-extern "C" void __HBMSYNSetupVolumeEnvelope(void* voice)
-{
-    HBMSYNVoice* v = (HBMSYNVoice*)voice;
-    s32 ticks;
-    s32 extra;
-    u8 ch;
-    HBMSYNVolParams* pp0 = (HBMSYNVolParams*)v->params;
+typedef struct WTART {
+    u8 _pad00[0x18];
+    s32 eg1Attack;     // at 0x18
+    s32 eg1Decay;      // at 0x1C
+    s32 eg1Sustain;    // at 0x20
+    s32 eg1Release;    // at 0x24
+    s32 eg1Vel2Attack; // at 0x28
+    s32 eg1Key2Decay;  // at 0x2C
+    u8 _pad30[0x50 - 0x30];
+} WTART;
 
-    // Pool anchor only: pools 2.0 at the head of the compiler literal pool
-    // (exact retail layout). A bare literal statement keeps 2.0 first with
-    // no variable, no code, and no virtual-register numbering of its own.
-    // The arms below use literal 2.0 at the pow sites (deduped here).
-    (void)2.0;
-    if (pp0->attack == 0x80000000) {
-        v->volPhase = 1;
-        v->vol = 0;
-        if (pp0->decay == 0x80000000) {
-            v->volPhase = 2;
-            v->vol = pp0->sustain;
-        }
-    } else {
-        ch = v->idx;
-        extra = pp0->attackExtra;
+typedef struct HBMSYNSYNTH {
+    u8 _pad000[0x408];
+    HBMSYNVOICE* voice[16][128]; // at 0x408
+} HBMSYNSYNTH;
 
-        // Dead gate: re-tests the outer value, so MWCC folds it onto the
-        // stale CR0 -- the ticks = 0 path costs no compare.
-        if (pp0->attack == 0x80000000) {
-            ticks = 0;
-        } else if (extra == 0x80000000) {
-            f32 a = (f32)pp0->attack;
-            f32 arg = a / 78643200.0f;
-            f32 e = (f32)pow(2.0, (f64)arg);
-            ticks = (s32)(1000.0f * e);
-        } else {
-            f32 arg = ((f32)pp0->attack + (f32)extra * __HBMSYNn128[ch]) / 78642000.0f;
-            f32 e = (f32)pow(2.0, (f64)arg);
-            ticks = (s32)(1000.0f * e);
-        }
+typedef struct HBMSYNVOICE {
+    void* next;         // at 0x00
+    void* axvpb;        // at 0x04
+    HBMSYNSYNTH* synth; // at 0x08
+    u8 midiChannel;     // at 0x0C
+    u8 keyNum;          // at 0x0D
+    u8 keyVel;          // at 0x0E
+    u8 pan;             // at 0x0F
+    void* region;       // at 0x10
+    WTART* art;         // at 0x14
+    void* sample;       // at 0x18
+    void* adpcm;        // at 0x1C
+    u32 type;           // at 0x20
+    f32 srcRatio;       // at 0x24
+    s32 cents;          // at 0x28
+    s32 attn;           // at 0x2C
+    u32 veState;        // at 0x30
+    s32 veAttn;         // at 0x34
+    s32 veAttack;       // at 0x38
+    s32 veAttackDelta;  // at 0x3C
+    s32 veDecay;        // at 0x40
+    s32 veSustain;      // at 0x44
+    s32 veRelease;      // at 0x48
+} HBMSYNVOICE;
 
-        {
-            s32 div3 = ticks / 3;
-            if (div3 != 0) {
-                v->attackTicks = 0;
-                v->attackRate = 0x640000 / div3;
-                v->vol = 0xFC400000;
-                v->volPhase = 0;
-            } else {
-                v->attackTicks = 0;
-                v->attackRate = 0x640000;
-                v->vol = (s32)0xFC400000;
-                v->volPhase = 0;
-            }
-        }
+// 16.16 fixed point
+#define HBMSYN_FIXED(x) ((x) * (1 << 16))
+
+// Milliseconds of a time in 1/65536 timecents. The linker removed it, both calls are inlined.
+s32 __HBMSYNGetEnvelopeTime(s32 scale, s32 mod, u8 key) {
+    if (scale == LONG_MIN) {
+        return 0;
     }
 
-    if ((u32)v->volPhase < 2) {
-        s32 decay;
-        s32 extra2;
-        HBMSYNVolParams* pp = (HBMSYNVolParams*)v->params;
-        u8 ch = v->note;
-        decay = pp->decay;
-        extra2 = pp->decayExtra;
-
-        if (decay == 0x80000000) {
-            ticks = 0;
-        } else if (extra2 == 0x80000000) {
-            f32 d = (f32)decay;
-            f32 arg = d / 78643200.0f;
-            f32 e = (f32)pow(2.0, (f64)arg);
-            ticks = (s32)(1000.0f * e);
-        } else {
-            f32 arg = ((f32)decay + (f32)extra2 * __HBMSYNn128[ch]) / 78642000.0f;
-            f32 e = (f32)pow(2.0, (f64)arg);
-            ticks = (s32)(1000.0f * e);
-        }
-
-        {
-            s32 div3 = ticks / 3;
-            if (div3 != 0) {
-                v->decayRate = (s32)0xFC400000 / div3;
-            } else {
-                v->decayRate = (s32)0xFC400000;
-            }
-        }
+    if (mod == LONG_MIN) {
+        return powf(2.0f, scale / (1200.0f * 65536.0f)) * 1000.0f;
     }
 
-    v->sustain = ((HBMSYNVolParams*)v->params)->sustain;
-    v->release = ((HBMSYNVolParams*)v->params)->release;
+    return powf(2.0f, (mod * __HBMSYNn128[key] + scale) / (1200.0f * 65535.0f)) * 1000.0f;
 }
 
-extern "C" void __HBMSYNRunVolumeEnvelope(void* voice)
-{
-    HBMSYNVoice* v = (HBMSYNVoice*)voice;
-    u32 phase = (u32)v->volPhase;
+extern "C" void __HBMSYNSetupVolumeEnvelope(HBMSYNVOICE* voice) {
+    if (voice->art->eg1Attack == LONG_MIN) {
+        voice->veState = EnvStateDecay;
+        voice->veAttn = 0;
 
-    switch (phase) {
-    case 0:
-    {
-        s32 cnt = v->attackTicks + v->attackRate;
-        v->attackTicks = cnt;
-        if (cnt >= 0x630000) {
-            v->vol = 0;
+        if (voice->art->eg1Decay == LONG_MIN) {
+            voice->veState = EnvStateSustain;
+            voice->veAttn = voice->art->eg1Sustain;
+        }
+    } else {
+        s32 frames = __HBMSYNGetEnvelopeTime(voice->art->eg1Attack, voice->art->eg1Vel2Attack, voice->keyVel) / 3;
+
+        if (frames != 0) {
+            voice->veAttack = 0;
+            voice->veAttackDelta = HBMSYN_FIXED(100) / frames;
+            voice->veAttn = HBMSYN_FIXED(-960);
+            voice->veState = EnvStateAttack;
         } else {
-            v->vol = __HBMSYNAttackAttnTable[cnt >> 16];
+            voice->veAttack = 0;
+            voice->veAttackDelta = HBMSYN_FIXED(100);
+            voice->veAttn = HBMSYN_FIXED(-960);
+            voice->veState = EnvStateAttack;
         }
-        if (v->vol == 0) {
-            v->volPhase = 1;
+    }
+
+    if (voice->veState < EnvStateSustain) {
+        s32 frames = __HBMSYNGetEnvelopeTime(voice->art->eg1Decay, voice->art->eg1Key2Decay, voice->keyNum) / 3;
+
+        if (frames != 0) {
+            voice->veDecay = HBMSYN_FIXED(-960) / frames;
+        } else {
+            voice->veDecay = HBMSYN_FIXED(-960);
+        }
+    }
+
+    voice->veSustain = voice->art->eg1Sustain;
+    voice->veRelease = voice->art->eg1Release;
+}
+
+extern "C" void __HBMSYNRunVolumeEnvelope(HBMSYNVOICE* voice) {
+    switch (voice->veState) {
+    case EnvStateAttack:
+        voice->veAttack += voice->veAttackDelta;
+
+        if (voice->veAttack >= HBMSYN_FIXED(99)) {
+            voice->veAttn = 0;
+        } else {
+            voice->veAttn = __HBMSYNAttackAttnTable[voice->veAttack >> 16];
+        }
+
+        if (voice->veAttn == 0) {
+            voice->veState = EnvStateDecay;
         }
         break;
-    }
-    case 1:
-    {
-        s32 vol = v->vol;
-        s32 drate = v->decayRate;
-        s32 sust = v->sustain;
-        s32 nvol = vol + drate;
-        v->vol = nvol;
-        if (nvol <= sust) {
-            v->vol = sust;
-            v->volPhase = 2;
+
+    case EnvStateDecay:
+        voice->veAttn += voice->veDecay;
+
+        if (voice->veAttn <= voice->veSustain) {
+            voice->veAttn = voice->veSustain;
+            voice->veState = EnvStateSustain;
         }
-        if (v->vol > (s32)0xFD300000) {
-            break;
-        }
-        {
-            v->volPhase = 4;
-            u8 ch = v->ch;
-            u8 note = v->note;
-            void* base = v->base;
-            s32* p = (s32*)((u8*)base + ((s32)ch << 9));
-            p[(s32)note + 0x102] = 0;
+
+        if (voice->veAttn <= HBMSYN_FIXED(-720)) {
+            voice->veState = EnvStateEnd;
+            voice->synth->voice[voice->midiChannel][voice->keyNum] = NULL;
         }
         break;
-    }
-    case 3:
-    {
-        s32 vol = v->vol;
-        if (vol <= (s32)0xFD300000) {
-            v->volPhase = 4;
-            break;
-        }
-        v->vol = vol + v->release;
+
+    case EnvStateSustain:
         break;
-    }
+
+    case EnvStateRelease:
+        if (voice->veAttn <= HBMSYN_FIXED(-720)) {
+            voice->veState = EnvStateEnd;
+        } else {
+            voice->veAttn += voice->veRelease;
+        }
+        break;
     }
 }

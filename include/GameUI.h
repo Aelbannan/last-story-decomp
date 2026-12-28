@@ -15,7 +15,7 @@
 #include "atn/static_vector.h"
 #include "std/basic_string.h"
 #include "std/vector.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 
 class CharaTask;
 class EnemyTask;

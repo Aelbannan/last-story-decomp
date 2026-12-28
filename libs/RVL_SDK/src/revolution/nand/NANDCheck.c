@@ -20,10 +20,6 @@ const char* USER_DIR_LIST[] = {
 
 void nandUserAreaCallback(s32 result, void* arg);
 
-/* Land at retail 0xAC / 0xC4; postprocess renames + sizes to lbl_805512*. Raw MATCH: no trailing pad. */
-static char s_nandUserAreaCallbackName[] = "nandUserAreaCallback";
-static char s_nandUserAreaCallbackFmt[] = "Illegal status is detected at %s()";
-
 static u32 nandCheck(u32 reqBlocks, u32 reqInodes, u32 homeBlocks,
                      u32 homeInodes, u32 userBlocks, u32 userInodes) {
     u32 answer = 0;
@@ -110,7 +106,7 @@ void nandUserAreaCallback(s32 result, void* arg) {
 
             block->callback(nandConvertErrorCode(IPC_RESULT_OK), block);
         } else {
-            OSReport(s_nandUserAreaCallbackFmt, s_nandUserAreaCallbackName);
+            OSReport("Illegal status is detected at %s()", __FUNCTION__);
             block->callback(nandConvertErrorCode(-0x75), block);
         }
     } else {

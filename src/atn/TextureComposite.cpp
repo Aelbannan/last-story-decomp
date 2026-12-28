@@ -6,7 +6,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxManager.h"
 #include "atn/RenderManager.h"
-#include "Unk80068DB0.h"
+#include "atn/DxtCompress.h"
 
 #include <revolution/GX.h>
 #include <revolution/OS.h>

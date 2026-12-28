@@ -6,9 +6,6 @@ struct HBMSEQSEQUENCE;
 
 // C-linkage imports (retail symbol names - keep linkage/signatures verbatim)
 
-// MSL libm export referenced by retail (not declared in stl/math.h).
-extern "C" double log10(double);
-
 // seq.c exports (unmangled in retail).
 extern "C" void HBMSEQInit(void);
 extern "C" void HBMSEQAddSequence(HBMSEQSEQUENCE* seq, const u8* data,

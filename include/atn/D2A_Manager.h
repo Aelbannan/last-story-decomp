@@ -49,7 +49,7 @@ public:
     // Element of the text split produced by fn_801F1658. sizeof 0x10. The name is descriptive.
     struct TextPart {
         std::wstring mText;  // +0x00
-        int mIconId;         // +0x0C: -1 for plain text, else index in sUnk8073CE90
+        int mIconId;         // +0x0C: -1 for plain text, else index in sInlineIcons
     };
 
     static D2A_Manager* SetTask(Task* parent);  // 0x801F0D80, creates the instance when needed

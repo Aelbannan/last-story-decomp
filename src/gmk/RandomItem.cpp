@@ -349,7 +349,7 @@ void RandomItem::fn_804348C4() {
                 int num;
                 if (table != 0 && fn_8021D770(table, &treasure, name, mUnk160 - 1) && treasure > 0 &&
                     fn_8021E4E4(&itemId, &num, treasure, 1)) {
-                    int isUnk = Unk8044D710::fn_80450B60(itemId);
+                    int isUnk = ItemSlot::fn_80450B60(itemId);
                     if (Inventory::instance_ != 0) {
                         int mapType = -1;
                         int mapNo = -1;

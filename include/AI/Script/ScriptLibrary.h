@@ -6,8 +6,8 @@
 
 class CharaTask;
 
-// Functions that the AI scripts call (src/unk/unk_800142C4.cpp and src/unk/unk_8001A444.cpp). None of the original names is
-// known, and neither is that of this header.
+// Functions that the AI scripts call (src/AI/Script/ScriptContext.cpp and src/AI/Script/ScriptLibrary.cpp). None of the
+// original names is known, and neither is that of this header.
 
 // Argument of an order: one word holding a number, a character or a string.
 // The original type name is not known.

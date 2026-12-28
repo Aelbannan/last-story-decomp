@@ -4,7 +4,6 @@
 #include <harness_catalog.h>
 
 // Last trace string; definition at file end keeps it last in .data.
-extern char rfc_pn_disc_str[0x26];
 #include <string.h>
 
 #include "revolution/BTE/stack/rfcomm/rfc_int.h"
@@ -350,7 +349,7 @@ void rfc_process_pn(tRFC_MCB *p_mcb, u8 is_command, MX_FRAME *p_frame)
         } else {
             /* We are disconnecting, send DM */
             rfc_send_dm(p_mcb, dlci, 0);
-            RFCOMM_TRACE_WARNING0(rfc_pn_disc_str);
+            RFCOMM_TRACE_WARNING0("***** MX PN while disconnecting *****");
         }
     } else {
         /* Response */
@@ -597,6 +596,3 @@ void rfc_set_port_state(tPORT_STATE *port_pars, MX_FRAME *p_frame)
         port_pars->xoff_char = p_frame->u.rpn.xoff_char;
     }
 }
-
-// Retail .data ends at 0x326: exact 0x26-byte trace string (no pad).
-char rfc_pn_disc_str[0x26] = "***** MX PN while disconnecting *****";

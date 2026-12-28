@@ -9,7 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -196,11 +196,11 @@ void MotionObject::fn_804139D8() {
         return;
     }
     for (unsigned int i = 0; i < mUnk22C4[mState].size(); i++) {
-        Unk803F3334& item = mUnk22C4[mState][i];
+        MaterialAlphaRow& item = mUnk22C4[mState][i];
         item.fn_803EBE74(model);
     }
     for (unsigned int i = 0; i < mUnk2304[mState].size(); i++) {
-        Unk803F3360& item = mUnk2304[mState][i];
+        NodeVisibleRow& item = mUnk2304[mState][i];
         item.fn_803EC0F8(model);
     }
 }

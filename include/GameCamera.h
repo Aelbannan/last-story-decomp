@@ -3,7 +3,7 @@
 #define GAMECAMERA_H
 
 #include "Random.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include <math.h>
 
 #include "atn/Camera.h"

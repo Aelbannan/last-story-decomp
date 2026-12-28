@@ -1393,7 +1393,7 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
     return result;
 }
 
-bool LastCocoonQuadruped::fn_80468B68(Unk8032AF90* path, int id, int* lastId, int a) {
+bool LastCocoonQuadruped::fn_80468B68(atn::NaturalCubicCurve* path, int id, int* lastId, int a) {
     int last = 0;
     int middle = 0;
     atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;

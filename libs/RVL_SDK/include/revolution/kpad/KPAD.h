@@ -26,6 +26,12 @@ typedef enum {
 	KPAD_CHAN_INVALID = WPAD_CHAN_INVALID
 } KPADChannel;
 
+typedef enum {
+    KPAD_MPLS_ZERO_DRIFT_LOOSE,
+    KPAD_MPLS_ZERO_DRIFT_STANDARD,
+    KPAD_MPLS_ZERO_DRIFT_TIGHT
+} KPADMplsZeroDriftMode;
+
 typedef WPADCallback KPADCallback;
 
 typedef WPADSamplingCallback KPADSamplingCallback;
@@ -128,6 +134,7 @@ void KPADDisableDPD(s32 chan);
 void KPADEnableAimingMode(s32 chan);
 u8 KPADIsEnableAimingMode(s32 chan);
 f32 KPADGetSensorHeight(s32 chan);
+void KPADGetMplsZeroDriftMode(s32 chan, KPADMplsZeroDriftMode* mode);
 
 void KPADInit();
 void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length);

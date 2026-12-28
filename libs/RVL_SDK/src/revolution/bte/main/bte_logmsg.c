@@ -7,8 +7,6 @@
 
 extern volatile u8 bte_target_mode;
 
-/* Format string for adding newline to LogMsg output. Name matches retail. */
-static char lbl_80665908[4] = "%s\n";
 extern void OSReport(const char *msg, ...);
 
 void LogMsg(u32 trace_set_mask, const char *fmt_str, ...)
@@ -18,7 +16,7 @@ void LogMsg(u32 trace_set_mask, const char *fmt_str, ...)
     va_start(vl, fmt_str);
     vsprintf(tmp, fmt_str, vl);
     va_end(vl);
-    sprintf(tmp, lbl_80665908, tmp);
+    sprintf(tmp, "%s\n", tmp);
     OSReport(tmp);
 }
 

@@ -2,7 +2,7 @@
 #ifndef ATN_GRAPHICSDEVICE_H
 #define ATN_GRAPHICSDEVICE_H
 
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "atn/ModelBase.h"
 #include "atn/RenderState.h"
 #include "atn/Texture.h"
@@ -92,7 +92,7 @@ public:
     // 0x80074EC8: sets the texture coordinates and the TEV stages of a material. The flags add stages for shadows (2
     // and 0x10), the texture of a light (4 and 8) and a projected texture (0x20); 1 keeps the numbers of the
     // coordinates fixed.
-    void fn_80074EC8(const MaterialChunk* material, int flags, Unk800C16C0* light0, Unk800C16C0* light1,
+    void fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
                      const ModelBase::Unk208* projection);
 
     // Sets the viewport and the scissor box to the whole screen. The name is unknown.

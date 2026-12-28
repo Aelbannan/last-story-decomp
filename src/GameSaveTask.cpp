@@ -2,7 +2,7 @@
 
 #include "GameSaveBackground.h"
 #include "MemoryTag.h"
-#include "Unk8004B20C.h"
+#include "atn/CalenderTime.h"
 #include "atn/DrawHelper.h"
 #include "atn/Loader.h"
 #include "atn/Pad.h"
@@ -51,7 +51,7 @@ void GameSaveTask::LoopExecute() {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (!mUnk4C[mUnk48].IsEnable()) {
                     mUnkD80.GetData()->fn_803BDEE4();
-                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), fn_8004B20C());
+                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
                     memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
                     if (mUnkD70 != 0) {
                         mUnkD70->Start(mUnkD80, mUnk48, 1);
@@ -76,7 +76,7 @@ void GameSaveTask::LoopExecute() {
                 mUnkD6C = 1;
                 if (mUnkD68 != 0) {
                     mUnkD80.GetData()->fn_803BDEE4();
-                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), fn_8004B20C());
+                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
                     memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
                     if (mUnkD70 != 0) {
                         mUnkD70->Start(mUnkD80, mUnk48, 1);
@@ -143,7 +143,7 @@ void GameSaveTask::fn_803B7FC8(int slot) {
     }
 
     mUnkD80.GetData()->fn_803BDEE4();
-    mUnk4C[slot].Create(*mUnkD80.GetData(), fn_8004B20C());
+    mUnk4C[slot].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
     memcpy(mUnkD80.GetHeader(), &mUnk4C[slot], sizeof(GameSaveDataHeader));
     if (mUnkD70 != 0) {
         mUnkD70->Start(mUnkD80, slot, 1);

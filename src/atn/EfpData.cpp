@@ -2,7 +2,7 @@
 #include "atn/LoadEfp.h"
 #include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
-#include "atn/Unk800E0CF0.h"
+#include "atn/XmlReader.h"
 
 #include <stdio.h>
 
@@ -52,14 +52,14 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
     // Which element the text is in. The names are descriptive.
     enum { STATE_SEQUENCE = 0, STATE_EFFECT = 1, STATE_THROW = 2 };
 
-    Unk800E0CF0 reader(text, size);
+    XmlReader reader(text, size);
     int no = 0;
     int state = STATE_SEQUENCE;
     int version = 1;
     mUnk10 = 0;
     while (reader.fn_800E0D54()) {
-        Unk800E0CF0::Type type = reader.GetType();
-        if (type == Unk800E0CF0::TYPE_ELEMENT) {
+        XmlReader::Type type = reader.GetType();
+        if (type == XmlReader::TYPE_ELEMENT) {
             std::string name = reader.fn_800E0F84();
             switch (state) {
                 case STATE_SEQUENCE:
@@ -111,7 +111,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                     }
                     break;
             }
-        } else if (type == Unk800E0CF0::TYPE_END_ELEMENT) {
+        } else if (type == XmlReader::TYPE_END_ELEMENT) {
             std::string name = reader.fn_800E0F84();
             switch (state) {
                 case STATE_EFFECT:

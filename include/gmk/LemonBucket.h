@@ -38,20 +38,20 @@ private:
     void UpdateAnime();
     void ResetLemons();
 
-    const gs::GimmickPoint* mPoint;         // +0xF4
-    atn::Vector3 mUnkF8;                    // +0xF8
-    atn::Model mModel;                      // +0x104
-    atn::Model mUnk4D4;                     // +0x4D4
-    atn::SimpleArray<Unk803F3334> mUnk8A4;  // +0x8A4
-    atn::SimpleArray<Unk803F3360> mUnk8AC;  // +0x8AC
-    atn::SimpleArray<Lemon*> mLemons;       // +0x8B4
-    float mPositionRand;                    // +0x8BC, debug label "positionRand"
-    float mRotationRand;                    // +0x8C0, debug label "rotationRand"
-    float mSpeedRand;                       // +0x8C4, debug label "speedRand"
-    float mSpeedBase;                       // +0x8C8, debug label "speedBase"
-    int mUnk8CC;                            // +0x8CC
-    float mUnk8D0;                          // +0x8D0
-    float mUnk8D4;                          // +0x8D4
+    const gs::GimmickPoint* mPoint;              // +0xF4
+    atn::Vector3 mUnkF8;                         // +0xF8
+    atn::Model mModel;                           // +0x104
+    atn::Model mUnk4D4;                          // +0x4D4
+    atn::SimpleArray<MaterialAlphaRow> mUnk8A4;  // +0x8A4
+    atn::SimpleArray<NodeVisibleRow> mUnk8AC;    // +0x8AC
+    atn::SimpleArray<Lemon*> mLemons;            // +0x8B4
+    float mPositionRand;                         // +0x8BC, debug label "positionRand"
+    float mRotationRand;                         // +0x8C0, debug label "rotationRand"
+    float mSpeedRand;                            // +0x8C4, debug label "speedRand"
+    float mSpeedBase;                            // +0x8C8, debug label "speedBase"
+    int mUnk8CC;                                 // +0x8CC
+    float mUnk8D0;                               // +0x8D0
+    float mUnk8D4;                               // +0x8D4
 };
 
 }  // namespace gmk

@@ -6,7 +6,7 @@
 #include "atn/Color.h"
 #include "atn/EfpFile.h"
 #include "gmk/ItemSlotAnime.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 
 namespace db {
 struct Item;
@@ -60,7 +60,7 @@ public:
     int mUnk190;                   // +0x190, is it a weapon that is used at once, in multiplayer
     int mUnk194;                   // +0x194, set by gmk::Item::Slot17
     int mUnk198;                   // +0x198
-    Unk8044D710 mUnk19C;           // +0x19C
+    ItemSlot mUnk19C;              // +0x19C
 
 private:
     ItemSlotAnime::List<2> mUnk290;  // +0x290, ui_slot_ok.d2b and ui_slot_ok_rare.d2b

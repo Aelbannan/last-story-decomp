@@ -4,7 +4,7 @@
 #include "MemoryTag.h"
 #include "NpcManager.h"
 #include "PlayerManager.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
@@ -20,7 +20,7 @@
 namespace gmk {
 
 static void fn_804225E0(MapArea* area, void* data) {
-    area->mScene.SetUnk074(static_cast<Unk800C16C0*>(data));
+    area->mScene.SetUnk074(static_cast<atn::CoverageMap*>(data));
     area->mScene.mUnk0C8 = -1;
 }
 

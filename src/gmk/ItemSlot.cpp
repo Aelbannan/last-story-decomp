@@ -23,7 +23,7 @@
 #include "db/TreasureBoxParam.h"
 #include "gmk/ItemSlotAnimeBuffer.h"
 #include "gmk/ItemSlotTextCache.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 
 namespace gmk {
 
@@ -44,7 +44,7 @@ static const char* const sOkColorNames[3] = {"col0001_01", "col0003", "col0006"}
 static const char* const sPopTextNames[3] = {"arrowName02", "string0006(1)", "string0003(1)"};
 static const char* const sPosName = "pos0001(1)";
 
-inline void Unk8044D710::ReleaseAnime() {
+inline void ItemSlot::ReleaseAnime() {
     mUnk04 = 0;
     if (mAnime != 0) {
         if (gItemSlotAnimeBuffer != 0) {
@@ -55,27 +55,27 @@ inline void Unk8044D710::ReleaseAnime() {
     }
 }
 
-inline void Unk8044D710::TakeAnime() {
+inline void ItemSlot::TakeAnime() {
     if (mAnime == 0) {
         mAnime = gItemSlotAnimeBuffer->Get();
     }
 }
 
-inline atn::D2A_TaskInstance* Unk8044D710::GetSlotOk() const {
+inline atn::D2A_TaskInstance* ItemSlot::GetSlotOk() const {
     return fn_80450A78() ? mAnime->mSlotOk[1] : mAnime->mSlotOk[0];
 }
 
-inline atn::D2A_TaskInstance* Unk8044D710::GetItemPop() const {
+inline atn::D2A_TaskInstance* ItemSlot::GetItemPop() const {
     return fn_80450A78() ? mAnime->mItemPop[1] : mAnime->mItemPop[0];
 }
 
-inline void Unk8044D710::MakeText(wchar_t* text) const {
+inline void ItemSlot::MakeText(wchar_t* text) const {
     if (mItem != 0) {
         Inventory::fn_80444CF8(text, mItem->mId, mNum, mUnkEC_40);
     }
 }
 
-inline int Unk8044D710::IsRare() const {
+inline int ItemSlot::IsRare() const {
     if (mItem == 0) {
         return 0;
     }
@@ -90,7 +90,7 @@ inline int Unk8044D710::IsRare() const {
 }
 
 // The counterpart of 0x8044F2D4.
-inline void Unk8044D710::EndItemPop() {
+inline void ItemSlot::EndItemPop() {
     if (!mUnkEC_80) {
         return;
     }
@@ -101,7 +101,7 @@ inline void Unk8044D710::EndItemPop() {
     fn_8044F96C();
 }
 
-Unk8044D710::Unk8044D710()
+ItemSlot::ItemSlot()
     : mAnime(0),
       mUnk04(0),
       mUnk08(0.0f, 0.0f, 0.0f),
@@ -122,11 +122,11 @@ Unk8044D710::Unk8044D710()
     ReleaseAnime();
 }
 
-Unk8044D710::~Unk8044D710() {
+ItemSlot::~ItemSlot() {
     ReleaseAnime();
 }
 
-void Unk8044D710::fn_8044D9BC(atn::Task* parent) {
+void ItemSlot::fn_8044D9BC(atn::Task* parent) {
     if (gItemSlotAnimeBuffer == 0) {
         ItemSlotAnimeBuffer::SetTask(GimmickManager::instance_);
         gItemSlotAnimeBuffer->Create(12);
@@ -137,7 +137,7 @@ void Unk8044D710::fn_8044D9BC(atn::Task* parent) {
     }
 }
 
-int Unk8044D710::fn_8044E1BC() {
+int ItemSlot::fn_8044E1BC() {
     if (mUnk04 > 0) {
         return 0;
     }
@@ -148,7 +148,7 @@ int Unk8044D710::fn_8044E1BC() {
     return 0;
 }
 
-void Unk8044D710::fn_8044E418(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num,
+void ItemSlot::fn_8044E418(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num,
                               int showName, int tableId) {
     mUnk08 = position;
     fn_8044F434();
@@ -170,11 +170,11 @@ void Unk8044D710::fn_8044E418(const atn::Vector3& position, int slotTime, int sl
     }
 }
 
-int Unk8044D710::fn_8044E610() {
+int ItemSlot::fn_8044E610() {
     return mUnk04 == 2 && mItem != 0 && mNum > 0;
 }
 
-void Unk8044D710::fn_8044E644() {
+void ItemSlot::fn_8044E644() {
     if (!mUnkEC_80) {
         return;
     }
@@ -203,7 +203,7 @@ void Unk8044D710::fn_8044E644() {
     }
 }
 
-void Unk8044D710::fn_8044E88C() {
+void ItemSlot::fn_8044E88C() {
     if (!mUnkEC_80) {
         return;
     }
@@ -220,7 +220,7 @@ void Unk8044D710::fn_8044E88C() {
     fn_8044F96C();
 }
 
-void Unk8044D710::fn_8044EA34(int skip) {
+void ItemSlot::fn_8044EA34(int skip) {
     if (!mUnkEC_80) {
         return;
     }
@@ -255,7 +255,7 @@ void Unk8044D710::fn_8044EA34(int skip) {
     }
 }
 
-int Unk8044D710::fn_8044EEC0() const {
+int ItemSlot::fn_8044EEC0() const {
     if (mUnk04 == 1) {
         return 1;
     }
@@ -274,7 +274,7 @@ int Unk8044D710::fn_8044EEC0() const {
     return 0;
 }
 
-void Unk8044D710::fn_8044F14C() {
+void ItemSlot::fn_8044F14C() {
     mUnk04 = 6;
     TakeAnime();
     if (mUnkEC_80) {
@@ -289,7 +289,7 @@ void Unk8044D710::fn_8044F14C() {
     fn_8044F96C();
 }
 
-void Unk8044D710::fn_8044F2D4() {
+void ItemSlot::fn_8044F2D4() {
     if (!mUnkEC_80) {
         return;
     }
@@ -307,7 +307,7 @@ static inline int IsFrozen() {
     return gItemSlotAnimeBuffer != 0 ? gItemSlotAnimeBuffer->IsFreezeTask() : 0;
 }
 
-void Unk8044D710::fn_8044F434() {
+void ItemSlot::fn_8044F434() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8 &&
         (mUnk04 == 3 || mUnk04 == 4 || (mUnk04 == 5 && !fn_8044EEC0()))) {
         fn_8044EA34(1);
@@ -350,7 +350,7 @@ void Unk8044D710::fn_8044F434() {
     }
 }
 
-void Unk8044D710::fn_8044F96C() {
+void ItemSlot::fn_8044F96C() {
     if ((IsUnkC() && !mUnkEC_04) || mAnime == 0) {
         if (mAnime != 0) {
             if (!mAnime->mSlotRare->IsFreezeTask()) {
@@ -463,7 +463,7 @@ void Unk8044D710::fn_8044F96C() {
     }
 }
 
-void Unk8044D710::fn_80450590() {
+void ItemSlot::fn_80450590() {
     bool isWaiting = mUnk04 == 1 || mUnk04 == 2;
     if (!isWaiting && mItem != 0 && mUnk04 >= 3) {
         wchar_t text[64];
@@ -490,7 +490,7 @@ void Unk8044D710::fn_80450590() {
     }
 }
 
-void Unk8044D710::fn_80450778() {
+void ItemSlot::fn_80450778() {
     if (Inventory::instance_ == 0 || mItem == 0) {
         return;
     }
@@ -524,11 +524,11 @@ void Unk8044D710::fn_80450778() {
     }
 }
 
-int Unk8044D710::fn_80450A5C() const {
+int ItemSlot::fn_80450A5C() const {
     return mItem != 0 ? mItem->mId : 0;
 }
 
-int Unk8044D710::fn_80450A78() const {
+int ItemSlot::fn_80450A78() const {
     if (mItem == 0) {
         return 0;
     }
@@ -538,26 +538,26 @@ int Unk8044D710::fn_80450A78() const {
     return IsRare();
 }
 
-void Unk8044D710::fn_80450B28() {
+void ItemSlot::fn_80450B28() {
     if (gItemSlotAnimeBuffer != 0) {
         gItemSlotAnimeBuffer->FreezeTask();
     }
 }
 
-void Unk8044D710::fn_80450B44() {
+void ItemSlot::fn_80450B44() {
     if (gItemSlotAnimeBuffer != 0) {
         gItemSlotAnimeBuffer->MeltTask();
     }
 }
 
-int Unk8044D710::fn_80450B60(int id) {
+int ItemSlot::fn_80450B60(int id) {
     if ((id >= 10001 && id <= 10008) || id == 10010) {
         return 1;
     }
     return 0;
 }
 
-int Unk8044D710::fn_80450B84(int tableId, int itemId, int a) {
+int ItemSlot::fn_80450B84(int tableId, int itemId, int a) {
     if (lbl_8087F610 != 0) {
         return 0;
     }
@@ -586,7 +586,7 @@ int Unk8044D710::fn_80450B84(int tableId, int itemId, int a) {
     return 0;
 }
 
-int Unk8044D710::fn_804515A8(wchar_t* text) {
+int ItemSlot::fn_804515A8(wchar_t* text) {
     if (mItem == 0 || text == 0) {
         return 0;
     }

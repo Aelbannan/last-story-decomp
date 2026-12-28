@@ -24,7 +24,7 @@
 #include "Inventory.h"
 #include "MemoryTag.h"
 #include "Random.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/Csv.h"
 #include "atn/ColliCapsule.h"
 #include "atn/ColliSphere.h"

@@ -458,9 +458,9 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         if (hasItem) {
             if (mUnk154 > 0) {
-                mUnk19C.mUnkEC_80 = Unk8044D710::fn_80450B84(mUnk154, mUnk158, 0);
+                mUnk19C.mUnkEC_80 = ItemSlot::fn_80450B84(mUnk154, mUnk158, 0);
             } else {
-                mUnk19C.mUnkEC_80 = Unk8044D710::fn_80450B60(itemId);
+                mUnk19C.mUnkEC_80 = ItemSlot::fn_80450B60(itemId);
             }
             mState = param->mState;
             mUnk29C = 0xFF;

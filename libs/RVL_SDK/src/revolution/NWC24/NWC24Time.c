@@ -37,7 +37,6 @@ static CommonResult nwc24TimeCommonResult ALIGN(32);
 static CommonBuffer nwc24TimeCommonBuffer ALIGN(32);
 static OSMutex nwc24TimeCommandMutex ALIGN(32);
 
-// Unused from NWC24iStrTime, but pooled in
 static u8 buf[128];
 
 // Forward declarations
@@ -46,6 +45,14 @@ static NWC24Err CheckCallingStatus(const char* pUser);
 static void InitMutex(void);
 static void LockRight(void);
 static void UnlockRight(void);
+
+char* NWC24iStrTimeR(s64 seconds, char* buffer, int length);
+
+// Removed by the linker. Follows the published source of this library (github.com/SMGCommunity/Garigari); its buffer of
+// 128 bytes is in .bss at 0x80833FA0. NWC24iStrTimeR belongs to a file the game does not have.
+char* NWC24iStrTime(s64 seconds) {
+    return NWC24iStrTimeR(seconds, (char*)buf, sizeof(buf));
+}
 
 NWC24Err NWC24iGetUniversalTime(s64* pTime) {
     static s64 whenCached = 0;
@@ -78,7 +85,6 @@ NWC24Err NWC24iGetUniversalTime(s64* pTime) {
 }
 
 NWC24Err NWC24iGetTimeDifference(s64* pTimeDiff) {
-    buf[0] = 0;
     s32 fd;
     NWC24Err result;
     NWC24Err close;

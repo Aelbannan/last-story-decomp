@@ -9,7 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
-#include "Unk805A38F4.h"
+#include "SoundStreamLimit.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"

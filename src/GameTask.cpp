@@ -20,7 +20,7 @@
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
 #include "ErrorManager.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"
@@ -69,8 +69,8 @@
 #include "TownTask.h"
 #include "TutorialPopup.h"
 #include "TutorialTask.h"
-#include "Unk8004B20C.h"
-#include "Unk8087F534.h"
+#include "atn/CalenderTime.h"
+#include "SystemProfiler.h"
 #include "atn/AudioDevice.h"
 #include "atn/EffectManager.h"
 #include "atn/ErrorMessage.h"
@@ -111,7 +111,7 @@
 #include "db/Skill.h"
 #include "db/StrategyAiTable.h"
 #include "gmk/ScriptParam.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 #include "std/algorithm_more.h"
 #include "std/vector.h"
 
@@ -2116,7 +2116,7 @@ void GameTask::fn_8036CFA4() {
 // 0x8036D2D0
 inline void GameTask::StartFinishCamera(CharaTask* chara) {
     if (chara->mCtrlMode == 6 && chara->mUnk560 == 132 && mUnkD18.mUnk000 == 0 && chara->mSkill != 0) {
-        Unk800EFB78* data = fn_800EFB78(chara->mSkill->mUnkB0);
+        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
         if (data != 0 && data->mUnk34.GetXsca() != 0) {
             mUnkD18.fn_80378610(2, chara, chara->mPosition);
             mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -2138,7 +2138,7 @@ inline void GameTask::StartFinishCamera(CharaTask* chara) {
 inline void GameTask::StartKagenuiCamera(CharaTask* chara) {
     if (chara->mCtrlMode == 6 && chara->mUnk560 == 14 && mUnkD18.mUnk000 == 0 &&
         chara->mModel.GetMotionFrame(0) < 3.0f && chara->mSkill != 0) {
-        Unk800EFB78* data = fn_800EFB78(chara->mSkill->mUnkB0);
+        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
         if (data != 0 && data->mUnk34.GetXsca() != 0) {
             mUnkD18.fn_80378610(3, chara, chara->mPosition);
             mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -2233,7 +2233,7 @@ void GameTask::fn_8036D2D0() {
             if (chara->mCtrlMode == 6 && chara->mUnk560 == 30 && mUnkD18.mUnk000 == 0 &&
                 chara->mModel.GetMotionFrame(0) < 3.0f + Config::instance_->mPlayer.mMagicCutFrame &&
                 chara->mSkill != 0) {
-                Unk800EFB78* data = fn_800EFB78(chara->mSkill->mUnkB0);
+                BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
                 if (data != 0 && data->mUnk34.GetXsca() != 0) {
                     mUnkD18.fn_80378610(2, chara, chara->mPosition);
                     mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -3535,7 +3535,7 @@ void GameTask::StartEvent() {
         mTutorialPopup = 0;
     }
     SkillEffectManager::instance_->FreezeTask();
-    gmk::Unk8044D710::fn_80450B28();
+    gmk::ItemSlot::fn_80450B28();
     BattleResult::instance_->fn_800F1378();
 
     atn::RenderConfig::Unk374 param = atn::RenderConfig::Order()->GetUnk374();
@@ -3579,7 +3579,7 @@ void GameTask::EndEvent() {
     mCamera.SetShake(0, 0.0f, 0.0f);
     mUnk5674 = 0;
     SkillEffectManager::instance_->MeltTask();
-    gmk::Unk8044D710::fn_80450B44();
+    gmk::ItemSlot::fn_80450B44();
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
@@ -4140,7 +4140,7 @@ void GameTask::fn_80373FC4() {
     lbl_8087EE68->FreezeTask();
     mUnk10D8->SetTaskPause(1);
     GimmickManager::instance_->SetTaskPause(1);
-    gmk::Unk8044D710::fn_80450B28();
+    gmk::ItemSlot::fn_80450B28();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
     ui->mReplay[0]->FreezeTask();
@@ -4200,7 +4200,7 @@ void GameTask::fn_803743AC() {
     lbl_8087EE68->MeltTask();
     mUnk10D8->SetTaskPause(0);
     GimmickManager::instance_->SetTaskPause(0);
-    gmk::Unk8044D710::fn_80450B44();
+    gmk::ItemSlot::fn_80450B44();
     GameTimer::instance_->MeltTask();
     EndBattleView(GameUI::instance_);
     GameUI::instance_->fn_803E4950();
@@ -4770,7 +4770,7 @@ void GameTask::fn_80376730() {
         GameSaveWriteBuffer* buffer = mSaveBuffer.get();
         if (buffer != 0 && !mGameSaveBackground->mUnk154) {
             buffer->GetData()->fn_803BDEE4();
-            buffer->GetHeader()->Create(*buffer->GetData(), fn_8004B20C());
+            buffer->GetHeader()->Create(*buffer->GetData(), atn::GetCalenderTime());
             if (mUnk5630 != 0) {
                 mUnk5630 = 0;
             }

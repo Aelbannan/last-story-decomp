@@ -315,47 +315,46 @@ void OSReturnToMenu(void) {
     OSPanic("OSReset.c", 895, "OSReturnToMenu(): Falied to boot system menu.\n");
 }
 
-/* Public SDK reset paths; the game build dead-strips these functions but
- * MWCC keeps their literals in this TU's string pool. */
-// name-guess: name from the panic string; no retail symbol/body survives dead-strip, line 1010 guessed
 void OSReturnToDataManager(void) {
     __OSReturnToMenu(1);
     OSPanic("OSReset.c", 0x391,
             "OSReturnToDataManager(): Falied to boot system menu.\n");
 }
 
-// name-guess: invented owner for the 7 page-name strings (Calendar..Update); no caller/symbol, switch shape and page order guessed
-void __OSReportMenuPage(u32 page) {
-    switch (page) {
-    case 0:
-        OSPanic("OSReset.c", 0, "Calendar/Calendar_index.html");
+// Removed by the linker; its texts are in .data. The function is that of the published source of this library
+// (github.com/SMGCommunity/Garigari).
+void OSReturnToSetting(u8 setting) {
+    const char* url;
+
+    switch (setting) {
+    case OS_SETTING_CALENDAR:
+        url = OS_SYSLAUNCH_URL_CALENDAR;
         break;
-    case 1:
-        OSPanic("OSReset.c", 0, "Display/Display_index.html");
+    case OS_SETTING_DISPLAY:
+        url = OS_SYSLAUNCH_URL_DISPLAY;
         break;
-    case 2:
-        OSPanic("OSReset.c", 0, "Sound/Sound_index.html");
+    case OS_SETTING_SOUND:
+        url = OS_SYSLAUNCH_URL_SOUND;
         break;
-    case 3:
-        OSPanic("OSReset.c", 0,
-                "Parental_Control/Parental_Control_index.html");
+    case OS_SETTING_PARENTAL:
+        url = OS_SYSLAUNCH_URL_PARENTAL;
         break;
-    case 4:
-        OSPanic("OSReset.c", 0, "Internet/Internet_index.html");
+    case OS_SETTING_INTERNET:
+        url = OS_SYSLAUNCH_URL_INTERNET;
         break;
-    case 5:
-        OSPanic("OSReset.c", 0, "WiiConnect24/Wiiconnect24_index.html");
+    case OS_SETTING_WC24:
+        url = OS_SYSLAUNCH_URL_WC24;
         break;
-    case 6:
-        OSPanic("OSReset.c", 0, "Update/Update_index.html");
+    case OS_SETTING_UPDATE:
+        url = OS_SYSLAUNCH_URL_UPDATE;
+        break;
+    default:
+        OSReport("OSReturnToSetting(): You can't specify %d.  \n", setting);
+        OSPanic("OSReset.c", 0x394, "");
         break;
     }
-}
 
-// name-guess: name from the panic string; u32 setting/line 0 inferred from "%d", no retail body survives dead-strip
-void OSReturnToSetting(u32 setting) {
-    OSPanic("OSReset.c", 0,
-            "OSReturnToSetting(): You can't specify %d.  \n", setting);
+    __OSReturnToMenul(1, url, NULL);
 }
 
 void __OSReturnToMenuForError(void) {
@@ -398,9 +397,13 @@ void OSResetSystem(BOOL reset, u32 resetCode, BOOL forceMenu) {
             "OSResetSystem() is obsoleted. It doesn't work any longer.\n");
 }
 
-// name-guess: name from the obsolete-API string; void signature/line 1185 guessed, no retail body survives dead-strip
-void OSSetBootDol(void) {
+// Removed by the linker; its text is in .data. The function is that of the published source of this library
+// (github.com/SMGCommunity/Garigari).
+u32 OSSetBootDol(u32 dolOffset) {
+#pragma unused(dolOffset)
+
     OSPanic("OSReset.c", 1185,
             "OSSetBootDol() is obsoleted. It doesn't work any longer.\n");
+    return 0;
 }
 

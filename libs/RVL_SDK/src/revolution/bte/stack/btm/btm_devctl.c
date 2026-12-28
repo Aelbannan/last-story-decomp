@@ -55,6 +55,12 @@ extern void btsnd_hcic_read_stored_key(void *p, UINT8 *bd_addr, UINT8 read_all);
 extern void btsnd_hcic_write_stored_key(void *p, UINT8 num_keys, UINT8 *bd_addr,
                                         UINT8 *link_key);
 extern UINT8 btsnd_hcic_delete_stored_key(UINT8 *bd_addr, UINT8 delete_all_flag);
+extern void btsnd_hcic_set_event_filter(void *p, UINT8 filt_type, UINT8 filt_cond_type,
+                                        UINT8 *filt_cond, UINT8 filt_cond_len);
+extern void btsnd_hcic_write_voice_settings(void *p, UINT16 flags);
+extern void btsnd_hcic_enable_test_mode(void *p);
+extern UINT8 BTM_SetConnectability(UINT16 page_mode, UINT16 window, UINT16 interval);
+extern UINT8 BTM_SetDiscoverability(UINT16 inq_mode, UINT16 window, UINT16 interval);
 
 UINT8 lbl_80665928[DEV_CLASS_LEN] = {0x00, 0x1F, 0x00};
 
@@ -102,6 +108,12 @@ tBTM_STATUS BTM_SetLocalDeviceName(char *p_name);
 #define BTM_DEV_STATE_WAIT_FEATURES    4
 #define BTM_DEV_STATE_READY            5
 #define BTM_DEV_RESET_RETRY_NUM   5
+#define BTM_CONNECTABLE           1
+#define BTM_GENERAL_DISCOVERABLE  2
+#define BTM_DEFAULT_CONN_WINDOW   0x0012
+#define BTM_DEFAULT_CONN_INTERVAL 0x0800
+#define BTM_DEFAULT_DISC_WINDOW   0x0012
+#define BTM_DEFAULT_DISC_INTERVAL 0x0800
 
 /* ------------------------------------------------------------------ */
 /*  Callback types (from btm_api.h)                                    */
@@ -1109,12 +1121,71 @@ tBTM_STATUS BTM_WritePageTimeout(UINT16 timeout)
     return BTM_NO_RESOURCES;
 }
 
-/* Retail pools the log strings of BTM_WriteVoiceSettings and
- * BTM_EnableTestMode in this TU's .data between the WritePageTimeout and
- * ReadStoredLinkKey literals; both functions themselves are linker-GC'd
- * dead code, so only the strings survive in the split. */
-char btm_write_voice_settings_msg[] = "BTM: BTM_WriteVoiceSettings: Settings: 0x%04x.";
-char btm_enable_test_mode_msg[] = "BTM: BTM_EnableTestMode";
+/* The next two functions were removed by the linker. Their messages are in .data between those of
+ * BTM_WritePageTimeout and BTM_ReadStoredLinkKey; the functions are those of the published source
+ * of this library (Android bluedroid, stack/btm/btm_devctl.c), with the command buffer that this
+ * older version takes from pool 2. */
+
+/* ------------------------------------------------------------------ */
+/*  BTM_WriteVoiceSettings - send the voice settings to the           */
+/*  controller.                                                       */
+/* ------------------------------------------------------------------ */
+tBTM_STATUS BTM_WriteVoiceSettings(UINT16 settings)
+{
+    void *p;
+
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_EVENT)
+        LogMsg_1(0xD0003, "BTM: BTM_WriteVoiceSettings: Settings: 0x%04x.", (const char *)settings);
+
+    p = GKI_getpoolbuf(2);
+    if (p != NULL)
+    {
+        btsnd_hcic_write_voice_settings(p, (UINT16)(settings & 0x03ff));
+        return BTM_SUCCESS;
+    }
+
+    return BTM_NO_RESOURCES;
+}
+
+/* ------------------------------------------------------------------ */
+/*  BTM_EnableTestMode - put the controller into test mode.           */
+/* ------------------------------------------------------------------ */
+tBTM_STATUS BTM_EnableTestMode(void)
+{
+    void *p;
+    UINT8 cond;
+
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_EVENT)
+        LogMsg_0(0xD0003, "BTM: BTM_EnableTestMode");
+
+    /* set auto accept connection as this is needed during test mode */
+    p = GKI_getpoolbuf(2);
+    if (p == NULL)
+        return BTM_NO_RESOURCES;
+
+    cond = HCI_DO_AUTO_ACCEPT_CONNECT;
+    btsnd_hcic_set_event_filter(p, HCI_FILTER_CONNECTION_SETUP, HCI_FILTER_COND_NEW_DEVICE,
+                                &cond, sizeof(cond));
+
+    /* put device to connectable mode */
+    if (BTM_SetConnectability(BTM_CONNECTABLE, BTM_DEFAULT_CONN_WINDOW,
+                              BTM_DEFAULT_CONN_INTERVAL) != BTM_SUCCESS)
+        return BTM_NO_RESOURCES;
+
+    /* put device to discoverable mode */
+    if (BTM_SetDiscoverability(BTM_GENERAL_DISCOVERABLE, BTM_DEFAULT_DISC_WINDOW,
+                               BTM_DEFAULT_DISC_INTERVAL) != BTM_SUCCESS)
+        return BTM_NO_RESOURCES;
+
+    p = GKI_getpoolbuf(2);
+    if (p != NULL)
+    {
+        btsnd_hcic_enable_test_mode(p);
+        return BTM_SUCCESS;
+    }
+
+    return BTM_NO_RESOURCES;
+}
 
 /* ------------------------------------------------------------------ */
 /*  BTM_ReadStoredLinkKey - read the stored link key(s) from the      */

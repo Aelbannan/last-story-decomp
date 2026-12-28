@@ -3,7 +3,7 @@
 #define EVENT_ACTOR_H
 
 #include "Event/CommonData.h"
-#include "Unk8032AF90.h"
+#include "atn/NaturalCubicCurve.h"
 #include "atn/ModelNodeVariation.h"
 #include "atn/Color.h"
 #include "atn/SimpleVector.h"
@@ -261,7 +261,7 @@ public:
     int mState;                             // +0x020
     Unk24 mUnk24;                           // +0x024
     int mUnk58;                             // +0x058, motion to go back to, -1 for the standard one
-    Unk8032AF90 mPath;                      // +0x05C, way of ActionActorPosition
+    atn::NaturalCubicCurve mPath;           // +0x05C, way of ActionActorPosition
     std::vector<Equipment> mEquipment;      // +0x0AC
     Action* mMotionActions[3];              // +0x0B8, the actions that play a motion
     atn::Vector3 mUnkC4;                    // +0x0C4, rotation of ActionActorPosition

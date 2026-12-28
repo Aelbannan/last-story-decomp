@@ -2,7 +2,7 @@
 #ifndef ATN_SCENE_H
 #define ATN_SCENE_H
 
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "atn/Color.h"
 #include "atn/Frustum.h"
 #include "atn/LH_Scene.h"
@@ -13,7 +13,6 @@
 #include "atn/Texture.h"
 #include "atn/Vector2.h"
 #include "atn/Vector4.h"
-#include "Unk800C16C0.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -24,19 +23,19 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 // says that nothing is known about these bytes. The RSO also has GetAmbientLight() and GetFog().
 class Scene {
 public:
-    Scene();                 // 0x800C1A1C
-    ~Scene();                // 0x800C1FB4
-    Light* GetLight(int index);              // 0x800C2448: first the lights of the file, then mLights
-    const Light* GetLight(int index) const;  // 0x800C24B4: the same
-    void fn_800C289C(const char* texture);   // 0x800C289C: loads the texture of mUnk078, null removes it
-    void fn_800C2C20(const Plane2& plane);  // 0x800C2C20: sets the plane of the reflection
-    int fn_800C2108();                       // 0x800C2108: is a file of the scene loading
-    void fn_800C2274();                      // 0x800C2274: takes the ambient light from the file
-    int fn_800C23E8() const;                 // 0x800C23E8: number of lights, those of the file included
-    int fn_800C2418() const;                 // 0x800C2418: the same for the cameras
-    Camera* fn_800C2520(int index);          // 0x800C2520: first the cameras of the file, then mCameras
-    Unk800C16C0* fn_800C258C(const Sphere& sphere);  // 0x800C258C: mUnk0D0 if the center is over it, else 0
-    void fn_800C2634(int count);             // 0x800C2634: makes room for the textures of an animated mUnk078
+    Scene();                                         // 0x800C1A1C
+    ~Scene();                                        // 0x800C1FB4
+    Light* GetLight(int index);                      // 0x800C2448: first the lights of the file, then mLights
+    const Light* GetLight(int index) const;          // 0x800C24B4: the same
+    void fn_800C289C(const char* texture);           // 0x800C289C: loads the texture of mUnk078, null removes it
+    void fn_800C2C20(const Plane2& plane);           // 0x800C2C20: sets the plane of the reflection
+    int fn_800C2108();                               // 0x800C2108: is a file of the scene loading
+    void fn_800C2274();                              // 0x800C2274: takes the ambient light from the file
+    int fn_800C23E8() const;                         // 0x800C23E8: number of lights, those of the file included
+    int fn_800C2418() const;                         // 0x800C2418: the same for the cameras
+    Camera* fn_800C2520(int index);                  // 0x800C2520: first the cameras of the file, then mCameras
+    CoverageMap* fn_800C258C(const Sphere& sphere);  // 0x800C258C: mUnk0D0 if the center is over it, else 0
+    void fn_800C2634(int count);                     // 0x800C2634: makes room for the textures of an animated mUnk078
     // 0x800C2B24: loads the texture of mUnk0D0, which covers the size around the center.
     void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
     const Matrix3x4& GetReflectMatrix() const { return mUnk124; }  // inlined in 0x8008E304, the name is descriptive
@@ -48,17 +47,17 @@ public:
     static void fn_800C2EE0(void* listener, void* value);  // 0x800C2EE0: the plane has been changed
 
     // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
-    void SetUnk074(Unk800C16C0* data) {
+    void SetUnk074(CoverageMap* data) {
         mUnk074 = data;
         mUnk070 = mUnk074 != 0 || mUnk070 != 0;
     }
     // Inlined in 0x8049ECE8 and 0x8049248C.
-    Unk800C16C0* GetUnk074() {
+    CoverageMap* GetUnk074() {
         return mUnk070 != 0 ? (mUnk074 != 0 ? mUnk074 : &mUnk078) : 0;
     }
 
     // Inlined in 0x80495788.
-    Unk800C16C0* GetUnk0D0() {
+    CoverageMap* GetUnk0D0() {
         if (mUnk0CC != 0) {
             return &mUnk0D0;
         }
@@ -126,11 +125,11 @@ public:
     std::vector<Light> mLights;    // +0x058
     std::vector<Camera> mCameras;  // +0x064: the destructor destroys elements of 0x1F4 bytes
     int mUnk070;                   // +0x070: 0, set while mUnk074 or mUnk078 is used
-    Unk800C16C0* mUnk074;          // +0x074: 0, used instead of mUnk078 if set
-    Unk800C16C0 mUnk078;           // +0x078: shadow of the clouds, word CLOUDMAP of the map file
+    CoverageMap* mUnk074;          // +0x074: 0, used instead of mUnk078 if set
+    CoverageMap mUnk078;           // +0x078: shadow of the clouds, word CLOUDMAP of the map file
     int mUnk0C8;                   // +0x0C8: -1; what the clouds are drawn on: 1 characters, 2 the background, 3 both
     int mUnk0CC;                   // +0x0CC: 0, set while mUnk0D0 is used (0x800C2B24)
-    Unk800C16C0 mUnk0D0;           // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
+    CoverageMap mUnk0D0;           // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file
     Matrix3x4 mUnk124;             // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
     Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)

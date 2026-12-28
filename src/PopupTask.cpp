@@ -11,7 +11,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "SetConfig.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/D2A_Task.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"

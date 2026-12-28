@@ -17,7 +17,7 @@
 #include "GameVoice.h"
 #include "MemoryTag.h"
 #include "PopupTask.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"

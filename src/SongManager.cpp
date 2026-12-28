@@ -5,14 +5,15 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/MatrixUtil.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
 
 namespace {
 
-struct Unk80763248 {
+// The name is descriptive.
+struct Song {
     const char* mName;
     int mUnk04;
     int mUnk08;
@@ -20,7 +21,7 @@ struct Unk80763248 {
 };
 
 // The songs, chosen with mUnk4C: which of the two tracks are heard, and whether the direction of the player mixes them.
-const Unk80763248 sUnk80763248[3] = {
+const Song sSongs[3] = {
     { "SE_DG063_100", 1, 1, 1 },
     { "SE_DG063_101", 1, 1, 1 },
     { "SE_DG063_101", 1, 0, 0 },
@@ -123,7 +124,7 @@ void SongManager::LoopExecute() {
         float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
 
         if (mBgm->mUnk08.fn_803FADF4()) {
-            if (sUnk80763248[mUnk4C].mUnk0C != 0) {
+            if (sSongs[mUnk4C].mUnk0C != 0) {
                 float ratio = 1.0f;
                 if (dot >= 0.9659258f) {
                     ratio = 1.0f;
@@ -142,12 +143,12 @@ void SongManager::LoopExecute() {
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, ratio, 60);
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, v1, 60);
             } else {
-                if (sUnk80763248[mUnk4C].mUnk04 != 0) {
+                if (sSongs[mUnk4C].mUnk04 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 60);
                 }
-                if (sUnk80763248[mUnk4C].mUnk08 != 0) {
+                if (sSongs[mUnk4C].mUnk08 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 60);
@@ -169,7 +170,7 @@ void SongManager::fn_805A2FD8(int state) {
         GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
         mBgm = GameBgm::instance_->mUnk74[1];
         atn::SoundManager::instance_->mUnk34D0 = 1;
-        mBgm->fn_8004AFAC(sUnk80763248[mUnk4C].mName, mPosition.mValue, 0);
+        mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, 0);
         atn::SoundManager::instance_->mUnk34D0 = 0;
         mLoading = 1;
     } else if (prevState == 1 && mState == 0) {
@@ -197,7 +198,7 @@ void SongManager::fn_805A32CC(int value) {
         GameBgm::instance_->ChangeBgm(mUnk4C * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
         mBgm = GameBgm::instance_->mUnk74[1];
         atn::SoundManager::instance_->mUnk34D0 = 1;
-        mBgm->fn_8004AFAC(sUnk80763248[mUnk4C].mName, mPosition.mValue, startTime);
+        mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, startTime);
         atn::SoundManager::instance_->mUnk34D0 = 0;
         mLoading = 1;
     }

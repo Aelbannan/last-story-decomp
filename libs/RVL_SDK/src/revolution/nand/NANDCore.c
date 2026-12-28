@@ -153,10 +153,9 @@ static void nandLoggingCallback(BOOL success, s32 result) {
 }
 
 static void nandReportErrorCode(s32 result) {
-    if (result < -23) {
-        if (result < -100) {
-            result = result;
-        }
+    // The report of the debug library, empty here (published in github.com/SMGCommunity/Garigari).
+    if (result < -23 && result > -100) {
+        ((void)0);
     }
 }
 

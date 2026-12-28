@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "CharaTask.h"
 #include "CostumeEditChara.h"
 #include "GameTask.h"

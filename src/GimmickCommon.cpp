@@ -3,7 +3,7 @@
 #include "Config.h"
 #include "GimmickManager.h"
 #include "TownTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
@@ -81,7 +81,7 @@
 
 namespace gmk {
 
-void Unk803F3334::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
+void MaterialAlphaRow::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->fn_80092954(csv->GetNextCell());
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
@@ -92,7 +92,7 @@ void Unk803F3334::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
     }
 }
 
-void Unk803F3334::fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha) {
+void MaterialAlphaRow::fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha) {
     mMaterial = model->fn_80092954(name);
     if (mMaterial != 0) {
         mStart = start;
@@ -103,7 +103,7 @@ void Unk803F3334::fn_803EBD6C(atn::Model* model, const char* name, int start, in
     }
 }
 
-void Unk803F3334::fn_803EBE74(atn::Model* model) {
+void MaterialAlphaRow::fn_803EBE74(atn::Model* model) {
     if (mMaterial != 0) {
         float frame = model->GetMotionFrame(0);
         float rate;
@@ -131,12 +131,12 @@ void Unk803F3334::fn_803EBE74(atn::Model* model) {
 }
 
 // The caller passes the model as well (0x803F35CC), it is not used.
-void Unk803F3360::fn_803EC0A4(atn::CsvTab* csv, atn::Model* model) {
+void NodeVisibleRow::fn_803EC0A4(atn::CsvTab* csv, atn::Model* model) {
     mNodeCrc = atn::crc32(csv->GetNextCell());
     mStart = atoi(csv->GetNextCell());
 }
 
-void Unk803F3360::fn_803EC0F8(atn::Model* model) {
+void NodeVisibleRow::fn_803EC0F8(atn::Model* model) {
     if (mNodeCrc != 0) {
         model->fn_8009385C(mNodeCrc, model->GetMotionFrame(0) <= mStart, 1, 0);
     }

@@ -10,7 +10,7 @@
 #include "CharaSightControl.h"
 #include "CharaStatus.h"
 #include "GameScene.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/ColliCapsule.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"

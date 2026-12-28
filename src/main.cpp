@@ -14,7 +14,7 @@
 #include "ResetShutdown.h"
 #include "Sequence.h"
 #include "SetConfig.h"
-#include "Unk8087F534.h"
+#include "SystemProfiler.h"
 #include "atn/AudioDevice.h"
 #include "atn/ColliBase.h"
 #include "atn/D2A_Manager.h"
@@ -41,7 +41,7 @@
 
 // The original names are unknown.
 atn::Task* lbl_8087F530;      // parent of the tasks that always exist
-Unk8087F534* lbl_8087F534;
+SystemProfiler* lbl_8087F534;
 
 void fn_8047A4C8();
 
@@ -134,7 +134,7 @@ void fn_8047A4C8() {
     ErrorManager::fn_80363CE4();
     ErrorManager::instance_->SetLoading(1);
 
-    atn::Unk8087EE94::Create();
+    atn::WaitCallback::Create();
     lbl_8087EE94->fn_8047AEBC(boost::bind(&ResetShutdown::fn_80570CFC, ResetShutdown::instance_));
     lbl_8087EE94->fn_8047AEBC(boost::bind(&ErrorManager::fn_80363DBC, ErrorManager::instance_));
     lbl_8087EE94->fn_8047AEBC(boost::bind(&ErrorManager::fn_803646C4, ErrorManager::instance_));
@@ -147,7 +147,7 @@ void fn_8047A4C8() {
     OSReport("0.2\n");
     SetConfig::instance_->fn_8057EAF4();
     Sequence::Create(lbl_8087F530);
-    lbl_8087F534 = new (MEMORY_TAG_1, "", "", 0) Unk8087F534;
+    lbl_8087F534 = new (MEMORY_TAG_1, "", "", 0) SystemProfiler;
     atn::ErrorMessage::fn_800696C8();
     atn::Loader::SetTask(lbl_8087F530);
     OSReport("1\n");

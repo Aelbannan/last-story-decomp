@@ -512,12 +512,7 @@ void GKI_enqueue_head(BUFFER_Q* p_q, void* p_buf) {
     return;
 }
 
-#pragma force_active on
-static char s_deadMsg[32] = "GKI_get_buf_start:: bad addr";
-// Retail .data ends at 0x142: "Deleting bad pool" is 17 chars + NUL = 18
-// bytes with no trailing pad (unsized array emits exactly that).
-static char s_poolDelete[] = "Deleting bad pool";
-#pragma force_active off
+
 void* GKI_dequeue(BUFFER_Q* p_q) {
     BUFFER_HDR_T* p_hdr;
 
@@ -598,6 +593,31 @@ void* GKI_getnext(void* p_buf) {
 
 BOOLEAN GKI_queue_is_empty(BUFFER_Q* p_q) {
     return (BOOLEAN)(p_q->count == 0);
+}
+
+/* Removed by the linker. Its message is in .data; the function is that of the published source of
+ * this library (Android bluedroid, gki/common/gki_buffer.c). */
+void* GKI_find_buf_start(void* p_user_area) {
+    UINT16 xx;
+    UINT16 size;
+    UINT32 yy;
+    tGKI_COM_CB* p_cb = &gki_cb.com;
+    UINT8* p_ua = (UINT8*)p_user_area;
+
+    for (xx = 0; xx < GKI_NUM_TOTAL_BUF_POOLS; xx++) {
+        if ((p_ua > p_cb->pool_start[xx]) && (p_ua < p_cb->pool_end[xx])) {
+            yy = (UINT32)(p_ua - p_cb->pool_start[xx]);
+            size = p_cb->pool_size[xx];
+            yy = (yy / size) * size;
+
+            return (void*)(p_cb->pool_start[xx] + yy + sizeof(BUFFER_HDR_T));
+        }
+    }
+
+    /* If here, invalid address - not in one of our buffers */
+    GKI_exception(GKI_ERROR_BUF_SIZE_ZERO, "GKI_get_buf_start:: bad addr");
+
+    return NULL;
 }
 
 /* Retail has no standalone symbols: MWCC inlines these into GKI_create_pool.
@@ -729,7 +749,7 @@ void GKI_delete_pool(UINT8 pool_id) {
         gki_remove_from_pool_list(pool_id);
         p_cb->curr_total_no_of_pools--;
     } else {
-        GKI_exception(GKI_ERROR_DELETE_POOL_BAD_QID, s_poolDelete);
+        GKI_exception(GKI_ERROR_DELETE_POOL_BAD_QID, "Deleting bad pool");
     }
 
     GKI_enable();

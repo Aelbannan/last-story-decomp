@@ -61,6 +61,7 @@ double __ieee754_sqrt(double);
 double __ieee754_atan2(double, double);
 double __ieee754_asin(double);
 
+double log10(double);
 double copysign(double, double);
 double scalbn(double, int);
 

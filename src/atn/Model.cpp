@@ -27,6 +27,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
+#include "atn/ShaderManager.h"
 #include "atn/StringUtil.h"
 #include "atn/Vector2.h"
 

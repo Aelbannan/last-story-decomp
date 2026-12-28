@@ -5,22 +5,22 @@
 #include "atn/MindowsFolder.h"
 #include "atn/SceneChunk.h"
 
-Unk800C16C0::Unk800C16C0()
+atn::CoverageMap::CoverageMap()
     : mUnk00(1), mUnk04(0.0f, 0.0f), mUnk0C(0.0f, 0.0f), mUnk14(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
       mUnk24(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mUnk48(0), mUnk4C(0) {}
 
-Unk800C16C0::Unk800C16C0(const char* texture)
+atn::CoverageMap::CoverageMap(const char* texture)
     : mUnk00(1), mUnk04(0.0f, 0.0f), mUnk0C(0.0f, 0.0f), mUnk14(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
       mUnk24(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mUnk48(0), mUnk4C(0) {
     fn_800C1814(texture);
 }
 
-void Unk800C16C0::fn_800C1814(const char* texture) {
+void atn::CoverageMap::fn_800C1814(const char* texture) {
     mUnk3C.Create(1, MEMORY_TAG_0);
     mUnk3C[0].LoadRequest(texture);
 }
 
-void Unk800C16C0::fn_800C18BC() {
+void atn::CoverageMap::fn_800C18BC() {
     mUnk04 += mUnk14;
     mUnk1C = atn::NormalizeDegree(mUnk1C + mUnk20);
     mUnk4C++;
@@ -30,7 +30,7 @@ void Unk800C16C0::fn_800C18BC() {
     }
 }
 
-bool Unk800C16C0::fn_800C1990() {
+bool atn::CoverageMap::fn_800C1990() {
     bool isLoading = false;
     for (unsigned int i = 0; i < mUnk3C.size(); i++) {
         isLoading = isLoading || mUnk3C[i].IsLoading();
@@ -119,7 +119,7 @@ Camera* Scene::fn_800C2520(int index) {
     return &mCameras[index - mHandle.fn_80477FF8()];
 }
 
-Unk800C16C0* Scene::fn_800C258C(const Sphere& sphere) {
+CoverageMap* Scene::fn_800C258C(const Sphere& sphere) {
     if (mUnk0CC != 0) {
         Vector2 point(sphere.mCenter.x, sphere.mCenter.z);
         Vector2 min = mUnk0D0.mUnk04 - mUnk0D0.mUnk0C / 2.0f;

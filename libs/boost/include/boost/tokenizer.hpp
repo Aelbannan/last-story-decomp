@@ -7,7 +7,7 @@
 //
 //  Subset of Boost 1.34.1.
 
-#include "Event/CommonData.h"
+#include "std/basic_string.h"
 
 #include <boost/token_functions.hpp>
 #include <boost/token_iterator.hpp>

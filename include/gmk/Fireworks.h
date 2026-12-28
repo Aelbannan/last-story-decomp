@@ -3,7 +3,7 @@
 #define GMK_FIREWORKS_H
 
 #include "GimmickCommon.h"
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "atn/EfpFile.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
@@ -52,7 +52,7 @@ private:
     int mUnk22C;                              // +0x22C
     Unk230 mUnk230[6];                        // +0x230
     atn::static_vector<Unk230, 8> mUnk278;    // +0x278
-    Unk800C16C0 mLight;                       // +0x2DC
+    atn::CoverageMap mLight;                  // +0x2DC
     unsigned char mUnk32C[4];                 // +0x32C, unknown
 };
 

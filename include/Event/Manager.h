@@ -5,7 +5,7 @@
 #include "Event/Actor.h"
 #include "Event/Camera.h"
 #include "Event/DebugInfo.h"
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "Event/Path.h"
 #include "Event/Sequence.h"
 #include "atn/Bgm.h"
@@ -96,20 +96,20 @@ public:
 
     // Values of the renderer. sizeof 0x2C0.
     struct Unk1AB0 {
-        unsigned char mUnk000;             // +0x000: 0, set while the values are saved
-        unsigned char mUnk001;             // +0x001: 0
-        float mUnk004;                     // +0x004: rate of 0x8047CB74
-        atn::RenderConfig::Bloom mBloom;   // +0x008
-        atn::RenderConfig::Dof mDof;       // +0x088
+        unsigned char mUnk000;                      // +0x000: 0, set while the values are saved
+        unsigned char mUnk001;                      // +0x001: 0
+        float mUnk004;                              // +0x004: rate of 0x8047CB74
+        atn::RenderConfig::Bloom mBloom;            // +0x008
+        atn::RenderConfig::Dof mDof;                // +0x088
         atn::RenderConfig::MotionBlur mMotionBlur;  // +0x0B8
-        atn::RenderConfig::Unk374 mUnk0DC;  // +0x0DC
-        atn::RenderConfig::Rain mUnk100;  // +0x100
-        std::vector<SceneBackup> mUnk110;  // +0x110: of the map areas
-        Unk800C16C0* mUnk11C;              // +0x11C
-        SceneBackup mUnk120;               // +0x120: of the main scene
-        int mUnk2B4;                       // +0x2B4: number of the music
-        float mUnk2B8;                     // +0x2B8: its volume
-        int mUnk2BC;                       // +0x2BC: brightness of the map
+        atn::RenderConfig::Unk374 mUnk0DC;          // +0x0DC
+        atn::RenderConfig::Rain mUnk100;            // +0x100
+        std::vector<SceneBackup> mUnk110;           // +0x110: of the map areas
+        atn::CoverageMap* mUnk11C;                  // +0x11C
+        SceneBackup mUnk120;                        // +0x120: of the main scene
+        int mUnk2B4;                                // +0x2B4: number of the music
+        float mUnk2B8;                              // +0x2B8: its volume
+        int mUnk2BC;                                // +0x2BC: brightness of the map
     };
 
     // Voice that an action plays. The name is in LastWorld_tools.rso.
@@ -365,7 +365,7 @@ public:
     int mUnk1EAC;                        // +0x1EAC: 0, frames that they are shown
     int mUnk1EB0;                        // +0x1EB0
     float mUnk1EB4;                      // +0x1EB4: 30
-    Unk800C16C0 mUnk1EB8;                // +0x1EB8: with the picture gm044_000a
+    atn::CoverageMap mUnk1EB8;           // +0x1EB8: with the picture gm044_000a
     float mUnk1F08;                      // +0x1F08
     int mUnk1F0C;                        // +0x1F0C
     std::vector<int> mUnk1F10;           // +0x1F10: numbers of the lights that the event added

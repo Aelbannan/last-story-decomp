@@ -274,7 +274,7 @@ _APPROVED_LINES = {
     ),
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.
-    "src/unk/unk_80099F74.cpp": re.compile(
+    "src/atn/ModelCalcMatrix.cpp": re.compile(
         r"^(?:asm void fn_(?:80099F74|8009A018)\(register const MatrixBlend<[23]>\* blend, "
         r"register const Matrix3x4\* matrices, register Matrix3x4\* out,"
         r"|\s+register int count\) \{)\s*$"
@@ -355,11 +355,11 @@ _RECORD_VOID_POINTERS = {
     ),
     # Allocators for the libraries, which give the types: DWCAllocEx and DWCFreeEx of dwc/dwc_memfunc.h (0x80508DA0)
     # and the alloc and free of SOLibraryConfig in revolution/SO.h (0x80508FB0).
-    "include/Unk8050D3EC.h": re.compile(
+    "include/atn/net/DwcAllocator.h": re.compile(
         r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
         r"|void fn_8050D(?:5BC\(int name, void\* block, u32 size|72C\(u32 name, void\* block, s32 size))\);"
     ),
-    "src/unk/unk_8050D3EC.cpp": re.compile(
+    "src/atn/net/DwcAllocator.cpp": re.compile(
         r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
         r"|void fn_8050D(?:5BC\(int name, void\* buffer, u32 size|72C\(u32 name, void\* buffer, s32 size))\) \{"
     ),
@@ -461,7 +461,7 @@ _BYTE_STEP_LINES = {
 
 # Functions for MapManager::fn_80491528, which calls them for every area of all maps and passes the second argument on
 # unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (Unk1AB0,
-# AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, Unk800C16C0, ...).
+# AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, atn::CoverageMap, ...).
 _AREA_CALLBACK_LINES = {
     "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapArea\* area, void\* data\) \{\s*$"),
     # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)

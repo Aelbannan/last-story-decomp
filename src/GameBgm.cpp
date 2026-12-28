@@ -6,7 +6,7 @@
 #include "GameTask.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
-#include "Unk805A38F4.h"
+#include "SoundStreamLimit.h"
 #include "MP/Manager2.h"
 #include "atn/AudioDevice.h"
 #include "atn/MemoryManager.h"

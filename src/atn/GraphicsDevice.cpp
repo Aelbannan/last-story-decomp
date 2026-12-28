@@ -18,7 +18,7 @@
 #include "atn/Scene.h"
 #include "atn/TextureCacheManager4x128.h"
 #include "atn/TextureCacheManager8x32.h"
-#include "atn/Unk800D5C84.h"
+#include "atn/TextureMatrix.h"
 
 #include <math.h>
 #include <revolution/GX.h>
@@ -716,7 +716,7 @@ private:
 };
 
 // Not static: the destructor record of sPetrify (0x807C6FBC) comes before sNormalToRamp of the function in front of it.
-void fn_80073194(TevState& state, int flags, Unk800C16C0* light);
+void fn_80073194(TevState& state, int flags, CoverageMap* light);
 void fn_80073A6C(TevState& state, int flags);
 void fn_800742C8(TevState& state, int flags);
 void fn_800748D8(TevState& state, int flags);
@@ -821,7 +821,7 @@ static inline void SetTexture(int map, const GXTexObj* texture) {
 }
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
-void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
+void fn_80073194(TevState& state, int flags, CoverageMap* light) {
     if (light != 0 && 0.0f == light->mUnk0C.x && 0.0f == light->mUnk0C.y) {
         return;
     }
@@ -1216,11 +1216,11 @@ void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk800C16C0* light0, Unk800C16C0* light1,
+void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
                                  const ModelBase::Unk208* projection) {
     // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-    static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call
-    static Unk800C16C0* sLight1;  // 0x8087EEEC
+    static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
+    static CoverageMap* sLight1;  // 0x8087EEEC
     if (RenderConfig::Order()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
         mMaterialFlags == flags && ((flags & 8) == 0 || sLight1 == light1) && ((flags & 4) == 0 || sLight0 == light0) &&
         (projection == 0 || (flags & 0x20) == 0 || mProjection == projection)) {

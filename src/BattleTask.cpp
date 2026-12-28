@@ -69,8 +69,8 @@
 #include "db/TreasureBoxParam.h"
 #include "gmk/ScriptParam.h"
 #include "macros.h"
-#include "Unk80081DC8.h"
-#include "Unk800EFB78.h"
+#include "atn/MathConstant.h"
+#include "BattleEffSe.h"
 
 // The names of these constants are not known.
 static const char* const UI_SEEK = "/data/d2anime/ui_seek.d2a";

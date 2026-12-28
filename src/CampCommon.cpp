@@ -1,0 +1,178 @@
+// Texts, sounds and item categories for the menus of the camp and the shops. The name of the file is descriptive.
+#include "CampCommon.h"
+
+#include <string.h>
+
+#include "CosEditProtector.h"
+#include "GameTextList.h"
+#include "NewCampPartsOption.h"
+#include "atn/D2A_Manager.h"
+#include "atn/SE.h"
+#include "atn/SoundManager.h"
+#include "atn/StringUtil.h"
+#include "db/Item.h"
+
+// Sounds of the menus.
+static const char* const sUnk807368F8[] = {
+    "SE_UICOM_009",
+    "SE_UICOM_001",
+    "SE_UICOM_002",
+    "SE_UICOM_003",
+    "SE_UICOM_003",
+    "SE_UICOM_008",
+    "SE_UICOM_013",
+    "SE_UICOM_014",
+    "SE_UICOM_015",
+    "SE_UICOM_016",
+    "SE_UICOM_017",
+    "SE_UICOM_018",
+    "SE_UICOM_025",
+    "SE_UICOM_028",
+    "SE_UICOM_048",
+    "SE_UICOM_028",
+    "SE_UICOM_042",
+    "SE_UICOM_017",
+    "SE_UICOM_028",
+    "SE_UICOM_005",
+    "SE_UI001_101",
+    "SE_UI001_102",
+    "SE_UI001_103",
+    "SE_UI001_104",
+    "SE_UI001_105",
+    "SE_UI001_106",
+    "SE_UI001_107",
+    "SE_UI001_108",
+    "SE_UI001_109",
+    "SE_UI001_108",
+    "SE_UICOM_017",
+    "SE_UICOM_043",
+    "SE_UICOM_044",
+    "SE_UICOM_016",
+    0,
+};
+
+static const char* const sUnk807369AC[] = {"atk_", "def_", "agi_", "mdef_", "matk_"};
+
+static const int sUnk807369C0[] = {5, 7, 2, 4, 6, 0, 1, 3};
+
+// Category of the items in a menu, sizeof 0x1C. The names are descriptive.
+struct ItemCategory {
+    int mText;      // +0x00, for list 0 of fn_80116FC0
+    int mIsAll;     // +0x04
+    int mOrder;     // +0x08
+    int mKinds[4];  // +0x0C, db::Item::mUnkBC, -1 for none
+};
+
+static const ItemCategory sItemCategories[] = {
+    {800, 0, 0, {5, -1, -1, -1}},
+    {801, 0, 1, {2, -1, -1, -1}},
+    {802, 0, 2, {3, -1, -1, -1}},
+    {803, 0, 3, {9, -1, -1, -1}},
+    {804, 0, 4, {8, 7, 1, -1}},
+    {805, 0, 5, {0, -1, -1, -1}},
+    {806, 1, 6, {-1, -1, -1, -1}},
+};
+
+const atn::Color lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
+const atn::Color lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
+const atn::Color lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
+const atn::Color lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
+
+static std::wstring sText = L"";
+static wchar_t sUnk807C78F0[0x100];
+static const wchar_t* const sUnk8088171C = L"";
+
+const wchar_t* fn_80116EB8(const MenuTextId* text) {
+    return fn_80116FC0(text->mList, text->mIndex);
+}
+
+const wchar_t* fn_80116FC0(int list, int index) {
+    sText = L"";
+    if (list == 0) {
+        atn::D2A_Manager::TextTable* texts = &atn::D2A_Manager::instance_->mTexts;
+        if (texts != 0) {
+            texts->fn_801F3E20(sText, index);
+        }
+        return sText.c_str();
+    }
+    if (list == 1) {
+        const wchar_t* text = lbl_8087F1E4->GetText(index);
+        if (text != 0) {
+            return text;
+        }
+    }
+    return sUnk8088171C;
+}
+
+const wchar_t* fn_801170C8(int list, int index, const wchar_t* argument) {
+    memset(sUnk807C78F0, 0, sizeof(sUnk807C78F0));
+    atn::swprintf(sUnk807C78F0, fn_80116FC0(list, index), argument);
+    return sUnk807C78F0;
+}
+
+const char* fn_80117200(int index) {
+    return sUnk807369AC[index];
+}
+
+int fn_80117214(int index) {
+    return sUnk807369C0[index];
+}
+
+atn::SoundHandle fn_80117228(int sound) {
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->mUnk34D0 = 5;
+    }
+    atn::SoundHandle handle = atn::SE::Play(sUnk807368F8[sound], 1.0f, 0, -1);
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->mUnk34D0 = 0;
+    }
+    return handle;
+}
+
+int fn_8011728C(int category, const db::Item* item) {
+    if (item == 0) {
+        return 0;
+    }
+    if (category == 99) {
+        if (621 <= item->mId && item->mId <= 624) {
+            return 1;
+        }
+    } else if (category == 98) {
+        return item->mUnkBC != 9;
+    } else {
+        if (category < 0 || 7 <= category) {
+            return 0;
+        }
+        if (sItemCategories[category].mIsAll != 0) {
+            return 1;
+        }
+        for (int i = 0; i < 4; i++) {
+            if (sItemCategories[category].mKinds[i] >= 0 && item->mUnkBC == sItemCategories[category].mKinds[i]) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+int fn_801173A8(const db::Item* item) {
+    if (item == 0) {
+        return 100;
+    }
+    for (int i = 0; i < 6; i++) {
+        const ItemCategory* category = &sItemCategories[i];
+        for (int j = 0; j < 4; j++) {
+            if (category->mKinds[j] >= 0 && item->mUnkBC == category->mKinds[j]) {
+                return category->mOrder;
+            }
+        }
+    }
+    return 100;
+}
+
+const wchar_t* fn_8011745C(int category) {
+    if (category < 0 || 7 <= category) {
+        return fn_80116FC0(0, 800);
+    }
+    return fn_80116FC0(0, sItemCategories[category].mText);
+}

@@ -3,6 +3,7 @@
 #include "GameTask.h"
 #include "GimmickManager.h"
 #include "MapManager.h"
+#include "MapPartsFactory.h"
 #include "MapPartsGimmickLoc.h"
 #include "MapPartsModel.h"
 #include "MapPartsRain.h"
@@ -489,7 +490,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             atn::RenderConfig::instance_->SetClearColor(mClearColor);
         } else if (strcmp(cell, "CLOUDMAP") == 0 && isLocked == 0) {
             atn::Scene* scene = atn::RenderManager::instance_->mScene;
-            Unk800C16C0 unused;  // not used in the game either
+            atn::CoverageMap unused;  // not used in the game either
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
             scene->fn_800C289C(csv.GetNextCell());

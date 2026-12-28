@@ -20,7 +20,7 @@
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "SkillEffectManager.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/ColliBase.h"
 #include "boost/function.hpp"
 #include "db/CharaParam.h"

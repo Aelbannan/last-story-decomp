@@ -1,0 +1,36 @@
+#pragma once
+#ifndef ATN_SHADERMANAGER_H
+#define ATN_SHADERMANAGER_H
+
+#include "atn/Shader.h"
+#include "std/vector.h"
+
+namespace atn {
+
+// All loaded shaders, sizeof 0x24. The name is descriptive.
+class ShaderManager {
+public:
+    ShaderManager();            // inlined in 0x800C5644
+    static void fn_800C5644();  // 0x800C5644: creates lbl_8087EFE0
+
+    ShaderLod* fn_800C5F5C(const char* name) const;  // 0x800C5F5C
+    ShaderLod* fn_800C5FF0(unsigned int crc) const;  // 0x800C5FF0
+    // 0x800C607C: material that replaces a missing one, for a negative material number.
+    Material* fn_800C607C(int materialNo);
+
+private:
+    // Inlined in the constructor, the names are descriptive.
+    void AddModel(const char* name);
+    void CreateShaderLods();
+    Shader* FindShader(const char* name);  // inlined in 0x800C607C, the name is descriptive
+
+    std::vector<Shader*> mShaders;        // +0x00
+    std::vector<LH_Model*> mModels;       // +0x0C: files of the shaders
+    std::vector<ShaderLod*> mShaderLods;  // +0x18
+};
+
+}  // namespace atn
+
+extern atn::ShaderManager* lbl_8087EFE0;
+
+#endif  // ATN_SHADERMANAGER_H

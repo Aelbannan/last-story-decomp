@@ -3,7 +3,7 @@
 #define CHR_CONTROL_BASE_H
 
 #include "CharaTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/Vector3.h"
 #include "boost/function.h"
 

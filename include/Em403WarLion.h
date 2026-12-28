@@ -3,7 +3,7 @@
 #define EM403WARLION_H
 
 #include "EnemyTask.h"
-#include "Unk8032AF90.h"
+#include "atn/NaturalCubicCurve.h"
 #include "atn/EfpFile.h"
 #include "atn/Matrix3x4.h"
 #include "atn/MindowsScopePtr.h"
@@ -77,47 +77,47 @@ private:
     void fn_8032A3D4(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);
     atn::Vector3 fn_8032A650(int* id, int a, int b);  // point with the greatest distance to the players
     atn::Vector3 fn_8032A894(int id, int* nextId);    // point after a point
-    bool fn_8032A9F4(Unk8032AF90* path, int id, int* lastId);  // path from a point over the next one
+    bool fn_8032A9F4(atn::NaturalCubicCurve* path, int id, int* lastId);  // path from a point over the next one
     bool fn_8032C3CC(int* count, int id);  // counts up until the jumps end at a point of the other kind
 
-    atn::Vector3 mUnk14B0;          // +0x14B0, 0x80322C90: y is the turn of a node
-    CharaTask* mUnk14BC;            // +0x14BC, 0x80322CA8
-    int mUnk14C0;                   // +0x14C0, 0x80322CAC
-    int mUnk14C4;                   // +0x14C4, 0x80322CB0
-    int mUnk14C8;                   // +0x14C8, 0x80322CB4
-    int mUnk14CC;                   // +0x14CC, 0x80322CB8
-    int mUnk14D0;                   // +0x14D0, 0x80322CBC
-    int mUnk14D4;                   // +0x14D4, 0x80322CC0
-    unsigned char mUnk14D8[0x4];    // +0x14D8, unknown
-    atn::Vector3 mUnk14DC;          // +0x14DC, 0x80328AE0
-    atn::Vector3 mUnk14E8;          // +0x14E8, 0x80328B3C
-    int mUnk14F4;                   // +0x14F4, 0x80322CDC
-    int mUnk14F8;                   // +0x14F8, 0x8032384C
-    int mUnk14FC;                   // +0x14FC, 0x803237D8
-    atn::Vector3 mUnk1500;          // +0x1500, 0x80326A18
-    atn::Vector3 mUnk150C;          // +0x150C, 0x80327988
-    atn::Vector3 mUnk1518;          // +0x1518, 0x8032794C
-    Unk8032AF90 mUnk1524;           // +0x1524, 0x8032A9F4: path of a jump
-    atn::Vector3 mUnk1574;          // +0x1574, 0x80327B18
-    atn::Vector3 mUnk1580;          // +0x1580, 0x80327B34
-    unsigned char mUnk158C[0xC];    // +0x158C, unknown
-    CharaTask* mUnk1598;            // +0x1598, 0x80322D18: character that is held
-    atn::Matrix3x4 mUnk159C;        // +0x159C, 0x80323BC4: where it is held
-    int mUnk15CC;                   // +0x15CC, 0x80322D1C
-    int mUnk15D0;                   // +0x15D0, 0x80322D20
-    int mUnk15D4;                   // +0x15D4, 0x80322D24
-    int mUnk15D8;                   // +0x15D8, 0x80322D28
-    int mUnk15DC;                   // +0x15DC, 0x80322D2C
-    int mUnk15E0;                   // +0x15E0, 0x80322D30
-    int mUnk15E4;                   // +0x15E4, 0x80322D34
-    int mUnk15E8;                   // +0x15E8, 0x80322D38
-    int mUnk15EC;                   // +0x15EC, 0x80322D3C
-    int mUnk15F0;                   // +0x15F0, 0x80322D40
-    int mUnk15F4;                   // +0x15F4, 0x80322D44
-    int mUnk15F8;                   // +0x15F8, 0x80323860
-    atn::EfpFile mUnk15FC;          // +0x15FC, constructed at 0x80322D48
-    atn::MindowsScopePtr mUnk1608;  // +0x1608, destroyed at 0x80322E58
-    int mDebugDisp;                 // +0x160C, 0x80322D84, "DebugDisp"
+    atn::Vector3 mUnk14B0;            // +0x14B0, 0x80322C90: y is the turn of a node
+    CharaTask* mUnk14BC;              // +0x14BC, 0x80322CA8
+    int mUnk14C0;                     // +0x14C0, 0x80322CAC
+    int mUnk14C4;                     // +0x14C4, 0x80322CB0
+    int mUnk14C8;                     // +0x14C8, 0x80322CB4
+    int mUnk14CC;                     // +0x14CC, 0x80322CB8
+    int mUnk14D0;                     // +0x14D0, 0x80322CBC
+    int mUnk14D4;                     // +0x14D4, 0x80322CC0
+    unsigned char mUnk14D8[0x4];      // +0x14D8, unknown
+    atn::Vector3 mUnk14DC;            // +0x14DC, 0x80328AE0
+    atn::Vector3 mUnk14E8;            // +0x14E8, 0x80328B3C
+    int mUnk14F4;                     // +0x14F4, 0x80322CDC
+    int mUnk14F8;                     // +0x14F8, 0x8032384C
+    int mUnk14FC;                     // +0x14FC, 0x803237D8
+    atn::Vector3 mUnk1500;            // +0x1500, 0x80326A18
+    atn::Vector3 mUnk150C;            // +0x150C, 0x80327988
+    atn::Vector3 mUnk1518;            // +0x1518, 0x8032794C
+    atn::NaturalCubicCurve mUnk1524;  // +0x1524, 0x8032A9F4: path of a jump
+    atn::Vector3 mUnk1574;            // +0x1574, 0x80327B18
+    atn::Vector3 mUnk1580;            // +0x1580, 0x80327B34
+    unsigned char mUnk158C[0xC];      // +0x158C, unknown
+    CharaTask* mUnk1598;              // +0x1598, 0x80322D18: character that is held
+    atn::Matrix3x4 mUnk159C;          // +0x159C, 0x80323BC4: where it is held
+    int mUnk15CC;                     // +0x15CC, 0x80322D1C
+    int mUnk15D0;                     // +0x15D0, 0x80322D20
+    int mUnk15D4;                     // +0x15D4, 0x80322D24
+    int mUnk15D8;                     // +0x15D8, 0x80322D28
+    int mUnk15DC;                     // +0x15DC, 0x80322D2C
+    int mUnk15E0;                     // +0x15E0, 0x80322D30
+    int mUnk15E4;                     // +0x15E4, 0x80322D34
+    int mUnk15E8;                     // +0x15E8, 0x80322D38
+    int mUnk15EC;                     // +0x15EC, 0x80322D3C
+    int mUnk15F0;                     // +0x15F0, 0x80322D40
+    int mUnk15F4;                     // +0x15F4, 0x80322D44
+    int mUnk15F8;                     // +0x15F8, 0x80323860
+    atn::EfpFile mUnk15FC;            // +0x15FC, constructed at 0x80322D48
+    atn::MindowsScopePtr mUnk1608;    // +0x1608, destroyed at 0x80322E58
+    int mDebugDisp;                   // +0x160C, 0x80322D84, "DebugDisp"
 };
 
 #endif  // EM403WARLION_H

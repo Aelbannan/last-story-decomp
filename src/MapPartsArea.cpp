@@ -407,7 +407,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             mAreas[i]->mScene.mShadow.AddParams(child);
         }
         if (mAreas[i]->mScene.GetUnk0D0() != 0) {
-            Unk800C16C0* coverage = mAreas[i]->mScene.GetUnk0D0();
+            atn::CoverageMap* coverage = mAreas[i]->mScene.GetUnk0D0();
             char name[0x100];
             strcpy(name, "Coverage");
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
@@ -418,7 +418,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
         }
         if (mAreas[i]->mScene.GetUnk074() != 0 && mAreas[i]->mScene.mUnk074 == 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("Clouds");
-            Unk800C16C0* clouds = mAreas[i]->mScene.GetUnk074();
+            atn::CoverageMap* clouds = mAreas[i]->mScene.GetUnk074();
             child->AddFloat("Size X", &clouds->mUnk0C.x, 1.0f, 10000.0f, 1.0f, 0, 0);
             child->AddFloat("Size Y", &clouds->mUnk0C.y, 1.0f, 10000.0f, 1.0f, 0, 0);
             child->AddFloat("Speed X", &clouds->mUnk14.x, -10000.0f, 10000.0f, 1.0f, 0, 0);

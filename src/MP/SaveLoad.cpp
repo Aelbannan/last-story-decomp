@@ -8,7 +8,7 @@
 #include "GameSaveLoadCommon.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
-#include "Unk8004B20C.h"
+#include "atn/CalenderTime.h"
 #include "atn/Loader.h"
 
 namespace MP {
@@ -103,7 +103,7 @@ void SaveLoad::fn_80502730() {
     }
     mUnk48->fn_803BE550();
     memcpy(mUnk54->mData, mUnk48, sizeof(GameSaveData));
-    mUnk54->GetHeader()->Create(*mUnk54->GetData(), fn_8004B20C());
+    mUnk54->GetHeader()->Create(*mUnk54->GetData(), atn::GetCalenderTime());
     mUnk54->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
     mUnk54->GetHeader()->mVersion = mVersion;
     mUnk54->GetHeader()->fn_803BEA7C();

@@ -324,7 +324,7 @@ void FragileObject::Slot6() {
     mUnkA7C.Create(glowNum, MEMORY_TAG_1, "");
 }
 
-inline void Unk803F3374::Load(atn::CsvTab* csv, atn::Model* model) {
+inline void MaterialGlowRow::Load(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->fn_80092954(csv->GetNextCell());
     if (mMaterial != 0) {
         mUnk04 = atn::atof(csv->GetNextCell());
@@ -579,7 +579,7 @@ void FragileObject::Slot26(int state) {
     }
 }
 
-void Unk803F3374::fn_803F42C8(atn::Model* model) {
+void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
     float minDistance = 1.0e16f;
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {

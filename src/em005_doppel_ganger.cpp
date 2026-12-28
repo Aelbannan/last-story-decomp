@@ -13,7 +13,7 @@
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "SkillEffectManager.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "Event/CommonData.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"

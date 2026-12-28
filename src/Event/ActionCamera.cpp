@@ -3,7 +3,7 @@
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "MapManager.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "atn/RenderConfig.h"

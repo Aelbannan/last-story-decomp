@@ -24,6 +24,7 @@ void KMPLSSetAngle(s32 chan, f32 x, f32 y, f32 z);
 void KMPLSSetDirection(s32 chan, KPADMPDir* dir);
 void KMPLSInitZeroPlayParam(s32 chan);
 void KMPLSInitZeroDriftParam(s32 chan);
+void KMPLSGetZeroDriftParam(s32 chan, f32* param1, s32* param2, f32* param3);
 void KMPLSInitDirReviseParam(s32 chan);
 void KMPLSSetDirReviseBase(s32 chan, KPADMPDir* dir);
 void KMPLSInitAccReviseParam(s32 chan);

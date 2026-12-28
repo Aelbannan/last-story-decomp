@@ -1,4 +1,5 @@
 #include "Em209SmallGolem.h"
+#include "Event/CommonData.h"
 
 #include <float.h>
 #include <math.h>

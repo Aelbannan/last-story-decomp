@@ -34,9 +34,9 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "SkillEffectManager.h"
-#include "Unk80081DC8.h"
-#include "Unk8010D98C.h"
-#include "Unk805A38F4.h"
+#include "atn/MathConstant.h"
+#include "Event/Behavior.h"
+#include "SoundStreamLimit.h"
 #include "atn/AudioDevice.h"
 #include "atn/ConstantCurve.h"
 #include "atn/D2A_Task.h"
@@ -1301,7 +1301,7 @@ static void fn_804827D8(MapArea* area, void* data) {
 }
 
 static void fn_80482B24(MapArea* area, void* data) {
-    area->mScene.SetUnk074((Unk800C16C0*)data);
+    area->mScene.SetUnk074((atn::CoverageMap*)data);
     area->mScene.mUnk0C8 = -1;
 }
 

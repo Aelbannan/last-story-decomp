@@ -20,7 +20,7 @@
 #include "CrowdManager.h"
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"

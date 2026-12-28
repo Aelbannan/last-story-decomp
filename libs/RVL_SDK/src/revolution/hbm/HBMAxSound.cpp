@@ -2,7 +2,7 @@
 
 #include <harness_catalog.h>
 
-#include <math.h>
+#include <cmath>
 
 #include <revolution/AI.h>
 #include <revolution/AX.h>
@@ -275,9 +275,6 @@ static const char PCM_FILENAME[0x14] = "wt\\HomeButtonSe.pcm";
 
 } // namespace
 
-// Retail .rodata has a 4th float (0.0f) after the generated pool.
-extern volatile const float s_volumeZeroPad = 0.0f;
-
 namespace homebutton {
 
 void PlaySeq(int seqId) {
@@ -429,10 +426,10 @@ void SetVolumeAllSeq(float volume)
         return;
     }
 
-    if (volume <= s_volumeZeroPad) {
+    if (volume <= 0.0f) {
         vol = -0x388;
     } else {
-        vol = (int)(10.0f * (20.0f * (float)log10((double)volume)));
+        vol = (int)(std::log10(volume) * 20.0f * 10.0f);
     }
 
     if (vol > 0x3C) {

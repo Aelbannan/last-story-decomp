@@ -8,7 +8,7 @@
 #include "atn/MatrixUtil.h"
 #include "atn/SimpleVector.h"
 #include "atn/static_vector.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 #include "gs/ScenePoint.h"
 
 namespace gmk {
@@ -79,7 +79,7 @@ private:
     int mUnk160;                        // +0x160, items that were taken one after the other
     int mUnk164;                        // +0x164, 5, the most of them
     int mUnk168;                        // +0x168, is there an item at mUnk154
-    Unk8044D710 mUnk16C;                // +0x16C
+    ItemSlot mUnk16C;                   // +0x16C
     int mUnk260;                        // +0x260, the item of mUnk16C is still to be given
     unsigned char mUnk264[4];           // +0x264, unknown
 };

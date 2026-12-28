@@ -24,6 +24,9 @@ extern UINT8 *BTM_ReadLocalFeatures(void);
 
 extern BOOLEAN btsnd_hcic_switch_role(BD_ADDR p, UINT8 role);
 extern BOOLEAN btsnd_hcic_write_policy_set(UINT16 handle, UINT16 settings);
+extern BOOLEAN btsnd_hcic_read_policy_set(UINT16 handle);
+extern BOOLEAN btsnd_hcic_qos_setup(UINT16 handle, UINT8 flags, UINT8 service_type, UINT32 token_rate,
+                                    UINT32 peak, UINT32 latency, UINT32 delay_var);
 extern BOOLEAN btsnd_hcic_read_rssi(UINT16 handle);
 extern BOOLEAN btsnd_hcic_get_link_quality(UINT16 handle);
 extern BOOLEAN btsnd_hcic_disconnect(UINT16 handle, UINT8 reason);
@@ -576,21 +579,49 @@ void BTM_SetDefaultLinkPolicy(UINT16 settings)
     btm_cb.btm_def_link_policy = settings;
 }
 
+/* Removed by the linker. Its message is in .data; the function is that of the published source of this
+   library (Android bluedroid, stack/btm/btm_acl.c). */
+UINT8 BTM_ReadLinkPolicy(BD_ADDR remote_bda, tBTM_CMPL_CB p_cb)
+{
+    tACL_CONN *p;
+
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_API) {
+        LogMsg_6(TRACE_CTRL_GENERAL | TRACE_LAYER_BTM | TRACE_ORG_STACK | TRACE_TYPE_API,
+                 "BTM_ReadLinkPolicy: RemBdAddr: %02x%02x%02x%02x%02x%02x",
+                 (UINT32)remote_bda[0], (UINT32)remote_bda[1], (UINT32)remote_bda[2],
+                 (UINT32)remote_bda[3], (UINT32)remote_bda[4], (UINT32)remote_bda[5]);
+    }
+
+    /* If someone already waiting for the result, return busy. */
+    if (btm_cb.p_rlinkp_cmpl_cb != NULL)
+        return BTM_BUSY;
+
+    p = btm_bda_to_acl_local(remote_bda);
+
+    if (p != NULL) {
+        btu_start_timer(&btm_cb.rlinkp_timer, 9, 3);
+        btm_cb.p_rlinkp_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_read_policy_set(p->hci_handle)) {
+            btm_cb.p_rlinkp_cmpl_cb = NULL;
+            btu_stop_timer(&btm_cb.rlinkp_timer);
+            return BTM_NO_RESOURCES;
+        } else
+            return BTM_CMD_STARTED;
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
+
 void btm_read_link_policy_complete(UINT8 *p)
 {
-    /* Orphan pool string: the retail .data pool carries a BTM_ReadLinkPolicy
-       trace literal between the BTM_SetLinkPolicy strings and BTM_ReadClockOffset
-       (the tracing call was compiled out; the pooled string survived). A
-       static array keeps the literal in .data with no code and no sdata2
-       pointer (a const char *const would pool its own pointer entry). */
-    static char pool_rp[] = "BTM_ReadLinkPolicy: RemBdAddr: %02x%02x%02x%02x%02x%02x";
     tBTM_CMPL_CB p_cb;
     tBTM_LNK_POLICY_RESULTS lnk_pol_res;
     tACL_CONN *p_acl = &btm_cb.acl_db[0];
     UINT16 handle;
     UINT16 settings;
     UINT8 xx;
-    (void)pool_rp;
 
     p_cb = btm_cb.p_rlinkp_cmpl_cb;
     btu_stop_timer(&btm_cb.rlinkp_timer);
@@ -861,14 +892,9 @@ void btm_acl_timeout(TIMER_LIST_ENT *p_tle)
 
 UINT16 btm_get_max_packet_size(BD_ADDR addr)
 {
-    /* Orphan pool string: the retail .data pool carries a BTM_SetQoS trace
-       literal between the role-switch and QoS strings; the tracing call was
-       compiled out but the pooled string survived. Static array: see pool_rp. */
-    static char pool_q[] = "BTM_SetQoS: BdAddr: %02x%02x%02x%02x%02x%02x";
     tACL_CONN *p = btm_bda_to_acl_local(addr);
     UINT16 pkt_types = 0;
     UINT16 max_packet_size = 0;
-    (void)pool_q;
 
     if (p != NULL)
         pkt_types = p->pkt_types_mask;
@@ -925,6 +951,43 @@ int BTM_AclRegisterForChanges(void* p_change_callback)
         btm_cb.p_acl_changed_cb = p_change_callback;
 
     return 0;
+}
+
+/* Removed by the linker. Its message is in .data; the function is that of the published source of this
+   library (Android bluedroid, stack/btm/btm_acl.c). */
+UINT8 BTM_SetQoS(BD_ADDR bd, FLOW_SPEC *p_flow, tBTM_CMPL_CB p_cb)
+{
+    tACL_CONN *p;
+
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_API) {
+        LogMsg_6(TRACE_CTRL_GENERAL | TRACE_LAYER_BTM | TRACE_ORG_STACK | TRACE_TYPE_API,
+                 "BTM_SetQoS: BdAddr: %02x%02x%02x%02x%02x%02x",
+                 (UINT32)bd[0], (UINT32)bd[1], (UINT32)bd[2],
+                 (UINT32)bd[3], (UINT32)bd[4], (UINT32)bd[5]);
+    }
+
+    /* If someone already waiting for the result, return busy. */
+    if (btm_cb.p_qossu_cmpl_cb != NULL)
+        return BTM_BUSY;
+
+    p = btm_bda_to_acl_local(bd);
+
+    if (p != NULL) {
+        btu_start_timer(&btm_cb.qossu_timer, 9, 3);
+        btm_cb.p_qossu_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_qos_setup(p->hci_handle, p_flow->qos_flags, p_flow->service_type,
+                                  p_flow->token_rate, p_flow->peak_bandwidth, p_flow->latency,
+                                  p_flow->delay_variation)) {
+            btm_cb.p_qossu_cmpl_cb = NULL;
+            btu_stop_timer(&btm_cb.qossu_timer);
+            return BTM_NO_RESOURCES;
+        } else
+            return BTM_CMD_STARTED;
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
 }
 
 void btm_qos_setup_complete(UINT8 status, UINT16 handle, FLOW_SPEC *p_flow)

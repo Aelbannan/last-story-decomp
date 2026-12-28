@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 #include "MemoryTag.h"
-#include "Unk800D1C60.h"
+#include "atn/StateConvert.h"
 #include "atn/Crc.h"
 #include "atn/ErrorMessage.h"
 #include "atn/MindowsFolder.h"

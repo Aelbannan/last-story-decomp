@@ -3,14 +3,14 @@
 #define GMK_WINDYITEM_H
 
 #include "GimmickCommon.h"
-#include "Unk80081DC8.h"
-#include "Unk8032AF90.h"
+#include "atn/MathConstant.h"
+#include "atn/NaturalCubicCurve.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/ColliBox.h"
 #include "atn/Matrix3x4.h"
 #include "atn/static_vector.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 
 namespace gmk {
 
@@ -42,14 +42,14 @@ public:
     struct Unk288 {
         Unk288() : mUnk00(0), mUnk04(lbl_807C7060), mUnk84(0.0f), mUnk88(0.0f), mUnk8C(0), mUnk184(0) {}
 
-        int mUnk00;             // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
-        atn::Matrix3x4 mUnk04;  // +0x04
-        Unk8032AF90 mPath;      // +0x34
-        float mUnk84;           // +0x84, part of the way, 0 to 1
-        float mUnk88;           // +0x88, its change in one frame
-        int mUnk8C;             // +0x8C, frames to wait
-        Unk8044D710 mUnk90;     // +0x90
-        WindBox* mUnk184;       // +0x184
+        int mUnk00;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
+        atn::Matrix3x4 mUnk04;         // +0x04
+        atn::NaturalCubicCurve mPath;  // +0x34
+        float mUnk84;                  // +0x84, part of the way, 0 to 1
+        float mUnk88;                  // +0x88, its change in one frame
+        int mUnk8C;                    // +0x8C, frames to wait
+        ItemSlot mUnk90;               // +0x90
+        WindBox* mUnk184;              // +0x184
     };
 
     WindyItem(atn::Task* parent, int id, int no);  // 0x80436EB8

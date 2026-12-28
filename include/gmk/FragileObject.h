@@ -77,34 +77,34 @@ private:
     void UpdateGlow();
     void UpdateAnime();
 
-    atn::ColliObject mUnkF4;                // +0xF4
-    atn::ColliObject mUnk17C;               // +0x17C
-    float mUnk204;                          // +0x204, frame from which mUnkF4 is off
-    float mUnk208;                          // +0x208, frame from which mUnk17C is on
-    int mUnk20C;                            // +0x20C, does the CSV file have mUnkF4
-    int mUnk210;                            // +0x210, does the CSV file have mUnk17C
-    atn::ColliSphere mUnk214;               // +0x214, what the characters aim at
-    TargetParam mTarget;                    // +0x260
-    int mUnk288;                            // +0x288, does the CSV file have mTarget
-    atn::Model mUnk28C;                     // +0x28C, "MODEL_AFTER" of the CSV file
-    atn::Model mUnk65C;                     // +0x65C, "MODEL_BEFORE"
-    atn::EfpFile mUnkA2C;                   // +0xA2C, "EFP"
-    atn::EfpFile mUnkA38;                   // +0xA38, "EFP_BEFORE"
-    atn::EfpFile mUnkA44;                   // +0xA44, "EFP_WAIT"
-    int mUnkA50;                            // +0xA50, skill number of the explosion, "EXPLODE_PARAM"
-    float mUnkA54;                          // +0xA54, 0.01, its radius
-    int mUnkA58;                            // +0xA58, "ELZA": the first player causes it
-    int mUnkA5C;                            // +0xA5C, frames of state 3, "CRUSH_PARAM"
-    int mUnkA60;                            // +0xA60, counter
-    float mUnkA64;                          // +0xA64, frames until the broken model disappears
-    unsigned int mFlags;                    // +0xA68, FLAG_ bits
-    atn::SimpleArray<Unk803F3334> mUnkA6C;  // +0xA6C, "MATALPHA"
-    atn::SimpleArray<Unk803F3360> mUnkA74;  // +0xA74, "NODEVIS"
-    atn::SimpleArray<Unk803F3374> mUnkA7C;  // +0xA7C, "MATGLOW"
-    LightMapBlend mUnkA84;                  // +0xA84, of mUnk28C
-    LightMapBlend mUnkA94;                  // +0xA94, of mUnk65C
-    atn::static_string<32, char> mUnkAA4;   // +0xAA4, "BOUND_CENTER_NODE"
-    unsigned char mUnkAC4[4];               // +0xAC4, unknown
+    atn::ColliObject mUnkF4;                     // +0xF4
+    atn::ColliObject mUnk17C;                    // +0x17C
+    float mUnk204;                               // +0x204, frame from which mUnkF4 is off
+    float mUnk208;                               // +0x208, frame from which mUnk17C is on
+    int mUnk20C;                                 // +0x20C, does the CSV file have mUnkF4
+    int mUnk210;                                 // +0x210, does the CSV file have mUnk17C
+    atn::ColliSphere mUnk214;                    // +0x214, what the characters aim at
+    TargetParam mTarget;                         // +0x260
+    int mUnk288;                                 // +0x288, does the CSV file have mTarget
+    atn::Model mUnk28C;                          // +0x28C, "MODEL_AFTER" of the CSV file
+    atn::Model mUnk65C;                          // +0x65C, "MODEL_BEFORE"
+    atn::EfpFile mUnkA2C;                        // +0xA2C, "EFP"
+    atn::EfpFile mUnkA38;                        // +0xA38, "EFP_BEFORE"
+    atn::EfpFile mUnkA44;                        // +0xA44, "EFP_WAIT"
+    int mUnkA50;                                 // +0xA50, skill number of the explosion, "EXPLODE_PARAM"
+    float mUnkA54;                               // +0xA54, 0.01, its radius
+    int mUnkA58;                                 // +0xA58, "ELZA": the first player causes it
+    int mUnkA5C;                                 // +0xA5C, frames of state 3, "CRUSH_PARAM"
+    int mUnkA60;                                 // +0xA60, counter
+    float mUnkA64;                               // +0xA64, frames until the broken model disappears
+    unsigned int mFlags;                         // +0xA68, FLAG_ bits
+    atn::SimpleArray<MaterialAlphaRow> mUnkA6C;  // +0xA6C, "MATALPHA"
+    atn::SimpleArray<NodeVisibleRow> mUnkA74;    // +0xA74, "NODEVIS"
+    atn::SimpleArray<MaterialGlowRow> mUnkA7C;   // +0xA7C, "MATGLOW"
+    LightMapBlend mUnkA84;                       // +0xA84, of mUnk28C
+    LightMapBlend mUnkA94;                       // +0xA94, of mUnk65C
+    atn::static_string<32, char> mUnkAA4;        // +0xAA4, "BOUND_CENTER_NODE"
+    unsigned char mUnkAC4[4];                    // +0xAC4, unknown
 };
 
 }  // namespace gmk

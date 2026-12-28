@@ -5,8 +5,8 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Vector3.h"
 
-#include "Unk80081DC8.h"
-#include "Unk8043F5C4.h"
+#include "atn/MathConstant.h"
+#include "HcColliObjectReader.h"
 
 namespace atn {
 
@@ -21,7 +21,7 @@ LoadColliObject::~LoadColliObject() {}
 
 void LoadColliObject::VFunc01() {
     if (mState == 2) {
-        Unk8043F5C4 reader(mBuffer);
+        HcColliObjectReader reader(mBuffer);
         mObjectData = reader.mObjectData;
         fn_80472424(mObjectData->mNodes, lbl_807C7060, Vector3(1.0f, 1.0f, 1.0f));
         SetState(3);

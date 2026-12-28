@@ -3,7 +3,7 @@
 #define GMK_ROOMLIGHT_H
 
 #include "GimmickCommon.h"
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "atn/Vector2.h"
 
 namespace gmk {
@@ -14,8 +14,8 @@ public:
     // sizeof 0x54. Argument of 0x8041FED8, which gives it to every area of the maps. The two null checks in
     // 0x8042000C show that it is an object of its own.
     struct UnkFC {
-        Unk800C16C0 mLight;  // +0x00
-        int mUnk50;          // +0x50, -1
+        atn::CoverageMap mLight;  // +0x00
+        int mUnk50;               // +0x50, -1
     };
 
     RoomLight(atn::Task* parent, int id, int no);  // inlined in SetTask

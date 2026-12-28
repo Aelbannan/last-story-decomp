@@ -8,7 +8,8 @@ namespace atn {
 
 D2A_Manager* D2A_Manager::instance_ = 0;
 
-struct Unk8073CE90 {
+// Icon that stands in a text, by its code. The names of this type and the next are descriptive.
+struct InlineIcon {
     wchar_t mName[8];    // +0x00
     int mLen;            // +0x10
     int mLayoutIdx;      // +0x14
@@ -21,7 +22,7 @@ struct Unk8073CE90 {
     float mScaleY;       // +0x30
 };
 
-struct Unk807C7D48 {
+struct IconUv {
     Vector4 mUv;         // +0x00
     Vector4 mMaskUv;     // +0x10
 };
@@ -39,7 +40,7 @@ static const char* const sUnk8073CE68[10] = {
     "tips_hl.d2a",
 };
 
-static const Unk8073CE90 sUnk8073CE90[96] = {
+static const InlineIcon sInlineIcons[96] = {
     { L"$@", 2, 0, 0, 0, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
     { L"$U", 2, 1, 0, 0, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
     { L"$Bca", 4, 2, 9, 9, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
@@ -138,7 +139,7 @@ static const Unk8073CE90 sUnk8073CE90[96] = {
     { L"$MSt", 4, 8, 0, 0, 1.5f, 0.0f, 0.2f, 1.2f, 1.4f },
 };
 
-static const Unk807C7D48 sUnk807C7D48[17] = {
+static const IconUv sIconUvs[17] = {
     { Vector4(0.0f, 0.0f, 1.0f, 1.0f), Vector4(0.0f, 0.0f, 1.0f, 1.0f) },
     { Vector4(0.0f, 0.5f, 0.25f, 0.75f), Vector4(0.0f, 0.0f, 0.25f, 0.25f) },
     { Vector4(0.25f, 0.5f, 0.5f, 0.75f), Vector4(0.25f, 0.0f, 0.5f, 0.25f) },
@@ -160,12 +161,12 @@ static const Unk807C7D48 sUnk807C7D48[17] = {
 
 // The names are descriptive. fn_801F10E0 works out the table index again for each use, which only
 // happens when the lookup is an inline function.
-static inline const Unk807C7D48& GetIconUv(int iconId) {
-    return sUnk807C7D48[sUnk8073CE90[iconId].mUvIdx];
+static inline const IconUv& GetIconUv(int iconId) {
+    return sIconUvs[sInlineIcons[iconId].mUvIdx];
 }
 
-static inline const Unk807C7D48& GetClassicIconUv(int iconId) {
-    return sUnk807C7D48[sUnk8073CE90[iconId].mClassicUvIdx];
+static inline const IconUv& GetClassicIconUv(int iconId) {
+    return sIconUvs[sInlineIcons[iconId].mClassicUvIdx];
 }
 
 D2A_Manager* D2A_Manager::SetTask(Task* parent) {
@@ -237,18 +238,19 @@ Texture* D2A_Manager::fn_801F1098(int arg0, int arg1) {
 }
 
 void D2A_Manager::fn_801F10E0(int iconId, const D2ARect* rect, float alpha) {
-    int layoutIdx = sUnk8073CE90[iconId].mLayoutIdx;
+    int layoutIdx = sInlineIcons[iconId].mLayoutIdx;
     if (layoutIdx == 8 && Pad::GetInstance()->fn_800A58D0(Pad::PORT_0)) {
         layoutIdx = 9;
     }
     if (0 <= iconId && iconId < 96 && 0 <= layoutIdx && layoutIdx < 10 && mLayouts[layoutIdx] != 0) {
         mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField00, 0);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField04 - rect->mField0C * sUnk8073CE90[iconId].mOffsetY, 1);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField08 * sUnk8073CE90[iconId].mScaleX, 2);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField0C * sUnk8073CE90[iconId].mScaleY, 3);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos(
+            "BasePos", rect->mField04 - rect->mField0C * sInlineIcons[iconId].mOffsetY, 1);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField08 * sInlineIcons[iconId].mScaleX, 2);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField0C * sInlineIcons[iconId].mScaleY, 3);
         mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField10, 4);
         mLayouts[layoutIdx]->GetVars().SetVariableColor("BaseCol", alpha, 0);
-        mLayouts[layoutIdx]->GetVars().SetVariableFloat("BaseRot", sUnk8073CE90[iconId].mRot);
+        mLayouts[layoutIdx]->GetVars().SetVariableFloat("BaseRot", sInlineIcons[iconId].mRot);
         if (!Pad::GetInstance()->fn_800A58D0(Pad::PORT_0)) {
             mLayouts[layoutIdx]->SetVariableUv("iconUv", GetIconUv(iconId).mUv);
             mLayouts[layoutIdx]->SetVariableUv("iconUvMask", GetIconUv(iconId).mMaskUv);
@@ -265,10 +267,10 @@ float D2A_Manager::fn_801F1418(wchar_t c, const wchar_t** text, float size) {
         const wchar_t* s = *text;
         unsigned long len = wcslen(s);
         for (int i = 0; i < 96; i++) {
-            if (sUnk8073CE90[i].mLen - 1 <= (int)len &&
-                wcsncmp(s, &sUnk8073CE90[i].mName[1], sUnk8073CE90[i].mLen - 1) == 0) {
-                *text += sUnk8073CE90[i].mLen - 1;
-                return size * sUnk8073CE90[i].mWidthScale * sUnk8073CE90[i].mScaleX;
+            if (sInlineIcons[i].mLen - 1 <= (int)len &&
+                wcsncmp(s, &sInlineIcons[i].mName[1], sInlineIcons[i].mLen - 1) == 0) {
+                *text += sInlineIcons[i].mLen - 1;
+                return size * sInlineIcons[i].mWidthScale * sInlineIcons[i].mScaleX;
             }
         }
     }
@@ -303,8 +305,8 @@ void D2A_Manager::fn_801F1658(std::vector<TextPart>& out, const std::wstring& te
             pos++;
             unsigned long rem = wcslen(&text[pos]);
             for (int i = 0; i < 96; i++) {
-                if (sUnk8073CE90[i].mLen - 1 <= (int)rem &&
-                    wcsncmp(text.c_str() + pos, &sUnk8073CE90[i].mName[1], sUnk8073CE90[i].mLen - 1) == 0) {
+                if (sInlineIcons[i].mLen - 1 <= (int)rem &&
+                    wcsncmp(text.c_str() + pos, &sInlineIcons[i].mName[1], sInlineIcons[i].mLen - 1) == 0) {
                     if (pos - 1 - start != 0) {
                         part.mText = text.substr(start, pos - 1 - start);
                         part.mIconId = -1;
@@ -313,7 +315,7 @@ void D2A_Manager::fn_801F1658(std::vector<TextPart>& out, const std::wstring& te
                     part.mText.clear();
                     part.mIconId = i;
                     out.push_back(part);
-                    pos += sUnk8073CE90[i].mLen - 1;
+                    pos += sInlineIcons[i].mLen - 1;
                     start = pos;
                     break;
                 }
@@ -331,7 +333,7 @@ void D2A_Manager::fn_801F1658(std::vector<TextPart>& out, const std::wstring& te
 }
 
 float D2A_Manager::fn_801F1E7C(int iconId, float size) {
-    return size * (sUnk8073CE90[iconId].mWidthScale * sUnk8073CE90[iconId].mScaleX);
+    return size * (sInlineIcons[iconId].mWidthScale * sInlineIcons[iconId].mScaleX);
 }
 
 }  // namespace atn

@@ -11,8 +11,6 @@
 
 struct ParamCommon;
 
-int fn_80117214(int index);  // index in Inventory::UnkD380 for a place of the palette
-
 namespace atn {
 class D2A_Task;
 template <int VAR_MAX, int TEXT_MAX>

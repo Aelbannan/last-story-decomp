@@ -3,7 +3,7 @@
 #define EVENT_PATH_H
 
 #include "Event/CommonData.h"
-#include "Unk8032AF90.h"
+#include "atn/NaturalCubicCurve.h"
 #include "atn/Vector3.h"
 #include "std/vector.h"
 
@@ -47,10 +47,10 @@ public:
 
     void SetUnk1C(const char* text) { mUnk1C = text; }  // inlined at 0x8057B03C
 
-    int mUnk18;                  // +0x18: starts as 1, then a number of the chunk PATH
-    String mUnk1C;               // +0x1C: string of the chunk PANA
-    std::vector<Point> mPoints;  // +0x28
-    Unk8032AF90 mCurve;          // +0x34: made from the points (0x80548760)
+    int mUnk18;                     // +0x18: starts as 1, then a number of the chunk PATH
+    String mUnk1C;                  // +0x1C: string of the chunk PANA
+    std::vector<Point> mPoints;     // +0x28
+    atn::NaturalCubicCurve mCurve;  // +0x34: made from the points (0x80548760)
 };
 }  // namespace Event
 

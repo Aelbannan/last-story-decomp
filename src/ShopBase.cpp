@@ -13,7 +13,7 @@
 #include "Inventory.h"
 #include "MarketTask.h"
 #include "MenuCommonTask.h"
-#include "Unk80116EB8.h"
+#include "CampCommon.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"

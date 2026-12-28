@@ -19,12 +19,13 @@ namespace gmk {
 
 namespace {
 
-struct Unk80753960 {
+// The locators of one board. The name is descriptive.
+struct BladeNames {
     int mCount;
     char mNames[5][64];
 };
 
-static const Unk80753960 sUnk80753960[4] = {
+static const BladeNames sBladeNames[4] = {
     {2, {"dg040_blade01_0004", "dg040_blade01_0011"}},
     {3, {"dg040_blade01_0002", "dg040_blade01_0008", "dg040_blade01_0013"}},
     {4, {"dg040_blade01_0003", "dg040_blade01_0005", "dg040_blade01_0006", "dg040_blade01_0012"}},
@@ -52,7 +53,7 @@ PassBoard::~PassBoard() {}
 bool PassBoard::Query() {
     if (CheckCommonState() == 0) {
         if (GameTask::instance_ != 0) {
-            const Unk80753960& entry = sUnk80753960[mNo - 1];
+            const BladeNames& entry = sBladeNames[mNo - 1];
             MapTask* map = GameTask::instance_->GetCurrentMap();
             if (map != 0) {
                 for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {

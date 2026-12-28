@@ -42,31 +42,31 @@ public:
     }
     bool TestAttribute(ModelBase::ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
 
-    int mMode;                              // +0x00: -1, or depends on the layer
-    int mAttributes;                        // +0x04: ModelBase::ATTRIBUTE_FLAG
-    const LH_Model* mModel;                 // +0x08
-    const ModelChunk* mChunk;               // +0x0C: content of mModel
-    const Matrix3x4* mMtx;                  // +0x10
-    const Matrix3x4* mDrawMtx;              // +0x14: matrices of the meshes
-    const Matrix3x4* mNodeMtx;              // +0x18
-    const Color* mColor;                    // +0x1C
-    const ModelMaterialSet* mMaterialSet;   // +0x20
-    const SimpleArray<int>* mMaterialNo;    // +0x24: number in mMaterialSet for each material of the file
-    int mUnk28;                             // +0x28: set for small models (0x8009E1E4)
-    float mMaxScale;                        // +0x2C: largest scale of mMtx
-    Sphere mSphere;                         // +0x30: bounding sphere
-    const int* mRemap;                      // +0x40: number of the nodes in LOD 0
-    const bool* mNodeVisible;               // +0x44
-    int mUnk48;                             // +0x48: draws only the nodes whose names begin with "op_"
-    const bool* mMaterialVisible;           // +0x4C
-    const short* mUnk50;                    // +0x50: numbers of the nodes that have meshes
-    unsigned int mUnk54;                    // +0x54: number of elements of mUnk50
-    int mIsUnk1C4;                          // +0x58
-    Unk800C16C0* mUnk5C;                    // +0x5C: texture of a light that replaces the one of the scene
-    NearLights mLights;                     // +0x60
-    Scene* mScene;                          // +0x84
-    SwapParamPack mSwapParamPack;  // +0x88
-    const ModelProjection* mProjection;     // +0x98
+    int mMode;                             // +0x00: -1, or depends on the layer
+    int mAttributes;                       // +0x04: ModelBase::ATTRIBUTE_FLAG
+    const LH_Model* mModel;                // +0x08
+    const ModelChunk* mChunk;              // +0x0C: content of mModel
+    const Matrix3x4* mMtx;                 // +0x10
+    const Matrix3x4* mDrawMtx;             // +0x14: matrices of the meshes
+    const Matrix3x4* mNodeMtx;             // +0x18
+    const Color* mColor;                   // +0x1C
+    const ModelMaterialSet* mMaterialSet;  // +0x20
+    const SimpleArray<int>* mMaterialNo;   // +0x24: number in mMaterialSet for each material of the file
+    int mUnk28;                            // +0x28: set for small models (0x8009E1E4)
+    float mMaxScale;                       // +0x2C: largest scale of mMtx
+    Sphere mSphere;                        // +0x30: bounding sphere
+    const int* mRemap;                     // +0x40: number of the nodes in LOD 0
+    const bool* mNodeVisible;              // +0x44
+    int mUnk48;                            // +0x48: draws only the nodes whose names begin with "op_"
+    const bool* mMaterialVisible;          // +0x4C
+    const short* mUnk50;                   // +0x50: numbers of the nodes that have meshes
+    unsigned int mUnk54;                   // +0x54: number of elements of mUnk50
+    int mIsUnk1C4;                         // +0x58
+    CoverageMap* mUnk5C;                   // +0x5C: texture of a light that replaces the one of the scene
+    NearLights mLights;                    // +0x60
+    Scene* mScene;                         // +0x84
+    SwapParamPack mSwapParamPack;          // +0x88
+    const ModelProjection* mProjection;    // +0x98
 };
 
 // 0x8009BF3C: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.

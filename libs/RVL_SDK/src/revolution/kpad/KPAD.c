@@ -2143,13 +2143,27 @@ static void calc_wbc_zero_point(KPADUnifiedWpadStatus* uwp) {
     }
 }
 
-// Removed by the linker. Reconstructed from its constants 0.005 and 0.01 (0x80888920), which stand before those of
-// KPADiSamplingCallback: they are the scales that function uses for a pad without calibration, first the
-// Nunchuk and then the Remote; the name and body are not proven.
-void reset_acc_scale(KPADInternal* kp) {
-    kp->fs_acc_scale_x = kp->fs_acc_scale_y = kp->fs_acc_scale_z = 0.005f;
-    kp->acc_scale_x = kp->acc_scale_y = kp->acc_scale_z = 0.01f;
-    kp->acc_scale_req = 1;
+// Removed by the linker. Its constants 0.005 and 0.01 stand in front of those of KPADiSamplingCallback, which uses them
+// the other way round; 0.02 and 0.04 went with it. The function is that of the published source of this library
+// (github.com/robojumper/sdk_2009-12-11).
+void KPADGetMplsZeroDriftMode(s32 chan, KPADMplsZeroDriftMode* mode) {
+    f32 param1;
+    s32 param2;
+    f32 param3;
+
+    if (mode == NULL) {
+        return;
+    }
+
+    KMPLSGetZeroDriftParam(chan, &param1, &param2, &param3);
+
+    if (param1 == 0.005f && param3 == 0.01f) {
+        *mode = KPAD_MPLS_ZERO_DRIFT_TIGHT;
+    } else if (param1 == 0.02f && param3 == 0.04f) {
+        *mode = KPAD_MPLS_ZERO_DRIFT_LOOSE;
+    } else {
+        *mode = KPAD_MPLS_ZERO_DRIFT_STANDARD;
+    }
 }
 
 void KPADiSamplingCallback(s32 chan) {

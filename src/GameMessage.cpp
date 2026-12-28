@@ -15,14 +15,14 @@
 
 enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
 
-// Texts that are replaced by another one while a flag is set.
-struct Unk8074FC40 {
+// Texts that are replaced by another one while a flag is set. The name is descriptive.
+struct MessageReplacement {
     int mId;       // +0x00
     int mOtherId;  // +0x04
     int mFlag;     // +0x08, global flag
 };
 
-static const Unk8074FC40 sUnk8074FC40[] = {
+static const MessageReplacement sMessageReplacements[] = {
     {15120, 15123, 200}, {15121, 15124, 201}, {15122, 15125, 202},
     {15110, 15113, 200}, {15111, 15114, 201}, {15112, 15115, 202},
 };
@@ -104,8 +104,8 @@ void GameMessageList::Destroy() {
 
 const GameMessage* GameMessageList::GetMessage(int id) const {
     if (GameTask::instance_ != 0) {
-        for (unsigned int i = 0; i < sizeof(sUnk8074FC40) / sizeof(sUnk8074FC40[0]); i++) {
-            const Unk8074FC40& entry = sUnk8074FC40[i];
+        for (unsigned int i = 0; i < sizeof(sMessageReplacements) / sizeof(sMessageReplacements[0]); i++) {
+            const MessageReplacement& entry = sMessageReplacements[i];
             if (entry.mId == id && GameTask::instance_->GetGlobalFlag(entry.mFlag) == 1) {
                 id = entry.mOtherId;
                 break;

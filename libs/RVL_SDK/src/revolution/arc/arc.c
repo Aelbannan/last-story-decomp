@@ -50,8 +50,6 @@ typedef struct ARCHeader {
     char UNK_0x10[0x10];
 } ARCHeader;
 
-static char s_arcFileName[] = "arc.c";
-
 static inline u32 myStrncpy(char* dst, char* src, u32 maxlen) {
     u32 i;
     for (i = maxlen; i != 0 && src[0] != '\0'; --i) {
@@ -99,7 +97,7 @@ BOOL ARCInitHandle(void* bin, ARCHandle* handle) {
 
     // clang-format off
 #line 74
-    if (header->magic != ARC_FILE_MAGIC) OSPanic(s_arcFileName, __LINE__, "ARCInitHandle: bad archive format");
+    if (header->magic != ARC_FILE_MAGIC) OSPanic("arc.c", __LINE__, "ARCInitHandle: bad archive format");
     // clang-format on
 
     handle->archiveStartAddr = header;

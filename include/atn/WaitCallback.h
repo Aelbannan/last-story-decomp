@@ -6,8 +6,8 @@
 
 namespace atn {
 
-// Functions that are called while the game waits, one object at 0x8087EE94. The names are unknown. sizeof 0xC
-class Unk8087EE94 {
+// Functions that are called while the game waits, one object at 0x8087EE94. The name is descriptive. sizeof 0xC
+class WaitCallback {
 public:
     // Inlined in 0x8047A4C8, with two empty strings of its own at 0x8087E078.
     static void Create();
@@ -26,13 +26,13 @@ private:
 
 } // namespace atn
 
-extern atn::Unk8087EE94* lbl_8087EE94;
+extern atn::WaitCallback* lbl_8087EE94;
 
 namespace atn {
 
-inline void Unk8087EE94::Create() {
+inline void WaitCallback::Create() {
     if (lbl_8087EE94 == 0) {
-        lbl_8087EE94 = new (MEMORY_TAG_1, "", "", 0) Unk8087EE94;
+        lbl_8087EE94 = new (MEMORY_TAG_1, "", "", 0) WaitCallback;
     }
 }
 

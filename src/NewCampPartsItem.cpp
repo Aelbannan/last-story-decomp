@@ -13,7 +13,7 @@
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "NewCampTask.h"
-#include "Unk80116EB8.h"
+#include "CampCommon.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/D3Anime.h"

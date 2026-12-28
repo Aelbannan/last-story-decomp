@@ -5,6 +5,22 @@
 extern "C" {
 #endif
 
+#define OS_SETTING_CALENDAR 1u
+#define OS_SETTING_DISPLAY 2u
+#define OS_SETTING_SOUND 3u
+#define OS_SETTING_PARENTAL 4u
+#define OS_SETTING_INTERNET 5u
+#define OS_SETTING_WC24 6u
+#define OS_SETTING_UPDATE 7u
+
+#define OS_SYSLAUNCH_URL_CALENDAR "Calendar/Calendar_index.html"
+#define OS_SYSLAUNCH_URL_DISPLAY "Display/Display_index.html"
+#define OS_SYSLAUNCH_URL_SOUND "Sound/Sound_index.html"
+#define OS_SYSLAUNCH_URL_PARENTAL "Parental_Control/Parental_Control_index.html"
+#define OS_SYSLAUNCH_URL_INTERNET "Internet/Internet_index.html"
+#define OS_SYSLAUNCH_URL_WC24 "WiiConnect24/Wiiconnect24_index.html"
+#define OS_SYSLAUNCH_URL_UPDATE "Update/Update_index.html"
+
 typedef BOOL (*OSShutdownFunction)(BOOL final, u32 event);
 
 typedef enum {
@@ -36,10 +52,10 @@ void OSShutdownSystem(void);
 void OSRestart(u32 resetCode);
 void __OSReturnToMenu(u8 menuMode);
 void OSReturnToMenu(void);
-// name-guess: names from their panic strings; signatures/lines guessed (dead-stripped, no retail symbols)
 void OSReturnToDataManager(void);
-void OSReturnToSetting(u32 setting);
-void OSSetBootDol(void);
+void __OSReturnToMenul(u32 launchCode, const char* arg0, ...);
+void OSReturnToSetting(u8 setting);
+u32 OSSetBootDol(u32 dolOffset);
 void __OSReturnToMenuForError(void);
 void __OSHotResetForError(void);
 u32 OSGetResetCode(void);

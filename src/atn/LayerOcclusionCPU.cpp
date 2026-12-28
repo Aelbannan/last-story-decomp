@@ -12,7 +12,7 @@
 #include "atn/ModelChunk.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 
 #include <algorithm>
 #include <math.h>

@@ -1,6 +1,6 @@
 #include "atn/LH_ColliTree.h"
 
-#include "Unk8043FA08.h"
+#include "HcColliOctTreeReader.h"
 #include "atn/LoadColliTree.h"
 #include "atn/Loader.h"
 
@@ -10,7 +10,7 @@ LoadColliTree::~LoadColliTree() {}
 
 void LoadColliTree::VFunc01() {
     if (mState == 2) {
-        Unk8043FA08 file(mBuffer);
+        HcColliOctTreeReader file(mBuffer);
         mTreeData = file.mTreeData;
         SetState(3);
     }

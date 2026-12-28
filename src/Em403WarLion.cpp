@@ -1370,7 +1370,7 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* nextId) {
     return result;
 }
 
-bool Em403WarLion::fn_8032A9F4(Unk8032AF90* path, int id, int* lastId) {
+bool Em403WarLion::fn_8032A9F4(atn::NaturalCubicCurve* path, int id, int* lastId) {
     int last = 0;
     int middle = 0;
     atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;

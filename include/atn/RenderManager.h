@@ -19,10 +19,9 @@
 
 #include <boost/function.hpp>
 
-class Unk800C16C0;
-
 namespace atn {
 
+class CoverageMap;
 class IRender;
 class IRenderLayer;
 class Light;
@@ -57,7 +56,7 @@ public:
 struct RenderElement {
     RenderElement(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
                   Scene* scene = 0, const VertexDescriptor* descriptor = 0,
-                  const VertexArray* arrays = 0, Unk800C16C0* light = 0,
+                  const VertexArray* arrays = 0, CoverageMap* light = 0,
                   Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const ModelProjection* projection = 0,
                   SwapParamPack swapParamPack = SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
@@ -75,11 +74,11 @@ struct RenderElement {
     const Matrix3x4* mMatrices;           // +0x14: ModelDraw::mDrawMtx
     const VertexDescriptor* mDescriptor;  // +0x18
     const VertexArray* mArrays; // +0x1C
-    Unk800C16C0* mLight;        // +0x20: texture of a light, for the flag 4
-    Color mColor;               // +0x24
+    CoverageMap* mLight;                 // +0x20: texture of a light, for the flag 4
+    Color mColor;                        // +0x24
     const ModelProjection* mProjection;  // +0x34: for the flag 0x20
-    const char* mName;          // +0x38
-    SwapParamPack mSwapParamPack;  // +0x3C
+    const char* mName;                   // +0x38
+    SwapParamPack mSwapParamPack;        // +0x3C
 };
 
 // Entry of the list that is sorted instead of the elements. The name is descriptive.
@@ -152,7 +151,7 @@ public:
 
     void fn_800C06B0(const RenderConfig::Fog& fog);  // 0x800C06B0: sets the fog unless it is set already
     void fn_800C08B0();                              // 0x800C08B0: turns it off
-    // 0x800C0900: texture matrix for one kind of coordinates (atn/Unk800D5C84.h); the last three belong to kind 4.
+    // 0x800C0900: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
     Matrix3x4 fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const;
 
     int fn_800C0A50(const AABB& box) const;           // 0x800C0A50: 0 if the box is hidden by an occluder

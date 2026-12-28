@@ -33,7 +33,7 @@
 #include "HomingBullet.h"
 #include "Inventory.h"
 #include "LogMessageTask.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "MP/Chara.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/D2AMpMenu.h"
@@ -74,7 +74,7 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
-#include "atn/Unk8087EEA8.h"
+#include "atn/CubePad.h"
 #include "atn/WiiPad.h"
 #include "boost/array.h"
 #include "db/EquipParam.h"
@@ -441,9 +441,9 @@ bool fn_804D00DC(unsigned short key) {
     return false;
 }
 
-int fn_804D0140(int button) {
-    if (lbl_8087EEA8 != 0) {
-        return lbl_8087EEA8->fn_8005C220(0, button);
+int fn_804D0140(atn::CubePad::Key key) {
+    if (atn::CubePad::instance_ != 0) {
+        return atn::CubePad::instance_->On(atn::CubePad::PORT_0, key);
     }
     return 0;
 }
@@ -1059,7 +1059,7 @@ void Manager2::LoopExecute() {
         mUnk2B50.VFunc01(lbl_80887594);
         mCallbacks.mUnk00 = 0;
         // Both buttons of the controller or Z of the keyboard: without the friends.
-        if ((fn_804D0140(6) && fn_804D0140(5)) || fn_804D00DC('Z')) {
+        if ((fn_804D0140(atn::CubePad::KEY_6) && fn_804D0140(atn::CubePad::KEY_5)) || fn_804D00DC('Z')) {
             mCallbacks.mUnk00 = 1;
         }
         if (mUnk9760 != 0) {

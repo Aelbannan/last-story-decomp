@@ -8,6 +8,9 @@
 #include <revolution/BTE/gki/common/gki.h>
 #include <string.h>
 
+#include <revolution/BTE/stack/include/btm_api.h>
+#include <revolution/BTE/stack/include/btu.h>
+#include <revolution/BTE/stack/include/hcidefs.h>
 #include <revolution/BTE/stack/include/l2c_api.h>
 #include <revolution/BTE/stack/include/l2cdefs.h>
 #include <revolution/BTE/include/bt_trace.h>
@@ -37,11 +40,18 @@ struct t_l2c_linkcb {
     BOOLEAN       in_use;                     /* 0x00 */
     UINT8         pad01[3];                   /* 0x01 */
     tL2C_LINK_STATE link_state;               /* 0x04 */
-    UINT8         pad08[0x41 - 0x08];         /* 0x08..0x40 */
+    UINT8         pad08[0x10 - 0x08];         /* 0x08..0x0F */
+    TIMER_LIST_ENT timer_entry;               /* 0x10 */
+    UINT16        handle;                     /* 0x28 */
+    UINT8         pad2A[0x41 - 0x2A];         /* 0x2A..0x40 */
     BOOLEAN       cong_sent;                  /* 0x41 */
-    UINT8         pad42[0x58 - 0x42];         /* 0x42..0x57 */
+    UINT8         pad42[0x44 - 0x42];         /* 0x42..0x43 */
+    BUFFER_Q      link_xmit_data_q;           /* 0x44 */
+    UINT8         pad50[0x54 - 0x50];         /* 0x50..0x53 */
+    tL2CA_ECHO_RSP_CB *p_echo_rsp_cb;         /* 0x54 */
     UINT16        idle_timeout;               /* 0x58 */
-    UINT8         pad5A[0x5C - 0x5A];         /* 0x5A..0x5B */
+    UINT8         acl_priority;               /* 0x5A */
+    UINT8         pad5B;                      /* 0x5B */
 };
 
 /* Retail tL2CAP_APPL_INFO holds 10 callback pointers (0x28 bytes); the
@@ -71,7 +81,8 @@ typedef struct t_l2c_ccb {
     UINT8     remote_id;                     /* 0x36 */
     UINT8     pad37[0x3A - 0x37];            /* 0x37..0x39 */
     UINT16    out_mtu;                       /* 0x3A */
-    UINT8     pad3C[0x7C - 0x3C];            /* 0x3C..0x7B */
+    UINT8     pad3C[0x70 - 0x3C];            /* 0x3C..0x6F */
+    BUFFER_Q  xmit_hold_q;                   /* 0x70 */
 } tL2C_CCB;
 
 /* Connection confirmation info passed to the channel state machine. */
@@ -111,11 +122,17 @@ extern tL2C_LCB *l2cu_find_lcb_by_bd_addr (BD_ADDR p_bd_addr);
 extern tL2C_LCB *l2cu_allocate_lcb (BD_ADDR p_bd_addr);
 extern tL2C_CCB *l2cu_allocate_ccb (tL2C_LCB *p_lcb);
 extern BOOLEAN   l2cu_create_conn (tL2C_LCB *p_lcb);
+extern void      l2cu_send_peer_echo_req (tL2C_LCB *p_lcb, UINT8 *p_data, UINT16 data_len);
+extern void      l2c_link_adjust_allocation (void);
+extern void      btu_start_timer (TIMER_LIST_ENT *p_tle, UINT16 type, UINT32 timeout);
 extern BOOLEAN   BTM_IsDeviceUp (void);
 extern void      l2c_csm_execute (tL2C_CCB *p_ccb, UINT16 event, void *p_data);
 
 /* All-zero BD address (small-data const in the retail image). */
 extern const unsigned char BT_BD_ANY[BD_ADDR_LEN];
+
+/* Seconds to wait for the answer to an echo request. */
+#define L2CAP_ECHO_RSP_TOUT         30
 
 /* Events fed to the channel state machine. */
 #define L2CEVT_L2CA_CONNECT_REQ     20
@@ -425,15 +442,64 @@ UINT8 L2CA_DataWrite (UINT16 cid, BT_HDR *p_data)
     return (L2CAP_DW_SUCCESS);
 }
 
-// L2CA_Ping is not present in Xenoblade retail .text; these named arrays
-// reproduce its trace strings in the retail .data (between L2CA_DataWrite and
-// L2CA_SetIdleTimeout).
-char s_l2ca_ping_bda[0x30] =
-    "L2CA_Ping()  BDA: %02x-%02x-%02x-%02x-%02x-%02x";
-char s_l2ca_ping_no_lcb[0x1d] = "L2CAP - no LCB for L2CA_ping";
-char s_l2ca_ping_reject2[0x22] = "L2CAP - rejected second L2CA_ping";
-char s_l2ca_ping_reject_link[0x30] =
-    "L2CAP - L2CA_ping rejected - link disconnecting";
+/* Removed by the linker. Its messages are in .data between those of L2CA_DataWrite and
+ * L2CA_SetIdleTimeout; the function is that of the published source of this library (Android
+ * bluedroid, stack/l2cap/l2c_api.c). */
+BOOLEAN L2CA_Ping (BD_ADDR p_bd_addr, tL2CA_ECHO_RSP_CB *p_callback)
+{
+    tL2C_LCB *p_lcb;
+
+    L2CAP_TRACE_API6 ("L2CA_Ping()  BDA: %02x-%02x-%02x-%02x-%02x-%02x",
+                      p_bd_addr[0], p_bd_addr[1], p_bd_addr[2], p_bd_addr[3],
+                      p_bd_addr[4], p_bd_addr[5]);
+
+    /* Fail if we have not established communications with the controller */
+    if (!BTM_IsDeviceUp ())
+        return (FALSE);
+
+    /* First, see if we already have a link to the remote */
+    if ((p_lcb = l2cu_find_lcb_by_bd_addr (p_bd_addr)) == NULL)
+    {
+        /* No link. Get an LCB and start link establishment */
+        if ((p_lcb = l2cu_allocate_lcb (p_bd_addr)) == NULL)
+        {
+            L2CAP_TRACE_WARNING0 ("L2CAP - no LCB for L2CA_ping");
+            return (FALSE);
+        }
+
+        if (l2cu_create_conn (p_lcb) == FALSE)
+            return (FALSE);
+
+        p_lcb->p_echo_rsp_cb = p_callback;
+
+        return (TRUE);
+    }
+
+    /* We only allow 1 ping outstanding at a time */
+    if (p_lcb->p_echo_rsp_cb != NULL)
+    {
+        L2CAP_TRACE_WARNING0 ("L2CAP - rejected second L2CA_ping");
+        return (FALSE);
+    }
+
+    /* If link is disconnecting, tell user to retry later */
+    if (p_lcb->link_state == LST_DISCONNECTING)
+    {
+        L2CAP_TRACE_WARNING0 ("L2CAP - L2CA_ping rejected - link disconnecting");
+        return (FALSE);
+    }
+
+    /* Save address of callback */
+    p_lcb->p_echo_rsp_cb = p_callback;
+
+    if (p_lcb->link_state == LST_CONNECTED)
+    {
+        l2cu_send_peer_echo_req (p_lcb, NULL, 0);
+        btu_start_timer (&p_lcb->timer_entry, BTU_TTYPE_L2CAP_LINK, L2CAP_ECHO_RSP_TOUT);
+    }
+
+    return (TRUE);
+}
 
 BOOLEAN L2CA_SetIdleTimeout (UINT16 cid, UINT16 timeout, BOOLEAN is_global)
 {
@@ -513,21 +579,131 @@ UINT8 L2CA_SetTraceLevel (UINT8 trace_level)
     return (l2cb.l2cap_trace_level);
 }
 
+/* The next four functions were removed by the linker. Their messages are the last ones in .data.
+ * L2CA_SetAclPriority follows the published sources of this library (Android bluedroid; in this
+ * older version it sends the command itself), L2CA_Flush and L2CA_GetNumQueuedBufs follow
+ * github.com/SMGCommunity/Garigari. */
+BOOLEAN L2CA_SetAclPriority (BD_ADDR bd_addr, UINT8 priority)
+{
+    tBTM_VERSION_INFO vers;
+    tL2C_LCB *p_lcb;
+    UINT8 *pp;
+    UINT8 command[HCI_BRCM_ACL_PRIORITY_PARAM_SIZE];
+    UINT8 vs_param;
+
+    if (BTM_ReadLocalVersion (&vers) == BTM_SUCCESS && vers.manufacturer == LMP_COMPID_BROADCOM)
+    {
+        L2CAP_TRACE_API6 ("L2CA_SetAclPriority()  bdaddr: %02x%02x%02x%02x%02x%02x",
+                          bd_addr[0], bd_addr[1], bd_addr[2], bd_addr[3],
+                          bd_addr[4], bd_addr[5]);
+
+        if ((p_lcb = l2cu_find_lcb_by_bd_addr (bd_addr)) == NULL)
+        {
+            L2CAP_TRACE_WARNING0 ("L2CAP - no LCB for L2CA_SetAclPriority");
+            return (FALSE);
+        }
+
+        if (priority == L2CAP_PRIORITY_HIGH)
+            vs_param = HCI_BRCM_ACL_PRIORITY_HIGH;
+        else
+            vs_param = HCI_BRCM_ACL_PRIORITY_LOW;
+
+        pp = command;
+        UINT16_TO_STREAM (pp, p_lcb->handle);
+        UINT8_TO_STREAM (pp, vs_param);
+
+        BTM_VendorSpecificCommand (HCI_BRCM_SET_ACL_PRIORITY, HCI_BRCM_ACL_PRIORITY_PARAM_SIZE,
+                                   command, NULL);
+
+        /* Adjust lmp buffer allocation for this channel if priority changed */
+        p_lcb->acl_priority = priority;
+        l2c_link_adjust_allocation ();
+    }
+
+    return (TRUE);
+}
+
+/* Only its message is known. L2CA_RegisterCompression is empty in the game, so compression is
+ * switched off in this build of the library. */
+void L2CA_SetCompression (UINT16 local_cid, UINT8 direction, UINT8 pe_type, UINT8 mem_level,
+                          UINT8 wbits, BOOLEAN enable)
+{
+    L2CAP_TRACE_API6 ("L2CA_SetCompression() local cid %d, direction %d, pe_type %d, mem_level %d, wbits %d, enable %d",
+                      local_cid, direction, pe_type, mem_level, wbits, enable);
+}
+
 void L2CA_RegisterCompression (void)
 {
 }
 
-// L2CA_SetAclPriority/L2CA_SetCompression/L2CA_Flush/L2CA_GetNumQueuedBufs
-// are not present in Xenoblade retail .text; these named arrays reproduce
-// their trace strings in the retail .data tail.
-char s_l2ca_acl_prio[0x38] =
-    "L2CA_SetAclPriority()  bdaddr: %02x%02x%02x%02x%02x%02x";
-char s_l2ca_acl_prio_no_lcb[0x27] = "L2CAP - no LCB for L2CA_SetAclPriority";
-char s_l2ca_set_comp[0x60] =
-    "L2CA_SetCompression() local cid %d, direction %d, pe_type %d, mem_level %d, wbits %d, enable %d";
-char s_l2ca_flush_no_ccb[0x27] = "L2CAP - no CCB for L2CA_Flush, CID: %d";
-char s_l2ca_flush[0x2d] = "L2CA_Flush()  CID: 0x%04x flushed %d buffers";
-char s_l2ca_qbuf_abnormal[0x3d] =
-    "L2CA_GetNumQueuedBufs()  CID: 0x%04x  abmormally returning 0";
-char s_l2ca_qbuf[0x33] =
-    "L2CA_GetNumQueuedBufs()  CID: 0x%04x  returning %d";
+BOOLEAN L2CA_Flush (UINT16 cid)
+{
+    tL2C_CCB *p_ccb;
+    tL2C_LCB *p_lcb;
+    BT_HDR *p_buf;
+    int num_flushed = 0;
+    int num_bufs;
+    int xx;
+
+    if ((p_ccb = l2cu_find_ccb_by_cid (NULL, cid)) == NULL)
+    {
+        L2CAP_TRACE_WARNING1 ("L2CAP - no CCB for L2CA_Flush, CID: %d", cid);
+        return (FALSE);
+    }
+
+    p_lcb = p_ccb->p_lcb;
+
+    /* First the buffers that wait in the channel */
+    while ((p_buf = (BT_HDR *)GKI_dequeue (&p_ccb->xmit_hold_q)) != NULL)
+    {
+        num_flushed++;
+        GKI_freebuf (p_buf);
+    }
+
+    /* Then those in the link. Do not flush other CIDs or partial segments */
+    num_bufs = p_lcb->link_xmit_data_q.count;
+
+    for (xx = 0; xx < num_bufs; xx++)
+    {
+        p_buf = (BT_HDR *)GKI_dequeue (&p_lcb->link_xmit_data_q);
+
+        if (p_buf->layer_specific != 0 || p_buf->event != cid)
+        {
+            GKI_enqueue (&p_lcb->link_xmit_data_q, p_buf);
+        }
+        else
+        {
+            GKI_freebuf (p_buf);
+            num_flushed++;
+        }
+    }
+
+    L2CAP_TRACE_WARNING2 ("L2CA_Flush()  CID: 0x%04x flushed %d buffers", cid, num_flushed);
+
+    return (TRUE);
+}
+
+UINT16 L2CA_GetNumQueuedBufs (UINT16 lcid)
+{
+    tL2C_CCB *p_ccb = l2cu_find_ccb_by_cid (NULL, lcid);
+    tL2C_LCB *p_lcb;
+    BT_HDR *p_buf;
+    UINT16 num_bufs = 0;
+
+    if (!p_ccb || ((p_lcb = p_ccb->p_lcb) == NULL))
+    {
+        L2CAP_TRACE_API1 ("L2CA_GetNumQueuedBufs()  CID: 0x%04x  abmormally returning 0", lcid);
+        return (0);
+    }
+
+    for (p_buf = (BT_HDR *)p_lcb->link_xmit_data_q.p_first; p_buf != NULL;
+         p_buf = (BT_HDR *)GKI_getnext (p_buf))
+    {
+        if (p_buf->event == lcid)
+            num_bufs++;
+    }
+
+    L2CAP_TRACE_API2 ("L2CA_GetNumQueuedBufs()  CID: 0x%04x  returning %d", lcid, num_bufs);
+
+    return (num_bufs);
+}

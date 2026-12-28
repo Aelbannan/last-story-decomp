@@ -9,7 +9,7 @@
 #include "HomingBullet.h"
 #include "MP/Manager2.h"
 #include "SetConfig.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"

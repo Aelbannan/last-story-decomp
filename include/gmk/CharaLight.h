@@ -3,7 +3,7 @@
 #define GMK_CHARALIGHT_H
 
 #include "GimmickCommon.h"
-#include "Unk800C16C0.h"
+#include "atn/CoverageMap.h"
 #include "atn/Vector2.h"
 #include "gs/GimmickPoint.h"
 
@@ -39,7 +39,7 @@ public:
 
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
-    Unk800C16C0 mLight;              // +0xF8
+    atn::CoverageMap mLight;         // +0xF8
     CharaTask* mUnk148;              // +0x148
     int mUnk14C;                     // +0x14C
     float mUnk150;                   // +0x150

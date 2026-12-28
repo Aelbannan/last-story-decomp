@@ -20,7 +20,7 @@
 #include "Event/PoseData.h"
 #include "Event/StringData.h"
 #include "GameMessage.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/SimpleArray.h"
 #include "atn/SoundHandle.h"

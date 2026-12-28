@@ -247,14 +247,6 @@ BOOLEAN SDP_DeleteRecord(UINT32 handle) {
     return FALSE;
 }
 
-// .data log strings in retail pool order (0x98): MWCC pools function-scope
-// literals in reverse definition order, so file-scope tables pin the layout.
-// Unsized string arrays give retail st_size (strlen+1); MWCC still pads the
-// pooled bytes to 4-byte boundaries. Call sites reference these arrays.
-static char s_sdpAddAttrLog[] = "SDP_AddAttribute: attr_len:%d too long. truncate to (%d)";
-static char s_sdpAddUuidLog[] = "SDP_AddUuidSequence - too long, add %d uuids of %d";
-static char lbl_807B8310[] = "Deleting attr_id 0x%04x for handle 0x%x";
-
 BOOLEAN SDP_AddAttribute(UINT32 handle, UINT16 attr_id, UINT8 attr_type,
                          UINT32 attr_len, UINT8 *p_val) {
     UINT16 xx, yy, zz;
@@ -299,7 +291,7 @@ BOOLEAN SDP_AddAttribute(UINT32 handle, UINT16 attr_id, UINT8 attr_type,
             if (p_rec->attr_data_end + attr_len >= SDP_MAX_PAD_LEN) {
                 if (sdp_cb.trace_level >= 2) {
                     LogMsg_2(0xA0001,
-                             s_sdpAddAttrLog,
+                             "SDP_AddAttribute: attr_len:%d too long. truncate to (%d)",
                              attr_len, SDP_MAX_PAD_LEN - p_rec->attr_data_end);
                 }
                 attr_len = SDP_MAX_PAD_LEN - p_rec->attr_data_end;
@@ -338,7 +330,7 @@ BOOLEAN SDP_AddUuidSequence(UINT32 handle, UINT16 attr_id, UINT16 num_uuids, UIN
 
         if ((p - buff) > max_len) {
             if (sdp_cb.trace_level >= 2) {
-                LogMsg_2(0xa0001, s_sdpAddUuidLog, xx, num_uuids);
+                LogMsg_2(0xa0001, "SDP_AddUuidSequence - too long, add %d uuids of %d", xx, num_uuids);
             }
             break;
         }
@@ -379,7 +371,7 @@ BOOLEAN SDP_DeleteAttribute(UINT32 handle, UINT16 attr_id)
 
             if (sdp_cb.trace_level >= 3)
             {
-                LogMsg_2(0xA0002, lbl_807B8310, attr_id, handle);
+                LogMsg_2(0xA0002, "Deleting attr_id 0x%04x for handle 0x%x", attr_id, handle);
             }
 
             for (xx = 0; xx < p_rec->num_attributes; xx++, p_attr++)

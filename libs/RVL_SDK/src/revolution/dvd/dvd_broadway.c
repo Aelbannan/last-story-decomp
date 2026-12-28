@@ -123,6 +123,31 @@ typedef struct DVDVideoReportKey {
     u8 data[32];
 } DVDVideoReportKey;
 
+// The next four belong to functions that the linker removed; sizes and names follow
+// github.com/SMGCommunity/Garigari.
+typedef struct DVDVideoPhysical {
+    u8 data[2048];
+} DVDVideoPhysical;
+
+typedef struct DVDVideoDiscKey {
+    u8 data[2048];
+} DVDVideoDiscKey;
+
+typedef struct DVDDiskBca {
+    u8 optionalInfo[52];         // at 0x0
+    u8 manufacturerCode[2];      // at 0x34
+    u8 recorderDeviceCode[2];    // at 0x36
+    u8 APMRecorderDeviceCode[1]; // at 0x38
+    u8 discManufactureDate[2];   // at 0x39
+    u8 discManufactureTime[2];   // at 0x3B
+    u8 discNumber[3];            // at 0x3D
+} DVDDiskBca;
+
+typedef struct DVDLowDriveSer {
+    u8 data[12];
+    u8 padding[32 - 0xC];
+} DVDLowDriveSer;
+
 static s32 DiFD = -1;
 
 static volatile bool requestInProgress = FALSE;
@@ -241,13 +266,36 @@ static s32 doTransactionCallback(s32 intType, void* context) {
     return IPC_RESULT_OK;
 }
 
-//unused
-// unused in Xenoblade retail: doCoverCallback (strings kept in .data)
-u8 UnusedStr_doCoverCallback[0x2C] = {
-    0x28, 0x64, 0x6F, 0x43, 0x6F, 0x76, 0x65, 0x72, 0x43, 0x61, 0x6C, 0x6C, 0x62, 0x61, 0x63, 0x6B,
-    0x29, 0x20, 0x45, 0x72, 0x72, 0x6F, 0x72, 0x20, 0x2D, 0x20, 0x63, 0x6F, 0x6E, 0x74, 0x65, 0x78,
-    0x74, 0x20, 0x6D, 0x61, 0x6E, 0x67, 0x6C, 0x65, 0x64, 0x21, 0x0A, 0x00,
-};
+// Removed by the linker with DVDLowWaitForCoverClose, its only user. Reconstructed from its
+// message in .data; the body follows the published source of this library
+// (github.com/SMGCommunity/Garigari).
+static s32 doCoverCallback(s32 intType, void* context) {
+    DVDLowContext* ctx = (DVDLowContext*)context;
+
+    requestInProgress = FALSE;
+
+    if (ctx->magic != DVD_LOW_CTX_MAGIC) {
+        OSReport("(doCoverCallback) Error - context mangled!\n");
+        ctx->magic = DVD_LOW_CTX_MAGIC;
+    } else {
+        if (ctx->callback != NULL) {
+            callbackInProgress = TRUE;
+
+            if (breakRequested == TRUE) {
+                breakRequested = FALSE;
+                intType |= DVD_INTTYPE_BR;
+            }
+
+            ctx->callback(intType);
+
+            callbackInProgress = FALSE;
+        }
+    }
+
+    ctx->inUse = FALSE;
+    return IPC_RESULT_OK;
+}
+
 static s32 doPrepareCoverRegisterCallback(s32 intType, void* context) {
     DVDLowContext* ctx = (DVDLowContext*)context;
 
@@ -744,11 +792,68 @@ BOOL DVDLowGetNoDiscOpenPartitionParams(const u32 offset, ESTicket* eTicket, u32
     return TRUE;
 }
 
-// unused in Xenoblade retail: DVDLowNoDiscOpenPartition (string kept in .data)
-u8 UnusedStr_noDiscOpenPartition[0x1C] = {
-    0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x4E, 0x6F, 0x44, 0x69, 0x73, 0x63, 0x4F, 0x70, 0x65, 0x6E,
-    0x50, 0x61, 0x72, 0x74, 0x69, 0x74, 0x69, 0x6F, 0x6E, 0x00, 0x00, 0x00,
-};
+// Removed by the linker. Reconstructed from its __FUNCTION__ text in .data, which stands behind
+// the messages shared with DVDLowGetNoDiscOpenPartitionParams; the body follows the published
+// source of this library (github.com/SMGCommunity/Garigari).
+BOOL DVDLowNoDiscOpenPartition(const ESTicket* const eTicket, const u32 numTmdBytes, const ESTitleMeta* const tmd, const u32 numCertBytes, const u8* const certificates, const u32 dataWordOffset, const u8* const h3HashPtr, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    if (eTicket == NULL || tmd == NULL || certificates == NULL) {
+        OSReport("(%s) Error: NULL pointer argument\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    if (!is_aligned(eTicket) || !is_aligned(tmd) || !is_aligned(certificates) || !is_aligned(dataWordOffset) || !is_aligned(h3HashPtr)) {
+        OSReport("(%s) pointer argument is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTLV_NO_DISC_OPEN_PARTITION;
+    diCommand[freeCommandBuf].arg1 = dataWordOffset;
+
+    // Input vector 1: DI command
+    ioVec[0].base = (u8*)&diCommand[freeCommandBuf];
+    ioVec[0].length = sizeof(DVDLowDICommand);
+
+    // Input vector 2: eTicket
+    ioVec[1].base = (u8*)eTicket;
+    ioVec[1].length = sizeof(ESTicket);
+
+    // Input vector 3: TMD
+    ioVec[2].base = (u8*)tmd;
+    ioVec[2].length = numTmdBytes;
+
+    // Input vector 4: Shared certs
+    ioVec[3].base = (u8*)certificates;
+    ioVec[3].length = numCertBytes;
+
+    // Input vector 5: H3 hash table
+    ioVec[4].base = (u8*)h3HashPtr;
+    ioVec[4].length = H3_HASH_TABLE_SIZE;
+
+    // Output vector 1: Ticket error
+    ioVec[5].base = (u8*)&lastTicketError;
+    ioVec[5].length = sizeof(lastTicketError.error);
+
+    result = IOS_IoctlvAsync(DiFD, DVD_IOCTLV_NO_DISC_OPEN_PARTITION, 5, 1,
+                             ioVec, doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (%s) IOS_IoctlvAsync returned error: %d\n", __FUNCTION__,
+                result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
 BOOL DVDLowClosePartition(DVDLowCallback callback) {
     DVDLowContext* ctx;
     IPCResult result;
@@ -833,15 +938,34 @@ BOOL DVDLowStopMotor(BOOL eject, BOOL kill, DVDLowCallback callback) {
     return TRUE;
 }
 
-//unused
-// unused in Xenoblade retail: DVDLowWaitForCoverClose (string kept in .data)
-u8 UnusedStr_waitForCoverClose[0x44] = {
-    0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x57, 0x61, 0x69, 0x74, 0x46,
-    0x6F, 0x72, 0x43, 0x6F, 0x76, 0x65, 0x72, 0x43, 0x6C, 0x6F, 0x73, 0x65, 0x29, 0x20, 0x49, 0x4F,
-    0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72, 0x65, 0x74,
-    0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A,
-    0x00, 0x00, 0x00, 0x00,
-};
+// Removed by the linker. Reconstructed from its message in .data; the body follows the published
+// source of this library (github.com/SMGCommunity/Garigari).
+BOOL DVDLowWaitForCoverClose(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, COVER_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_WAIT_FOR_COVER_CLOSE;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_WAIT_FOR_COVER_CLOSE,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            NULL, 0,
+                            doCoverCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowWaitForCoverClose) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
 BOOL DVDLowInquiry(DVDDriveInfo* out, DVDLowCallback callback) {
     DVDLowContext* ctx;
     IPCResult result;
@@ -893,21 +1017,35 @@ BOOL DVDLowRequestError(DVDLowCallback callback) {
     return TRUE;
 }
 
-// unused in Xenoblade retail: DVDLowNotifyReset (strings kept in .data)
-u8 UnusedStr_setSpinupFlagNotifyReset[0x84] = {
-    0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x53, 0x65, 0x74, 0x53, 0x70, 0x69, 0x6E, 0x75, 0x70,
-    0x46, 0x6C, 0x61, 0x67, 0x29, 0x3A, 0x20, 0x53, 0x79, 0x6E, 0x63, 0x68, 0x20, 0x66, 0x75, 0x6E,
-    0x63, 0x74, 0x69, 0x6F, 0x6E, 0x73, 0x20, 0x63, 0x61, 0x6E, 0x27, 0x74, 0x20, 0x62, 0x65, 0x20,
-    0x63, 0x61, 0x6C, 0x6C, 0x65, 0x64, 0x20, 0x69, 0x6E, 0x20, 0x63, 0x61, 0x6C, 0x6C, 0x62, 0x61,
-    0x63, 0x6B, 0x73, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x4E, 0x6F, 0x74, 0x69, 0x66, 0x79, 0x52, 0x65, 0x73, 0x65, 0x74, 0x29, 0x20,
-    0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72,
-    0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25,
-    0x64, 0x0A, 0x00, 0x00,
-};
-
 BOOL DVDLowSetSpinupFlag(BOOL enable) {
     spinUpValue = enable;
+    return TRUE;
+}
+
+// Removed by the linker. Reconstructed from its two messages in .data (the first one names
+// DVDLowSetSpinupFlag); the body follows the published source of this library
+// (github.com/SMGCommunity/Garigari).
+BOOL DVDLowNotifyReset(void) {
+    IPCResult result;
+
+    if (callbackInProgress == TRUE) {
+        OSReport("(DVDLowSetSpinupFlag): Synch functions can't be called in callbacks\n");
+        return FALSE;
+    }
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_NOTIFY_RESET;
+
+    result = IOS_Ioctl(DiFD, DVD_IOCTL_NOTIFY_RESET,
+                       &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                       NULL, 0);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowNotifyReset) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        return FALSE;
+    }
+
     return TRUE;
 }
 
@@ -966,11 +1104,10 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback) {
     return TRUE;
 }
 
-// Present in retail source but GC'd from the retail image (never called).
-// Kept as real code so its literals pool at their retail .data offsets and its
-// coverStatus reference pins the .bss symbol; the linker removes its code.
-BOOL DVDLowGetCoverStatus(DVDLowCallback callback) {
-    DVDLowContext* ctx;
+// Removed by the linker. Reconstructed from its two messages in .data and the buffer coverStatus
+// in .bss; the body follows the published source of this library
+// (github.com/SMGCommunity/Garigari).
+u32 DVDLowGetCoverStatus(void) {
     IPCResult result;
 
     if (callbackInProgress == TRUE) {
@@ -978,19 +1115,46 @@ BOOL DVDLowGetCoverStatus(DVDLowCallback callback) {
         return FALSE;
     }
 
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_GET_COVER_STATUS;
+
+    result = IOS_Ioctl(DiFD, DVD_IOCTL_GET_COVER_STATUS,
+                       &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                       &coverStatus, sizeof(DVDCoverStatus));
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowGetCoverStatus) IOS_Ioctl returned error: %d\n",
+                 result);
+        return 0xDEADDEAD;
+    }
+
+    return coverStatus.status;
+}
+
+// The next five functions were removed by the linker. Reconstructed from their messages in .data;
+// the bodies follow the published source of this library (github.com/SMGCommunity/Garigari).
+BOOL DVDLowReadDvd(u32 strm, u32 retry, void* dst, u32 numSectors, u32 lsn, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
     requestInProgress = TRUE;
     ctx = newContext(callback, TRANSACTION_CB);
 
     nextCommandBuf();
-    diCommand[freeCommandBuf].command = DVD_IOCTL_GET_COVER_STATUS;
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DVD;
+    diCommand[freeCommandBuf].arg1 = strm != 0;
+    diCommand[freeCommandBuf].arg2 = retry != 0;
+    diCommand[freeCommandBuf].arg3 = numSectors;
+    diCommand[freeCommandBuf].arg4 = lsn;
+    readLength = numSectors * 2048;
 
-    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_GET_COVER_STATUS,
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DVD,
                             &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
-                            &coverStatus, sizeof(DVDCoverStatus),
+                            dst, numSectors * 2048,
                             doTransactionCallback, ctx);
 
     if (result != IPC_RESULT_OK) {
-        OSReport("@@@ (DVDLowGetCoverStatus) IOS_Ioctl returned error: %d\n",
+        OSReport("@@@ (DVDLowReadDVD) IOS_IoctlAsync returned error: %d\n",
                  result);
         ctx->inUse = FALSE;
 
@@ -999,29 +1163,117 @@ BOOL DVDLowGetCoverStatus(DVDLowCallback callback) {
 
     return TRUE;
 }
-// unused in Xenoblade retail: DVDLowReadDvd, DVDLowReadDvdConfig, DVDLowReadDvdCopyright, DVDLowReadDvdPhysical, DVDLowReadDvdDiscKey (strings kept in .data)
-u8 UnusedStr_readDvdFamily[0x138] = {
-    0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x52, 0x65, 0x61, 0x64, 0x44,
-    0x56, 0x44, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79,
-    0x6E, 0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F,
-    0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x52, 0x65, 0x61, 0x64, 0x44, 0x56, 0x44, 0x43, 0x6F, 0x6E, 0x66, 0x69, 0x67,
-    0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63,
-    0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A,
-    0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x52, 0x65, 0x61, 0x64, 0x44, 0x76, 0x64, 0x43, 0x6F, 0x70, 0x79, 0x72, 0x69,
-    0x67, 0x68, 0x74, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73,
-    0x79, 0x6E, 0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72,
-    0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x52, 0x65, 0x61, 0x64, 0x44, 0x76, 0x64, 0x50, 0x68, 0x79, 0x73, 0x69, 0x63,
-    0x61, 0x6C, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79,
-    0x6E, 0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F,
-    0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x52, 0x65, 0x61, 0x64, 0x44, 0x76, 0x64, 0x44, 0x69, 0x73, 0x63, 0x4B, 0x65,
-    0x79, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E,
-    0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72,
-    0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00,
-};
+
+BOOL DVDLowReadDvdConfig(BOOL set, u32 type, u32 config, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DVD_CONFIG;
+    diCommand[freeCommandBuf].arg1 = set;
+    diCommand[freeCommandBuf].arg2 = type;
+    diCommand[freeCommandBuf].arg3 = config;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DVD_CONFIG,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReadDVDConfig) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowReadDvdCopyright(u32 layer, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DVD_COPYRIGHT;
+    diCommand[freeCommandBuf].arg1 = layer;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DVD_COPYRIGHT,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReadDvdCopyright) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowReadDvdPhysical(DVDVideoPhysical* physical, u32 layer, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DVD_PHYSICAL;
+    diCommand[freeCommandBuf].arg1 = layer;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DVD_PHYSICAL,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            physical, sizeof(DVDVideoPhysical),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReadDvdPhysical) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowReadDvdDiscKey(DVDVideoDiscKey* discKey, u32 layer, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DVD_DISC_KEY;
+    diCommand[freeCommandBuf].arg1 = layer;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DVD_DISC_KEY,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            discKey, sizeof(DVDVideoDiscKey),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReadDvdDiscKey) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
 BOOL DVDLowReportKey(DVDVideoReportKey* reportKey, u32 format, u32 lsn, DVDLowCallback callback) {
     DVDLowContext* ctx;
     IPCResult result;
@@ -1047,36 +1299,168 @@ BOOL DVDLowReportKey(DVDVideoReportKey* reportKey, u32 format, u32 lsn, DVDLowCa
     return TRUE;
 }
 
-// unused in Xenoblade retail: DVDLowOffset family (strings kept in .data) (retail .data 0xAD4..0xB70)
-u8 UnusedStr_offsetFamilyA[0x9C] = {
-    0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x4F, 0x66, 0x66, 0x73, 0x65,
-    0x74, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E,
-    0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72,
-    0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x53, 0x74, 0x6F, 0x70, 0x4C, 0x61, 0x73, 0x65, 0x72, 0x29, 0x20, 0x49, 0x4F,
-    0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72, 0x65, 0x74,
-    0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A,
-    0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x52,
-    0x65, 0x61, 0x64, 0x44, 0x69, 0x73, 0x6B, 0x42, 0x63, 0x61, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F,
-    0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72,
-};
-// unused in Xenoblade retail: DVDLowOffset family (strings kept in .data) (retail .data 0xB70..0xC4C)
-u8 UnusedStr_offsetFamilyB[0xDC] = {
-    0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25,
-    0x64, 0x0A, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x53,
-    0x65, 0x72, 0x4D, 0x65, 0x61, 0x73, 0x43, 0x6F, 0x6E, 0x74, 0x72, 0x6F, 0x6C, 0x29, 0x20, 0x49,
-    0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72, 0x65,
-    0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64,
-    0x0A, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x52,
-    0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x44, 0x69, 0x73, 0x63, 0x53, 0x74, 0x61, 0x74, 0x75, 0x73,
-    0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63,
-    0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A,
-    0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44,
-    0x4C, 0x6F, 0x77, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x52, 0x65, 0x74, 0x72, 0x79, 0x4E,
-    0x75, 0x6D, 0x62, 0x65, 0x72, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49, 0x6F, 0x63, 0x74, 0x6C,
-    0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x65,
-    0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00, 0x00, 0x00,
-};
+// The next six functions were removed by the linker. Reconstructed from their messages in .data;
+// the bodies follow the published source of this library (github.com/SMGCommunity/Garigari).
+BOOL DVDLowOffset(u32 subcmd, u32 offset, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_OFFSET;
+    diCommand[freeCommandBuf].arg1 = subcmd != 0;
+    diCommand[freeCommandBuf].arg2 = offset;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_OFFSET,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowOffset) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowStopLaser(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_STOP_LASER;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_STOP_LASER,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowStopLaser) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowReadDiskBca(DVDDiskBca* diskBca, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_READ_DISK_BCA;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_READ_DISK_BCA,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            diskBca, sizeof(DVDDiskBca),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReadDiskBca) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowSerMeasControl(DVDLowDriveSer* ser, BOOL clear, BOOL enable, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_SER_MEAS_CONTROL;
+    diCommand[freeCommandBuf].arg1 = clear;
+    diCommand[freeCommandBuf].arg2 = enable;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_SER_MEAS_CONTROL,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            ser, sizeof(DVDLowDriveSer),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowSerMeasControl) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowRequestDiscStatus(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_REQUEST_DISC_STATUS;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_REQUEST_DISC_STATUS,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowRequestDiscStatus) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowRequestRetryNumber(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_REQUEST_RETRY_NUMBER;
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_REQUEST_RETRY_NUMBER,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            &diRegValCache, sizeof(DVDLowDiRegs),
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowRequestRetryNumber) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
 BOOL DVDLowSetMaximumRotation(u32 subcmd, DVDLowCallback callback) {
     DVDLowContext* ctx;
     IPCResult result;
@@ -1162,11 +1546,10 @@ BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
     return TRUE;
 }
 
-// Present in retail source but GC'd from the retail image (never called).
-// Kept as real code so its literals pool at their retail .data offsets and its
-// coverRegister reference pins the .bss symbol; the linker removes its code.
-BOOL DVDLowGetCoverReg(DVDLowCallback callback) {
-    DVDLowContext* ctx;
+// Removed by the linker. Reconstructed from its two messages in .data and the buffer coverRegister
+// in .bss; the body follows the published source of this library
+// (github.com/SMGCommunity/Garigari).
+u32 DVDLowGetCoverReg(void) {
     IPCResult result;
 
     if (callbackInProgress == TRUE) {
@@ -1177,24 +1560,19 @@ BOOL DVDLowGetCoverReg(DVDLowCallback callback) {
     nextCommandBuf();
     diCommand[freeCommandBuf].command = DVD_IOCTL_PREPARE_COVER_REGISTER;
 
-    requestInProgress = TRUE;
-    ctx = newContext(callback, TRANSACTION_CB);
-
-    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_PREPARE_COVER_REGISTER,
-                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
-                            &coverRegister, sizeof(DVDLowRegister),
-                            doPrepareCoverRegisterCallback, ctx);
+    result = IOS_Ioctl(DiFD, DVD_IOCTL_PREPARE_COVER_REGISTER,
+                       &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                       &coverRegister, sizeof(DVDLowRegister));
 
     if (result != IPC_RESULT_OK) {
         OSReport("@@@ (DVDLowGetCoverReg) IOS_Ioctl returned error: %d\n",
                  result);
-        ctx->inUse = FALSE;
-
         return FALSE;
     }
 
-    return TRUE;
+    return coverRegister.reg;
 }
+
 u32 DVDLowGetCoverRegister(void) {
     return diRegValCache.dicvr;
 }
@@ -1322,12 +1700,31 @@ BOOL __DVDLowTestAlarm(const OSAlarm* alarm) {
     return FALSE;
 }
 
-// unused in Xenoblade retail: DVDLowEnableDvdVideo (string kept in .data)
+// Removed by the linker. Reconstructed from its message in .data; the body follows the published
+// source of this library (github.com/SMGCommunity/Garigari).
+BOOL DVDLowEnableDvdVideo(const BOOL enable, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult result;
 
-u8 UnusedStr_enableDvdVideo[0x3E] = {
-    0x40, 0x40, 0x40, 0x20, 0x28, 0x44, 0x56, 0x44, 0x4C, 0x6F, 0x77, 0x45, 0x6E, 0x61, 0x62, 0x6C,
-    0x65, 0x44, 0x76, 0x64, 0x56, 0x69, 0x64, 0x65, 0x6F, 0x29, 0x20, 0x49, 0x4F, 0x53, 0x5F, 0x49,
-    0x6F, 0x63, 0x74, 0x6C, 0x41, 0x73, 0x79, 0x6E, 0x63, 0x20, 0x72, 0x65, 0x74, 0x75, 0x72, 0x6E,
-    0x65, 0x64, 0x20, 0x65, 0x72, 0x72, 0x6F, 0x72, 0x3A, 0x20, 0x25, 0x64, 0x0A, 0x00,
-};
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_ENABLE_DVD_VIDEO;
+    diCommand[freeCommandBuf].arg1 = enable;
 
+    requestInProgress = TRUE;
+    ctx = newContext(callback, TRANSACTION_CB);
+
+    result = IOS_IoctlAsync(DiFD, DVD_IOCTL_ENABLE_DVD_VIDEO,
+                            &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                            NULL, 0,
+                            doTransactionCallback, ctx);
+
+    if (result != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowEnableDvdVideo) IOS_IoctlAsync returned error: %d\n",
+                 result);
+        ctx->inUse = FALSE;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}

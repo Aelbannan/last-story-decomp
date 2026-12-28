@@ -6,7 +6,7 @@
 #include "MapManager.h"
 #include "MapTask.h"
 #include "SkillEffectManager.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/EfpFile.h"

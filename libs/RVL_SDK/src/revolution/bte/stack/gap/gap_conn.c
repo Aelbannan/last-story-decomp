@@ -98,10 +98,6 @@ typedef struct
 
 extern tGAP_CB gap_cb;
 
-/* Banner string used to frame warning messages. Exactly 8 bytes so
-   MWCC places it in .sdata (retail references it via r13). */
-static char gap_conn_banner[] = "*******";
-
 void gap_connect_ind(BD_ADDR bd_addr, UINT16 lcid, UINT16 psm, UINT8 l2cap_id);
 void gap_connect_cfm(UINT16 lcid, UINT16 result);
 void gap_config_ind(UINT16 cid, tL2CAP_CFG_INFO *p_cfg);
@@ -187,9 +183,9 @@ void gap_connect_ind(BD_ADDR bd_addr, UINT16 lcid, UINT16 psm, UINT8 l2cap_id)
 
     if (xx == GAP_MAX_CONNECTIONS)
     {
-        GAP_TRACE_WARNING0(gap_conn_banner);
+        GAP_TRACE_WARNING0("*******");
         GAP_TRACE_WARNING0("WARNING: GAP Conn Indication for Unexpected Bd Addr...Disconnecting");
-        GAP_TRACE_WARNING0(gap_conn_banner);
+        GAP_TRACE_WARNING0("*******");
 
         L2CA_DisconnectReq(lcid);
         return;

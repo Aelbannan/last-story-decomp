@@ -4,8 +4,9 @@
 
 #include <revolution/HBM.h>
 
-// Functions of src/unk/unk_80440B24.cpp between HomeButtonMenu and the library. The names are unknown, also that of the
-// header.
+// Functions of src/HomeButtonMenuUtil.cpp between HomeButtonMenu and the library. The name of the header is
+// descriptive.
+
 // 0x80440F64: loads the files and starts the library
 void fn_80440F64(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer);
 void fn_804410C0(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer);  // 0x804410C0: ends it

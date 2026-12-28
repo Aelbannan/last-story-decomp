@@ -21,6 +21,7 @@ using ::fmod;
 using ::fmodf;
 using ::frexp;
 using ::ldexp;
+using ::log10;
 using ::modf;
 using ::modff;
 using ::nan;
@@ -32,6 +33,10 @@ using ::sqrt;
 using ::sqrtf;
 using ::tan;
 using ::tanf;
+
+inline float log10(float x) {
+    return (float)::log10((double)x);
+}
 } // namespace std
 
 #endif

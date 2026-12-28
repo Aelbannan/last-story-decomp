@@ -14,7 +14,7 @@
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "SkillEffectManager.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"

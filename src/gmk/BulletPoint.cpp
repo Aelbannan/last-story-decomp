@@ -12,7 +12,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "Random.h"
-#include "Unk800EFB78.h"
+#include "BattleEffSe.h"
 #include "atn/MatrixUtil.h"
 #include "atn/static_vector.h"
 #include "db/Database.h"

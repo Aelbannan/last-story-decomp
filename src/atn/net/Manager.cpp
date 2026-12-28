@@ -7,7 +7,7 @@
 
 #include "MP/ManagerMP.h"
 #include "MP/PacketPackMP.h"
-#include "Unk8050D3EC.h"
+#include "atn/net/DwcAllocator.h"
 #include "atn/net/Packet.h"
 #include "dwc/dwc_error.h"
 #include "dwc/dwc_init.h"

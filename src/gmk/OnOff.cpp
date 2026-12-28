@@ -9,7 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
-#include "Unk80081DC8.h"
+#include "atn/MathConstant.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"

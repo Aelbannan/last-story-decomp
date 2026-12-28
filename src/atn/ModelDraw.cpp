@@ -17,8 +17,8 @@
 #include "atn/NodeChunk.h"
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
-#include "atn/Shader.h"
-#include "atn/Unk800D5C84.h"
+#include "atn/ShaderManager.h"
+#include "atn/TextureMatrix.h"
 
 namespace atn {
 
@@ -734,7 +734,7 @@ void fn_8009DE60(const RenderElement* element, float distance) {
             device->SetRenderState(STATE_TYPE_2, 0xC0);
             device->fn_800761A8();
         }
-        Unk800C16C0* light = element->mLight;
+        CoverageMap* light = element->mLight;
         if (mesh->mUnk20 != -1) {
             RenderConfig::instance_->mSimpleProject = 0;
         } else {

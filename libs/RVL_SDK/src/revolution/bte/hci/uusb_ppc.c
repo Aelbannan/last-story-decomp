@@ -31,10 +31,6 @@ u32 wait4hci = 1;
 /* NTD (Nintendo Test/Dev?) USB bridge globals shared with other BTE TUs. */
 s32 __ntd_ios_file_descriptor = -1;
 
-/* Device interface names for IUSB_OpenDeviceIds (retail .sdata labels). */
-static char lbl_806658D0[] = "oh0";
-static char lbl_806658D4[] = "oh1";
-
 /* Small zero-init statics (.sbss): MWCC emits this class in REVERSE
  * declaration order, so they are listed pid-last -> found-last to produce
  * the retail layout found(+0)/trace(+1)/ohci(+4)/flag(+8)/specified(+0xC)
@@ -283,12 +279,12 @@ static inline IPCResult uusb_get_devId(int vid, int pid) {
 
     if (__ntd_ohci_init_flag == 1) {
         if (__ntd_ohci == 0) {
-            fd = IUSB_OpenDeviceIds(lbl_806658D0, (u16)vid, (u16)pid, &usb.fd);
+            fd = IUSB_OpenDeviceIds("oh0", (u16)vid, (u16)pid, &usb.fd);
         } else if (__ntd_ohci == 1) {
-            fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
+            fd = IUSB_OpenDeviceIds("oh1", (u16)vid, (u16)pid, &usb.fd);
         }
     } else {
-        fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
+        fd = IUSB_OpenDeviceIds("oh1", (u16)vid, (u16)pid, &usb.fd);
     }
 
     if (fd >= 0) {

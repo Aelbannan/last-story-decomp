@@ -5,7 +5,7 @@
 #include "GimmickCommon.h"
 #include "atn/ColliObject.h"
 #include "atn/EfpFile.h"
-#include "gmk/Unk8044D710.h"
+#include "gmk/ItemSlot.h"
 
 namespace db {
 struct TreasureTable;
@@ -42,7 +42,7 @@ private:
     atn::EfpFile mUnk54C;                // +0x54C
     const db::TreasureTable* mTreasure;  // +0x558, returned by 0x8021ECD0
     int mUnk55C;                         // +0x55C
-    Unk8044D710 mUnk560;                 // +0x560
+    ItemSlot mUnk560;                    // +0x560
     int mUnk654;                         // +0x654
 };
 
