@@ -19,9 +19,9 @@ public:
         float mUnk10;         // +0x10
     };
 
-    void fn_801C3458(const RaisedArea* a, float b, float c, float d);  // 0x801C3458, moves mUnk08
-    void fn_801C346C(const RaisedArea* a, float b, float c, float d);  // 0x801C346C, moves mUnk08 with the stick
-    void fn_801C3944(const RaisedArea* a, float b, float c, float d);  // 0x801C3944, moves mUnk08 with the camera
+    void fn_801C3458(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C3458, moves mUnk08
+    void fn_801C346C(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C346C, moves mUnk08 with the stick
+    void fn_801C3944(const RaisedArea* a, float minLength, float maxLength, float sectorAngle);  // 0x801C3944, moves mUnk08 with the camera
     bool fn_801C3D1C() const;                            // 0x801C3D1C, nothing is hit above the owner
 
     const atn::Vector3& GetUnk14() const { return mUnk14; }  // inlined, name unknown

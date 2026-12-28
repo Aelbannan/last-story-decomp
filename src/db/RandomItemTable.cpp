@@ -236,7 +236,7 @@ const MerchantItemTable* GetMerchantItemTable(int chapter) {
     return 0;
 }
 
-int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* value48, int* value88) {
+int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* num, int* price) {
     float total = 0.0f;
     for (int i = 0; i < NUM_MERCHANT_ITEMS; i++) {
         if (table->mItemIds[i] <= 0) {
@@ -254,8 +254,8 @@ int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* value48, 
         }
         if (value < table->mRates[i]) {
             *itemId = table->mItemIds[i];
-            *value48 = table->mNums[i];
-            *value88 = table->mPrices[i];
+            *num = table->mNums[i];
+            *price = table->mPrices[i];
             return 1;
         }
         value -= table->mRates[i];

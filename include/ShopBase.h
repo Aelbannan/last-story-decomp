@@ -72,7 +72,7 @@ public:
         int mItemIndex;          // +0x58, index of the item (0x8021150C)
     };
 
-    ShopBase(atn::Task* parent, int shopType, int arg2, int arg3);
+    ShopBase(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBase();                       // slot 0, 0x8057F7AC
     virtual void VFunc05(int state) = 0;       // slot 5
     virtual void VFunc06(int state) = 0;       // slot 6
@@ -106,7 +106,7 @@ public:
     void ShowMessage(int show, int no, const wchar_t* name);  // 0x80581820, name descriptive
     void ShowQuestion(int show, int no, int cancel);  // 0x80581968, name descriptive
     void MakeSellList();  // 0x80581FDC, name descriptive
-    void SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int arg);  // 0x805846C4, name descriptive
+    void SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int isDecided);  // 0x805846C4, name descriptive
     void MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754, name descriptive: scroll bar
     void MoveCursor(int loop);                       // 0x805847F0, name descriptive: moves mCursor
     void MoveListCursorScroll(int loop);             // 0x8058480C, name descriptive: the same with scrolling

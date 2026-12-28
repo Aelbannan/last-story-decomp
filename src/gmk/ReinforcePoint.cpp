@@ -198,8 +198,8 @@ bool ReinforcePoint::Slot22() {
     return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
-int ReinforcePoint::Slot23(int arg) {
-    switch (arg) {
+int ReinforcePoint::Slot23(int kind) {
+    switch (kind) {
         case 0:
             return mUnk104;
         case 9:

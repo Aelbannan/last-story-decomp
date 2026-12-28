@@ -628,9 +628,9 @@ void Em204MulueMp::UpdateDamageSphere() {
     mDamageSpheres[0].mPosition.y = mPosition.y + mDamageSpheres[0].mRadius;
 }
 
-atn::Vector3 Em204MulueMp::GetTargetPosition(int a) const {
+atn::Vector3 Em204MulueMp::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mModel.GetNodeMatrix("spine1")->GetTranslation();
         position.y = mPosition.y;
     } else {

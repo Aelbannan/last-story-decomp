@@ -614,7 +614,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                 }
             }
             atn::EffectManager::instance_->PlayEx(&mBu040h01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
-            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || (info.mSkill->mCondition.mFlags & 0x4000u) != 0x4000) {
+            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || !info.mSkill->mCondition.Check(0x4000)) {
                 return;
             }
         } else {

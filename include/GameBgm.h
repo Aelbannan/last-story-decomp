@@ -31,7 +31,7 @@ public:
     int ChangeBgm(int number, float volume, int frame, int crossFade, int startTime);  // 0x8037D4C0, 1 if it changes
     void LoadBgm(atn::Bgm* player, const char* name);               // 0x8037D274, name descriptive, loads the music
     bool IsPaused() const;                                          // 0x8037D34C, name descriptive
-    void SetPause(int pause, unsigned int arg1, int arg2);          // 0x8037D3E8, name descriptive, pauses both players
+    void SetPause(int pause, unsigned int flags, int fadeFrames);   // 0x8037D3E8, name descriptive, pauses both players
     void SetVolume(float volume, int frame);                        // 0x8037D49C, name descriptive, sets the volume
     void StopTownBgm(int mapType, int mapId, int mapSubId);         // 0x8037D684, name descriptive, stops the town music on other maps
     void LoadFromFlags();                                           // 0x8037D758, name descriptive, plays the music of the global flags

@@ -54,7 +54,7 @@ private:
 class ControlMagic : public ControlBase {
 public:
     float GetMagicHitFrame() const;  // frame of the motion at which the magic starts, inlined, descriptive
-    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int a, float b);  // 0x801BE10C
+    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b);  // 0x801BE10C
     virtual int VFunc01();  // slot 1, 0x801BE630
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280

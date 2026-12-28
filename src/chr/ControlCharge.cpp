@@ -49,7 +49,7 @@ inline bool ControlCharge::IsTacViewWind() const {
     return IsTacViewWindMode() && mOwner->mCharaId == 1;
 }
 
-ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c)
+ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* position, int c)
     : ControlMoveCursor(owner), mUnk2C(0.0f), mUnk30(0), mUnk34(0), mUnk3C(c) {
     mOwner->SetCtrlModeSub(0xD);
     atn::Model& model = *mOwner->GetModel();
@@ -69,8 +69,8 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
     mOwner->SetSkill(skill);
     mUnk28 = skill->mEffect.mRadius;
     mUnk14 = mOwner->GetPosition();
-    if (b != 0) {
-        mUnk08 = *b;
+    if (position != 0) {
+        mUnk08 = *position;
         atn::Vector3 direction(mUnk08 - mUnk14);
         direction.y = 0.0f;
         direction.Normalize();

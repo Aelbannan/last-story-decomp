@@ -443,11 +443,11 @@ void RandomMerchant::Slot17(CharaTask* chara) {
     }
 }
 
-int RandomMerchant::Slot23(int arg) {
-    if (arg == 0) {
+int RandomMerchant::Slot23(int kind) {
+    if (kind == 0) {
         return mItem;
     }
-    if (arg == 1) {
+    if (kind == 1) {
         return mUnk2EC0;
     }
     return 0;

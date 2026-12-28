@@ -152,8 +152,8 @@ public:
     atn::Vector3 GetRandomMovePosition(int no) const;  // 0x803C11A4, name descriptive: random position in a MovePoint, 0 for the number 0
     // 0x803C1338, name descriptive: the same, but on the side of the direction
     atn::Vector3 GetRandomMovePosition(int no, const atn::Vector3& direction) const;
-    // 0x803C1560, name descriptive: number of the nearest MovePoint; b and c are its +0x20 and +0x28, e tests the way to it
-    int FindMovePoint(const atn::Vector3& position, int a, int b, int c, float d, int e) const;
+    // 0x803C1560, name descriptive: number of the nearest MovePoint; b and type are its +0x20 and +0x28, checkWay tests the way to it
+    int FindMovePoint(const atn::Vector3& position, int colliMask, int b, int type, float minRadius, int checkWay) const;
     int GetMovePointNo(int id) const;  // 0x803C17FC, name descriptive: number of the MovePoint with this id, 0 if there is none
     int GetHidePointNo(int id) const;  // 0x803C1840, name descriptive: number of the HidePoint with this id, 0 if there is none
     const gs::AiArea* FindAiArea(int id) const;  // 0x803C1884, name descriptive: 0 if there is none
@@ -189,10 +189,10 @@ public:
     void CheckPointConditions();  // 0x803CAABC, name descriptive: tests the conditions of all points
 
     void SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& connect) const;  // 0x803CAED0, name descriptive
-    // 0x803CB044, name descriptive: nearest wall that the character can use; with c only one that it looks at, with d only at that point
-    int FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d) const;
-    // 0x803CB474, name descriptive: wall in front of the character from the point a, not to the point b
-    int FindNextHideWall(HideWall* wall, const CharaTask* chara, int a, int b) const;
+    // 0x803CB044, name descriptive: nearest wall that the character can use; with onlyFront only one that it looks at, with pointNo only at that point
+    int FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const;
+    // 0x803CB474, name descriptive: wall in front of the character from the point pointNo, not to the point excludedNo
+    int FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const;
     int fn_803CB618(HideWall* wall, CharaTask* chara);  // 0x803CB618: way from the point of the character
     // 0x803CB820, name descriptive: starts the action of the InteractionPoint in front of the character, 0 if there is none
     int StartInteraction(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
@@ -205,7 +205,7 @@ public:
     int GetNpcCharaId(int type, int id) const;  // 0x803CC5E4, name descriptive: number of the character model of a NpcSetPoint, or -1
     const GameMessage* GetMessage(int id);  // 0x803CC6B4, name descriptive: text of the scene, from the number 10000 of the game
     gs::ConstrainModel* FindConstrainModel(int id);  // 0x803CC6D0, name descriptive: 0 if there is none
-    void SetConstrainModelVisible(const atn::Task* chara, int a);  // 0x803CC718, name descriptive: stores a in the entry of mConstrainModelList with that character
+    void SetConstrainModelVisible(const atn::Task* chara, int visible);  // 0x803CC718, name descriptive: stores a in the entry of mConstrainModelList with that character
     atn::Vector3 GetNpcPosition(int index) const;  // 0x803CC754, name descriptive: position of a NpcSetPoint of mNpcSetPointList
 
     // Calls of the GameEventScript.
@@ -218,7 +218,7 @@ public:
     // 0x803CCA84, name descriptive: position and rotation of the NpcSetPoint of a character, 0 if there is none
     int GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, atn::Vector3* rotation) const;
     bool fn_803CCC4C() const;         // 0x803CCC4C
-    void fn_803CCC70(int a);          // 0x803CCC70
+    void fn_803CCC70(int waitFrames);  // 0x803CCC70
     void AddFreezeParam(int type, int id);  // 0x803CCC84, name descriptive: adds a ComEvFreezeParam
     void ApplyFreezeParams();         // 0x803CCCC0, name descriptive: uses all of them and clears the list
     void StopEvent();                 // 0x803CCD98, name descriptive

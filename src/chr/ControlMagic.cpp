@@ -286,8 +286,8 @@ boost::function<void()> ControlChant::VFunc02() const {
                        new (MEMORY_TAG_1, "", "", 0) ControlMagicEnd(mOwner));
 }
 
-ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int a, float b)
-    : ControlBase(owner), mUnk18(0.0f), mUnk1C(false), mUnk1D(false), mUnk1E(a), mUnk1F(false), mUnk20(b) {
+ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b)
+    : ControlBase(owner), mUnk18(0.0f), mUnk1C(false), mUnk1D(false), mUnk1E(atPosition), mUnk1F(false), mUnk20(b) {
     mOwner->SetCtrlModeSub(0x1E);
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;

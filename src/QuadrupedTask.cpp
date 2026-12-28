@@ -337,11 +337,11 @@ void QuadrupedTask::UpdateMove() {
     ControlActionSub(speed, rotation, motionSpeed, 0);
 }
 
-void QuadrupedTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d) {
-    TurnAndMove(a, b, mMoveSpeed * c, 0);
+void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d) {
+    TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
 }
 
-void QuadrupedTask::TurnAndMove(float a, const atn::Vector3& direction, float moveSpeed, int b) {
+void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int b) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float angle = atn::NormalizeAngle(direction.y - rotation.y);
@@ -359,12 +359,12 @@ void QuadrupedTask::TurnAndMove(float a, const atn::Vector3& direction, float mo
     if (mInertia < 0.001f) {
         mInertia = 0.0f;
     }
-    if (a > 1.0f) {
-        a = 1.0f;
+    if (speed > 1.0f) {
+        speed = 1.0f;
     }
-    if (a > 0.4f) {
-        a = (a - 0.4f) / 0.6f;
-        a *= moveSpeed;
+    if (speed > 0.4f) {
+        speed = (speed - 0.4f) / 0.6f;
+        speed *= moveSpeed;
         float limit = 0.25f;
         if (mInertia < 0.5f) {
             limit = 0.0f;
@@ -374,18 +374,18 @@ void QuadrupedTask::TurnAndMove(float a, const atn::Vector3& direction, float mo
             rate = 0.0f;
         }
         rate /= 1.0f - limit;
-        a *= 1.0f - 1.5f * rate;
-        if (a < 0.0f) {
-            a = 0.0f;
+        speed *= 1.0f - 1.5f * rate;
+        if (speed < 0.0f) {
+            speed = 0.0f;
         }
     } else {
-        a = 0.0f;
+        speed = 0.0f;
     }
     mTurnTwist += 0.25f * (0.7f * angle) - 0.4f * mTurnTwist;
     if (fabsf(mTurnTwist) < 0.001f) {
         mTurnTwist = 0.0f;
     }
-    mInertia += 0.26f * a - 0.125f * mInertia;
+    mInertia += 0.26f * speed - 0.125f * mInertia;
     ControlMotion();
     mVelocity.x *= 0.3f;
     mVelocity.z *= 0.3f;
@@ -441,7 +441,7 @@ void QuadrupedTask::TurnAndMove(float a, const atn::Vector3& direction, float mo
 
     atn::Vector3 move = velocity + (position - oldPosition);
     float turn = 0.0f;
-    if (move.GetSquareLength() > 0.001f && a > 0.001f) {
+    if (move.GetSquareLength() > 0.001f && speed > 0.001f) {
         turn = atn::NormalizeAngle(atn::GetRotationFromDirection(move.GetNormalize()).y - mRotation.y);
     }
     turn *= 2.0f;
@@ -624,12 +624,12 @@ void QuadrupedTask::UpdateCollision() {
     mHateLineRadius = 3.0f;
 }
 
-void QuadrupedTask::StartMountle(const atn::Vector3& a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMountleQuadruped(this, a, 2.5f));
+void QuadrupedTask::StartMountle(const atn::Vector3& direction) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMountleQuadruped(this, direction, 2.5f));
 }
 
-void QuadrupedTask::StartDropDown(const atn::Vector3& a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlDropDownQuadruped(this, a));
+void QuadrupedTask::StartDropDown(const atn::Vector3& velocity) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlDropDownQuadruped(this, velocity));
 }
 
 void QuadrupedTask::fn_80568EE4(float* speed, atn::Vector3* rotation) {

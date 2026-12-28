@@ -227,14 +227,14 @@ void D2A_Manager::LoopExecute() {
 void D2A_Manager::Draw() {
 }
 
-Texture* D2A_Manager::GetWindowTexture(int arg0, int arg1) {
-    if (0 > arg0 || 3 <= arg0) {
+Texture* D2A_Manager::GetWindowTexture(int resource, int arg1) {
+    if (0 > resource || 3 <= resource) {
         return 0;
     }
     if (0 > arg1 || 2 <= arg1) {
         return 0;
     }
-    return &mWindowTextures[arg0][arg1];
+    return &mWindowTextures[resource][arg1];
 }
 
 void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {

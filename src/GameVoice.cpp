@@ -342,7 +342,7 @@ atn::SoundHandle GameVoice::fn_803E9B7C(int id, float volume, int startOffset, i
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int arg4,
+atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int startOffset,
                                         float volume) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
@@ -365,9 +365,9 @@ atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int 
                 voice->mHandle.Set(PrepareCore(name, 0));
             }
         } else if (is3D && chara != 0) {
-            voice->mHandle = atn::SE::Play(name, chara->mPosition, volume, arg4, 2);
+            voice->mHandle = atn::SE::Play(name, chara->mPosition, volume, startOffset, 2);
         } else {
-            voice->mHandle = atn::SE::Play(name, volume, arg4, 2);
+            voice->mHandle = atn::SE::Play(name, volume, startOffset, 2);
         }
     }
     voice->mIsPrepared = false;
@@ -389,7 +389,7 @@ atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int 
     return voice->mHandle;
 }
 
-void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg3, float arg4) {
+void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4) {
     if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803761CC()) {
         return;
     }
@@ -435,7 +435,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
         return;
     }
     if (Config::instance_->mVoiceLimitLevel >= 1) {
-        arg3 = 0.0f;
+        volume = 0.0f;
     }
     int replace = voice == 36 || voice == 38 || voice == 40;
     int is3D = voice != 36 && voice != 38 && voice != 40;
@@ -443,11 +443,11 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
     battleVoice.mChara = chara;
     battleVoice.mVoice = voice;
     battleVoice.mName = name;
-    battleVoice.mVolume = arg3;
+    battleVoice.mVolume = volume;
     battleVoice.mUnk14 = arg4;
     battleVoice.mUnk18 = is3D;
     battleVoice.mUnk1C = replace;
-    battleVoice.mDelay = arg2;
+    battleVoice.mDelay = delay;
     mBattleVoices.push_back(battleVoice);
 }
 
@@ -567,7 +567,7 @@ void GameVoice::fn_803EB394(const char* name) {
     }
 }
 
-void GameVoice::fn_803EB4A8(int arg1, int arg2) {
+void GameVoice::fn_803EB4A8(int keepOwner, int keepCommands) {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (voice.mIsPrepared || voice.mIsLipSyncRequested) {
@@ -575,10 +575,10 @@ void GameVoice::fn_803EB4A8(int arg1, int arg2) {
         }
     }
     mBattleVoices.clear();
-    if (!arg2) {
+    if (!keepCommands) {
         for (unsigned int i = 0; i < mCommands.size(); i++) {
             if (mCommands[i].mVoice != 0) {
-                mCommands[i].mVoice->Reset(10, arg1);
+                mCommands[i].mVoice->Reset(10, keepOwner);
             }
         }
         mCommands.clear();

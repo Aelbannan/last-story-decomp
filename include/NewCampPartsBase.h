@@ -156,7 +156,7 @@ public:
     // Creates the layouts of the parts; an instance is a D3AnimeInstance.
     void CreateParts(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance);  // 0x8050FB3C, name descriptive
     // Starts the layouts of the parts.
-    void StartParts(int num, LayoutPart* parts, int arg3);  // 0x8050FC8C, name descriptive
+    void StartParts(int num, LayoutPart* parts, int loop);  // 0x8050FC8C, name descriptive
     // Looks for the parts in the locator sets of a map whose name contains the last argument.
     void PlaceParts(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);  // 0x8050FD3C, name descriptive
     // Puts one part on its building of a locator set.

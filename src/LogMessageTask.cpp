@@ -133,18 +133,18 @@ void LogMessageTask::Draw() {
     }
 }
 
-void LogMessageTask::fn_8047961C(const wchar_t* text, int color, int b, int c) {
+void LogMessageTask::fn_8047961C(const wchar_t* text, int color, unsigned int flags, int level) {
     if (Config::instance_->mLogMessageMode <= 0) {
         return;
     }
-    if (c < Config::instance_->mLogMessageLimitLevel) {
+    if (level < Config::instance_->mLogMessageLimitLevel) {
         return;
     }
     if (text == 0) {
         return;
     }
 
-    if ((b & 2U) == 2U && mAlpha > 0.25f) {
+    if ((flags & 2) == 2 && mAlpha > 0.25f) {
         bool isSame = !mMessages.empty() && mMessages.back().IsSameText(text);
         if (isSame) {
             return;
@@ -160,7 +160,7 @@ void LogMessageTask::fn_8047961C(const wchar_t* text, int color, int b, int c) {
     LogMessage msg;
     msg.mText = str.c_str();
     msg.mColor = color;
-    msg.mFlags = b;
+    msg.mFlags = flags;
     mMessages.push_back(msg);
     mFrame = 0;
 }

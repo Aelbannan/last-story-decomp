@@ -44,7 +44,10 @@ struct SkillBase {
     };
 
     struct Condition {  // one column "a:b"
-        int mFlags;                 // +0x00, one column "a:b" together with mTime
+        // 0x80151168, weak: are all bits of mask set? The name and the int are in LastWorld_tools.rso.
+        bool Check(int mask) const { return (mFlags & mask) == mask; }
+
+        unsigned int mFlags;        // +0x00, one column "a:b" together with mTime
         int mTime;                  // +0x04
     };
 

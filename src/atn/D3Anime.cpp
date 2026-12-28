@@ -51,9 +51,9 @@ int D3Anime::CheckState() {
     return 0;
 }
 
-int D3Anime::Start(int arg) {
+int D3Anime::Start(int loop) {
     mWord104.bits.mState = 1;
-    mModel = D2A_Task::SetTask(this, mName, arg);
+    mModel = D2A_Task::SetTask(this, mName, loop);
     mModel->mVisible = 0;
     mModel->SetTaskPause(1);
     return 1;

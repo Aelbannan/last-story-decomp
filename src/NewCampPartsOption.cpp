@@ -111,10 +111,10 @@ inline int NewCampPartsOption::Item::IsMoving() const {
     return 0;
 }
 
-inline void NewCampPartsOption::Page::StartLoad(int arg) {
-    mAnime->Start(arg);
+inline void NewCampPartsOption::Page::StartLoad(int loop) {
+    mAnime->Start(loop);
     for (int i = 0; i < mNum; i++) {
-        mItems[i].mAnime->Start(arg);
+        mItems[i].mAnime->Start(loop);
     }
 }
 

@@ -255,12 +255,12 @@ bool GameBgm::IsPaused() const {
     return false;
 }
 
-void GameBgm::SetPause(int pause, unsigned int arg1, int arg2) {
+void GameBgm::SetPause(int pause, unsigned int flags, int fadeFrames) {
     if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.IsAttachedSound() != 0) {
-        mUnk74[0]->mUnk08.SetPause(pause, arg1, arg2);
+        mUnk74[0]->mUnk08.SetPause(pause, flags, fadeFrames);
     }
     if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.IsAttachedSound() != 0) {
-        mUnk74[1]->mUnk08.SetPause(pause, arg1, arg2);
+        mUnk74[1]->mUnk08.SetPause(pause, flags, fadeFrames);
     }
 }
 

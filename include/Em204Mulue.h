@@ -34,7 +34,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802A6D58
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802A6E80
     virtual void UpdateDamageSphere();                    // slot 19 0x802A7F9C
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802A807C
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802A807C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x802A8140
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x802A8148
     virtual void StartGuarded(int a);                     // slot 29 0x802A7118

@@ -36,13 +36,13 @@ int ControlInteractionBase::VFunc01() {
     return 0;
 }
 
-void ControlInteractionBase::Init(const atn::Vector3& a, const atn::Vector3& b, float speed) {
-    atn::Vector3 dir = b - a;
+void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3& end, float speed) {
+    atn::Vector3 dir = end - start;
     dir.GetLength();
     dir.Normalize();
     mUnk18 = mOwner->mPosition;
-    mUnk0C = a;
-    mUnk30 = b;
+    mUnk0C = start;
+    mUnk30 = end;
     mUnk24 = dir;
     mUnk3C = speed;
     mUnk08 = 3;
@@ -68,15 +68,15 @@ int ControlDuckUnderA::VFunc01() {
     return result;
 }
 
-ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x19, 0x4A) {
     mUnk24 = mOwner->GetFront();
     mUnk3C = 0.5f;
     mUnk08 = 3;
     mUnk18 = mOwner->mPosition;
     atn::ColliSegment segment;
-    segment.mStart = a;
-    segment.mEnd = b;
+    segment.mStart = start;
+    segment.mEnd = end;
     atn::GetSquareDistance(mUnk18, segment, &mUnk0C);
     mUnk0C += mUnk24 * -5.0f;
     mOwner->fn_801446F0();
@@ -85,26 +85,26 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& a, co
     }
 }
 
-ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& a)
+ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation)
     : ControlInteractionBase(owner, 0x1A, 0x200) {
-    mOwner->mRotation = a;
+    mOwner->mRotation = rotation;
     mUnk24 = mOwner->GetFront();
     mUnk3C = 0.5f;
     mUnk08 = 0;
     mOwner->fn_801446F0();
 }
 
-ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b, float c)
+ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c)
     : ControlInteractionBase(owner, 0x29, 0x4E) {
-    Init(a, b, c);
+    Init(start, end, c);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
 }
 
-ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x2A, 0x4F) {
-    Init(a, b, 0.52f);
+    Init(start, end, 0.52f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
     }
@@ -119,14 +119,14 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& a, const 
     }
 }
 
-ControlStepOn::ControlStepOn(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlStepOn::ControlStepOn(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x2B, 0x50) {
-    Init(a, b, 0.52f);
+    Init(start, end, 0.52f);
 }
 
-ControlThroughRope::ControlThroughRope(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlThroughRope::ControlThroughRope(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x2C, 0x201) {
-    Init(a, b, 0.467f);
+    Init(start, end, 0.467f);
 }
 
 // Inlined in 0x801B9128 and 0x801B9598; the name is descriptive.
@@ -147,9 +147,9 @@ atn::Vector3 ControlDiveIntoWater::GetBodyPos() const {
     return mOwner->mPosition;
 }
 
-ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlInteractionBase(owner, 0x02, 0x5F) {
-    mUnk24 = b - a;
+    mUnk24 = end - start;
     mUnk24.y = 0.0f;
     if (!(atn::Abs(mUnk24.GetSquareLength()) < FLT_EPSILON)) {
         mUnk24.Normalize();

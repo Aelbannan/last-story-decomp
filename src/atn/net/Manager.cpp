@@ -1130,14 +1130,14 @@ int Ranking::CanRequest(unsigned int kind) {
     return lbl_8087F628->GetFrame() - mTimes[kind] >= 4500;
 }
 
-int Ranking::RequestTop(int category, int arg2, int arg3, Callback callback) {
+int Ranking::RequestTop(int category, int num, int since, Callback callback) {
     mKind = 1;
     mCallback = callback;
     DWCRnkGetParam request;
     request.size = sizeof(request.toplist);
     request.toplist.sort = DWC_RNK_ORDER_DES;
-    request.toplist.limit = arg2;
-    request.toplist.since = arg3;
+    request.toplist.limit = num;
+    request.toplist.since = since;
     bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_TOPLIST, category, DWC_RNK_REGION_US,
                                                           &request));
     if (result) {
@@ -1149,14 +1149,14 @@ int Ranking::RequestTop(int category, int arg2, int arg3, Callback callback) {
     return result;
 }
 
-int Ranking::RequestNear(int category, int num, int arg3, Callback callback) {
+int Ranking::RequestNear(int category, int num, int since, Callback callback) {
     mKind = 0;
     mCallback = callback;
     DWCRnkGetParam request;
     request.size = sizeof(request.near);
     request.near.sort = DWC_RNK_ORDER_DES;
     request.near.limit = num > 2 ? num : 2;
-    request.near.since = arg3;
+    request.near.since = since;
     bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_NEAR, category, DWC_RNK_REGION_US,
                                                           &request));
     if (result) {
@@ -1168,7 +1168,7 @@ int Ranking::RequestNear(int category, int num, int arg3, Callback callback) {
     return result;
 }
 
-int Ranking::RequestFriends(int category, int num, int arg3, Callback callback) {
+int Ranking::RequestFriends(int category, int num, int since, Callback callback) {
     mKind = 2;
     mCallback = callback;
     DWCRnkGetParam request;
@@ -1176,7 +1176,7 @@ int Ranking::RequestFriends(int category, int num, int arg3, Callback callback) 
     request.size = sizeof(request.friends);
     request.friends.sort = DWC_RNK_ORDER_DES;
     request.friends.limit = num > 2 ? num : 2;
-    request.friends.since = arg3;
+    request.friends.since = since;
     int i = lbl_8087F628->GetUserData()->GetFirstFriend(1);
     for (int friendNum = 0; i != -1; friendNum++) {
         request.friends.friends[friendNum] = lbl_8087F628->GetUserData()->GetFriendProfileId(i);

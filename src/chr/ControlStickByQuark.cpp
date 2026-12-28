@@ -1,6 +1,7 @@
 #include "chr/ControlStickByQuark.h"
 
 #include <float.h>
+#include <macros.h>
 #include <math.h>
 #include <stdlib.h>
 
@@ -122,8 +123,8 @@ boost::function<void()> ControlStickByQuark::VFunc02() const {
 
 void ControlStickByQuark::VFunc05() { mOwner->mAttachMatrix = 0; }
 
-ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int d)
-    : ControlBase(owner), mUnk18(target), mUnk1C(d), mUnk20(0), mUnk24(0) {
+ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int canRepeat)
+    : ControlBase(owner), mUnk18(target), mUnk1C(canRepeat), mUnk20(0), mUnk24(0) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x4B);
     float angle = target->mRotation.y;
@@ -943,8 +944,8 @@ int ControlThrown::VFunc01() {
 
 atn::Vector3 ControlThrown::VFunc03() const { return mUnk08; }
 
-ControlThrownAway::ControlThrownAway(CharaTask* owner, atn::Matrix3x4* a, int b)
-    : ControlBase(owner), mUnk08(a), mUnk0C(b) {
+ControlThrownAway::ControlThrownAway(CharaTask* owner, atn::Matrix3x4* matrix, int time)
+    : ControlBase(owner), mUnk08(matrix), mUnk0C(time) {
     mOwner->SetCtrlModeSub(0x72);
     mOwner->mAttachMatrix = mUnk08;
     atn::Model& model = *mOwner->GetModel();
@@ -981,8 +982,8 @@ atn::Vector3 ControlThrownAway::VFunc03() const {
     return position;
 }
 
-ControlThrownAvoid::ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& a)
-    : ControlBase(owner), mUnk08(node), mUnk0C(a) {
+ControlThrownAvoid::ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& velocity)
+    : ControlBase(owner), mUnk08(node), mUnk0C(velocity) {
     mOwner->SetCtrlModeSub(0x73);
     mOwner->mAttachMatrix = mUnk08;
     if (mOwner->mAttachMatrix != 0) {
@@ -1403,8 +1404,8 @@ int ControlAbsorbedHPReleased::VFunc01() {
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
-ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b, const atn::Vector3 c)
-    : ControlBase(owner), mUnk08(0), mUnk0C(0), mUnk10(a), mUnk1C(b), mUnk34(c) {
+ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection)
+    : ControlBase(owner), mUnk08(0), mUnk0C(0), mUnk10(start), mUnk1C(end), mUnk34(endDirection) {
     mOwner->SetCtrlModeSub(0x85);
     mOwner->fn_8016DA4C();
     if (mOwner->GetCrouch()) {
@@ -1471,8 +1472,8 @@ atn::Vector3 ControlCliffhangZanGurg::VFunc03() const {
     return position;
 }
 
-ControlEndCliffhangZanGurg::ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a)
-    : ControlBase(owner), mUnk08(a) {
+ControlEndCliffhangZanGurg::ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 center)
+    : ControlBase(owner), mUnk08(center) {
     mOwner->SetCtrlModeSub(0x86);
     mOwner->fn_8016DA4C();
     mUnk14 = mOwner->mPosition - mUnk08;
@@ -1507,8 +1508,8 @@ atn::Vector3 ControlEndCliffhangZanGurg::VFunc03() const {
     return position;
 }
 
-ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b) {
+ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction)
+    : ControlBase(owner), mUnk08(position), mUnk14(direction) {
     mOwner->SetCtrlModeSub(0x87);
     mOwner->fn_8016DA4C();
     if (mOwner->GetCrouch()) {
@@ -1561,8 +1562,8 @@ boost::function<void()> ControlStickZanGurgStand::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlGetUp(mOwner));
 }
 
-ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b) {
+ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction)
+    : ControlBase(owner), mUnk08(position), mUnk14(direction) {
     mOwner->SetCtrlModeSub(0x88);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
@@ -1677,8 +1678,8 @@ int ControlReflectLaser::VFunc01() {
                 turn.fn_8012A218(atn::NormalizeAngle);
                 float maxY = 0.04712389f;
                 float maxX = 0.02199115f;
-                turn.y = turn.y >= 0.0f ? (turn.y < maxY ? turn.y : maxY) : (turn.y > -maxY ? turn.y : -maxY);
-                turn.x = turn.x >= 0.0f ? (turn.x < maxX ? turn.x : maxX) : (turn.x > -maxX ? turn.x : -maxX);
+                turn.y = turn.y >= 0.0f ? MIN(turn.y, maxY) : MAX(turn.y, -maxY);
+                turn.x = turn.x >= 0.0f ? MIN(turn.x, maxX) : MAX(turn.x, -maxX);
                 rotation += turn;
                 mUnk08.Set(0.0f, 0.0f, 1.0f);
                 mUnk08.Transform(atn::EulerMatrix(rotation));

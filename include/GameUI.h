@@ -44,12 +44,12 @@ public:
     struct Unk764 {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
         Unk764() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
-        Unk764(int a, int b) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
-            mAction = a;
-            mGimmickAction = b;
+        Unk764(int action, int gimmickAction) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
+            mAction = action;
+            mGimmickAction = gimmickAction;
         }
-        explicit Unk764(int a)  // inlined in 0x800E4278
-            : mAction(a), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
+        explicit Unk764(int action)  // inlined in 0x800E4278
+            : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
 
         // Inlined in 0x803E3384; the name is descriptive.
         void Clear() {
@@ -275,7 +275,7 @@ public:
     static GameUI* Order();  // 0x80151210, weak: GameUIInline.h; name in LastWorld_tools.rso, assigned by elimination
     // Inlined in 0x803EAC3C, the names are descriptive.
     CharaTask* GetSpeaker() const { return mSpeaker; }
-    void SetSpeaker(CharaTask* a) { mSpeaker = a; }
+    void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
     bool IsUnkD8C() const { return mNewMapType == 1; }      // 0x803D71A8, weak
@@ -321,7 +321,7 @@ public:
     void UpdateTacViewCursor(int visible, int a);  // 0x803DAB4C, name descriptive, updates its cursor
     void UpdateEnemyNames();  // 0x803DBD44, name descriptive, updates the names of the enemies
     void DrawEnemyRing(CharaTask* chara, float* scale);                  // 0x803DCA84, name descriptive, draws the ring of an enemy
-    void SetEnemyName(CharaTask* chara, int index, int a, int isTarget);  // 0x803DCD34, name descriptive, writes the name of an enemy
+    void SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarget);  // 0x803DCD34, name descriptive, writes the name of an enemy
     static void SetJobAttrIcons(atn::D2A_Task* task, const CharaParam* param);  // 0x803DD160, name descriptive, icons of job and attribute
     static void SetJobIcon(atn::D2A_Task* task, int job);                       // 0x803DD90C, name descriptive, icon of the job
     static void SetIcon(atn::D2A_TaskInstance* task, int icon);                 // 0x803DDD54, name descriptive, icon of a job or an attribute
@@ -350,10 +350,10 @@ public:
     void ClearReaction();                                                // 0x803E4100, name descriptive, clears the help of a reaction
     void StartLevelUp(CharaTask* chara);                                 // 0x803E41AC, name descriptive, starts the message of a new level
     bool HasNewSkill() const;                                            // 0x803E43A4, name descriptive, are there new skills
-    void fn_803E43B8(int a, int no);                                        // 0x803E43B8
-    void fn_803E4434(int a, int);                                         // 0x803E4434
+    void fn_803E43B8(int show, int no);                                     // 0x803E43B8
+    void fn_803E4434(int show, int);                                      // 0x803E4434
     void fn_803E4478();                                                  // 0x803E4478
-    void ShowPlaceName(int a, int name, int time);                       // 0x803E44C4, name descriptive, name of the place
+    void ShowPlaceName(int show, int name, int time);                    // 0x803E44C4, name descriptive, name of the place
     void HidePlaceName();                                                // 0x803E4510, name descriptive, hides it
     void ClearAll();                                                     // 0x803E454C, name descriptive, clears everything
     void HideInfo();                                                     // 0x803E4950, name descriptive, hides the message of an item
@@ -371,7 +371,7 @@ public:
     bool IsArenaClear() const;                                           // 0x803E5940, name descriptive, is it still there
     void StartCenterMessage(int type, int time, int skillId);            // 0x803E598C, name descriptive, starts a message in the middle
     void fn_803E5C60(CharaTask* chara);                                  // 0x803E5C60, starts ui_magic_3
-    void StartItemGet(int itemId, int num, int a);                       // 0x803E5E64, message for a found item
+    void StartItemGet(int itemId, int num, int showName);                // 0x803E5E64, message for a found item
     void LoadTownPictures(int town);                                     // 0x803E627C, name descriptive, loads the pictures of a town
     void ReleaseTownPictures();                                          // 0x803E63D0, name descriptive, releases them
     int IsLoadingTownPictures();                                         // 0x803E644C, name descriptive, are they still loading
@@ -381,7 +381,7 @@ public:
     void UpdateTownPictures();                                           // 0x803E668C, name descriptive, updates them
     void AddBarrierCount(const CharaTask* chara, int count, int max, int a);  // 0x803E6850, name descriptive, adds a counter
     void AddDiffuseMessage(CharaTask* chara, const db::SkillBase* skill);  // 0x803E6890, name descriptive, adds the message of a skill
-    void StartAspectEvent(const atn::Vector3& a, const atn::Vector3& b);  // 0x803E6ADC, name descriptive, starts ui_aspect_event
+    void StartAspectEvent(const atn::Vector3& hitPoint1, const atn::Vector3& hitPoint2);  // 0x803E6ADC, name descriptive, starts ui_aspect_event
     void SetPlayerTarget(CharaTask* chara);                              // 0x803E6BB4, name descriptive, stores the target of the player
     void AddEnemyHeal(CharaTask* chara, int value);                      // 0x803E6BF0, name descriptive, adds the number of a healing
     bool HasEnemyHeal(const CharaTask* chara) const;                     // 0x803E6C88, name descriptive, is there one

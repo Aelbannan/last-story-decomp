@@ -52,8 +52,8 @@ public:
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
     struct AutoLightFixOff {
-        AutoLightFixOff(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
-            : mSun(a), mPoint(b), mSpot(c), mAmbient(d) {}
+        AutoLightFixOff(unsigned char sun, unsigned char point, unsigned char spot, unsigned char ambient)
+            : mSun(sun), mPoint(point), mSpot(spot), mAmbient(ambient) {}
 
         unsigned char mSun;      // +0x00, "light.sun": the first three belong to the first light
         unsigned char mPoint;    // +0x01, "light.point"
@@ -417,9 +417,9 @@ public:
     void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
     void JumpToCut(int cut, int frame);     // 0x80541524, name descriptive
     void fn_80541538(int cut, int frame);   // 0x80541538
-    void SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
+    void SetText(int index, const GameMessage* message, int layout, int align, unsigned int color, unsigned int flags,
                  float start, float length, float x, float y);  // 0x8054154C
-    void DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
+    void DrawText(const wchar_t* text, float x, float y, float alpha, int layout, int align, unsigned int color,
                   unsigned int flags);                      // 0x8054158C
     atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;  // 0x80541BDC, name descriptive: position in the world
     // 0x80541C98, name descriptive: direction in the world

@@ -11,8 +11,8 @@
 
 namespace chr {
 
-ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int motionNo, int b)
-    : ControlBase(owner), mUnk0C(a), mUnk10(motionNo), mUnk14(b), mUnk18(true), mUnk19(true), mUnk1A(true) {
+ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo)
+    : ControlBase(owner), mUnk0C(releaseSwingCount), mUnk10(motionNo), mUnk14(releaseMotionNo), mUnk18(true), mUnk19(true), mUnk1A(true) {
     if (mUnk10 < 0) {
         mUnk10 = 0x20C;
     }

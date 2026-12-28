@@ -123,10 +123,10 @@ public:
     atn::SoundHandle fn_803E9608(const char* name, float volume, int startOffset, int replace);  // 0x803E9608
     atn::SoundHandle fn_803E9B7C(int id, float volume, int startOffset, int replace);            // 0x803E9B7C
     // 0x803EA09C: voice of a character with moving lips
-    atn::SoundHandle fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int arg4, float volume);
+    atn::SoundHandle fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int startOffset, float volume);
 
     // Plays a voice of a character. The name is descriptive.
-    void PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
+    void PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4);  // 0x803EA77C
     void fn_803EAA7C(CharaTask* chara, int voice, float arg2);                        // 0x803EAA7C: another table of voices
     CharaTask* fn_803EAC20();  // 0x803EAC20: the character that speaks a voice of fn_803EAA7C
 
@@ -139,7 +139,7 @@ public:
     int fn_803EB338();                                   // 0x803EB338: is any voice prepared
     void fn_803EB394(const char* name);                  // 0x803EB394: stops the prepared voice
 
-    void fn_803EB4A8(int arg1, int arg2);  // 0x803EB4A8: stops the voices
+    void fn_803EB4A8(int keepOwner, int keepCommands);  // 0x803EB4A8: stops the voices
 
     Voice* fn_803EB668(CharaTask* chara, const char* name, int replace);  // 0x803EB668
     Voice* fn_803EB7E4(unsigned int id, int replace);  // 0x803EB7E4: a voice that is free or has this sound

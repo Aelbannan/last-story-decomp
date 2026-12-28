@@ -154,29 +154,29 @@ void GimmickManager::fn_803EE560() {
     }
 }
 
-static inline bool MakeSeTableFileName(char* fileName, int arg0, int arg1, int arg2) {
+static inline bool MakeSeTableFileName(char* fileName, int mapType, int mapId, int mapSubId) {
     char groupName[32];
-    if (MapTask::GetMapGroupName(groupName, arg0, arg1, arg2) != 0) {
+    if (MapTask::GetMapGroupName(groupName, mapType, mapId, mapSubId) != 0) {
         sprintf(fileName, "/database/gimmick/%s_se.csv\0", groupName);
         return true;
     }
     return false;
 }
 
-void GimmickManager::LoadSeTable(int arg0, int arg1, int arg2) {
-    if (mSeTableArg0 == arg0 && mSeTableArg1 == arg1 && mSeTableArg2 == arg2) {
+void GimmickManager::LoadSeTable(int mapType, int mapId, int mapSubId) {
+    if (mSeTableArg0 == mapType && mSeTableArg1 == mapId && mSeTableArg2 == mapSubId) {
         return;
     }
     char fileName[256];
-    if (MakeSeTableFileName(fileName, arg0, arg1, arg2)) {
+    if (MakeSeTableFileName(fileName, mapType, mapId, mapSubId)) {
         if (atn::FileExist(fileName)) {
             mSeTable.clear();
             mSeTableLoading = 0;
             mLoadSeTableTask = LoadSeTableTask::SetTask(
                 this, fileName, boost::bind(&GimmickManager::AddSeTable, this, _1));
-            mSeTableArg0 = arg0;
-            mSeTableArg1 = arg1;
-            mSeTableArg2 = arg2;
+            mSeTableArg0 = mapType;
+            mSeTableArg1 = mapId;
+            mSeTableArg2 = mapSubId;
             mSeTableLoading = 1;
         }
     }

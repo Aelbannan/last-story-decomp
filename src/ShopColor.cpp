@@ -19,15 +19,15 @@
 
 ShopColor* lbl_8087F9D0;
 
-ShopColor* ShopColor::CreateInstance(atn::Task* parent, int arg1, int arg2) {
+ShopColor* ShopColor::CreateInstance(atn::Task* parent, int shopNo, int town) {
     if (lbl_8087F9D0 == 0) {
-        lbl_8087F9D0 = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, arg1, arg2);
+        lbl_8087F9D0 = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, shopNo, town);
     }
     return lbl_8087F9D0;
 }
 
-ShopColor::ShopColor(atn::Task* parent, int arg1, int arg2)
-    : ShopBase(parent, 2, arg1, arg2), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
+    : ShopBase(parent, 2, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
     mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_top_base.d2a", 0);
     mTopBase->SetTaskPause(1);
     mColorContent = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_content.d2a", 0);

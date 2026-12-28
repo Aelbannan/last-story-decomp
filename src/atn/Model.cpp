@@ -90,19 +90,19 @@ ModelBase::Lod::~Lod() {
     mHandle.Release();
 }
 
-void ModelNodeVariation::Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
+void ModelNodeVariation::Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
     mNameCrc = crc32(name);
-    mUnk08 = a;
-    mUnk14 = b;
-    mUnk20 = c;
-    mUnk04 = d;
-    if (!(fabsf(a.x) < FLT_EPSILON && fabsf(a.y) < FLT_EPSILON && fabsf(a.z) < FLT_EPSILON)) {
+    mUnk08 = translation;
+    mUnk14 = rotation;
+    mUnk20 = scale;
+    mUnk04 = flags;
+    if (!(fabsf(translation.x) < FLT_EPSILON && fabsf(translation.y) < FLT_EPSILON && fabsf(translation.z) < FLT_EPSILON)) {
         mUnk04 |= 1;
     }
-    if (!(fabsf(b.x) < FLT_EPSILON && fabsf(b.y) < FLT_EPSILON && fabsf(b.z) < FLT_EPSILON)) {
+    if (!(fabsf(rotation.x) < FLT_EPSILON && fabsf(rotation.y) < FLT_EPSILON && fabsf(rotation.z) < FLT_EPSILON)) {
         mUnk04 |= 2;
     }
-    if (!(fabsf(c.x - 1.0f) < FLT_EPSILON && fabsf(c.y - 1.0f) < FLT_EPSILON && fabsf(c.z - 1.0f) < FLT_EPSILON)) {
+    if (!(fabsf(scale.x - 1.0f) < FLT_EPSILON && fabsf(scale.y - 1.0f) < FLT_EPSILON && fabsf(scale.z - 1.0f) < FLT_EPSILON)) {
         mUnk04 |= 4;
     }
 }
@@ -200,15 +200,15 @@ void ModelBase::ReleaseFiles() {
     }
 }
 
-void ModelBase::LoadRequest(const char* name, const char* arg1) {
+void ModelBase::LoadRequest(const char* name, const char* material) {
     mLoadStep = 1;
     mLod[0].mHandle.VFunc01(name);
     std::string materialName;
-    if (arg1 == 0) {
+    if (material == 0) {
         materialName = name;
         materialName = FileChangeExtension(materialName, "material");
     } else {
-        materialName = arg1;
+        materialName = material;
     }
     if (FileExist(materialName.c_str())) {
         mMaterialHandle.VFunc01(materialName.c_str());
@@ -1314,8 +1314,8 @@ void ModelBase::SetMaterialVisibleAll(int visible) {
     }
 }
 
-void ModelBase::SetNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
-    AddNodeVariation(ModelNodeVariation(name, a, b, c, d));
+void ModelBase::SetNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
+    AddNodeVariation(ModelNodeVariation(name, translation, rotation, scale, flags));
 }
 
 void ModelBase::AddNodeVariation(const ModelNodeVariation& variation) {
@@ -1408,8 +1408,8 @@ Material* ModelBase::GetMaterialVariation(const char* name) const {
     return 0;
 }
 
-void ModelBase::fn_80094BD8(int a) {
-    if (a == 4) {
+void ModelBase::fn_80094BD8(int pixelMode) {
+    if (pixelMode == 4) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1419,11 +1419,11 @@ void ModelBase::fn_80094BD8(int a) {
             } else if (material->IsBlend() == 1) {
                 material->mSortPriority = -1;
             } else {
-                material->SetPixelMode(a);
+                material->SetPixelMode(pixelMode);
                 material->SetUnk48(2);
             }
         }
-    } else if (a == 3) {
+    } else if (pixelMode == 3) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1432,7 +1432,7 @@ void ModelBase::fn_80094BD8(int a) {
                 material->ClearUnk48(2);
             }
         }
-    } else if (a == 1) {
+    } else if (pixelMode == 1) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1450,27 +1450,27 @@ void ModelBase::fn_80094BD8(int a) {
     SetMaterialAttributes(&mMaterialSet);
 }
 
-void ModelBase::fn_80094D88(int mode, int a, int b, int c, int d) {
+void ModelBase::fn_80094D88(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite) {
     unsigned int count = mMaterialSet.mMaterials.size();
     for (unsigned int i = 0; i < count; i++) {
         Material* material = mMaterialSet.mMaterials[i];
         material->SetPixelMode(mode);
         unsigned char value = 3;
-        if (a) {
+        if (noLight) {
             value = 0;
         }
         material->mLighting = value;
-        material->mState.mFog = b == 0;
-        material->mState.mDepthTest = c == 0;
-        material->mState.mDepthWrite = d == 0;
+        material->mState.mFog = noFog == 0;
+        material->mState.mDepthTest = noDepthTest == 0;
+        material->mState.mDepthWrite = noDepthWrite == 0;
     }
     SetMaterialAttributes(&mMaterialSet);
 }
 
-void ModelBase::SetBrightness(int a) {
+void ModelBase::SetBrightness(int brightness) {
     unsigned int count = mMaterialSet.mMaterials.size();
     for (unsigned int i = 0; i < count; i++) {
-        mMaterialSet.mMaterials[i]->mBrightness = a;
+        mMaterialSet.mMaterials[i]->mBrightness = brightness;
     }
 }
 

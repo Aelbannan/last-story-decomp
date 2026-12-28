@@ -32,7 +32,7 @@ public:
     virtual void Draw();                                  // slot 3  0x80317040
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80317110
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80317188
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x80317360
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x80317360
     virtual bool vfunc55();                               // slot 55 0x8031ACAC
     virtual void vfunc57();                               // slot 57 0x80319090
 
@@ -57,7 +57,7 @@ public:
     void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
     void StartMoveToPlayer(PlayerTask* player);  // 0x8031A670, name descriptive: starts mode 7 to a place beside the target
     void ClearCounter();
-    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // mode 6
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
     void StartMove();                                           // mode 7
     void StartCharge();                                         // mode 8, before the laser
     void StartStagger();                                        // mode 12, after some skills

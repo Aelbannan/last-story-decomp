@@ -58,15 +58,15 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x8028A024
     virtual void UpdateDamageSphere();                    // slot 19 0x8028A5D4
     virtual atn::Vector3 vfunc20();                       // slot 20 0x80291440
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x8028A97C
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x8028A97C
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80293730
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x802936B4
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x80293368
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x8029350C
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x80293368
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029350C
     virtual float GetMeteorCameraAddScale() const { return -6.0f; }  // slot 51 0x802936AC
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8029358C
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029358C
     virtual float GetKagenuiCameraAddScale() const { return 0.4f; }  // slot 53 0x802936A4
-    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80293694
+    virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const;  // slot 54 0x80293694
     virtual bool vfunc55();                               // slot 55 0x80289F98
 
     void SetMindows();  // removed by the linker, see the source
@@ -75,7 +75,7 @@ public:
     void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8028AA38, name descriptive: moves along the curve through four points
     void UpdateTarget();                   // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
     void FlyToNextPoint(int curve);        // 0x8028AFD8, name descriptive: flies to the next point of the route
-    void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x80289978
+    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in 0x80289978
     void SelectAirAction();                // 0x8028B47C, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x8028B75C, name descriptive: chooses the next action on the ground
     void UpdateFly();                      // 0x8028BFE0, name descriptive: mode 7: flies around

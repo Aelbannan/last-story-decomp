@@ -443,14 +443,14 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
 }
 
 // Jumps from a by b; the jump takes as long as the motion.
-inline void Em308InvertCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em308InvertCrab::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
     ChangeActionMode(13);
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 end = a + b;
+    atn::Vector3 end = position + offset;
     float time = mModel.GetMotionEndFrame(0);
     mAppearSpeed = (end - mPosition) / time;
     mAppearSpeed.y -= 0.5f * (time * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
@@ -458,8 +458,8 @@ inline void Em308InvertCrab::StartJump(const atn::Vector3& a, const atn::Vector3
     mColliCapsule.ClearFlags(1);
 }
 
-void Em308InvertCrab::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    StartJump(a, b);
+void Em308InvertCrab::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    StartJump(position, offset);
 }
 
 int Em308InvertCrab::GetAttackedSpecialType(CharaTask* attacker) {

@@ -22,15 +22,15 @@
 
 ShopIdentify* lbl_8087F9D8;
 
-ShopIdentify* ShopIdentify::CreateInstance(atn::Task* parent, int arg1, int arg2) {
+ShopIdentify* ShopIdentify::CreateInstance(atn::Task* parent, int shopNo, int town) {
     if (lbl_8087F9D8 == 0) {
-        lbl_8087F9D8 = new (MEMORY_TAG_1, "", "", 0) ShopIdentify(parent, arg1, arg2);
+        lbl_8087F9D8 = new (MEMORY_TAG_1, "", "", 0) ShopIdentify(parent, shopNo, town);
     }
     return lbl_8087F9D8;
 }
 
-ShopIdentify::ShopIdentify(atn::Task* parent, int arg1, int arg2)
-    : ShopBase(parent, 2, arg1, arg2), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+ShopIdentify::ShopIdentify(atn::Task* parent, int shopNo, int town)
+    : ShopBase(parent, 2, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
     mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_identify_top_base.d2a", 0);
     mTopBase->SetTaskPause(1);
     mIdentifyContent = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_identify_content.d2a", 0);

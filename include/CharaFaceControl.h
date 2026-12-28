@@ -52,12 +52,12 @@ public:
     void fn_8011D844(atn::MotionBuffer* buffers, int count);    // 0x8011D844, motion callback
     // 0x8011E200, a rate below 0 takes the one of the motion set. The second parameter is not used.
     void fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations, float rate);
-    void fn_8011EDE0(int a);                                    // 0x8011EDE0, ends the motion, at once if a is 0
+    void fn_8011EDE0(int fade);                                 // 0x8011EDE0, ends the motion, at once if fade is 0
 
     // The names are in LastWorld_tools.rso, the parameter types too.
-    void SetMotion(int motionNo, bool a, bool b, bool c, float d, float e);                              // 0x8011E81C
-    void SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool a, bool b, float c, float d);    // 0x8011EB18
-    void StartBlink(float a, float b, float c, float d, float e);                                        // 0x8011EE58
+    void SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend);          // 0x8011E81C
+    void SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend);  // 0x8011EB18
+    void StartBlink(float a, float b, float frames, float fadeIn, float fadeOut);                        // 0x8011EE58
     void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mNodeVariationList[mUnk5C] = list; }
 
     atn::Model* mModel;                                  // +0x00

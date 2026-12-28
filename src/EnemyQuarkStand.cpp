@@ -570,7 +570,7 @@ void EnemyQuarkStand::UpdateDamageSphere() {
     mDamageSpheres[i].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
 }
 
-atn::Vector3 EnemyQuarkStand::GetTargetPosition(int a) const {
+atn::Vector3 EnemyQuarkStand::GetTargetPosition(int kind) const {
     return mDamageSpheres[0].mPosition;
 }
 
@@ -1774,9 +1774,9 @@ void EnemyQuarkStand::PlayModelEfp() {
     mModelEfpPlaying = 1;
 }
 
-void EnemyQuarkStand::StopModelEfp(unsigned int a) {
+void EnemyQuarkStand::StopModelEfp(unsigned int stop) {
     if (mModelEfpPlaying) {
-        atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
+        atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, stop);
         mModelEfpPlaying = 0;
     }
 }
@@ -1792,20 +1792,20 @@ void EnemyQuarkStand::fn_80354110() {
     mModel.SetMotionSpeed(0, 0.01f);
 }
 
-atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetOffset(float a) const {
+atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetOffset(float rotationY) const {
     atn::Vector3 result = mPosition + atn::Vector3(0.0f, 0.6f * GetCollisionHeight(), 0.0f);
-    result += atn::Vector3(9.0f, 8.0f, 0.0f) * atn::RotMatrix('y', a);
+    result += atn::Vector3(9.0f, 8.0f, 0.0f) * atn::RotMatrix('y', rotationY);
     return result;
 }
 
-atn::Vector3 EnemyQuarkStand::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 EnemyQuarkStand::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 result = mModel.GetNodeMatrix("head")->GetTranslation();
     result.y += 5.0f;
     result += GetFront() * 5.0f;
     return result;
 }
 
-float EnemyQuarkStand::GetKagenuiTargetRotate(const atn::Vector3& a) const {
+float EnemyQuarkStand::GetKagenuiTargetRotate(const atn::Vector3& direction) const {
     return 1.5707964f + mRotation.y;
 }
 

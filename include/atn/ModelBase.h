@@ -161,7 +161,7 @@ public:
 
     void SetUnk200(AABBTree::Handle handle) { mTreeHandle = handle; }  // inlined in 0x8049C688, name unknown
 
-    void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
+    void LoadRequest(const char* name, const char* material);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
     unsigned int GetNameCrc() const;     // 0x8008B138, name descriptive: the CRC of this name
     // Calculates the node matrices from the motion buffer, which may be null. The callback is called
@@ -200,13 +200,13 @@ public:
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
     Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->fn_804923AC() : mScene; }
-    void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
+    void fn_80094BD8(int pixelMode);                         // 0x80094BD8: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C. Names
     // descriptive.
     void SetNodeTreeVisibleCrc(unsigned int crc, int visible, int children, int siblings);
     void SetNodeTreeVisible(int nodeNo, int visible, int children, int siblings);  // 0x80093A1C, name descriptive
-    void SetNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80093F1C
+    void SetNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags);  // 0x80093F1C
     void AddNodeVariation(const ModelNodeVariation& variation);  // 0x80093F58, name descriptive: adds it or replaces the one of the node
     void SetNodeVariations(const SimpleVector<ModelNodeVariation>& variations);  // 0x80094420, name descriptive: replaces all
     void ClearNodeVariation(const char* name);                 // 0x80094778, name descriptive: removes the one of the node
@@ -239,8 +239,8 @@ public:
     void ReloadLods(int keepFirst);                            // 0x80093014, name descriptive: loads the levels of detail again
     void InitLods();                                           // 0x8009303C, name descriptive: takes over the loaded files
     void CreateNodeRemap(Lod* lod);                            // 0x80093158, name descriptive: builds the node remap table
-    void fn_80094D88(int mode, int a, int b, int c, int d);    // 0x80094D88: changes the materials
-    void SetBrightness(int a);                                 // 0x80094E2C, name descriptive: sets mUnk34 of all materials
+    void fn_80094D88(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite);  // 0x80094D88: changes the materials
+    void SetBrightness(int brightness);                        // 0x80094E2C, name descriptive: sets mUnk34 of all materials
     void SetTextureTrans(float a, float b);                    // 0x80094F14, name descriptive: for all materials
     // The next four are removed by the linker, see Model.cpp.
     ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;

@@ -520,9 +520,9 @@ void Protector::StartEffect() {
     }
 }
 
-void Protector::StopEffect(int a) {
+void Protector::StopEffect(int stop) {
     if (mEffect && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->GroupClear(this, 0, a);
+        atn::EffectManager::instance_->GroupClear(this, 0, stop);
     }
     mEffect = 0;
     mEffectTime = 20;

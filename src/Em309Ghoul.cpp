@@ -502,9 +502,9 @@ void Em309Ghoul::UpdateDamageSphere() {
     }
 }
 
-atn::Vector3 Em309Ghoul::GetTargetPosition(int a) const {
+atn::Vector3 Em309Ghoul::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else if (GameTask::instance_->GetLocalFlag(0xA1) == 0) {
         position = mPosition;

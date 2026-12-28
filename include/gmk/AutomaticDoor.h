@@ -32,7 +32,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual void Slot13(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot23(int arg);
+    virtual int Slot23(int kind);
     virtual void Slot26(int state);
 
     static AutomaticDoor* SetTask(atn::Task* parent, int id, int no);  // 0x803F471C

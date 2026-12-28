@@ -448,7 +448,7 @@ float Cannonball::fn_803FB830() const {
     return 10.0f;
 }
 
-void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int arg) {
+void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType) {
     if (mUnk4F8 > 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         atn::eff::nbEffGroup(0, 0);
@@ -463,7 +463,7 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int arg) 
             } else {
                 BattleTask::instance_->mDisableSP = 1;
                 BattleTask* battle = BattleTask::instance_;
-                battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, arg,
+                battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, ignoreTargetType,
                                 30, -1, -1, 1.0f);
                 BattleTask::instance_->mDisableSP = 0;
             }

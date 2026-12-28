@@ -13,7 +13,7 @@ public:
     virtual int VFunc01();  // slot 1, 0x801B7CD0
 
 protected:
-    void Init(const atn::Vector3& a, const atn::Vector3& b, float speed);
+    void Init(const atn::Vector3& start, const atn::Vector3& end, float speed);
 
     // sizeof 0x40, the same for every class below.
     int mUnk08;           // +0x08
@@ -34,43 +34,43 @@ public:
 // Vtable 0x807812C8.
 class ControlDuckUnderB : public ControlInteractionBase {
 public:
-    ControlDuckUnderB(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801B805C
+    ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B805C
 };
 
 // Vtable 0x80781248.
 class ControlDuckJoist : public ControlInteractionBase {
 public:
-    ControlDuckJoist(CharaTask* owner, const atn::Vector3& a);  // 0x801B8244
+    ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation);  // 0x801B8244
 };
 
 // Vtable 0x807811C8.
 class ControlConstrict : public ControlInteractionBase {
 public:
-    ControlConstrict(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b, float c);  // 0x801B8360
+    ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c);  // 0x801B8360
 };
 
 // Vtable 0x80781148.
 class ControlBumpHead : public ControlInteractionBase {
 public:
-    ControlBumpHead(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801B86CC
+    ControlBumpHead(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B86CC
 };
 
 // Vtable 0x807810C8.
 class ControlStepOn : public ControlInteractionBase {
 public:
-    ControlStepOn(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801B8AD0
+    ControlStepOn(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B8AD0
 };
 
 // Vtable 0x80781048.
 class ControlThroughRope : public ControlInteractionBase {
 public:
-    ControlThroughRope(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801B8DFC
+    ControlThroughRope(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B8DFC
 };
 
 // Vtable 0x80780FC8.
 class ControlDiveIntoWater : public ControlInteractionBase {
 public:
-    ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801B9128
+    ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B9128
     virtual int VFunc01();  // slot 1, 0x801B9598
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801B9814
 

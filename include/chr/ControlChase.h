@@ -11,7 +11,7 @@ namespace chr {
 // Vtable 0x8077FA48.
 class ControlChaseCaught : public ControlBase {
 public:
-    ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int a, int b);  // 0x801A77BC
+    ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time);  // 0x801A77BC
     virtual int VFunc01();  // slot 1, 0x801A7870
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A7A94
 
@@ -24,7 +24,7 @@ private:
 // Vtable 0x8077F9D0.
 class ControlChaseHeld : public ControlBase {
 public:
-    ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int a, int b);  // 0x801A7DC8
+    ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time);  // 0x801A7DC8
     virtual int VFunc01();  // slot 1, 0x801A7E8C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8080
 

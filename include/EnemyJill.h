@@ -42,7 +42,7 @@ public:
     virtual void Draw();                                  // slot 3  0x8032ECB8
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8032EDC4
     virtual void SetDead();                               // slot 15 0x8032EF2C
-    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8032ECBC
+    virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const;  // slot 40 0x8032ECBC
 
     void ReadParameter();              // 0x8032E3DC, name descriptive: reads mParamFile
     void SelectAction();               // 0x8032EF38, name descriptive: chooses the next action

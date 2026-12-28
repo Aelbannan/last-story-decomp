@@ -31,7 +31,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80283FD4
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8028429C
     virtual void StartGuarded(int a);                     // slot 29 0x802846F8
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802844E0
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802844E0
     virtual void vfunc57();                               // slot 57 0x80286B78
 
     void UpdateMove();                              // 0x802847CC, name descriptive: moves the spider
@@ -57,7 +57,7 @@ public:
     void StartKeepDistance();
     void UpdateJump();
     void StartStun();
-    void StartJump(const atn::Vector3& a, const atn::Vector3& b);
+    void StartJump(const atn::Vector3& position, const atn::Vector3& offset);
 
     // The members with a label are read from the parameter file under that name.
     int mActionTimer;                     // +0x14B0, frames in the current action

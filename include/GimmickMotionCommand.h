@@ -56,7 +56,7 @@ public:
     void fn_803EF780(const char* data, unsigned int size);  // 0x803EF780, reads the CSV file of the gimmick
     int fn_803F06B0();                                      // 0x803F06B0, are the resources loading
     void fn_803F0764(GimmickCommon* gimmick);               // 0x803F0764, runs the commands of the current frame
-    void fn_803F10AC(int arg);                              // 0x803F10AC
+    void fn_803F10AC(int atOnce);                           // 0x803F10AC
     void fn_803F11F8(atn::MindowsFolder* folder);           // 0x803F11F8, adds debug-menu entries
 
     atn::SimpleArray<MotcmdData> mCommands;         // +0x00

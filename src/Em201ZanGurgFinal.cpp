@@ -775,11 +775,11 @@ void Em201ZanGurgFinal::PlayModelEfp() {
     }
 }
 
-void Em201ZanGurgFinal::StopModelEfp(unsigned int a) {
+void Em201ZanGurgFinal::StopModelEfp(unsigned int stop) {
     if (mEfp && mModelEfpPlaying) {
-        atn::EffectManager::GetInstance()->GroupClear(mEfp.get(), 0, a);
-        atn::EffectManager::GetInstance()->GroupClear(&mBu032aEfp, 0, a);
-        atn::EffectManager::GetInstance()->GroupClear(&mBu033aEfp, 0, a);
+        atn::EffectManager::GetInstance()->GroupClear(mEfp.get(), 0, stop);
+        atn::EffectManager::GetInstance()->GroupClear(&mBu032aEfp, 0, stop);
+        atn::EffectManager::GetInstance()->GroupClear(&mBu033aEfp, 0, stop);
         mModelEfpPlaying = 0;
     }
     atn::EffectManager::GetInstance()->GroupClear(this, 200, 0);
@@ -1758,8 +1758,8 @@ void Em201ZanGurgFinal::StartExplosion(const char* nodeName) {
     mUnk14F0 = 10;
 }
 
-int Em201ZanGurgFinal::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                         const atn::Vector3& b) const {
+int Em201ZanGurgFinal::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                         const atn::Vector3& direction) const {
     return mShieldBroken != 0 ? 0 : 3;
 }
 

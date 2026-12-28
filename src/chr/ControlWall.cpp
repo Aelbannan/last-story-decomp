@@ -22,18 +22,18 @@
 
 namespace chr {
 
-ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlMoveCursor(owner), mUnk40(15.0f), mUnk44(300.0f), mUnk4C(false), mUnk4D(false), mUnk4E(false), mUnk50(0) {
     mOwner->SetCtrlModeSub(0xF);
     atn::Model* model = mOwner->GetModel();
-    mUnk34 = b;
+    mUnk34 = direction;
     mUnk34.y = 0.0f;
     if (mUnk34.GetSquareLength() < 0.00001f) {
         mUnk34 = mOwner->GetFront();
     } else {
         mUnk34.Normalize();
     }
-    mUnk28 = a - mUnk34 * 5.0f;
+    mUnk28 = position - mUnk34 * 5.0f;
     mUnk08 = mOwner->GetPosition() - mUnk34 * 30.0f;
     if (GameTask::Order()->GetGlobalFlag(0x65) && mUnk08.y > 55.0f) {
         mUnk08.y = 55.0f;
@@ -184,14 +184,14 @@ void ControlWallDown::VFunc05() {
     mOwner->SetPosition(mUnk14);
 }
 
-ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* a)
-    : ControlBase(owner), mUnk2C(26.0f), mUnk30(0), mUnk34(a != 0) {
+ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal)
+    : ControlBase(owner), mUnk2C(26.0f), mUnk30(0), mUnk34(goal != 0) {
     mOwner->SetCtrlModeSub(0xB);
     atn::Model* model = mOwner->GetModel();
     mUnk20 = mOwner->GetPosition();
     mUnk14 = target;
-    if (a != 0) {
-        mUnk38 = *a;
+    if (goal != 0) {
+        mUnk38 = *goal;
     }
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);

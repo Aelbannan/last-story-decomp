@@ -29,7 +29,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8025B5D8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8025B7DC
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x8025C92C
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8025C92C
 
     // Methods, by address. Real names are not known.
     void UpdateMove();  // 0x8025B9EC, name descriptive: moves the character

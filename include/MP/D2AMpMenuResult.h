@@ -52,7 +52,7 @@ public:
     bool IsFinished() const;            // 0x804C8204, name descriptive: nothing to wait for
     static void End();                  // 0x804C8740, name descriptive: deletes the instance
 
-    void SetUnk104(bool a) { mHideHelp = a; }         // 0x804D65A8
+    void SetUnk104(bool hideHelp) { mHideHelp = hideHelp; }  // 0x804D65A8
     int GetUnkE4() const { return mState; }           // 0x804D65C4
     bool fn_804D65CC() const { return mRankUpTime < 0; }  // 0x804D65CC
 

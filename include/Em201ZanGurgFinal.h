@@ -36,12 +36,12 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80266254
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80266A24
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x8026FBB8
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8026FBB8
     virtual void SetComboParam(CharaTask* attacker);      // slot 21 0x80267C0C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80267B60
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80267B88
     virtual void PlayModelEfp();                          // slot 36 0x80267CB4
-    virtual void StopModelEfp(unsigned int a);            // slot 37 0x80267E7C
+    virtual void StopModelEfp(unsigned int stop);         // slot 37 0x80267E7C
     virtual bool vfunc55();                               // slot 55 0x8026FBD4
 
     void ReadParameter();                   // 0x8026580C, name descriptive: reads the parameter file

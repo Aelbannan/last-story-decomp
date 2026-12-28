@@ -37,8 +37,8 @@ static const int sParamTexts[5] = {401, 402, 405, 404, 403};
 static const int sWeaponParams[3] = {0, 4, 2};
 static const int sArmorParams[3] = {1, 3, 2};
 
-ShopBase::ShopBase(atn::Task* parent, int shopType, int arg2, int arg3)
-    : atn::Task(parent), mParentTask(parent), mShopType(shopType), mShopNo(arg2), mTown(arg3), mShopTitle(0), mShopName(0),
+ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
+    : atn::Task(parent), mParentTask(parent), mShopType(shopType), mShopNo(shopNo), mTown(town), mShopTitle(0), mShopName(0),
       mIsScrollBarShown(0), mIsMessageOpen(0), mMessage(-1), mIsQuestionOpen(0), mQuestionCursor(0), mSellCursor(0), mSellTop(0), mState(0), mOpenStep(0), mUnkF0(0),
       mCursor(0), mItemNum(0), mTop(0), mRowNum(0), mIsCountShown(0), mCountRow(0), mCountFrame(0),
       mCountDirection(0), mCount(0), mCountMax(0), mIsTownOpened(0), mIsActive(1), mGameChapter(0), mDisableAppraise(0),
@@ -49,7 +49,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int arg2, int arg3)
     mSellItems.clear();
     mUnk25B30.clear();
     if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->mTownState == 0) {
-        GameUI::instance_->LoadTownPictures(arg3);
+        GameUI::instance_->LoadTownPictures(town);
         mIsTownOpened = 1;
     }
 
@@ -88,7 +88,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int arg2, int arg3)
     folder->AddBool("disableGlobalFlag", &mDisableGlobalFlag, 0, 0);
     folder->AddInt("gameChapter", &mGameChapter, 0, MONEY_MAX, 1, 0, 0);
 
-    if (mShopType == 2 && arg2 == 2) {
+    if (mShopType == 2 && shopNo == 2) {
         mShopFile.VFunc01("database/shop/color_shop.csv");
     } else {
         char path[256];
@@ -918,12 +918,12 @@ void ShopBase::MakeSellList() {
 }
 
 void ShopBase::SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll,
-                             int arg) {
+                             int isDecided) {
     char name[64];
 
     sprintf(name, "list_cursor%d", cursor - scroll + 1);
     atn::D2ARect rect = base->GetRect(name);
-    lbl_8087F580->SetLayoutCursor(list, 0, &rect, arg);
+    lbl_8087F580->SetLayoutCursor(list, 0, &rect, isDecided);
 }
 
 void ShopBase::MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum) {

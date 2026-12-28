@@ -88,7 +88,7 @@ void Task::SetTaskPause(int pause) {
     if (pause != 0) {
         mFlags |= 1;
     } else {
-        mFlags &= ~1u;
+        mFlags &= ~1;
     }
 }
 

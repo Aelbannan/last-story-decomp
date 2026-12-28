@@ -170,7 +170,7 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 
 int ControlCdnRestoreParalyzed::VFunc01() { return 1; }
 
-ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int a, int b) : ControlBase(owner), mUnk08(a), mUnk0C(b) {
+ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mUnk08(team), mUnk0C(b) {
     mOwner->mActionMode = 0;
     if (mUnk0C != 0) {
         mOwner->mCtrlModeSub = 0x35;
@@ -311,8 +311,8 @@ boost::function<void()> ControlCdnRestoreSleep::VFunc02() const {
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
 }
 
-ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int a, int b)
-    : ControlBase(owner), mUnk0C(a), mUnk10(b) {
+ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b)
+    : ControlBase(owner), mUnk0C(time), mUnk10(b) {
     mUnk08 = 0;
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x36;

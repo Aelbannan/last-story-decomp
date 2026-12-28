@@ -40,14 +40,14 @@ public:
         Vector4 mUv;          // +0x10
     };
 
-    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7,
-                  int arg8, float arg9, bool arg10);  // 0x800616C0
-    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7) {
-        DrawFont(x, y, z, w, h, text, color, arg7, 0, 0.0f, false);  // weak at 0x80221CAC
+    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
+                  int font, float arg9, bool add);    // 0x800616C0
+    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional) {
+        DrawFont(x, y, z, w, h, text, color, proportional, 0, 0.0f, false);  // weak at 0x80221CAC
     }
-    void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
-                   int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
-                   unsigned int arg14);  // 0x80061824
+    void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool proportional,
+                   int font, float arg9, bool add, int arg11, float arg12, float arg13,
+                   unsigned int shadowColor);  // 0x80061824
     // 0x80061AE4, name descriptive: the same with soft edges on the left and right. The last three are the left edge of the visible area,
     // its width and the part of the width that fades.
     void DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
@@ -79,7 +79,7 @@ public:
     void DrawFullScreen(float z, unsigned int color, GXTexObj* texture);  // 0x8005ED6C, name descriptive
 
     void DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color);  // 0x80060D58
-    void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
+    void DrawLine(const Vector3& start, const Vector3& end, float depth, unsigned int color);  // 0x80063764
 
     // All of these draw a part of a texture: position and size, then the place and size of the part. The command they
     // queue tells them apart: ComDrawTextureMono has no colors, ComDrawTextureMask a second texture. The three values before the part are the center and the angle of a rotation, blend is the blend mode.
@@ -130,7 +130,7 @@ public:
     void DrawColliObject(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth);  // 0x80062908, name descriptive
     void DrawColliTree(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth);    // 0x8006297C, name descriptive
 
-    void DrawBox(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
+    void DrawBox(const Vector3& center, const Vector3& size, float depth, unsigned int color,
                  const Matrix3x4* matrix);  // 0x800629F0, name descriptive: box, turned by the matrix if there is one
 
     // Vertex of the shapes with a texture, sizeof 0x18. The names are descriptive.

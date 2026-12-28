@@ -32,7 +32,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802F87E0
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802F8A60
     virtual float vfunc22() { return 8.0f; }              // slot 22 0x802FC848
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802F8CA4
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802F8CA4
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802FC840
     virtual void vfunc57();                               // slot 57 0x802FB39C
 
@@ -59,7 +59,7 @@ public:
     void StartKeepDistance(CharaTask* target);
     void UpdateJump();
     void StartFreeze();
-    void StartJump(const atn::Vector3& a, const atn::Vector3& b);
+    void StartJump(const atn::Vector3& position, const atn::Vector3& offset);
 
     int mActionTimer;                     // +0x14B0, 0x802F6E9C
     int mUnk14B4;                         // +0x14B4, 0x802F6EA0

@@ -61,8 +61,8 @@ int fn_801C4750(const CharaTask* chara) {
     return 1;
 }
 
-ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c)
-    : ControlBase(owner), mUnk2C(b), mUnk30(a), mUnk34(c) {
+ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice)
+    : ControlBase(owner), mUnk2C(heavy), mUnk30(a), mUnk34(playVoice) {
     mOwner->mCtrlModeSub = 0x44;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {

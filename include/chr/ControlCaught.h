@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x8077F210.
 class ControlCaught : public ControlBase {
 public:
-    ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int motionNo, int b);  // 0x801A2290
+    ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo);  // 0x801A2290
     virtual int VFunc01();  // slot 1, 0x801A2414
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A24E4
     virtual void VFunc05();  // slot 5, 0x801A24E0

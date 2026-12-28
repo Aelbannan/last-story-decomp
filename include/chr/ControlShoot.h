@@ -12,7 +12,7 @@ namespace chr {
 class ControlShoot : public ControlBase {
 public:
     // 0x801C7918, creates the object with this skill id and these two vectors.
-    ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& a, const atn::Vector3& b);
+    ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction);
 
     virtual int VFunc01();  // slot 1, 0x801C815C
 

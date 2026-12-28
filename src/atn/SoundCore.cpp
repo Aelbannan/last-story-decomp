@@ -352,24 +352,24 @@ void SoundCore::UpdateVolume(int frame) {
     mHandle.SetVolume(volume, frame);
 }
 
-void SoundCore::SetPause(int pause, unsigned int arg1, int arg2) {
+void SoundCore::SetPause(int pause, unsigned int flags, int fadeFrames) {
     if (pause) {
-        mPaused |= arg1;
+        mPaused |= flags;
     } else {
-        mPaused &= ~arg1;
+        mPaused &= ~flags;
     }
     if (pause && mPaused != 0 && !mHandle.IsPause()) {
-        mHandle.Pause(pause, arg2);
+        mHandle.Pause(pause, fadeFrames);
     } else if (!pause && mPaused == 0 && mHandle.IsPause()) {
-        mHandle.Pause(pause, arg2);
+        mHandle.Pause(pause, fadeFrames);
     }
 }
 
-void SoundCore::SetFxSend(float arg0, float arg1, float arg2) {
-    mFxSend = arg0;
+void SoundCore::SetFxSend(float sendA, float sendB, float sendC) {
+    mFxSend = sendA;
     UpdateFxSend();
-    mHandle.SetFxSend(nw4r::snd::AUX_B, arg1);
-    mHandle.SetFxSend(nw4r::snd::AUX_C, arg2);
+    mHandle.SetFxSend(nw4r::snd::AUX_B, sendB);
+    mHandle.SetFxSend(nw4r::snd::AUX_C, sendC);
 }
 
 void SoundCore::UpdateFxSend() {
@@ -427,11 +427,11 @@ void SoundCore::UpdateLpf(int frame) {
     mLpfFader.Start(lpf, frame);
 }
 
-void SoundCore::SetSound3d(float distance, int arg1) {
-    m3dParam.mIs3d = arg1;
+void SoundCore::SetSound3d(float distance, int is3d) {
+    m3dParam.mIs3d = is3d;
     m3dParam.mPosition = mActor.GetPosition();
     m3dParam.mDistance = distance;
-    if (arg1) {
+    if (is3d) {
         mActor.mActor.SetUserParam((u32)&m3dParam);
     } else {
         mActor.mActor.SetUserParam(0);

@@ -33,7 +33,7 @@ private:
 // Vtable 0x8077EC90.
 class ControlThrust : public ControlBase {
 public:
-    ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int d);  // 0x8019356C
+    ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int canRepeat);  // 0x8019356C
     virtual int VFunc01();  // slot 1, 0x801937CC
 
 private:
@@ -235,7 +235,7 @@ private:
 // Vtable 0x8077E588.
 class ControlThrownAway : public ControlBase {
 public:
-    ControlThrownAway(CharaTask* owner, atn::Matrix3x4* a, int b);  // 0x80199348
+    ControlThrownAway(CharaTask* owner, atn::Matrix3x4* matrix, int time);  // 0x80199348
     virtual ~ControlThrownAway();  // slot 0, 0x801993EC
     virtual int VFunc01();  // slot 1, 0x80199450
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
@@ -248,7 +248,7 @@ private:
 // Vtable 0x8077E510.
 class ControlThrownAvoid : public ControlBase {
 public:
-    ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& a);  // 0x80199788
+    ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& velocity);  // 0x80199788
     virtual int VFunc01();  // slot 1, 0x80199AFC
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019A0C4
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019A020
@@ -385,7 +385,7 @@ public:
 // Vtable 0x8077DFE8.
 class ControlCliffhangZanGurg : public ControlBase {
 public:
-    ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b, const atn::Vector3 c);  // 0x8019E4F4
+    ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection);  // 0x8019E4F4
     virtual int VFunc01();  // slot 1, 0x8019E670
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EAF0
     virtual int VFunc10() { return mUnk0C; }  // slot 10, 0x801A0410
@@ -402,7 +402,7 @@ private:
 // Vtable 0x8077DF70.
 class ControlEndCliffhangZanGurg : public ControlBase {
 public:
-    ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a);  // 0x8019EB7C
+    ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 center);  // 0x8019EB7C
     virtual int VFunc01();  // slot 1, 0x8019EC68
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EF70
 
@@ -414,7 +414,7 @@ private:
 // Vtable 0x8077DEF8.
 class ControlStickZanGurgStand : public ControlBase {
 public:
-    ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b);  // 0x8019F0A8
+    ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F0A8
     virtual int VFunc01();  // slot 1, 0x8019F398
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019F5BC
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019F530
@@ -427,7 +427,7 @@ private:
 // Vtable 0x8077DE80.
 class ControlStickZanGurgCliff : public ControlBase {
 public:
-    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b);  // 0x8019F8E8
+    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F8E8
     virtual int VFunc01();  // slot 1, 0x8019F998
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019FC6C
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019FBE0

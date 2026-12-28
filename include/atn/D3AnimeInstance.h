@@ -25,7 +25,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    int Start(int arg);  // the argument is not used; 0x80521E84 passes 1
+    int Start(int loop);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
     void fn_8020303C(const Matrix3x4& matrix);  // 0x8020303C: takes scale, rotation and position from a matrix
     void fn_80203260();                         // 0x80203260

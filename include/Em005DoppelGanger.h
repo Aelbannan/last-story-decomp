@@ -48,7 +48,7 @@ public:
     // Inlined at every use; the names are descriptive.
     void ResetAction(int action);
     void ChangeAction(int action);
-    void StartMotion(int motionNo, int a, float speed);
+    void StartMotion(int motionNo, int force, float speed);
     void ChangeState(int state);
     void PlayTargetEfp();  // inlined in 0x80252E6C
     void ControlMove();

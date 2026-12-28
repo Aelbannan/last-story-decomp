@@ -457,7 +457,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
         info.mUnk0C |= 0x80;
-    } else if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mFlags & 0x80000) != 0x80000) {
+    } else if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -514,9 +514,9 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
     }
 }
 
-atn::Vector3 LastCocoonImago::GetTargetPosition(int a) const {
+atn::Vector3 LastCocoonImago::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else if (mMarkAimed != 0 && mActionMode != 12) {
         position = mDamageSpheres[mTargetSphereIndex].mPosition;
@@ -792,7 +792,7 @@ void LastCocoonImago::SelectAction() {
     }
 }
 
-inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void LastCocoonImago::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetAction(6);
     SetControlMode(3);
     mModel.mActiveSetNum = 1;
@@ -800,14 +800,14 @@ inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
-    mPosition = a;
-    mRotation = atn::GetRotationFromDirection(b);
+    mPosition = position;
+    mRotation = atn::GetRotationFromDirection(offset);
     CalcBaseMatrix();
     mModel.CalcMatrixStack(0);
 }
 
-void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    Appear(a, b);
+void LastCocoonImago::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    Appear(position, offset);
 }
 
 void LastCocoonImago::UpdateMaterialColor() {
@@ -1245,14 +1245,14 @@ bool LastCocoonImago::vfunc55() {
     return false;
 }
 
-void LastCocoonImago::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const {
+void LastCocoonImago::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
     positions[0] = mModel.GetNodeMatrix("rightshoulder")->GetTranslation();
     positions[1] = mModel.GetNodeMatrix("spine1")->GetTranslation();
     positions[2] = mModel.GetNodeMatrix("leftshoulder")->GetTranslation();
     positions[3] = mModel.GetNodeMatrix("hips")->GetTranslation();
 }
 
-atn::Vector3 LastCocoonImago::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 LastCocoonImago::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
     position.y += 10.0f;
     return position;

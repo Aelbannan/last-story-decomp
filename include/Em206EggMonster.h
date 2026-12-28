@@ -30,7 +30,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802C2944
     virtual void InitDamageSphere();                      // slot 18 0x802C5068
     virtual void UpdateDamageSphere();                    // slot 19 0x802C5D4C
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802C3DF8
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802C3DF8
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x802C7AA0
     virtual bool HasWeakPoint(wchar_t* name) const;       // slot 44 0x802C2AE8
     virtual bool vfunc55();                               // slot 55 0x802C7A60

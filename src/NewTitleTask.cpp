@@ -68,16 +68,16 @@ static const int sMenu[] = {0, 1, 2};
 static const int sMenuNoMultiPlay[] = {0, 1};
 static const int sMenuNewGame[] = {1};
 
-NewTitleTask* NewTitleTask::SetTask(atn::Task* parent, int arg1) {
+NewTitleTask* NewTitleTask::SetTask(atn::Task* parent, int titleNo) {
     if (parent != 0) {
-        return new (MEMORY_TAG_1, "", "", 0) NewTitleTask(parent, arg1);
+        return new (MEMORY_TAG_1, "", "", 0) NewTitleTask(parent, titleNo);
     }
     return 0;
 }
 
-NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
+NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMap(0),
-      mTitleNo(arg1), mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1), mFadeColor(0),
+      mTitleNo(titleNo), mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1), mFadeColor(0),
       mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f), mCameraTarget(-73.4619f, 21.8608f, -115.7171f),
       mUnk334(-17.5f, -3.0f, -47.0f), mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mLoadBackground(0), mSaveBackground(0), mButtonHoldFrame(0),
       mUnkBB0(0) {

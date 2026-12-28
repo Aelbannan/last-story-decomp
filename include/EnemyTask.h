@@ -20,8 +20,8 @@ public:
     virtual int vfunc59() { return 0; }                                    // slot 59 0x80180594, new
 
     // Creates the enemy class for the character id of the point, or a plain EnemyTask if there is none
-    // or if a is not 0.
-    static EnemyTask* SetTask(atn::Task* parent, const gs::NpcSetPoint* point, int a);  // 0x8035B534
+    // or if isPlain is not 0.
+    static EnemyTask* SetTask(atn::Task* parent, const gs::NpcSetPoint* point, int isPlain);  // 0x8035B534
 
     void LinkTail(EnemyTask* task);  // 0x8035B808
     void Unlink(EnemyTask* task);    // 0x8035B824

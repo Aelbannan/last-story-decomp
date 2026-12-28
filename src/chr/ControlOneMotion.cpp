@@ -6,21 +6,21 @@
 
 namespace chr {
 
-ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int a, int b, float c, float d)
-    : ControlBase(owner), mUnk0C(a), mUnk10(0), mUnk14(0) {
+ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame)
+    : ControlBase(owner), mUnk0C(loop), mUnk10(0), mUnk14(0) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, motionNo, 0.0f, a, 0, 0.1f, 1);
+    model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    if (c >= 0.0f) {
-        model.SetMotionFrame(0, c);
+    if (startFrame >= 0.0f) {
+        model.SetMotionFrame(0, startFrame);
     }
     model.ClearMotion(3, 0.0f);
-    mUnk08 = d >= 0.0f ? d : model.GetMotionEndFrame(0);
-    if (a != 0 && b > 0) {
-        mUnk10 = b;
+    mUnk08 = endFrame >= 0.0f ? endFrame : model.GetMotionEndFrame(0);
+    if (loop != 0 && time > 0) {
+        mUnk10 = time;
     }
     mOwner->ClearTwist();
     mOwner->ClearUpperRandomMotion();
@@ -42,13 +42,13 @@ int ControlOneMotion::VFunc01() {
     return 0;
 }
 
-ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int a)
+ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int loop)
     : ControlBase(owner), mUnk08(target) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, motionNo, 0.0f, a, 0, 0.1f, 1);
+    model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);
     mOwner->ClearTwist();
@@ -78,8 +78,8 @@ int ControlOneMotionTarget::VFunc01() {
     return 0;
 }
 
-ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& a)
-    : ControlBase(owner), mUnk14(a) {
+ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& offset)
+    : ControlBase(owner), mUnk14(offset) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;

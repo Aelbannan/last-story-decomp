@@ -68,11 +68,11 @@ inline void Em005DoppelGanger::ChangeAction(int action) {
     SetControlMode(3);
 }
 
-inline void Em005DoppelGanger::StartMotion(int motionNo, int a, float speed) {
+inline void Em005DoppelGanger::StartMotion(int motionNo, int force, float speed) {
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
-    mModel.SetMotion(0, motionNo, 0.0f, 0, a, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, 0.0f, 0, force, 0.1f, 1);
 }
 
 inline void Em005DoppelGanger::PlayTargetEfp() {

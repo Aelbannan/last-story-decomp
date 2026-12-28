@@ -52,11 +52,11 @@ inline void Em403WarLion::ResetAction(int action) {
     SetControlMode(3);
 }
 
-inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int a) {
+inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int force) {
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, motionNo, frame, loop, a, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
 
 inline void Em403WarLion::PlayDiveEffect() {
@@ -306,7 +306,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         return;
     }
     info.mUnk10 *= 0.0f;
-    if (mActionMode == 11 && (info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000) {
+    if (mActionMode == 11 && info.mSkill->mCondition.Check(0x4000)) {
         info.mUnk64.mAmount = 0;
         info.mUnk90 = 1;
         return;
@@ -346,12 +346,12 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6 && mCtrlModeSub == 0x17) {
         StartDamageReaction(mPushVelocity, -1);
     }
-    if ((info.mSkill->mCondition.mFlags & 0x1000000) == 0x1000000) {
+    if (info.mSkill->mCondition.Check(0x1000000)) {
         mStatus.SetConditionWithTime(0x4000, 10, 0);
         mStatus.ClearCondition(0x1000000);
     }
     if ((mStatus.mCondition & 0x4000) == 0x4000 &&
-        ((info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000 || (info.mSkill->mCondition.mFlags & 0x1000000) == 0x1000000 ||
+        (info.mSkill->mCondition.Check(0x4000) || info.mSkill->mCondition.Check(0x1000000) ||
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(20);
         mStatus.ClearCondition(0x4000);
@@ -847,12 +847,12 @@ int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& positio
     return lbl_8087EE98->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
 
-void Em403WarLion::StartAction8(int a) {
+void Em403WarLion::StartAction8(int fast) {
     ResetAction(8);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
-    mModel.SetMotionSpeed(0, a != 0 ? 2.0f : 1.0f);
+    mModel.SetMotionSpeed(0, fast != 0 ? 2.0f : 1.0f);
 }
 
 void Em403WarLion::StartAction9() {

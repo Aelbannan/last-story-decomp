@@ -550,7 +550,7 @@ void Manager::PrepareSound(int id) {
     }
 }
 
-int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
+int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag) {
     Sequence* sequence = GetSequence(id);
     if (sequence == 0) {
         return 0;
@@ -601,7 +601,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
         AddRunningSequence(sequence);
     }
     sequence->SetCurrentCutIndex(sequence->GetCutIndex(sequence->FindCut(sequence->mStartCut)));
-    sequence->mNotifyFlag = arg4;
+    sequence->mNotifyFlag = notifyFlag;
     sequence->Play();
     for (atn::static_deque<Request23B8, 8>::iterator it = mPrepareRequests.begin(); it != mPrepareRequests.end();
          ++it) {
@@ -1589,7 +1589,7 @@ void Manager::AddPointLight(int id, const atn::Vector3& position, float radius, 
     lbl_8087EEF8->Add(light);
 }
 
-void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float arg3, float arg4,
+void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float length, float angle,
                            unsigned int argb) {
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (mLightIds[i] == LIGHT_SPOT) {
@@ -1600,7 +1600,7 @@ void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& dir
     }
     mLightIds.push_back(LIGHT_SPOT);
     atn::Light light;
-    light.SetSpot(position, direction, arg3, arg4, atn::Color(argb));
+    light.SetSpot(position, direction, length, angle, atn::Color(argb));
     lbl_8087EEF8->Add(light);
 }
 

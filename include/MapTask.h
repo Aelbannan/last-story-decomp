@@ -79,7 +79,7 @@ public:
     void SetPartsScenes();  // 0x8049E480, name descriptive: gives the parts the scenes of the current area
     void ReadMapFile();  // 0x8049ED90, name descriptive: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
-    void SetCameraLevel(int level, int a, int b, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
+    void SetCameraLevel(int level, int frames, int b, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
     // Freezes the parts that hide the view from the position, or melts all of them.
     void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
     MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none

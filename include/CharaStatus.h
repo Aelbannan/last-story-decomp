@@ -76,8 +76,8 @@ struct SP {
 struct BuffSP {
     BuffSP() : mSP(0), mSource(0), mOwner(0), mCount(-1), mUnk10(0) {}
     // Inlined in 0x8010C00C.
-    BuffSP(const SP* sp, unsigned int a, const CharaTask* owner, int b, int c)
-        : mSP(sp), mSource(a), mOwner(owner), mCount(b), mUnk10(c) {}
+    BuffSP(const SP* sp, unsigned int source, const CharaTask* owner, int count, int c)
+        : mSP(sp), mSource(source), mOwner(owner), mCount(count), mUnk10(c) {}
 
     const SP* mSP;             // +0x00
     unsigned int mSource;       // +0x04
@@ -123,8 +123,8 @@ public:
     }
 
     // Names of members without a debug text in the comment are descriptive.
-    // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value; it is inferred from the
-    // registers of those functions (0x8025E930).
+    // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value, but
+    // the registers of several functions need it (0x8025E930, 0x8028B47C, 0x802EB61C); a getter does not give them all.
     float mHP;                         // +0x04, debug label "HP"
     float mMP;                         // +0x08, debug label "MP"
     unsigned int mCondition;           // +0x0C, condition flags
@@ -153,7 +153,7 @@ public:
     virtual ~CharaStatus();
 
     // Weak functions in the game, names unknown.
-    void SetArmorEffect(unsigned char a) { mArmorEffect = a; }                      // 0x804D6404
+    void SetArmorEffect(unsigned char armorEffect) { mArmorEffect = armorEffect; }  // 0x804D6404
     const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }  // inlined in 0x800E9110 and 0x800E62AC
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
@@ -161,15 +161,15 @@ public:
     atn::static_vector<db::wp::SP, 6>& GetSPs() { return mSPs; }
     const atn::static_vector<db::wp::BuffSP, 8>& GetBuffSPs() const { return mBuffSPs; }
     void ClearBuffSPs() { mBuffSPs.clear(); }                                       // 0x8052C678
-    void SetTensionRate(float a) { mTensionRate = a; }                              // 0x80265804
+    void SetTensionRate(float tensionRate) { mTensionRate = tensionRate; }          // 0x80265804
 
     // The condition is a bit number tested in mCondition; the time is in frames.
-    void SetCondition(unsigned int condition, int a);     // 0x8013310C
+    void SetCondition(unsigned int condition, int permanent);  // 0x8013310C
     int GetSlowStage() const;  // inlined in 0x8012DB04, the name is descriptive
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
-    int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
+    int SetConditionChange(unsigned int condition, int time, int clear, int damage, int d, int permanent, int show);  // 0x8012F440
     float GetTensionTime() const { return mTensionTime; }
     int GetUnk300() const { return mUnk300; }  // inlined in 0x805AC75C, the name is descriptive
 
@@ -208,14 +208,14 @@ public:
     }
     float GetMotionSpeedRate() const;  // 0x8012DB04, name descriptive: speed of the motions, 1.0f is normal
     void fn_8012DD70();              // the HP are used up
-    void ApplyDamage(int a, unsigned int b, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
+    void ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
     void fn_8012E244(const db::SkillBase* skill);
     bool fn_8012E534() const;        // condition 0x1000
     void Update();                   // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
     void fn_8012F188(float rate);    // adds to mExplosion
     float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
     int fn_8012F3D8() const;         // stage of mExplosion, 0 to 3
-    void SetConditionWithTime(unsigned int condition, int time, int a);  // 0x80133130, name descriptive
+    void SetConditionWithTime(unsigned int condition, int time, int permanent);  // 0x80133130, name descriptive
     int GetConditionCount(unsigned int condition) const;  // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
     void ClampHpMp();  // 0x801333E4, name descriptive: keeps HP and MP between 0 and the maximum
     int AddExp(int exp, CharaGrowth* growth);  // 0x8013354C, name descriptive: adds experience, returns the number of new levels
@@ -228,16 +228,16 @@ public:
             mSPs.push_back(sp);
         }
     }
-    void RemoveWeaponSP(int id, int a);    // 0x80133E24, name descriptive: removes one entry of mSPs
+    void RemoveWeaponSP(int id, int condition);  // 0x80133E24, name descriptive: removes one entry of mSPs
     db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mSPs with this id or null
-    int CalcWeaponSPTotal(int id, int a) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
-    int GetWeaponSPNum(int id, int a) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
-    db::wp::BuffSP* FindBuff(int id, unsigned int a);
+    int CalcWeaponSPTotal(int id, int condition) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
+    int GetWeaponSPNum(int id, int condition) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
+    db::wp::BuffSP* FindBuff(int id, unsigned int source);
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
     const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
-    int CalcBuffSPTotal(int id, int a) const;  // 0x80134168, name descriptive: sum of mUnk04 in mBuffSPs
-    int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mBuffSPs
+    int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of mUnk04 in mBuffSPs
+    int fn_801341B8(int id, int condition) const;  // sum of mUnk10 in mBuffSPs
     // Tests of CharaParam::mJob and mArmsType of the owner.
     bool fn_80134208() const;  // 0 or 1
     bool fn_80134234() const;  // mArmsType is 2
@@ -245,7 +245,7 @@ public:
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool fn_80134290() const;  // 3
     bool fn_801342B0() const;  // 3 as well
-    void ApplyDoping(const db::Item* item, int a);  // 0x801342D0, name descriptive
+    void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
     void fn_8013459C();
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
     void ClearLearned(int no) {

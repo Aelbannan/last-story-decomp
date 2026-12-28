@@ -2302,14 +2302,14 @@ bool GameTask::fn_8036DAA8(CharaTask* chara) {
 }
 
 // 0x8036DAF4
-int GameTask::FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int c, int d) {
+int GameTask::FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) {
     if (mScene == 0) {
         return 0;
     }
     if (chara->mHide) {
         return 0;
     }
-    return mScene->FindHideWall(wall, chara, c, d);
+    return mScene->FindHideWall(wall, chara, onlyFront, pointNo);
 }
 
 // 0x8036DB24
@@ -2567,36 +2567,36 @@ void GameTask::CloseFieldMenu() {
 }
 
 // 0x8036E6D4
-void GameTask::OpenShop(int shopType, int arg2, int arg3) {
+void GameTask::OpenShop(int shopType, int shopNo, int town) {
     if (instance_ != 0) {
         instance_->SetGlobalFlag(916, 1, 0);
     }
     PauseGame(3);
     switch (shopType) {
         case 0:
-            ShopBuySell::CreateInstance(this, shopType, arg2, arg3);
+            ShopBuySell::CreateInstance(this, shopType, shopNo, town);
             break;
         case 1:
-            ShopBuySell::CreateInstance(this, shopType, arg2, arg3);
+            ShopBuySell::CreateInstance(this, shopType, shopNo, town);
             break;
         case 4:
-            ShopBuySell::CreateInstance(this, 4, arg2, arg3);
+            ShopBuySell::CreateInstance(this, 4, shopNo, town);
             break;
         case 2:
-            if (arg2 == 0) {
-                ShopIdentify::CreateInstance(this, arg2, arg3);
-            } else if (arg2 == 1) {
-                ShopUpGrade::CreateInstance(this, arg2, arg3, 0);
-            } else if (arg2 == 2) {
-                ShopColor::CreateInstance(this, arg2, arg3);
-            } else if (arg2 == 3) {
-                ShopUpGrade::CreateInstance(this, arg2, arg3, 1);
-            } else if (arg2 == 4) {
-                ShopUpGrade::CreateInstance(this, arg2, arg3, 2);
-            } else if (arg2 == 5) {
-                ShopUpGrade::CreateInstance(this, arg2, arg3, 3);
+            if (shopNo == 0) {
+                ShopIdentify::CreateInstance(this, shopNo, town);
+            } else if (shopNo == 1) {
+                ShopUpGrade::CreateInstance(this, shopNo, town, 0);
+            } else if (shopNo == 2) {
+                ShopColor::CreateInstance(this, shopNo, town);
+            } else if (shopNo == 3) {
+                ShopUpGrade::CreateInstance(this, shopNo, town, 1);
+            } else if (shopNo == 4) {
+                ShopUpGrade::CreateInstance(this, shopNo, town, 2);
+            } else if (shopNo == 5) {
+                ShopUpGrade::CreateInstance(this, shopNo, town, 3);
             } else {
-                ShopIdentify::CreateInstance(this, arg2, arg3);
+                ShopIdentify::CreateInstance(this, shopNo, town);
             }
             break;
     }
@@ -2640,11 +2640,11 @@ void GameTask::CloseSaveMenu() {
 }
 
 // 0x8036E994
-void GameTask::OpenSelectMember(int arg1, int arg2, int arg3) {
+void GameTask::OpenSelectMember(int placeId, int isGlobalFlag, int flagNo) {
     PauseGame(5);
-    mSelectMember = SelectMember::SetTask(this, arg1, true);
-    mSelectFlagType = arg2;
-    mSelectFlagIndex = arg3;
+    mSelectMember = SelectMember::SetTask(this, placeId, true);
+    mSelectFlagType = isGlobalFlag;
+    mSelectFlagIndex = flagNo;
 }
 
 // 0x8036EA04
@@ -3028,7 +3028,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
 }
 
 // 0x8036FB4C
-void GameTask::fn_8036FB4C(int arg1) {
+void GameTask::fn_8036FB4C(int pointId) {
     mState = 12;
     mScene->mEventScript->SetTaskPause(1);
     PlayerManager::instance_->SetTaskPause(1);
@@ -3048,7 +3048,7 @@ void GameTask::fn_8036FB4C(int arg1) {
         mFadeCaptureType = -1;
     }
     GameUI::instance_->HidePlaceName();
-    mWarpPointId = arg1;
+    mWarpPointId = pointId;
     HomeButtonMenu::instance_->mIsEnabled = 0;
 }
 
@@ -3207,7 +3207,7 @@ static void EnablePlayerSkill(PlayerTask* player, int no, int enable) {
 }
 
 // 0x80370320
-void GameTask::SetGlobalFlag(int index, int value, int arg2) {
+void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
     if (index < 0 || index > GLOBAL_FLAG_LAST) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
@@ -3231,7 +3231,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
     if (mScene != 0 && mScene->mEventScript != 0) {
         mScene->mEventScript->WriteFlagLog(1, index, oldValue, value);
     }
-    if (arg2 != 0) {
+    if (skipEffects != 0) {
         return;
     }
 
@@ -3898,9 +3898,9 @@ MapTask* GameTask::GetCurrentMap() {
 }
 
 // 0x80373164
-void GameTask::fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2) {
+void GameTask::fn_80373164(CharaTask* chara, const atn::Vector3& position, int hit) {
     if (mFinishCameraChara != 0 && mFinishCameraChara == chara) {
-        if (arg2 != 0) {
+        if (hit != 0) {
             mFinishCamera.mUnk358 = (int)mFinishCamera.mUnk3B0 - 30;
         }
     } else if (mReplayReady != 0 && mFinishCamera.mUnk004 == 0 && mFinishCamera.mUnk210 == chara) {
@@ -4667,10 +4667,10 @@ void GameTask::fn_8037624C(int value) {
 }
 
 // 0x80376254
-void GameTask::fn_80376254(int arg1, int arg2) {
-    mMotionBlurDelay = arg1;
-    mMotionBlurTime = arg2;
-    if (arg1 <= 0) {
+void GameTask::fn_80376254(int delay, int time) {
+    mMotionBlurDelay = delay;
+    mMotionBlurTime = time;
+    if (delay <= 0) {
         atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
         mSavedMotionBlur = param;
         param.mEnabled = 1;

@@ -796,14 +796,14 @@ void Sequence::fn_80541538(int cut, int frame) {
     mTransition.mFrame = frame;
 }
 
-void Sequence::SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
+void Sequence::SetText(int index, const GameMessage* message, int layout, int align, unsigned int color, unsigned int flags,
                        float start, float length, float x, float y) {
     mTexts[index].mMessage = message;
     mTexts[index].mStart = start;
     mTexts[index].mLength = length;
     mTexts[index].mX = x;
     mTexts[index].mY = y;
-    mTexts[index].mLayout = arg2;
+    mTexts[index].mLayout = layout;
     mTexts[index].mAlign = align;
     mTexts[index].mColor = color;
     if (mTexts[index].mFlags & 0x01000000) {
@@ -812,9 +812,9 @@ void Sequence::SetText(int index, const GameMessage* message, int arg2, int alig
     mTexts[index].mFlags = flags;
 }
 
-void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
+void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int layout, int align, unsigned int color,
                         unsigned int flags) {
-    if (arg4 == 0 && align == 0 && SetConfig::instance_->mEventUI.mShowDialog == 0) {
+    if (layout == 0 && align == 0 && SetConfig::instance_->mEventUI.mShowDialog == 0) {
         return;
     }
     float width = atn::GraphicsDevice::instance_->mWidth;

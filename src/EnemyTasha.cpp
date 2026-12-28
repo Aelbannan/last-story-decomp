@@ -300,7 +300,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     }
     switch (mStance) {
     case 1:
-        if ((info.mSkill->mCondition.mFlags & 0x80000) == 0x80000) {
+        if (info.mSkill->mCondition.Check(0x80000)) {
             mStance = 3;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[1]);
@@ -319,8 +319,8 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
             return 0;
         }
-        if ((info.mSkill->mCondition.mFlags & 8u) == 8 || (info.mSkill->mCondition.mFlags & 0x200u) == 0x200 ||
-            (info.mSkill->mCondition.mFlags & 0x800000) == 0x800000) {
+        if (info.mSkill->mCondition.Check(8) || info.mSkill->mCondition.Check(0x200) ||
+            info.mSkill->mCondition.Check(0x800000)) {
             mStance = 3;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[2]);

@@ -4,6 +4,7 @@
 #include "atn/StringUtil.h"
 #include "atn/XmlReader.h"
 
+#include <macros.h>
 #include <stdio.h>
 
 namespace atn {
@@ -79,7 +80,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                     if (name == "Frame") {
                         GetEntry(no).mStart = atoi(reader.GetAttribute(0).c_str());
                         GetEntry(no).mEnd = atoi(reader.GetAttribute(1).c_str());
-                        mUnk10 = mUnk10 > GetEntry(no).mEnd ? mUnk10 : GetEntry(no).mEnd;
+                        mUnk10 = MAX(mUnk10, GetEntry(no).mEnd);
                     } else if (name == "Pos") {
                         GetEntry(no).mPosition.x = atof(reader.GetAttribute(0).c_str());
                         GetEntry(no).mPosition.y = atof(reader.GetAttribute(1).c_str());
@@ -143,7 +144,7 @@ void EfpData::fn_802440F0() {
                 mUnk0C = 0;
                 break;
             }
-            mUnk0C = mUnk0C > frame + entry.mStart ? mUnk0C : frame + entry.mStart;
+            mUnk0C = MAX(mUnk0C, frame + entry.mStart);
         }
     }
     if (mUnk0C < mUnk10) {

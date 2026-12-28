@@ -30,7 +30,7 @@ public:
     virtual void Slot8();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot22();
-    virtual int Slot23(int arg);
+    virtual int Slot23(int kind);
 
     static ReinforcePoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9420
 

@@ -34,7 +34,7 @@ public:
     virtual float vfunc22() { return 8.0f; }              // slot 22 0x802F6E5C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x802F3394
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x802F339C
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802F31D4
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802F31D4
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802F6E54
     virtual void vfunc57();                               // slot 57 0x802F59D8
 
@@ -65,7 +65,7 @@ public:
     void StartRecover();
     void StartDown();
     void UpdateJump();
-    void StartJump(const atn::Vector3& a, const atn::Vector3& b);
+    void StartJump(const atn::Vector3& position, const atn::Vector3& offset);
 
     int mUnk14B0;                         // +0x14B0, 0x802F155C
     char mMoveSE[0x20];                   // +0x14B4, "MoveSE" in the csv file

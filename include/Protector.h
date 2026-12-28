@@ -39,7 +39,7 @@ public:
     void UpdateModel();                                     // 0x80565B9C, name descriptive: moves the model with the owner
     void DrawModel();                                       // 0x80565F38, name descriptive: draws the model
     void CreateMatrixMap();                                 // 0x80566014
-    void StopEffect(int a);                                 // 0x8056639C, name descriptive: ends the effect
+    void StopEffect(int stop);                              // 0x8056639C, name descriptive: ends the effect
     void DisableShadow();                                   // 0x805663FC, name descriptive: no shadow
     void EnableShadow();                                    // 0x8056640C, name descriptive: shadow
 

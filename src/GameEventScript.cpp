@@ -4,6 +4,7 @@
 
 #include "GameEventScript.h"
 
+#include <macros.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -3404,7 +3405,7 @@ static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, fl
     camera->mGameBlendTime = 0.0f;
 }
 
-bool StartEventAtPoint(int id, int arg1, int pointId, const db::Event::Table::Entry* info) {  // 0x803A11D8, name descriptive
+bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Table::Entry* info) {  // 0x803A11D8, name descriptive
     bool started = false;
     GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->mScene : 0;
     if (Event::Manager::s_Instance->IsMain(id)) {
@@ -3454,7 +3455,7 @@ bool StartEventAtPoint(int id, int arg1, int pointId, const db::Event::Table::En
             GameVoice::instance_->mUnk10C = 1;
         }
     }
-    Event::Manager::s_Instance->Play(id, position, rotationY, arg1);
+    Event::Manager::s_Instance->Play(id, position, rotationY, notifyFlag);
     Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFixType, info->mAutoLightFixRatio);
     Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mKeyIntensity, info->mAmbientIntensity);
     if (info->mStartType == 2) {
@@ -3468,13 +3469,13 @@ bool StartEventAtPoint(int id, int arg1, int pointId, const db::Event::Table::En
 }
 
 // 0x803A19B4, name descriptive
-bool StartEventById(int id, int arg1, int arg2) {
+bool StartEventById(int id, int arg1, int skip) {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (arg1 != 0 && player != 0) {
         player->mUnk54C &= ~0x10;
     }
     player->EndAttractHate(0);
-    Event::Manager::s_Instance->Stop(id, arg2);
+    Event::Manager::s_Instance->Stop(id, skip);
     if (Event::Manager::s_Instance->IsMain(id)) {
         GameTask::instance_->EndEvent();
         if (GameVoice::instance_ != 0) {
@@ -3768,9 +3769,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCo
             break;
         case 2: {
             CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-            float distance = com->mDistance > 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius())
-                                 ? com->mDistance
-                                 : 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius());
+            float distance = MAX(com->mDistance, 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius()));
             if (!warp) {
                 chara->MoveToChara(target, distance, 0);
             } else {
@@ -3818,7 +3817,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCo
         }
         case 5: {
             float distance =
-                com->mDistance > 5.0f + chara->GetCollisionRadius() ? com->mDistance : 5.0f + chara->GetCollisionRadius();
+                MAX(com->mDistance, 5.0f + chara->GetCollisionRadius());
             if (!warp) {
                 chara->MoveToWarpPoint(com->mPointId, 0);
             } else {
@@ -3906,9 +3905,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCo
                     switch (com->mType) {
                     case 2: {
                         CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-                        float distance = com->mDistance > 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius())
-                                             ? com->mDistance
-                                             : 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius());
+                        float distance = MAX(com->mDistance, 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius()));
                         atn::Vector3 direction = chara->GetPosition() - target->GetPosition();
                         if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                             direction.Normalize();

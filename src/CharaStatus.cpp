@@ -549,7 +549,7 @@ void CharaStatus::fn_8012DD70() {
 }
 
 // 0x8012DF7C
-void CharaStatus::ApplyDamage(int a, unsigned int b, const db::SkillBase* skill) {
+void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill) {
     int recover = 0;
     int flag8 = 0;
     int flag9 = 0;
@@ -563,10 +563,10 @@ void CharaStatus::ApplyDamage(int a, unsigned int b, const db::SkillBase* skill)
         show = (skill->mFlags & 0x200000) != 0x200000;
     }
     if (!CheckCondition(0x1000) || (skill != 0 && fn_8021A8D0(skill))) {
-        if (!recover && (b & 0x20) == 0x20 && flag8) {
+        if (!recover && (condition & 0x20) == 0x20 && flag8) {
             mHP = 0.0f;
         } else {
-            mHP -= a;
+            mHP -= damage;
         }
         ClampHpMp();
         if (mHP <= 0.0f) {
@@ -574,7 +574,7 @@ void CharaStatus::ApplyDamage(int a, unsigned int b, const db::SkillBase* skill)
             return;
         }
     }
-    int change = SetConditionChange(b, time, recover, a, flag8, flag9, show);
+    int change = SetConditionChange(condition, time, recover, damage, flag8, flag9, show);
     if (change != 0 && mOwner != 0 && GameTask::Order() != 0 && GameTask::Order()->IsBattle() &&
         BattleTask::Order() != 0) {
         if (change > 0) {
@@ -1231,16 +1231,16 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
 }
 
 // 0x8013310C
-void CharaStatus::SetCondition(unsigned int condition, int a) {
+void CharaStatus::SetCondition(unsigned int condition, int permanent) {
     mCondition |= condition;
-    if (a != 0) {
+    if (permanent != 0) {
         mPermanentCondition |= condition;
     }
 }
 
 // 0x80133130
-void CharaStatus::SetConditionWithTime(unsigned int condition, int time, int a) {
-    SetCondition(condition, a);
+void CharaStatus::SetConditionWithTime(unsigned int condition, int time, int permanent) {
+    SetCondition(condition, permanent);
     for (int i = 0; i < 32; i++) {
         if ((condition & (1 << i)) == (1 << i)) {
             mConditionTimes[i] = time;
@@ -1372,10 +1372,10 @@ int CharaStatus::fn_80133BD8(int a) const {
 }
 
 // 0x80133E24
-void CharaStatus::RemoveWeaponSP(int id, int a) {
+void CharaStatus::RemoveWeaponSP(int id, int condition) {
     db::wp::SP* sp = mSPs.begin();
     while (sp != mSPs.end()) {
-        if ((a < 0 || sp->mCondition == a) && (id < 0 || sp->mType == id)) {
+        if ((condition < 0 || sp->mCondition == condition) && (id < 0 || sp->mType == id)) {
             mSPs.erase(sp);
         } else {
             sp++;
@@ -1395,11 +1395,11 @@ db::wp::SP* CharaStatus::FindWeaponSP(int id) {
 }
 
 // 0x80133F18
-int CharaStatus::CalcWeaponSPTotal(int id, int a) const {
+int CharaStatus::CalcWeaponSPTotal(int id, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mSPs.size(); i++) {
         const db::wp::SP& sp = mSPs[i];
-        if ((id < 0 || sp.mType == id) && (a < 0 || sp.mCondition == a)) {
+        if ((id < 0 || sp.mType == id) && (condition < 0 || sp.mCondition == condition)) {
             sum += sp.mValue;
         }
     }
@@ -1407,11 +1407,11 @@ int CharaStatus::CalcWeaponSPTotal(int id, int a) const {
 }
 
 // 0x80133F6C
-int CharaStatus::GetWeaponSPNum(int id, int a) const {
+int CharaStatus::GetWeaponSPNum(int id, int condition) const {
     int count = 0;
     for (unsigned int i = 0; i < mSPs.size(); i++) {
         const db::wp::SP& sp = mSPs[i];
-        if ((id < 0 || sp.mType == id) && (a < 0 || sp.mCondition == a)) {
+        if ((id < 0 || sp.mType == id) && (condition < 0 || sp.mCondition == condition)) {
             count++;
         }
     }
@@ -1419,10 +1419,10 @@ int CharaStatus::GetWeaponSPNum(int id, int a) const {
 }
 
 // Element of mBuffSPs with this id and mSource or null (inlined, the name is descriptive).
-inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
+inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int source) {
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && buff.mSource == a) {
+        if (buff.mSP->mType == id && buff.mSource == source) {
             return &buff;
         }
     }
@@ -1470,11 +1470,11 @@ const db::wp::BuffSP* CharaStatus::FindBuffSP(int id) const {
 }
 
 // 0x80134168
-int CharaStatus::CalcBuffSPTotal(int id, int a) const {
+int CharaStatus::CalcBuffSPTotal(int id, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && (a < 0 || buff.mSP->mCondition == a)) {
+        if (buff.mSP->mType == id && (condition < 0 || buff.mSP->mCondition == condition)) {
             sum += buff.mSP->mValue;
         }
     }
@@ -1482,11 +1482,11 @@ int CharaStatus::CalcBuffSPTotal(int id, int a) const {
 }
 
 // 0x801341B8
-int CharaStatus::fn_801341B8(int id, int a) const {
+int CharaStatus::fn_801341B8(int id, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && (a < 0 || buff.mSP->mCondition == a)) {
+        if (buff.mSP->mType == id && (condition < 0 || buff.mSP->mCondition == condition)) {
             sum += buff.mSP->mRate;
         }
     }
@@ -1524,15 +1524,15 @@ bool CharaStatus::fn_801342B0() const {
 }
 
 // 0x801342D0
-void CharaStatus::ApplyDoping(const db::Item* item, int a) {
+void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
     float value = 0.0f;
     int kind = item->mDoping.mKind;
     float add = item->mDoping.mValue;
     if (1 <= kind && kind <= 7) {
         value = add;
-        kind = a;
+        kind = growthKind;
     } else if (8 <= kind && kind <= 10) {
-        if (db::GetSkillGrowth(a) != 0) {
+        if (db::GetSkillGrowth(growthKind) != 0) {
             value = add;
         }
     } else if (kind == 11) {

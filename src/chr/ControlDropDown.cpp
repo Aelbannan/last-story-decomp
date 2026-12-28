@@ -16,9 +16,9 @@
 
 namespace chr {
 
-ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& a)
+ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     : ControlBase(owner),
-      mUnk0C(a),
+      mUnk0C(velocity),
       mUnk18(0),
       mUnk1C(0.0f, 0.0f, 0.0f),
       mUnk28(5.0f),
@@ -34,7 +34,7 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& a)
 
     mUnk08 = mOwner->GetInertia();
     mUnk0C.y = 0.0f;
-    mUnk1C = owner->mPosition - a * 5.0f - mOwner->mVelocity * 3.0f;
+    mUnk1C = owner->mPosition - velocity * 5.0f - mOwner->mVelocity * 3.0f;
 
     atn::Vector3 v(mOwner->mVelocity);
     v.y += -0.015f;
@@ -202,8 +202,8 @@ int ControlDropDown::VFunc01() {
     return 0;
 }
 
-ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& a)
-    : ControlDropDown(owner, a) {}
+ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& velocity)
+    : ControlDropDown(owner, velocity) {}
 
 int ControlDropDownQuadruped::VFunc01() {
     float a = 0.0f;

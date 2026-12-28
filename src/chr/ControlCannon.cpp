@@ -144,8 +144,8 @@ void ControlCannonLift::VFunc05() {
     }
 }
 
-ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, float b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b) {
+ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& target, float radius)
+    : ControlBase(owner), mUnk08(target), mUnk14(radius) {
     mOwner->SetCtrlModeSub(0x22);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);

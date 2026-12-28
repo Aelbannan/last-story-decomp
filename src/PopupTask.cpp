@@ -684,7 +684,7 @@ static inline float GetComboPitch(int combo) {
 
 // 0x8054D798
 void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                         int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element,
+                         int combo, bool arg6, CharaTask* attacker, CharaTask* target, int sizeType, int element,
                          int arg11) {
     if (mPopups.full()) {
         return;
@@ -711,7 +711,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     param.mScreenOfs = atn::constant::VEC3_ZERO;
     param.mValue = value;
     param.mFlags = flags;
-    param.mSizeType = arg9;
+    param.mSizeType = sizeType;
     param.mAttacker = attacker;
     param.mTarget = target;
     param.mElement = element;

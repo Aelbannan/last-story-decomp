@@ -26,9 +26,9 @@ public:
         int mIsIdentified;  // +0x0C, 1 after the player has paid
     };
 
-    static ShopIdentify* CreateInstance(atn::Task* parent, int arg1, int arg2);  // 0x80588688, name descriptive, creates lbl_8087F9D8
+    static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80588688, name descriptive, creates lbl_8087F9D8
 
-    ShopIdentify(atn::Task* parent, int arg1, int arg2);
+    ShopIdentify(atn::Task* parent, int shopNo, int town);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
     virtual bool Query();             // slot 1, 0x80588908
     virtual void LoopExecute();       // slot 2, 0x80588B1C

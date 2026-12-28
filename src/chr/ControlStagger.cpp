@@ -10,7 +10,7 @@
 
 namespace chr {
 
-ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
+ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     : ControlBase(owner), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {
     owner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x55;
@@ -38,10 +38,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->mRotation.y - (float)M_PI / 2.0f);
 
     if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 2) {
-        a = 1;
+        kind = 1;
     }
 
-    if (a == 0) {
+    if (kind == 0) {
         float x = mOwner->mMotionSpeeds.x;
         float y = mOwner->mMotionSpeeds.y;
         float z = mOwner->mMotionSpeeds.z;
@@ -62,10 +62,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
             loop = 1;
         }
     }
-    if (a == 1) {
+    if (kind == 1) {
         motionNo = 0x11;
         loop = 1;
-    } else if (a == 2) {
+    } else if (kind == 2) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
@@ -75,7 +75,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
             motionNo = 0x46;
             loop = 0;
         }
-    } else if (a == 3) {
+    } else if (kind == 3) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
@@ -93,9 +93,9 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
-        if (a == 2) {
+        if (kind == 2) {
             GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
-        } else if (a == 3) {
+        } else if (kind == 3) {
             GameVoice::instance_->PlayBattleVoice(mOwner, 0x10, 0, 1.0f, 10.0f);
         }
     }

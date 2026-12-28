@@ -41,7 +41,7 @@ void ColliList::Remove(ColliBase* colli) {
 }
 
 int ColliList::FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                              int arg5) {
+                              int attribute) {
     ColliGridPos position;
     float width = mGrid.mW;
     float scale = 1.0f / width;
@@ -50,14 +50,14 @@ int ColliList::FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsig
     position.mX = (int)place.x;
     position.mY = (int)place.z;
     position.mSize = (int)(query->mRadius / width) + 1;
-    return FindSphereHitsAt(entry, count, query, mask, ignore, arg5, position);
+    return FindSphereHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
 int ColliList::FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                                int arg5, const ColliGridPos& position) {
+                                int attribute, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
-        arg5 = -1;
+        attribute = -1;
     }
     int total = 0;
     for (unsigned int i = 0; i < mActives.size(); i++) {
@@ -93,7 +93,7 @@ int ColliList::FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, uns
         if (!colli->IsNearGridPos(position)) {
             continue;
         }
-        int num = colli->Collide1(entry, count - total, query, attributes, arg5);
+        int num = colli->Collide1(entry, count - total, query, attributes, attribute);
         total += num;
         if (total >= count) {
             return total;
@@ -108,10 +108,10 @@ int ColliBase::Collide1(ColliEntry*, int, Sphere*, unsigned int, unsigned int) {
 }
 
 int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
-                                 const ColliBase* ignore, int arg5, const ColliGridPos& position) {
+                                 const ColliBase* ignore, int attribute, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
-        arg5 = -1;
+        attribute = -1;
     }
     int total = 0;
     for (unsigned int i = 0; i < mActives.size(); i++) {
@@ -147,7 +147,7 @@ int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* que
         if (!colli->IsNearGridPos(position)) {
             continue;
         }
-        int num = colli->Collide2(entry, count - total, query, attributes, arg5);
+        int num = colli->Collide2(entry, count - total, query, attributes, attribute);
         total += num;
         if (total >= count) {
             return total;
@@ -159,7 +159,7 @@ int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* que
 
 // Like 0x8004CCA0, but for a line. Inlined in 0x8004ED34, the name is descriptive.
 int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
-                        const ColliBase* ignore, int arg5) {
+                        const ColliBase* ignore, int attribute) {
     ColliGridPos position;
     Vector3 start = query->mStart - mGrid.mOrigin;
     Vector3 end = query->mEnd - mGrid.mOrigin;
@@ -171,7 +171,7 @@ int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsig
     position.mX = (int)place.x;
     position.mY = (int)place.z;
     position.mSize = (int)(length / width) + 1;
-    return FindSegmentHitsAt(entry, count, query, mask, ignore, arg5, position);
+    return FindSegmentHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
 int ColliBase::Collide2(ColliEntry*, int, ColliSegment*, unsigned int, unsigned int) {

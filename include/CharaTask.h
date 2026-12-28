@@ -111,7 +111,7 @@ public:
     // sizeof 0x08, filled from AttackInfo +0x34 and +0x38 when damage is taken.
     struct DamageInfo {
         DamageInfo() {}
-        DamageInfo(int a, int b) : mHitId(a), mTime(b) {}  // 0x8015115C
+        DamageInfo(int hitId, int time) : mHitId(hitId), mTime(time) {}  // 0x8015115C
 
         int mHitId;  // +0x00
         int mTime;   // +0x04, timer
@@ -120,8 +120,8 @@ public:
     // sizeof 0x14.
     struct BufferedSkill {
         BufferedSkill() : mSkill(0), mSourceSkill(0), mCount(0), mFlags(0), mUnk0E(0), mChara(0) {}
-        BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, bool d, CharaTask* chara)
-            : mSkill(skill), mSourceSkill(a), mCount(b), mFlags(c), mUnk0E(d), mChara(chara) {}
+        BufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, unsigned short flags, bool d, CharaTask* chara)
+            : mSkill(skill), mSourceSkill(sourceSkill), mCount(count), mFlags(flags), mUnk0E(d), mChara(chara) {}
 
         const db::Skill* mSkill;  // +0x00
         const db::SkillBase* mSourceSkill;  // +0x04, an item or a skill, used instead of mSkill if set (0x80045648)
@@ -169,39 +169,39 @@ public:
     virtual void vfunc8() {}  // slot 8 0x800EF3DC (UpdateMotionCallback)
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x801388B8
     virtual void SetMindows(atn::MindowsFolder* folder);                    // slot 10 0x8014BDB0
-    virtual void ControlActionSub(float a, const atn::Vector3& b, float c, int d);  // slot 11 0x8013C564
+    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d);  // slot 11 0x8013C564
     virtual void SetEnableExtraColli(int enable) {}  // slot 12 0x800EF3D8
     virtual void Damaged(AttackInfo& info, int a);                          // slot 13 0x801513D0
     virtual void DamagedSub(AttackInfo& info);                              // slot 14 0x80152A20
     virtual void SetDead();                                                 // slot 15 0x80152D10
     virtual void ClearConditionEffect();                                    // slot 16 0x80153004
-    virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                  const atn::Vector3& b) const;             // slot 17 0x80152A24
+    virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                  const atn::Vector3& direction) const;     // slot 17 0x80152A24
     virtual void InitDamageSphere();                                        // slot 18 0x80148340
     virtual void UpdateDamageSphere();                                      // slot 19 0x801489CC
     virtual atn::Vector3 vfunc20() { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }  // slot 20 0x800EF394 (GetPopupDefaultPos)
     virtual void SetComboParam(CharaTask* attacker);                        // slot 21 0x801501F0
     virtual float vfunc22() { return 1.0f; }  // slot 22 0x800EF38C (GetBetobetoScale)
-    virtual atn::Vector3 GetTargetPosition(int a) const;                    // slot 23 0x80138D70
+    virtual atn::Vector3 GetTargetPosition(int kind) const;                 // slot 23 0x80138D70
     virtual int GetAttackedSpecialType(CharaTask* attacker) { return 0; }  // slot 24 0x800E8FAC
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker) {}  // slot 25 0x800E8FB4
     virtual float GetSpecialAttackLimit() { return 25.0f; }  // slot 26 0x800E8FA4
-    virtual void StartMountle(const atn::Vector3& a);                       // slot 27 0x80155494
+    virtual void StartMountle(const atn::Vector3& direction);               // slot 27 0x80155494
     virtual int IsAttackingFrame() const;                                   // slot 28 0x80158D60
     virtual void StartGuarded(int a);                                       // slot 29 0x8015DBC8
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x801606DC
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x801606DC
     virtual void StartAppearEnd(int a, float b);                            // slot 31 0x80160F54
     virtual void StartBombDead();                                           // slot 32 0x80168FCC
-    virtual void StartDropDown(const atn::Vector3& a);                      // slot 33 0x80169C0C
+    virtual void StartDropDown(const atn::Vector3& velocity);               // slot 33 0x80169C0C
     virtual float GetConditionEffScale() const { return 1.0f; }  // slot 34 0x800EF2AC
     virtual atn::Vector3 GetConditionEffOffset() const { return atn::constant::VEC3_ZERO; }  // slot 35 0x800EF370
     virtual void PlayModelEfp();                                            // slot 36 0x80176B68
-    virtual void StopModelEfp(unsigned int a);                              // slot 37 0x80176D2C
+    virtual void StopModelEfp(unsigned int stop);                           // slot 37 0x80176D2C
     virtual float vfunc38() { return 2.443461f; }  // slot 38 0x800EF368, 140 degrees (GetSurroundZocAngle)
     virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation) {  // slot 39 0x8017CB6C
         return false;
     }
-    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const { return -1; }  // slot 40 0x80041A20
+    virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const { return -1; }  // slot 40 0x80041A20
     virtual atn::Vector3 GetChantCountPos() const { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324
     virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C
     virtual boost::function<void()> GetSpecialWallSlashFunc(CharaTask* chara) {  // slot 43 0x800EF310
@@ -212,12 +212,12 @@ public:
     virtual void DrawCountDownUI(GameUI* ui) {}  // slot 46 0x800EF304
     virtual bool IsEnableKyoro() const;                                     // slot 47 0x8017BC58
     virtual atn::Vector3 vfunc48() { return mPosition; }  // slot 48 0x800EF2F0 (GetTacViewPosition)
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x8017BDDC
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;        // slot 50 0x8017C4C4
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x8017BDDC
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8017C4C4
     virtual float GetMeteorCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.7f; }  // slot 51 0x800EF2B4
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8017C52C
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8017C52C
     virtual float GetKagenuiCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.5f; }  // slot 53 0x800EF270
-    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const { return atn::GetRotationFromDirection(a).y; }  // slot 54 0x800EF080
+    virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const { return atn::GetRotationFromDirection(direction).y; }  // slot 54 0x800EF080
 
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
     // the enumerator names are unknown.
@@ -228,7 +228,7 @@ public:
     // Methods of CharaTask.cpp, by address; const only where the body shows it is possible. A real name is given where the RSO has one; the names of EquipArms,
     // ChangeArms and StartCharge are inferred from their signatures and bodies. Counts are callers in the game.
     void ControlAction();                                // 0x80139560, moves the character
-    int StartRandomWaitMotion(int a);                    // 0x80138E1C, name descriptive: starts one of the motions 113 to 116 at random
+    int StartRandomWaitMotion(int upperBody);            // 0x80138E1C, name descriptive: starts one of the motions 113 to 116 at random
     // The movement that the AI wants: how far the stick would be moved, the rotation and a factor for the speed.
     int CalcAIMovement(float* length, atn::Vector3* rotation, float* speed);  // 0x8013A4E8, name descriptive
     void fn_8013A258();
@@ -241,15 +241,15 @@ public:
     void ParseMotionFile();  // 0x80138528, name descriptive
     void CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);  // 0x80148CC4, name descriptive
     int IsLoading();                                     // 0x8013655C, not 0 while loading; Query is its negation
-    void fn_8013CB68(float a, const atn::Vector3& direction, float moveSpeed, int b);  // called by ControlActionSub
+    void fn_8013CB68(float speed, const atn::Vector3& direction, float moveSpeed, int b);  // called by ControlActionSub
     // The same movement while mLookTarget is set: the direction of the steps and the rotation are separate.
-    void fn_80140588(float a, const atn::Vector3& direction, float moveSpeed);
+    void fn_80140588(float speed, const atn::Vector3& direction, float moveSpeed);
     void fn_801446F0();
-    void fn_80141674(float a, const atn::Vector3& direction, float moveSpeed);
-    void fn_801426A4(float a, const atn::Vector3& direction, float moveSpeed);
+    void fn_80141674(float speed, const atn::Vector3& direction, float moveSpeed);
+    void fn_801426A4(float speed, const atn::Vector3& direction, float moveSpeed);
     void CalcBaseMatrix();  // 0x80144710, name in LastWorld_tools.rso, likely this one: position and rotation to the matrix of mModel
-    void fn_80144F4C(float top, float bottom, int a, const atn::Texture* b);
-    void SetBrightness(int a);  // 0x80147A18, name descriptive: stores mBrightness and gives it to the models
+    void fn_80144F4C(float top, float bottom, int a, const atn::Texture* texture);
+    void SetBrightness(int brightness);  // 0x80147A18, name descriptive: stores mBrightness and gives it to the models
     void Update();                                       // 0x80145334, per-frame part of every LoopExecute, 118 calls
     void fn_80148B38(float a);  // a is not used
     DamageSphere* GetDamageSphere(int index);            // 0x80148B0C, name descriptive: one of mDamageSpheres, 0 out of range
@@ -263,11 +263,11 @@ public:
     void fn_8014FD30();                                  // called after the common motions are set
     void SetCommonMotions();                             // 0x8014C228, name descriptive: sets the common motions with SetBaseMotion
     void fn_8014C540();
-    void ChangeArms(int index, int a, int b);            // 0x8014DEE4, index in mArms
-    void RemoveArms(int a);  // 0x8014EEC4, name descriptive
-    void EquipArms(int kind, int id, int a);             // 0x8014F2B4
+    void ChangeArms(int index, int a, int keepMotion);   // 0x8014DEE4, index in mArms
+    void RemoveArms(int keepMotion);  // 0x8014EEC4, name descriptive
+    void EquipArms(int kind, int id, int slot);          // 0x8014F2B4
     // Starts the reaction to a hit; info may be 0.
-    void StartHitReaction(int a, const atn::Vector3& direction, const atn::Vector3& b, int c, unsigned int flags, AttackInfo* info);  // 0x8015076C, name descriptive
+    void StartHitReaction(int hitId, const atn::Vector3& direction, const atn::Vector3& position, int time, unsigned int flags, AttackInfo* info);  // 0x8015076C, name descriptive
     void ApplyDamage(AttackInfo& info);                  // 0x80151448, name descriptive: the damage that every Damaged starts with
     bool IsUnkK() const;                                 // inlined in 0x801539E0: no weapon while it hides
     // Is the hit with this id and skill to be ignored: already counted, invincible, or in a mode that takes no damage.
@@ -282,7 +282,7 @@ public:
     void ResetStrategyAi(int a, atn::Vector3 position, float b);  // 0x801546F4, name descriptive: the arguments are not used
     void fn_801561E4(const db::Skill* skill);
     // Shoots at a point.
-    void fn_801562A0(const db::Skill* skill, const atn::Vector3& target, int a, float b, int c, int d,
+    void fn_801562A0(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius, int c, int d,
                      const CharaTask* chara);
     int FindHideSide();  // 0x80153B44, name descriptive: 0 to 3, which side of the hide point it is at
     void fn_80153FA0();
@@ -293,35 +293,35 @@ public:
     void StartAttackNext(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x80157444, name descriptive: ControlAttackNext; the distance is not used
     void StartMultiAttack(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x8015783C, name descriptive: ControlMultiAttack; the distance is not used
     void StartSideWallAttack(const db::Skill* skill, const atn::Vector3& target, float distance);  // 0x80157C34, name descriptive: ControlSideWallAttack; the distance is not used
-    void SetAiParam(int a, int b);                       // 0x80154654, name descriptive: stores mAiType and mAiNo and looks up mAiParams
-    void fn_8015495C(int a, int b, int c, int d);        // all four go to 0x8011BEB8 of mAIData
+    void SetAiParam(int aiType, int aiNo);               // 0x80154654, name descriptive: stores mAiType and mAiNo and looks up mAiParams
+    void fn_8015495C(int clearGimmick, int endHide, int endGuard, int d);  // all four go to 0x8011BEB8 of mAIData
     void SetCrouch(int enable);                          // stores mCrouch
     bool fn_80158BB4();                                  // has the current motion reached its end
     float GetControlVFunc06();
     int fn_80158CA4();                                   // slot 7 of mControl, 0 without one
-    void StartDamageReaction(const atn::Vector3& a, int b);  // 0x8015E4B0, name descriptive
+    void StartDamageReaction(const atn::Vector3& direction, int motionNo);  // 0x8015E4B0, name descriptive
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown or descriptive.
-    void StartKnockdown(const atn::Vector3& a, int b, int c);  // 0x8015E7A0, name descriptive
+    void StartKnockdown(const atn::Vector3& direction, int motionNo, int c);  // 0x8015E7A0, name descriptive
     int fn_8015EB2C() const;
     void StartGetUp();  // 0x8015ECC4, name descriptive
     void StartGuardCounter(const atn::Vector3& direction);  // 0x8015DEC0, name descriptive: starts a ControlBase made by 0x8018CEF8
-    void StartRevival(int a);  // 0x8015EFAC, name descriptive
-    void StartOneMotion(int motion, int a, int b, float c, float d);  // 0x80161570, name descriptive: chr::ControlOneMotion (0x801C3DCC); order inferred
+    void StartRevival(int time);  // 0x8015EFAC, name descriptive
+    void StartOneMotion(int motion, int loop, int time, float startFrame, float endFrame);  // 0x80161570, name descriptive: chr::ControlOneMotion (0x801C3DCC); order inferred
     // Explosion of a skill (none for an id up to 0) at the position of target, attacked by attacker.
     void ExplodeSkill(int skillId, CharaTask* attacker, CharaTask* target, unsigned int flags);  // 0x80164454, name descriptive
-    void EndAttractHate(int a);  // 0x80164DCC, name descriptive
+    void EndAttractHate(int playEffect);  // 0x80164DCC, name descriptive
     void StartRestorePiyo();  // 0x801684A0, name descriptive
     void StartRestorePsycho();  // 0x80168B1C, name descriptive
-    void StartCharge(const db::Skill* skill, int a, const atn::Vector3* b);  // 0x8016D74C
+    void StartCharge(const db::Skill* skill, int a, const atn::Vector3* position);  // 0x8016D74C
     void fn_8016DA4C();
     bool IsMainChara() const;                            // 0x8016E484, name in LastWorld_tools.rso, likely this one: is the kind of mCharaId (0x80219558) 0 to 6
     void SetVisible(int visible);                        // 0x8016E4C4, name descriptive: clears or sets bit 8 of mUnk54C
     const db::MotionSpeed* GetMotionSpeed(int motionNo) const;  // inlined in 0x8014C0B4, name descriptive
     void SetControlMode(int mode);                       // 0x8016E970
-    void fn_8016EB48(int a, int b, int c);
-    int IsSameSide(const CharaTask* other, int a) const;  // 0x8016F3D0, name descriptive: are both on the same side
-    void MoveToWarpPoint(int a, int b);  // 0x8017039C, name descriptive
-    void MoveToChara(CharaTask* target, float distance, int a);  // 0x80170A20, name descriptive: moves to the target; a distance below 0 keeps the default
+    void fn_8016EB48(int keepHide, int keepGuard, int c);
+    int IsSameSide(const CharaTask* other, int checkTeam) const;  // 0x8016F3D0, name descriptive: are both on the same side
+    void MoveToWarpPoint(int id, int flags);  // 0x8017039C, name descriptive
+    void MoveToChara(CharaTask* target, float distance, int flags);  // 0x80170A20, name descriptive: moves to the target; a distance below 0 keeps the default
     void StartRestoreSleep();  // 0x80167C34, name descriptive: starts ControlCdnRestoreSleep
     void MoveToPosition(const atn::Vector3& position, int flags, float rotationY, float distance);  // 0x80170F20, name descriptive: walks to a position
     void fn_80171DB0();
@@ -335,26 +335,26 @@ public:
     void Activate();     // 0x80176ACC, name descriptive
     void fn_80176DFC(int a, int b, int c);               // stores bits 1, 2 and 4 of mMotionCommand's first word
     // Each starts a chr control, given in the comment.
-    void StartLadder(const atn::Vector3& a, const atn::Vector3& b);               // 0x80162A08, name descriptive: ControlLadder
-    void StartClimbDeck(const atn::Vector3& a);                                   // 0x80165F54, name descriptive: ControlClimbDeck
+    void StartLadder(const atn::Vector3& start, const atn::Vector3& end);         // 0x80162A08, name descriptive: ControlLadder
+    void StartClimbDeck(const atn::Vector3& rotation);                            // 0x80165F54, name descriptive: ControlClimbDeck
     void StartSwapped();
-    void StartPushedDown(const atn::Vector3& direction, int a, int b, int c);     // 0x8016B8D4, name descriptive: ControlPushedDown
-    void StartSwatTurn(const atn::Vector3& a, int b);                             // 0x80154EC4, name descriptive: ControlSwatTurn
+    void StartPushedDown(const atn::Vector3& direction, int a, int heavy, int playVoice);  // 0x8016B8D4, name descriptive: ControlPushedDown
+    void StartSwatTurn(const atn::Vector3& goal, int b);                          // 0x80154EC4, name descriptive: ControlSwatTurn
     void StartCoverSlip();                                                        // 0x801551AC, name descriptive: ControlCoverSlip
-    void StartBackStep(const atn::Vector3& a, int b);                             // 0x80155A88, name descriptive: ControlBackStep
+    void StartBackStep(const atn::Vector3& goal, int b);                          // 0x80155A88, name descriptive: ControlBackStep
     void StartAttackSetup(int time);                                              // 0x80158EF0, name descriptive: ControlAttackSetup
     void StartChaseAssist();                                                      // 0x80159E9C, name descriptive: ControlChaseAssist
     void StartChaseFollow();                                                      // 0x8015A184, name descriptive: ControlChaseFollow
-    void StartOneMotionTransition(int motion, const atn::Vector3& a);             // 0x80161B70, name descriptive: ControlOneMotionTransition
-    void StartAlleyWay(const atn::Vector3& a, const atn::Vector3& b);             // 0x80162720, name descriptive: ControlAlleyWay
-    void StartCrawling(const atn::Vector3& a, const atn::Vector3& b);             // 0x801638A0, name descriptive: ControlCrawling
-    void StartPiyo(const atn::Vector3& direction, int a, int b);                  // 0x801681B0, name descriptive: ControlCdnPiyo
-    void StartTurnQuadruped(float a);                                             // 0x8016D454, name descriptive: ControlTurnQuadruped
+    void StartOneMotionTransition(int motion, const atn::Vector3& offset);        // 0x80161B70, name descriptive: ControlOneMotionTransition
+    void StartAlleyWay(const atn::Vector3& start, const atn::Vector3& end);       // 0x80162720, name descriptive: ControlAlleyWay
+    void StartCrawling(const atn::Vector3& start, const atn::Vector3& end);       // 0x801638A0, name descriptive: ControlCrawling
+    void StartPiyo(const atn::Vector3& direction, int time, int b);               // 0x801681B0, name descriptive: ControlCdnPiyo
+    void StartTurnQuadruped(float angle);                                         // 0x8016D454, name descriptive: ControlTurnQuadruped
     void StartCannonThrow();                                                      // 0x8017518C, name descriptive: ControlCannonThrow
     void StartRelease(int motionNo);                                              // 0x8015AC48, name descriptive: ControlRelease
-    void StartThrownAway(atn::Matrix3x4* a, int b);                               // 0x8015BAF0, name descriptive: ControlThrownAway
+    void StartThrownAway(atn::Matrix3x4* matrix, int time);                       // 0x8015BAF0, name descriptive: ControlThrownAway
     void StartThreadRelease();                                                    // 0x8015C6A0, name descriptive: ControlThreadRelease
-    void StartStickZanGurgCliff(const atn::Vector3 a, const atn::Vector3 b);  // 0x8015D5B0, name descriptive: ControlStickZanGurgCliff
+    void StartStickZanGurgCliff(const atn::Vector3 position, const atn::Vector3 direction);  // 0x8015D5B0, name descriptive: ControlStickZanGurgCliff
     void StartStone(int a);                                                       // 0x8016624C, name descriptive: ControlCdnStone
     void StartRestoreParalyzed();                                                 // 0x80166A54, name descriptive: ControlCdnRestoreParalyzed
     void StartSleep();                                                            // 0x8016794C, name descriptive: ControlCdnSleep
@@ -405,7 +405,7 @@ public:
     void UpdateBufferedSkills();                                    // 0x80178BFC, name descriptive: updates mBufferedSkills and their effects
     void SetModelAttributes(unsigned int attributes, int visible);  // 0x80179AD0, name descriptive: sets or clears attributes of the model, the weapons and the equipment
     bool CanGuard() const;                                          // 0x80179FA8, name descriptive: can it guard
-    void SetCarriedChara(CharaTask* chara, int a);                  // 0x8017A33C, name descriptive: carries the character on its back, or puts it down
+    void SetCarriedChara(CharaTask* chara, int carry);              // 0x8017A33C, name descriptive: carries the character on its back, or puts it down
     void StartSwim();                                               // 0x8017A504, name descriptive: starts to swim
     void SetAttractState(int enable);                               // 0x8017A5D8, name descriptive: starts or ends condition 0x800
     bool fn_8017A9A8() const;                                       // does the enemy use the AI for the attract state
@@ -416,45 +416,45 @@ public:
     atn::Vector3 GetNearestViewRayPoint() const;                    // 0x8017C9AC, name descriptive: point on the view ray of the camera nearest to the character
     void StartHighJumpAttack(const db::Skill* skill, const atn::Vector3& position);  // 0x801588A0, name descriptive: ControlHighJumpAttack
     void StartWallUp(const atn::Vector3& position, const atn::Vector3& direction);
-    void StartCaught(atn::Matrix3x4* node, int a, int motionNo, int b);  // 0x801595BC, name descriptive: ControlCaught
-    void StartChaseCaught(CharaTask* chaser, int a, int b);  // 0x801598B4, name descriptive: ControlChaseCaught
+    void StartCaught(atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo);  // 0x801595BC, name descriptive: ControlCaught
+    void StartChaseCaught(CharaTask* chaser, int releaseSwingCount, int time);  // 0x801598B4, name descriptive: ControlChaseCaught
     void StartChaseCatch(CharaTask* a);                                           // 0x80159BA4, name descriptive: ControlChaseCatch
     void StartMatHold(atn::Matrix3x4* node);                                      // 0x8015AF40, name descriptive: ControlMatHold
     void StartMatHoldRelease();                                                   // 0x8015B238, name descriptive: ControlMatHoldRelease
     void StartMatHoldDamage();                                                    // 0x8015B520, name descriptive: ControlMatHoldDamage
-    void StartThrown(const atn::Vector3& target, int a);                          // 0x8015B808, name descriptive: ControlThrown
-    void StartThrownAvoid(atn::Matrix3x4* node, const atn::Vector3& a);           // 0x8015BDD8, name descriptive: ControlThrownAvoid
-    void StartThreadCatch(CharaTask* enemy, int a);                               // 0x8015C0C0, name descriptive: ControlThreadCatch
+    void StartThrown(const atn::Vector3& target, int time);                       // 0x8015B808, name descriptive: ControlThrown
+    void StartThrownAvoid(atn::Matrix3x4* node, const atn::Vector3& velocity);    // 0x8015BDD8, name descriptive: ControlThrownAvoid
+    void StartThreadCatch(CharaTask* enemy, int playSound);                       // 0x8015C0C0, name descriptive: ControlThreadCatch
     void StartThreadDead(CharaTask* enemy);  // 0x8015C3A8, name descriptive: ControlThreadDead
     void StartAbsorbedHP(CharaTask* enemy, const db::Skill* skill);  // 0x8015C988, name descriptive: ControlAbsorbedHP
-    void StartCliffhangZanGurg(const atn::Vector3 a, const atn::Vector3 b, const atn::Vector3 c);  // 0x8015CC70, name descriptive: ControlCliffhangZanGurg
-    void StartEndCliffhangZanGurg(const atn::Vector3 a);  // 0x8015CF98, name descriptive: ControlEndCliffhangZanGurg
-    void StartStickZanGurgStand(const atn::Vector3 a, const atn::Vector3 b);  // 0x8015D2A0, name descriptive: ControlStickZanGurgStand
-    void StartControlGuard(const atn::Vector3& direction, CharaTask* attacker, float b);  // 0x8015D8C0, name descriptive: ControlGuard
+    void StartCliffhangZanGurg(const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection);  // 0x8015CC70, name descriptive: ControlCliffhangZanGurg
+    void StartEndCliffhangZanGurg(const atn::Vector3 center);  // 0x8015CF98, name descriptive: ControlEndCliffhangZanGurg
+    void StartStickZanGurgStand(const atn::Vector3 position, const atn::Vector3 direction);  // 0x8015D2A0, name descriptive: ControlStickZanGurgStand
+    void StartControlGuard(const atn::Vector3& direction, CharaTask* attacker, float speed);  // 0x8015D8C0, name descriptive: ControlGuard
     void StartAvoid(const atn::Vector3& direction);                               // 0x8015E1B8, name descriptive: ControlAvoid
-    void StartMagic(int a, float b);                                              // ControlMagic with mSkill
+    void StartMagic(int atPosition, float b);                                     // ControlMagic with mSkill
     void StartUseSkill(const SkillPack* pack, CharaTask* target, int motionNo, const char* node,
                        float frame);  // 0x8016125C, name descriptive: ControlUseSkill
-    void StartOneMotionTarget(int motionNo, const atn::Matrix3x4* target, int a);  // 0x80161880, name descriptive: ControlOneMotionTarget
+    void StartOneMotionTarget(int motionNo, const atn::Matrix3x4* target, int loop);  // 0x80161880, name descriptive: ControlOneMotionTarget
     void StartDuckUnderA();                                                       // 0x80161E58, name descriptive: ControlDuckUnderA
-    void StartDuckUnderB(const atn::Vector3& a, const atn::Vector3& b);           // 0x80162140, name descriptive: ControlDuckUnderB
-    void StartDuckJoist(const atn::Vector3& a);                                   // 0x80162428, name descriptive: ControlDuckJoist
-    void StartConstrict(const atn::Vector3& a, const atn::Vector3& b, float c);   // 0x80162CF0, name descriptive: ControlConstrict
-    void StartBumpHead(const atn::Vector3& a, const atn::Vector3& b);             // 0x80162FE8, name descriptive: ControlBumpHead
-    void StartStepOn(const atn::Vector3& a, const atn::Vector3& b);               // 0x801632D0, name descriptive: ControlStepOn
-    void StartThroughRope(const atn::Vector3& a, const atn::Vector3& b);          // 0x801635B8, name descriptive: ControlThroughRope
-    void StartDiveIntoWater(const atn::Vector3& a, const atn::Vector3& b);        // 0x80163B88, name descriptive: ControlDiveIntoWater
+    void StartDuckUnderB(const atn::Vector3& start, const atn::Vector3& end);     // 0x80162140, name descriptive: ControlDuckUnderB
+    void StartDuckJoist(const atn::Vector3& rotation);                            // 0x80162428, name descriptive: ControlDuckJoist
+    void StartConstrict(const atn::Vector3& start, const atn::Vector3& end, float c);  // 0x80162CF0, name descriptive: ControlConstrict
+    void StartBumpHead(const atn::Vector3& start, const atn::Vector3& end);       // 0x80162FE8, name descriptive: ControlBumpHead
+    void StartStepOn(const atn::Vector3& start, const atn::Vector3& end);         // 0x801632D0, name descriptive: ControlStepOn
+    void StartThroughRope(const atn::Vector3& start, const atn::Vector3& end);    // 0x801635B8, name descriptive: ControlThroughRope
+    void StartDiveIntoWater(const atn::Vector3& start, const atn::Vector3& end);  // 0x80163B88, name descriptive: ControlDiveIntoWater
     void StartRideBeast(CharaTask* beast);                                        // 0x80163E70, name descriptive: ControlRideBeast
     void StartBoundShade(int time, int skillId);  // 0x80164168, name descriptive: ControlBoundShade
     void StartJumpAt(const atn::Vector3 position, CharaTask* target);  // 0x801644D4, name descriptive: ControlJumpAt
     void StartAttractHateCharge();                                                // 0x801647BC, name descriptive: ControlAttractHateCharge
     void StartDetect(int time);                                                   // 0x80164F54, name descriptive: ControlDetect
-    void StartShoot(int skillId, const atn::Vector3& a, const atn::Vector3& b);   // 0x80165C5C, name descriptive: ControlShoot
+    void StartShoot(int skillId, const atn::Vector3& position, const atn::Vector3& direction);  // 0x80165C5C, name descriptive: ControlShoot
     void StartParalyzed();                                                        // 0x8016676C, name descriptive: ControlCdnParalyzed
-    void fn_80166D3C(int a);                                                      // ControlCdnBetray
-    void fn_80167344(int a);                                                      // the same, for condition 0x10000
+    void fn_80166D3C(int team);                                                   // ControlCdnBetray
+    void fn_80167344(int team);                                                   // the same, for condition 0x10000
     void StartCliffhang(int a, float b, int flags);                               // 0x8016939C, name descriptive: ControlCliffhang
-    void StartFallDead(const atn::Vector3& a);                                    // 0x801698E4, name descriptive: ControlFallDead
+    void StartFallDead(const atn::Vector3& rotation);                             // 0x801698E4, name descriptive: ControlFallDead
     void StartCoffinGetUp(const atn::Vector3& position, const atn::Vector3& rotation);  // 0x8016A504, name descriptive: ControlGmkCoffinGetUp
     void StartBreakArmor(GimmickCommon* gimmick, Np131LivingArmor* armor);  // 0x8016AB0C, name descriptive: ControlGmkBreakArmor
     // Starts ControlPushedAvoid after several pushes. Inlined in 0x8013CB68, where the direction is a temporary that is
@@ -467,21 +467,21 @@ public:
     void StartThrustForCrab(CharaTask* enemy);  // 0x8016C1E0, name descriptive: ControlThrustForCrab
     void StartThrustForKraken(Em302Kraken* kraken, const atn::Vector3 position);  // 0x8016C4D8, name descriptive: ControlThrustForKraken
     void StartStickByQuark(CharaTask* enemy);                                     // 0x8016C7D8, name descriptive: ControlStickByQuark
-    void StartStaggerControl(int time, int a);                                    // 0x8016CDB8, name descriptive: ControlStagger
+    void StartStaggerControl(int time, int kind);                                 // 0x8016CDB8, name descriptive: ControlStagger
     void StartSlip(int a);                                                        // 0x8016D0A0, name descriptive: ControlSlip
     void StartCannonLift(gmk::Cannonball* ball);                                  // 0x80174E04, name descriptive: ControlCannonLift
     void SetProgramControl(chr::ControlBase* control);   // 0x80178208
     const db::Skill* FindBufferedSkill(int id) const;  // inlined in 0x80152A24
-    const db::Skill* FindBufferedSkill(int id, unsigned int a) const;  // inlined in 0x801789D8, name descriptive
-    bool HasBufferedSkill(int id, unsigned int a) const;  // 0x801789D8, name descriptive: is there an entry of mBufferedSkills
+    const db::Skill* FindBufferedSkill(int id, unsigned int flags) const;  // inlined in 0x801789D8, name descriptive
+    bool HasBufferedSkill(int id, unsigned int flags) const;  // 0x801789D8, name descriptive: is there an entry of mBufferedSkills
     // Adds an entry to mBufferedSkills, or changes the one with the same skill whose user is on the side of chara.
-    bool AddBufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, CharaTask* chara, int c);  // 0x80178668, name descriptive
+    bool AddBufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, CharaTask* chara, int c);  // 0x80178668, name descriptive
     bool RemoveBufferedSkill(const db::Skill* skill, const CharaTask* chara);  // 0x80178864, name descriptive: removes an entry of mBufferedSkills
     void fn_80178A6C();
     int GetIdNameNumber() const;                         // 0x80179A34, name descriptive: number read from the id name of mIdTable
     int GetIdNameType() const;                           // 0x80179AB4, name descriptive: kind of the id name of mIdTable (0x80208748)
     unsigned int GetColliMask() const;                   // 0x80179D44, name descriptive: collision mask for mType
-    void fn_80288E30(float a) { mTurnRate = a; }  // 0x80288E30, its callers do not inline it
+    void fn_80288E30(float turnRate) { mTurnRate = turnRate; }  // 0x80288E30, its callers do not inline it
     void SetParam(CharaParam* param);                    // 0x8017A300, name descriptive: stores mParam and initialises mStatus again
     void fn_8017AC2C();                                  // plays the effect 0x80106680 of BattleTask
     void fn_8017AC3C(CharaTask* chara);                  // stores mSeatChara
@@ -495,7 +495,7 @@ public:
     void EquipSpecialArms(int kind, int id, int notify);  // 0x8014F698, name descriptive: creates mTempArms, and mTempSubArms for the other hand
     void RemoveSpecialArms(int notify);                  // 0x8014F960, name descriptive: drops mTempArms and mTempSubArms
     bool fn_8014FB60();
-    void EquipProtector(int kind, int number, int a);    // creates an element of mProtectorParts
+    void EquipProtector(int kind, int number, int hide);  // creates an element of mProtectorParts
     void SetProtector(int kind, Protector* protector);   // replaces an element of mProtectorParts
     int IsLoadingArms();                                 // 0x8014FAD0
     int IsLoadingParts();                                // inlined in 0x8013655C, name descriptive
@@ -536,8 +536,8 @@ public:
     bool fn_8016D3F8() const;                            // mode 6, 0x63, or 0x27 with motion 0x8E
     bool CanAct() const;                                 // 0x8016DCD4, name descriptive: can it act
     bool IsNormalMode(int a) const;                      // 0x8016DDB0, name descriptive: is it in its normal mode; a leaves out CanAct
-    void SetArmsVisible(int a, int b);  // 0x8016E71C, name descriptive
-    void SetProtectorVisible(int a);  // 0x8016E800, name descriptive
+    void SetArmsVisible(int visible, int stop);  // 0x8016E71C, name descriptive
+    void SetProtectorVisible(int stop);  // 0x8016E800, name descriptive
     bool IsSameSideType(int type) const;  // 0x8016F368, name descriptive: is that type on the same side
     // mAttackers: the characters that attack this one.
     bool HasAttacker(const CharaTask* chara) const;  // 0x8016F4D8, name descriptive: is it in the list
@@ -559,10 +559,10 @@ public:
     atn::Vector3 fn_80178088() const;                    // slot 3 of mControl, mPosition without one
     atn::Vector3 fn_80178164() const;
     atn::Vector3 GetCapsuleCenter() const;  // 0x801781B0, name descriptive: centre of mColliCapsule
-    int fn_80179730(const db::Skill* skill, int a);
+    unsigned int fn_80179730(const db::Skill* skill, int a);
     int fn_801799BC();                                   // fn_80179730 for every entry of mBufferedSkills
     bool CanPlayVoice(int voice) const;                  // 0x80179EBC, name descriptive: may it say that now
-    void fn_80179F98(int a);                             // stores mLastVoice and starts the timer mVoiceWait
+    void fn_80179F98(int voice);                         // stores mLastVoice and starts the timer mVoiceWait
     int fn_8017A160();                                   // slot 11 of mControl in mode 6, 0 without one
     int fn_8017A228(int a);                              // slot 12 of mControl in mode 6, -1 without one
     int fn_8017A450();                                   // slot 10 of mControl, 0 without one
@@ -584,8 +584,8 @@ public:
     const atn::Vector3& GetSkillTargetPosition() const { return mSkillPlace.mTarget; }  // inlined in 0x80387548 and 0x8038BD78
     const UnkF60& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
-    void SetPushVelocity(const atn::Vector3& a) { mPushVelocity = a; }  // inlined in the constructor of ControlJump; the name is descriptive
-    void SetInertia(float a) { mInertia = a; }     // inlined in 0x801A90E4; the name is descriptive
+    void SetPushVelocity(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // inlined in the constructor of ControlJump; the name is descriptive
+    void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     int GetScriptID() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
     void fn_8000DCFC(int no) { mScriptID = no; }                      // 0x8000DCFC
@@ -660,9 +660,9 @@ public:
     bool fn_8013C444() const { return mShootWait <= 0; }                  // 0x8013C444
     Arms* GetMainArms() const { return mMainArms; }                        // 0x8013C458
     Arms* fn_803D71D4() const { return mMainArms; }                      // 0x803D71D4, weak, the same code
-    void SetGuard(int a) { mGuard = a; }                     // 0x8013C460
+    void SetGuard(int guard) { mGuard = guard; }             // 0x8013C460
     void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
-    void SetLookTarget(CharaTask* a) { mLookTarget = a; }                      // 0x8013C470
+    void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
     bool IsUnkM() const { return GetHide() && mHideSide != 0; }    // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518
     bool IsUnkN() const {
@@ -683,8 +683,8 @@ public:
     int GetHideLow() const { return mHideLow; }                  // 0x8014969C
     int GetUnk12AA_02() const { return mUnk12AA_02; }                  // inlined in 0x801004FC
     const atn::Vector3& GetVelocity() const { return mVelocity; }
-    void SetVelocity(const atn::Vector3& a) { mVelocity = a; }  // inlined in chr/ControlDamage.cpp
-    void fn_80198514(const atn::Vector3& a) { mPushVelocity = a; }    // 0x80198514
+    void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }  // inlined in chr/ControlDamage.cpp
+    void fn_80198514(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // 0x80198514
     atn::static_vector<Arms*, 8>& GetArmsList() { return mArms; }  // 0x80266FA4, name descriptive
 
     // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive: how much of the angle it turns by in one frame.
@@ -710,7 +710,7 @@ public:
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
-    void SetCtrlModeSub(int a) { mCtrlModeSub = a; }
+    void SetCtrlModeSub(int ctrlModeSub) { mCtrlModeSub = ctrlModeSub; }
     void ClearTwist() {  // inlined in chr/ControlPushed.cpp, name descriptive
         mTurnTwist = 0.0f;
         mLeanTwist = 0.0f;
@@ -721,9 +721,9 @@ public:
     }
     void fn_802657FC(int mode) { mActionMode = mode; }  // 0x802657FC
     int fn_804E6510() const { return mDeadDone; }                              // 0x804E6510
-    void SetDeadDone(int a) { mDeadDone = a; }                               // 0x804D5F5C
-    void fn_804D63AC(int a) {                                                    // 0x804D63AC
-        if (a) {
+    void SetDeadDone(int deadDone) { mDeadDone = deadDone; }                 // 0x804D5F5C
+    void fn_804D63AC(int enable) {                                               // 0x804D63AC
+        if (enable) {
             mUnk54C |= 0x10;
         } else {
             mUnk54C &= ~0x10;
@@ -737,9 +737,9 @@ public:
     Protector* GetProtectorParts(int index) const { return mProtectorParts[index]; }                // 0x804D63EC
     void SetIdTable(const db::CharaIdTable* table) { mIdTable = table; }           // 0x804D6488
     const db::CharaIdTable* GetIdTable() const { return mIdTable; }                // 0x803D7100
-    void SetTeam(int a) {                                                      // 0x804D6490
+    void SetTeam(int team) {                                                   // 0x804D6490
         mPrevTeam = mTeam;
-        mTeam = a;
+        mTeam = team;
     }
     atn::ColliCapsule* GetColliCapsule() { return &mColliCapsule; }              // 0x80198C00
     const atn::Vector3& GetPrevPositions(int index) const { return mPrevPositions[index]; }  // 0x804E8094
@@ -748,23 +748,23 @@ public:
     int GetReferenceNodeNo() const { return mReferenceNodeNo; }                                    // 0x804E80BC
     float GetWallPushBack() const { return mWallPushBack; }                                  // 0x804E80C4
     // Inlined in 0x804EE4F4 and 0x804F2454, the names are descriptive.
-    void SetNetMove(const atn::Vector3& a) { mNetMove = a; }
-    void SetNetReferenceTranslation(const atn::Vector3& a) { mNetReferenceTranslation = a; }
-    void SetAimDirection(const atn::Vector3& a) { mAimDirection = a; }
+    void SetNetMove(const atn::Vector3& move) { mNetMove = move; }
+    void SetNetReferenceTranslation(const atn::Vector3& translation) { mNetReferenceTranslation = translation; }
+    void SetAimDirection(const atn::Vector3& direction) { mAimDirection = direction; }
     const atn::Vector3& GetAimDirection() const { return mAimDirection; }                    // 0x804E81C8
     void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
-    void SetUnkJ(int a) {                            // 0x80339F34, see IsUnkJ
-        if (a) {
+    void SetUnkJ(int enable) {                       // 0x80339F34, see IsUnkJ
+        if (enable) {
             mUnk54C |= 0x2000;
         } else {
             mUnk54C &= ~0x2000;
         }
     }
-    void SetTwist(float a, float b) {  // 0x8018B87C loads the owner once
-        mTurnTwist = a;
-        mLeanTwist = b;
+    void SetTwist(float turnTwist, float leanTwist) {  // 0x8018B87C loads the owner once
+        mTurnTwist = turnTwist;
+        mLeanTwist = leanTwist;
     }
-    void SetAttachMatrix(atn::Matrix3x4* a) { mAttachMatrix = a; }  // the destructor at 0x801993EC
+    void SetAttachMatrix(atn::Matrix3x4* matrix) { mAttachMatrix = matrix; }  // the destructor at 0x801993EC
     atn::Matrix3x4* GetAttachMatrix() const { return mAttachMatrix; }
 
     // Weak, called by 0x803D2A6C.
@@ -773,8 +773,8 @@ public:
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasMainArms() const { return mMainArms != 0; }                                          // 0x803D7028
     float GetChantFrame() const { return mChantFrame; }                                              // 0x803D707C
-    void SetChantFrame(float a) { mChantFrame = a; }                                                 // inlined in 0x804CF640
-    void SetChantTime(float a) { mChantTime = a; }                                                 // inlined in 0x804CF640
+    void SetChantFrame(float frame) { mChantFrame = frame; }                                         // inlined in 0x804CF640
+    void SetChantTime(float time) { mChantTime = time; }                                           // inlined in 0x804CF640
     float GetChantTime() const { return mChantTime; }                                              // 0x803D7074
     int GetUnk12A4_04() const { return mUnk12A4_04; }                                        // 0x803D6EAC
     int GetSkillEffectFlag80() const { return (mSkillEffectFlags >> 7) & 1; }                                // 0x803D719C

@@ -3,7 +3,7 @@
 #include "atn/Font.h"
 #include "atn/LineBreak.h"
 
-std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
+std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int font, float spacing,
                       atn::WordWrapWidthCallback callback, bool oneCharacter) {
     std::wstring result;
     const wchar_t* line = text;
@@ -43,11 +43,11 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
             if (callback != 0) {
                 float charWidth = callback(c, &next, size);
                 if (charWidth < 0.0f) {
-                    charWidth = atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, arg4);
+                    charWidth = atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, font);
                 }
                 x += charWidth;
             } else {
-                x += atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, arg4);
+                x += atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, font);
             }
             x += spacing;
             if (x > width) {
@@ -94,8 +94,8 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
 }
 
 void WrapTextLines(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size, bool proportional,
-                   int arg5, float spacing, atn::WordWrapWidthCallback callback) {
-    std::wstring wrapped = WrapText(text, width, size, proportional, arg5, spacing, callback, false);
+                   int font, float spacing, atn::WordWrapWidthCallback callback) {
+    std::wstring wrapped = WrapText(text, width, size, proportional, font, spacing, callback, false);
     std::wstring::size_type start = 0;
     for (;;) {
         std::wstring::size_type end = wrapped.find(L'\n', start);

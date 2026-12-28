@@ -427,13 +427,13 @@ int ActionActorFacial::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
-        int param0 = action->GetParamInt(0);
+        int motionNo = action->GetParamInt(0);
         float param1 = action->GetParamFloat(1);
         float param2 = (float)action->GetParamInt(2);
-        int param4 = action->GetParamInt(4);
-        int param5 = action->GetParamInt(5);
-        int param6 = action->GetParamInt(6);
-        actor->SetFacialMotion(param0, sequence, param4, param5, param6, action->GetParamFloat(7));
+        int eyes = action->GetParamInt(4);
+        int neck = action->GetParamInt(5);
+        int hair = action->GetParamInt(6);
+        actor->SetFacialMotion(motionNo, sequence, eyes, neck, hair, action->GetParamFloat(7));
     }
     return 0;
 }
@@ -1173,8 +1173,8 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             break;
         }
         case 4: {
-            int param1 = action->GetParamInt(1);
-            actor->SetGimmickState(param1, action->GetParamInt(2));
+            int state = action->GetParamInt(1);
+            actor->SetGimmickState(state, action->GetParamInt(2));
             break;
         }
         case 5:

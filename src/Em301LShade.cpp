@@ -576,9 +576,9 @@ void Em301LShade::UpdateCollision() {
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
-atn::Vector3 Em301LShade::GetTargetPosition(int a) const {
+atn::Vector3 Em301LShade::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a != 0) {
+    if (kind != 0) {
         position = mModel.GetNodeMatrix("spine")->GetTranslation();
     }
     return position;

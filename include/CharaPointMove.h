@@ -27,7 +27,7 @@ public:
     bool IsValid() const;               // 0x80125474, name descriptive: is the destination usable
     int Start();                        // 0x801255C8, name descriptive: starts the way to the destination that was set
     void Update();                      // 0x80126214, name descriptive: per-frame update
-    void Stop(int a, int b, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::fn_8016EB48
+    void Stop(int keepHide, int keepGuard, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::fn_8016EB48
     float GetDistance() const;          // 0x801279E8, name descriptive: distance to the destination
     bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mUnk48 is set
     void Restart();                     // 0x80128090, name descriptive: sets the same destination again
@@ -36,9 +36,9 @@ public:
     void StartHidePoint(int no, const atn::Vector3& position, int flags);        // 0x801286F0, name descriptive: point of GameScene::mHidePointList, from 1
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
-    void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float a, int flags);  // 0x80128A30, name descriptive
+    void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float rotationY, int flags);  // 0x80128A30, name descriptive
     void fn_80128B20(CharaTask* target, const atn::Vector3& position, float distance, int flags);
-    void fn_80128C08(CharaTask* target, const atn::Vector3& position, float a, int flags);
+    void fn_80128C08(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);
     bool CanGoStraight() const;         // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
     void GoToDestination();             // 0x80129144, name descriptive: leaves the points and goes to the destination itself
     Section FindSection(int start, int end);  // 0x80129670, name descriptive: between two points, from 1
@@ -55,7 +55,7 @@ public:
     const atn::Vector3& GetUnk58() const { return mUnk58; }       // 0x80139F58
     const Section& GetUnk70() const { return mUnk70; }            // 0x8013C3FC
     int GetUnkA0() const { return mMovePointType; }  // inlined in 0x801B0ED0, name is descriptive
-    void SetUnkA0(int a) { mMovePointType = a; }  // 0x800EC24C, value of "movePointType="
+    void SetUnkA0(int type) { mMovePointType = type; }  // 0x800EC24C, value of "movePointType="
 
     int mNow;                 // +0x00
     int mNext;                // +0x04

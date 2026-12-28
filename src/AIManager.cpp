@@ -1088,11 +1088,11 @@ int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, flo
 }
 
 int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle,
-                                        float minLength, float maxLength, int b, int c, int d, unsigned int colliMask, int e) {
+                                        float minLength, float maxLength, int b, int c, int d, unsigned int colliMask, int checkWay) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
-        int start = scene->FindMovePoint(position, colliMask, 0, 0, -1.0f, e);
+        int start = scene->FindMovePoint(position, colliMask, 0, 0, -1.0f, checkWay);
         atn::Vector3 center = scene->mMovePointList[start - 1].mPosition;
         atn::Matrix3x4 matrix = atn::RotMatrixY(rotationY);
         atn::Vector3 direction;
@@ -1277,7 +1277,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
     return result;
 }
 
-int AIManager::FindHidePoint(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction,
+int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaTask* chara, const atn::Vector3& direction,
                              float angle, int ignoreTarget) {
     atn::Vector3 start = chara->mPosition;
     atn::Vector3 target = chara->mPosition;
@@ -1412,12 +1412,12 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* a, const CharaTask* ch
         }
     }
     if (result > 0) {
-        GetHidePosition(position, a, result, &scene->mUnkB4[connectIndex]);
+        GetHidePosition(position, edgeSide, result, &scene->mUnkB4[connectIndex]);
     }
     return result;
 }
 
-int AIManager::GetHidePosition(atn::Vector3* position, int* a, int no,
+int AIManager::GetHidePosition(atn::Vector3* position, int* edgeSide, int no,
                                const gs::HidePointConnectCenter* connect) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene == 0) {
@@ -1455,8 +1455,8 @@ int AIManager::GetHidePosition(atn::Vector3* position, int* a, int no,
                 *position = point.mPosition - direction * distance;
             }
         }
-        if (a != 0) {
-            *a = 3;
+        if (edgeSide != 0) {
+            *edgeSide = 3;
         }
         return 1;
     }
@@ -1469,11 +1469,11 @@ int AIManager::GetHidePosition(atn::Vector3* position, int* a, int no,
                 *position = point.mPosition - direction * distance;
             }
         }
-        if (a != 0) {
+        if (edgeSide != 0) {
             if (connect->mFrom + 1 == no) {
-                *a = 1;
+                *edgeSide = 1;
             } else {
-                *a = 2;
+                *edgeSide = 2;
             }
         }
         return 1;

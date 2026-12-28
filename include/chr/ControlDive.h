@@ -21,7 +21,7 @@ private:
 // Vtable 0x80780590.
 class ControlSwatTurn : public ControlBase {
 public:
-    ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b);  // 0x801B11BC
+    ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B11BC
     virtual int VFunc01();  // slot 1, 0x801B1230
     virtual bool VFunc13() { return true; }  // slot 13, 0x801B26C0
 
@@ -66,7 +66,7 @@ private:
 // Vtable 0x807803B0.
 class ControlBackStep : public ControlBase {
 public:
-    ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b);  // 0x801B1F4C
+    ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B1F4C
     virtual int VFunc01();  // slot 1, 0x801B22AC
     virtual void VFunc05();  // slot 5, 0x801B242C
 

@@ -150,11 +150,11 @@ void Camera::FollowTarget(const atn::Vector3& target) {
 }
 
 // 0x80112974
-void Camera::SetInertia(float rate, float b, int enable) {
+void Camera::SetInertia(float rate, float decel, int enable) {
     mHasInertia = enable != 0;
     mUnk3A4 = atn::constant::VEC3_ZERO;
     mFollowTarget = rate;
-    mDecel = b;
+    mDecel = decel;
 }
 
 // 0x801129B4
@@ -299,14 +299,14 @@ void Camera::EndFocus() {
 }
 
 // 0x8011447C
-void Camera::StartFocus(int frames, int clearFar, float a, float b, float c, float d, float e, float f) {
+void Camera::StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd, float blurHeight, float blurWidth) {
     mFocus.mEnabled = 1;
-    mFocus.mFarStart = a;
-    mFocus.mFarEnd = b;
-    mFocus.mNearStart = c;
-    mFocus.mNearEnd = d;
-    mFocus.mBlurHeight = e;
-    mFocus.mBlurWidth = f;
+    mFocus.mFarStart = farStart;
+    mFocus.mFarEnd = farEnd;
+    mFocus.mNearStart = nearStart;
+    mFocus.mNearEnd = nearEnd;
+    mFocus.mBlurHeight = blurHeight;
+    mFocus.mBlurWidth = blurWidth;
     mFocus.mFrames = frames;
     mFocus.mClearFar = clearFar;
 }

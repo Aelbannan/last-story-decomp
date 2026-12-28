@@ -26,14 +26,14 @@ void GameLoadBackground::LoopExecute() {
     EndTransfer();
 }
 
-void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int a) {
+void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int offset) {
     int value;
 
     mBuffer = buffer;
     mSize = size;
     strcpy(mName, name);
     StartTransfer(0);
-    atn::NandManager::instance_->LoadRequest(name, (char*)buffer, size, a, value);
+    atn::NandManager::instance_->LoadRequest(name, (char*)buffer, size, offset, value);
 }
 
 GameLoadBackground::~GameLoadBackground() {}

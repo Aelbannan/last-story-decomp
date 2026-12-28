@@ -74,7 +74,7 @@ public:
     virtual void VFunc24();                            // slot 24, 0x801CD644
     virtual void VFunc25();                            // slot 25, 0x801CE144
     virtual void VFunc26() {}                          // slot 26, 0x801CFC48
-    virtual void VFunc27(int arg1, int arg2);           // slot 27, 0x801CE634
+    virtual void VFunc27(int slot, int boardKind);      // slot 27, 0x801CE634
 
     void UpdateCharas();               // 0x801CD648, name descriptive: moves and turns the characters
     void SetListPositions(Unk108* anime);  // 0x801CDA00, name descriptive: places a list, its items and its scroll bar
@@ -95,10 +95,10 @@ public:
     CostumeEditParam* GetEditParam(int category);       // 0x801CE87C, name descriptive, 0 if there is no character
 
     // 0x801CEA50, name descriptive: dresses the character with the armor that it already has.
-    void DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8);
+    void DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int loadSound);
     // Dresses the character: number of an armor, kind of the motion. The other arguments are unknown.
-    void DressProtector(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
-                        int arg8);  // 0x801CEA98, name descriptive
+    void DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int arg6, int hide,
+                        int loadSound);  // 0x801CEA98, name descriptive
     // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
     int EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
                     int take);                                    // 0x801CF3C0, name descriptive

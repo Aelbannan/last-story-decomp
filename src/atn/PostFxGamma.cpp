@@ -8,6 +8,7 @@
 #include "atn/RenderManager.h"
 
 #include <algorithm>
+#include <macros.h>
 #include <math.h>
 #include <revolution/GX.h>
 
@@ -88,7 +89,7 @@ void PostFxGamma::CalcGammaRamp() {
     for (int i = 0; i < mGammaRamp.GetHeight(); i++) {
         for (int j = 0; j < mGammaRamp.GetWidth(); j++) {
             float x = j / 63.0f;
-            float y = powf(x, mSettings.mGamma[i]) > 0.001f ? powf(x, mSettings.mGamma[i]) : 0.001f;
+            float y = MAX(powf(x, mSettings.mGamma[i]), 0.001f);
             data[i * 64 + j] = 255.0f * Clamp(x / y / 4.0f, 0.0f, 1.0f);
         }
     }
@@ -167,7 +168,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXInitTexObjLOD(&mTexObjs[textureNum], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXCopyTex(buffers[textureNum], GX_TRUE);
 
-    int sizeX = (1 << GetLog2(width)) < (1 << GetLog2(height)) ? 1 << GetLog2(width) : 1 << GetLog2(height);
+    int sizeX = MIN(1 << GetLog2(width), 1 << GetLog2(height));
     int sizeY = sizeX;
     while (sizeX >= mAverageLum.GetWidth()) {
         textureNum++;

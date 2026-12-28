@@ -27,8 +27,8 @@ public:
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80338568
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80335788
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x803386FC
-    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x80338770
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x803386FC
+    virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const;  // slot 40 0x80338770
     virtual void vfunc61();                               // slot 61 0x80335940
     virtual void SetActionMode(int mode);                 // slot 62 0x80335988
     virtual void vfunc63();                               // slot 63 0x80336518

@@ -352,10 +352,10 @@ public:
     void GroupSetColor(const void* key, int group, const Color& color);                        // 0x80233158, name descriptive
     void GroupSetSpeed(const void* key, int group, const Vector3& speed);                      // 0x802331B0, name descriptive
     void GroupSetStepScale(const void* key, int group, float scale);                           // 0x80233260, name descriptive
-    int fn_802346BC(unsigned int arg1) const;                                                  // 0x802346BC
-    void SetFlagsById(unsigned int arg1, unsigned int flags);                                  // 0x802346F0, name descriptive
-    void SetSpeedById(unsigned int arg1, const Vector3& speed);                                // 0x80234764, name descriptive
-    void StopById(unsigned int arg1, int stop);                                                // 0x802347DC, name descriptive
+    int fn_802346BC(unsigned int id) const;                                                    // 0x802346BC
+    void SetFlagsById(unsigned int id, unsigned int flags);                                    // 0x802346F0, name descriptive
+    void SetSpeedById(unsigned int id, const Vector3& speed);                                  // 0x80234764, name descriptive
+    void StopById(unsigned int id, int stop);                                                  // 0x802347DC, name descriptive
     void SetFlagsByNumber(unsigned int id, unsigned int flags);                                // 0x802348E4, name descriptive
     void StopByNumber(unsigned int id, int stop);                                              // 0x80234958, name descriptive
     void UpdateEfps(float step);                                                               // 0x802380D4, name descriptive: advances the .efp parts

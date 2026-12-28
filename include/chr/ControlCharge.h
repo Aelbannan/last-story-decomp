@@ -13,7 +13,7 @@ namespace chr {
 // Vtable 0x8077F580.
 class ControlCharge : public ControlMoveCursor {
 public:
-    ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c);  // 0x801A2CEC
+    ControlCharge(CharaTask* owner, int a, const atn::Vector3* position, int c);  // 0x801A2CEC
     virtual int VFunc01();  // slot 1, 0x801A34D4
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A3DFC
 
@@ -24,7 +24,7 @@ private:
     float mUnk2C;             // +0x2C, time of the charge
     int mUnk30;               // +0x30, set when the charge is complete
     int mUnk34;               // +0x34, set when the effect of the full charge starts
-    int mUnk38;               // +0x38, mUnk08 comes from the constructor argument b
+    int mUnk38;               // +0x38, mUnk08 comes from the constructor argument position
     int mUnk3C;               // +0x3C, constructor argument c
     const db::Skill* mUnk40;  // +0x40, skill of the owner
 };

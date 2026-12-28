@@ -28,7 +28,8 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-// Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
+// Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference;
+// atn::Abs, atn::Fabs and a parameter by value give others.
 static inline float Abs(const float& value) { return fabsf(value); }
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -264,7 +265,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
         if (mUnk1550 > 5.0f) {
             mNextActionState = 3;
             SetActionMode(14);
-        } else if (info.mSkill != 0 && (info.mSkill->mCondition.mFlags & 0x2000000) == 0x2000000) {
+        } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(0x2000000)) {
             mNextActionState = 3;
             SetActionMode(14);
         }
@@ -346,9 +347,9 @@ void Em204BigMulue::BreakTouchedGimmicks() {
     }
 }
 
-atn::Vector3 Em204BigMulue::GetTargetPosition(int a) const {
+atn::Vector3 Em204BigMulue::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mDamageSpheres[3].mPosition;
     } else {
         position = mPosition;

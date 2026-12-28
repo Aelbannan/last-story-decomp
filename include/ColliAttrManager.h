@@ -38,7 +38,7 @@ public:
     virtual void Draw();          // 0x80183CFC, empty
 
     static ColliAttrManager* SetTask(atn::Task* parent);  // 0x801839FC, creates and returns instance_
-    void CreateColliAttrListFromMapID(int mapId, int b, int c);  // 0x80183D00
+    void CreateColliAttrListFromMapID(int mapType, int mapNo, int subNo);  // 0x80183D00
 
     // 0x801840D8
     const atn::EffFile* GetEff(int attrId, int effNo);

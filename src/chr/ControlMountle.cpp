@@ -16,13 +16,13 @@
 
 namespace chr {
 
-ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& a, float b)
+ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, float moveSpeed)
     : ControlBase(owner) {
     mOwner->SetCtrlModeSub(3);
     atn::Model* model = mOwner->GetModel();
-    mUnk08 = a;
-    mUnk20 = b;
-    mOwner->SetRotation(atn::GetRotationFromDirection(a));
+    mUnk08 = direction;
+    mUnk20 = moveSpeed;
+    mOwner->SetRotation(atn::GetRotationFromDirection(direction));
     mUnk14 = mOwner->GetPosition();
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
@@ -90,8 +90,8 @@ atn::Vector3 ControlMountle::VFunc03() const {
     return position;
 }
 
-ControlMountleQuadruped::ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& a, float b)
-    : ControlMountle(owner, a, b) {
+ControlMountleQuadruped::ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& direction, float moveSpeed)
+    : ControlMountle(owner, direction, moveSpeed) {
     mUnk24 = 5.0f;
     mUnk28 = -1.0f;
     mUnk2C = 26.0f;
@@ -275,7 +275,7 @@ int ControlWallMountle::VFunc01() {
 
 atn::Vector3 ControlWallMountle::VFunc03() const { return mOwner->GetPosition(); }
 
-ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mUnk34(0.0f) {
     mOwner->SetCtrlModeSub(0x2D);
     atn::Model* model = mOwner->GetModel();
@@ -287,16 +287,16 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vec
     model->SetUnk20(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotionFrame(0, 0.0f);
-    mUnk08 = b;
-    mUnk14 = a;
+    mUnk08 = direction;
+    mUnk14 = position;
     atn::Vector3 move(0.0f, 0.0f, 0.0f);
     mUnk2C = 1.3f;
-    bool isWall = fn_801C2198(move, b);
+    bool isWall = fn_801C2198(move, direction);
     if (!isWall) {
-        isWall = fn_801C2198(move, b * atn::RotMatrixY((float)M_PI / 180.0f * 5.0f));
+        isWall = fn_801C2198(move, direction * atn::RotMatrixY((float)M_PI / 180.0f * 5.0f));
     }
     if (!isWall) {
-        isWall = fn_801C2198(move, b * atn::RotMatrixY(-(float)M_PI / 180.0f * 5.0f));
+        isWall = fn_801C2198(move, direction * atn::RotMatrixY(-(float)M_PI / 180.0f * 5.0f));
     }
     mUnk30 = isWall;
     if (!mUnk30) {

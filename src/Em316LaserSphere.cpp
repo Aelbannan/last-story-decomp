@@ -233,28 +233,28 @@ inline void Em316LaserSphere::StartStagger() {
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
         StartDeath();
-    } else if (info.mSkill != 0 && (info.mSkill->mCondition.mFlags & 0x800000) == 0x800000) {
+    } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(0x800000)) {
         StartStagger();
     } else {
         StartDefaultMode();
     }
 }
 
-inline void Em316LaserSphere::Appear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em316LaserSphere::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ClearCounter();
     mActionMode = 6;
     SetControlMode(3);
-    mUnk14D8 = a + b;
-    mPosition = mAppearPosition = a + b;
-    if (!b.IsZero()) {
-        mRotation = atn::GetRotationFromDirection(b);
+    mUnk14D8 = position + offset;
+    mPosition = mAppearPosition = position + offset;
+    if (!offset.IsZero()) {
+        mRotation = atn::GetRotationFromDirection(offset);
     }
     atn::EffectManager::instance_->PlayEfp(mUc066Efp, &mModel, 1.0f);
     atn::SE::Play(sSoundName[0], 1.0f, 0, -1);
 }
 
-void Em316LaserSphere::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    Appear(a, b);
+void Em316LaserSphere::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    Appear(position, offset);
 }
 
 void Em316LaserSphere::CountTargetSpheres() {

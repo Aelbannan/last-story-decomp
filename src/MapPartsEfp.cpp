@@ -1,5 +1,6 @@
 #include "MapPartsEfp.h"
 
+#include <macros.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -21,7 +22,7 @@ MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv)
         mPlayMode = 0;
     } else if (strcmp(mode, "RANDOM") == 0) {
         mPlayMode = 1;
-        mRandomRange = atoi(csv.GetNextCell()) < 1 ? 1 : atoi(csv.GetNextCell());
+        mRandomRange = MAX(1, atoi(csv.GetNextCell()));
     } else if (strcmp(mode, "LOOP") == 0) {
         mPlayMode = 2;
     }

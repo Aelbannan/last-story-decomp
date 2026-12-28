@@ -41,9 +41,9 @@ public:
         CharaTask* mChara;              // +0x08
     };
 
-    static ShopUpGrade* CreateInstance(atn::Task* parent, int arg1, int arg2, int arg3);  // 0x8058ABF8, name descriptive, creates lbl_8087F9E0
+    static ShopUpGrade* CreateInstance(atn::Task* parent, int shopNo, int town, int kind);  // 0x8058ABF8, name descriptive, creates lbl_8087F9E0
 
-    ShopUpGrade(atn::Task* parent, int arg1, int arg2, int arg3);
+    ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind);
     virtual ~ShopUpGrade();           // slot 0, 0x8058B408
     virtual bool Query();             // slot 1, 0x8058B4A8
     virtual void LoopExecute();       // slot 2, 0x8058B868

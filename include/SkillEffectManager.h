@@ -71,7 +71,7 @@ public:
     void StartGroup20(CharaTask* chara);  // 0x8059D0C4, name descriptive: group 20
     int CountType4(const CharaTask* player);  // the same for the skill type 4, inlined
     void fn_8059D17C();
-    void ClearAllEff(int a);  // 0x8059D26C, name descriptive
+    void ClearAllEff(int atOnce);  // 0x8059D26C, name descriptive
     void fn_8059D3B4(CharaTask* chara);
 
     // 0x8059C5E0, name descriptive: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.

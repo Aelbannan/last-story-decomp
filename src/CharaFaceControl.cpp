@@ -207,7 +207,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
     }
 }
 
-void CharaFaceControl::SetMotion(int motionNo, bool a, bool b, bool c, float d, float e) {
+void CharaFaceControl::SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend) {
     if (mMotionSets[mUnk5C].IsPlaying()) {
         if (motionNo == mMotionSets[mUnk5C].mParts[0].mUnk00) {
             return;
@@ -222,17 +222,17 @@ void CharaFaceControl::SetMotion(int motionNo, bool a, bool b, bool c, float d, 
     mMotionSets[mUnk5C].mParts[0] = part;
     mMotionSets[mUnk5C].mUnk00 = 0.0f;
     mMotionSets[mUnk5C].mUnk04 = 1.0f;
-    mMotionSets[mUnk5C].mUnk08 = e;
+    mMotionSets[mUnk5C].mUnk08 = blend;
     mMotionSets[mUnk5C].mUnk0C = 0.1f;
-    mMotionSets[mUnk5C].mUnk10 = d;
+    mMotionSets[mUnk5C].mUnk10 = maxBlend;
     mMotionSets[mUnk5C].mUnk1C = true;
-    mMotionSets[mUnk5C].mUnk1D = a;
-    mMotionSets[mUnk5C].mUnk1E = b;
-    mMotionSets[mUnk5C].mUnk1F = c;
+    mMotionSets[mUnk5C].mUnk1D = eyes;
+    mMotionSets[mUnk5C].mUnk1E = neck;
+    mMotionSets[mUnk5C].mUnk1F = hair;
     mNodeVariationList[mUnk5C].clear();
 }
 
-void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool a, bool b, float c, float d) {
+void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend) {
     if (mMotionSets[mUnk5C].IsPlaying()) {
         if (mMotionSets[mUnk5C].mParts[0].mUnk00 == parts[0].mUnk00) {
             return;
@@ -243,17 +243,17 @@ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts,
     mMotionSets[mUnk5C].mParts = parts;
     mMotionSets[mUnk5C].mUnk00 = 0.0f;
     mMotionSets[mUnk5C].mUnk04 = 1.0f;
-    mMotionSets[mUnk5C].mUnk08 = d;
+    mMotionSets[mUnk5C].mUnk08 = blend;
     mMotionSets[mUnk5C].mUnk0C = 0.1f;
-    mMotionSets[mUnk5C].mUnk10 = c;
+    mMotionSets[mUnk5C].mUnk10 = maxBlend;
     mMotionSets[mUnk5C].mUnk1C = true;
-    mMotionSets[mUnk5C].mUnk1D = a;
-    mMotionSets[mUnk5C].mUnk1E = b;
+    mMotionSets[mUnk5C].mUnk1D = eyes;
+    mMotionSets[mUnk5C].mUnk1E = neck;
     mNodeVariationList[mUnk5C].clear();
 }
 
-void CharaFaceControl::fn_8011EDE0(int a) {
-    if (a) {
+void CharaFaceControl::fn_8011EDE0(int fade) {
+    if (fade) {
         if (mMotionSets[mUnk5C].IsPlaying()) {
             mMotionSets[mUnk5C].mUnk0C = -0.1f;
         }
@@ -263,15 +263,15 @@ void CharaFaceControl::fn_8011EDE0(int a) {
     }
 }
 
-void CharaFaceControl::StartBlink(float a, float b, float c, float d, float e) {
+void CharaFaceControl::StartBlink(float a, float b, float frames, float fadeIn, float fadeOut) {
     mUnk70 = a;
     mUnk74 = b;
-    mUnk64 = e;
-    mUnk68 = d;
-    if (fabsf(c) < FLT_EPSILON) {
+    mUnk64 = fadeOut;
+    mUnk68 = fadeIn;
+    if (fabsf(frames) < FLT_EPSILON) {
         mUnk6C = mUnk64 + mUnk68;
     } else {
-        mUnk6C = c;
+        mUnk6C = frames;
     }
     mUnk60 = mUnk6C;
 }

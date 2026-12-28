@@ -498,9 +498,9 @@ void Em203GreaterDaemonRedMp::UpdateDamageSphere() {
     mDamageSpheres[i].mPosition = mModel.GetNodeMatrix("rightfoot")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemonRedMp::GetTargetPosition(int a) const {
+atn::Vector3 Em203GreaterDaemonRedMp::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
-    if (a == 0) {
+    if (kind == 0) {
         position = mModel.GetNodeMatrix("head")->GetTranslation();
     } else {
         position = mModel.GetNodeMatrix("tail")->GetTranslation();

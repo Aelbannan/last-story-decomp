@@ -74,7 +74,7 @@ public:
     virtual int VFunc17();                    // slot 17, 0x801D0B3C
     virtual void VFunc23();                   // slot 23, 0x801D19F0
     virtual void VFunc25();                   // slot 25, 0x801D52F8
-    virtual void VFunc27(int arg1, int arg2);  // slot 27, 0x801D5410
+    virtual void VFunc27(int slot, int boardKind);  // slot 27, 0x801D5410
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
     void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor

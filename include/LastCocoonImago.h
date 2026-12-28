@@ -35,8 +35,8 @@ public:
     virtual void DamagedSub(AttackInfo& info);                  // slot 14, 0x804596E8
     virtual void InitDamageSphere();                            // slot 18, 0x80459FD0
     virtual void UpdateDamageSphere();                          // slot 19, 0x8045A8F0
-    virtual atn::Vector3 GetTargetPosition(int a) const;        // slot 23, 0x80459EBC
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30, 0x8045C83C
+    virtual atn::Vector3 GetTargetPosition(int kind) const;     // slot 23, 0x80459EBC
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30, 0x8045C83C
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34, 0x8045F998
     virtual bool HasWeakPoint(wchar_t* name) const;             // slot 44, 0x80459F24
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const;  // slot 45, 0x80459FB8
@@ -44,8 +44,8 @@ public:
     virtual float GetMeteorCameraAddScale() const { return 2.2f; }  // slot 51, 0x8045F990
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48, 0x8045F914
     // slot 49, 0x8045F6E0
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52, 0x8045F884
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52, 0x8045F884
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53, 0x8045F90C
     virtual bool vfunc55();                                     // slot 55, 0x8045F6A0
     virtual void vfunc57();                                     // slot 57, 0x8045D224
@@ -82,7 +82,7 @@ public:
     void StartThrow();
     void StartAction14();
     void StartAction15();
-    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // action 6
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // action 6
     void ControlAppear();
     void ControlAction9();
     void ControlThrow();

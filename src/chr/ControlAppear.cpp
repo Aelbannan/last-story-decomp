@@ -6,8 +6,8 @@
 
 namespace chr {
 
-ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
-    : ControlBase(owner), mUnk14(a), mUnk20(b) {
+ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& offset)
+    : ControlBase(owner), mUnk14(position), mUnk20(offset) {
     mOwner->mCtrlModeSub = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
@@ -15,7 +15,7 @@ ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& a, const atn:
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x2B, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mOwner->mPosition = a;
+    mOwner->mPosition = position;
     mUnk08 = mOwner->mColliCapsule.GetEnd();
 }
 

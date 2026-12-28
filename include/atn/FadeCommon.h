@@ -41,16 +41,16 @@ public:
     // Does the picture appear or vanish: compares the alpha values. Inlined in 0x803CDCA0, the names are descriptive.
     bool IsFadeIn() const { return mColorStart >> 24 > mColorEnd >> 24; }
     bool IsFadeOut() const { return !IsFadeIn(); }
-    void SetActive(int a) { mActive = a; }
-    void SetTime(int a) { mTime = a; }
-    void SetDuration(int a) { mDuration = a; }
-    void SetStart(int a) { mStart = a; }
-    void SetPauseAtEnd(int a) { mPauseAtEnd = a; }
-    void SetDeleteAtEnd(int a) { mDeleteAtEnd = a; }
-    void SetColorStart(unsigned int a) { mColorStart = a; }
-    void SetColorEnd(unsigned int a) { mColorEnd = a; }
-    void SetDepth(float a) { mDepth = a; }
-    void SetHold(int a) { mHold = a; }     // 0x804D6370
+    void SetActive(int active) { mActive = active; }
+    void SetTime(int time) { mTime = time; }
+    void SetDuration(int duration) { mDuration = duration; }
+    void SetStart(int start) { mStart = start; }
+    void SetPauseAtEnd(int pauseAtEnd) { mPauseAtEnd = pauseAtEnd; }
+    void SetDeleteAtEnd(int deleteAtEnd) { mDeleteAtEnd = deleteAtEnd; }
+    void SetColorStart(unsigned int colorStart) { mColorStart = colorStart; }
+    void SetColorEnd(unsigned int colorEnd) { mColorEnd = colorEnd; }
+    void SetDepth(float depth) { mDepth = depth; }
+    void SetHold(int hold) { mHold = hold; }  // 0x804D6370
     int GetHold() const { return mHold; }  // 0x804D6380
 
     int mActive;               // +0x48, 0 = finished or not started: nothing is drawn

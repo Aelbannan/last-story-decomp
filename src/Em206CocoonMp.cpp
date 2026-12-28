@@ -307,7 +307,7 @@ void Em206CocoonMp::LoopExecute() {
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
-    if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mFlags & 0x80000) != 0x80000) {
+    if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -334,14 +334,14 @@ void Em206CocoonMp::DamagedSub(AttackInfo& info) {
         if (mDeathStarted == 0) {
             StartDead();
         }
-    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000) {
+    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && info.mSkill->mCondition.Check(0x4000)) {
         StartDown();
     }
 }
 
-atn::Vector3 Em206CocoonMp::GetTargetPosition(int a) const {
+atn::Vector3 Em206CocoonMp::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else if (mUnk1900 != 0) {
         position = mDamageSpheres[1].mPosition;

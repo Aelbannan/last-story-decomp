@@ -31,7 +31,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802C8930
     virtual void InitDamageSphere();                      // slot 18 0x802C8A68
     virtual void UpdateDamageSphere();                    // slot 19 0x802C92D4
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802CCAAC
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802CCAAC
     virtual void vfunc57();                               // slot 57 0x802CC0F4
 
     void UpdateMove();                                                            // 0x802C9880, name descriptive, moves

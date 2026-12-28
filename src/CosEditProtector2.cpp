@@ -1,5 +1,6 @@
 #include "CosEditProtector.h"
 
+#include <macros.h>
 #include <stdio.h>
 
 #include "CampCommon.h"
@@ -616,12 +617,12 @@ void CosEditProtector::fn_801D6F84() {
         mItemNum = 10;
         mRowNum = 10;
         int last = mItemNum - 1;
-        mCursor = MIN(mCursor, last) < 0 ? 0 : MIN(mCursor, last);
+        mCursor = MAX(0, MIN(mCursor, last));
     } else {
         mItemNum = mOtherSets.size();
         mRowNum = mOtherSets.size();
         int last = mItemNum - 1;
-        mCursor = MIN(mCursor, last) < 0 ? 0 : MIN(mCursor, last);
+        mCursor = MAX(0, MIN(mCursor, last));
     }
     GetEditChara();
     for (int i = 0; i < 10; i++) {

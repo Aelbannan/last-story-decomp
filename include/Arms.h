@@ -39,9 +39,9 @@ public:
     const db::Skill* GetSkill(int index) const;     // 0x80044C30, name descriptive: one of mSkills, 0 for a negative index
     int IsEffectActive(const CharaTask* chara) const;  // 0x80044C50, name descriptive: does the character meet the condition of mEffect
     void PlayEfp();                        // 0x80044CCC, name descriptive: starts the effect of the weapon
-    void StopEfp(unsigned int a);          // 0x80044E0C, name descriptive: stops it; the argument goes to GroupClear
+    void StopEfp(unsigned int stop);       // 0x80044E0C, name descriptive: stops it; the argument goes to GroupClear
     // Is the condition of the special ability met when attacker hits target.
-    int CheckSPHit(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
+    int CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned int flags, const CharaTask* attacker,
                    const CharaTask* target, const db::Skill* skill) const;   // 0x80044E98, name descriptive
     int CheckSPChara(int index, const CharaTask* chara) const;               // 0x80044F54, name descriptive: the same for one character
     // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
@@ -82,7 +82,7 @@ public:
 };
 
 // Conditions of the special abilities; the parameters are those of the methods of Arms.
-int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& position, unsigned int flags,
                            const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);  // 0x80044FBC, name descriptive
 int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara);  // 0x80045510, name descriptive
 

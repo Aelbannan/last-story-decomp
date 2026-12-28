@@ -393,7 +393,7 @@ public:
     int OpenSession(int send);  // 0x8050A3D4, name descriptive: opens the session for others
     int CloseSession(int send);  // 0x8050A4E4, name descriptive: closes it
     void fn_8050A5F0();
-    int fn_8050A638(int arg1);
+    int fn_8050A638(int closed);
     void fn_8050AB5C(int error, int profile);
     int Send(const unsigned char* data, int size, unsigned char id, int reliable);  // 0x8050B7F0, name descriptive: sends
     const char* GetStateName(int state) const;                         // 0x8050B96C, name descriptive: name of a state
@@ -688,9 +688,9 @@ public:
     int Update();                                                           // 0x8050C2F8, name descriptive: update, 0 after an error
     int End();                                                              // 0x8050C7F4, name descriptive: ends
     int CanRequest(unsigned int kind);                                      // 0x8050C844, name descriptive: may be asked again
-    int RequestTop(int category, int arg2, int arg3, Callback callback);    // 0x8050C89C, name descriptive
-    int RequestNear(int category, int num, int arg3, Callback callback);    // 0x8050C9D8, name descriptive
-    int RequestFriends(int category, int num, int arg3, Callback callback);  // 0x8050CB28, name descriptive: with the friends
+    int RequestTop(int category, int num, int since, Callback callback);    // 0x8050C89C, name descriptive
+    int RequestNear(int category, int num, int since, Callback callback);   // 0x8050C9D8, name descriptive
+    int RequestFriends(int category, int num, int since, Callback callback);  // 0x8050CB28, name descriptive: with the friends
     // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the player is known.
     int Authenticate(int category, int score, const wchar_t* name, int size);
     int SendScore(int category, int score, const wchar_t* name, int size);  // 0x8050CCD4, name descriptive: sends a score

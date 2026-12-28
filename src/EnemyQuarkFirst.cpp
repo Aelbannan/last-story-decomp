@@ -262,7 +262,7 @@ int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
     }
     int isGuard = 0;
     if (mStance == 1) {
-        if ((info.mSkill->mCondition.mFlags & 0x80000) == 0x80000) {
+        if (info.mSkill->mCondition.Check(0x80000)) {
             mStance = 2;
             mStanceTimer = 300.0f;
             SkillEffectManager::instance_->Stop(this, mStanceSkill[1]);
@@ -848,8 +848,8 @@ void EnemyQuarkFirst::SetMindows(atn::MindowsFolder* folder) {
     folder->AddFloat("HP", &mStatus.mHP, 0.0f, 50000.0f, 1.0f, 0, 0);
 }
 
-int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                       const atn::Vector3& b) const {
+int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                       const atn::Vector3& direction) const {
     if (mStance == 1 && !mStatus.fn_80267B30()) {
         if (mCtrlMode != 6) {
             return 2;
@@ -859,8 +859,8 @@ int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
     return 0;
 }
 
-int EnemyQuarkFirst::GetOverrideAttackBonus(int a, const CharaTask* b) const {
-    if (a == 1 && mStance == 1 && mActionMode != 9 && mActionMode != 1 && !mStatus.fn_80267B30()) {
+int EnemyQuarkFirst::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
+    if (kind == 1 && mStance == 1 && mActionMode != 9 && mActionMode != 1 && !mStatus.fn_80267B30()) {
         return 3;
     }
     return -1;

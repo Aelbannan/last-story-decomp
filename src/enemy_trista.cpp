@@ -518,9 +518,9 @@ bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
     return true;
 }
 
-int EnemyTrista::GetOverrideAttackBonus(int a, const CharaTask* b) const {
+int EnemyTrista::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
     int result = 0;
-    switch (a) {
+    switch (kind) {
         case 0: {
             float rate = 0.5f;
             if (mShinganActive) {

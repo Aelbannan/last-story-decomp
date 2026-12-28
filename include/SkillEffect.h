@@ -64,7 +64,7 @@ struct SkillEffect {
 
     void PlayLoopEfp(const atn::Vector3& position);  // 0x8059A000, name descriptive: plays the effect Skill +0xB0 there
     void PlayEff(const atn::EffFile* eff);  // 0x8059A0B8, name descriptive
-    void ClearEff(int a);                                           // 0x8059A200, name descriptive: clears the effects of mMatrix
+    void ClearEff(int atOnce);                                      // 0x8059A200, name descriptive: clears the effects of mMatrix
     bool fn_8059A268() const;                                       // is mUnk080 in use
     void SetCallback(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }  // 0x8059C3F8, name descriptive
 
@@ -86,6 +86,6 @@ struct SkillEffect {
 };
 
 // 0x8059A29C: moves a position to the ground below it and turns the rotation to the ground; false without ground.
-bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int a);
+bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag);
 
 #endif  // SKILLEFFECT_H

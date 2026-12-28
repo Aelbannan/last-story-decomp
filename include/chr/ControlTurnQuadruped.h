@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x80782170.
 class ControlTurnQuadruped : public ControlBase {
 public:
-    ControlTurnQuadruped(CharaTask* owner, float a);  // 0x801C8F10
+    ControlTurnQuadruped(CharaTask* owner, float angle);  // 0x801C8F10
     virtual int VFunc01();  // slot 1, 0x801C900C
 
 private:

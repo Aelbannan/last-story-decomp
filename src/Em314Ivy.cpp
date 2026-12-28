@@ -1,6 +1,7 @@
 #include "Em314Ivy.h"
 
 #include <float.h>
+#include <macros.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -418,7 +419,7 @@ void Em314Ivy::vfunc64() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    float motionSpeed = mStatus.GetMotionSpeedRate() > 0.5f ? mStatus.GetMotionSpeedRate() : 0.5f;
+    float motionSpeed = MAX(mStatus.GetMotionSpeedRate(), 0.5f);
     int enable = 0;
     if (mCtrlMode == 2) {
         switch (mActionMode) {

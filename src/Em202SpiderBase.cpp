@@ -93,7 +93,7 @@ inline void Em202SpiderBase::StartStun() {
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
-inline void Em202SpiderBase::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em202SpiderBase::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetAction();
     mActionMode = 13;
     mModel.ClearMotion(0, 0.0f);
@@ -101,7 +101,7 @@ inline void Em202SpiderBase::StartJump(const atn::Vector3& a, const atn::Vector3
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 target = a + b;
+    atn::Vector3 target = position + offset;
     mAppearJumpTime = mModel.GetMotionEndFrame(0);
     mAppearSpeed = (target - mPosition) / mAppearJumpTime;
     float gravity = -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
@@ -383,8 +383,8 @@ void Em202SpiderBase::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em202SpiderBase::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    StartJump(a, b);
+void Em202SpiderBase::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    StartJump(position, offset);
 }
 
 void Em202SpiderBase::StartGuarded(int a) {

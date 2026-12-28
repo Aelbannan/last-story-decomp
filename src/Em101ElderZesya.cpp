@@ -506,7 +506,7 @@ void Em101ElderZesya::LoopExecute() {
     mCameraRequest = 0;
 }
 
-atn::Vector3 Em101ElderZesya::GetTargetPosition(int a) const {
+atn::Vector3 Em101ElderZesya::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     if (barrier.mState != 2 && barrier.mPoint != 0) {
@@ -518,11 +518,11 @@ atn::Vector3 Em101ElderZesya::GetTargetPosition(int a) const {
     return position;
 }
 
-int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                       const atn::Vector3& b) const {
+int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                       const atn::Vector3& direction) const {
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     if (barrier.mState != 2 && barrier.mPoint != 0) {
-        atn::Vector3 difference = a - barrier.mPoint->mPosition;
+        atn::Vector3 difference = position - barrier.mPoint->mPosition;
         difference.y = 0.0f;
         if (difference.GetLength() < sBarrierSize.x && skill->mAttributes[barrier.mElement] < 0.5f) {
             return 4;

@@ -536,8 +536,8 @@ void AutomaticDoor::Slot26(int state) {
     }
 }
 
-int AutomaticDoor::Slot23(int arg) {
-    switch (arg) {
+int AutomaticDoor::Slot23(int kind) {
+    switch (kind) {
     case 0:
         return mUnk5E8;
     case 9:

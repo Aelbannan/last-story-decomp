@@ -344,8 +344,8 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     }
 }
 
-int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                          const atn::Vector3& b) const {
+int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                          const atn::Vector3& direction) const {
     if (fn_8021A888(skill) && attacker->mType == 3 && !fn_80277B84(attacker) && skill->mAttributes[4] > 0.0f) {
         return 3;
     }

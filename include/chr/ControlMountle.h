@@ -10,7 +10,7 @@ namespace chr {
 class ControlMountle : public ControlBase {
 public:
     // 0x801C041C. The vector and the number are copied to mUnk08 and mUnk20.
-    ControlMountle(CharaTask* owner, const atn::Vector3& a, float b);
+    ControlMountle(CharaTask* owner, const atn::Vector3& direction, float moveSpeed);
     virtual int VFunc01();  // slot 1, 0x801C074C
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C0C08
     virtual void VFunc22();  // slot 22, 0x801C0C04
@@ -27,8 +27,8 @@ protected:
 // Vtable 0x80781A80. sizeof 0x30 (0x80568E24).
 class ControlMountleQuadruped : public ControlMountle {
 public:
-    // 0x801C0C70, b is 2.5f at its only call. Replaces mUnk24, mUnk28 and mUnk2C with 5.0f, -1.0f and 26.0f.
-    ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& a, float b);
+    // 0x801C0C70, moveSpeed is 2.5f at its only call. Replaces mUnk24, mUnk28 and mUnk2C with 5.0f, -1.0f and 26.0f.
+    ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& direction, float moveSpeed);
     virtual void VFunc22();  // slot 22, 0x801C0D04
 };
 
@@ -65,7 +65,7 @@ private:
 // Vtable 0x80781918.
 class ControlJump : public ControlBase {
 public:
-    ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801C1DCC
+    ControlJump(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction);  // 0x801C1DCC
     virtual int VFunc01();  // slot 1, 0x801C2870
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C2CC0
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C2CA8

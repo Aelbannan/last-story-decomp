@@ -16,8 +16,8 @@
 
 namespace chr {
 
-ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b), mUnk4C(0.0f) {
+ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
+    : ControlBase(owner), mUnk08(start), mUnk14(end), mUnk4C(0.0f) {
     mOwner->SetCtrlModeSub(0x54);
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
@@ -241,8 +241,8 @@ void ControlLadder::VFunc14() {
     }
 }
 
-ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b) {
+ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
+    : ControlBase(owner), mUnk08(start), mUnk14(end) {
     mOwner->SetCtrlModeSub(0x28);
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
@@ -252,8 +252,8 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& a, const 
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x4B, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mOwner->SetPosition(a);
-    atn::Vector3 direction(b - a);
+    mOwner->SetPosition(start);
+    atn::Vector3 direction(end - start);
     float length = direction.GetLength();
     direction.Normalize();
     mUnk20 = direction;
@@ -313,7 +313,7 @@ int ControlAlleyWay::VFunc01() {
     return result;
 }
 
-ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : ControlBase(owner), mUnk08(0) {
+ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation) : ControlBase(owner), mUnk08(0) {
     mOwner->SetCtrlModeSub(0x6C);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -322,7 +322,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : Co
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotionFrame(0, 30.0f);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction.Transform(atn::RotMatrixY(a.y));
+    direction.Transform(atn::RotMatrixY(rotation.y));
     atn::Vector3 start(mOwner->GetPosition());
     atn::Vector3 end(start);
     start.y += 40.0f;
@@ -342,7 +342,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : Co
         }
     }
     mOwner->SetPosition(mUnk18);
-    mOwner->SetRotation(a);
+    mOwner->SetRotation(rotation);
 }
 
 int ControlClimbDeck::VFunc01() {
@@ -355,16 +355,16 @@ int ControlClimbDeck::VFunc01() {
     return result;
 }
 
-ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
-    : ControlBase(owner), mUnk08(a), mUnk14(b), mUnk30(0) {
+ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
+    : ControlBase(owner), mUnk08(start), mUnk14(end), mUnk30(0) {
     mOwner->SetCtrlModeSub(0x78);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x207, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.25f);
-    mOwner->SetPosition(a);
-    atn::Vector3 direction(b - a);
+    mOwner->SetPosition(start);
+    atn::Vector3 direction(end - start);
     float length = direction.GetLength();
     direction.Normalize();
     mUnk20 = direction;

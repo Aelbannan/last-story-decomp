@@ -443,10 +443,10 @@ void CampSaveLoad::Draw() {
 }
 
 // 0x80119030
-void CampSaveLoad::SetState(int state, int arg) {
+void CampSaveLoad::SetState(int state, int stateArg) {
     mLastState = mState;
     mState = state;
-    mStateArg = arg;
+    mStateArg = stateArg;
     switch (state) {
     case STATE_OPEN:
         PlaySystemSe(31);

@@ -267,7 +267,7 @@ void TreasureBox::Slot26(int state) {
     }
 }
 
-int TreasureBox::Slot23(int arg) {
+int TreasureBox::Slot23(int kind) {
     return mUnk55C;
 }
 

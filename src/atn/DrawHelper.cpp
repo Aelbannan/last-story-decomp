@@ -549,8 +549,8 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7,
-                          int arg8, float arg9, bool arg10) {
+void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
+                          int font, float arg9, bool add) {
     wchar_t* buffer = mTextBuffer;
     unsigned int length = strlen(text) + 1;
     boost::scoped_array<wchar_t> longBuffer;
@@ -559,12 +559,12 @@ void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const cha
         buffer = longBuffer.get();
     }
     Font::instance_->ConvertUnicode(buffer, text, length);
-    DrawFontU(x, y, z, w, h, buffer, color, arg7, arg8, arg9, arg10, 0, 0.0f, 0.0f, 0xFF000000);
+    DrawFontU(x, y, z, w, h, buffer, color, proportional, font, arg9, add, 0, 0.0f, 0.0f, 0xFF000000);
 }
 
 void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                           bool arg7, int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
-                           unsigned int arg14) {
+                           bool proportional, int font, float arg9, bool add, int arg11, float arg12, float arg13,
+                           unsigned int shadowColor) {
     ComDrawFont* command = mCommands.New<ComDrawFont>();
     if (command == 0) {
         return;
@@ -580,9 +580,9 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     command->mIs2D = is2D;
     command->mText = buffer;
-    command->mFont = arg8;
+    command->mFont = font;
     command->mFlags = 0;
-    if (arg7) {
+    if (proportional) {
         command->mFlags |= 1;
     }
     if (mUnkA0 == 6 || mUnkA0 == 8 || mUnkA0 == 13) {
@@ -599,11 +599,11 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     } else {
         command->mZWrite = true;
     }
-    command->mAdd = arg10;
+    command->mAdd = add;
     command->mMatrix = mMatrix;
     command->mUnk60 = arg11;
     command->mUnk64 = Vector2(arg12, arg13);
-    command->mUnk6C = arg14;
+    command->mUnk6C = shadowColor;
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 

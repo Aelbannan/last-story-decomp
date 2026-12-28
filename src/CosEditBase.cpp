@@ -523,10 +523,10 @@ void CosEditBase::fn_801CE5B0(int kind, int isMove) {
 }
 
 // 0x801CE634
-void CosEditBase::VFunc27(int arg1, int arg2) {
+void CosEditBase::VFunc27(int slot, int boardKind) {
     mLastBoardKind = mBoardKind;
-    mSlot = arg1;
-    mBoardKind = arg2;
+    mSlot = slot;
+    mBoardKind = boardKind;
 }
 
 // 0x801CE648
@@ -552,17 +552,17 @@ CostumeEditParam* CosEditBase::GetEditParam(int category) {
 }
 
 // 0x801CEA50
-void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int loadSound) {
     if (chara == 0) {
         return;
     }
     Protector* protector = chara->GetProtectorParts(category);
-    DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, arg8);
+    DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, loadSound);
 }
 
 // 0x801CEA98
 void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int arg6,
-                                 int hide, int arg8) {
+                                 int hide, int loadSound) {
     slot = category + playerType * 4;  // the caller's number is not used
     if (arg6 != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {
@@ -591,7 +591,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             mLoadings.push_back(item);
         mUnkA90 = 0;
     }
-    mLoadSound = arg8;
+    mLoadSound = loadSound;
 
     std::string name;
     switch (playerType) {

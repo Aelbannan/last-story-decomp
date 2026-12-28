@@ -1557,7 +1557,7 @@ void BattleCharaTask::SetDead() {
 }
 
 // 0x800E8688
-void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int b, int kind) {
+void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind) {
     if (mCrouch) {
         return;
     }
@@ -1652,7 +1652,7 @@ void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const at
             direction *= 80.0f;
             goal = mPosition + direction;
             found = true;
-            b = 2;
+            jumpKind = 2;
             jump = 1;
             EndHide();
         } else {
@@ -1709,7 +1709,7 @@ void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const at
         } else if (target != 0 && kind == 5) {
             StartSwapAttack(skill, target);
         } else {
-            fn_801562A0(skill, goal, b, radius, jump, a, 0);
+            fn_801562A0(skill, goal, jumpKind, radius, jump, a, 0);
         }
     }
     mHitCount = 0;

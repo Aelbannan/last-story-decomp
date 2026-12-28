@@ -21,10 +21,10 @@ int ActionCameraMode::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
-        int param1 = action->GetParamInt(1);
-        int param2 = action->GetParamInt(2);
+        int transitionType = action->GetParamInt(1);
+        int transitionCurve = action->GetParamInt(2);
         Camera* camera = Manager::s_Instance->GetCamera(section->mId);
-        camera->SetTransition(param1, action->mFadeIn, param2);
+        camera->SetTransition(transitionType, action->mFadeIn, transitionCurve);
         if (type != 1) {
             Manager::s_Instance->StartFlashEnd();
         }
@@ -48,11 +48,11 @@ int ActionCameraMode::Notify(Action* action, int mode) {
                 target = sequence->ToWorldPosition(target);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(13));
-            int param14 = action->GetParamInt(14);
+            int noReset = action->GetParamInt(14);
             int curve = action->GetParamInt(15);
             bool isFading = action->GetFadeIn() > 0;
             camera->SetTargetMode(Camera::Place(actor, node, position, 0),
-                        Camera::Place(targetActor, targetNode, target, 0), param14 == 0, isFading, curve, angle);
+                        Camera::Place(targetActor, targetNode, target, 0), noReset == 0, isFading, curve, angle);
         } else if (type == 1) {
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
@@ -67,9 +67,9 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             float angleY = atn::math::DegreeToRadian(action->GetParamFloat(9));
             int param10 = action->GetParamInt(10);
             action->GetParamInt(11);
-            int param12 = action->GetParamInt(12);
+            int noReset = action->GetParamInt(12);
             int isHead = action->GetParamInt(13);
-            camera->SetFirstPersonMode(Camera::Place(actor, node, position, 0), param12 == 0, angleX, angleY, 0.035f);
+            camera->SetFirstPersonMode(Camera::Place(actor, node, position, 0), noReset == 0, angleX, angleY, 0.035f);
             camera->mApHead = isHead;
             if (isHead) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -96,8 +96,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             if (distance < 0.01f) {
                 distance = 0.01f;
             }
-            int param10 = action->GetParamInt(10);
-            camera->SetZoomMode(Camera::Place(actor, node, position, 0), param10 == 0, distance, angle);
+            int noReset = action->GetParamInt(10);
+            camera->SetZoomMode(Camera::Place(actor, node, position, 0), noReset == 0, distance, angle);
         } else if (type == 3) {
             camera->SetGameplayMode();
         } else if (type == 4) {
@@ -120,9 +120,9 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
             int curve = action->GetParamInt(11);
-            int param12 = action->GetParamInt(12);
+            int noReset = action->GetParamInt(12);
             camera->SetPathMode(Camera::Place(0, 0, atn::constant::VEC3_ZERO, path),
-                        Camera::Place(actor, node, position, targetPath), curve, param12 == 0, angle);
+                        Camera::Place(actor, node, position, targetPath), curve, noReset == 0, angle);
         } else if (type == 5) {
             Path* path = sequence->GetPaths().Find(action->GetParamInt(3));
             if (path == 0) {
@@ -145,8 +145,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             int curve = action->GetParamInt(11);
             float speed = action->GetParamFloat(12) / action->GetLength();
             float start = action->GetParamFloat(13);
-            int param14 = action->GetParamInt(14);
-            camera->SetMovableMode(path, Camera::Place(actor, node, position, targetPath), curve, param14 == 0, speed,
+            int noReset = action->GetParamInt(14);
+            camera->SetMovableMode(path, Camera::Place(actor, node, position, targetPath), curve, noReset == 0, speed,
                         start, angle);
         }
         break;
@@ -224,13 +224,13 @@ int ActionCameraShake::Notify(Action* action, int mode) {
         position.x = action->GetParamFloat(0);
         position.y = action->GetParamFloat(1);
         position.z = action->GetParamFloat(2);
-        float param3 = action->GetParamFloat(3);
+        float widthRandom = action->GetParamFloat(3);
         atn::Vector3 rotation;
         rotation.x = action->GetParamFloat(4);
         rotation.y = action->GetParamFloat(5);
         rotation.z = action->GetParamFloat(6);
-        float param7 = action->GetParamFloat(7);
-        Manager::s_Instance->mCameras[section->mId].SetShake(1, position, rotation, param3, param7);
+        float speedRandom = action->GetParamFloat(7);
+        Manager::s_Instance->mCameras[section->mId].SetShake(1, position, rotation, widthRandom, speedRandom);
         break;
     }
     case MODE_END:
@@ -274,10 +274,10 @@ int ActionCameraSetting::Update(Action* action) {
     if (0.0f != angle) {
         camera->SetFov(atn::Lerp(camera->GetAngleOfView(), atn::math::DegreeToRadian(angle), rate));
     }
-    float param2 = action->GetParamFloat(2);
-    if (0.0f != param2) {
+    float aspectRate = action->GetParamFloat(2);
+    if (0.0f != aspectRate) {
         float current = camera->mAspectRate;
-        camera->mAspectRate = rate * (param2 - current) + current;
+        camera->mAspectRate = rate * (aspectRate - current) + current;
     }
     // The game reads the two last parameters and compares them, but it stores no result.
     float param3 = action->GetParamFloat(3);
@@ -525,16 +525,16 @@ int ActionCameraFocus::Notify(Action* action, int mode) {
         Manager::s_Instance->StartFlashEnd();
         Section* section = action->GetSection();
         if (action->GetParamInt(0) != 0) {
-            float param1 = action->GetParamFloat(1);
-            float param2 = action->GetParamFloat(2);
-            float param3 = action->GetParamFloat(3);
-            float param4 = action->GetParamFloat(4);
+            float farStart = action->GetParamFloat(1);
+            float farEnd = action->GetParamFloat(2);
+            float nearStart = action->GetParamFloat(3);
+            float nearEnd = action->GetParamFloat(4);
             int type = action->GetParamInt(5);
             int clearFar = action->GetParamInt(6);
-            float param7 = sFocusTypes[type].mBlurWidth;
-            float param8 = sFocusTypes[type].mBlurHeight;
-            Manager::s_Instance->mCameras[section->mId].StartFocus(action->mFadeIn, clearFar, param1, param2,
-                        param3, param4, param8, param7);
+            float blurWidth = sFocusTypes[type].mBlurWidth;
+            float blurHeight = sFocusTypes[type].mBlurHeight;
+            Manager::s_Instance->mCameras[section->mId].StartFocus(action->mFadeIn, clearFar, farStart, farEnd,
+                        nearStart, nearEnd, blurHeight, blurWidth);
         } else {
             Manager::s_Instance->mCameras[section->mId].EndFocus();
         }
@@ -549,12 +549,12 @@ int ActionCameraMotion::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
-        float param1 = action->GetParamFloat(1);
-        float param2 = action->GetParamFloat(2);
-        float param3 = action->GetParamFloat(3);
-        int param4 = action->GetParamInt(4);
+        float speed = action->GetParamFloat(1);
+        float positionScale = action->GetParamFloat(2);
+        float rotationScale = action->GetParamFloat(3);
+        int startFrame = action->GetParamInt(4);
         atn::XSCAObject* motion = sequence->mCameras.Find(id)->GetXsca();
-        Manager::s_Instance->mCameras[section->mId].SetMotion(motion, param1, param2, param3, param4);
+        Manager::s_Instance->mCameras[section->mId].SetMotion(motion, speed, positionScale, rotationScale, startFrame);
         float frame = sequence->mFrame;
         Manager::s_Instance->mCameras[section->mId].SetMotionFade(action->mFadeIn + (action->mStartFrame - frame));
         break;
@@ -582,9 +582,9 @@ int ActionCameraInertia::Notify(Action* action, int mode) {
     case MODE_START: {
         Manager::s_Instance->StartFlashEnd();
         Section* section = action->GetSection();
-        float param0 = action->GetParamFloat(0);
-        float param1 = action->GetParamFloat(1);
-        Manager::s_Instance->mCameras[section->mId].SetInertia(param0, param1, 1);
+        float rate = action->GetParamFloat(0);
+        float decel = action->GetParamFloat(1);
+        Manager::s_Instance->mCameras[section->mId].SetInertia(rate, decel, 1);
         break;
     }
     case MODE_END:

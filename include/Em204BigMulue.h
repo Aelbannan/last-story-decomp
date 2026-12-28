@@ -47,7 +47,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802ADF34
     virtual void InitDamageSphere();                      // slot 18 0x802AE0B8
     virtual void UpdateDamageSphere();                    // slot 19 0x802AE558
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802AEAC4
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802AEAC4
     virtual float GetConditionEffScale() const;           // slot 34 0x802B21F4
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802B12C4
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802B12CC

@@ -667,9 +667,9 @@ void Em309GhoulSimple::UpdateDamageSphere() {
     mDamageSpheres[1].mPosition.y += 0.5f * mColliCapsule.mShape.mRadius;
 }
 
-atn::Vector3 Em309GhoulSimple::GetTargetPosition(int a) const {
+atn::Vector3 Em309GhoulSimple::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else if (GetEventFlag(mHeadAttackStartFlag) > 0 && mDamageSpheres.size() >= 2) {
         position = mDamageSpheres[1].mPosition;

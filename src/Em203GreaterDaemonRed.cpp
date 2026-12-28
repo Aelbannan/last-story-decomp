@@ -646,9 +646,9 @@ void Em203GreaterDaemonRed::UpdateDamageSphere() {
     mDamageSpheres[i].mPosition = mModel.GetNodeMatrix("rightfoot")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemonRed::GetTargetPosition(int a) const {
+atn::Vector3 Em203GreaterDaemonRed::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
-    if (a == 0) {
+    if (kind == 0) {
         position = mModel.GetNodeMatrix("head")->GetTranslation();
     } else {
         position = mModel.GetNodeMatrix("tail")->GetTranslation();
@@ -1509,18 +1509,18 @@ bool Em203GreaterDaemonRed::vfunc55() {
     return false;
 }
 
-void Em203GreaterDaemonRed::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const {
+void Em203GreaterDaemonRed::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
     positions[0] = mModel.GetNodeMatrix("rightshoulder")->GetTranslation();
     positions[1] = mModel.GetNodeMatrix("spine1")->GetTranslation();
     positions[2] = mModel.GetNodeMatrix("leftshoulder")->GetTranslation();
     positions[3] = mModel.GetNodeMatrix("spine")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemonRed::GetMeteorCameraTargetOffset(float a) const {
+atn::Vector3 Em203GreaterDaemonRed::GetMeteorCameraTargetOffset(float rotationY) const {
     return mModel.GetNodeMatrix("neck")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position(mModel.GetNodeMatrix("head")->GetTranslation());
     position.y += 10.0f;
     position += GetFront() * 10.0f;
@@ -1542,7 +1542,7 @@ void Em203GreaterDaemonRed::SetMindows() {
     folder->AddFloat("PlayerHateRatioGround", &mPlayerHateRatioGrand, 0.0f, 100.0f, 0.1f, 0, 0);
 }
 
-float Em203GreaterDaemonRed::GetKagenuiTargetRotate(const atn::Vector3& a) const {
+float Em203GreaterDaemonRed::GetKagenuiTargetRotate(const atn::Vector3& direction) const {
     return 0.9424779f + mRotation.y;
 }
 

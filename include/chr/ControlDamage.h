@@ -21,7 +21,7 @@ private:
 // Vtable 0x80780008.
 class ControlGuard : public ControlBase {
 public:
-    ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float b);  // 0x801ACB38
+    ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float speed);  // 0x801ACB38
     virtual int VFunc01();  // slot 1, 0x801ACE88
 
 private:
@@ -97,7 +97,7 @@ private:
 // Vtable 0x8077FD38.
 class ControlFallDead : public ControlBase {
 public:
-    ControlFallDead(CharaTask* owner, const atn::Vector3& a);  // 0x801AF264
+    ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation);  // 0x801AF264
     virtual int VFunc01();  // slot 1, 0x801AF484
     
     int fn_801AF81C() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C

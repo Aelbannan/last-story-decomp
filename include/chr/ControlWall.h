@@ -12,7 +12,7 @@ namespace chr {
 // Vtable 0x80782408.
 class ControlWallUp : public ControlMoveCursor {
 public:
-    ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801C9F6C
+    ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction);  // 0x801C9F6C
     virtual int VFunc01();  // slot 1, 0x801CA1E0
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CAAF0
     virtual void VFunc05();  // slot 5, 0x801CB2BC
@@ -60,7 +60,7 @@ private:
 // Vtable 0x80782318.
 class ControlWallSlash : public ControlBase {
 public:
-    ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* a);  // 0x801CB434
+    ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal);  // 0x801CB434
     virtual int VFunc01();  // slot 1, 0x801CB76C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CBB34
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801CBAD8

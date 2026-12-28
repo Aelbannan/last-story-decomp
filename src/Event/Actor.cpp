@@ -960,7 +960,7 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
     }
 }
 
-void Actor::SetFacialMotion(int motionNo, Sequence* sequence, int a, int b, int c, float d) {
+void Actor::SetFacialMotion(int motionNo, Sequence* sequence, int eyes, int neck, int hair, float maxBlend) {
     if (mState != 7 && mState != 1) {
         return;
     }
@@ -975,10 +975,10 @@ void Actor::SetFacialMotion(int motionNo, Sequence* sequence, int a, int b, int 
             model->CopyMotion(motionNo, *data->GetMotion());
         }
         // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-        bool isA = a ? true : false;
-        bool isB = b ? true : false;
-        bool isC = c ? true : false;
-        chara->mFaceControl.SetMotion(motionNo, isA, isB, isC, d, 0.0f);
+        bool useEyes = eyes ? true : false;
+        bool useNeck = neck ? true : false;
+        bool useHair = hair ? true : false;
+        chara->mFaceControl.SetMotion(motionNo, useEyes, useNeck, useHair, maxBlend, 0.0f);
     }
 }
 

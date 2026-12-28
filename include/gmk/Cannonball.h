@@ -37,7 +37,7 @@ public:
     virtual void Slot26(int state);
 
     float fn_803FB830() const;                                                 // 0x803FB830
-    void Explode(const atn::Vector3& pos, CharaTask* attacker, int arg);       // 0x803FB870, name descriptive
+    void Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType);  // 0x803FB870, name descriptive
     void fn_803FBC34(const atn::Vector3& pos);                                 // 0x803FBC34
 
     void SetUnk520(int a) { mUnk520 = a; }  // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive

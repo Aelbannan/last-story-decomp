@@ -506,9 +506,9 @@ void Em203GreaterDaemon::UpdateDamageSphere() {
     mDamageSpheres[i].mPosition = mModel.GetNodeMatrix("rightfoot")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemon::GetTargetPosition(int a) const {
+atn::Vector3 Em203GreaterDaemon::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else {
         position = mModel.GetNodeMatrix("tail")->GetTranslation();
@@ -1604,7 +1604,7 @@ bool Em203GreaterDaemon::FindFarHoverPoint() {
     return true;
 }
 
-void Em203GreaterDaemon::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const {
+void Em203GreaterDaemon::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
     positions[0] = mModel.GetNodeMatrix("rightshoulder")->GetTranslation();
     positions[1] = mModel.GetNodeMatrix("spine1")->GetTranslation();
     positions[2] = mModel.GetNodeMatrix("leftshoulder")->GetTranslation();
@@ -1619,18 +1619,18 @@ void Em203GreaterDaemon::SetMindows() {
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
-atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetOffset(float a) const {
+atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetOffset(float rotationY) const {
     return mModel.GetNodeMatrix("neck")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemon::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 Em203GreaterDaemon::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position(mModel.GetNodeMatrix("head")->GetTranslation());
     position.y += 5.0f;
     position += GetFront() * 7.0f;
     return position;
 }
 
-float Em203GreaterDaemon::GetKagenuiTargetRotate(const atn::Vector3& a) const {
+float Em203GreaterDaemon::GetKagenuiTargetRotate(const atn::Vector3& direction) const {
     return 0.9424779f + mRotation.y;
 }
 

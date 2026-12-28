@@ -367,11 +367,11 @@ float CharaPointMove::GetDistance() const {
     return -1.0f;
 }
 
-void CharaPointMove::Stop(int a, int b, int c) {
+void CharaPointMove::Stop(int keepHide, int keepGuard, int c) {
     mUnk4C = mOwner->mPosition;
     mUnk58 = atn::constant::VEC3_ZERO;
     if (mOwner->IsUnkD()) {
-        mOwner->fn_8016EB48(a, b, c);
+        mOwner->fn_8016EB48(keepHide, keepGuard, c);
     }
     mUnk2C = 1;
     if (!mOwner->mHide && mUnk44 == 1) {
@@ -526,7 +526,7 @@ void CharaPointMove::fn_80128B20(CharaTask* target, const atn::Vector3& position
     mUnk28 = distance;
 }
 
-void CharaPointMove::fn_80128C08(CharaTask* target, const atn::Vector3& position, float a, int flags) {
+void CharaPointMove::fn_80128C08(CharaTask* target, const atn::Vector3& position, float rotationY, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene == 0 || target == 0) {
         return;
@@ -537,7 +537,7 @@ void CharaPointMove::fn_80128C08(CharaTask* target, const atn::Vector3& position
     mUnk48 = flags;
     mTarget = target;
     mUnk28 = 30.0f;
-    mUnk9C = a;
+    mUnk9C = rotationY;
 }
 
 bool CharaPointMove::CanGoStraight() const {

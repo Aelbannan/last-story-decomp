@@ -9,8 +9,8 @@ namespace chr {
 // Vtable 0x80782260.
 class ControlSitting : public ControlBase {
 public:
-    ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& a,
-                   const atn::Vector3& b);  // 0x801C9B24
+    ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& seat,
+                   const atn::Vector3& rotation);  // 0x801C9B24
     virtual int VFunc01();  // slot 1, 0x801C9C68
 
 private:

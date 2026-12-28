@@ -49,7 +49,7 @@ public:
 // Vtable 0x8077D988.
 class ControlCdnBetray : public ControlBase {
 public:
-    ControlCdnBetray(CharaTask* owner, int a, int b);  // 0x8018FF6C
+    ControlCdnBetray(CharaTask* owner, int team, int b);  // 0x8018FF6C
     virtual int VFunc01();  // slot 1, 0x80190150
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80190270
     virtual void VFunc05();  // slot 5, 0x80190844
@@ -83,7 +83,7 @@ public:
 // Vtable 0x8077D820.
 class ControlCdnPiyo : public ControlBase {
 public:
-    ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int a, int b);  // 0x80191170
+    ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b);  // 0x80191170
     virtual ~ControlCdnPiyo();  // slot 0, 0x801915B8
     virtual int VFunc01();  // slot 1, 0x8019163C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191828

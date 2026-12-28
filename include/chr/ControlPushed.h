@@ -9,18 +9,18 @@ namespace chr {
 // Vtable 0x80781E60.
 class ControlPushedDown : public ControlBase {
 public:
-    ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c);  // 0x801C48B4
+    ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice);  // 0x801C48B4
     virtual int VFunc01();  // slot 1, 0x801C4F54
-    int fn_801C59D4() const;  // 0x801C59D4: is it late in its motion, with b 0
+    int fn_801C59D4() const;  // 0x801C59D4: is it late in its motion, with heavy 0
 
 
 private:
     atn::Vector3 mUnk08;  // +0x08, rotation of the owner
     atn::Vector3 mUnk14;  // +0x14, position at the start, the owner walks back to it
     atn::Vector3 mUnk20;  // +0x20, rotation at the start
-    int mUnk2C;           // +0x2C, constructor argument b: goes back to the start in the end
+    int mUnk2C;           // +0x2C, constructor argument heavy: goes back to the start in the end
     int mUnk30;           // +0x30, constructor argument a: the fall ends after 30 frames
-    int mUnk34;           // +0x34, constructor argument c: says something
+    int mUnk34;           // +0x34, constructor argument playVoice: says something
     int mUnk38;           // +0x38, step: 0 falls, 1 turns to the player, 2 is angry, 3 goes back
 };
 

@@ -43,19 +43,19 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x80295BE4
     virtual void UpdateDamageSphere();                    // slot 19 0x80295DB8
     virtual atn::Vector3 vfunc20();                       // slot 20 0x8029BDC8
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80296160
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80296160
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8029A564
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8029A580
     // This one first: weak functions are written in reverse order at the end of the file.
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x8029CA84
     virtual float GetSpecialAttackLimit() { return 100.0f; }  // slot 26 0x8029CA7C
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x8029CA74
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x8029C728
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x8029C8CC
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x8029C728
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029C8CC
     virtual float GetMeteorCameraAddScale() const { return -7.0f; }  // slot 51 0x8029CA6C
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8029C94C
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029C94C
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x8029CA64
-    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x8029CA54
+    virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const;  // slot 54 0x8029CA54
     virtual bool vfunc55();                               // slot 55 0x8029C69C
     virtual void vfunc57();                               // slot 57 0x80299EF8
     virtual void vfunc60();                               // slot 60 0x802959EC, new
@@ -66,7 +66,7 @@ public:
     void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
     void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive
     void UpdateFly();  // 0x80296DB8, name descriptive: mode 6 and 7: flies to mNextHoverPoint
-    void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x802956D8
+    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in 0x802956D8
     void UpdateFlare();                    // 0x80297114, name descriptive: mode 8: flare
     void UpdateLaser();                    // 0x80297474, name descriptive: mode 9: laser
     void UpdateThunderbolt();              // 0x8029795C, name descriptive: mode 10: thunderbolts

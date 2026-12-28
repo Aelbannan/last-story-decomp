@@ -372,11 +372,11 @@ bool GameScene::Query() {
 
 // Inlined in the three functions that make characters: does one of the scripts of the point need it now. The name is
 // descriptive.
-inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& point, int a) {
+inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& point, int chapterOnly) {
     for (unsigned int i = 0; i < point.mPages.size(); i++) {
         const gs::EventScript* entry = script->FindPage(point.mPages[i]);
         if (entry != 0) {
-            if ((a && script->IsForChapter(entry)) || (!a && script->IsPageTrue(entry, 1))) {
+            if ((chapterOnly && script->IsForChapter(entry)) || (!chapterOnly && script->IsPageTrue(entry, 1))) {
                 return 1;
             }
         }
@@ -580,7 +580,7 @@ atn::Vector3 GameScene::GetRandomMovePosition(int no, const atn::Vector3& direct
     return result;
 }
 
-int GameScene::FindMovePoint(const atn::Vector3& position, int a, int b, int c, float d, int e) const {
+int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int b, int type, float minRadius, int checkWay) const {
     // The four nearest points that fit.
     struct Candidate {
         Candidate() : mLength(1e16f), mHeight(1e16f), mNo(0) {}
@@ -594,7 +594,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int a, int b, int c, 
     int farthest = 0;
     for (int i = 0; i < mMovePointNum; i++) {
         const gs::MovePoint& point = mMovePointList[i];
-        if (point.mUnk2C != 0 && (b <= 0 || point.mUnk20 == b) && point.mUnk28 == c && !(point.mRadius < d)) {
+        if (point.mUnk2C != 0 && (b <= 0 || point.mUnk20 == b) && point.mUnk28 == type && !(point.mRadius < minRadius)) {
             float height = point.mPosition.y - position.y;
             float length = height * height + (point.mPosition - position).GetSquareLength();
             if (candidates[farthest].mLength > length) {
@@ -618,8 +618,8 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int a, int b, int c, 
     atn::Vector3 offset(0.0f, 3.0f, 0.0f);
     for (int i = 0; i < 4; i++) {
         if (candidates[i].mNo != 0 && nearest > candidates[i].mLength) {
-            if (e == 0 || !lbl_8087EE98->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
-                                                        a | 0x80000000, 0, 0)) {
+            if (checkWay == 0 || !lbl_8087EE98->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
+                                                        colliMask | 0x80000000, 0, 0)) {
                 nearest = candidates[i].mLength;
                 result = candidates[i].mNo;
             }
@@ -2029,14 +2029,14 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
     wall->mEndNo = connect.mTo + 1;
 }
 
-int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d) const {
+int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const {
     atn::ColliEntry unused;  // not used in the game either, only its constructor is there
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.Transform(atn::RotMatrix('y', chara->mRotation.y));
     const gs::HidePointConnectCenter* result = 0;
     float reach = 4.0f * chara->GetInertia();
     float min = 1e16f;
-    d--;
+    pointNo--;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
         const gs::HidePoint& from = mHidePointList[connect.mFrom];
@@ -2044,7 +2044,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d
         if (connect.mUnk08 == 0) {
             continue;
         }
-        if (d >= 0 && connect.mFrom != d && connect.mTo != d) {
+        if (pointNo >= 0 && connect.mFrom != pointNo && connect.mTo != pointNo) {
             continue;
         }
         if ((connect.mCenter - chara->mColliSphere.mCenter).GetSquareLength() > 10000.0f) {
@@ -2059,7 +2059,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d
         direction.Normalize();
         atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
         float dot = normal.Dot(front);
-        if (c != 0 && dot < 0.5f) {
+        if (onlyFront != 0 && dot < 0.5f) {
             continue;
         }
         atn::Sphere sphere;
@@ -2075,7 +2075,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d
                 continue;
             }
             int hit = 0;
-            if (d < 0) {
+            if (pointNo < 0) {
                 atn::ColliEntry entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(
                         &entry, sphere.mCenter, nearest, chara->GetColliMask() | 0x80000000, 0, 0)) {
@@ -2098,10 +2098,10 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int c, int d
     return 0;
 }
 
-int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int a, int b) const {
+int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const {
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
-        if (connect.mUnk08 == 0 || (connect.mFrom != a && connect.mTo != a) || connect.mFrom == b || connect.mTo == b) {
+        if (connect.mUnk08 == 0 || (connect.mFrom != pointNo && connect.mTo != pointNo) || connect.mFrom == excludedNo || connect.mTo == excludedNo) {
             continue;
         }
         const gs::HidePoint& from = mHidePointList[connect.mFrom];
@@ -2412,11 +2412,11 @@ gs::ConstrainModel* GameScene::FindConstrainModel(int id) {
     return 0;
 }
 
-void GameScene::SetConstrainModelVisible(const atn::Task* chara, int a) {
+void GameScene::SetConstrainModelVisible(const atn::Task* chara, int visible) {
     for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
         gs::ConstrainModel& model = mConstrainModelList[i];
         if (model.mTask == chara) {
-            model.mVisible = a;
+            model.mVisible = visible;
         }
     }
 }
@@ -2551,9 +2551,9 @@ bool GameScene::fn_803CCC4C() const {
     return mEventScript != 0 && mEventScript->mIsRunning != 0;
 }
 
-void GameScene::fn_803CCC70(int a) {
+void GameScene::fn_803CCC70(int waitFrames) {
     if (mEventScript != 0) {
-        mEventScript->mWaitFrames = a;
+        mEventScript->mWaitFrames = waitFrames;
     }
 }
 

@@ -118,7 +118,7 @@ bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, i
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {
             diff.Normalize();
-            return direction.Dot(diff) >= 0.5f || (length < 4.0f ? true : false);
+            return direction.Dot(diff) >= 0.5f || length < 4.0f;
         }
     }
     return false;

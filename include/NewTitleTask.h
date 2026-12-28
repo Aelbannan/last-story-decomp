@@ -106,9 +106,9 @@ public:
         STATE_END = 25
     };
 
-    static NewTitleTask* SetTask(atn::Task* parent, int arg1);  // 0x80531ED4
+    static NewTitleTask* SetTask(atn::Task* parent, int titleNo);  // 0x80531ED4
 
-    NewTitleTask(atn::Task* parent, int arg1);
+    NewTitleTask(atn::Task* parent, int titleNo);
     virtual ~NewTitleTask();     // slot 0, 0x805327B4
     virtual bool Query();        // slot 1, 0x80532ABC
     virtual void LoopExecute();  // slot 2, 0x80534074

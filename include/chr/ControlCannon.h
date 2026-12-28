@@ -28,7 +28,7 @@ private:
 // Vtable 0x8077F058.
 class ControlCannonThrow : public ControlBase {
 public:
-    ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, float b);  // 0x801A17A4
+    ControlCannonThrow(CharaTask* owner, const atn::Vector3& target, float radius);  // 0x801A17A4
     virtual int VFunc01();  // slot 1, 0x801A1854
 
 private:

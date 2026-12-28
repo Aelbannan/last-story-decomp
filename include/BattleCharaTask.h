@@ -21,8 +21,8 @@ public:
     struct NextActionCommand {
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
             : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(0) {}
-        NextActionCommand(int command, int a)  // inlined in 0x8011CD84
-            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(a) {}
+        NextActionCommand(int command, int state)  // inlined in 0x8011CD84
+            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(state) {}
 
         short mCommand;       // +0x00, command, 0 to 14
         short mNextCommand;   // +0x02, command that follows
@@ -63,7 +63,7 @@ public:
     void fn_800E7F04();
     void fn_800E8FB8();
     // Starts a skill on a target or at a position.
-    void StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int b, int c);  // 0x800E8688, name descriptive
+    void StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int jumpKind, int c);  // 0x800E8688, name descriptive
     void fn_800E9110();
     void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int a);  // 0x800E932C, name descriptive: where a shot starts and its direction
     void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction

@@ -16,7 +16,7 @@ public:
 
     static PlayerManager* SetTask(atn::Task* parent);  // 0x80549D90, creates and returns instance_
     void fn_80549F18(int mapType);  // 0x80549F18
-    void SetLeader(PlayerTask* player, int arg1);  // 0x8054A0A0
+    void SetLeader(PlayerTask* player, int swapScriptId);  // 0x8054A0A0
     void fn_8054A39C();  // 0x8054A39C
 
     PlayerTask* GetLeader() { return mHead; }  // 0x8000DCF4: SetLeader puts the leader at the top; name in LastWorld_tools.rso

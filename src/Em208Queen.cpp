@@ -1,5 +1,6 @@
 #include "Em208Queen.h"
 
+#include <macros.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -717,7 +718,7 @@ void Em208Queen::UpdateBite() {
             mNowHungryRate += 0.5f;
             CharaStatus& status = mMouthChara->mStatus;
             int hp = status.mHP;
-            int damage = GetBiteDamage(hp, status.mBaseParam.mMaxHP) < 0 ? 0 : GetBiteDamage(hp, status.mBaseParam.mMaxHP);
+            int damage = MAX(0, GetBiteDamage(hp, status.mBaseParam.mMaxHP));
             status.ApplyDamage(damage, 0, 0);
             atn::Vector3 position = mMouthChara->GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mMouthChara->mRotation.y);
@@ -962,9 +963,9 @@ bool Em208Queen::IsEating() const {
     return IsUnkD() && mActionMode == 10;
 }
 
-atn::Vector3 Em208Queen::GetTargetPosition(int a) const {
+atn::Vector3 Em208Queen::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mDamageSpheres[0].mPosition;
         position.y = mPosition.y;
     } else {

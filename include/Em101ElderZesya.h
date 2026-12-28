@@ -64,10 +64,10 @@ public:
     virtual void LoopExecute();                           // slot 2  0x80256C04
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80259604
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x80257A94
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80257A94
     virtual void InitDamageSphere();                      // slot 18 0x80257B50
     virtual void UpdateDamageSphere();                    // slot 19 0x80258368
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80257A14
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80257A14
 
     // Methods, by address. Real names are not known.
     void ReadParameter();                    // 0x80256384, name descriptive: reads the parameter file

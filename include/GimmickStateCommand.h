@@ -22,7 +22,7 @@ public:
     virtual void LoopExecute();      // 0x803F1508
 
     static GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick);  // 0x803F1310, creates the task
-    void fn_803F1A38(int arg);                                        // 0x803F1A38
+    void fn_803F1A38(int atOnce);                                     // 0x803F1A38
 
     // A sound that belongs to the state, sizeof 0x10. Constructor 0x803F13D4, destructor 0x803F1418.
     struct Command {

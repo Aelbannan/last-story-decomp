@@ -421,7 +421,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
     }
 }
 
-atn::Vector3 LastCocoonQuadruped::GetTargetPosition(int a) const {
+atn::Vector3 LastCocoonQuadruped::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
     position = mDamageSpheres[0].mPosition;
     return position;

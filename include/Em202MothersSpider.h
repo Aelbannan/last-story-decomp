@@ -25,7 +25,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8027AC38
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8027AF4C
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x8027B118
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8027B118
     virtual void vfunc60();                               // slot 60 0x8027B1A4
     virtual void vfunc61();                               // slot 61 0x8027B21C
     virtual void vfunc62();                               // slot 62 0x8027B748

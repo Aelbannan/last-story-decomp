@@ -108,7 +108,7 @@ public:
 
     // The key and group number identify the caller; they are set by 0x80232B7C before Play*. Group -2 means any.
     int GroupCheck(const void* key, int group);                        // 0x80239D58
-    void GroupClear(const void* key, int group, unsigned int arg2);    // 0x80239DAC
+    void GroupClear(const void* key, int group, unsigned int stop);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
     void GroupClrFlag(const void* key, int group, unsigned int flag);  // 0x8023A098
     void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
@@ -127,12 +127,12 @@ public:
     void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
     void GroupSetStepScale(const void* key, int group, float speed);    // 0x8023A254, name descriptive
     void fn_8023A614(int group);                                        // 0x8023A614
-    unsigned int PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
+    unsigned int PlayEx(const EffFile* eff, int arg1, int type, const void* source, const Vector3* position,
                         const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
                         unsigned int arg9, int arg10);  // 0x8023A680
     // 0x8023A8B4
     int PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance, const Vector3& position,
-                const Vector3& rotation, float scale, const Color& color, int arg7, int arg8, int arg9);
+                const Vector3& rotation, float scale, const Color& color, int index, int arg8, int arg9);
 
     // Written out at every call in the game: the white color is built after the other arguments, which an
     // inline function explains. The name of that function is unknown.
@@ -145,13 +145,13 @@ public:
     }
     // 0x80276AE4
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
-                 float scale, int arg7 = -1, int arg8 = -1, int arg9 = 1) {
-        PlayEfp(efp, model, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), arg7, arg8, arg9);
+                 float scale, int index = -1, int arg8 = -1, int arg9 = 1) {
+        PlayEfp(efp, model, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), index, arg8, arg9);
     }
     // Inlined at 0x80599580 and 0x80599608, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
-                 float scale, const Color& color, int arg7 = -1, int arg8 = -1, int arg9 = 1) {
-        PlayEfp(efp, model, 0, position, rotation, scale, color, arg7, arg8, arg9);
+                 float scale, const Color& color, int index = -1, int arg8 = -1, int arg9 = 1) {
+        PlayEfp(efp, model, 0, position, rotation, scale, color, index, arg8, arg9);
     }
     // Inlined at 0x803FFF40, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelInstance* instance, const Vector3& position, const Vector3& rotation,

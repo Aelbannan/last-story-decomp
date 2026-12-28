@@ -16,8 +16,8 @@
 
 namespace chr {
 
-ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int a, int b)
-    : ControlBase(owner), mUnk08(chaser), mUnk0C(a), mUnk10(b) {
+ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
+    : ControlBase(owner), mUnk08(chaser), mUnk0C(releaseSwingCount), mUnk10(time) {
     mOwner->SetCtrlModeSub(0x64);
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
@@ -47,8 +47,8 @@ boost::function<void()> ControlChaseCaught::VFunc02() const {
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseHeld(mOwner, mUnk08, mUnk0C, mUnk10));
 }
 
-ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int a, int b)
-    : ControlBase(owner), mUnk08(chaser), mUnk0C(a), mUnk10(b), mUnk14(0) {
+ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
+    : ControlBase(owner), mUnk08(chaser), mUnk0C(releaseSwingCount), mUnk10(time), mUnk14(0) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x65);
     mOwner->fn_8016DA4C();

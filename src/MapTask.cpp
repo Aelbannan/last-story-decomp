@@ -632,16 +632,16 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
     } while (csv.NextLine());
 }
 
-void MapTask::SetCameraLevel(int level, int a, int b, const gs::CameraBox* box) {
+void MapTask::SetCameraLevel(int level, int frames, int b, const gs::CameraBox* box) {
     mUnk0E0 = level;
-    if (a >= 0) {
-        mUnk0E4 = a;
+    if (frames >= 0) {
+        mUnk0E4 = frames;
     } else {
-        a = mUnk0E4;
+        frames = mUnk0E4;
     }
     GameCamera& camera = GameTask::instance_->mCamera;
     if (mCameraFile.GetBuffer() != 0) {
-        camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
+        camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, frames);
     }
     camera.mCameraBox = box;
     if (b == 1) {

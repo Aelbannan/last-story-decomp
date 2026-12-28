@@ -14,15 +14,15 @@ namespace chr {
 ControlMoveCursor::ControlMoveCursor(CharaTask* owner)
     : ControlBase(owner), mUnk08(owner->mPosition), mUnk14(owner->mPosition), mUnk20(0.0f), mUnk24(false) {}
 
-void ControlMoveCursor::fn_801C3458(const RaisedArea* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C3458(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     if (mUnk24) {
-        fn_801C3944(a, b, c, d);
+        fn_801C3944(a, minLength, maxLength, sectorAngle);
     } else {
-        fn_801C346C(a, b, c, d);
+        fn_801C346C(a, minLength, maxLength, sectorAngle);
     }
 }
 
-void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     atn::Vector3 stick;
     stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
@@ -46,42 +46,42 @@ void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float b, float c, float
         move.Transform(atn::RotMatrixY(rotation.y));
         atn::Vector3 offset = mUnk08 + move;
         offset -= mUnk14;
-        if (offset.GetLength() > b) {
+        if (offset.GetLength() > minLength) {
             mUnk08 += move;
         } else {
             move = mUnk08 + move - mUnk14;
             move.y = 0.0f;
             move.Normalize();
-            mUnk08 = move * (0.00001f + b) + mUnk14;
+            mUnk08 = move * (0.00001f + minLength) + mUnk14;
         }
         mUnk08.y = mUnk14.y;
         if (a != 0 && (a->mUnk00 - mUnk08).GetLengthXZ() < a->mUnk0C) {
             mUnk08.y += a->mUnk10;
         }
         move = mUnk08 - mUnk14;
-        if (c < move.GetLength()) {
+        if (maxLength < move.GetLength()) {
             move.Normalize();
-            mUnk08 = mUnk14 + move * c;
+            mUnk08 = mUnk14 + move * maxLength;
         }
         move = mUnk08 - mUnk14;
         float distance = move.GetLength();
         if (distance > 0.0f) {
             move.Normalize();
             atn::Vector3 direction = mOwner->GetFront();
-            if (d < 0.0f) {
+            if (sectorAngle < 0.0f) {
                 direction = -direction;
             }
             float dot = direction.Dot(move);
-            if (dot < atn::math::Cos(atn::Fabs(0.5f * d))) {
+            if (dot < atn::math::Cos(atn::Fabs(0.5f * sectorAngle))) {
                 float moveAngle = atn::GetRotationFromDirection(move).y;
                 float angle = atn::GetRotationFromDirection(direction).y;
                 float difference = atn::NormalizeAngle(moveAngle - angle);
                 if (difference > 0.0f) {
-                    angle += atn::Fabs(0.5f * d);
-                    difference -= atn::Fabs(0.5f * d);
+                    angle += atn::Fabs(0.5f * sectorAngle);
+                    difference -= atn::Fabs(0.5f * sectorAngle);
                 } else {
-                    angle -= atn::Fabs(0.5f * d);
-                    difference += atn::Fabs(0.5f * d);
+                    angle -= atn::Fabs(0.5f * sectorAngle);
+                    difference += atn::Fabs(0.5f * sectorAngle);
                 }
                 move.Set(0.0f, 0.0f, distance * atn::math::Cos(difference));
                 move.Transform(atn::RotMatrixY(angle));
@@ -96,7 +96,7 @@ void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float b, float c, float
     }
 }
 
-void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     GameCamera& camera = GameTask::instance_->GetCamera();
     if (camera.GetMode() != 4 || camera.GetMode() != camera.GetPrevMode()) {
         return;
@@ -105,10 +105,10 @@ void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float b, float c, float
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->GetNearestViewRayPoint();
     atn::ColliEntry entry;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * maxLength, 4, mOwner->GetColliCapsule(), 0)) {
         mUnk08 = entry.mContact;
     } else {
-        mUnk08 = position + direction * c;
+        mUnk08 = position + direction * maxLength;
     }
     atn::Vector3 forward = camera.GetCamera().GetDirection();
     forward.y = 0.0f;

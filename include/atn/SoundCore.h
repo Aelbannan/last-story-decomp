@@ -156,14 +156,14 @@ public:
     void StartPrepared();                            // 0x800CA098, name descriptive: starts the prepared sound
     void SetVolume(float volume, int frame);         // 0x800CA0AC
     void UpdateVolume(int frame);                    // 0x800CA144, name descriptive: applies the volume again
-    void SetPause(int pause, unsigned int arg1, int arg2);     // 0x800CA1D4, name descriptive
-    void SetFxSend(float arg0, float arg1, float arg2);        // 0x800CA2FC
+    void SetPause(int pause, unsigned int flags, int fadeFrames);  // 0x800CA1D4, name descriptive
+    void SetFxSend(float sendA, float sendB, float sendC);     // 0x800CA2FC
     void UpdateFxSend();                             // 0x800CA3D4, name descriptive: applies the FX send again
     void SetPitch(float pitch, int frame);           // 0x800CA42C, name descriptive
     void UpdatePitch(int frame);                     // 0x800CA514, name descriptive: applies the pitch again
     void SetLpf(float value, int frame);             // 0x800CA5E8, name descriptive
     void UpdateLpf(int frame);                       // 0x800CA6C4, name descriptive: applies the LPF again
-    void SetSound3d(float distance, int arg1);       // 0x800CA798, name descriptive
+    void SetSound3d(float distance, int is3d);       // 0x800CA798, name descriptive
     int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
     void SetStartOffset(int offset);                 // 0x800CA7D4, in ms
     void SetPosition(const Vector3& position);       // 0x800CA7E8, name descriptive

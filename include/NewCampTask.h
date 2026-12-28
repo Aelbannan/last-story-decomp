@@ -93,7 +93,7 @@ public:
     void UpdateCamera();  // 0x8052D46C, name descriptive: moves the camera
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void ResetPage();  // 0x80530178, name descriptive: back to the first page
-    void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mNextCameraPosOfs and mNextCameraTargetOfs at once
+    void fn_80530330(atn::Vector3 posOfs, atn::Vector3 targetOfs);  // sets mNextCameraPosOfs and mNextCameraTargetOfs at once
     const Member& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
     void fn_805303D4();  // reads mCampConfigFile
     void fn_805305D4();  // reads mCampFontConfFile

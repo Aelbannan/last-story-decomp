@@ -30,7 +30,7 @@ public:
     virtual void Slot8();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot23(int arg);
+    virtual int Slot23(int kind);
     virtual void Slot24(int arg0, int arg1);
     virtual void Slot26(int state);
 

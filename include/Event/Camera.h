@@ -77,7 +77,7 @@ public:
     void SetTransition(int type, int frames, int curve);
     // Inlined three times in 0x801157DC and then removed by the linker; the name is descriptive.
     void FollowTarget(const atn::Vector3& target);
-    void SetInertia(float rate, float b, int enable);  // 0x80112974, name descriptive: follows the target only partly
+    void SetInertia(float rate, float decel, int enable);  // 0x80112974, name descriptive: follows the target only partly
     void SetGameplayMode();        // 0x801129B4, name descriptive: stands still
     void SetPathRate(float rate);  // 0x801129C0, name descriptive: place on the way, 0 to 1
     // 0x80112B64, name descriptive: adds a point to a copy of a path
@@ -97,7 +97,7 @@ public:
                         float roll);
     void EndFocus();               // 0x80114468, name descriptive: turns the depth of field off
     // 0x8011447C, name descriptive: on
-    void StartFocus(int frames, int clearFar, float a, float b, float c, float d, float e, float f);
+    void StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd, float blurHeight, float blurWidth);
     void UpdateFocus();            // 0x801144A8, name descriptive: updates it
     // 0x8011462C, name descriptive: starts or stops the shaking
     void SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,

@@ -82,15 +82,15 @@ void NewCampPartsBase::LoadPartsMotions(int num, Unk54* motions, const MotionNam
     }
 }
 
-void NewCampPartsBase::StartParts(int num, LayoutPart* parts, int arg3) {
+void NewCampPartsBase::StartParts(int num, LayoutPart* parts, int loop) {
     for (int i = 0; i < num; i++) {
         if (parts[i].mIsInstance == 1) {
             if (parts[i].mAnimeInstance != 0) {
-                parts[i].mAnimeInstance->Start(arg3);
+                parts[i].mAnimeInstance->Start(loop);
             }
         } else {
             if (parts[i].mAnime != 0) {
-                parts[i].mAnime->Start(arg3);
+                parts[i].mAnime->Start(loop);
             }
         }
     }

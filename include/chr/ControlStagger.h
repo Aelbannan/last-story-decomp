@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x807820F8.
 class ControlStagger : public ControlBase {
 public:
-    ControlStagger(CharaTask* owner, int time, int a);  // 0x801C82F8
+    ControlStagger(CharaTask* owner, int time, int kind);  // 0x801C82F8
     virtual int VFunc01();  // slot 1, 0x801C87D8
 
 private:

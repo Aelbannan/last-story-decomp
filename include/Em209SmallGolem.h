@@ -32,10 +32,10 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802CE504
     virtual void InitDamageSphere();                      // slot 18 0x802CE8EC
     virtual void UpdateDamageSphere();                    // slot 19 0x802CED80
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802CEDFC
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802CEDFC
     virtual void StartAppearEnd(int a, float b);          // slot 31 0x802CEF0C
     virtual void PlayModelEfp();                          // slot 36 0x802CE638
-    virtual void StopModelEfp(unsigned int a);            // slot 37 0x802CE808
+    virtual void StopModelEfp(unsigned int stop);         // slot 37 0x802CE808
     virtual void vfunc57();                               // slot 57 0x802CF9AC, called by action 2: dead
 
     void UpdateMove();   // 0x802CF054, name descriptive: moves
@@ -68,7 +68,7 @@ public:
         StopModelEfp(1);
     }
     void StartAttack();                  // action 8
-    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // action 9
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // action 9
     void ControlNeedle();                // action 6
     void ControlAppear();                // action 9
 

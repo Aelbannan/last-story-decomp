@@ -68,7 +68,7 @@ public:
     bool fn_803EE45C(const CharaTask* chara);              // 0x803EE45C
     void fn_803EE514();                                    // 0x803EE514, calls Slot10 on every gimmick
     void fn_803EE560();                                    // 0x803EE560, calls Slot11 on every gimmick
-    void LoadSeTable(int arg0, int arg1, int arg2);        // 0x803EE5AC
+    void LoadSeTable(int mapType, int mapId, int mapSubId);  // 0x803EE5AC
     void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, name descriptive, callback of LoadSeTable
     GimmickCommon* FindGimmick(int id, int no);            // 0x803EEE10, name descriptive, finds a gimmick
     atn::MindowsFolder* GetMindowsFolder(int kind);        // 0x803EEE44, name descriptive, debug-menu folder of a gimmick kind

@@ -350,7 +350,7 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
                     continue;
                 }
             }
-            if (chara->mBoss == 1 && (chara->fn_80179730(effect->mSkill, 0) & 0x100u) == 0x100u) {
+            if (chara->mBoss == 1 && (chara->fn_80179730(effect->mSkill, 0) & 0x100) == 0x100) {
                 continue;
             }
             chara->AddBufferedSkillOfEffect(effect, 0);
@@ -579,11 +579,11 @@ void SkillEffectManager::fn_8059D17C() {
 }
 
 // 0x8059D26C
-void SkillEffectManager::ClearAllEff(int a) {
+void SkillEffectManager::ClearAllEff(int atOnce) {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive()) {
-            effect->ClearEff(a);
+            effect->ClearEff(atOnce);
         }
     }
 }
@@ -624,9 +624,9 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
             continue;
         }
         const db::Skill* skill = effect->mSkill;
-        if (IsSkillType4(skill) && (skill->mCondition.mFlags & 1u) != 1u &&
-            (skill->mCondition.mFlags & 0x400000u) != 0x400000u &&
-            (skill->mCondition.mFlags & 0x40u) != 0x40u) {
+        if (IsSkillType4(skill) && !skill->mCondition.Check(1) &&
+            !skill->mCondition.Check(0x400000) &&
+            !skill->mCondition.Check(0x40)) {
             atn::Vector3 pos = chara->mPosition;
             atn::Vector3 rot = chara->mRotation;
             if (fn_8059A29C(pos, rot, 0)) {

@@ -74,8 +74,8 @@ void ColliAttrManager::LoopExecute() {
 
 void ColliAttrManager::Draw() {}
 
-void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
-    if (mapId == -1) {
+void ColliAttrManager::CreateColliAttrListFromMapID(int mapType, int mapNo, int subNo) {
+    if (mapType == -1) {
         DestroyAttrs();
         mAttrs.Create(33);
         LoadAllAttrs();
@@ -84,7 +84,7 @@ void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
         DestroyAttrs();
         mEfp.Destroy();
         mAttrs.Create(16);
-        const db::MapIDTable* param = db::GetMapIdTableFromId(mapId, b, c);
+        const db::MapIDTable* param = db::GetMapIdTableFromId(mapType, mapNo, subNo);
         if (param != 0) {
             for (unsigned int i = 0; i < mAttrs.size(); i++) {
                 LoadAttr(i, param->mAttrIds[i]);

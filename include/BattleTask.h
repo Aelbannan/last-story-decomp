@@ -18,6 +18,7 @@
 #include "atn/static_vector.h"
 #include "std/pair.h"
 
+#include <macros.h>
 #include <string.h>
 #include "boost/array.h"
 
@@ -255,10 +256,10 @@ public:
     void fn_8013A19C(int a) { mDisableSP = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
     // Fires SkillBase::Effect::mBulletNum bullets, homing ones if homing is set. Returns 0 only without a skill.
-    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
-    int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int arg7, int hitMax);  // 0x800F8C6C
-    int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float arg6, int arg7, int arg8) {  // 0x802F0964
-        return Attack(0, 0, attacker, skill, hitId, arg6, arg7, arg8);
+    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int delay, float distance, float arg9);  // 0x800F8574
+    int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax);  // 0x800F8C6C
+    int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax) {  // 0x802F0964
+        return Attack(0, 0, attacker, skill, hitId, angle, time, hitMax);
     }
 
     // Hits the target with the skill 10000 (0x800FDF14). The name is from LastWorld_tools.rso, whose parameters (two
@@ -280,7 +281,7 @@ public:
     // Effects and sounds for the condition flags that have started or ended.
     void PlayConditionEffect(const atn::Vector3& position, const atn::Vector3& rotation, unsigned int condition,
                              unsigned int oldCondition, const CharaTask* chara);  // 0x80101524, name descriptive
-    void SetAimTarget(atn::ColliBase* colli, int arg2, int arg3);  // 0x801021B4, name descriptive: what the camera aims at
+    void SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick);  // 0x801021B4, name descriptive: what the camera aims at
     void AddChara(BattleCharaTask* chara);  // 0x801027A4, name descriptive: adds the character to mHate
     void ReplaceChara(const CharaTask* chara, BattleCharaTask* newChara);  // 0x80102824, name descriptive: replaces a character
     int GetCharaIndex(const CharaTask* chara);     // 0x80102890, descriptive name; -1 if there is none
@@ -299,7 +300,7 @@ public:
                      CharaTask* target, unsigned int flags, int skipZero);  // 0x80108C10, name descriptive
     // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
     // number of an item, a weapon, a skill or a text, or plain numbers.
-    void AddLogEvent(int kind, const CharaTask* chara, int a, int b);  // 0x801092C8, name descriptive
+    void AddLogEvent(int kind, const CharaTask* chara, int value, int num);  // 0x801092C8, name descriptive
     void AddLogMessage(const wchar_t* text);  // 0x80109828, name descriptive: adds a line to the LogMessageTask
     void AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara);  // 0x80109864, name descriptive: line about a special effect of a weapon
     void PopupCondition(const atn::Vector3& position, unsigned int condition);  // 0x80108F38, name descriptive: pops up the text of a condition flag
@@ -328,7 +329,7 @@ public:
     void fn_801079B0(const atn::ModelBase* model);
     void fn_80107B20(const atn::ModelBase* model);
     void StopBetoEfp(const atn::ModelBase* model);  // 0x80107BD8, name descriptive
-    void fn_80107CA8(const CharaTask* chara, unsigned int arg2);
+    void fn_80107CA8(const CharaTask* chara, unsigned int stop);
     void fn_80107D94(const atn::ModelBase* model);
     void fn_80107E58(const atn::ModelBase* model);
     void fn_80107F10(const atn::ModelBase* model);
@@ -358,7 +359,7 @@ public:
     bool AddBetoModel(CharaTask* chara);  // 0x80107274, name descriptive
     void RemoveBetoModel(const CharaTask* chara);  // 0x80107380, name descriptive
     void PlayParalyzedEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x801076D0, name descriptive
-    void StopParalyzedEfp(const atn::ModelBase* key, unsigned int arg2);  // 0x80107798, name descriptive
+    void StopParalyzedEfp(const atn::ModelBase* key, unsigned int stop);  // 0x80107798, name descriptive
     void fn_801077A8(const atn::ModelBase* key, const atn::ModelBase* model);
     void PlayStoneEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107860, name descriptive
     void fn_80107908(const atn::ModelBase* key, const atn::ModelBase* model);
@@ -391,15 +392,15 @@ public:
     void DrawHateLine(BattleCharaTask* chara, int a);  // 0x800F72F4, name descriptive: draws the hate line of a character
     void fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int a, float scale);  // 0x800FB1BC
     bool fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int time, int unused, int effect);  // 0x800FB4B0
-    int fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30
+    int fn_800FBA30(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30
     int fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);  // 0x800FBA9C
-    int fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FBE70
-    int fn_800FC1D0(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FC1D0
+    int fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FBE70
+    int fn_800FC1D0(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FC1D0
     int fn_800FC410(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, int time);  // 0x800FC410
-    void fn_800FCD24(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float a, float b, AttackInfo* result);  // 0x800FCD24
+    void fn_800FCD24(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float radius, float b, AttackInfo* result);  // 0x800FCD24
     int fn_800FD658(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);  // 0x800FD658
     int Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
+                const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int arg8, int type,
                 float arg10);  // 0x800FAB80
     int fn_800FDB20(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);  // 0x800FDB20
     CharaTask* fn_800FFE68(const CharaTask* chara, const atn::Vector3& rotation, int a, int b, float length, float theta);  // 0x800FFE68
@@ -435,7 +436,7 @@ public:
     void fn_8010C00C(CharaTask* chara);  // 0x8010C00C
     void fn_8010C3E4();  // 0x8010C3E4
     float fn_8010CA3C(const CharaTask* chara, float speed);  // 0x8010CA3C
-    float fn_8010CB2C(const CharaTask* chara, float a);  // 0x8010CB2C
+    float fn_8010CB2C(const CharaTask* chara, float speed);  // 0x8010CB2C
     bool fn_8010CD3C(int condition, const CharaTask* chara, const CharaTask* target);  // 0x8010CD3C
     void fn_8010CF28(int condition, CharaTask* chara, CharaTask* target);  // 0x8010CF28
     void fn_8010D320(atn::Vector3 position);  // 0x8010D320
@@ -450,9 +451,7 @@ public:
     }
     // Inlined in 0x8010AB34 and 0x8010AB94; name and argument from LastWorld_tools.rso.
     void AddFriendMorale(float value) {
-        mMorale = 0.0f > (mMorale + value < mMoraleMax ? mMorale + value : mMoraleMax)
-                      ? 0.0f
-                      : (mMorale + value < mMoraleMax ? mMorale + value : mMoraleMax);
+        mMorale = MAX(0.0f, MIN(mMorale + value, mMoraleMax));
     }
     void fn_80371664() { mUnkCBAC.clear(); }  // 0x80371664, emitted in GameTask.cpp
 

@@ -53,7 +53,7 @@ public:
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // 0x804328B8
     virtual void Slot17(CharaTask* chara);              // 0x804329BC
     virtual bool Slot22();                              // 0x80432898
-    virtual int Slot23(int arg);                        // 0x80432C38
+    virtual int Slot23(int kind);                       // 0x80432C38
     virtual void Slot26(int state);                     // 0x80432840
 
 protected:

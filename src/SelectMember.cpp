@@ -22,15 +22,15 @@
 #include "db/MapTable.h"
 #include "db/MemberTable.h"
 
-SelectMember* SelectMember::SetTask(atn::Task* parent, int arg1, bool arg2) {
+SelectMember* SelectMember::SetTask(atn::Task* parent, int placeId, bool arg2) {
     if (parent != 0) {
-        return new (MEMORY_TAG_1, "", "", 0) SelectMember(parent, arg1, arg2);
+        return new (MEMORY_TAG_1, "", "", 0) SelectMember(parent, placeId, arg2);
     }
     return 0;
 }
 
-SelectMember::SelectMember(atn::Task* parent, int arg1, bool arg2)
-    : atn::Task(parent), mCursor(0), mIsDecided(0), mUnkB4(arg2), mPlaceId(arg1), mInfoCursor(0), mUnkC8(0) {
+SelectMember::SelectMember(atn::Task* parent, int placeId, bool arg2)
+    : atn::Task(parent), mCursor(0), mIsDecided(0), mUnkB4(arg2), mPlaceId(placeId), mInfoCursor(0), mUnkC8(0) {
     mSelectBase = atn::D2A_Task::SetTask(this, "/data/d2anime/member_select_base.d2a", 0);
     mSelectBase->SetTaskPause(1);
     for (int i = 0; i < 7; i++) {

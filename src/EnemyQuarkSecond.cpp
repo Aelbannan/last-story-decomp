@@ -607,7 +607,7 @@ void EnemyQuarkSecond::UpdateDamageSphere() {
     mDamageSpheres[i].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
 }
 
-atn::Vector3 EnemyQuarkSecond::GetTargetPosition(int a) const {
+atn::Vector3 EnemyQuarkSecond::GetTargetPosition(int kind) const {
     return mDamageSpheres[0].mPosition;
 }
 
@@ -1544,7 +1544,7 @@ void EnemyQuarkSecond::ReleaseCamera() {
 }
 
 int EnemyQuarkSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                         const atn::Vector3& a, const atn::Vector3& b) const {
+                                         const atn::Vector3& position, const atn::Vector3& direction) const {
     return mBarrierState == 1 ? 3 : 0;
 }
 
@@ -1583,9 +1583,9 @@ void EnemyQuarkSecond::StartAppearance() {
 }
 
 // A place behind this enemy, or around it if a wall is there.
-atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position = mPosition;
-    atn::Vector3 direction = mPosition - a->mPosition;
+    atn::Vector3 direction = mPosition - attacker->mPosition;
     if (direction.GetSquareLength() > 0.001f) {
         direction.Normalize();
     } else {

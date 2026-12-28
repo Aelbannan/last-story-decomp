@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x8077CEB8.
 class ControlAppear : public ControlBase {
 public:
-    ControlAppear(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801880D0
+    ControlAppear(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& offset);  // 0x801880D0
     virtual int VFunc01();  // slot 1, 0x801881C4
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801883E8
     virtual void VFunc05();  // slot 5, 0x80188BC4

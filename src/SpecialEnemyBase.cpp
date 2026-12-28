@@ -134,7 +134,7 @@ void SpecialEnemyBase::fn_805A4258() {
         } else {
             rotation = mRotation;
         }
-        if ((mAIData.mPick.mFlags & 1u) == 1) {
+        if ((mAIData.mPick.mFlags & 1) == 1) {
             speed *= 0.3f;
         }
         if (mPathPoints.size() >= 2 && IsUnkH()) {

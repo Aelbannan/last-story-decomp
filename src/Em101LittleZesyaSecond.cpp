@@ -549,18 +549,18 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     angle = atn::GetRotationFromDirection(mTarget->mPosition - position).y;
 }
 
-int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                              const atn::Vector3& b) const {
+int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                              const atn::Vector3& direction) const {
     if (mGuard && !mStatus.fn_80267B30()) {
-        if (b.Dot(-GetFront()) > -0.5f) {
+        if (direction.Dot(-GetFront()) > -0.5f) {
             return mCtrlMode != 6 ? 2 : 1;
         }
     }
     return 0;
 }
 
-int Em101LittleZesyaSecond::GetOverrideAttackBonus(int a, const CharaTask* b) const {
-    if (a == 1 && mGuard && !mStatus.fn_80267B30()) {
+int Em101LittleZesyaSecond::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
+    if (kind == 1 && mGuard && !mStatus.fn_80267B30()) {
         return 3;
     }
     return -1;

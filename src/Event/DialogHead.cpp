@@ -209,8 +209,8 @@ void DialogHead::VFunc04(atn::RenderManager* pParam) {
 }
 
 // 0x80226B28
-void DialogHead::SetScene(int a, int b) {
-    mModel.mScene = &Config::instance_->mDialog.mScenes[a][b];
+void DialogHead::SetScene(int scene, int b) {
+    mModel.mScene = &Config::instance_->mDialog.mScenes[scene][b];
 }
 
 // 0x80226B48

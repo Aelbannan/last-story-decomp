@@ -175,10 +175,10 @@ void Arms::PlayEfp() {
     }
 }
 
-void Arms::StopEfp(unsigned int a) {
+void Arms::StopEfp(unsigned int stop) {
     if (mEfpPlaying && atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->mDirector.mKind = 2;
-        atn::EffectManager::instance_->GroupClear(&mModel, 0, a);
+        atn::EffectManager::instance_->GroupClear(&mModel, 0, stop);
         atn::EffectManager::instance_->mDirector.mKind = 0;
         mEfpPlaying = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
@@ -187,7 +187,7 @@ void Arms::StopEfp(unsigned int a) {
     }
 }
 
-int Arms::CheckSPHit(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
+int Arms::CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned int flags, const CharaTask* attacker,
                      const CharaTask* target, const db::Skill* skill) const {
     if (mParam == 0) {
         return 0;
@@ -200,7 +200,7 @@ int Arms::CheckSPHit(int index, int a, const atn::Vector3& b, unsigned int flags
             return 0;
         }
     }
-    return CheckSPHitCondition(mParam->mSPs[index], a, b, flags, attacker, target, skill) != 0;
+    return CheckSPHitCondition(mParam->mSPs[index], kind, position, flags, attacker, target, skill) != 0;
 }
 
 int Arms::CheckSPChara(int index, const CharaTask* chara) const {
@@ -213,7 +213,7 @@ int Arms::CheckSPChara(int index, const CharaTask* chara) const {
     return CheckSPCharaCondition(mParam->mSPs[index], chara) != 0;
 }
 
-int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& position, unsigned int flags,
                         const CharaTask* attacker, const CharaTask* target, const db::Skill* skill) {
     if (attacker == 0 || target == 0) {
         return 0;
@@ -223,7 +223,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsi
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
     case 2:
-        if ((attacker->fn_8014FCC4() && (a == 0 || special)) || (attacker->fn_8014FCE8() && (a == 1 || a == 2))) {
+        if ((attacker->fn_8014FCC4() && (kind == 0 || special)) || (attacker->fn_8014FCE8() && (kind == 1 || kind == 2))) {
             return 1;
         }
         if (mode == 6 && (subMode == 11 || (subMode >= 75 && subMode <= 81))) {
@@ -234,7 +234,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsi
         }
         break;
     case 3:
-        if (!attacker->fn_8014FCE8() && a == 2 &&
+        if (!attacker->fn_8014FCE8() && kind == 2 &&
             !(mode == 6 && ((subMode >= 75 && subMode <= 81) || subMode == 11)) &&
             !(skill != 0 && skill->mId == 1216)) {
             return 1;
@@ -250,10 +250,10 @@ int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsi
         db::wp::SP guard;
         hit.mCondition = 3;
         guard.mCondition = 23;
-        if (CheckSPHitCondition(hit, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
             break;
         }
-        if (CheckSPHitCondition(guard, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(guard, kind, position, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
@@ -270,10 +270,10 @@ int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsi
         db::wp::SP guard;
         hit.mCondition = 3;
         guard.mCondition = 23;
-        if (CheckSPHitCondition(hit, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
             break;
         }
-        if (CheckSPHitCondition(guard, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(guard, kind, position, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0) {

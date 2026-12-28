@@ -63,7 +63,7 @@ public:
     virtual void VFunc05();         // slot 5, 0x801191A0: the menu opens
     virtual void VFunc06();         // slot 6, 0x801191A4: the menu closes
 
-    void SetState(int state, int arg);     // 0x80119030, name descriptive: goes to another state
+    void SetState(int state, int stateArg);  // 0x80119030, name descriptive: goes to another state
     void UpdateSelect();                   // 0x801191A8, name descriptive: STATE_SELECT
     void UpdateWarning();                  // 0x8011968C, name descriptive: STATE_WARNING
     void UpdateConfirm();                  // 0x8011979C, name descriptive: STATE_CONFIRM

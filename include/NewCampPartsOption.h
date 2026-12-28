@@ -100,7 +100,7 @@ public:
 
         // Inlined everywhere; the names are descriptive.
         int IsLoading() const;
-        void StartLoad(int arg);
+        void StartLoad(int loop);
         void Start(const ItemText* texts);
         void SetTaskPause(int pause);
         void SetVisible(int visible);

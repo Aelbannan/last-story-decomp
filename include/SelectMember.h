@@ -19,15 +19,15 @@ public:
     // sizeof 0x8.
     struct Unk70 {
         Unk70() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}
-        Unk70(int a, unsigned char b, unsigned char c) : mPlayerType(a), mIsSelected(b), mIsFixed(c) {}
+        Unk70(int playerType, unsigned char isSelected, unsigned char isFixed) : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
 
         int mPlayerType;       // +0x00, 0x80571724: type of the player
         unsigned char mIsSelected;  // +0x04, 0x80571704: the member is chosen
         unsigned char mIsFixed;  // +0x05, 0x80571708: the member cannot be taken out
     };
 
-    static SelectMember* SetTask(atn::Task* parent, int arg1, bool arg2);  // 0x80571630, name descriptive
-    SelectMember(atn::Task* parent, int arg1, bool arg2);
+    static SelectMember* SetTask(atn::Task* parent, int placeId, bool arg2);  // 0x80571630, name descriptive
+    SelectMember(atn::Task* parent, int placeId, bool arg2);
     virtual ~SelectMember();     // slot 0, 0x80571804
     virtual bool Query();        // slot 1, 0x8057185C
     virtual void LoopExecute();  // slot 2, 0x80571980

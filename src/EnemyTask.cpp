@@ -15,11 +15,11 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, int a) {
+EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, int isPlain) {
     if (parent == 0) {
         return 0;
     }
-    if (a == 0) {
+    if (isPlain == 0) {
         EnemyTask* task = SpecialEnemyBase::CreateEnemy(parent, point);
         if (task != 0) {
             return task;

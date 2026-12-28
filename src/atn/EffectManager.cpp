@@ -276,7 +276,7 @@ void EffectManager::fn_8023A664(int arg0) {
 
 void EffectManager::CreateTrails(unsigned int trailNum) { mDirector.CreateTrails(trailNum); }
 
-unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
+unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const void* source, const Vector3* position,
                                    const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
                                    unsigned int arg9, int arg10) {
     if (eff->mField00 == 0) {
@@ -285,7 +285,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
     eff::SetFile(eff);
     const EffectSub* sub = eff->mField00;
     unsigned int number =
-        mDirector.Play(sub, arg1, arg2, arg3, position, rotation, scale, color, arg8, arg9);
+        mDirector.Play(sub, arg1, type, source, position, rotation, scale, color, arg8, arg9);
     if (mUnkF0 != 0) {
         unsigned int flags = 0;
         if (strstr(eff->mHandle.GetName(), "ef_mr") != 0) {
@@ -305,8 +305,8 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
         param.mInfoId = eff::GetEffectId();
         param.mNumber = number;
         param.mUnk08 = arg1;
-        param.mUnk0C = arg2;
-        param.mUnk10 = arg3;
+        param.mUnk0C = type;
+        param.mUnk10 = source;
         param.mPosition = position != 0 ? *position : Vector3(0.0f, 0.0f, 0.0f);
         param.mRotation = rotation != 0 ? *rotation : Vector3(0.0f, 0.0f, 0.0f);
         param.mScale = scale;
@@ -320,7 +320,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
 }
 
 int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance,
-                           const Vector3& position, const Vector3& rotation, float scale, const Color& color, int arg7,
+                           const Vector3& position, const Vector3& rotation, float scale, const Color& color, int index,
                            int arg8, int arg9) {
     if (efp.mField00 == 0) {
         return 0;
@@ -355,7 +355,7 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mScale = scale;
     info.mSpeed.Set(0.0f, 0.0f, 0.0f);
     info.mId = mLastInfoNo << 16;
-    info.mIndex = arg7;
+    info.mIndex = index;
     info.mUnk46 = arg8;
     info.mKind = mDirector.mKind;
     info.mUnk4A = mDirector.mUnk70;

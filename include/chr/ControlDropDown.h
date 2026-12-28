@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x807808A0.
 class ControlDropDown : public ControlBase {
 public:
-    ControlDropDown(CharaTask* owner, const atn::Vector3& a);  // 0x801B2EDC
+    ControlDropDown(CharaTask* owner, const atn::Vector3& velocity);  // 0x801B2EDC
     virtual int VFunc01();  // slot 1, 0x801B3098
 
 protected:
@@ -26,7 +26,7 @@ protected:
 // Vtable 0x80780820.
 class ControlDropDownQuadruped : public ControlDropDown {
 public:
-    ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& a);  // 0x801B3E70
+    ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& velocity);  // 0x801B3E70
     virtual int VFunc01();  // slot 1, 0x801B3EEC
 };
 

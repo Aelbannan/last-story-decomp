@@ -547,8 +547,8 @@ int Em101ElderZesyaSecond::SelectFarPoint(atn::Vector3& position, float& angle) 
     return 1;
 }
 
-int Em101ElderZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
-                                             const atn::Vector3& b) const {
+int Em101ElderZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                                             const atn::Vector3& direction) const {
     if (mBarrierActive != 0 && skill != 0) {
         bool broken = false;
         if (mBarrierType == 0 && skill->mAttributes[3] > 0.0f) {

@@ -12,6 +12,7 @@
 #include "atn/StringUtil.h"
 #include "atn/WaitCallback.h"
 
+#include <macros.h>
 #include <nw4r/snd/snd_RemoteSpeakerManager.h>
 #include <nw4r/snd/snd_SoundSystem.h>
 #include <revolution/AI.h>
@@ -693,11 +694,10 @@ void AudioDevice::AddReverbPreset(const db::ReverbPresetParam* info) {
     nw4r::snd::detail::FxReverbStdParam param;
     param.fusedMode = info->mFusedMode;
     param.fusedTime = info->mFusedTime;
-    int filter = (int)info->mFilter > 5 ? (int)info->mFilter : 5;
-    param.iirType = (filter < 40 ? ((int)info->mFilter > 5 ? (int)info->mFilter : 5) : 40) / 5 - 1;
+    param.iirType = MIN(MAX((int)info->mFilter, 5), 40) / 5 - 1;
     param.damping = info->mDamping;
     param.preDelayTimeMax = 0.05f;
-    param.preDelayTime = info->mPreDelayTime < 0.05f ? info->mPreDelayTime : 0.05f;
+    param.preDelayTime = MIN(info->mPreDelayTime, 0.05f);
     param.coloration = info->mColoration;
     param.earlyGain = info->mEarlyGain;
     param.fusedGain = info->mFusedGain;

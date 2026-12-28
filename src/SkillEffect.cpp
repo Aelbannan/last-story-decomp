@@ -355,10 +355,10 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
 }
 
 // 0x8059A200
-void SkillEffect::ClearEff(int a) {
+void SkillEffect::ClearEff(int atOnce) {
     if (mUnk7C != 0) {
         atn::EffectManager::instance_->mDisableCallback = 1;
-        atn::EffectManager::instance_->GroupClear(&mMatrix, 1, a == 0);
+        atn::EffectManager::instance_->GroupClear(&mMatrix, 1, atOnce == 0);
         atn::EffectManager::instance_->mDisableCallback = 0;
         mUnk7C = 0;
     }

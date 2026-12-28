@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <float.h>
+#include <macros.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -99,15 +100,15 @@ static void fn_8058AAC0() {
     }
 }
 
-ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int arg1, int arg2, int arg3) {
+ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town, int kind) {
     if (lbl_8087F9E0 == 0) {
-        lbl_8087F9E0 = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, arg1, arg2, arg3);
+        lbl_8087F9E0 = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, shopNo, town, kind);
     }
     return lbl_8087F9E0;
 }
 
-ShopUpGrade::ShopUpGrade(atn::Task* parent, int arg1, int arg2, int arg3)
-    : ShopBase(parent, 2, arg1, arg2), mKind(arg3), mIsLoaded(0), mMenuCursor(0), mMenuLine(0), mUnk2607C(0),
+ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
+    : ShopBase(parent, 2, shopNo, town), mKind(kind), mIsLoaded(0), mMenuCursor(0), mMenuLine(0), mUnk2607C(0),
       mUpgradeEffectIndex(-1), mSortType(0), mTab(0), mNewItemId(-1), mNewPlayerType(-1), mOldItemId(-1) {
     if (mKind == 1 && !GameTask::instance_->GetGlobalFlag(FLAG_SHOP_B)) {
         mKind = 0;
@@ -1330,7 +1331,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
     }
 
     if (entry->mCanUpgrade != 0) {
-        int num = inventory->GetItemNum(next->mId) < 0 ? 0 : inventory->GetItemNum(next->mId);
+        int num = MAX(0, inventory->GetItemNum(next->mId));
         fn_80598534(mUpgradedItem, next, -1, num, -1, 1);
         mUpgradedItem->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
         if (isExtra != 0) {

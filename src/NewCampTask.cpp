@@ -660,11 +660,11 @@ void NewCampTask::ResetPage() {
     ChangePage(0);
 }
 
-void NewCampTask::fn_80530330(atn::Vector3 a, atn::Vector3 b) {
+void NewCampTask::fn_80530330(atn::Vector3 posOfs, atn::Vector3 targetOfs) {
     mIsCameraCurve = 0;
     mCameraCurve.Clear();
-    mNextCameraPosOfs = a;
-    mNextCameraTargetOfs = b;
+    mNextCameraPosOfs = posOfs;
+    mNextCameraTargetOfs = targetOfs;
 }
 
 const NewCampTask::Member& NewCampTask::GetMemberByType(int playerType) const {

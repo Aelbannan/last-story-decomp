@@ -297,12 +297,12 @@ void Em209SmallGolem::PlayModelEfp() {
     }
 }
 
-void Em209SmallGolem::StopModelEfp(unsigned int a) {
+void Em209SmallGolem::StopModelEfp(unsigned int stop) {
     if (mModelEfpPlaying) {
         if (mEfp) {
-            atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
+            atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, stop);
         }
-        atn::EffectManager::instance_->GroupClear(&mUc051aEfp, 0, a);
+        atn::EffectManager::instance_->GroupClear(&mUc051aEfp, 0, stop);
         mModelEfpPlaying = 0;
     }
 }
@@ -325,18 +325,18 @@ void Em209SmallGolem::UpdateDamageSphere() {
     }
 }
 
-inline void Em209SmallGolem::Appear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em209SmallGolem::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetCounter();
     mActionMode = 9;
     SetControlMode(3);
     StartMotion(20, 1);
-    mAppearStart = a;
-    mAppearEnd = a + b;
-    mPosition = a;
+    mAppearStart = position;
+    mAppearEnd = position + offset;
+    mPosition = position;
 }
 
-void Em209SmallGolem::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    Appear(a, b);
+void Em209SmallGolem::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    Appear(position, offset);
 }
 
 void Em209SmallGolem::StartAppearEnd(int a, float b) {

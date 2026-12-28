@@ -3503,7 +3503,7 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     }
 }
 
-void GameUI::SetEnemyName(CharaTask* chara, int index, int a, int isTarget) {
+void GameUI::SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarget) {
     if (chara == 0) {
         return;
     }
@@ -3513,7 +3513,7 @@ void GameUI::SetEnemyName(CharaTask* chara, int index, int a, int isTarget) {
     info->MeltTask();
     if ((TacView::GetInstance()->GetUnk48().mUnk00 != 2 && TacView::GetInstance()->GetUnk48().mUnk00 == 0 &&
          TacView::GetInstance()->GetUnk48().mUnk04 == chara) ||
-        a == 0) {
+        isTacView == 0) {
         info->SetStep(1.0f);
         info->SetVariablePos("basePoint", index + 1, 4);
     } else {
@@ -5043,8 +5043,8 @@ bool GameUI::HasNewSkill() const {
     return mNewSkills.size() != 0;
 }
 
-void GameUI::fn_803E43B8(int a, int) {
-    if (a != 0) {
+void GameUI::fn_803E43B8(int show, int) {
+    if (show != 0) {
         mNewMapType = 1;
         mIsNewMapShown = 0;
         mNewFlashCountMax = 8;
@@ -5056,8 +5056,8 @@ void GameUI::fn_803E43B8(int a, int) {
     }
 }
 
-void GameUI::fn_803E4434(int a, int) {
-    if (a != 0) {
+void GameUI::fn_803E4434(int show, int) {
+    if (show != 0) {
         mNewMapType = 2;
         mIsNewMapShown = 0;
         mNewFlashInfinity = 1;
@@ -5084,8 +5084,8 @@ void GameUI::fn_803E4478() {
     }
 }
 
-void GameUI::ShowPlaceName(int a, int name, int time) {
-    if (a != 0) {
+void GameUI::ShowPlaceName(int show, int name, int time) {
+    if (show != 0) {
         mIsMapNameShown = 1;
         mMapNameId = name;
         mMapNameTime = time;
@@ -5410,7 +5410,7 @@ void GameUI::fn_803E5C60(CharaTask* chara) {
     }
 }
 
-void GameUI::StartItemGet(int itemId, int num, int a) {
+void GameUI::StartItemGet(int itemId, int num, int showName) {
     const db::Item* item = itemId > 0 ? db::GetItem(itemId) : 0;
     if (item == 0) {
         return;
@@ -5479,7 +5479,7 @@ void GameUI::StartItemGet(int itemId, int num, int a) {
             break;
         }
     } else {
-        Inventory::GetItemMessage(text, itemId, num, a);
+        Inventory::GetItemMessage(text, itemId, num, showName);
     }
 
     mItemPop->SetTimer(0.0f);
@@ -5706,7 +5706,7 @@ void GameUI::AddDiffuseMessage(CharaTask* chara, const db::SkillBase* skill) {
     }
 }
 
-void GameUI::StartAspectEvent(const atn::Vector3& a, const atn::Vector3& b) {
+void GameUI::StartAspectEvent(const atn::Vector3& hitPoint1, const atn::Vector3& hitPoint2) {
     if (mAspectEvent != 0) {
         mAspectEvent->SetTimer(0.0f);
         mAspectEvent->GetVars().SetVariablePos("basePos", 320.0f, 0);
@@ -5715,8 +5715,8 @@ void GameUI::StartAspectEvent(const atn::Vector3& a, const atn::Vector3& b) {
     if (mObjectLockHit != 0) {
         mObjectLockHit->SetTimer(0.0f);
     }
-    mObjectLockHitPoint1 = a;
-    mObjectLockHitPoint2 = b;
+    mObjectLockHitPoint1 = hitPoint1;
+    mObjectLockHitPoint2 = hitPoint2;
 }
 
 void GameUI::SetPlayerTarget(CharaTask* chara) {

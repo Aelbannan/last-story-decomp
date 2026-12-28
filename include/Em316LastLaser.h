@@ -62,7 +62,7 @@ public:
     virtual void Draw();                                  // slot 3  0x8031C530
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8031C534
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8031C584
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x8031C754
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x8031C754
     virtual void vfunc57();                               // slot 57 0x8031C894
 
     // Names unknown, those of the inline functions are descriptive.
@@ -73,7 +73,7 @@ public:
     atn::Vector3 GetNodePosition(CharaTask* chara, const char* nodeName);
     float GetDistance(CharaTask* chara, const char* nodeName);
     void UpdateColliCapsule();
-    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // mode 6
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
     void StartFall();                                           // mode 2, after the death
     void EndLaser();                                            // mode 9
     PlayerTask* GetNearestPlayer() const;

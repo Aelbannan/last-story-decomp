@@ -48,14 +48,14 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80339F8C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8033A154
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x80344BD8
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80344BD8
     virtual void InitDamageSphere();                      // slot 18 0x8033ACB0
     virtual void UpdateDamageSphere();                    // slot 19 0x8033BD74
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x8033BFE8
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x8033BFE8
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80344BF4
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80344C1C
     virtual int IsAttackingFrame() const;                 // slot 28 0x80344AB8
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x80344E88
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x80344E88
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80345154
 
     static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);  // 0x80338D14, name descriptive: reads numbers up to the first 0

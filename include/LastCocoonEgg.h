@@ -31,7 +31,7 @@ public:
     virtual void Draw();                                  // slot 3, 0x8045456C
     virtual void Damaged(AttackInfo& info, int a);        // slot 13, 0x804549E8
     virtual void DamagedSub(AttackInfo& info);            // slot 14, 0x804549F8
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23, 0x80454D08
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23, 0x80454D08
 
 private:
     // State of a player, sizeof 0x18.

@@ -91,17 +91,17 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80346A34
     virtual void InitDamageSphere();                      // slot 18 0x80347218
     virtual void UpdateDamageSphere();                    // slot 19 0x803482DC
-    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80348550
+    virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80348550
     virtual int IsAttackingFrame() const;                 // slot 28 0x80353DE8
     virtual void PlayModelEfp();                          // slot 36 0x80353F50
-    virtual void StopModelEfp(unsigned int a);            // slot 37 0x803540BC
+    virtual void StopModelEfp(unsigned int stop);         // slot 37 0x803540BC
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x80352EC8
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x80352F88
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x80354194
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x80354194
     virtual float GetMeteorCameraAddScale() const;        // slot 51 0x80354390
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x80354270
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x80354270
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80354388
-    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80354378
+    virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const;  // slot 54 0x80354378
 
     static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);  // 0x803458EC, name descriptive
     void SelectAction();  // 0x80346D8C, name descriptive

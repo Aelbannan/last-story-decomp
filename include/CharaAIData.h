@@ -65,8 +65,8 @@ public:
         return result;
     }
     void fn_8011BE54();        // clears the tables from +0x140
-    void ClearAction(int a);   // 0x8011BEB8, name descriptive: no action and no destination; a also drops the gimmick
-    atn::Vector3 GetTargetPosition(int a) const;  // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
+    void ClearAction(int clearGimmick);  // 0x8011BEB8, name descriptive: no action and no destination; clearGimmick also drops the gimmick
+    atn::Vector3 GetTargetPosition(int kind) const;  // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
     void Clear();  // 0x8011BF94, name descriptive: drops everything
     void SetAction(int action);  // 0x8011C044, name descriptive
 
@@ -78,23 +78,23 @@ public:
     void StartMoveToChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C3F4, name descriptive: action 3, goes to a character
     void fn_8011C46C(CharaTask* chara, int time);                  // action 4
     void fn_8011C4AC(CharaTask* chara);                            // action 5, or 7 with skill pack 3
-    void fn_8011C610(CharaTask* chara, int a);                     // action 6
+    void fn_8011C610(CharaTask* chara, int count);                 // action 6
     void StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target);  // 0x8011C650, name descriptive: action 7, uses a skill pack
     void fn_8011C6C4(CharaTask* chara, int pointId, float distance);  // action 8, a point of GameScene::mWarpPointList
     void fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance);  // action 9
     void fn_8011C850(CharaTask* chara);                            // action 15, about the nearest SkillEffect
     void fn_8011C8E4(CharaTask* chara);                            // action 10
-    void fn_8011C8EC(CharaTask* chara, int a);                     // action 11
-    void fn_8011C92C(CharaTask* chara, int a, float distance);     // action 12
+    void fn_8011C8EC(CharaTask* chara, int warpPointId);           // action 11
+    void fn_8011C92C(CharaTask* chara, int warpPointId, float distance);  // action 12
     void fn_8011C97C(CharaTask* chara, CharaTask* target, float distance);  // action 13, goes to a character
     void fn_8011C9F8(CharaTask* chara);                            // action 14
     void fn_8011CA00(CharaTask* chara);                            // action 16
     void fn_8011CA08(CharaTask* chara, CharaTask* target, float distance);  // action 17
-    void fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float a);  // action 18
+    void fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float rotationY);  // action 18
     void StartReturnToSetPoint(CharaTask* chara, float distance);  // 0x8011CAE4, name descriptive: action 19, back to the start point
-    void StartMotion(CharaTask* chara, int motion, int a);         // 0x8011CC30, name descriptive: action 20, one motion
-    void StartMotion(CharaTask* chara, int motion0, int motion1, int a);               // 0x8011CCA0, name descriptive: action 21, two motions
-    void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int a);  // 0x8011CD1C, name descriptive: action 22, three motions
+    void StartMotion(CharaTask* chara, int motion, int loop);      // 0x8011CC30, name descriptive: action 20, one motion
+    void StartMotion(CharaTask* chara, int motion0, int motion1, int loop);            // 0x8011CCA0, name descriptive: action 21, two motions
+    void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop);  // 0x8011CD1C, name descriptive: action 22, three motions
 
     // Inlined in 0x80103600 and 0x801083D8, the name is descriptive.
     CharaTask* GetLeader() const {

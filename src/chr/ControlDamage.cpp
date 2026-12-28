@@ -88,11 +88,11 @@ int ControlDamage::VFunc01() {
     return result;
 }
 
-ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float b)
+ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float speed)
     : ControlBase(owner), mUnk14(attacker) {
     mOwner->mCtrlModeSub = 0x14;
     atn::Model& model = mOwner->mModel;
-    atn::Vector3 velocity = direction * b;
+    atn::Vector3 velocity = direction * speed;
     velocity.y *= 0.0f;
     mOwner->fn_80198514(velocity);
     mOwner->fn_801446F0();
@@ -252,7 +252,7 @@ int ControlKnockdown::VFunc01() {
                         gimmick->ScriptTrigger(&param);
                     }
                 }
-                if ((entry.mFlags & 4u) != 4) {
+                if ((entry.mFlags & 4) != 4) {
                     model.SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
                     mUnk14 = 0;
                     mUnk18 = 1;
@@ -462,20 +462,20 @@ boost::function<void()> ControlRevivalSkelton::VFunc02() const {
 
 void ControlRevivalSkelton::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 
-ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& a) : ControlBase(owner) {
+ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x3B;
     atn::Model& model = mOwner->mModel;
     mUnk0C = 45;
     mUnk10.Set(0.0f, 0.0f, 1.0f);
-    mUnk10.Transform(atn::RotMatrixY(a.y));
+    mUnk10.Transform(atn::RotMatrixY(newRotation.y));
     model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
-    if (fabsf(atn::NormalizeAngle(a.y - mOwner->mRotation.y)) < (float)M_PI / 2.0f) {
+    if (fabsf(atn::NormalizeAngle(newRotation.y - mOwner->mRotation.y)) < (float)M_PI / 2.0f) {
         model.SetMotion(0, 0x1D3, 0.0f, 0, 0, 0.1f, 1);
-        mOwner->mRotation = a;
+        mOwner->mRotation = newRotation;
     } else {
         model.SetMotion(0, 0x1D4, 0.0f, 0, 0, 0.1f, 1);
-        atn::Vector3 rotation(a);
+        atn::Vector3 rotation(newRotation);
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
         mOwner->SetRotation(rotation);
     }

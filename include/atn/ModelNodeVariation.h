@@ -13,11 +13,11 @@ namespace atn {
 class ModelNodeVariation {
 public:
     ModelNodeVariation() {}  // 0x8000FAE4
-    ModelNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
-        Set(name, a, b, c, d);
+    ModelNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
+        Set(name, translation, rotation, scale, flags);
     }
 
-    void Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80089D70
+    void Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags);  // 0x80089D70
 
     void fn_80089EE4(CsvTab& csv);                                             // 0x80089EE4: reads the values of a line
 

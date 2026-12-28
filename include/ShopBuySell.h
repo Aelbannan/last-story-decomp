@@ -18,9 +18,9 @@ public:
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };
 
-    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int arg2, int arg3);  // 0x80584FE8, name descriptive, creates lbl_8087F9C8
+    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);  // 0x80584FE8, name descriptive, creates lbl_8087F9C8
 
-    ShopBuySell(atn::Task* parent, int shopType, int arg2, int arg3);
+    ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
     virtual bool Query();             // slot 1, 0x8058537C
     virtual void LoopExecute();       // slot 2, 0x805855CC

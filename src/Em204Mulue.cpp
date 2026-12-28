@@ -2,6 +2,7 @@
 #include "ApplySkill.h"
 #include "SpecialEnemyBase.h"
 
+#include <macros.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -715,9 +716,9 @@ void Em204Mulue::UpdateDamageSphere() {
     mDamageSpheres[0].mPosition.y = mPosition.y + mDamageSpheres[0].mRadius;
 }
 
-atn::Vector3 Em204Mulue::GetTargetPosition(int a) const {
+atn::Vector3 Em204Mulue::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mModel.GetNodeMatrix("spine1")->GetTranslation();
         position.y = mPosition.y;
     } else {
@@ -895,7 +896,7 @@ void Em204Mulue::UpdateDrain() {
         CharaStatus& status = mCaughtPlayer->mStatus;
         int damage = mStatus.mBaseParam.mLv * 20;
         int hp = (int)status.mHP;
-        damage = (damage < hp - 1 ? damage : hp - 1) < 0 ? 0 : (damage < hp - 1 ? damage : hp - 1);
+        damage = MAX(0, MIN(damage, hp - 1));
         status.ApplyDamage(damage, 0, 0);
         atn::Vector3 position = mCaughtPlayer->GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);

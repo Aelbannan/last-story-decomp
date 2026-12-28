@@ -28,9 +28,9 @@ public:
         int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned
     };
 
-    static ShopColor* CreateInstance(atn::Task* parent, int arg1, int arg2);  // 0x80586DB4, name descriptive, creates lbl_8087F9D0
+    static ShopColor* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80586DB4, name descriptive, creates lbl_8087F9D0
 
-    ShopColor(atn::Task* parent, int arg1, int arg2);
+    ShopColor(atn::Task* parent, int shopNo, int town);
     virtual ~ShopColor();                                     // slot 0, 0x80586FD0
     virtual bool Query();                                     // slot 1, 0x80587070
     virtual void LoopExecute();                               // slot 2, 0x80587250

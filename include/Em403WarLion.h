@@ -35,7 +35,7 @@ public:
 private:
     // Inlined helpers; the names are descriptive.
     void ResetAction(int action);
-    void SetMotion(int motionNo, float frame, int loop, int a);
+    void SetMotion(int motionNo, float frame, int loop, int force);
     void PlayDiveEffect();
     void StartAction17();
     void StartAction18(float speed);
@@ -49,7 +49,7 @@ private:
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                // 0x803258D4, name descriptive: node callback
     void SelectAction();  // 0x803267E8, name descriptive: starts the next action
     int FindGround(atn::ColliEntry* entry, const atn::Vector3& position);  // inlined in 0x80328270 and 0x8032853C
-    void StartAction8(int a);  // 0x80326E60, name descriptive: starts action 8
+    void StartAction8(int fast);  // 0x80326E60, name descriptive: starts action 8
     void StartAction9();      // 0x80326F0C, name descriptive: starts action 9
     void StartAction10();     // 0x80327018, name descriptive: starts action 10
     void StartAction21();     // 0x80327118, name descriptive: starts action 21

@@ -8,11 +8,11 @@ class ColliSphere : public ColliBase {
 public:
     ColliSphere() : ColliBase(0) {}
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);
 

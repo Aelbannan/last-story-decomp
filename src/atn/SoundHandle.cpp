@@ -85,15 +85,15 @@ void SoundHandle::Stop(int fadeFrames, int keep) {
     }
 }
 
-void SoundHandle::SetPause(int pause, unsigned int arg1, int arg2) {
+void SoundHandle::SetPause(int pause, unsigned int flags, int fadeFrames) {
     if (mCore != 0) {
-        mCore->SetPause(pause, arg1, arg2);
+        mCore->SetPause(pause, flags, fadeFrames);
     }
 }
 
-void SoundHandle::SetFxSend(float arg0, float arg1, float arg2) {
+void SoundHandle::SetFxSend(float sendA, float sendB, float sendC) {
     if (mCore != 0) {
-        mCore->SetFxSend(arg0, arg1, arg2);
+        mCore->SetFxSend(sendA, sendB, sendC);
     }
 }
 
@@ -115,9 +115,9 @@ void SoundHandle::SetLpf(float value, int frame) {
     }
 }
 
-void SoundHandle::SetSound3d(float distance, int arg1) {
+void SoundHandle::SetSound3d(float distance, int is3d) {
     if (mCore != 0) {
-        mCore->SetSound3d(distance, arg1);
+        mCore->SetSound3d(distance, is3d);
     }
 }
 

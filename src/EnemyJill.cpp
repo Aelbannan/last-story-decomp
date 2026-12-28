@@ -270,9 +270,9 @@ void EnemyJill::Draw() {
     EnemyTask::Draw();
 }
 
-int EnemyJill::GetOverrideAttackBonus(int a, const CharaTask* b) const {
+int EnemyJill::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
     int result = 0;
-    switch (a) {
+    switch (kind) {
         case 0:
             if (rand() % 1001 / 1000.0f < mAttackBonusRate) {
                 result = 2;

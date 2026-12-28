@@ -95,11 +95,11 @@ public:
     ColliBase(int type = 1);
     virtual ~ColliBase();
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     // Draws the shape; the arguments go to the draw command of ColliObject and ColliTree.
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);
@@ -158,11 +158,11 @@ public:
 
     // All hits of a shape with the active objects. Return the number of entries.
     int FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                       int arg5);  // 0x8004CCA0, name descriptive
+                       int attribute);  // 0x8004CCA0, name descriptive
     int FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                         int arg5, const ColliGridPos& position);  // 0x8004CD5C, name descriptive
+                         int attribute, const ColliGridPos& position);  // 0x8004CD5C, name descriptive
     int FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
-                          int arg5, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
+                          int attribute, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
     void DrawObjects(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258, name descriptive
@@ -183,7 +183,7 @@ public:
 
 private:
     int FindHits(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
-                 int arg5);
+                 int attribute);
 
     static_vector<ColliBase*, 0x800> mItems;    // +0x0000
     static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by 0x8004D124

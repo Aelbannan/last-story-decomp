@@ -568,7 +568,7 @@ boost::function<void()> Em302Kraken::GetSpecialWallSlashFunc(CharaTask* chara) {
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(chara, this, chara->mPosition));
 }
 
-void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const {
+void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     positions[0] = position + atn::Vector3(16.0f, 15.0f, 16.0f) * atn::RotMatrix('y', mRotation.y);
     positions[1] = position + atn::Vector3(-12.0f, 15.0f, 12.0f) * atn::RotMatrix('y', mRotation.y);
@@ -576,13 +576,13 @@ void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Ve
     positions[3] = position + atn::Vector3(-16.0f, 15.0f, 16.0f) * atn::RotMatrix('y', mRotation.y);
 }
 
-atn::Vector3 Em302Kraken::GetMeteorCameraTargetOffset(float a) const {
+atn::Vector3 Em302Kraken::GetMeteorCameraTargetOffset(float rotationY) const {
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     position.y += 25.0f;
     return position;
 }
 
-atn::Vector3 Em302Kraken::GetKagenuiTargetPosition(const CharaTask* a) const {
+atn::Vector3 Em302Kraken::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     position.y += 18.0f;
     return position;

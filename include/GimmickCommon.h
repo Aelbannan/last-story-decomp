@@ -77,7 +77,7 @@ public:
     virtual float Slot20() const { return 0.0f; }               // slot 20 0x800FA4EC
     virtual int Slot21() const { return 0; }                    // slot 21 0x80017944
     virtual bool Slot22() { return false; }                     // slot 22 0x801B7794
-    virtual int Slot23(int arg) { return 0; }                   // slot 23 0x803A04B8
+    virtual int Slot23(int kind) { return 0; }                  // slot 23 0x803A04B8
     virtual void Slot24(int arg0, int arg1) {}                  // slot 24 0x800E2FDC
     virtual void Slot25(atn::MindowsFolder* folder);           // slot 25 0x803ED92C, add debug-menu entries
     virtual void Slot26(int state);                             // slot 26 0x803EDAF0, set the state directly

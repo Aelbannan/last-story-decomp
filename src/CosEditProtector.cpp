@@ -1459,9 +1459,9 @@ void CosEditProtector::VFunc25() {
     }
 }
 
-void CosEditProtector::VFunc27(int arg1, int arg2) {
+void CosEditProtector::VFunc27(int slot, int boardKind) {
     mLastBoardKind = mBoardKind;
-    mBoardKind = arg2;
+    mBoardKind = boardKind;
 }
 
 int CosEditProtector::CanChangeWeapon(int playerType, int slot) {

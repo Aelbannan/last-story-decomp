@@ -2341,7 +2341,7 @@ void Manager2::fn_804DA39C() {
 
 void Manager2::fn_804DA3F8() {
     mUnk2B78.Stop(15, 0);
-    mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() & 1], 1.0f, 0, -1);
+    mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
     mUnk2B78.FadeIn(45);
 }
 
@@ -3842,7 +3842,7 @@ void Manager2::fn_804E4EB4() {
 // One of the comments of the arena.
 inline void Manager2::PlayRandomVoice() {
     GameVoice* voice = GameVoice::instance_;
-    mCommentVoice = voice->fn_803E9608(lbl_80791018[rand() % 36u], 1.0f, 0, 1);
+    mCommentVoice = voice->fn_803E9608(lbl_80791018[rand() % (sizeof(lbl_80791018) / sizeof(lbl_80791018[0]))], 1.0f, 0, 1);
 }
 
 // Update during a match: looks for the end and shows the score.
@@ -4000,7 +4000,7 @@ void Manager2::fn_804E651C() {
     PlayerInfo* player = GetMyPlayerInfo();
     int phase = GameTask::instance_ != 0 ? GameTask::instance_->GetLocalFlag(251) : 0;
     player->mUnk0D0_00001000 = phase == 3;
-    int schedule = lbl_80790F78[mFrame % 30u];
+    int schedule = lbl_80790F78[mFrame % (sizeof(lbl_80790F78) / sizeof(lbl_80790F78[0]))];
     if ((schedule & 2) == 2) {
         fn_804E7AC4();
     }
@@ -4701,7 +4701,7 @@ void Manager2::fn_804EA8BC(int pause) {
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         PlayerInfo* player = &mPlayers[i];
-        if (IsComPlayer(player) && (player->mId & 0xFu) == own->mId) {
+        if (IsComPlayer(player) && (unsigned char)(player->mId & 0xF) == own->mId) {
             player->mPlayEnd = 1;
             if (player->mChara != 0) {
                 player->mChara->SetTaskPause(pause);
@@ -5231,10 +5231,10 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                 !lbl_8087F610->mCommentVoice.IsAttachedSound()) {
                 GameVoice* voice = GameVoice::instance_;
                 lbl_8087F610->mCommentVoice =
-                    voice->fn_803E9608(lbl_80790FF0[rand() % 10u], 1.0f, 0, 1);
+                    voice->fn_803E9608(lbl_80790FF0[rand() % (sizeof(lbl_80790FF0) / sizeof(lbl_80790FF0[0]))], 1.0f, 0, 1);
             }
             lbl_8087F610->mUnk2B78.Stop(15, 0);
-            lbl_8087F610->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() & 1], 1.0f, 0, -1);
+            lbl_8087F610->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
             lbl_8087F610->mUnk2B78.FadeIn(10);
         }
         break;
@@ -6332,7 +6332,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     }
                 }
             }
-            if ((skill->mCondition.mFlags & 0x4000u) == 0x4000 && target->mStatus.CheckCondition(0x4000)) {
+            if (skill->mCondition.Check(0x4000) && target->mStatus.CheckCondition(0x4000)) {
                 target->StartPiyo(-target->GetFront(), 0, (skill->mFlags >> 9) & 1);
             }
             if (damage) {

@@ -11,6 +11,7 @@
 #include "atn/Vector4.h"
 
 #include <float.h>
+#include <macros.h>
 #include <math.h>
 #include <revolution/MTX.h>
 #include <revolution/mtx/quat.h>
@@ -580,7 +581,7 @@ inline Vector3 GetNearestPoint(const Vector3& start, const Vector3& end, const V
         return start;
     }
     float rate = -direction.Dot(start - point) / squareLength;
-    rate = (rate > 0.0f ? rate : 0.0f) < 1.0f ? (rate > 0.0f ? rate : 0.0f) : 1.0f;
+    rate = MIN(MAX(rate, 0.0f), 1.0f);
     return start + direction * rate;
 }
 

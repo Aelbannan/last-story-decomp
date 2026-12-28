@@ -488,7 +488,7 @@ void Em303KrakenFootMp::ControlMotion() {
     mModel.SetMotionSpeed(0, 1.0f);
 }
 
-void Em303KrakenFootMp::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
+void Em303KrakenFootMp::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
     StartAppearAction();
 }
 

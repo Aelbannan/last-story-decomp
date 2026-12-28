@@ -2075,8 +2075,8 @@ void fn_80233D74(NB_PTCL* particle, const EffectParam* param) {
 }
 
 // 0x802346AC
-void SetEffectId(unsigned int arg0) {
-    sUnk2C = arg0;
+void SetEffectId(unsigned int id) {
+    sUnk2C = id;
 }
 
 // 0x802346B4
@@ -2085,10 +2085,10 @@ unsigned int GetEffectId() {
 }
 
 // 0x802346BC: is there an effect with the given upper half of Emitter::mInfoId.
-int NB_EFF_DIRECTOR::fn_802346BC(unsigned int arg1) const {
+int NB_EFF_DIRECTOR::fn_802346BC(unsigned int id) const {
     for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
          emitter = static_cast<const Emitter*>(emitter->mNext)) {
-        if ((emitter->mInfoId & 0xFFFF0000) == arg1) {
+        if ((emitter->mInfoId & 0xFFFF0000) == id) {
             return 1;
         }
     }
@@ -2096,41 +2096,41 @@ int NB_EFF_DIRECTOR::fn_802346BC(unsigned int arg1) const {
 }
 
 // 0x802346F0
-void NB_EFF_DIRECTOR::SetFlagsById(unsigned int arg1, unsigned int flags) {
+void NB_EFF_DIRECTOR::SetFlagsById(unsigned int id, unsigned int flags) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mInfoId == arg1) {
+        if (emitter->mInfoId == id) {
             emitter->mFlags |= flags;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == arg1) {
+        if (efp->mInfoId == id) {
             efp->mFlags |= flags;
         }
     }
 }
 
 // 0x80234764
-void NB_EFF_DIRECTOR::SetSpeedById(unsigned int arg1, const Vector3& speed) {
+void NB_EFF_DIRECTOR::SetSpeedById(unsigned int id, const Vector3& speed) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mInfoId == arg1) {
+        if (emitter->mInfoId == id) {
             emitter->mSpeed = speed;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == arg1) {
+        if (efp->mInfoId == id) {
             efp->mSpeed = speed;
         }
     }
 }
 
 // 0x802347DC
-void NB_EFF_DIRECTOR::StopById(unsigned int arg1, int stop) {
+void NB_EFF_DIRECTOR::StopById(unsigned int id, int stop) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mInfoId == arg1) {
+        if (emitter->mInfoId == id) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
@@ -2141,7 +2141,7 @@ void NB_EFF_DIRECTOR::StopById(unsigned int arg1, int stop) {
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == arg1) {
+        if (efp->mInfoId == id) {
             if (stop == 0) {
                 efp->Clear();
             } else {

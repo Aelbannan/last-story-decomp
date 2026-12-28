@@ -144,7 +144,7 @@ public:
     void DeleteSequences();                   // 0x8047E528, name descriptive: deletes all sequences
     int Request(int id);                      // 0x8047E5DC: loads a sequence, 0 if there is no such event
     int Prepare(int id, int wait);            // 0x8047E964: prepares a sequence, now or in the next update
-    int Play(int id, atn::Vector3 position, float rotation, int arg4);  // 0x8047EA34
+    int Play(int id, atn::Vector3 position, float rotation, int notifyFlag);  // 0x8047EA34
     int Stop(int id, int skip);               // 0x8047EFD8
     int IsPrepared(int id);                   // 0x8047F268
     int IsPlaying(int id);                    // 0x8047F2EC, name descriptive: is it in state 10
@@ -303,7 +303,7 @@ public:
         mVoiceIndex = -1;
     }
     // The next ones are inlined in 0x80561248, 0x8056248C and 0x8055BCAC; the names are descriptive.
-    void SetCloudMapFadeIn(int a) { mCloudMapFadeIn = a; }
+    void SetCloudMapFadeIn(int fadeIn) { mCloudMapFadeIn = fadeIn; }
     void SaveMotionBlur() { mLastMotionBlur = atn::RenderConfig::instance_->mMotionBlur; }
     void RestoreMotionBlur() {
         if (atn::RenderConfig::instance_ != 0) {

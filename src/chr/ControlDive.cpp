@@ -56,10 +56,10 @@ int ControlDive::VFunc01() {
 
 void ControlDive::VFunc05() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
 
-ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b)
+ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b)
     : ControlBase(owner), mUnk14(b) {
     mOwner->mCtrlModeSub = 0;
-    mUnk08 = a;
+    mUnk08 = goal;
     mUnk18 = 0;
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -202,8 +202,8 @@ int ControlSwapPos::VFunc01() {
     return 1;
 }
 
-ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
-    : ControlBase(owner), mUnk08(a), mUnk20(15.0f) {
+ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b)
+    : ControlBase(owner), mUnk08(goal), mUnk20(15.0f) {
     mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {

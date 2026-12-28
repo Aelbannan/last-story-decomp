@@ -28,15 +28,15 @@ static const int sUnk80761670[5] = {19, 22, 21, 20, 18};
 static const int sUnk80761684[3] = {0, 4, 2};
 static const int sUnk80761690[3] = {1, 3, 2};
 
-ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int arg2, int arg3) {
+ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int shopNo, int town) {
     if (lbl_8087F9C8 == 0) {
-        lbl_8087F9C8 = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, arg2, arg3);
+        lbl_8087F9C8 = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, shopNo, town);
     }
     return lbl_8087F9C8;
 }
 
-ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int arg2, int arg3)
-    : ShopBase(parent, shopType, arg2, arg3), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town)
+    : ShopBase(parent, shopType, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
     if (shopType == 4) {
         mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_sell_top_base.d2a", 0);
         mTopBase->SetTaskPause(1);
@@ -65,7 +65,7 @@ ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int arg2, int arg3)
     }
 
     if (shopType == 4) {
-        switch (arg2) {
+        switch (shopNo) {
         case 1:
             mCategory = 1;
             break;

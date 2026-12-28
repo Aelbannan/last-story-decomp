@@ -35,7 +35,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802E7120
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802E71B0
     virtual void UpdateDamageSphere();                    // slot 19 0x802E7298
-    virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802E8354
+    virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802E8354
     virtual void vfunc57();                               // slot 57 0x802E8250
     virtual void vfunc61();                               // slot 61 0x802E61D0
     virtual void SetActionMode(int mode);                 // slot 62 0x802E6228

@@ -47,7 +47,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
     EventHookList::GetInstance()->Call(12, this, &event);
 }
 
-void HomingBullet::vfunc1(int arg0, int arg1) {
+void HomingBullet::vfunc1(int record, int arg1) {
     int isFirst = (mFlags & 4) == 0;
     Bullet::vfunc1(0, arg1);
     if (isFirst) {

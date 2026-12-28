@@ -158,7 +158,7 @@ public:
     // Flags saved with the game. Out-of-range indexes are reported by name (strings in the four functions).
     int GetSceneNo() const { return mSceneNo; }            // 0x8052C650, name descriptive
     int GetGlobalFlag(int index) const;                    // 0x80370174
-    void SetGlobalFlag(int index, int value, int arg2);    // 0x80370320, arg2 != 0 skips the side effects
+    void SetGlobalFlag(int index, int value, int skipEffects);  // 0x80370320, skipEffects != 0 skips the side effects
     int GetLocalFlag(int index) const;                     // 0x80370A78
     void SetLocalFlag(int index, int value);               // 0x80370AE4
 
@@ -174,7 +174,7 @@ public:
     void StartFinishCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void UpdateSpecialAttackCamera();  // 0x8036D2D0, name descriptive: starts and ends the camera of a special attack
-    int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int c, int d);  // 0x8036DAF4, name descriptive
+    int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo);  // 0x8036DAF4, name descriptive
     int FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
                          const atn::Vector3* move);  // 0x8036DB24, name descriptive: move is not used
     int fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara);
@@ -185,11 +185,11 @@ public:
     void OpenFieldMenu(int page, int arg2);   // 0x8036E430; the name is from LastWorld_tools.rso, inferred
     void OpenCampMenu();                  // 0x8036E494, name descriptive: opens the camp menu
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
-    void OpenShop(int shopType, int arg2, int arg3);  // 0x8036E6D4, name descriptive: opens a shop
+    void OpenShop(int shopType, int shopNo, int town);  // 0x8036E6D4, name descriptive: opens a shop
     void CloseShop();                     // 0x8036E89C, name descriptive: closes it
     void OpenSaveLoadMenu(int a);         // opens the MenuSaveTask; a is not used
     void CloseSaveMenu();                 // 0x8036E964, name descriptive: closes it
-    void OpenSelectMember(int arg1, int arg2, int arg3);  // 0x8036E994, name descriptive: opens the SelectMember
+    void OpenSelectMember(int placeId, int isGlobalFlag, int flagNo);  // 0x8036E994, name descriptive: opens the SelectMember
     void OpenLibrary();                   // 0x8036EA04, name descriptive: opens the LibraryTask
     void CloseLibrary();                  // 0x8036EA3C, name descriptive: closes it
     void PauseGame(int state);            // 0x8036EA6C, name descriptive: stops the game and changes mState
@@ -197,7 +197,7 @@ public:
     // Changes to another map: the one of the save data if there is any.
     void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
                    int arg8);  // 0x8036F268, name descriptive
-    void fn_8036FB4C(int arg1);           // stops the game with a fade to black
+    void fn_8036FB4C(int pointId);        // stops the game with a fade to black
     void fn_8036FC58();                   // continues it
     bool IsLoadingNextScene();            // 0x8036FD4C, name descriptive: is the next scene still loading
     void GetStartPosition(atn::Vector3& position, atn::Vector3& rotation);  // 0x8036FE74, name descriptive: where the player starts
@@ -241,11 +241,11 @@ public:
     int GetDungeonLevel(bool arg1);       // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
     int GetAdditionalLevel();             // 0x80375D0C, name descriptive: level that the difficulty and the map add
     int fn_803761A4() const;              // 1
-    void fn_80376254(int arg1, int arg2);
+    void fn_80376254(int delay, int time);
     void EndTutorial();                   // 0x80376568, name descriptive: ends the tutorial
     void StartAutoSave();                 // 0x80376730, name descriptive: starts the automatic save
     bool IsTownMap() const;               // 0x8036823C, name descriptive: area 1, or area 2 with map 0x44 and sub number 1
-    void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mFinishCamera
+    void fn_80373164(CharaTask* chara, const atn::Vector3& position, int hit);   // passes a hit to mFinishCamera
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;                // mBattleState == 0; 28 callers

@@ -4,8 +4,8 @@
 
 namespace chr {
 
-ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& a,
-                               const atn::Vector3& b)
+ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& seat,
+                               const atn::Vector3& rotation)
     : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x3D;
     atn::Model& model = mOwner->mModel;
@@ -16,8 +16,8 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
 
     mUnk08 = position;
     mUnk20 = mOwner->mRotation;
-    mUnk14 = a;
-    mUnk2C = b;
+    mUnk14 = seat;
+    mUnk2C = rotation;
     mUnk14.y = position.y;
     mUnk38 = 8;
 

@@ -522,11 +522,11 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
     if (mode == MODE_START && Manager::s_Instance->mDraw2DMode <= 0) {
         action->GetSection();
         Sequence* sequence = action->GetSequence();
-        int param0 = action->GetParamInt(0);
+        int index = action->GetParamInt(0);
         int id = action->GetParamInt(1);
         int place = action->GetParamInt(4);
-        int param5 = action->GetParamInt(5);
-        int param6 = action->GetParamInt(6);
+        int align = action->GetParamInt(5);
+        int color = action->GetParamInt(6);
         int param7 = action->GetParamInt(7);
         float x = 0.5f;
         float y = 0.5f;
@@ -535,7 +535,7 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
             y = lbl_807C8AB0[place].y;
         }
         const GameMessage* text = sequence->mMessages.GetMessage(id);
-        if (place == 0 && param5 == 0 && sequence->mType == 3 && GameUI::instance_ != 0 && GameUI::instance_->mTextMessageWindow != 0) {
+        if (place == 0 && align == 0 && sequence->mType == 3 && GameUI::instance_ != 0 && GameUI::instance_->mTextMessageWindow != 0) {
             GameUI::instance_->OpenMessage(text, action->GetLength(), 0.0f);
         } else {
             int flags = 1;
@@ -544,7 +544,7 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
             }
             float start = action->GetStartFrame();
             float length = action->GetLength();
-            sequence->SetText(param0, text, place, param5, param6, flags, start, length, x, y);
+            sequence->SetText(index, text, place, align, color, flags, start, length, x, y);
         }
     }
     return 0;
@@ -568,7 +568,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
             int hasPosition = action->GetParamInt(1);
             atn::Vector3 position = action->GetNodePosition(2);
             float volume = action->GetParamFloat(7);
-            float param8 = action->GetParamFloat(8);
+            float fxSend = action->GetParamFloat(8);
             float pitch = action->GetParamFloat(9);
             int keep = action->GetParamInt(10);
             int param11 = action->GetParamInt(11);
@@ -600,7 +600,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                     if (CanPlaySound(name->GetName().c_str(), 3, 0) != 0) {
                         if (hasPosition != 0) {
                             sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
-                            sound.SetFxSend(param8, 0.0f, 0.0f);
+                            sound.SetFxSend(fxSend, 0.0f, 0.0f);
                         } else {
                             sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                         }
@@ -956,9 +956,9 @@ int ActionMoviePlay::Update(Action* action) {
 
 int ActionGodRay::Notify(Action* action, int mode) {
     if (mode == MODE_START) {
-        int param0 = action->GetParamInt(0);
-        float param1 = action->GetParamFloat(1);
-        Manager::s_Instance->SetGodRay(param0, param1);
+        int argb = action->GetParamInt(0);
+        float value = action->GetParamFloat(1);
+        Manager::s_Instance->SetGodRay(argb, value);
     }
     return 0;
 }
@@ -1078,9 +1078,9 @@ int ActionSpotLight::Notify(Action* action, int mode) {
     case MODE_START: {
         atn::Vector3 position = action->GetNodePosition(0);
         atn::Vector3 direction = action->GetWorldDirection(5);
-        float param8 = action->GetParamFloat(8);
-        float param9 = action->GetParamFloat(9);
-        Manager::s_Instance->AddSpotLight(position, direction, param8, param9, action->GetParamInt(10));
+        float length = action->GetParamFloat(8);
+        float angle = action->GetParamFloat(9);
+        Manager::s_Instance->AddSpotLight(position, direction, length, angle, action->GetParamInt(10));
         break;
     }
     case MODE_IMPORT: {
@@ -1304,15 +1304,15 @@ int ActionColorGradation::Notify(Action* action, int mode) {
     if (mode == MODE_START) {
         int enable = action->GetParamInt(0);
         int index = action->GetParamInt(1);
-        float param2 = action->GetParamFloat(2);
-        float param3 = action->GetParamFloat(3);
-        float param4 = action->GetParamFloat(4);
-        float param5 = action->GetParamFloat(5);
-        float param6 = action->GetParamFloat(6);
-        int param7 = action->GetParamInt(7);
-        float param8 = action->GetParamFloat(8);
+        float x = action->GetParamFloat(2);
+        float y = action->GetParamFloat(3);
+        float width = action->GetParamFloat(4);
+        float height = action->GetParamFloat(5);
+        float angle = action->GetParamFloat(6);
+        int argb = action->GetParamInt(7);
+        float rate = action->GetParamFloat(8);
         if (enable != 0) {
-            Manager::s_Instance->ShowGradation(index, param7, param2, param3, param4, param5, param6, param8);
+            Manager::s_Instance->ShowGradation(index, argb, x, y, width, height, angle, rate);
         } else {
             Manager::s_Instance->HideGradation(index);
         }
@@ -1399,16 +1399,16 @@ int ActionDialogSpeaker::Notify(Action* action, int mode) {
         if (sequence->mDialog != 0) {
             Dialog* dialog = sequence->mDialog;
             int id = action->GetParamInt(0);
-            int param1 = action->GetParamInt(1);
+            int expression = action->GetParamInt(1);
             int animated = action->GetParamInt(2);
-            int param3 = action->GetParamInt(3);
+            int number = action->GetParamInt(3);
             Actor* actor = sequence->GetActors().Find(id);
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    dialog->SetSpeaker(section->mId, actor, param1, param3, action->GetLength(), param4);
+                    dialog->SetSpeaker(section->mId, actor, expression, number, action->GetLength(), param4);
                 } else {
-                    dialog->fn_80228AF4(section->mId, actor, param1, param3, action->GetLength(), param4);
+                    dialog->fn_80228AF4(section->mId, actor, expression, number, action->GetLength(), param4);
                 }
             }
         }
@@ -1425,11 +1425,11 @@ int ActionDialogText::Notify(Action* action, int mode) {
         Dialog* dialog = sequence->mDialog;
         if (dialog != 0) {
             int id = action->GetParamInt(0);
-            int param1 = action->GetParamInt(1);
-            int param2 = action->GetParamInt(2);
+            int effect = action->GetParamInt(1);
+            int sizeType = action->GetParamInt(2);
             int param3 = action->GetParamInt(3);
-            int param4 = action->GetParamInt(4);
-            int param5 = action->GetParamInt(5);
+            int color = action->GetParamInt(4);
+            int lineType = action->GetParamInt(5);
             float scale = 1.2f * action->GetParamFloat(6);
             const GameMessage* message = sequence->mMessages.GetMessage(id);
             if (message != 0) {
@@ -1446,9 +1446,9 @@ int ActionDialogText::Notify(Action* action, int mode) {
                 int number = 0;
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
-                    dialog->AddText(section->mId, line, param1, param2, param3, param4, param5,
+                    dialog->AddText(section->mId, line, effect, sizeType, param3, color, lineType,
                                 action->GetLength(), scale, number);
-                    param5 = 0;
+                    lineType = 0;
                     wchar_t copy[256];
                     wcscpy(copy, line);
                     line = fn_800DC3C8(0, L"\n", &next);

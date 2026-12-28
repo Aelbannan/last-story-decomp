@@ -404,9 +404,9 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     }
 }
 
-atn::Vector3 LastCocoonEgg::GetTargetPosition(int a) const {
+atn::Vector3 LastCocoonEgg::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
-    if (a == 0) {
+    if (kind == 0) {
         position = mPosition;
     } else {
         position = mDamageSpheres[0].mPosition;

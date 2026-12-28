@@ -13,11 +13,11 @@ class ColliObject : public ColliBase {
 public:
     ColliObject();
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
-                         unsigned int mask, unsigned int arg4);
+                         unsigned int mask, unsigned int attribute);
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);
 
@@ -32,7 +32,7 @@ public:
     }
 
 private:
-    int DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int arg5, int arg6);  // 0x800584D8, name descriptive
+    int DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int attrColor, int arg6);  // 0x800584D8, name descriptive
 
     LH_ColliObject mHandle;   // +0x3C
     ColliObjectData* mData44; // +0x44

@@ -49,7 +49,7 @@ class Bullet {
 public:
     Bullet();                                       // 0x8010ED4C
     virtual ~Bullet();                              // slot 0 0x8010EE38
-    virtual void vfunc1(int arg0, int arg1);        // slot 1 0x8010F30C, ends the bullet
+    virtual void vfunc1(int record, int arg1);      // slot 1 0x8010F30C, ends the bullet
     virtual void vfunc2();                          // slot 2 0x8010F720, checks what the bullet hits
     // Moves the bullet. Only the version of HomingBullet reads the matrix.
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x8010FF74
@@ -103,7 +103,7 @@ public:
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
     void ShootMain(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int hitId,
-                   unsigned int flags, int arg5, float speed);    // 0x8010F018, name descriptive
+                   unsigned int flags, int record, float speed);  // 0x8010F018, name descriptive
     void UpdateMatrix();                                          // 0x8010F4BC, name descriptive, updates mMatrix
 
     // The attack around position when a bullet with mUnk08 ends or hits.

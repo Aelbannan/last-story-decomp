@@ -81,7 +81,7 @@ void Bullet::ShootFromType(const BulletParam& param, const atn::Vector3& positio
 }
 
 void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
-                       int hitId, unsigned int flags, int arg5, float speed) {
+                       int hitId, unsigned int flags, int record, float speed) {
     mFlags = flags | 0x10000;
     mParam = param;
     if (speed > 0.0f) {
@@ -111,7 +111,7 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
     if (param.mUnk10 > 0) {
         mFlags |= 0x40000;
     }
-    if (arg5 != 0 && GameTask::Order()->mReplayBuffer != 0) {
+    if (record != 0 && GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
         command.mType = ReplayBulletCommand::TYPE_FIRE;
         command.mParam = param;
@@ -133,11 +133,11 @@ void Bullet::PlayBulletEffect(const BulletParam& param) {
     atn::EffectManager::GetInstance()->SetUnkB8(0);
 }
 
-void Bullet::vfunc1(int arg0, int arg1) {
+void Bullet::vfunc1(int record, int arg1) {
     mFlags &= ~0x30000;
     mFlags |= 0x2000000;
     StopBulletEffect();
-    if (arg0 != 0 && GameTask::instance_->mReplayBuffer != 0) {
+    if (record != 0 && GameTask::instance_->mReplayBuffer != 0) {
         ReplayBulletCommand command;
         command.mType = ReplayBulletCommand::TYPE_END;
         command.mBullet = this;

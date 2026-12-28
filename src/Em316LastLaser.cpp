@@ -245,18 +245,18 @@ void Em316LastLaser::DamagedSub(AttackInfo& info) {
     }
 }
 
-inline void Em316LastLaser::Appear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em316LastLaser::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ClearCounter();
     mActionMode = 6;
     SetControlMode(3);
-    mUnk14D4 = a;
-    mUnk14E0 = a + b;
-    mPosition = a;
+    mUnk14D4 = position;
+    mUnk14E0 = position + offset;
+    mPosition = position;
     atn::EffectManager::instance_->PlayEfp(mUc066Efp, &mModel, 1.0f);
 }
 
-void Em316LastLaser::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
-    Appear(a, b);
+void Em316LastLaser::StartAppear(const atn::Vector3& position, const atn::Vector3& offset) {
+    Appear(position, offset);
 }
 
 void Em316LastLaser::vfunc57() {

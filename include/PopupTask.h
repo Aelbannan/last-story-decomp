@@ -80,7 +80,7 @@ public:
     void DeleteLayouts();  // 0x8054AF0C, name descriptive, deletes them
     // Adds a text of a type. flags select the layouts, combo is the number of hits, element 0 to 6 or -1.
     void AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                  int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element, int arg11);  // 0x8054D798, name descriptive
+                  int combo, bool arg6, CharaTask* attacker, CharaTask* target, int sizeType, int element, int arg11);  // 0x8054D798, name descriptive
     void AddText(Unk50& param);      // 0x8054E100, name descriptive, adds a text
     void ClearTexts();               // 0x8054E520, name descriptive, removes all texts
     Layout* TakeComboLayout(const CharaTask* target, int combo);  // 0x8054E52C, name descriptive, takes the layout of the combo from the texts of a target

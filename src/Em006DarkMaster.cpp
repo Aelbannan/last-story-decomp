@@ -105,7 +105,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
         return true;
     }
     if (info.mSkill != 0) {
-        if ((info.mSkill->mCondition.mFlags & 4u) == 4 ||
+        if (info.mSkill->mCondition.Check(4) ||
             (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(25) != 0)) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }

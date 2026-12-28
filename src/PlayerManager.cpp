@@ -69,7 +69,7 @@ void PlayerManager::VFunc05() {
     }
 }
 
-void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
+void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
     if (mHead == player) {
         return;
     }
@@ -81,7 +81,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGamePausePlayer(player);
     }
-    if (arg1 != 0) {
+    if (swapScriptId != 0) {
         int temp = mHead->GetScriptID();
         mHead->fn_8000DCFC(player->GetScriptID());
         player->fn_8000DCFC(temp);
@@ -110,13 +110,13 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
     }
     if (mHead->mCharaId == 1) {
         mHead->ResetStrategyAi(0, atn::constant::VEC3_ZERO, 0.0f);
-        if (arg1 == 0) {
+        if (swapScriptId == 0) {
             mHead->Deactivate();
         }
     }
     if (player->mCharaId == 1) {
         player->mScriptID = -1;
-        if (arg1 == 0) {
+        if (swapScriptId == 0) {
             player->Activate();
         }
     }

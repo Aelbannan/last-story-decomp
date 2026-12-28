@@ -66,10 +66,10 @@ public:
     virtual atn::Vector3 vfunc48() {                      // slot 48 0x802DDC3C
         return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x802D9D5C
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x802DA01C
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x802D9D5C
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x802DA01C
     virtual float GetMeteorCameraAddScale() const { return 1.0f; }  // slot 51 0x802DDC34
-    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x802DA0C8
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x802DA0C8
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x802DDC2C
     virtual void vfunc57();                               // slot 57 0x802DBE04
 
