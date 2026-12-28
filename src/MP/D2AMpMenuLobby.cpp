@@ -26,15 +26,6 @@
 
 namespace MP {
 
-// Numbers of texts, named by value. The game picks between them like between enumerators; two plain numbers that differ
-// by one compile to arithmetic (0x804BCA24, 0x804C0154).
-enum TextId {
-    TEXT_208 = 208,
-    TEXT_209 = 209,
-    TEXT_243 = 243,
-    TEXT_244 = 244
-};
-
 // Whether there is a player for every connected console.
 static inline bool AreAllPlayersKnown() {
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
@@ -174,15 +165,16 @@ void D2AMpMenuLobby::ShowRule() {
     }
 }
 
-// The button that changes the mode.
+// The button that changes the mode, with the name of the other mode.
 void D2AMpMenuLobby::ShowModeButton(int mode) {
     if (mode == D2AMpMenu::MODE_RAID) {
         mInfoStart->GetVars().SetVariableString("string0002(1)", L"");
         mInfoStart->GetVars().SetVariableString("string0001(1)", L"");
     } else {
         mInfoStart->GetVars().SetVariableString("string0002(1)", L"$B+");
-        mInfoStart->GetVars().SetVariableString("string0001(1)",
-                                                gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? TEXT_208 : TEXT_209));
+        mInfoStart->GetVars().SetVariableString(
+            "string0001(1)",
+            gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? ID_LOBBY_INFO_MESSAGE_07 : ID_LOBBY_INFO_MESSAGE_08));
     }
 }
 
@@ -247,7 +239,7 @@ void D2AMpMenuLobby::SetState(int state) {
             gD2ACommonDialog->HideLayouts();
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetTextLine(gMpText->GetText(241), 0);
+            gD2ACommonDialog->SetTextLine(gMpText->GetText(ID_CHECK_MESSAGE_12), 0);
             break;
         case STATE_CHANGE_MODE: {
             gD2ACommonDialog->Close();
@@ -256,8 +248,9 @@ void D2AMpMenuLobby::SetState(int state) {
             gD2ACommonDialog->ShowLayouts();
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* modeName = gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? TEXT_208 : TEXT_209);
-            atn::swprintf(text, gMpText->GetText(207), modeName);
+            const wchar_t* modeName =
+                gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? ID_LOBBY_INFO_MESSAGE_07 : ID_LOBBY_INFO_MESSAGE_08);
+            atn::swprintf(text, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_06), modeName);
             gD2ACommonDialog->SetTextLine(text, 0);
             break;
         }
@@ -291,7 +284,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", 200.0f, 4);
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", 200.0f, 4);
             mInfoStart->GetVars().SetVariableString("string0002(1)", L"$Ba");
-            mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(206));
+            mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(ID_LOBBY_INFO_MESSAGE_05));
             UpdateButtonColors();
             if (player != 0) {
                 player->mReady = 1;
@@ -304,8 +297,8 @@ void D2AMpMenuLobby::SetState(int state) {
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
-            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(258));
-            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(258));
+            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(ID_CONNECT_MESSAGE_09));
+            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(ID_CONNECT_MESSAGE_09));
             mConnectTime = 30;
             break;
         case STATE_CHOOSE_MAP: {
@@ -468,7 +461,7 @@ void D2AMpMenuLobby::Execute() {
                 SetState(STATE_CLOSE);
                 mNextState = STATE_END;
                 SetState(STATE_CLOSE);
-                gManager2->SendStatus(0);
+                gManager2->SendStatus(FRIEND_STATUS_NONE);
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(mPrevState);
             } else if (gManager2->GetLobbyTimer() < 90 && gNetManager->GetMemberNum() != 1) {
@@ -590,7 +583,7 @@ inline void D2AMpMenuLobby::ShowTeamNotice() {
     if (gD2ACommonDialog->IsClosed() || gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
         gD2ACommonDialog->ShowLayouts();
-        gD2ACommonDialog->SetText(gMpText->GetText(242));
+        gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_13));
         atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         mNoticeShown = 1;
     }
@@ -600,7 +593,7 @@ inline void D2AMpMenuLobby::ShowTeamNotice() {
 inline void D2AMpMenuLobby::FollowStart() {
     if (gManager2->GetMyPlayerInfo() == 0 || (!gManager2->GetMyPlayerInfo()->mReady && mTimer < 30)) {
         gManager2->LeaveSession(0);
-        gManager2->SetError(161, 9);
+        gManager2->SetError(ID_ERROR_MESSAGE_10001, 9);
     } else {
         PlaySystemSe(6);
         SetState(STATE_START_GAME);
@@ -811,10 +804,10 @@ void D2AMpMenuLobby::UpdateReady() {
     }
     if (gD2AMpMenu->GetMode() != D2AMpMenu::MODE_RAID) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
-            gManager2->SayMenuText(223);
+            gManager2->SayMenuText(ID_LOBBY_REQUEST_RULE_MESSAGE_01);
         }
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
-            gManager2->SayMenuText(224);
+            gManager2->SayMenuText(ID_LOBBY_REQUEST_RULE_MESSAGE_02);
         }
     }
     if (HasMemberStarted()) {
@@ -942,7 +935,7 @@ void D2AMpMenuLobby::FollowHostMode() {
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
             gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetText(gMpText->GetText(249));
+            gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_20));
             SetState(STATE_SELECT);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
@@ -952,7 +945,8 @@ void D2AMpMenuLobby::FollowHostMode() {
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
             gD2ACommonDialog->ShowLayouts();
-            int number = gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND ? TEXT_243 : TEXT_244;
+            int number = gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND ? ID_CHECK_MESSAGE_14
+                                                                                                 : ID_CHECK_MESSAGE_15;
             gD2ACommonDialog->SetText(gMpText->GetText(number));
             SetState(STATE_SELECT);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
@@ -1149,9 +1143,9 @@ void D2AMpMenuLobby::DrawSelect() {
     }
     if (gD2ACommonDialog->IsClosed()) {
         if (chara >= 0) {
-            gMenuCommonTask->SetHelp(gMpText->GetText(chara + 179), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(chara + ID_CHARA_INFO_MESSAGE_01), 0);
         } else {
-            gMenuCommonTask->SetHelp(gMpText->GetText(201), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(ID_CHARA_INFO_MESSAGE_23), 0);
         }
     }
 }
@@ -1177,26 +1171,26 @@ void D2AMpMenuLobby::DrawReady() {
             if (allReady == true) {
                 if (isHost) {
                     if (mWaitTime > 0) {
-                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
+                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_09), L"", L"");
                     } else {
-                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(203), L"", L"");
+                        gMenuCommonTask->SetHelpLines(0, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_02), L"", L"");
                         mInfoStart->Melt();
                     }
                 } else if (gManager2->IsStartLocked()) {
-                    gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
+                    gMenuCommonTask->SetHelpLines(0, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_09), L"", L"");
                 } else {
                     wchar_t text[256] = {0};
                     const atn::net::Manager::Player* host = gNetManager->GetPlayer(gNetManager->GetHostId());
                     if (host != 0) {
-                        atn::swprintf(text, gMpText->GetText(204), host->mName);
+                        atn::swprintf(text, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_03), host->mName);
                         gMenuCommonTask->SetHelpLines(0, text, L"", L"");
                     }
                 }
             } else {
-                gMenuCommonTask->SetHelpLines(0, gMpText->GetText(202), L"", L"");
+                gMenuCommonTask->SetHelpLines(0, gMpText->GetText(ID_LOBBY_INFO_MESSAGE_01), L"", L"");
             }
         } else {
-            gMenuCommonTask->SetHelp(gMpText->GetText(225), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(ID_LOBBY_REQUEST_RULE_MESSAGE_03), 0);
         }
         if (!isHost) {
             mHelpTime++;
@@ -1343,7 +1337,8 @@ void D2AMpMenuLobby::UpdateSlots() {
         }
 
         if (wcscmp(member->mName, L"") == 0) {
-            mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", gMpText->GetText(205));
+            mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)",
+                                                            gMpText->GetText(ID_LOBBY_INFO_MESSAGE_04));
             mSlots[i].mProfile->GetVars().SetVariableString("string0007(1)(1)", L"");
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)(1)", L"");
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)", L"");
@@ -1352,7 +1347,7 @@ void D2AMpMenuLobby::UpdateSlots() {
             mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", member->mName);
             const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(chara + db::CHARA_ID_MP_ELZA);
             if (chara == -1) {
-                atn::swprintf(text, gMpText->GetText(42));
+                atn::swprintf(text, gMpText->GetText(ID_STAGE_RANDOM));
             } else if (0 <= chara && chara < 26) {
                 atn::swprintf(text, table->mName);
             } else {

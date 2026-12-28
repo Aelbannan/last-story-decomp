@@ -45,7 +45,7 @@ public:
     void UpdateNames();        // 0x804B5B10, name descriptive: places the crowns and the names over the characters
     void SetTime(int time);    // 0x804B6204, name descriptive: shows the time in seconds, a negative one hides it
     void SetTeamScore(int score, int side);  // 0x804B671C, name descriptive: shows the points of a team
-    void ShowNotice(int no);   // 0x804B67E4, name descriptive: shows a notice, 0 to 6
+    void ShowNotice(int no);   // 0x804B67E4, name descriptive: shows a NOTICE_ of Manager2.h
     void SkipNotices();        // 0x804B691C, name descriptive: skips the notices to their end
     void End();                // 0x804B6944, name descriptive: hides everything
 

@@ -168,10 +168,18 @@ struct UserSetting {
     unsigned char mUnkC0[0x120];                     // +0xC0, never used
 };
 
-// Own user data and friends of the matchmaking service, sizeof 0xA08, constructor 0x8050E8CC. The first 0x9F0
+// Own user data and friends of the matchmaking service, sizeof 0xA08, constructor 0x8050E8CC. The first SAVE_SIZE
 // bytes are written to the file. The names are descriptive.
 struct UserData {
     enum { FRIEND_NUM = 32 };
+    enum { SAVE_SIZE = 0x9F0 };  // what is written to the file, all before mKey; name descriptive
+    // Results of GetFriendState. Names descriptive, after the DWC_STATUS_ values that they stand for.
+    enum {
+        FRIEND_STATE_OFFLINE = 0,
+        FRIEND_STATE_ONLINE = 1,
+        FRIEND_STATE_PLAYING = 2,  // plays or searches
+        FRIEND_STATE_SERVER = 3    // has a room open
+    };
 
     struct Key {
         u64 mKey;
@@ -202,7 +210,7 @@ struct UserData {
     void SetFriendName(int no, const wchar_t* name);  // 0x8050F738, name descriptive
     int GetFriendProfileId(int no) const;           // 0x8050F758, name descriptive: profile of a friend on the server
     u64 GetFriendKey(int no) const;                 // 0x8050F768, name descriptive
-    // 0x8050F7DC, name descriptive: state of a friend: 0 offline, 1 online, 2 plays or searches, 3 has a room open
+    // 0x8050F7DC, name descriptive: state of a friend, FRIEND_STATE_ or -1
     int GetFriendState(int no) const;
     // 0x8050F85C, name descriptive: see net::UserData::GetFriendStatusName
     const wchar_t* GetFriendStatus(int no, char* status, int* state) const;

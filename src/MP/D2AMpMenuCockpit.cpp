@@ -15,7 +15,9 @@
 
 namespace MP {
 
-static const int sNoticeTexts[7] = {292, 293, 294, 295, 296, 297, 298};
+static const int sNoticeTexts[7] = {ID_INFO_BOSS_APPEAR,         ID_INFO_BOSS_DISAPPEAR, ID_INFO_BOSS_TRANSFORM,
+                                    ID_INFO_BOSS_ELEMENT_CHANGE, ID_INFO_BOSS_WEAK,      ID_INFO_BOSS_WARNING,
+                                    ID_INFO_PVP_POINTUP};
 
 D2AMpMenuCockpit* D2AMpMenuCockpit::CreateInstance(atn::Task* parent) {
     if (gD2AMpMenuCockpit == 0) {
@@ -236,9 +238,11 @@ void D2AMpMenuCockpit::UpdateNames() {
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.x, 0);
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.y, 1);
                     mName[i]->GetVars().SetVariableString(
-                        "name", gManager2->IsComPlayer(player) ? gMpText->GetText(304) : member->mName);
+                        "name",
+                        gManager2->IsComPlayer(player) ? gMpText->GetText(ID_RESULT_MESSAGE_06) : member->mName);
                     mName[i]->GetVars().SetVariableString(
-                        "nameSub", gManager2->IsComPlayer(player) ? gMpText->GetText(304) : member->mName);
+                        "nameSub",
+                        gManager2->IsComPlayer(player) ? gMpText->GetText(ID_RESULT_MESSAGE_06) : member->mName);
                     if (team == TEAM_RED) {
                         mName[i]->SetVColorRGB("nameColor", 255.0f, 120.0f, 120.0f);
                     } else {

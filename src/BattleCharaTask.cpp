@@ -529,7 +529,8 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                         }
                                     }
                                     EndHide();
-                                    StartSkill(db::SKILL_ID_SLASH, 0, point.mChara, &point.mPosition, kind, 0);
+                                    StartSkill(db::SKILL_ID_SLASH, 0, point.mChara, &point.mPosition, kind,
+                                               ATTACK_BONUS_NONE);
                                     done = true;
                                 }
                             }
@@ -651,7 +652,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         }
                         if (found && push != 0) {
                             if (gimmick->GetKind() == GimmickCommon::KIND_BRAZIER) {
-                                StartSkill(db::SKILL_ID_MELEE, 0, 0, &gimmick->GetPosition(), 0, 0);
+                                StartSkill(db::SKILL_ID_MELEE, 0, 0, &gimmick->GetPosition(), 0, ATTACK_BONUS_NONE);
                             } else {
                                 gimmick->Operate(this);
                             }
@@ -923,7 +924,7 @@ void BattleCharaTask::ExecActionMode() {
                 }
                 if (mHasNextAttack && mModel.GetMotionFrame(0) >= frame &&
                     (button != 0 || Config::instance_->GetKeyInput().On(CharaPadData::ACTION_GUARD) == 0)) {
-                    StartSkill(db::SKILL_ID_MELEE, 0, point.mChara, &mNextAttackPosition, 0, 0);
+                    StartSkill(db::SKILL_ID_MELEE, 0, point.mChara, &mNextAttackPosition, 0, ATTACK_BONUS_NONE);
                 }
             } else {
                 mUnk13B4 = 0.0f;
@@ -1032,9 +1033,10 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
                 if (mModel.GetMotionFrame(0) > 9.0f && mModel.GetMotionFrame(0) < 12.0f) {
                     static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     if (IsMainChara()) {
-                        StartSkill(GetSkillIdFromGrowthId(db::SKILL_GROWTH_GUARD_COUNTER), 0, 0, 0, 0, 0);
+                        StartSkill(GetSkillIdFromGrowthId(db::SKILL_GROWTH_GUARD_COUNTER), 0, 0, 0, 0,
+                                   ATTACK_BONUS_NONE);
                     } else {
-                        StartSkill(db::SKILL_ID_GUARD_COUNTER, 0, 0, 0, 0, 0);
+                        StartSkill(db::SKILL_ID_GUARD_COUNTER, 0, 0, 0, 0, ATTACK_BONUS_NONE);
                     }
                 }
             }
@@ -1241,9 +1243,9 @@ int BattleCharaTask::CheckAttackButton(int checkOnly, int helpAction, int helpHa
                                                                config->GetPlayerConfig().mBtnAtkCorrectRadius,
                                                            config->GetPlayerConfig().mBtnAtkCorrectTheta);
                 if (target != 0) {
-                    StartSkill(db::SKILL_ID_MELEE, 1, target, &target->GetPosition(), 0, 0);
+                    StartSkill(db::SKILL_ID_MELEE, 1, target, &target->GetPosition(), 0, ATTACK_BONUS_NONE);
                 } else {
-                    StartSkill(db::SKILL_ID_MELEE, 1, 0, 0, 0, 0);
+                    StartSkill(db::SKILL_ID_MELEE, 1, 0, 0, 0, ATTACK_BONUS_NONE);
                 }
             }
             return 1;
@@ -1631,7 +1633,7 @@ void BattleCharaTask::SetDead() {
 
 // 0x800E8688
 void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position,
-                                 int jumpKind, int kind) {
+                                 int jumpKind, int bonus) {
     if (mCrouch) {
         return;
     }
@@ -1686,7 +1688,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
             }
         }
     }
-    if (kind == 1) {
+    if (bonus == ATTACK_BONUS_STRONG) {
         mIsStrongAttack = 1;
     } else {
         mIsStrongAttack = 0;
@@ -1776,11 +1778,11 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         StartAttackNext(skill, goal, radius);
     } else {
         mRestHitNum = skillId == db::SKILL_ID_MELEE ? config->GetPlayerConfig().mAttackHitNum : -1;
-        if (kind == 2) {
+        if (bonus == ATTACK_BONUS_MULTI) {
             StartMultiAttack(skill, goal, radius);
-        } else if (kind == 4) {
+        } else if (bonus == ATTACK_BONUS_SIDE_WALL) {
             StartSideWallAttack(skill, goal, radius);
-        } else if (target != 0 && kind == 5) {
+        } else if (target != 0 && bonus == ATTACK_BONUS_SWAP) {
             StartSwapAttack(skill, target);
         } else {
             StartAttackTo(skill, goal, jumpKind, radius, jump, byButton, 0);
@@ -2335,7 +2337,8 @@ void BattleCharaTask::AttackAITarget(int skillId) {
         StartAttackTo(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);
     } else if (mAIData.mTarget != 0) {
         position = mAIData.mTarget->GetPosition();
-        if (GetAttackBonus(0, this, mAIData.mTarget) == 2 && mModel.GetMotion(MOTION_ID::CH_ATS07) != 0) {
+        if (GetAttackBonus(0, this, mAIData.mTarget) == ATTACK_BONUS_MULTI &&
+            mModel.GetMotion(MOTION_ID::CH_ATS07) != 0) {
             StartMultiAttack(db::GetSkill(skillId), position, mAIData.mTarget->mColliSphere.mRadius);
         } else {
             StartAttackTo(db::GetSkill(skillId), position, 0, mAIData.mTarget->mColliSphere.mRadius, 0, 0, 0);

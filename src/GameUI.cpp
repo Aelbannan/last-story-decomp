@@ -4471,7 +4471,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     if (chara->IsChanting()) {
         const db::Skill* skill = chara->GetSkill();
         if (skill != 0) {
-            int isPowerful = (skill->mFlags >> 5) & 1;
+            int isPowerful = (skill->mFlags & db::Skill::FLAG_POWERFUL) != 0;
             atn::Vector3 center = chara->GetChantCountPos();
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
             if (chara->IsPlayer()) {

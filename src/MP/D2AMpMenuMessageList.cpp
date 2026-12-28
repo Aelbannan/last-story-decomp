@@ -110,10 +110,10 @@ void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
     }
     mBase->GetVars().SetVariableString("string0017(1)", enable ? L"$Br" : L"");
     mBase->GetVars().SetVariableString("string0030(1)", enable ? L"$Bl" : L"");
-    mBase->GetVars().SetVariableString("string0031(1)", enable ? gMpText->GetText(310) : L"");
-    mBase->GetVars().SetVariableString("string0032(1)", enable ? gMpText->GetText(311) : L"");
-    mBase->GetVars().SetVariableString("string0033(1)", enable ? gMpText->GetText(312) : L"");
-    mBase->GetVars().SetVariableString("string0034(1)", enable ? gMpText->GetText(312) : L"");
+    mBase->GetVars().SetVariableString("string0031(1)", enable ? gMpText->GetText(ID_MESSAGELIST_01) : L"");
+    mBase->GetVars().SetVariableString("string0032(1)", enable ? gMpText->GetText(ID_MESSAGELIST_02) : L"");
+    mBase->GetVars().SetVariableString("string0033(1)", enable ? gMpText->GetText(ID_MESSAGELIST_03) : L"");
+    mBase->GetVars().SetVariableString("string0034(1)", enable ? gMpText->GetText(ID_MESSAGELIST_03) : L"");
 }
 
 // The lobby must not use the same input.

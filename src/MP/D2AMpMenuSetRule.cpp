@@ -263,11 +263,13 @@ void D2AMpMenuSetRule::SetRuleTexts(int item, int before, int after, int directi
         atn::swprintf(beforeText, L"%d", before);
         atn::swprintf(afterText, L"%d", after);
     } else if (item == 1) {
-        atn::swprintf(beforeText, before == 0 ? gMpText->GetText(217) : gMpText->GetText(216));
-        atn::swprintf(afterText, after == 0 ? gMpText->GetText(217) : gMpText->GetText(216));
+        atn::swprintf(beforeText, before == 0 ? gMpText->GetText(ID_RULE_INFO_MESSAGE_07)
+                                              : gMpText->GetText(ID_RULE_INFO_MESSAGE_06));
+        atn::swprintf(afterText, after == 0 ? gMpText->GetText(ID_RULE_INFO_MESSAGE_07)
+                                            : gMpText->GetText(ID_RULE_INFO_MESSAGE_06));
     } else if (mMode != GAME_MODE_RAID) {
-        atn::swprintf(beforeText, gMpText->GetText(218), sTimeLimits[before]);
-        atn::swprintf(afterText, gMpText->GetText(218), sTimeLimits[after]);
+        atn::swprintf(beforeText, gMpText->GetText(ID_RULE_INFO_MESSAGE_08), sTimeLimits[before]);
+        atn::swprintf(afterText, gMpText->GetText(ID_RULE_INFO_MESSAGE_08), sTimeLimits[after]);
     }
 
     atn::D2A_Task::Play(mRuleList[item], direction, 0);
@@ -300,9 +302,9 @@ void D2AMpMenuSetRule::Draw() {
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
         }
         if (mMode == GAME_MODE_RAID) {
-            gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 214), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + ID_RULE_INFO_MESSAGE_04), 0);
         } else {
-            gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 211), 0);
+            gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + ID_RULE_INFO_MESSAGE_01), 0);
         }
         break;
     case STATE_CLOSE:
@@ -318,15 +320,15 @@ void D2AMpMenuSetRule::ReadRule() {
     atn::D2ARect rect;
 
     mMode = gManager2->GetMode();
-    mRuleList[0]->GetVars().SetVariableString("name(1)", gMpText->GetText(219));
+    mRuleList[0]->GetVars().SetVariableString("name(1)", gMpText->GetText(ID_RULE_INFO_MESSAGE_09));
     mValues[0] = gManager2->mRule.mComPlayerMax;
     if (mMode == GAME_MODE_RAID) {
-        mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(220));
+        mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(ID_RULE_INFO_MESSAGE_10));
         mValues[1] = gManager2->mRule.mUseHealer != 0;
     } else {
-        mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(221));
+        mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(ID_RULE_INFO_MESSAGE_11));
         mValues[1] = mMode != GAME_MODE_PLAYER;
-        mRuleList[2]->GetVars().SetVariableString("name(1)", gMpText->GetText(222));
+        mRuleList[2]->GetVars().SetVariableString("name(1)", gMpText->GetText(ID_RULE_INFO_MESSAGE_12));
         mValues[2] = 1;
         int minutes = gManager2->mRule.mTimeLimit / 60;
         for (int i = 0; i < 4; i++) {

@@ -688,7 +688,7 @@ void Em305Vampire::StartWeaken() {
     StopModelEfp(0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
-    ShowMpNotice(4, 0);
+    ShowMpNotice(MP::NOTICE_BOSS_WEAK, 0);
 }
 
 void Em305Vampire::StartRolling() {
@@ -704,7 +704,7 @@ void Em305Vampire::StartRolling() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 0, 0, 0.1f, 1);
     PlayModelEfp();
-    ShowMpNotice(5, 1);
+    ShowMpNotice(MP::NOTICE_BOSS_WARNING, 1);
 }
 
 void Em305Vampire::StartStun() {

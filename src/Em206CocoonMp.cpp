@@ -169,7 +169,7 @@ inline void Em206CocoonMp::StartRage() {
     mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
     if (gManager2 != 0) {
-        gManager2->ShowNotice(5);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_WARNING);
     }
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
@@ -186,7 +186,7 @@ inline void Em206CocoonMp::StartRoll() {
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
     if (gManager2 != 0) {
-        gManager2->ShowNotice(2);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
     }
 }
 
@@ -236,7 +236,7 @@ inline void Em206CocoonMp::StartRollEnd() {
     mModel.SetMotion(0, MOTION_ID::CH_ATD00, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (gManager2 != 0) {
-        gManager2->ShowNotice(2);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
     }
 }
 
@@ -1136,10 +1136,10 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
     if (gManager2 != 0) {
         if ((cocoonState->mActionMode == ACTION_MODE_ROLL && mActionMode != ACTION_MODE_ROLL) ||
             (cocoonState->mActionMode == ACTION_MODE_ROLL_END && mActionMode != ACTION_MODE_ROLL_END)) {
-            gManager2->ShowNotice(2);
+            gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
         }
         if (cocoonState->mIsRaging != 0 && mIsRaging == 0) {
-            gManager2->ShowNotice(5);
+            gManager2->ShowNotice(MP::NOTICE_BOSS_WARNING);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
                 GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);

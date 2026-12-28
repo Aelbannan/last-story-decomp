@@ -92,9 +92,10 @@ public:
     void CheckAutoTensionSkill();  // 0x800E7BB0, name descriptive
     void CheckAttractHateButton();  // 0x800E7F04, name descriptive
     void ShootCrossbow();  // 0x800E8FB8, name descriptive
-    // Starts a skill on a target or at a position.
+    // Starts a skill on a target or at a position, bonus is an ATTACK_BONUS_.
     // 0x800E8688, name descriptive
-    void StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind);
+    void StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind,
+                    int bonus);
     void ChantSelectedSkill();  // 0x800E9110, name descriptive
     // 0x800E932C, name descriptive: where a shot starts and its direction
     void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);

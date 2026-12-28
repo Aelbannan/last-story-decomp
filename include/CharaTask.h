@@ -269,7 +269,8 @@ public:
     virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation) {  // slot 39 0x8017CB6C
         return false;
     }
-    virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const { return -1; }  // slot 40 0x80041A20
+    // slot 40 0x80041A20: an ATTACK_BONUS_ in place of the usual one, or -1
+    virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const { return -1; }
     // slot 41 0x800EF324, name in LastWorld_tools.rso
     virtual atn::Vector3 GetPopupDefaultPos() { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }
     virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C

@@ -60,6 +60,28 @@ enum GameMode {
     GAME_MODE_RAID = 2     // together against enemies
 };
 
+// Status that a player sends to his friends (Manager2::SendStatus). The list of the rooms shows the texts
+// ID_FRIEND_LIST_MESSAGE_01 to _05 for the first five and _09 for the last one; the names follow them.
+enum {
+    FRIEND_STATUS_NONE = 0,        // "not connected": not in the friend rooms
+    FRIEND_STATUS_RECRUITING = 1,  // the host of a room that others can join
+    FRIEND_STATUS_JOINED = 2,      // a guest in a room
+    FRIEND_STATUS_PLAYING = 3,     // the match has begun
+    FRIEND_STATUS_STANDBY = 4,     // looks at the list of the rooms
+    FRIEND_STATUS_CLOSED = 5       // the host of a room that takes nobody more
+};
+
+// Texts of Manager2::ShowNotice. Names from those of the texts, ID_INFO_BOSS_APPEAR to ID_INFO_PVP_POINTUP.
+enum {
+    NOTICE_BOSS_APPEAR = 0,
+    NOTICE_BOSS_DISAPPEAR = 1,
+    NOTICE_BOSS_TRANSFORM = 2,
+    NOTICE_BOSS_ELEMENT_CHANGE = 3,
+    NOTICE_BOSS_WEAK = 4,
+    NOTICE_BOSS_WARNING = 5,
+    NOTICE_PVP_POINTUP = 6
+};
+
 enum {
     PLAYER_MAX = 8,
     PLAYER_ID_NONE = 0xFF,
@@ -446,7 +468,7 @@ public:
     void StopVoices();  // 0x804DA39C, name descriptive
     void PlayCheerSound();  // 0x804DA3F8, name descriptive: starts mCheerSound
     void SkipNotices();  // 0x804DA47C, name descriptive
-    void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
+    void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a NOTICE_ in the cockpit
     // 0x804DA4A4, name descriptive: AI target table of the own computer players
     void SetComPlayerAiTargets(int enableAiTarget);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
@@ -459,11 +481,11 @@ public:
     int LeaveSession(int kind);
     int SplitFields(char* text, char** fields);  // 0x804DBE28, name descriptive
     int GetFriendFields(int no, char* text, char** fields, int* state);  // 0x804DBECC, name descriptive
-    int GetFriendStatus(int no);  // 0x804DC118, name descriptive: status of a friend from his status text
-    int SendRoomStatus();  // 0x804DC35C, name descriptive: sends status 1 as the server, else 2
+    int GetFriendStatus(int no);  // 0x804DC118, name descriptive: FRIEND_STATUS_ of a friend, or -1
+    int SendRoomStatus();  // 0x804DC35C, name descriptive: RECRUITING as the server, else JOINED
     int UpdateServerStatus(int status);  // 0x804DC378, name descriptive: sends the status again if the own text differs
-    int SendStatus(int status);  // 0x804DC454, name descriptive
-    bool SendFirstStatus();  // 0x804DC688, name descriptive: sends status 0 once after the connection
+    int SendStatus(int status);  // 0x804DC454, name descriptive: FRIEND_STATUS_
+    bool SendFirstStatus();  // 0x804DC688, name descriptive: sends FRIEND_STATUS_NONE once after the connection
     int GetFriendPlayerNum(int no);  // 0x804DC7C4, name descriptive
     int GetFriendPlayerMax(int no);  // 0x804DC810, name descriptive
     void UpdateFriendNames();  // 0x804DC85C, name descriptive: refreshes the names of the friends
@@ -555,7 +577,7 @@ public:
     void SendPlayerState(bool now, PlayerInfo* player);  // 0x804FAA80, name descriptive
     bool SendTeam(int team, PlayerInfo* player, int* sequence, bool now);  // 0x804FAB44, name descriptive
     void ShowErrorMessage(int message);  // 0x804FAD4C, name descriptive
-    const wchar_t* GetErrorReason(int* code, int type);  // 0x804FAF4C, name descriptive
+    const wchar_t* GetErrorReason(int* code, int value);  // 0x804FAF4C, name descriptive
     void DrawDebugInfo();  // 0x804F8468, name descriptive
     void PrepareMenu();  // 0x804FB678, name descriptive: picture and music of the menus
     bool IsCheating(PlayerTask* player) const;  // 0x804FB96C, name descriptive

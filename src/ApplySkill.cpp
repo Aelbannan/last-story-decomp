@@ -657,6 +657,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                 num++;
             }
         }
+        // num would be 0 for a skill without conditions; no skill or item of the data files has the flag.
         condition = conditions[rand() % num];
     }
     if (target->mOwner != 0 && !target->IsInvincible()) {
@@ -806,7 +807,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
 
 // 0x800413EC
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
-    int result = 0;
+    int result = ATTACK_BONUS_NONE;
     unsigned int type = attacker->GetParam()->mJobType;
     float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.CalcLevel(0));
     float rate = MIN(0.5f, MAX(0.0f, levelRate));
@@ -849,28 +850,28 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         case 0:
             if (type <= 1) {
                 if (isWallBehindTarget) {
-                    result = 4;
+                    result = ATTACK_BONUS_SIDE_WALL;
                 } else if (attacker->IsInFront(target)) {
                     if (target->CanSwap(attacker) && rand() % 3 == 0 && gManager2 == 0) {
-                        result = 5;
+                        result = ATTACK_BONUS_SWAP;
                     } else {
-                        result = 2;
+                        result = ATTACK_BONUS_MULTI;
                     }
                 } else {
-                    result = 1;
+                    result = ATTACK_BONUS_STRONG;
                 }
             } else {
-                result = 1;
+                result = ATTACK_BONUS_STRONG;
             }
             break;
         case 1:
             if (type <= 2) {
-                result = 3;
+                result = ATTACK_BONUS_GUARD_COUNTER;
             }
             break;
         case 2:
         case 3:
-            result = 1;
+            result = ATTACK_BONUS_STRONG;
             break;
         }
     }
@@ -883,7 +884,7 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
     if (bonus >= 0) {
         return bonus;
     }
-    int result = 0;
+    int result = ATTACK_BONUS_NONE;
     float rate = 0.0f;
     unsigned int type = attacker->GetParam()->mJobType;
     if (kind == 0) {
@@ -916,12 +917,12 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
         switch (kind) {
         case 0:
             if (type <= 1) {
-                result = 2;
+                result = ATTACK_BONUS_MULTI;
             }
             break;
         case 1:
             if (type <= 2) {
-                result = 3;
+                result = ATTACK_BONUS_GUARD_COUNTER;
             }
             break;
         }
@@ -932,7 +933,7 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
 // 0x80041A28
 int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     if (target == 0) {
-        return 0;
+        return ATTACK_BONUS_NONE;
     }
     if (attacker->IsPlayer()) {
         return GetPlayerAttackBonus(kind, attacker, target);

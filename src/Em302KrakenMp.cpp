@@ -821,7 +821,7 @@ void Em302KrakenMp::StartAppearAction(int type) {
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu022Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     if (gManager2 != 0) {
-        gManager2->ShowNotice(0);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_APPEAR);
     }
 }
 
@@ -839,7 +839,7 @@ void Em302KrakenMp::StartDisappear() {
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     if (mBattleTimer >= 150 && gManager2 != 0) {
-        gManager2->ShowNotice(1);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
     }
 }
 
@@ -942,11 +942,11 @@ void Em302KrakenMp::SetSyncState(const SyncState* state) {
         return;
     }
     if (kraken->mActionMode == ACTION_MODE_APPEAR && mActionMode != ACTION_MODE_APPEAR && gManager2 != 0) {
-        gManager2->ShowNotice(0);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_APPEAR);
     }
     if (kraken->mActionMode == ACTION_MODE_DISAPPEAR && mActionMode != ACTION_MODE_DISAPPEAR && mBattleTimer >= 150 &&
         gManager2 != 0) {
-        gManager2->ShowNotice(1);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
     }
     mActionMode = kraken->mActionMode;
     mAction.mState = kraken->mActionState;

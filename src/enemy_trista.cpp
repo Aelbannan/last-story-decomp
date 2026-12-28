@@ -398,8 +398,8 @@ void EnemyTrista::StartNormalAttack() {
     float distance = difference.GetLength();
     if (distance < 25.0f) {
         mGuard = 0;
-        int side = GetAttackBonus(0, this, mAIData.mTarget);
-        if (side == 2) {
+        int bonus = GetAttackBonus(0, this, mAIData.mTarget);
+        if (bonus == ATTACK_BONUS_MULTI) {
             StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
         } else {
             StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
@@ -445,7 +445,7 @@ void EnemyTrista::UpdateNormalAttack() {
             } else {
                 atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
                 if (difference.GetLength() < 25.0f) {
-                    if (GetAttackBonus(0, this, mAIData.mTarget) == 2) {
+                    if (GetAttackBonus(0, this, mAIData.mTarget) == ATTACK_BONUS_MULTI) {
                         StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
                     } else {
                         StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
@@ -529,7 +529,7 @@ bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
 }
 
 int EnemyTrista::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
-    int result = 0;
+    int result = ATTACK_BONUS_NONE;
     switch (kind) {
         case 0: {
             float rate = 0.5f;
@@ -537,14 +537,14 @@ int EnemyTrista::GetOverrideAttackBonus(int kind, const CharaTask* target) const
                 rate = 1.0f;
             }
             if (RANDOM_RATE() < rate) {
-                result = 2;
+                result = ATTACK_BONUS_MULTI;
             }
             break;
         }
         case 1: {
             float rate = 0.0f;
             if (RANDOM_RATE() < rate) {
-                result = 3;
+                result = ATTACK_BONUS_GUARD_COUNTER;
             }
             break;
         }

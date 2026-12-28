@@ -271,16 +271,16 @@ void EnemyJill::Draw() {
 }
 
 int EnemyJill::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
-    int result = 0;
+    int result = ATTACK_BONUS_NONE;
     switch (kind) {
         case 0:
             if (RANDOM_RATE() < mAttackBonusRate) {
-                result = 2;
+                result = ATTACK_BONUS_MULTI;
             }
             break;
         case 1:
             if (RANDOM_RATE() < mGuardBonusRate) {
-                result = 3;
+                result = ATTACK_BONUS_GUARD_COUNTER;
             }
             break;
     }
@@ -637,14 +637,14 @@ inline void EnemyJill::SetGuardDown() {
 
 inline void EnemyJill::StartNormalAttack() {
     TurnToTarget(1.0f);
-    int kind = GetAttackBonus(0, this, mAIData.mTarget);
+    int bonus = GetAttackBonus(0, this, mAIData.mTarget);
     if (mSwapAttackNext && mAIData.mTarget->CanSwap(this)) {
-        kind = 5;
+        bonus = ATTACK_BONUS_SWAP;
     }
     mSwapAttackNext = 0;
-    if (kind == 2) {
+    if (bonus == ATTACK_BONUS_MULTI) {
         StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
-    } else if (kind == 5) {
+    } else if (bonus == ATTACK_BONUS_SWAP) {
         StartSwapAttack(mNormalAttack, mAIData.mTarget);
     } else {
         StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);

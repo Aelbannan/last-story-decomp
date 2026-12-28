@@ -150,7 +150,7 @@ void D2AMpMenuResult::SetState(int state) {
             if (gManager2->GetMode() != GAME_MODE_RAID) {
                 atn::D2A_Task::Play(mRankBase, 1.0f, 0);
                 SetRanking();
-                mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(299));
+                mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(ID_RESULT_MESSAGE_01));
             } else {
                 atn::D2A_Task::Play(mRaidBase, 1.0f, 0);
             }
@@ -167,7 +167,7 @@ void D2AMpMenuResult::SetState(int state) {
             SetItemRanking();
             atn::D2A_Task::Play(mItemBase, 1.0f, 0);
             atn::D2A_Task::Play(mItemMark, 1.0f, 0);
-            mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(300));
+            mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(ID_RESULT_MESSAGE_02));
             if (gManager2->GetResult()->mItemId > 0) {
                 atn::SE::Play("SE_UI001_011", 1.0f, 0, -1);
                 gManager2->PlayCheerSound();
@@ -183,16 +183,16 @@ void D2AMpMenuResult::SetState(int state) {
             break;
         case STATE_CONNECT:
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
-            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(253));
-            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(253));
+            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(ID_CONNECT_MESSAGE_04));
+            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(ID_CONNECT_MESSAGE_04));
             PlaySystemSe(10);
             break;
         case STATE_CONNECT_END:
             atn::D2A_Task::Play(mConnect, 0.0f, 0);
             atn::D2A_Task::Play(mHelp, 1.0f, 0);
             mConnect->SetTimer(30.0f);
-            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(254));
-            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(254));
+            mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(ID_CONNECT_MESSAGE_05));
+            mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(ID_CONNECT_MESSAGE_05));
             PlaySystemSe(12);
             break;
         case STATE_FADE:
@@ -375,15 +375,15 @@ void D2AMpMenuResult::Draw() {
         PlayerInfo* player = gManager2->GetMyPlayerInfo();
         const wchar_t* result;
         if (mResult == MatchResult::OUTCOME_WIN) {
-            result = gMpText->GetText(306);
+            result = gMpText->GetText(ID_RESULT_MESSAGE_08);
         } else if (mResult == MatchResult::OUTCOME_LOSE) {
-            result = gMpText->GetText(307);
+            result = gMpText->GetText(ID_RESULT_MESSAGE_09);
         } else {
-            result = gMpText->GetText(308);
+            result = gMpText->GetText(ID_RESULT_MESSAGE_10);
         }
-        int team = 302;
+        int team = ID_RESULT_MESSAGE_04;
         if (player->mTeam == TEAM_BLUE) {
-            team = 301;
+            team = ID_RESULT_MESSAGE_03;
         }
         wchar_t text[256];
         atn::swprintf(text, L"%s %s\0", gMpText->GetText(team), result);
@@ -501,7 +501,8 @@ void D2AMpMenuResult::SetOwnResult() {
                 }
                 mShown[count] = 1;
                 mPlayers[count]->GetVars().SetVariableString(
-                    "string0027(2)", !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(304));
+                    "string0027(2)",
+                    !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(ID_RESULT_MESSAGE_06));
                 mPlayers[count]->GetVars().SetVariableString(
                     "string0001(1)(1)",
                     !gManager2->IsComPlayer(player) ? gManager2->GetRankName(exp - gain) : L"");
@@ -540,7 +541,7 @@ void D2AMpMenuResult::SetNewTitle(int exp, int, int) {
     gD2AMpMenuRankMark->SetMarkRank(exp, 0);
     atn::swprintf(text, gGameTextList->GetText(ID_MENU_RESULT), Manager2::Instance()->GetRankName(exp));
     mRankUp->GetVars().SetVariableString("check_msg", text);
-    mRankUp->GetVars().SetVariableString("string0002(1)", gMpText->GetText(303));
+    mRankUp->GetVars().SetVariableString("string0002(1)", gMpText->GetText(ID_RESULT_MESSAGE_05));
 }
 
 void D2AMpMenuResult::SetRanking() {
@@ -581,7 +582,8 @@ void D2AMpMenuResult::SetRanking() {
                     mRankList[i]->SetVInt("string0006(1)", place + 1, 0);
                 }
                 mRankList[i]->GetVars().SetVariableString(
-                    "string0028(1)(1)", !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(304));
+                    "string0028(1)(1)",
+                    !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(ID_RESULT_MESSAGE_06));
                 mRankList[i]->GetVars().SetVariableString(
                     "string0029(1)",
                     !gManager2->IsComPlayer(player) ? gManager2->GetRankName(exp - gain) : L"");
@@ -627,7 +629,7 @@ void D2AMpMenuResult::SetItemRanking() {
     }
     rect = mItemBase->GetRect("item_null");
     mItemMark->SetVRect("pos0026(1)", rect);
-    mItemMark->GetVars().SetVariableString("string0013(1)", gMpText->GetText(309));
+    mItemMark->GetVars().SetVariableString("string0013(1)", gMpText->GetText(ID_RESULT_ITEM_NOTHING));
     for (int i = 0; i < (int)players.size(); i++) {
         if (players[i].mValid == 1) {
             const PlayerInfo* player = &players[i];
@@ -644,7 +646,8 @@ void D2AMpMenuResult::SetItemRanking() {
                     mItemList[i]->SetVInt("string0006(1)", place + 1, 0);
                 }
                 mItemList[i]->GetVars().SetVariableString(
-                    "string0028(1)(1)", !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(304));
+                    "string0028(1)(1)",
+                    !gManager2->IsComPlayer(player) ? console.mName : gMpText->GetText(ID_RESULT_MESSAGE_06));
                 mItemList[i]->SetVString("string0029(1)", "");
                 if (!gManager2->IsComPlayer(player) && itemId > 0) {
                     const db::Item* item = db::GetItem(itemId);

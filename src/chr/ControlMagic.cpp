@@ -125,6 +125,7 @@ int ControlChant::Execute() {
         const db::Skill* fullSkill = mSkill;
         mOwner->SetSkill(mChantFrame >= mChantTime ? fullSkill : baseSkill);
         if (gManager2 != 0) {
+            // Up to 9 for a chant that is cut off, but 1 for the full one. Not certain whether that is wanted.
             mExplodeScale = mChantFrame >= mChantTime ? 1.0f : 9.0f * (mChantFrame / mChantTime);
         }
         skill = mOwner->GetSkill();

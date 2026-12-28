@@ -144,9 +144,9 @@ void D2AMpMenuFriendRoom::SetState(int state) {
 
 // Inlined in MP::D2AMpMenuFriendRoom::SetState, the name is descriptive.
 void D2AMpMenuFriendRoom::StartConnect() {
-    int text = 257;
+    int text = ID_CONNECT_MESSAGE_08;
     if (gNetManager->IsGameServer() == true) {
-        text = 256;
+        text = ID_CONNECT_MESSAGE_07;
     }
     atn::D2A_Task::Play(mConnect, 1.0f, 1);
     mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(text));
@@ -311,7 +311,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
     } else if (input == 2) {
         mCanceled = 1;
         SetState(STATE_CLOSE);
-        gManager2->SendStatus(0);
+        gManager2->SendStatus(FRIEND_STATUS_NONE);
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
@@ -419,19 +419,19 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
                 user->GetFriendKey(mFriends[index]);
                 mList[i]->GetVars().SetVariableString("string0028(1)", user->GetFriendName(mFriends[index]));
                 int textNo;
-                if (status == 1) {
+                if (status == FRIEND_STATUS_RECRUITING) {
                     int num = gManager2->GetFriendPlayerNum(mFriends[index]);
                     int max = gManager2->GetFriendPlayerMax(mFriends[index]);
                     if (num >= max) {
-                        textNo = 291;
+                        textNo = ID_FRIEND_LIST_MESSAGE_09;
                     } else {
                         frame = 12.0f;
-                        textNo = 284;
+                        textNo = ID_FRIEND_LIST_MESSAGE_02;
                     }
-                } else if (status == 5) {
-                    textNo = 291;
+                } else if (status == FRIEND_STATUS_CLOSED) {
+                    textNo = ID_FRIEND_LIST_MESSAGE_09;
                 } else {
-                    textNo = status + 283;
+                    textNo = status + ID_FRIEND_LIST_MESSAGE_01;
                 }
                 mList[i]->GetVars().SetVariableString("string0006(1)", gMpText->GetText(textNo));
             } else {
@@ -440,7 +440,7 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
             }
             mList[i]->SetTimerStep(0.0f);
             mList[i]->SetTimer(frame);
-            if (status == 1) {
+            if (status == FRIEND_STATUS_RECRUITING) {
                 atn::swprintf(text, L"%d", gManager2->GetFriendPlayerNum(mFriends[index]));
                 mList[i]->GetVars().SetVariableString("string0027(1)", text);
                 atn::swprintf(text, L"/");

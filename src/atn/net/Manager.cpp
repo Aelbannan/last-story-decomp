@@ -63,7 +63,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
     }
     DWC_SetReportLevel(0);
     if (mCallbacks.mLoadFriends != 0) {
-        mCallbacks.mLoadFriends(&mUserData, 0x9F0);
+        mCallbacks.mLoadFriends(&mUserData, UserData::SAVE_SIZE);
     }
     mJoiningNum = 0;
     mJoiningTimeout = 0;
@@ -653,7 +653,7 @@ void Manager::FinishLogin(int error, int profile) {
 inline void Manager::SaveFriends() {
     if (gNetManager->mCallbacks.mSaveFriends != 0) {
         gNetManager->mUserData.UpdateCheckSum();
-        gNetManager->mCallbacks.mSaveFriends(&gNetManager->mUserData, 0x9F0);
+        gNetManager->mCallbacks.mSaveFriends(&gNetManager->mUserData, UserData::SAVE_SIZE);
     }
 }
 

@@ -285,7 +285,7 @@ void SoftKeyboard::OnPress(int row, int column, const Key& key) {
     } else if (key.mCode == L'\x2190') {
         OnDelete();
     } else if (key.mCode == L'+') {
-        const atn::ptr_string_base<wchar_t, 0> string(gMpText->GetText(rand() % 50 + 89));
+        const atn::ptr_string_base<wchar_t, 0> string(gMpText->GetText(rand() % 50 + ID_RANDOM_NAME_01));
         if (wcslen(string.c_str()) != 0) {
             mKeyboard.SetText(string.c_str());
             mLength = wcslen(string.c_str());

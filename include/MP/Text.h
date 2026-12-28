@@ -1,6 +1,7 @@
 #ifndef MP_TEXT_H
 #define MP_TEXT_H
 
+#include "MP/TextList.h"
 #include "atn/LH_Binary.h"
 #include "atn/Task.h"
 #include "atn/ptr_string.h"

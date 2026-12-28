@@ -317,6 +317,7 @@ void GameOverTask::Execute() {
                 load->mHasHeaders = 0;
                 load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
+            // BUG: mCursor stays at 3 after ITEM_RETRY, but the new list has two entries at most.
             MakeItems();
             gMenuCommonTask->Show();
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(ID_SAVE_BROKEN));

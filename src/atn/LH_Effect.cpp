@@ -63,6 +63,7 @@ void LoadEffect::Setup() {
                 Clear();
                 SetState(LoadHandle::STATE_ERROR);
             }
+            // This also runs after an error; mSub is still empty then.
             mSub.mFileName = GetName();
             std::string directory = FileGetBranchPath(GetName());
             for (unsigned int i = 0; i < mSub.mEntryNum; i++) {

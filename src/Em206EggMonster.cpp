@@ -665,6 +665,7 @@ int Em206EggMonster::SelectAction() {
                 } else {
                     action = ACTION_MODE_SWING;
                 }
+            // BUG: never reached, the first condition is true for every such distance.
             } else if (mIsPoweredUp != 0 && distance < 60.0f && mCanAttack != 0) {
                 action = ACTION_MODE_JUMP;
             } else if (mCanAttack != 0) {

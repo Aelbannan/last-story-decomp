@@ -206,7 +206,7 @@ public:
     unsigned int mClearDepth;     // +0x4C
     GXFifoObj* mFifo;             // +0x50
     unsigned char* mFifoBuffer;   // +0x54
-    Vector2 mOffset;              // +0x58: added to the viewport and the scissor box
+    Vector2 mOffset;              // +0x58: added to the viewport and the scissor box; nothing sets it to more than 0
     int mViewportX;               // +0x60
     int mViewportY;               // +0x64
     int mViewportWidth;           // +0x68

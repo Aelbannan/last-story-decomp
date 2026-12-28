@@ -1692,6 +1692,7 @@ int GraphicsDevice::AddVertexDescriptor(const VertexDescriptor& descriptor) {
             return i;
         }
     }
+    // BUG: index is still 0x100, behind the table, if no place was free.
     mDescriptors[index].mDescriptor = new (MEMORY_TAG_6, "", "", 0) VertexDescriptor(descriptor);
     mDescriptors[index].mCount = 1;
     return index;

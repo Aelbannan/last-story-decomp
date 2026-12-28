@@ -97,7 +97,7 @@ inline void D2AMpMenuFriend::ReadFriends() {
 // A friend without a name has a text instead.
 static inline const wchar_t* GetNameText(const wchar_t* name) {
     if (name[0] == 0) {
-        return gMpText->GetText(290);
+        return gMpText->GetText(ID_FRIEND_LIST_MESSAGE_08);
     }
     return name;
 }
@@ -106,7 +106,7 @@ inline const wchar_t* D2AMpMenuFriend::GetFriendName(atn::net::UserData* user, i
     if (user->IsFriendAccepted(mFriends[index])) {
         return GetNameText(user->GetFriendName(mFriends[index]));
     }
-    return gMpText->GetText(288);
+    return gMpText->GetText(ID_FRIEND_LIST_MESSAGE_06);
 }
 
 void D2AMpMenuFriend::SetState(int state) {
@@ -124,7 +124,7 @@ void D2AMpMenuFriend::SetState(int state) {
             if (gNetManager->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
                 gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(247));
+                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_18));
             }
             if (gNetManager->IsConnected()) {
                 mBase->GetVars().SetVariableColor("col0068", 153.0f, 1);
@@ -153,7 +153,7 @@ void D2AMpMenuFriend::SetState(int state) {
             atn::net::UserData* user = gNetManager->GetUserData();
             int index = mSelected + mTop - 1;
             const wchar_t* name = GetFriendName(user, index);
-            atn::swprintf(text, gMpText->GetText(238), name);
+            atn::swprintf(text, gMpText->GetText(ID_CHECK_MESSAGE_09), name);
             gD2ACommonDialog->SetTextLine(text, 0);
             break;
         }
@@ -347,11 +347,11 @@ void D2AMpMenuFriend::UpdateList() {
             if (gNetManager->IsConnected()) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
                 gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(246));
+                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_17));
             } else if (gNetManager->GetUserData()->IsFriendListFull()) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
                 gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(234));
+                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_05));
             } else {
                 SetState(STATE_INPUT);
             }
@@ -463,7 +463,7 @@ void D2AMpMenuFriend::UpdateKey() {
             int result = user->GetError();
             if (result == 0) {
                 user->UpdateCheckSum();
-                SaveUserList(gNetManager->GetUserData(), 0x9F0);
+                SaveUserList(gNetManager->GetUserData(), atn::net::UserData::SAVE_SIZE);
                 mSaving = true;
                 SetOnlineStates();
                 PlaySystemSe(1);
@@ -471,13 +471,13 @@ void D2AMpMenuFriend::UpdateKey() {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
                 gD2ACommonDialog->ShowLayouts();
                 if (result == 3) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(236));
+                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_07));
                     PlaySystemSe(11);
                 } else if (result == 1) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(237));
+                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_08));
                     PlaySystemSe(11);
                 } else if (result == 2) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(245));
+                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_16));
                     PlaySystemSe(11);
                 }
             }
@@ -492,7 +492,7 @@ void D2AMpMenuFriend::UpdateKey() {
     } else if (gManager2->mSaveLoad == 0 || !gManager2->mSaveLoad->IsProcessing()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
         gD2ACommonDialog->ShowLayouts();
-        gD2ACommonDialog->SetText(gMpText->GetText(235));
+        gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_06));
         PlaySystemSe(12);
         mSaving = false;
     }
@@ -606,7 +606,8 @@ void D2AMpMenuFriend::SetRows() {
     } else {
         mMyself->GetVars().SetVariableFloat("showError", 1.0f);
     }
-    const wchar_t* status = gManager2->mState == STATE_OFFLINE ? gMpText->GetText(283) : gMpText->GetText(287);
+    const wchar_t* status = gManager2->mState == STATE_OFFLINE ? gMpText->GetText(ID_FRIEND_LIST_MESSAGE_01)
+                                                               : gMpText->GetText(ID_FRIEND_LIST_MESSAGE_05);
     mMyself->GetVars().SetVariableString("string0027(1)", status);
 
     for (int i = 0; i < ROW_NUM; i++) {
@@ -617,7 +618,7 @@ void D2AMpMenuFriend::SetRows() {
         if (index < mFriends.size()) {
             u64 key = user->GetFriendKey(mFriends[index]);
             if (!user->IsFriendAccepted(mFriends[index])) {
-                mList[i]->GetVars().SetVariableString("string0028(1)", gMpText->GetText(288));
+                mList[i]->GetVars().SetVariableString("string0028(1)", gMpText->GetText(ID_FRIEND_LIST_MESSAGE_06));
             } else {
                 mList[i]->GetVars().SetVariableString("string0028(1)",
                                                       GetNameText(user->GetFriendName(mFriends[index])));
@@ -664,9 +665,9 @@ void D2AMpMenuFriend::SetOnlineStates() {
         } else {
             mList[i]->GetVars().SetVariableString("string0027(1)", L"");
         }
-        if (textNo == 283) {
+        if (textNo == ID_FRIEND_LIST_MESSAGE_01) {
             mList[i]->SetTimer(3.0f);
-        } else if (textNo == 284) {
+        } else if (textNo == ID_FRIEND_LIST_MESSAGE_02) {
             mList[i]->SetTimer(12.0f);
         } else {
             mList[i]->SetTimer(10.0f);
@@ -678,15 +679,17 @@ int D2AMpMenuFriend::GetFriendStateText(int friendNo) {
     atn::net::UserData* user = gNetManager->GetUserData();
     int state = user->GetFriendState(friendNo);
     int textNo;
-    if (state == 0) {
-        textNo = 283;
+    if (state == atn::net::UserData::FRIEND_STATE_OFFLINE) {
+        textNo = ID_FRIEND_LIST_MESSAGE_01;
     } else if (user->IsRemovedByFriend(friendNo)) {
-        textNo = 283;
+        textNo = ID_FRIEND_LIST_MESSAGE_01;
+    // BUG: GetFriendState gives 3 at most, for a friend who has a room open. IsFriendInMode is always 0 too, so this
+    // text is never chosen.
     } else if (state == 4 || gManager2->IsFriendInMode(friendNo, 1) || gManager2->IsFriendInMode(friendNo, 0) ||
         gManager2->IsFriendInMode(friendNo, 2)) {
-        textNo = 284;
+        textNo = ID_FRIEND_LIST_MESSAGE_02;
     } else {
-        textNo = 289;
+        textNo = ID_FRIEND_LIST_MESSAGE_07;
     }
     return textNo;
 }
@@ -728,14 +731,14 @@ bool D2AMpMenuFriend::DeleteFriend(wchar_t* message) {
     const wchar_t* name = GetFriendName(user, index);
     int isDeleted = user->DeleteFriend(mFriends[index], 0);
     user->UpdateCheckSum();
-    SaveUserList(user, 0x9F0);
+    SaveUserList(user, atn::net::UserData::SAVE_SIZE);
     {
         std::wstring code = atn::net::UserData::MakeFriendKeyText(key);
         const wchar_t* keyText = code.c_str();
         if (isDeleted) {
-            atn::swprintf(message, gMpText->GetText(239), keyText, name);
+            atn::swprintf(message, gMpText->GetText(ID_CHECK_MESSAGE_10), keyText, name);
         } else {
-            atn::swprintf(message, gMpText->GetText(240), keyText, name);
+            atn::swprintf(message, gMpText->GetText(ID_CHECK_MESSAGE_11), keyText, name);
         }
     }
     mSelected = -1;

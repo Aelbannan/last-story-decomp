@@ -102,7 +102,7 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
     StartMotion(MOTION_ID::CH_SK01B, 1, 1.0f);
     mCapsuleActive = 0;
     if (mColorType != color && gManager2 != 0) {
-        gManager2->ShowNotice(3);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
     }
     mColorType = color;
 }
@@ -1049,7 +1049,7 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
     mCapsuleActive = mulueState->mCapsuleActive;
     mSecondHalfMusic = mulueState->mSecondHalfMusic;
     if (color != mColorType && gManager2 != 0) {
-        gManager2->ShowNotice(3);
+        gManager2->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
     }
 }
 

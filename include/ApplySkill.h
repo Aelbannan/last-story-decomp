@@ -92,7 +92,17 @@ int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSta
 int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                    unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B44, name descriptive
 
-// Bonus of an attack, 0 for none. kind 0 is an attack and 1 a counter-attack; 2 and 3 are never used.
+// Bonus of an attack. Names descriptive, after what BattleCharaTask::StartSkill and CharaTask::Damaged do with it.
+enum {
+    ATTACK_BONUS_NONE = 0,
+    ATTACK_BONUS_STRONG = 1,         // CharaTask::mIsStrongAttack; from behind, or with a weapon for the distance
+    ATTACK_BONUS_MULTI = 2,          // CharaTask::StartMultiAttack; from the front
+    ATTACK_BONUS_GUARD_COUNTER = 3,  // AttackInfo::FLAG_GUARD_COUNTER
+    ATTACK_BONUS_SIDE_WALL = 4,      // CharaTask::StartSideWallAttack; there is a wall behind the target
+    ATTACK_BONUS_SWAP = 5            // CharaTask::StartSwapAttack; needs CharaTask::CanSwap of the target
+};
+
+// The result is an ATTACK_BONUS_. kind 0 is an attack and 1 a counter-attack; 2 and 3 are never used.
 // 0x800413EC, name descriptive: of a player character
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);
 // 0x800417E8, name descriptive: of the others

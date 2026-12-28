@@ -5926,7 +5926,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 guard = false;
             }
             if (guard) {
-                if (GetAttackBonus(1, this, info.mAttacker) == 3) {
+                if (GetAttackBonus(1, this, info.mAttacker) == ATTACK_BONUS_GUARD_COUNTER) {
                     flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_GUARD_COUNTER;
                     info.mAttacker->StartGuarded(1);
                 } else {

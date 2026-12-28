@@ -173,8 +173,6 @@ struct CharaPacket {
 
 #pragma pack(pop)
 
-enum { FRIEND_LIST_SAVE_SIZE = 0x9F0 };  // the part of UserData that is saved
-
 // 0x804CF194, name descriptive: returns the current time
 s64 GetCurrentTime() {
     return OSGetTime();
@@ -922,8 +920,8 @@ void Manager2::Execute() {
 
     switch (mState) {
     case STATE_ERROR: {
-        if (mErrorTextNo != 139) {
-            SendStatus(0);
+        if (mErrorTextNo != ID_ERROR_MESSAGE_01) {
+            SendStatus(FRIEND_STATUS_NONE);
         }
         if (mErrorMessage >= 0) {
             ShowErrorMessage(mErrorMessage);
@@ -975,7 +973,8 @@ void Manager2::Execute() {
         ManagerMP::Instance()->ClearErrors();
         ManagerMP::Instance()->ClearError();
         LeaveSession(kind);
-        if (lost || (mErrorNextState == 22 && mErrorTextNo != 161 && mErrorTextNo != 162)) {
+        if (lost || (mErrorNextState == 22 && mErrorTextNo != ID_ERROR_MESSAGE_10001 &&
+                     mErrorTextNo != ID_ERROR_MESSAGE_10002)) {
             ManagerMP::Instance()->Logout();
         }
         break;
@@ -1011,7 +1010,7 @@ void Manager2::Execute() {
         if (ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) {
             mState = STATE_OFFLINE;
             mErrorNextState = -1;
-            if (mErrorTextNo == 139) {
+            if (mErrorTextNo == ID_ERROR_MESSAGE_01) {
                 D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_NAME);
             } else {
                 D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_TITLE);
@@ -1023,7 +1022,7 @@ void Manager2::Execute() {
     case STATE_INIT:
         mSaveLoad = SaveLoad::SetTask(this);
         mSaveLoad->TakeSaveData();
-        LoadUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
+        LoadUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), atn::net::UserData::SAVE_SIZE);
         SetState(1);
         break;
     case 1:
@@ -1140,7 +1139,7 @@ void Manager2::Execute() {
             }
             if (mCallbacks.mWithoutFriends != 0) {
                 ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-                SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
+                SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), atn::net::UserData::SAVE_SIZE);
             }
             if (GameBgm::GetInstance() != 0) {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 0, 1, 0);
@@ -1208,7 +1207,7 @@ void Manager2::Execute() {
             waitEnded = true;
             unsigned char id = ManagerMP::Instance()->GetMyId();
             if (id >= mPlayers.size()) {
-                SetError(158, 9);
+                SetError(ID_ERROR_MESSAGE_20, 9);
             } else {
                 mPlayers[id].mId = id;
                 mPlayers[id].mValid = 1;
@@ -1235,7 +1234,7 @@ void Manager2::Execute() {
                 atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_B) &&
                 !ManagerMP::Instance()->GetIsProcessing()) {
                 if (ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
-                    MP::Manager2::Instance()->SendStatus(0);
+                    MP::Manager2::Instance()->SendStatus(FRIEND_STATUS_NONE);
                 }
                 ManagerMP::Instance()->GetNetThread()->CancelCommand();
                 if (MP::Manager2::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
@@ -1270,7 +1269,7 @@ void Manager2::Execute() {
                 if (MP::Manager2::Instance()->mLobbyHostId != PLAYER_ID_NONE &&
                     !ManagerMP::Instance()->IsGameServer()) {
                     if (hostId != mLobbyHostId || ManagerMP::Instance()->IsHost(player->mId) == 1) {
-                        SetError(160, 9);
+                        SetError(ID_ERROR_MESSAGE_10000, 9);
                         break;
                     }
                 }
@@ -1298,7 +1297,7 @@ void Manager2::Execute() {
                     if (D2AMpMenuLobby::GetInstance()->IsClosing()) {
                         mState = 14;
                         mCountdown = 120;
-                        SendStatus(3);
+                        SendStatus(FRIEND_STATUS_PLAYING);
                         break;
                     }
                     D2AMpMenuLobby::GetInstance()->SetMapDecided(1);
@@ -1309,7 +1308,7 @@ void Manager2::Execute() {
                     if (num <= 1) {
                         if (!ManagerMP::Instance()->GetIsLanSecond() && D2AMpMenuLobby::GetInstance() != 0 &&
                             D2AMpMenuLobby::GetInstance()->GetState() >= D2AMpMenuLobby::STATE_CHOOSE_MAP) {
-                            SetError(158, 9);
+                            SetError(ID_ERROR_MESSAGE_20, 9);
                         }
                         mLobbyTimer = -1;
                     } else if (mLastMemberNum < num) {
@@ -1318,7 +1317,7 @@ void Manager2::Execute() {
                         SetStartLocked(0);
                     }
                     if (ManagerMP::Instance()->IsGameServer() == 1) {
-                        SendStatus(1);
+                        SendStatus(FRIEND_STATUS_RECRUITING);
                     }
                 }
                 mLastMemberNum = num;
@@ -1340,7 +1339,7 @@ void Manager2::Execute() {
                 ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 int screen = D2AMpMenuLobby::GetInstance() != 0 ? D2AMpMenuLobby::GetInstance()->GetState() : 0;
                 if (screen != 8 && screen != 9 && ManagerMP::Instance()->IsGameServer() == 1) {
-                    UpdateServerStatus(mLobbyLocked == 1 ? 5 : 1);
+                    UpdateServerStatus(mLobbyLocked == 1 ? FRIEND_STATUS_CLOSED : FRIEND_STATUS_RECRUITING);
                 }
             }
             static unsigned char sCountdown = 0;  // 0x8087F614: the countdown runs
@@ -1376,7 +1375,7 @@ void Manager2::Execute() {
                     sCountdown = 0;
                 }
                 if (--mLobbyTimeout <= 0) {
-                    SetError(158, 9);
+                    SetError(ID_ERROR_MESSAGE_20, 9);
                 }
             }
         }
@@ -1456,7 +1455,7 @@ void Manager2::Execute() {
                 atn::EffectManager::GetInstance()->DeleteTask();
             }
         } else if (IsTimeoutOver() == 1) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
         }
         break;
     case STATE_LOAD: {
@@ -1464,7 +1463,7 @@ void Manager2::Execute() {
         PlayerInfo* player = GetMyPlayerInfo();
         if (UpdateCountdown(0) == 1 && atn::EffectManager::GetInstance() == 0) {
             if (!CreateGameTask()) {
-                SetError(159, 22);
+                SetError(ID_ERROR_MESSAGE_21, 22);
                 break;
             }
             if (mState.GetState() != STATE_ERROR) {
@@ -1474,7 +1473,7 @@ void Manager2::Execute() {
             }
         }
         if (player->mSetting.mChara == -1) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
         }
         break;
     }
@@ -1533,7 +1532,7 @@ void Manager2::Execute() {
             atn::net::PacketHeader packet(MESSAGE_PLAYER_LOAD_END);
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_PLAYER_LOAD_END, 0, 1);
         } else if (IsTimeoutOver() == 1) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
         } else if (mGameTask != 0 && mGameTask->IsQueriedTask()) {
             mGameTask->DelayFade();
         }
@@ -1544,7 +1543,7 @@ void Manager2::Execute() {
         RemoveLeftPlayers();
         UpdateSync();
         if (IsTimeoutOver() == 1) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
         } else if (IsAllPlayersLoaded()) {
             PlayerInfo* player = GetMyPlayerInfo();
             if (!ManagerMP::Instance()->IsHost(player->mId)) {
@@ -1560,7 +1559,7 @@ void Manager2::Execute() {
         atn::Loader::Order()->SetNowLoading(0);
         RemoveLeftPlayers();
         if (IsTimeoutOver() == 1) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
             break;
         }
         PlayerInfo* player = GetMyPlayerInfo();
@@ -1611,7 +1610,7 @@ void Manager2::Execute() {
         mPlayedMode = mGameMode;
         ManagerMP::Instance()->GetUserData()->UpdatePenalty(1);
         ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
+        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), atn::net::UserData::SAVE_SIZE);
         SetGameLocalFlag(251, 2);
         AssignEnemies();
         PlayerInfo* own = GetMyPlayerInfo();
@@ -1751,7 +1750,7 @@ void Manager2::Execute() {
             }
             if (GetMode() != GAME_MODE_RAID && IsLastMinute() && GameBgm::GetInstance() != 0 && mIsLastMinuteBgm == 0) {
                 GameBgm::GetInstance()->ChangeBgm(2232, 1.0f, 15, 1, 0);
-                ShowNotice(6);
+                ShowNotice(NOTICE_PVP_POINTUP);
                 mIsLastMinuteBgm = 1;
             }
             if (PlayerManager::Order() != 0 && IsCheating(PlayerManager::Order()->GetLeader())) {
@@ -1853,7 +1852,8 @@ void Manager2::Execute() {
                         MakeResult();
                     } else {
                         ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-                        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
+                        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(),
+                                     atn::net::UserData::SAVE_SIZE);
                     }
                     if (GameBgm::GetInstance() != 0) {
                         if (mResult.mOutcome == MatchResult::OUTCOME_WIN ||
@@ -1974,7 +1974,7 @@ void Manager2::Execute() {
             atn::EffectManager::GetInstance()->PlayEfp(mMenuEfp, 0, 1);
             int nextState;
             if (mReturnToLobby == 0) {
-                SendStatus(0);
+                SendStatus(FRIEND_STATUS_NONE);
                 D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_MATCH);
                 D2AMpMenu::GetInstance()->RequestSkip();
                 D2AMpMenu::GetInstance()->StartFadeIn(15);
@@ -2027,12 +2027,12 @@ void Manager2::Execute() {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 15, 1, 0);
             }
             if ((mButtonUsed == 0 || mStickUsed == 0 || mStickMoved == 0) && GetValidPlayerNum() > 1) {
-                SetError(157, 22);
+                SetError(ID_ERROR_MESSAGE_19, 22);
                 if (D2AMpMenu::GetInstance() != 0) {
                     D2AMpMenu::GetInstance()->SetNextCursor(4);
                 }
             } else if (mCheatDetected != 0) {
-                SetError(159, 22);
+                SetError(ID_ERROR_MESSAGE_21, 22);
                 if (D2AMpMenu::GetInstance() != 0) {
                     D2AMpMenu::GetInstance()->SetNextCursor(4);
                 }
@@ -2091,7 +2091,7 @@ void Manager2::Execute() {
 
     if (mConnectionLost != 0 && !IsJoinWaiting()) {
         mConnectionLost = 0;
-        SetError(230, 22);
+        SetError(ID_CHECK_MESSAGE_01, 22);
     }
     if (!mMessageVoice.IsAttachedSound()) {
         mMessageVoice.Stop(0, 0);
@@ -2187,7 +2187,7 @@ void Manager2::WaitFinalLobbyData() {
     if (IsHost() == 1) {
         mStepDone[0] = 1;
     } else if (mTimeout <= 0) {
-        SetError(158, 9);
+        SetError(ID_ERROR_MESSAGE_20, 9);
     }
 }
 
@@ -2252,11 +2252,11 @@ void Manager2::WaitEquipAnswers() {
                 int state = MP::Manager2::Instance()->GetPendingState(mLoadSequences[id]);
                 if (state == PendingMessage::UNKNOWN) {
                     mLoadSequences[id] = -3;
-                    SetError(158, 9);
+                    SetError(ID_ERROR_MESSAGE_20, 9);
                 } else if (state == PendingMessage::FAILED) {
                     MP::Manager2::Instance()->ReleasePending(mLoadSequences[id]);
                     mLoadSequences[id] = -3;
-                    SetError(158, 9);
+                    SetError(ID_ERROR_MESSAGE_20, 9);
                 } else if (state == PendingMessage::ANSWERED) {
                     MP::Manager2::Instance()->ReleasePending(mLoadSequences[id]);
                     mLoadSequences[id] = -2;
@@ -2285,7 +2285,7 @@ void Manager2::WaitSync() {
     PlayerInfo* player = GetMyPlayerInfo();
     if (IsHost() == 1) {
         if (mTimeout <= 0) {
-            SetError(158, 9);
+            SetError(ID_ERROR_MESSAGE_20, 9);
         } else {
             int done = 0;
             int num = 0;
@@ -2322,11 +2322,11 @@ unsigned int Manager2::UpdateLobbyAnswers(PlayerInfo* player, int) {
                 int state = MP::Manager2::Instance()->GetPendingState(mLobbySequences[id]);
                 if (state == PendingMessage::UNKNOWN) {
                     mLobbySequences[id] = -3;
-                    SetError(158, 9);
+                    SetError(ID_ERROR_MESSAGE_20, 9);
                 } else if (state == PendingMessage::FAILED) {
                     MP::Manager2::Instance()->ReleasePending(mLobbySequences[id]);
                     mLobbySequences[id] = -3;
-                    SetError(158, 9);
+                    SetError(ID_ERROR_MESSAGE_20, 9);
                 } else {
                     bool answered = false;
                     if (state == PendingMessage::ANSWERED) {
@@ -2618,28 +2618,28 @@ int Manager2::GetFriendStatus(int no) {
             return -1;
         }
     }
-    if (strcmp(fields[FIELD_STATUS], sStatusTexts[1]) == 0) {
-        return 1;
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_RECRUITING]) == 0) {
+        return FRIEND_STATUS_RECRUITING;
     }
-    if (strcmp(fields[FIELD_STATUS], sStatusTexts[2]) == 0) {
-        return 2;
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_JOINED]) == 0) {
+        return FRIEND_STATUS_JOINED;
     }
-    if (strcmp(fields[FIELD_STATUS], sStatusTexts[3]) == 0) {
-        return 3;
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_PLAYING]) == 0) {
+        return FRIEND_STATUS_PLAYING;
     }
-    if (strcmp(fields[FIELD_STATUS], sStatusTexts[4]) == 0) {
-        return 4;
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_STANDBY]) == 0) {
+        return FRIEND_STATUS_STANDBY;
     }
-    if (strcmp(fields[FIELD_STATUS], sStatusTexts[5]) != 0) {
+    if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_CLOSED]) != 0) {
         return -1;
     }
-    return 5;
+    return FRIEND_STATUS_CLOSED;
 }
 
 int Manager2::SendRoomStatus() {
-    int status = 2;
+    int status = FRIEND_STATUS_JOINED;
     if (gNetManager->IsGameServer() == 1) {
-        status = 1;
+        status = FRIEND_STATUS_RECRUITING;
     }
     return SendStatus(status);
 }
@@ -2654,13 +2654,13 @@ int Manager2::UpdateServerStatus(int status) {
     if (!SplitFields(text, fields)) {
         return 0;
     }
-    if (status == 1) {
-        if (strcmp(fields[FIELD_STATUS], sStatusTexts[1]) != 0) {
-            SendStatus(1);
+    if (status == FRIEND_STATUS_RECRUITING) {
+        if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_RECRUITING]) != 0) {
+            SendStatus(FRIEND_STATUS_RECRUITING);
         }
-    } else if (status == 5) {
-        if (strcmp(fields[FIELD_STATUS], sStatusTexts[5]) != 0) {
-            SendStatus(5);
+    } else if (status == FRIEND_STATUS_CLOSED) {
+        if (strcmp(fields[FIELD_STATUS], sStatusTexts[FRIEND_STATUS_CLOSED]) != 0) {
+            SendStatus(FRIEND_STATUS_CLOSED);
         }
     }
     return 1;
@@ -2698,7 +2698,7 @@ bool Manager2::SendFirstStatus() {
     char name[17];
     char key[32];
     char text[256];
-    if (mErrorTextNo != 139) {
+    if (mErrorTextNo != ID_ERROR_MESSAGE_01) {
         atn::Font::instance_->ConvertSjis(name, list->GetName(), sizeof(name));
     } else {
         name[0] = 0;
@@ -2706,7 +2706,7 @@ bool Manager2::SendFirstStatus() {
     atn::Font::instance_->ConvertSjis(key, list->GetFriendKeyText().c_str(),
                                       list->GetFriendKeyText().size() * sizeof(wchar_t));
     const char* mode = "9";
-    sprintf(text, "%s,%s,%s,%s,%s,%s", sStatusTexts[0], mode, name, "", "", key);
+    sprintf(text, "%s,%s,%s,%s,%s,%s", sStatusTexts[FRIEND_STATUS_NONE], mode, name, "", "", key);
     return DWC_SetOwnStatusString(text) != 0;
 }
 
@@ -2763,7 +2763,7 @@ void Manager2::UpdateFriendNames() {
     }
     if (changed) {
         gNetManager->GetUserData()->UpdateCheckSum();
-        SaveUserList(list, FRIEND_LIST_SAVE_SIZE);
+        SaveUserList(list, atn::net::UserData::SAVE_SIZE);
     }
 }
 
@@ -3582,7 +3582,7 @@ void Manager2::MakeResult() {
     list->mSetting.mExp += mResult.mExp;
     list->SetExp(list->mSetting.mExp);
     gNetManager->GetUserData()->UpdateCheckSum();
-    SaveUserList(list, FRIEND_LIST_SAVE_SIZE);
+    SaveUserList(list, atn::net::UserData::SAVE_SIZE);
     mResult.mItemId = mItemTable.ChooseItem(mGameMode, mRule.mPlayStage, place);
     mResult.mItemNum = 1;
     if (db::IsWeaponItemId(mResult.mItemId) || db::IsArmorItemId(mResult.mItemId)) {
@@ -7357,7 +7357,7 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 return 0;
             }
             // The texts of the menu.
-            if (no < 223 || no > 229) {
+            if (no < ID_LOBBY_REQUEST_RULE_MESSAGE_01 || no > ID_LOBBY_REQUEST_RULE_MESSAGE_07) {
                 return 0;
             }
             const wchar_t* text = gMpText->GetText(no);
@@ -7867,17 +7867,17 @@ void Manager2::DrawDebugInfo() {
 const wchar_t* Manager2::GetStageText(int mode, int no) {
     if (mode == GAME_MODE_PLAYER || mode == GAME_MODE_TEAM) {
         if (0 <= no && no < 9) {
-            return gMpText->GetText(no + 43);
+            return gMpText->GetText(no + ID_STAGE_PVP_01);
         }
         if (no == 9) {
-            return gMpText->GetText(42);
+            return gMpText->GetText(ID_STAGE_RANDOM);
         }
     } else if (mode == GAME_MODE_RAID) {
         if (0 <= no && no < 5) {
-            return gMpText->GetText(no + 56);
+            return gMpText->GetText(no + ID_STAGE_RAID_01);
         }
         if (no == 5) {
-            return gMpText->GetText(42);
+            return gMpText->GetText(ID_STAGE_RANDOM);
         }
     }
     return L"UNSUPPORTED";
@@ -7894,7 +7894,7 @@ const wchar_t* Manager2::GetRankName(int exp) {
 const wchar_t* Manager2::GetRankNameByPoint(int exp) {
     const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(exp);
     if (rank != 0) {
-        return gMpText->GetText(rank->mNo + 21);
+        return gMpText->GetText(rank->mNo + ID_TITLE_01_S);
     }
     return L"UNSUPPORTED";
 }
@@ -7951,7 +7951,7 @@ void Manager2::ShowErrorMessage(int message) {
         if (message != -1) {
             text = gMpText->GetText(message);
         } else if (SCCheckPCMessageRestriction()) {
-            text = gMpText->GetText(141);
+            text = gMpText->GetText(ID_ERROR_MESSAGE_03);
         } else if (gNetManager->HasServiceError()) {
             int code = gNetManager->GetLastErrorCode();
             const wchar_t* format = gGameTextList->GetText(ID_ERROR_CODE);
@@ -7959,9 +7959,9 @@ void Manager2::ShowErrorMessage(int message) {
             atn::swprintf(buffer, format, code, reason);
             text = buffer;
         } else if (gNetManager->GetErrorNum()) {
-            int type;
-            int code = gNetManager->PopError(&type);
-            const wchar_t* reason = GetErrorReason(&code, type);
+            int value;
+            int code = gNetManager->PopError(&value);
+            const wchar_t* reason = GetErrorReason(&code, value);
             if (code >= 10000) {
                 atn::swprintf(buffer, gGameTextList->GetText(ID_ERROR_CODE), code, reason);
             } else {
@@ -7970,7 +7970,7 @@ void Manager2::ShowErrorMessage(int message) {
             text = buffer;
         }
         if (text == 0) {
-            text = gMpText->GetText(154);
+            text = gMpText->GetText(ID_ERROR_MESSAGE_16);
         }
         if (text != 0) {
             gD2ACommonDialog->OpenNotice(0, 1.0f, 2);
@@ -7985,76 +7985,76 @@ void Manager2::ShowErrorMessage(int message) {
 }
 
 // Text for an error code of the network. Codes below 10000 are errors of the service.
-const wchar_t* Manager2::GetErrorReason(int* code, int type) {
+const wchar_t* Manager2::GetErrorReason(int* code, int value) {
     bool known = false;
     int error = gNetManager->GetErrorKind();
     mErrorTextNo = -1;
     if (*code < 10000) {
         if (*code == 5) {
-            *code = -NETGetStartupErrorCode(type);
+            *code = -NETGetStartupErrorCode(value);
         } else if (*code == 7) {
-            mErrorTextNo = 139;
+            mErrorTextNo = ID_ERROR_MESSAGE_01;
         } else if (*code == 15) {
-            mErrorTextNo = 161;
+            mErrorTextNo = ID_ERROR_MESSAGE_10001;
         } else if (*code == 13) {
-            mErrorTextNo = 162;
+            mErrorTextNo = ID_ERROR_MESSAGE_10002;
         } else {
-            mErrorTextNo = 153;
+            mErrorTextNo = ID_ERROR_MESSAGE_15;
         }
         known = true;
     }
     switch (*code) {
     case 20102 ... 20109:
-        mErrorTextNo = 144;
+        mErrorTextNo = ID_ERROR_MESSAGE_06;
         break;
     case 20111 ... 20999:
-        mErrorTextNo = 144;
+        mErrorTextNo = ID_ERROR_MESSAGE_06;
         break;
     case 20101:
     case 23000 ... 23999:
-        mErrorTextNo = 145;
+        mErrorTextNo = ID_ERROR_MESSAGE_07;
         break;
     case 20110:
-        mErrorTextNo = 146;
+        mErrorTextNo = ID_ERROR_MESSAGE_08;
         break;
     case 29000:
-        mErrorTextNo = 147;
+        mErrorTextNo = ID_ERROR_MESSAGE_09;
         break;
     case 29001:
-        mErrorTextNo = 148;
+        mErrorTextNo = ID_ERROR_MESSAGE_10;
         break;
     case 20100:
     case 50000 ... 59999:
-        mErrorTextNo = 149;
+        mErrorTextNo = ID_ERROR_MESSAGE_11;
         break;
     case 80430:
-        mErrorTextNo = 150;
+        mErrorTextNo = ID_ERROR_MESSAGE_12;
         break;
     case 80431:
-        mErrorTextNo = 151;
+        mErrorTextNo = ID_ERROR_MESSAGE_13;
         break;
     case 80432:
-        mErrorTextNo = 152;
+        mErrorTextNo = ID_ERROR_MESSAGE_14;
         break;
     case 60000 ... 69999:
-        mErrorTextNo = 153;
+        mErrorTextNo = ID_ERROR_MESSAGE_15;
         break;
     case 24000 ... 25999:
     case 70000 ... 80429:
     case 80433 ... 99999:
-        mErrorTextNo = 153;
+        mErrorTextNo = ID_ERROR_MESSAGE_15;
         if (error == 4) {
-            mErrorTextNo = 156;
+            mErrorTextNo = ID_ERROR_MESSAGE_18;
         } else if (error <= 1) {
-            mErrorTextNo = 154;
+            mErrorTextNo = ID_ERROR_MESSAGE_16;
         }
         break;
     case 31000 ... 31999:
-        mErrorTextNo = 153;
+        mErrorTextNo = ID_ERROR_MESSAGE_15;
         break;
     default:
         if (!known) {
-            mErrorTextNo = 153;
+            mErrorTextNo = ID_ERROR_MESSAGE_15;
         }
         break;
     }
@@ -8098,7 +8098,7 @@ void Manager2::SetError(int message, int nextState) {
     if (message == -2) {
         ShowErrorMessage(-1);
     }
-    if (mErrorTextNo >= 161 && mErrorTextNo <= 162) {
+    if (mErrorTextNo >= ID_ERROR_MESSAGE_10001 && mErrorTextNo <= ID_ERROR_MESSAGE_10002) {
         nextState = 9;
     }
     SetState(STATE_ERROR);

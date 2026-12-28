@@ -56,6 +56,7 @@ static inline const wchar_t* GetCategoryName(int category) {
             return table->mName;
         }
     } else if (gMpText != 0) {
+        // From ID_MESSAGE_TYPE_GURG (62) on for the category 16.
         return gMpText->GetText(category + 46);
     }
     return 0;
@@ -81,7 +82,7 @@ static inline const wchar_t* GetCharaName(int category, int index) {
 
 static inline const wchar_t* GetSpeakerName(int speaker) {
     if (speaker == 19) {
-        return gMpText->GetText(68);
+        return gMpText->GetText(ID_MESSAGE_TYPE_HYPHEN);
     }
     return GetCategoryName(speaker);
 }
@@ -149,7 +150,7 @@ D2AMpMenuSetMessage::~D2AMpMenuSetMessage() {
     if (mChanged != 0) {
         mChanged = 0;
         data->UpdateCheckSum();
-        SaveUserList(data, 0x9F0);
+        SaveUserList(data, atn::net::UserData::SAVE_SIZE);
     }
     mLayouts.clear();
     if (gD2AMpMenuSetMessage != 0) {
@@ -205,7 +206,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
         case STATE_RESET:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetTextLine(gMpText->GetText(248), 0);
+            gD2ACommonDialog->SetTextLine(gMpText->GetText(ID_CHECK_MESSAGE_19), 0);
             break;
         case STATE_CATEGORY:
             SetCategoryTexts();
@@ -350,7 +351,8 @@ void D2AMpMenuSetMessage::Execute() {
         if (input == 1) {
             if (mCursor < GROUP_COUNT && mGroupEnabled[mCursor] != 0) {
                 SetState(STATE_MESSAGE);
-                mSelectedText[1]->GetVars().SetVariableString("string0029(1)", gMpText->GetText(mGroup + 69));
+                mSelectedText[1]->GetVars().SetVariableString("string0029(1)",
+                                                              gMpText->GetText(mGroup + ID_MESSAGE_CATEGORY_01));
             }
         } else if (input == 2) {
             SetState(STATE_CATEGORY);
@@ -737,9 +739,10 @@ void D2AMpMenuSetMessage::DrawCategories() {
     DrawCursor();
     if (mCursor < 19) {
         const wchar_t* name = GetCategoryName(mCursor);
-        atn::swprintf(text, gMpText->GetText(259), name);
+        atn::swprintf(text, gMpText->GetText(ID_SET_MESS_CHARA_MESSAGE_01), name);
         gMenuCommonTask->SetHelp(text, 0);
     } else if (mCursor < 22) {
+        // From ID_SET_MESS_CHARA_MESSAGE_02 (260) on for the category 19.
         gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 241), 0);
     }
 }
@@ -762,7 +765,7 @@ void D2AMpMenuSetMessage::DrawGroups() {
     }
     DrawCursor();
     if (mCursor < GROUP_COUNT) {
-        const wchar_t* text = gMpText->GetText(mCursor + 263);
+        const wchar_t* text = gMpText->GetText(mCursor + ID_SET_MESS_CATEGORY_MESSAGE_01);
         if (wcscmp(text, L"") != 0) {
             gMenuCommonTask->SetHelp(text, 0);
         }
@@ -886,7 +889,7 @@ void D2AMpMenuSetMessage::SetGroupTexts() {
     for (int i = 0; i < LIST_COUNT; i++) {
         mList[i]->SetVString("string0029(1)", "");
         if (i < GROUP_COUNT) {
-            const wchar_t* name = gMpText->GetText(i + 69);
+            const wchar_t* name = gMpText->GetText(i + ID_MESSAGE_CATEGORY_01);
             if (name != 0) {
                 mList[i]->GetVars().SetVariableString("string0029(1)", name);
             }

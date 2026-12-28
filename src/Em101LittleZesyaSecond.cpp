@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "Event/CommonData.h"
 #include "GameTask.h"
@@ -567,7 +568,7 @@ int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Ski
 
 int Em101LittleZesyaSecond::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
     if (kind == 1 && mGuard && !mStatus.IsDefenseDown()) {
-        return 3;
+        return ATTACK_BONUS_GUARD_COUNTER;
     }
     return -1;
 }

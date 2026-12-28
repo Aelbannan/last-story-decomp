@@ -71,6 +71,7 @@ public:
             }
         }
         void push_front(const T& value) {
+            // BUG: full() is not tested as in push_back. One element more, and the full buffer counts as empty.
             mData[mFront] = value;
             mFront--;
             if (mFront < 0) {

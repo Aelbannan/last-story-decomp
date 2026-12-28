@@ -875,7 +875,7 @@ int EnemyQuarkFirst::GetOverrideAttackBonus(int kind, const CharaTask* target) c
     if (kind == 1 && mStance == STANCE_FULL_GUARD && mActionMode != ACTION_MODE_CHANGE_STANCE &&
         mActionMode != ACTION_MODE_ATTACK &&
         !mStatus.IsDefenseDown()) {
-        return 3;
+        return ATTACK_BONUS_GUARD_COUNTER;
     }
     return -1;
 }
