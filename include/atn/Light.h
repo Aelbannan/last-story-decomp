@@ -39,6 +39,8 @@ public:
     void DrawDebug();  // 0x800795DC, name descriptive: draws it for the debug menu
     // 0x800798D8, name descriptive: coefficients for the distance, the same as in GXInitLightDistAttn.
     void CalcAttenuation(float* a0, float* a1, float* a2) const;
+    // Removed by the linker, see the source.
+    void CalcSpotAttenuation(int spotFn, float* a0, float* a1, float* a2) const;
     // 0x80079994, name descriptive: makes the light object of GX
     void CreateLightObj(GXLightObj* object, const Matrix3x4& view) const;
     float GetRadius() const { return mRadius; }  // inlined in 0x800795DC

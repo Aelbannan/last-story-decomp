@@ -645,7 +645,7 @@ config.libs.append({
         Object(Matching, "atn/D2A_Texture.cpp"),
         Object(Matching, "atn/D2A_VarManager.cpp"),
         Object(Matching, "atn/RenderConfig.cpp"),
-        Object(NonMatching, "atn/Light.cpp"),
+        Object(Matching, "atn/Light.cpp"),
         Object(Matching, "atn/LightList.cpp"),
         Object(Matching, "atn/Shader.cpp"),
         Object(Matching, "atn/RenderManager.cpp"),
@@ -752,7 +752,7 @@ config.libs.append({
         Object(Matching, "atn/Curve.cpp"),
         Object(Matching, "atn/Rain.cpp"),
         Object(Matching, "atn/LensFlare.cpp"),
-        Object(NonMatching, "atn/TextureComposite.cpp"),
+        Object(Matching, "atn/TextureComposite.cpp"),
         Object(Matching, "atn/CompositedTexture.cpp"),
         Object(Matching, "atn/SequenceControl.cpp"),
         Object(Matching, "atn/SequenceHolder.cpp"),
@@ -1149,7 +1149,7 @@ config.libs.append({
     "objects": [
         Object(Matching, "MSL_CPP/MSL_Common/ios.cpp"),
         Object(NonMatching, "MSL_CPP/MSL_Common/iostream.cpp"),
-        Object(NonMatching, "MSL_CPP/MSL_Common/locale.cpp"),
+        Object(Matching, "MSL_CPP/MSL_Common/locale.cpp"),
         Object(Matching, "MSL_CPP/MSL_Common/shared_ptr.cpp"),
     ],
 })

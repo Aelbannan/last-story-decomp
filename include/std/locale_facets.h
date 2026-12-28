@@ -125,6 +125,8 @@ public:
     template <class Facet>
     void insert_new(Facet* f, locale::id& id) { replace(*f, id.get()); }
 
+    string name_part(size_t pos, size_t n) const;  // removed by the linker, see locale.cpp
+
     vector<locale::facet*> mFacets;  // +0x0
     string mName;                    // +0xC
 };

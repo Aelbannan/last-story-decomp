@@ -132,6 +132,56 @@ void Light::CalcAttenuation(float* a0, float* a1, float* a2) const {
     }
 }
 
+// Removed by the linker. Reconstructed from the -1.0f at 0x80880B24, between the constants of CalcAttenuation and
+// CreateLightObj, as the counterpart of CalcAttenuation: that one has the coefficients of GXInitLightDistAttn, this one those
+// of GXInitLightSpot. The other constants of the formulas have an earlier user in this file or none at all, and those the
+// linker removed. The name and body are not proven.
+void Light::CalcSpotAttenuation(int spotFn, float* a0, float* a1, float* a2) const {
+    float angle = mAngle;
+    if (angle <= 0.0f || angle > 90.0f) {
+        spotFn = GX_SP_OFF;
+    }
+    float cosine = cosf((float)M_PI * angle / 180.0f);
+    float square = (1.0f - cosine) * (1.0f - cosine);
+    switch (spotFn) {
+        case GX_SP_FLAT:
+            *a0 = -1000.0f * cosine;
+            *a1 = 1000.0f;
+            *a2 = 0.0f;
+            break;
+        case GX_SP_COS:
+            *a0 = -cosine / (1.0f - cosine);
+            *a1 = 1.0f / (1.0f - cosine);
+            *a2 = 0.0f;
+            break;
+        case GX_SP_COS2:
+            *a0 = 0.0f;
+            *a1 = -cosine / (1.0f - cosine);
+            *a2 = 1.0f / (1.0f - cosine);
+            break;
+        case GX_SP_SHARP:
+            *a0 = cosine * (cosine - 2.0f) / square;
+            *a1 = 2.0f / square;
+            *a2 = -1.0f / square;
+            break;
+        case GX_SP_RING1:
+            *a0 = -4.0f * cosine / square;
+            *a1 = 4.0f * (1.0f + cosine) / square;
+            *a2 = -4.0f / square;
+            break;
+        case GX_SP_RING2:
+            *a0 = 1.0f - 2.0f * cosine * cosine / square;
+            *a1 = 4.0f * cosine / square;
+            *a2 = -2.0f / square;
+            break;
+        default:
+            *a0 = 1.0f;
+            *a1 = 0.0f;
+            *a2 = 0.0f;
+            break;
+    }
+}
+
 void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
     GXInitLightColor(object, mColor);
     Vector3 position = mPosition;

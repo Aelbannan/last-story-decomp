@@ -87,6 +87,11 @@ void __locale_imp::replace(const locale::facet& f, size_t index) {
     slot = const_cast<locale::facet*>(&f);
 }
 
+// Removed by the linker. Reconstructed from the texts "basic_string: out_of_range" and its exception types (0x807666D3)
+// between those of replace() and "C" in the string pool: only a function that takes a part of a string from a variable
+// place leaves them there. The name of a locale is the only string here; the name and body are not proven.
+string __locale_imp::name_part(size_t pos, size_t n) const { return mName.substr(pos, n); }
+
 locale& locale::global() throw() {
     static locale global(classic());
     return global;
