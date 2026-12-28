@@ -27,6 +27,8 @@ struct ArmsParam;
 // effect has the name of its file.
 class Em201ZanGurgFinal : public EnemyTask {
 public:
+    // Values of mSwordState. Names descriptive.
+    enum { SWORD_STATE_THROWN = 0, SWORD_STATE_FALLS = 1, SWORD_STATE_ON_GROUND = 2, SWORD_STATE_HELD_BY_LEADER = 3 };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_DEFAULT = 6,
@@ -188,8 +190,7 @@ public:
     int mBu040aEfpWait;             // +0x1654, 0x80264F38
     int mShieldHP;                  // +0x1658, strength of the shield (0x80265780)
     int mMaxShieldHP;               // +0x165C, "ShieldHP" of the parameter file (0x80265778)
-    int mSwordState;                // +0x1660, state of the sword: 0 thrown, 1 falls, 2 on the ground,
-                                    // 3 with the leader
+    int mSwordState;                // +0x1660, SWORD_STATE_
     float mSwordAngle;              // +0x1664, angle of the falling sword (0x8026D8FC)
     float mSwordRate;               // +0x1668, how far the sword has come, 0 to 1 (0x8026D2CC)
     atn::Vector3 mSwordStart;       // +0x166C, where the sword starts (0x8026D2FC)

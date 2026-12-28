@@ -42,7 +42,7 @@ FlamingArrow* FlamingArrow::SetTask(atn::Task* parent, const gs::GimmickPoint* p
     return 0;
 }
 
-FlamingArrow::Arrow::Arrow() : mModel(0, 1), mState(0) {}
+FlamingArrow::Arrow::Arrow() : mModel(0, 1), mState(STATE_FREE) {}
 
 FlamingArrow::Arrow::~Arrow() {}
 
@@ -124,7 +124,7 @@ void FlamingArrow::Start() {}
 
 FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
     for (unsigned int i = 0; i < 8; i++) {
-        if (mArrows[i].mState == 0) {
+        if (mArrows[i].mState == Arrow::STATE_FREE) {
             return &mArrows[i];
         }
     }
@@ -136,7 +136,7 @@ void FlamingArrow::Execute() {
         return;
     }
     for (unsigned int i = 0; i < 8; i++) {
-        if (mArrows[i].mState == 1) {
+        if (mArrows[i].mState == Arrow::STATE_FLY) {
             mArrows[i].mVelocity.y += Config::Order()->GetGravity();
             atn::Vector3 start(mArrows[i].mPosition);
             atn::Vector3 end(mArrows[i].mPosition + mArrows[i].mVelocity);
@@ -145,7 +145,7 @@ void FlamingArrow::Execute() {
                                                               atn::ColliAttribute::FLAG_PASS_SHOT |
                                                               atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
                 mArrows[i].mPosition = entry.mContact;
-                mArrows[i].mState = 2;
+                mArrows[i].mState = Arrow::STATE_STUCK;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
                 atn::Vector3 hitPos(entry.mContact);
@@ -179,21 +179,21 @@ void FlamingArrow::Execute() {
             mtx.Rotate(rot);
             mArrows[i].mModel.SetMatrix(mtx);
             mArrows[i].mModel.CalcMatrixStack(0);
-        } else if (mArrows[i].mState == 2) {
+        } else if (mArrows[i].mState == Arrow::STATE_STUCK) {
             mArrows[i].mModel.UpdateMotion(1);
             mArrows[i].mModel.CalcMatrixStack(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= mArrows[i].mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 1, 1);
-                mArrows[i].mState = 3;
+                mArrows[i].mState = Arrow::STATE_FADE;
             }
-        } else if (mArrows[i].mState == 3) {
+        } else if (mArrows[i].mState == Arrow::STATE_FADE) {
             atn::Color color = mArrows[i].mModel.GetColor();
             color.r = MAX(0.0f, color.r - 0.02f);
             color.g = MAX(0.0f, color.g - 0.02f);
             color.b = MAX(0.0f, color.b - 0.02f);
             mArrows[i].mModel.SetColor(color);
             if (color.r <= 0.001f) {
-                mArrows[i].mState = 0;
+                mArrows[i].mState = Arrow::STATE_FREE;
             }
         }
     }
@@ -228,7 +228,7 @@ void FlamingArrow::Execute() {
     target += offset;
     atn::Vector3 direction;
     float speed = skill->mEffect.mBulletSpeed;
-    if (skill->mLaunchKind == 1) {
+    if (skill->mLaunchKind == db::SkillBase::LAUNCH_THROW) {
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;
         float time = direction.GetLength() / speed;
@@ -243,7 +243,7 @@ void FlamingArrow::Execute() {
         direction = target - mPoint->mPosition;
         direction.Normalize();
     }
-    arrow->mState = 1;
+    arrow->mState = Arrow::STATE_FLY;
     arrow->mPosition = mPoint->mPosition;
     arrow->mVelocity = direction * speed;
     arrow->mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
@@ -262,7 +262,7 @@ void FlamingArrow::Execute() {
 void FlamingArrow::Draw() {
     if (IsActive()) {
         for (unsigned int i = 0; i < 8; i++) {
-            if (mArrows[i].mState != 0) {
+            if (mArrows[i].mState != Arrow::STATE_FREE) {
                 mArrows[i].mModel.DrawRegister();
             }
         }

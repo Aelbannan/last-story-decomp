@@ -54,18 +54,18 @@ void FadeColor::Draw() {
     if (mActive != 0) {
         unsigned int color = GetColor();
         if (mDrawOnTop != 0) {
-            DrawHelper::instance_->mLayer = 19;
+            DrawHelper::instance_->mLayer = RenderManager::LAYER_DEBUG;
         }
         DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, mDepth, GraphicsDevice::instance_->GetWidth(),
                                           GraphicsDevice::instance_->GetHeight(), color);
         if (mDrawOnTop != 0) {
-            DrawHelper::instance_->mLayer = 18;
+            DrawHelper::instance_->mLayer = RenderManager::LAYER_2D_OBJECT;
         }
     }
 }
 
 FadeCapture::FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer)
-    : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(14), mIsCaptured(0) {
+    : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(RenderManager::LAYER_POST_FX), mIsCaptured(0) {
     if (isOwnBuffer) {
         mTexture.Create(GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight(), 6, 0,
                          "ResolveTexture");

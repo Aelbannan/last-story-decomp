@@ -20,6 +20,9 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em203GreaterDaemonRedMp : public SpecialEnemyBase {
 public:
+    // Values of mNextAirAction. Names descriptive, from what SelectAirAction starts; 1 flies like AIR_ACTION_FLY, with
+    // the second list of skills.
+    enum { AIR_ACTION_FLY = 0, AIR_ACTION_SKILL = 2, AIR_ACTION_LAND = 4, AIR_ACTION_TAKE_OFF = 5 };
     // Numbers of the skills. Names from the legend of the skill table in db_em203_02_00.csv and db_em203_03_00.csv.
     enum {
         SKILL_DAMAGE_CIRCLE = 1,  // 「ダメージ床魔法」

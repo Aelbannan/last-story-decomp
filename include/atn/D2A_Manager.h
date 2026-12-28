@@ -26,6 +26,8 @@ public:
     // destructor 0x801F34F8. The name is descriptive.
     class TextTable : public SimpleArray<Text> {
     public:
+        // Values of mState. Names descriptive.
+        enum { STATE_NONE = 0, STATE_LOADING = 1, STATE_READY = 2 };
         TextTable();
         ~TextTable();
         void LoadRequest(const char* name, int wait);  // 0x801F35B4, name descriptive
@@ -44,7 +46,7 @@ public:
             }
         }
 
-        int mState;        // +0x08: 1 while the file is loading, 2 when it has been read
+        int mState;        // +0x08: STATE_
         LH_Binary mFile;   // +0x0C
         wchar_t* mBuffer;  // +0x14: owned array
     };

@@ -193,7 +193,7 @@ void Em204BigMulue::Execute() {
             !player->GetHide() &&
             (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::IconInfo help(6, 17);
+                GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_RIDE);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -782,11 +782,11 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
     int maxDistance;
     int minDistance;
     switch (mode) {
-        case 11:
+        case ACTION_MODE_BITE:
             maxDistance = 22500;
             minDistance = 22500;
             break;
-        case 12:
+        case ACTION_MODE_BODY_PRESS:
             maxDistance = 48400;
             minDistance = (220.0f - mBodyPressOffset) * (220.0f - mBodyPressOffset);
             break;
@@ -988,11 +988,11 @@ void Em204BigMulue::MoveForward(float distance, float frame, float speed) {
 
 void Em204BigMulue::PlayActionEffect(int mode) {
     switch (mode) {
-        case 12:
+        case ACTION_MODE_BODY_PRESS:
             atn::eff::nbEffGroup(this, 1000);
             atn::EffectManager::instance_->PlayEfp(mBodyPressEfp, &mModel, 1.0f);
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUc011Efp, &mModel, 1.0f);
             break;

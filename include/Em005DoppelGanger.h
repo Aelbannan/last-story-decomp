@@ -21,6 +21,8 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em005DoppelGanger : public EnemyTask {
 public:
+    // Values of mMirrorState. Names descriptive.
+    enum { MIRROR_STATE_INSIDE = 0, MIRROR_STATE_COMES_OUT = 1, MIRROR_STATE_OUTSIDE = 2, MIRROR_STATE_DEAD = 3 };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_AFTER_COUNTER = 6,  // motion 320
@@ -64,7 +66,7 @@ public:
     int mUnk14B0;                   // +0x14B0, 0x80250A5C, only set by the constructor
     int mUnk14B4;                   // +0x14B4, 0x80250A60, only cleared
     int mUnk14B8;                   // +0x14B8, 0x80250A64, never read
-    int mMirrorState;               // +0x14BC, 0 in the mirror, 1 it comes out, 2 outside, 3 dead (0x80251B30)
+    int mMirrorState;               // +0x14BC, MIRROR_STATE_ (0x80251B30)
     int mNextActionTimer;           // +0x14C0, frames until the next action (0x80252E98)
     int mActionChosen;              // +0x14C4, 0x80250A70
     atn::EfpFile mCm007Efp;         // +0x14C8, constructed at 0x80250A74

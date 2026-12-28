@@ -522,5 +522,5 @@ void ShopIdentify::RefreshList() {
 }
 
 int ShopIdentify::GetShopType() {
-    return 3;
+    return SHOP_ICON_IDENTIFY;
 }

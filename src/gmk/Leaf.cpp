@@ -123,7 +123,7 @@ void Leaf::InitPieces() {
         mPieces[i].mBlowSpeed = 0.0f;
     }
 
-    if (mType != 2) {
+    if (mType != TYPE_CHARA) {
         for (i = 0; i < mNumLeaf; i++) {
             float angle = atn::math::DegreeToRadian((float)(rand() % 361));
             mPieces[i].mOffset.x =
@@ -157,7 +157,7 @@ void Leaf::ParseFile() {
             mType = atoi(csv.GetNextCell());
             mNumLeaf = atoi(csv.GetNextCell());
             mWindVel = mCurrentWindVel = atn::atof(csv.GetNextCell());
-            if (mType == 1) {
+            if (mType == TYPE_FALLING) {
                 mWindVel = mCurrentWindVel = 2.0f;
             }
             mFlowLength = atn::atof(csv.GetNextCell());
@@ -193,10 +193,10 @@ void Leaf::UpdateWind() {
             mPieces[i].mOffset.z = atn::math::Sin(angle) * (mSize * RANDOM_RATE());
         }
 
-        if (mType == 1 || mPieces[i].mOffset.y > 0.0f) {
+        if (mType == TYPE_FALLING || mPieces[i].mOffset.y > 0.0f) {
             mPieces[i].mOffset.y += -0.1f * (float)(rand() % 10);
         }
-        if (mType != 1) {
+        if (mType != TYPE_FALLING) {
             mPieces[i].mOffset.y += speed * (0.5f * RANDOM_RATE());
         }
 
@@ -308,10 +308,10 @@ void Leaf::MovePieces() {
             mPieces[i].mRotation.y += mPieces[i].mOffset.y;
             mPieces[i].mRotation.z += mPieces[i].mOffset.y;
         }
-        if (mType == 2) {
+        if (mType == TYPE_CHARA) {
             mPieces[i].mOffset.y += -0.1f * (float)(rand() % 10);
         }
-        if (mType != 1 && mPieces[i].mOffset.y <= 0.0f) {
+        if (mType != TYPE_FALLING && mPieces[i].mOffset.y <= 0.0f) {
             mPieces[i].mOffset.y = 0.0f;
         } else {
             mPieces[i].mOffset.x += mPieces[i].mBlowDirX * (0.5f * RANDOM_RATE());

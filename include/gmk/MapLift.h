@@ -28,9 +28,9 @@ public:
         // Values of mType, names descriptive: the member of the union in use.
         enum { TYPE_MODEL = 0, TYPE_BUILDING = 1, TYPE_GIMMICK = 2, TYPE_GIMMICK_LOC = 3 };
 
-        Unit() : mType(0), mBasePos(0.0f, 0.0f, 0.0f) {}
+        Unit() : mType(TYPE_MODEL), mBasePos(0.0f, 0.0f, 0.0f) {}
 
-        int mType;  // +0x00, 0: Model, 1: Building, 2: Gimmick, 3: MapPartsGimmickLoc
+        int mType;  // +0x00, TYPE_
         union {
             atn::Model* mModel;                       // type 0
             MapLocatorInstance* mBuilding;  // type 1

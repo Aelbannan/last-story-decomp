@@ -94,7 +94,7 @@ void LastCocoonChrysalis::Execute() {
     if (GameTask::Order()->GetLocalFlag(231) == 1) {
         mCopyRobot->SetVisible(1);
         mCopyRobot->mDoppelGanger = mEnemy;
-        mCopyRobot->SetCopyMode(2);
+        mCopyRobot->SetCopyMode(CopyRobotTask::COPY_DOPPEL_GANGER);
         mEnemy->SetFlag(CHARA_FLAG_HIDDEN);
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {

@@ -131,13 +131,13 @@ bool RotaryRoom::Query() {
                 atn::Vector3 position = unit.mMatrix.GetTranslation();
                 unit.mMatrix.SetTranslation(position + mPosition);
                 switch (unit.mType) {
-                case 0:
+                case MapPartsBase::TYPE_MODEL:
                     unit.mModel->SetMatrix(unit.mMatrix);
                     break;
-                case 4:
+                case MapPartsBase::TYPE_LOCATOR_SET:
                     unit.mBuilding->mInstance.SetMatrix(unit.mMatrix);
                     break;
-                case 5:
+                case MapPartsBase::TYPE_GIMMICK_LOC:
                     unit.mGimmick->SetPosition(unit.mGimmick->GetPosition() + mPosition);
                     unit.mGimmick->SetRotation(unit.mGimmick->GetRotation() + mRotation);
                     break;
@@ -262,14 +262,14 @@ void RotaryRoom::TurnUnits(float rate) {
         matrix.PreMultiply(atn::EulerMatrix(mTurnRotation * rate));
         matrix.SetTranslation(matrix.GetTranslation() + mPosition);
         switch (unit.mType) {
-        case 0:
+        case MapPartsBase::TYPE_MODEL:
             unit.mModel->SetMatrix(matrix);
             unit.mModel->CalcMatrixStack(0);
             break;
-        case 4:
+        case MapPartsBase::TYPE_LOCATOR_SET:
             unit.mBuilding->mInstance.SetMatrix(matrix);
             break;
-        case 5:
+        case MapPartsBase::TYPE_GIMMICK_LOC:
             unit.mGimmick->SetPosition(matrix.GetTranslation());
             unit.mGimmick->mRotOffset = unit.mRotation + mTurnRotation * rate;
             break;

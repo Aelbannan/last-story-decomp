@@ -26,7 +26,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, mMotionNo, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    if (skill != 0 && skill->mLaunchKind == 4) {
+    if (skill != 0 && skill->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
         mTarget = mOwner;
     } else {
         mTarget = target;
@@ -50,7 +50,9 @@ int ControlUseSkill::Execute() {
     if (atn::Abs(frame - mHitFrame) < FLT_EPSILON) {
         const db::Skill* skill = mSkill;
         if (skill != 0) {
-            if (skill->mLaunchKind == 2 || skill->mLaunchKind == 6 || skill->mLaunchKind == 1) {
+            if (skill->mLaunchKind == db::SkillBase::LAUNCH_STRAIGHT ||
+                skill->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE ||
+                skill->mLaunchKind == db::SkillBase::LAUNCH_THROW) {
                 atn::Vector3 start(mOwner->GetPosition() + atn::Vector3(0.0f, 10.0f, 0.0f));
                 if (mNodeMatrix != 0) {
                     start = atn::GetTranslation(*mNodeMatrix);

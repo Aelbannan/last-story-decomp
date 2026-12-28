@@ -24,6 +24,39 @@ extern PopupTask* gPopupTask;
 // csv file or debug label behind them.
 class PopupTask : public atn::Task {
 public:
+    // Indexes of mExp. Names from the files of the layouts, ui_exp_summon.d2a and so on.
+    enum { EXP_NORMAL = 0, EXP_SUMMON = 1, EXP_BONUS = 2 };
+    // Indexes of mSkill. Names from the files of the layouts, ui_weapon_skill.d2a and so on.
+    enum { SKILL_WEAPON = 0, SKILL_HEADSHOT = 1, SKILL_STEAL = 2 };
+    // Indexes of mDamage. Names from the files of the layouts, ui_damage_fire.d2a and so on.
+    enum {
+        DAMAGE_NORMAL = 0,    // ui_damage.d2a
+        DAMAGE_GUARD = 1,
+        DAMAGE_FIRE = 2,
+        DAMAGE_ICE = 3,
+        DAMAGE_HOLY = 4,
+        DAMAGE_FOREST = 5,
+        DAMAGE_STAR = 6,
+        DAMAGE_DARK = 7,
+        DAMAGE_MY = 8,        // ui_mydamage.d2a
+        DAMAGE_MY_GUARD = 9,
+        DAMAGE_HEAL = 10
+    };
+    // Values of PopupText::mSizeType. Names descriptive.
+    enum { SIZE_LARGE = 0, SIZE_NORMAL = 1, SIZE_SMALL = 2 };
+    // Values of the type of AddPopup and of PopupText::mType. Names descriptive, from the layouts of each type.
+    enum {
+        TYPE_DAMAGE = 0,
+        TYPE_HEAL = 1,
+        TYPE_EXP = 2,        // the value is an index of mExp
+        TYPE_CONDITION = 3,
+        TYPE_SLIP = 4,       // a condition, with an outline
+        TYPE_SURROUND = 5,   // in the color mValue
+        TYPE_BOOST = 6,
+        TYPE_POWERED = 7,
+        TYPE_SCORE = 8,      // shows the value
+        TYPE_COUNT = 9       // a number that a gimmick counts
+    };
     static PopupTask* GetInstance() { return gPopupTask; }    // 0x8036635C, weak
     static PopupTask* SetTask(atn::Task* parent);  // 0x8054A6EC, creates and returns the instance
 
@@ -37,8 +70,10 @@ public:
     // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4. The type name is descriptive.
     struct PopupText {
         PopupText()
-            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(0), mFlags(0), mLevelChange(0),
-              mSizeType(1), mPosition(0.0f, 0.0f, 0.0f), mScreenOfs(0.0f, 0.0f, 0.0f), mValue(0), mElement(-1),
+            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(PopupTask::TYPE_DAMAGE), mFlags(0),
+              mLevelChange(0),
+              mSizeType(PopupTask::SIZE_NORMAL), mPosition(0.0f, 0.0f, 0.0f), mScreenOfs(0.0f, 0.0f, 0.0f), mValue(0),
+              mElement(-1),
               mElementColor(-1), mComboNum(0), mAttacker(0), mTarget(0), mCritical(0), mCombo(0), mSkill(0), mDamage(0),
               mExp(0), mBoost(0), mElementHit(0), mHeadshot(0), mNode(0) {}
 
@@ -49,13 +84,13 @@ public:
         int mType;            // +0x10, 0x8054B1F8: the type of AddPopup
         unsigned int mFlags;  // +0x14, 0x8054B200: flags, see AddPopup
         int mLevelChange;     // +0x18, change of the level: > 0 green, < 0 red; nothing sets it
-        int mSizeType;        // +0x1C, 0x8054B210: 0 large, 1 normal, 2 small
+        int mSizeType;        // +0x1C, 0x8054B210: PopupTask::SIZE_
         atn::static_string<32, wchar_t> mText;   // +0x20, text
         atn::Vector3 mPosition;  // +0x60, 0x8054B23C: position in the scene
         atn::Vector3 mScreenOfs;  // +0x6C, 0x8054B250: offset on the screen
         int mValue;           // +0x78, 0x8054B260: a number (8, 0x8054BDA8) or the color of the text (5, 0x8054BD10)
-        int mElement;         // +0x7C, 0x8054B268: the element of AddPopup, 0 to 6 or -1
-        int mElementColor;    // +0x80, 0x8054B270: selects the color of mElementHit (0x8054C830)
+        int mElement;         // +0x7C, 0x8054B268: the element of AddPopup, db::SkillBase::ELEMENT_ or -1
+        int mElementColor;    // +0x80, 0x8054B270: db::SkillBase::ELEMENT_, the color of mElementHit (0x8054C830)
         int mComboNum;        // +0x84, 0x8054B278: number of hits of the combo (0x8054C5EC)
         const CharaTask* mAttacker;  // +0x88, 0x8054B280: who hits (0x8054D9A0)
         const CharaTask* mTarget;  // +0x8C, 0x8054B288: who is hit

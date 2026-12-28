@@ -49,7 +49,7 @@ int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
 }
 
 ArenaTask::ArenaTask(atn::Task* parent)
-    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0),
+    : atn::Task(parent), mState(STATE_WAIT), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0),
       mAllyDeathNum(0), mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
     for (int i = 0; i < 4; i++) {
         if (sLayoutNames[i] != 0) {
@@ -70,7 +70,7 @@ bool ArenaTask::Query() {
 }
 
 void ArenaTask::Execute() {
-    if (mState == 1) {
+    if (mState == STATE_MATCH) {
         mEnemyDeathNum = 0;
         mAllyDeathNum = 0;
         for (unsigned int i = 0; i < mMembers.size(); i++) {
@@ -115,7 +115,7 @@ void ArenaTask::Execute() {
 }
 
 void ArenaTask::Draw() {
-    if (mState == 1 && mRule == 0) {
+    if (mState == STATE_MATCH && mRule == 0) {
         float rate = MIN((float)mFlashTimer / 5.0f, 1.0f);
         float fontSize = 36.0f * (1.0f + rate);
         wchar_t text[256];
@@ -135,19 +135,19 @@ void ArenaTask::Draw() {
         atn::D2A_Task* layout = 0;
         int resultIndex = 0;
         switch (mResult) {
-        case 1:
+        case RESULT_START:
             layout = mLayouts[0];
             resultIndex = -1;
             break;
-        case 2:
+        case RESULT_WIN:
             layout = mLayouts[2];
             resultIndex = 0;
             break;
-        case 3:
+        case RESULT_LOSE:
             layout = mLayouts[3];
             resultIndex = 2;
             break;
-        case 4:
+        case RESULT_DRAW:
             layout = mLayouts[1];
             resultIndex = 1;
             break;
@@ -190,10 +190,10 @@ void ArenaTask::InitMembers() {
 }
 
 void ArenaTask::Start() {
-    if (mState == 1) {
+    if (mState == STATE_MATCH) {
         return;
     }
-    mState = 1;
+    mState = STATE_MATCH;
     if (mRule == 0) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
@@ -212,8 +212,8 @@ void ArenaTask::Start() {
 }
 
 void ArenaTask::Finish() {
-    if (mState == 1) {
-        mState = 2;
+    if (mState == STATE_MATCH) {
+        mState = STATE_END;
     }
 }
 

@@ -8,7 +8,7 @@ namespace atn {
 LoadMotionCommandData::~LoadMotionCommandData() {}
 
 void LoadMotionCommandData::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         if (mNeedsParse != 0) {
             if (mCallback != 0) {
                 mCallback(&mSub, mBuffer, mBufferSize);
@@ -18,7 +18,7 @@ void LoadMotionCommandData::Setup() {
             }
             mNeedsParse = 0;
         } else if (mSub.IsLoading() == 0) {
-            SetState(3);
+            SetState(LoadHandle::STATE_READY);
         }
     }
 }

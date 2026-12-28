@@ -391,7 +391,7 @@ public:
         if (mHasShadowLod) {
             int shadowLoading = mShadowLod.mHandle.IsLoading();
             loading = loading || shadowLoading;
-            if (!shadowLoading && mShadowLod.mHandle.GetState() == 4) {
+            if (!shadowLoading && mShadowLod.mHandle.GetState() == LoadHandle::STATE_ERROR) {
                 mHasShadowLod = 0;
             }
         }

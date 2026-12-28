@@ -37,7 +37,7 @@ D2AMpMenuResult::D2AMpMenuResult(atn::Task* parent)
       mState(STATE_NONE),
       mPrevState(STATE_NONE),
       mUnkEC(0),
-      mResult(0),
+      mResult(MatchResult::OUTCOME_WIN),
       mSkip(0),
       mHideHelp(false),
       mPosing(0),
@@ -54,16 +54,16 @@ D2AMpMenuResult::D2AMpMenuResult(atn::Task* parent)
     mLayouts.push_back(mConnect);
     mTimeUp = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_timeup_xx.d2a", 0);
     mLayouts.push_back(mTimeUp);
-    mArena[0] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_win_xx.d2a", 0);
-    mLayouts.push_back(mArena[0]);
-    mArena[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_lose_xx.d2a", 0);
-    mLayouts.push_back(mArena[1]);
-    mArena[2] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_draw_xx.d2a", 0);
-    mLayouts.push_back(mArena[2]);
-    mArena[3] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_clear_xx.d2a", 0);
-    mLayouts.push_back(mArena[3]);
-    mArena[4] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_failed_xx.d2a", 0);
-    mLayouts.push_back(mArena[4]);
+    mArena[MatchResult::OUTCOME_WIN] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_win_xx.d2a", 0);
+    mLayouts.push_back(mArena[MatchResult::OUTCOME_WIN]);
+    mArena[MatchResult::OUTCOME_LOSE] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_lose_xx.d2a", 0);
+    mLayouts.push_back(mArena[MatchResult::OUTCOME_LOSE]);
+    mArena[MatchResult::OUTCOME_DRAW] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_draw_xx.d2a", 0);
+    mLayouts.push_back(mArena[MatchResult::OUTCOME_DRAW]);
+    mArena[MatchResult::OUTCOME_CLEAR] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_clear_xx.d2a", 0);
+    mLayouts.push_back(mArena[MatchResult::OUTCOME_CLEAR]);
+    mArena[MatchResult::OUTCOME_FAILED] = atn::D2A_Task::SetTask(this, "/data/d2anime/arena_failed_xx.d2a", 0);
+    mLayouts.push_back(mArena[MatchResult::OUTCOME_FAILED]);
     mHelp = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_check.d2a", 0);
     mLayouts.push_back(mHelp);
     mItemMark = atn::D2A_Task::SetTask(this, "/data/d2anime/online_item_mark.d2a", 0);
@@ -128,7 +128,8 @@ void D2AMpMenuResult::SetState(int state) {
         case STATE_ARENA:
             mResult = gManager2->GetResult()->mOutcome;
             atn::D2A_Task::Play(mArena[mResult], 1.0f, 0);
-            if (mResult == 0 || mResult == 1 || mResult == 3) {
+            if (mResult == MatchResult::OUTCOME_WIN || mResult == MatchResult::OUTCOME_LOSE ||
+                mResult == MatchResult::OUTCOME_CLEAR) {
                 if (GameTask::instance_ != 0 && gManager2->GetMyPlayerInfo() != 0 &&
                     gManager2->GetMyPlayerInfo()->mChara != 0) {
                     CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
@@ -373,9 +374,9 @@ void D2AMpMenuResult::Draw() {
         mRankBase->GetVars().SetVariableString("string0028(1)", L"");
         PlayerInfo* player = gManager2->GetMyPlayerInfo();
         const wchar_t* result;
-        if (mResult == 0) {
+        if (mResult == MatchResult::OUTCOME_WIN) {
             result = gMpText->GetText(306);
-        } else if (mResult == 1) {
+        } else if (mResult == MatchResult::OUTCOME_LOSE) {
             result = gMpText->GetText(307);
         } else {
             result = gMpText->GetText(308);

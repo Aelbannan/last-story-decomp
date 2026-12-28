@@ -24,7 +24,7 @@ struct GameSceneSaveData {
     // sizeof 8.
     struct CharaLoadInfo {
         int mId;                  // +0x00, number of the character in the scene
-        unsigned char mType;      // +0x04, 1 npc, 2 enemy, 3 friend
+        unsigned char mType;      // +0x04, CharaTask::TYPE_
         unsigned char mIsAlive;   // +0x05, 0: the character is made without being shown (0x803C08A8)
         unsigned char mUnk06[2];  // +0x06, never used
     };
@@ -270,7 +270,7 @@ struct ConfigSaveData {
     void Save();
     void InitNewGame(int type) {
         if (type == 2) {
-            mEventUI.mEventSkipType = 1;
+            mEventUI.mEventSkipType = SetConfig::EventUIConfig::EVENT_SKIP_NORMAL;
             mEventUI.mEventCameraControl = 1;
         }
     }

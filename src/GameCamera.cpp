@@ -2444,7 +2444,8 @@ void GameCamera::StartShoot(const CharaTask* player) {
 
         float x = -mShootParam.mOffsetX;
         float y = mShootParam.mOffsetY;
-        if (player->GetHideSide() == 2 || (player->GetHideSide() == 3 && player->mHideForward)) {
+        if (player->GetHideSide() == CharaPointMove::HIDE_SIDE_END ||
+            (player->GetHideSide() == CharaPointMove::HIDE_SIDE_OVER && player->mHideForward)) {
             x = -x - 0.5f;
         }
         mAimOffsetX = x;
@@ -2464,7 +2465,8 @@ void GameCamera::StartShoot(const CharaTask* player) {
                 mAimOffsetX = mAimOffsetX > 0.0f ? 6.5f : -6.5f;
                 break;
             default:
-                if (player->mProtectorParts[0] && player->mProtectorParts[0]->GetKind() == 8) {
+                if (player->mProtectorParts[EquipParam::CATEGORY_UPPER] &&
+                    player->mProtectorParts[EquipParam::CATEGORY_UPPER]->GetKind() == Protector::KIND_DRAGON) {
                     mAimOffsetX = mAimOffsetX > 0.0f ? 6.5f : -6.5f;
                 }
                 break;
@@ -2564,7 +2566,8 @@ void GameCamera::StartCrouch(const CharaTask* player) {
                     mAimOffsetY += 12.0f;
                     break;
                 default:
-                    if (player->mProtectorParts[0] && player->mProtectorParts[0]->GetKind() == 8) {
+                    if (player->mProtectorParts[EquipParam::CATEGORY_UPPER] &&
+                        player->mProtectorParts[EquipParam::CATEGORY_UPPER]->GetKind() == Protector::KIND_DRAGON) {
                         mAimOffsetX = mAimOffsetX > 0.0f ? 6.5f : -6.5f;
                     }
                     break;
@@ -3225,7 +3228,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     break;
             case CharaTask::CTRL_SUB_MAGIC:
             case CharaTask::CTRL_SUB_MAGIC_END:
-                    if (player->GetSkill() && player->GetSkill()->mLaunchKind == 4) {
+                    if (player->GetSkill() && player->GetSkill()->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
                         RestoreMode();
                     }
                     break;
@@ -3427,9 +3430,9 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
         } else if (GameTask::Order() && GameTask::Order()->GetCurrentScene()) {
             const gs::CameraBox* box = GameTask::Order()->GetCurrentScene()->FindCameraBox(player);
             if (box) {
-                if (box->mCameraKind == 1) {
+                if (box->mCameraKind == gs::CameraBox::CAMERA_KIND_FIX) {
                     SetMode(MODE_FIX);
-                } else if (box->mCameraKind == 2) {
+                } else if (box->mCameraKind == gs::CameraBox::CAMERA_KIND_FIX_ROT_Y) {
                     SetMode(MODE_FIX_ROT_Y);
                 } else {
                     RestoreMode();
@@ -3441,7 +3444,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             RestoreMode();
         }
     }
-    if (!changed && mActionParamChange.mState != 4) {
+    if (!changed && mActionParamChange.mState != ParamChangeSet::STATE_SPECIAL) {
         mActionParamChange.End();
     }
 }

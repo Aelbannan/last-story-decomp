@@ -65,7 +65,7 @@ inline void EnemyQuarkFirst::EndWarpEffect() {
 
 inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
     camera->SetTargetChara(0);
-    camera->GetActionParamChange()->mState = 0;
+    camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
     camera->GetAttention().mEnable = false;
     mCameraActive = 0;
 }

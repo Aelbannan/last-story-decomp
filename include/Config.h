@@ -95,6 +95,16 @@ struct CharaPadData {
 // Member names without a source in their comment are descriptive.
 class Config {
 public:
+    // Values of mMiniMapRotationMode. Names descriptive.
+    enum { MINI_MAP_ROTATION_NONE = 0, MINI_MAP_ROTATION_PLAYER = 1, MINI_MAP_ROTATION_CAMERA = 2 };
+    // Values of mLogMessageMode. Names descriptive.
+    enum {
+        LOG_MESSAGE_OFF = 0,
+        LOG_MESSAGE_LIST = 1,  // the last eight lines
+        LOG_MESSAGE_TIMED = 2  // each line for 150 frames
+    };
+    // Values of mCurrentLevel. Names from the folders of mDifficulty in the debug menu, "Normal" and "VeryHard".
+    enum { LEVEL_NORMAL = 1, LEVEL_VERY_HARD = 3 };
     // Menu folders "Easy", "Normal", "Hard" and "VeryHard".
     struct DifficultyInfo {
         void AddMenu(atn::MindowsFolder* folder);

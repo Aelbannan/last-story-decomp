@@ -160,7 +160,8 @@ inline void Em203GreaterDaemonRed::MoveHeight() {
 
 Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14BC(0), mSkillListNo(0),
-      mNextAirAction(2), mLvDown(0), mLevelOfsBefore(0), mLevelOfsAfter(0), mSkillListIndex(0), mAirActionWait(0),
+      mNextAirAction(AIR_ACTION_SKILL), mLvDown(0), mLevelOfsBefore(0), mLevelOfsAfter(0), mSkillListIndex(0),
+      mAirActionWait(0),
       mCameraActive(0), mHoverRate(0.0f), mNearestHoverPoint(0), mNextHoverPoint(0), mCenterPoint(0.0f, 0.0f, 0.0f),
       mUnk157C(0), mBreathTimer(0), mBreathActive(0), mChargeTimer(0), mThunderBoltTimer(0), mGroundTimer(0),
       mUnk1600(0), mUnk1604(0), mUnk1608(0), mUnk160C(0), mSpecialAttacker(0), mDeathStartPosition(0.0f, 0.0f, 0.0f),
@@ -355,7 +356,7 @@ void Em203GreaterDaemonRed::Execute() {
             mStatus.mHP = 1.0f;
         } else {
             StartGroundWait();
-            mNextAirAction = 6;
+            mNextAirAction = AIR_ACTION_TACKLE;
             PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
             if (player == 0) {
                 player = PlayerManager::instance_->GetCharaTop();
@@ -429,7 +430,7 @@ void Em203GreaterDaemonRed::Execute() {
             break;
         case ACTION_MODE_GROUND_WAIT:
             if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE && mLvDown == 0) {
-                mNextAirAction = 5;
+                mNextAirAction = AIR_ACTION_TAKE_OFF;
                 ResetAction();
                 mActionMode = ACTION_MODE_TAKE_OFF;
                 mModel.SetActiveSetNum(1);
@@ -542,7 +543,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
     DamagedSub(info);
     if (info.mSkill != 0 && mLvDown == 0) {
         if ((info.mSkill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
-            if (mNextAirAction != 6) {
+            if (mNextAirAction != AIR_ACTION_TACKLE) {
                 mActionMode = ACTION_MODE_AIR_DAMAGE;
                 ResetAction();
                 SetControlMode(CONTROL_MODE_PROGRAM);
@@ -564,7 +565,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
-            mNextAirAction = 6;
+            mNextAirAction = AIR_ACTION_TACKLE;
         }
     }
 }
@@ -666,21 +667,21 @@ void Em203GreaterDaemonRed::SelectAirAction() {
     if (mTarget == 0) {
         return;
     }
-    if (mNextAirAction == 0) {
+    if (mNextAirAction == AIR_ACTION_FLY) {
         if (SelectFarPoint()) {
             StartFly(0);
         }
-        mNextAirAction = 2;
+        mNextAirAction = AIR_ACTION_SKILL;
         mSkillListNo = 0;
     } else if (mNextAirAction == 1) {
         if (SelectFarPoint()) {
             StartFly(1);
         }
-        mNextAirAction = 2;
+        mNextAirAction = AIR_ACTION_SKILL;
         mSkillListNo = 1;
-    } else if (mNextAirAction == 6) {
+    } else if (mNextAirAction == AIR_ACTION_TACKLE) {
         StartTackle();
-    } else if (mNextAirAction == 2) {
+    } else if (mNextAirAction == AIR_ACTION_SKILL) {
         int next = 0;
         if (!mSkillList[0].empty()) {
             switch (mSkillList[0][mSkillListIndex]) {
@@ -724,16 +725,16 @@ void Em203GreaterDaemonRed::SelectAirAction() {
         }
         if (mSkillListNo == 0) {
             if (next != SKILL_TACKLE) {
-                mNextAirAction = 0;
+                mNextAirAction = AIR_ACTION_FLY;
             }
         } else if (mSkillListNo == 1) {
             if (next != SKILL_TACKLE) {
                 mNextAirAction = 1;
             }
         }
-    } else if (mNextAirAction == 4) {
+    } else if (mNextAirAction == AIR_ACTION_LAND) {
         StartGroundWait();
-    } else if (mNextAirAction == 5) {
+    } else if (mNextAirAction == AIR_ACTION_TAKE_OFF) {
         StartTakeOff();
     }
 }
@@ -896,17 +897,17 @@ void Em203GreaterDaemonRed::UpdateLaser() {
 }
 
 void Em203GreaterDaemonRed::UpdateThunderbolt() {
-    if (mNextAirAction != 6) {
+    if (mNextAirAction != AIR_ACTION_TACKLE) {
         TurnToTarget();
     }
     if (mActionState == 0) {
-        if (IsChargeEnd() && (mNextAirAction == 6 || mModel.GetMotionFrame(0) >= 28.0f)) {
+        if (IsChargeEnd() && (mNextAirAction == AIR_ACTION_TACKLE || mModel.GetMotionFrame(0) >= 28.0f)) {
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_MAGIC;
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            if (mNextAirAction == 6) {
+            if (mNextAirAction == AIR_ACTION_TACKLE) {
                 mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
             } else {
                 mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
@@ -915,7 +916,7 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
         }
     } else {
         if (mActionState == 1) {
-            if (mNextAirAction == 6 || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            if (mNextAirAction == AIR_ACTION_TACKLE || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 SetControlMode(CONTROL_MODE_PROGRAM);
                 mCtrlModeSub = CTRL_SUB_ATTACK;
                 mActionState = 2;
@@ -963,12 +964,12 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                if (mNextAirAction == 6) {
+                if (mNextAirAction == AIR_ACTION_TACKLE) {
                     mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
                 } else {
                     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
                 }
-            } else if (mModel.GetMotionFrame(0) >= 30.0f && mNextAirAction == 6) {
+            } else if (mModel.GetMotionFrame(0) >= 30.0f && mNextAirAction == AIR_ACTION_TACKLE) {
                 mModel.SetMotionSpeed(0, 0.65f);
             }
         }
@@ -995,7 +996,7 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
             atn::EffectManager::instance_->GroupClear(this, 1000 + i, 0);
         }
         mThunderBolts.clear();
-        if (mNextAirAction == 6) {
+        if (mNextAirAction == AIR_ACTION_TACKLE) {
             StartGroundWait();
         } else {
             StartWait();

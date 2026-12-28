@@ -237,7 +237,7 @@ int ModelBase::IsLoading() {
             if (mLod[0].mHandle.IsLoading()) {
                 return 1;
             }
-            if (mLod[0].mHandle.GetState() == 3) {
+            if (mLod[0].mHandle.GetState() == LoadHandle::STATE_READY) {
                 mLoadStep = 5;
             } else {
                 mLoadStep = 9;
@@ -392,7 +392,7 @@ void ModelBase::CreateMaterials() {
             mMaterialVisible[i] = true;
         }
     }
-    if (mMaterialHandle.GetState() == 3) {
+    if (mMaterialHandle.GetState() == LoadHandle::STATE_READY) {
         if (mMaterialHandle.GetMaterialNum() > 254) {
             char text[256];
             const char* name = mMaterialHandle.GetName();
@@ -498,7 +498,7 @@ void ModelBase::CreateMaterials() {
             mMindows.CreateFolder(RenderConfig::instance_->mFolder, FileGetLeaf(GetName()).c_str());
         for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
             const char* materialName = 0;
-            if (mMaterialHandle.GetState() == 3) {
+            if (mMaterialHandle.GetState() == LoadHandle::STATE_READY) {
                 const char* name = mLod[0].mChunk->mMaterialNames[i];
                 unsigned int crc = crc32(name);
                 for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
@@ -613,43 +613,43 @@ Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
 
 void ModelBase::DrawRegister() {
     if (mLod[0].mHandle.GetOccluderTree()) {
-        RenderManager::instance_->AddRender(this, 0, mPriority);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_OCCLUSION_CPU, mPriority);
         return;
     }
     if (mLod[0].mChunk == 0) {
         return;
     }
-    RenderManager::instance_->AddRender(this, 2, 0.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_PRERENDER, 0.0f);
     if (IsSceneAutomatic()) {
         mScene = RenderManager::instance_->FindScene(GetBoundSphere());
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
-        RenderManager::instance_->AddRender(this, 16, mPriority);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_2D_3D, mPriority);
         return;
     }
     if (IsAnyOccluder()) {
-        RenderManager::instance_->AddRender(this, 0, mPriority);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_OCCLUSION_CPU, mPriority);
     } else if (RenderConfig::instance_->mDebugParam.mModelDrawOff == 0) {
         if (TestAttribute(ATTRIBUTE_SHADOW_CASTER)) {
-            RenderManager::instance_->AddRender(this, 3, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_SHADOW, mPriority);
         }
         if (IsReflected()) {
-            RenderManager::instance_->AddRender(this, 4, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_REFLECT, mPriority);
         }
         if ((mAttributes & ATTRIBUTE_OFF_RENDER_3D_OBJECT) != ATTRIBUTE_OFF_RENDER_3D_OBJECT &&
             TestAttribute(ATTRIBUTE_TRANSPARENT)) {
-            RenderManager::instance_->AddRender(this, 8, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_ALPHA, mPriority);
         }
         if ((mAttributes & ATTRIBUTE_OFF_RENDER_3D_OBJECT) != ATTRIBUTE_OFF_RENDER_3D_OBJECT &&
             TestAttribute(ATTRIBUTE_OPAQUE)) {
-            RenderManager::instance_->AddRender(this, 6, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_OBJECT, mPriority);
         }
         if (TestAttribute(ATTRIBUTE_OUTLINE)) {
-            RenderManager::instance_->AddRender(this, 10, mPriority);
-            RenderManager::instance_->AddRender(this, 5, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_OUTLINE, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_OUTLINE_COLOR, mPriority);
         }
         if (TestAttribute(ATTRIBUTE_USE_FRAME_BUFFER)) {
-            RenderManager::instance_->AddRender(this, 9, mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_POST_3D, mPriority);
         }
     }
     if (RenderConfig::instance_->mDebugParam.mDrawModelBone != 0) {
@@ -694,7 +694,8 @@ void ModelBase::UpdateVisible(RenderManager* render) {
         }
     }
     if (mIsVisible && !IsAnyOccluder()) {
-        if (RenderConfig::instance_->mOcclusionEnabled != 0 && render->GetLayerNo() != 0 &&
+        if (RenderConfig::instance_->mOcclusionEnabled != 0 &&
+            render->GetLayerNo() != RenderManager::LAYER_OCCLUSION_CPU &&
             (mAttributes & ATTRIBUTE_NO_OCCLUSION) != ATTRIBUTE_NO_OCCLUSION) {
             AABB box;
             if (HasMotions()) {
@@ -738,7 +739,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
 inline void ModelBase::RenderVisible(RenderManager* render) {
     int lodNo = mPose.mLodNo;
     Sphere sphere = GetBoundSphere();
-    if (render->GetLayerNo() == 3 || render->GetLayerNo() == 4) {
+    if (render->GetLayerNo() == RenderManager::LAYER_SHADOW || render->GetLayerNo() == RenderManager::LAYER_REFLECT) {
         int lodBias = RenderConfig::instance_->mLodBias;
         mPose.mLodNo += lodBias;
         if (mPose.mLodNo >= mLodNum) {
@@ -746,15 +747,15 @@ inline void ModelBase::RenderVisible(RenderManager* render) {
         }
     }
     Matrix3x4 view = render->GetCamera().mViewMtx;
-    if (TestAttribute(ATTRIBUTE_REFLECT) && render->GetLayerNo() == 4) {
+    if (TestAttribute(ATTRIBUTE_REFLECT) && render->GetLayerNo() == RenderManager::LAYER_REFLECT) {
         view = view * GetScene()->GetReflectMatrix();
     }
-    if (render->GetLayerNo() != 10) {
+    if (render->GetLayerNo() != RenderManager::LAYER_3D_OUTLINE) {
         UpdateDrawMatrices(view);
     }
     DrawMeshes(render);
     const int* remap = mLod[mPose.mLodNo].mNodeRemap.GetData();
-    if (render->GetLayerNo() == 10) {
+    if (render->GetLayerNo() == RenderManager::LAYER_3D_OUTLINE) {
         CalcMatrixStack(0, 0);
         CalcDrawMatrices(render->GetCamera().mViewMtx, remap);
     }
@@ -770,11 +771,11 @@ void ModelBase::Render(RenderManager* render) {
 void ModelBase::DrawMeshes(RenderManager* render) {
     Pose& pose = GetPose();
     Lod* lod = &mLod[pose.mLodNo];
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_SHADOW) {
         lod = &mShadowLod;
     }
     const int* remap = lod->mNodeRemap.GetData();
-    if (render->GetLayerNo() == 10) {
+    if (render->GetLayerNo() == RenderManager::LAYER_3D_OUTLINE) {
         static float sColorStep = 0.01f;
         static float sColorDirection = 1.0f;
         static float sColorRate;
@@ -792,17 +793,17 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         materialSet = current;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
-    if (render->GetLayerNo() == 5) {
+    if (render->GetLayerNo() == RenderManager::LAYER_OUTLINE_COLOR) {
         materialSet = mOutlineColorMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
-    } else if (render->GetLayerNo() == 10) {
+    } else if (render->GetLayerNo() == RenderManager::LAYER_3D_OUTLINE) {
         materialSet = mOutlineMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
                    GetBoundSphere(), remap, mAttributes, GetScene(), mProjectEffect.get(), mSwapParamPack);
     draw.SetNodeVisible(mNodeVisible.GetData(), mOnlyOpNodes);
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_SHADOW) {
         draw.mMaterialVisible = 0;
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
@@ -813,15 +814,15 @@ void ModelBase::DrawMeshes(RenderManager* render) {
     }
     draw.mLightCoverage = mLightCoverage;
     int layerNo = RenderManager::instance_->GetLayerNo();
-    if (layerNo == 8) {
+    if (layerNo == RenderManager::LAYER_3D_ALPHA) {
         draw.mMode = 2;
-    } else if (layerNo == 10) {
+    } else if (layerNo == RenderManager::LAYER_3D_OUTLINE) {
         draw.mMode = 1;
-    } else if (layerNo == 6) {
+    } else if (layerNo == RenderManager::LAYER_3D_OBJECT) {
         draw.mMode = 1;
-    } else if (layerNo == 9) {
+    } else if (layerNo == RenderManager::LAYER_POST_3D) {
         draw.mMode = 4;
-    } else if (layerNo == 0) {
+    } else if (layerNo == RenderManager::LAYER_OCCLUSION_CPU) {
         if (TestAttribute(ATTRIBUTE_INVERTED)) {
             GraphicsDevice::instance_->SetRenderState((StateType)6, 2);
         } else {
@@ -863,7 +864,7 @@ void ModelBase::AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, 
 int ModelBase::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     const Lod* lod = &mLod[mPose.mLodNo];
     Sphere sphere;
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_SHADOW) {
         sphere = GetShadowSphere();
     } else {
         sphere = GetBoundSphere();
@@ -994,7 +995,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
     mCacheView = view;
     mCacheLodNo = pose.mLodNo;
     const Lod* lod = &mLod[pose.mLodNo];
-    if (mUseShadowLod && mHasShadowLod && RenderManager::Order()->GetLayerNo() == 3) {
+    if (mUseShadowLod && mHasShadowLod && RenderManager::Order()->GetLayerNo() == RenderManager::LAYER_SHADOW) {
         mCacheLodNo = -1;
         lod = &mShadowLod;
     }
@@ -1051,7 +1052,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
 }
 
 void ModelBase::UpdateDrawMatrices(const Matrix3x4& view) {
-    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
+    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_SHADOW) {
         CalcDrawMatrices(view, mShadowLod.mNodeRemap.GetData());
     } else if (mCacheLodNo != mPose.mLodNo) {
         CalcDrawMatrices(view, mLod[mPose.mLodNo].mNodeRemap.GetData());

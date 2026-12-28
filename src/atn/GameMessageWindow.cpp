@@ -26,11 +26,11 @@ static const char* const sMenuSe[] = {"SE_UICOM_003", "SE_UICOM_027"};  // 0x807
 // 0x803B42E8, name descriptive; the same code as PlayEventSe (0x803935AC)
 atn::SoundHandle PlayMenuSe(const char* name, float volume) {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 5;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_SYSTEM;
     }
     atn::SoundHandle sound = atn::SE::Play(name, volume, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
     }
     return sound;
 }
@@ -466,7 +466,7 @@ bool GameTextMessageWindow::Query() {
 }
 
 void GameTextMessageWindow::Execute() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
         mWindow->FreezeTask();
         return;
     }

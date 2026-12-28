@@ -265,7 +265,7 @@ public:
     static EnvSeManager* instance_;  // 0x8087F418
 
     atn::LH_Binary mFile;                         // +0x048, csv file
-    int mState;                                   // +0x050, 2: file loading, 3: tasks loading, 4: ready, 5: running
+    int mState;                                   // +0x050, STATE_
     atn::SimpleArray<EnvSe> mSounds;              // +0x054
     atn::SimpleArray<EnvSeArea> mAreas;           // +0x05C
     atn::SimpleArray<EnvSeConnection> mLines;     // +0x064

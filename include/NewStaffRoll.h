@@ -20,10 +20,14 @@ class NewStaffRoll : public atn::Task {
 public:
     // One parsed line of the staff roll CSV, sizeof 0x110. The names are descriptive.
     struct Line {
-        int mKind;                              // +0x00: 1=FONT, 2=COPYRIGHT, 3=BRAKE, 4=END
+        // Values of mAlign. Names from the words of the file.
+        enum { ALIGN_CENTER = 0, ALIGN_LEFT = 1, ALIGN_RIGHT = 2, ALIGN_LEFT_R = 3, ALIGN_RIGHT_L = 4 };
+        // Values of mKind. Names from the words of the file.
+        enum { KIND_NONE = 0, KIND_FONT = 1, KIND_COPYRIGHT = 2, KIND_BRAKE = 3, KIND_END = 4 };
+        int mKind;                              // +0x00: KIND_
         float mPos;                             // +0x04
         float mFontSize;                        // +0x08
-        int mAlign;                             // +0x0C: 0=CENTER, 1=LEFT, 2=RIGHT, 3=LEFT_R, 4=RIGHT_L
+        int mAlign;                             // +0x0C: ALIGN_
         atn::static_string<128, wchar_t> mText; // +0x10
     };
 

@@ -25,9 +25,11 @@ public:
 
     // Object of the map that turns with it, sizeof 0x50, constructor 0x804248E0. The name is descriptive.
     struct Unit {
-        Unit() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f) { mMatrix.SetIdentity(); }
+        Unit() : mType(MapPartsBase::TYPE_MODEL), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f) {
+            mMatrix.SetIdentity();
+        }
 
-        int mType;  // +0x00, type of the part of the map: 0, 4 or 5
+        int mType;  // +0x00, type of the part of the map, MapPartsBase::TYPE_
         union {
             atn::Model* mModel;                      // type 0
             MapLocatorInstance* mBuilding;  // type 4

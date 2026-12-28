@@ -428,8 +428,8 @@ void Em306GurgBeast::UpdateActionMode() {
                 }
                 GameUI::IconInfo help;
                 help.mHasPriority = 1;
-                help.mAction = 6;
-                help.mGimmickAction = 17;
+                help.mAction = GameUI::IconInfo::ICON_TALK;
+                help.mGimmickAction = GameUI::IconInfo::ICON_SUB_RIDE;
                 if (GameUI::instance_->mButtonRHelp.mHasPriority == 0) {
                     GameUI::instance_->mButtonRHelp = help;
                 }

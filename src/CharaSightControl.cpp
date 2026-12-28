@@ -21,7 +21,7 @@ CharaSightControl::CharaSightControl()
       mIsEyeTurned(0),
       mTurnNodeNum(1),
       mSpeed(0.3f),
-      mEyeType(0),
+      mEyeType(EYE_TYPE_NONE),
       mEyeTargetMtx(0),
       mEyeOffset(0.0f, 0.0f, 0.0f),
       mEyeSpeed(0.3f) {
@@ -164,12 +164,12 @@ void CharaSightControl::Update() {
     atn::Vector3 eyeMax(atn::math::DegreeToRadian(10.0f), atn::math::DegreeToRadian(25.0f), 0.0f);
     atn::Vector3 eyeMin(atn::math::DegreeToRadian(-15.0f), atn::math::DegreeToRadian(-25.0f), 0.0f);
     atn::Vector3 eyeTargetRot[2];
-    if (mEyeType == 3) {
+    if (mEyeType == EYE_TYPE_ROTATION) {
         eyeTargetRot[0] = mEyeOffset;
         eyeTargetRot[1] = mEyeOffset;
-    } else if (mEyeType != 0) {
+    } else if (mEyeType != EYE_TYPE_NONE) {
         atn::Vector3 eyeTargetPos(mEyeOffset);
-        if (mEyeType == 1 && mEyeTargetMtx != 0) {
+        if (mEyeType == EYE_TYPE_MATRIX && mEyeTargetMtx != 0) {
             eyeTargetPos += mEyeTargetMtx->GetTranslation();
         }
         int eyeNodeNo[2];
@@ -207,7 +207,7 @@ void CharaSightControl::Update() {
     mIsEyeTurned = 0;
     for (int i = 0; i < 2; i++) {
         mEyeRotations[i] = atn::Lerp(mEyeRotations[i], eyeTargetRot[i], mEyeSpeed);
-        if (mEyeType == 3) {
+        if (mEyeType == EYE_TYPE_ROTATION) {
             mIsEyeTurned = 1;
         } else if (atn::Fabs(mEyeRotations[i].x) > 0.001f || atn::Fabs(mEyeRotations[i].y) > 0.001f) {
             mIsEyeTurned = 1;
@@ -289,14 +289,14 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
 // 0x8012ABD0
 void CharaSightControl::SetEyeRotation(const atn::Vector3& rotation, float speed) {
     mEyeOffset = rotation;
-    mEyeType = 3;
+    mEyeType = EYE_TYPE_ROTATION;
     mSpeed = speed;
 }
 
 // 0x8012ABF4
 void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& position, float speed) {
     mEyeOffset = position;
-    mEyeType = 2;
+    mEyeType = EYE_TYPE_POSITION;
     mEyeSpeed = speed;
 }
 
@@ -304,7 +304,7 @@ void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& position, float sp
 void CharaSightControl::SetEyeNode(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
     mEyeTargetMtx = matrix;
     mEyeOffset = offset;
-    mEyeType = 1;
+    mEyeType = EYE_TYPE_MATRIX;
     mEyeSpeed = speed;
 }
 
@@ -312,7 +312,7 @@ void CharaSightControl::SetEyeNode(const atn::Matrix3x4* matrix, const atn::Vect
 void CharaSightControl::ClearEyeTarget(float speed) {
     mEyeTargetMtx = 0;
     mEyeOffset.Set(0.0f, 0.0f, 0.0f);
-    mEyeType = 0;
+    mEyeType = EYE_TYPE_NONE;
     mEyeSpeed = speed;
 }
 

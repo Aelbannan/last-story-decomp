@@ -137,10 +137,10 @@ void MiniMapTask::Draw() {
     position.y = 0.0f;
     float angle = 0.0f;
     switch (Config::instance_->mMiniMapRotationMode) {
-    case 1:
+    case Config::MINI_MAP_ROTATION_PLAYER:
         angle = PlayerManager::instance_->GetCharaTop()->GetRotation().y - M_PI;
         break;
-    case 2: {
+    case Config::MINI_MAP_ROTATION_CAMERA: {
         angle = -atn::GetRotationFromDirection(atn::RenderManager::Order()->GetCamera().GetDirection()).y - M_PI;
         break;
     }
@@ -223,8 +223,8 @@ void MiniMapTask::Draw() {
     mCamera.SetRight(0.5f * size * aspect);
     mCamera.CalcMatrix();
 
-    atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
-    atn::RenderManager::instance_->AddRender(this, 0x10, 0.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_PRERENDER, 0.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_2D_3D, 0.0f);
 }
 
 void MiniMapTask::DrawWholeMap() {
@@ -279,8 +279,8 @@ void MiniMapTask::DrawWholeMap() {
         }
     }
 
-    atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
-    atn::RenderManager::instance_->AddRender(this, 0x10, 0.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_PRERENDER, 0.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_2D_3D, 0.0f);
 }
 
 void MiniMapTask::ParseTable() {
@@ -414,7 +414,7 @@ void MiniMapTask::Render(atn::RenderManager* render) {
     atn::GraphicsDevice::Order()->SetProjectionMatrixOrtho(mCamera.GetProjectionMtx());
     int width = atn::GraphicsDevice::Order()->GetWidth();
     int height = atn::GraphicsDevice::Order()->GetHeight();
-    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
+    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(atn::RenderManager::LAYER_2D_3D);
     int flags = layer->GetPassMask();
     render->CopyFrameBuffer(1);
     atn::GraphicsDevice::Order()->SetScissor((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
@@ -496,7 +496,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     atn::GraphicsDevice::Order()->GetWidth();
     atn::GraphicsDevice::Order()->GetHeight();
 
-    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
+    atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(atn::RenderManager::LAYER_2D_3D);
     int flags = layer->GetPassMask();
     layer->SetPassMask(flags & ~atn::Material::PASS_OPAQUE);
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);

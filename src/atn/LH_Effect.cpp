@@ -16,9 +16,9 @@ LoadEffect::~LoadEffect() {
     for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
         EffectEntry* entry = &mSub.mEntries[i];
         if (mSub.mResources[i].mModel != 0) {
-            if (entry->mKind == 1) {
+            if (entry->mKind == EffectEntry::KIND_MODEL) {
                 delete mSub.mResources[i].mModel;
-            } else if (entry->mKind == 2) {
+            } else if (entry->mKind == EffectEntry::KIND_TEXTURE_PAIR) {
                 delete mSub.mResources[i].mTextures;
             } else {
                 delete mSub.mResources[i].mTexture;
@@ -30,20 +30,20 @@ LoadEffect::~LoadEffect() {
 }
 
 void LoadEffect::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         if (mResourcesRequested != 0) {
             if (mRefCount == 0) {
-                SetState(5);
+                SetState(LoadHandle::STATE_DELETED);
             } else {
                 int isLoading = 0;
                 for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
                     EffectEntry* entry = &mSub.mEntries[i];
                     if (mSub.mResources[i].mModel != 0) {
-                        if (entry->mKind == 1) {
+                        if (entry->mKind == EffectEntry::KIND_MODEL) {
                             if (mSub.mResources[i].mModel->IsLoading() != 0) {
                                 isLoading = 1;
                             }
-                        } else if (entry->mKind == 2) {
+                        } else if (entry->mKind == EffectEntry::KIND_TEXTURE_PAIR) {
                             if (mSub.mResources[i].mTextures->IsLoading() != 0) {
                                 isLoading = 1;
                             }
@@ -55,13 +55,13 @@ void LoadEffect::Setup() {
                     }
                 }
                 if (isLoading == 0) {
-                    SetState(3);
+                    SetState(LoadHandle::STATE_READY);
                 }
             }
         } else {
             if (ReadEffectFile((EffectFile*)mBuffer, &mSub) == 0) {
                 Clear();
-                SetState(4);
+                SetState(LoadHandle::STATE_ERROR);
             }
             mSub.mFileName = GetName();
             std::string directory = FileGetBranchPath(GetName());
@@ -69,7 +69,7 @@ void LoadEffect::Setup() {
                 EffectEntry* entry = &mSub.mEntries[i];
                 eff::InitTextureAnimation(entry);
                 std::string path = directory + "/" + entry->mName;
-                if (entry->mKind == 1) {
+                if (entry->mKind == EffectEntry::KIND_MODEL) {
                     ModelBase* model =
                         new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_NO_OCCLUSION |
                                                                 ModelBase::ATTRIBUTE_NO_MOTION);
@@ -80,7 +80,7 @@ void LoadEffect::Setup() {
                         model->LoadRequest(path.c_str(), 0);
                     }
                     mSub.mResources[i].mModel = model;
-                } else if (entry->mKind == 2) {
+                } else if (entry->mKind == EffectEntry::KIND_TEXTURE_PAIR) {
                     EffectTexturePair* textures = new (MEMORY_TAG_7, "", "", 0) EffectTexturePair;
                     if (strlen(entry->mName) != 0) {
                         textures->mTexture0.LoadRequest(path.c_str());

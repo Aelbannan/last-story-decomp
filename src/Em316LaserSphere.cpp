@@ -471,7 +471,8 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                     return true;
                 }
             }
-        } else if (player->GetCrouch() || (player->GetHide() && player->GetHideSide() != 0)) {
+        } else if (player->GetCrouch() ||
+                   (player->GetHide() && player->GetHideSide() != CharaPointMove::HIDE_SIDE_NONE)) {
             atn::Vector3 position;
             atn::Vector3 direction;
             player->CalcShotPosition(position, direction, 1);

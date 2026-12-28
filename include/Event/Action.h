@@ -246,7 +246,7 @@ struct ActionType {
     const char* mTitle;  // +0x04: text for the editor
     const char* mName;   // +0x08
     unsigned int mId;    // +0x0C: CRC of the name
-    int mCategory;       // +0x10: 1 general, 2 camera, 3 actor, 4 dialog
+    int mCategory;       // +0x10: CATEGORY_
     int mParamCount;     // +0x14
     const Param* mParams;     // +0x18
     int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none

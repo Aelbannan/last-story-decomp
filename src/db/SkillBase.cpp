@@ -95,7 +95,7 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
 }
 
 SkillBase::SkillBase() {
-    mKind = 2;
+    mKind = KIND_NONE;
     mType = 12;
     mLaunchKind = 10;
     mSuccessRate = 100;
@@ -104,7 +104,7 @@ SkillBase::SkillBase() {
     mHate.mValue = 0;
     mFlags = 0;
     mEffectId = 0;
-    mDoping.mKind = Doping::KIND_NONE;
+    mDoping.mKind = db::itm::DOPING_TYPE_NONE;
     mDoping.mValue = 0.0f;
     mEffect.mDamage = 0;
     mEffect.mDamageRand = 0;

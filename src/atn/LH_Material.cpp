@@ -13,7 +13,7 @@ LoadMaterial::~LoadMaterial() {
 }
 
 void LoadMaterial::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         const char* buffer = GetBuffer();
         const char* text = buffer;
         int size = GetSize();
@@ -24,7 +24,7 @@ void LoadMaterial::Setup() {
             size = GetSize() - (text - buffer);
         }
         Clear();
-        SetState(3);
+        SetState(LoadHandle::STATE_READY);
     }
 }
 

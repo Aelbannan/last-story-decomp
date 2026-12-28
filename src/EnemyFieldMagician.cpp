@@ -335,7 +335,8 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
             if (direction.Dot(-GetDirection()) >= 0.0f) {
                 bool weak = mWeakFieldTimer > 0;
                 bool damage = false;
-                if (info.mSkill->mType == db::Skill::TYPE_MAGIC && info.mSkill->mAttributes[2] < 0.1f) {
+                if (info.mSkill->mType == db::Skill::TYPE_MAGIC &&
+                    info.mSkill->mAttributes[db::SkillBase::ELEMENT_WIND] < 0.1f) {
                     SetFieldColli(false, true);
                     mWeakFieldTimer = mFieldWeakTime;
                     info.mIsPopupShown = 0;

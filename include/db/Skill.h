@@ -261,9 +261,60 @@ enum {
     SKILL_ID_RECOVER_CIRCLE_NAME = 30002
 };
 
+namespace itm {
+
+// Effect of an item that raises a value for good. The name of the type is in LastWorld_tools.rso, those of the values
+// are the words behind the numbers in the column 「ドーピングタイプ」 of item_param.csv. The file does not use 8 and 9;
+// GameUI::StartItemGet shows ID_DOPING_SKILL_HASTE and ID_DOPING_SKILL_GATHERING for them.
+enum DOPING_TYPE {
+    DOPING_TYPE_NONE = 0,
+    DOPING_TYPE_PATK = 1,
+    DOPING_TYPE_PDEF = 2,
+    DOPING_TYPE_MATK = 3,
+    DOPING_TYPE_MDEF = 4,
+    DOPING_TYPE_SPD = 5,
+    DOPING_TYPE_HP = 6,
+    DOPING_TYPE_SKILL_HASTE = 8,
+    DOPING_TYPE_SKILL_GATHERING = 9,
+    DOPING_TYPE_ARROW_DAMAGE = 11
+};
+
+}  // namespace itm
+
 // Common part of skill_param.csv and item_param.csv, sizeof 0xBC.
 struct SkillBase {
+    // Values of mKind. Names descriptive.
+    enum {
+        KIND_SKILL = 0,
+        KIND_ITEM = 1,
+        KIND_NONE = 2    // until one of them sets it
+    };
+    // Values of mLaunchKind. Names descriptive, from the paths of Bullet, HomingBullet, SkillEffect and ControlMagic;
+    // the constructor sets 10.
+    enum {
+        LAUNCH_TARGET = 0,           // at the target
+        LAUNCH_THROW = 1,            // flies in a curve
+        LAUNCH_STRAIGHT = 2,
+        LAUNCH_PLACE = 3,            // a circle on the ground
+        LAUNCH_OWNER = 4,            // around the one who uses it
+        LAUNCH_THROW_PLACE = 5,      // in a curve, then a circle where it falls
+        LAUNCH_DIFFUSE = 6,          // a piece of a diffused magic
+        LAUNCH_DIFFUSE_CIRCLES = 7,  // the skills 「拡散」, use up the circles
+        LAUNCH_HOMING = 8,
+        LAUNCH_PIERCE = 9            // is not stopped by a hit
+    };
+    // Indexes of mAttributes, CharaParamBase::mAttributes and mAttributeResists, also the numbers in AttackInfo,
+    // PopupTask and Em101ElderZesya. The order is another one than that of CharaParam::ATTRIBUTE_; AddWeaponAttributes
+    // turns one into the other. Names descriptive, after CharaParam::ATTRIBUTE_ and the layouts ui_damage_fire.d2a and
+    // so on of PopupTask.
+    enum {
+        ELEMENT_FIRE = 0, ELEMENT_ICE = 1, ELEMENT_WIND = 2, ELEMENT_FOREST = 3, ELEMENT_HOLY = 4, ELEMENT_DARK = 5,
+        ELEMENT_STAR = 6, ELEMENT_NUM = 7
+    };
     struct Effect {  // sizeof 0x60, copied as a block at 0x80597880
+        // Values of mTargetType. Names descriptive, from SkillEffect::IsTarget and BattleTask; 1 is tested together
+        // with 2 and 3 together with 4, 5 is for all, the constructor sets 6.
+        enum { TARGET_OWNER = 0, TARGET_FRIENDS = 2, TARGET_ENEMIES = 4 };
         int mDamage;                // +0x00
         int mDamageRand;            // +0x04
         int mMagicDamage;           // +0x08
@@ -284,7 +335,7 @@ struct SkillBase {
         float mRadius;              // +0x44, column 「効果：半径」 of skill_param.csv
         int mDuration;              // +0x48, column 「効果：時間」, 100 by default
         int mEffectDelay;           // +0x4C, column 「効果：効果ディレイ」, only Skill has a column for it
-        int mTargetType;            // +0x50, column 「効果：対象」, 6 by default, 4 in a Skill, 0 in an Item
+        int mTargetType;            // +0x50, column 「効果：対象」, TARGET_, 6 by default
         int mInterval;              // +0x54, column 「効果：攻撃間隔」, frames chr::ControlShoot waits after the shot
         int mSubSkillId;            // +0x58, column 「効果：付随マップ継続スキル」 of skill_param.csv
         int mLinkSkillId;  // +0x5C, column 「リンクスキル」, skill that follows when it hits; only Skill has a column for it
@@ -311,14 +362,7 @@ struct SkillBase {
     };
 
     struct Doping {
-        // Values of mKind. Names from the words behind the numbers in the column 「ドーピングタイプ」 of item_param.csv. The file
-        // does not use 8 and 9; GameUI::StartItemGet shows ID_DOPING_SKILL_HASTE and ID_DOPING_SKILL_GATHERING for
-        // them.
-        enum {
-            KIND_NONE = 0, KIND_PATK = 1, KIND_PDEF = 2, KIND_MATK = 3, KIND_MDEF = 4, KIND_SPD = 5, KIND_HP = 6,
-            KIND_SKILL_HASTE = 8, KIND_SKILL_GATHERING = 9, KIND_ARROW_DAMAGE = 11
-        };
-        int mKind;                  // +0x00, only Item has a column for it
+        int mKind;                  // +0x00, itm::DOPING_TYPE, only Item has a column for it
         float mValue;               // +0x04, only Item has a column for it
     };
 
@@ -332,7 +376,7 @@ struct SkillBase {
     // 0x8021A5F8, name descriptive: reads the two texts.
     void ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
 
-    signed char mKind;           // +0x00, 0 in a Skill, 1 in an Item, 2 until one of them sets it
+    signed char mKind;           // +0x00, KIND_
     // Values of mType (column of skill_param.csv), names descriptive from the uses; SkillBase starts with 12.
     enum {
         TYPE_ATTACK = 0,
@@ -375,7 +419,7 @@ struct SkillBase {
     };
 
     signed char mType;           // +0x01, column 「カテゴリ」, column 5; see the tests below
-    signed char mLaunchKind;     // +0x02, column 「軌道」, 0 at the target, 1, 2, 6, 9 bullets, 3 at a place, 4 around it
+    signed char mLaunchKind;     // +0x02, column 「軌道」, LAUNCH_
     signed char mSuccessRate;    // +0x03, column 「成功率」, always 100 in an Item (0x80210ACC)
     int mId;                     // +0x04, column 1; the key of db::GetSkill and db::GetItem
     const wchar_t* mName;        // +0x08, first column of the text file; menus show it as the name

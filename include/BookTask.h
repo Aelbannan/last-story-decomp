@@ -13,6 +13,8 @@
 // 0x8078FAB0.
 class BookTask : public atn::Task {
 public:
+    // Values of mLoadState. Names descriptive.
+    enum { LOAD_STATE_FILES = 0, LOAD_STATE_PICTURES = 1, LOAD_STATE_READY = 2 };
     // Values of mState. The names are descriptive.
     enum State {
         STATE_FADE_IN = 0,
@@ -64,7 +66,7 @@ private:
     atn::D2A_Task* mRight[LAYOUT_MAX];  // +0x60
     int mPreviousState;                 // +0x6C
     int mState;                         // +0x70
-    int mLoadState;                     // +0x74, 0: files loading, 1: pictures loading, 2: ready
+    int mLoadState;                     // +0x74, LOAD_STATE_
     float mFade;                        // +0x78
     float mTextFade;                    // +0x7C
     int mFlashL;                        // +0x80, frames the left arrow still flashes

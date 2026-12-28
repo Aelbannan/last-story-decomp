@@ -154,7 +154,8 @@ inline void Em204MulueMp::NextTacklePoint() {
 Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mHalfHPState(1), mAttackCount(0),
       mDamageSum(0), mFirstTacklePointIndex(0), mTacklePointIndex(0), mSpinTackleHpRate(0.5f), mSameSpinCount(0),
-      mSpinTackleMax(0), mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(0), mColorType(0),
+      mSpinTackleMax(0), mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(ATTACK_NONE),
+      mColorType(COLOR_NORMAL),
       mMoveTime(600), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
       mSecondHalfMusic(0), mSpinTackleID(0), mDebugDisp(0) {
     mBoss = 1;
@@ -298,15 +299,15 @@ void Em204MulueMp::Execute() {
     UpdateStatus();
     Update();
     UpdatePartsColli();
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < db::SkillBase::ELEMENT_NUM; i++) {
         mStatus.mBaseParam.mAttributeResists[i] = 0.0f;
     }
-    if (mColorType == 1) {
-        mStatus.mBaseParam.mAttributeResists[0] = 4.0f;
-        mStatus.mBaseParam.mAttributeResists[1] = -4.0f;
-    } else if (mColorType == 2) {
-        mStatus.mBaseParam.mAttributeResists[0] = -4.0f;
-        mStatus.mBaseParam.mAttributeResists[1] = 4.0f;
+    if (mColorType == COLOR_RED) {
+        mStatus.mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FIRE] = 4.0f;
+        mStatus.mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_ICE] = -4.0f;
+    } else if (mColorType == COLOR_BLUE) {
+        mStatus.mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FIRE] = -4.0f;
+        mStatus.mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_ICE] = 4.0f;
     }
     if (mModel.GetMotionNo(0) == 320) {
         if (!mSpinSound.IsAttachedSound()) {
@@ -323,9 +324,9 @@ void Em204MulueMp::Draw() {
     for (int i = 0; i < 6; i++) {
         if (mModel.FindMaterial(sMaterialColors[i].mName) != 0) {
             atn::Color color = sMaterialColors[i].mNormal;
-            if (mColorType == 1) {
+            if (mColorType == COLOR_RED) {
                 color = sMaterialColors[i].mRed;
-            } else if (mColorType == 2) {
+            } else if (mColorType == COLOR_BLUE) {
                 color = sMaterialColors[i].mBlue;
             }
             mColor[i] = atn::Lerp(mColor[i], color, 0.1f);
@@ -438,7 +439,7 @@ void Em204MulueMp::UpdateActionMode() {
                             atn::EffectManager::instance_->mDirector.mFadeNear = 0;
                             atn::EffectManager::instance_->mDirector.mFadeFar = 0;
                             mCapsuleActive = 0;
-                            mColorType = 0;
+                            mColorType = COLOR_NORMAL;
                             break;
                     }
                 }
@@ -560,7 +561,7 @@ void Em204MulueMp::SelectAction() {
     }
     atn::Vector3 move = mPosition - mHomePosition;
     if (move.GetLength() >= mMoveDistMax) {
-        mAttackType = 3;
+        mAttackType = ATTACK_SPIN;
         mAfterSpinTimer = 0;
         StartSelectedAction();
     } else {
@@ -573,16 +574,16 @@ void Em204MulueMp::SelectAction() {
             switch (mAttackCount % 5) {
                 case 0:
                 case 3:
-                    mAttackType = 2;
+                    mAttackType = ATTACK_PRESS;
                     break;
                 case 1:
                 case 2:
                 case 4:
-                    mAttackType = 1;
+                    mAttackType = ATTACK_BITE;
                     break;
             }
         } else {
-            mAttackType = 3;
+            mAttackType = ATTACK_SPIN;
             mAfterSpinTimer = 0;
         }
         StartSelectedAction();
@@ -832,7 +833,8 @@ void Em204MulueMp::UpdateSpinTackleShoot() {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 if (mActionTimer == 10) {
                     atn::Vector3 direction(0.0f, -1.0f, 0.000001f);
-                    BattleTask::instance_->Throw(this, mColorType == 1 ? mSpinFrareID : mSpinIceID, position, direction,
+                    BattleTask::instance_->Throw(this, mColorType == COLOR_RED ? mSpinFrareID : mSpinIceID, position,
+                                                 direction,
                                                  0, 0, 0, 0.0f, 1.0f);
                 } else {
                     atn::Vector3 direction(0.0f, -1.0f, 2.0f);
@@ -840,7 +842,8 @@ void Em204MulueMp::UpdateSpinTackleShoot() {
                     direction.Transform(
                         atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
                     direction.Normalize();
-                    BattleTask::instance_->Throw(this, mColorType == 1 ? mSpinFrareWeakID : mSpinIceWeakID, position,
+                    BattleTask::instance_->Throw(this, mColorType == COLOR_RED ? mSpinFrareWeakID : mSpinIceWeakID,
+                                                 position,
                                                  direction, 0, 0, 0, 0.0f, 1.0f);
                 }
             }
@@ -926,7 +929,7 @@ void Em204MulueMp::StartSpin(int arg) {
     mGoalPosition = mSpinPoint[rand() % mSpinPoint.size()]->mPosition;
     mUnk15F4 = 0;
     mUnk15F0 = arg;
-    mColorType = 0;
+    mColorType = COLOR_NORMAL;
 }
 
 void Em204MulueMp::StartTurn() {
@@ -957,7 +960,7 @@ void Em204MulueMp::StartSelectedAction() {
         front = true;
     }
     switch (mAttackType) {
-        case 1:
+        case ATTACK_BITE:
             if (distance < 40.0f) {
                 if (front) {
                     StartBite();
@@ -967,7 +970,7 @@ void Em204MulueMp::StartSelectedAction() {
                 }
             }
             break;
-        case 2:
+        case ATTACK_PRESS:
             if (distance < 70.0f) {
                 if (front) {
                     StartPress();
@@ -977,10 +980,10 @@ void Em204MulueMp::StartSelectedAction() {
                 }
             }
             break;
-        case 4:
+        case ATTACK_SPIN_ONCE:
             StartBeforeSpin(1);
             break;
-        case 3:
+        case ATTACK_SPIN:
             mSpinCount++;
             if (mSpinCount < 3) {
                 StartBeforeSpin(0);
@@ -996,11 +999,11 @@ void Em204MulueMp::StartSelectedAction() {
                 break;
             }
             switch (mColorType) {
-                case 0:
+                case COLOR_NORMAL:
                     StartBeforeSpin(2);
                     mSameSpinCount = 0;
                     break;
-                case 1:
+                case COLOR_RED:
                     if (mSameSpinCount < 3) {
                         StartBeforeSpin(2);
                     } else {
@@ -1008,7 +1011,7 @@ void Em204MulueMp::StartSelectedAction() {
                         mSameSpinCount = 0;
                     }
                     break;
-                case 2:
+                case COLOR_BLUE:
                     if (mSameSpinCount < 3) {
                         StartBeforeSpin(3);
                     } else {

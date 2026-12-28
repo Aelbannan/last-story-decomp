@@ -138,7 +138,8 @@ GameUI::GameUI(atn::Task* parent)
     : Task(parent), mDamageEffFrame(0.0f), mDamageEffRate(-1.0f), mIsReactionShineShown(0), mIsNewMapShown(0),
       mShownNewMapType(NEW_MAP_NONE), mNewMapType(NEW_MAP_NONE), mInfoBarFrame(0), mIsBattleLoaded(0), mResultFrame(0),
       mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mWeakpointTarget(0), mIsWeakpointTextShown(0),
-      mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0), mEventIconAction(0),
+      mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0),
+      mEventIconAction(ICON_ACTION_NONE),
       mEventIconState(EVENT_ICON_CLOSED), mMagic3(0), mBattleNoticeType(-1), mBattleNoticeFrame(0.0f), mTownOpen(0),
       mTownOpen2(0), mTownLoop(0), mTownState(TOWN_CLOSED), mSpeaker(0), mSeekSoundStep(0), mSoundFlags(0),
       mAccessIconSizeMin(1.0f), mAccessIconSizeMax(0.07f), mAccessIconDistMin(5.0f), mAccessIconDistMax(3000.0f),
@@ -697,9 +698,9 @@ void GameUI::LoadBattleLayouts() {
     mEventIconNewMapLoop->SetTaskPause(1);
     mMagic3 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_magic_3.d2b", 0);
     mMagic3->SetTaskPause(1);
-    mBattleNotices[0] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_in_coming_enemy.d2b", 0);
-    mBattleNotices[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_strong_enemy.d2b", 0);
-    mBattleNotices[2] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_tension_max.d2b", 0);
+    mBattleNotices[NOTICE_INCOMING_ENEMY] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_in_coming_enemy.d2b", 0);
+    mBattleNotices[NOTICE_STRONG_ENEMY] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_strong_enemy.d2b", 0);
+    mBattleNotices[NOTICE_TENSION_MAX] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_tension_max.d2b", 0);
     for (int i = 0; i < 3; i++) {
         if (mBattleNotices[i] != 0) {
             mBattleNotices[i]->SetTaskPause(1);
@@ -1487,9 +1488,9 @@ void GameUI::UpdateScreen() {
         }
         if (!mSlashTargets.empty()) {
             switch (mButtonRHelp.mAction) {
-                case 1:
-                    mButtonRHelp.mAction = 14;
-                case 10:
+                case IconInfo::ICON_COVER_CANCEL:
+                    mButtonRHelp.mAction = IconInfo::ICON_SLASH_LEVER;
+                case IconInfo::ICON_SLASH:
                     if (mLeverRotate != 0) {
                         mLeverRotate->MeltTask();
                         atn::Vector3 direction = mSlashTargets[nearestIndex]->GetPosition() - player->GetPosition();
@@ -1511,15 +1512,16 @@ void GameUI::UpdateScreen() {
         if (mButtonRHelp.mAction != mLastButtonRHelp.mAction) {
             isChanged = 1;
             memcpy(&mButtonRCloseHelp, &mLastButtonRHelp, sizeof(mButtonRCloseHelp));
-            if (mButtonRHelp.mAction == 6 && mButtonRHelp.mGimmickAction == 2) {
+            if (mButtonRHelp.mAction == IconInfo::ICON_TALK && mButtonRHelp.mGimmickAction == IconInfo::ICON_SUB_TALK) {
                 mSoundFlags |= SOUND_BUTTON_R;
             }
         }
-        if (mButtonRHelp.mAction >= 0 && mButtonRHelp.mGimmickAction != 12 && mButtonRHelp.mGimmickAction != 13) {
+        if (mButtonRHelp.mAction >= 0 && mButtonRHelp.mGimmickAction != IconInfo::ICON_SUB_BATTLE &&
+            mButtonRHelp.mGimmickAction != IconInfo::ICON_SUB_RESUME) {
             SetButtonHelp(mButtonROpen, mButtonArrow, &mButtonRHelp, 0);
         }
-        if (mButtonRCloseHelp.mAction >= 0 && mButtonRCloseHelp.mGimmickAction != 12 &&
-            mButtonRCloseHelp.mGimmickAction != 13) {
+        if (mButtonRCloseHelp.mAction >= 0 && mButtonRCloseHelp.mGimmickAction != IconInfo::ICON_SUB_BATTLE &&
+            mButtonRCloseHelp.mGimmickAction != IconInfo::ICON_SUB_RESUME) {
             SetButtonHelp(mButtonRClose, 0, &mButtonRCloseHelp, 0);
         }
         if (isChanged) {
@@ -1537,7 +1539,7 @@ void GameUI::UpdateScreen() {
         int isSeek = 0;
         if (mButtonLHelp.mAction >= 0) {
             SetButtonHelp(mButtonLOpen, 0, &mButtonLHelp, 0);
-            if (Config::Order()->GetUI().mShowActionIcon && mButtonLHelp.mAction == 17) {
+            if (Config::Order()->GetUI().mShowActionIcon && mButtonLHelp.mAction == IconInfo::ICON_OBJ_CHANCE) {
                 isSeek = 1;
                 if (mSeekShineOpen->IsFinished()) {
                     mSeekShine->MeltTask();
@@ -1573,7 +1575,7 @@ void GameUI::UpdateScreen() {
         }
 
         if (camera->GetMode() != GameCamera::MODE_BIRD_VIEW && camera->GetMode() != GameCamera::MODE_CHANT) {
-            if (mButtonRHelp.mAction == 10 && mSlashShine != 0 && mButtonRHelp.mTarget != 0) {
+            if (mButtonRHelp.mAction == IconInfo::ICON_SLASH && mSlashShine != 0 && mButtonRHelp.mTarget != 0) {
                 mSlashShine->MeltTask();
                 const atn::Matrix3x4* head = mButtonRHelp.mTarget->GetModel()->GetNodeMatrix("head");
                 atn::Vector3 position =
@@ -1984,23 +1986,23 @@ void GameUI::UpdateScreen() {
                         continue;
                     }
                     switch (point.mType) {
-                        case 5:
+                        case AccessPoint::TYPE_NORMAL:
                             open = mAccessPointAnimes[i].mOpen;
                             loop = mAccessPointAnimes[i].mLoop;
                             start = open->GetModel()->GetLastFrame();
                             break;
-                        case 2:
+                        case AccessPoint::TYPE_HOSTILE:
                             open = mAccessPointAnimes[i].mHostileOpen;
                             loop = mAccessPointAnimes[i].mHostileLoop;
                             start = 5.0f;
                             break;
-                        case 1:
+                        case AccessPoint::TYPE_EVENT:
                         case 3:
                             open = mAccessPointAnimes[i].mEventOpen;
                             loop = mAccessPointAnimes[i].mEventLoop;
                             start = 5.0f;
                             break;
-                        case 4:
+                        case AccessPoint::TYPE_LARGE:
                             open = mAccessPointAnimes[i].mLargeOpen;
                             loop = mAccessPointAnimes[i].mLargeLoop;
                             start = 5.0f;
@@ -2008,7 +2010,7 @@ void GameUI::UpdateScreen() {
                     }
                     if (open != 0 && loop != 0) {
                         if (point.mIsFar) {
-                            if (point.mType == 5) {
+                            if (point.mType == AccessPoint::TYPE_NORMAL) {
                                 loop->GetModel()->SetLoop(0);
                                 float last = loop->GetModel()->GetLastFrame();
                                 if (loop->GetModel()->GetTimer() < last) {
@@ -2023,7 +2025,7 @@ void GameUI::UpdateScreen() {
                                 loop->GetModel()->ResetTimer();
                             }
                         } else if (point.mIsSelected) {
-                            if (point.mType == 5) {
+                            if (point.mType == AccessPoint::TYPE_NORMAL) {
                                 loop->GetModel()->SetLoop(0);
                                 float last = loop->GetModel()->GetLastFrame();
                                 if (loop->GetModel()->GetTimer() < last) {
@@ -2037,7 +2039,7 @@ void GameUI::UpdateScreen() {
                                 loop->GetModel()->ResetTimer();
                             }
                         } else {
-                            if (point.mType != 5 && open->GetModel()->GetTimer() > start) {
+                            if (point.mType != AccessPoint::TYPE_NORMAL && open->GetModel()->GetTimer() > start) {
                                 open->GetModel()->ResetTimer();
                             }
                             int count = mAccessPoints.size();
@@ -2046,7 +2048,8 @@ void GameUI::UpdateScreen() {
                                     count--;
                                 }
                             }
-                            if (point.mType == 5 && mNearAccessPointNum > 0 && mNearAccessPointNum >= count &&
+                            if (point.mType == AccessPoint::TYPE_NORMAL && mNearAccessPointNum > 0 &&
+                                mNearAccessPointNum >= count &&
                                 0.0f == open->GetModel()->GetTimer()) {
                                 open->GetModel()->SetTimer(start);
                             }
@@ -2159,10 +2162,10 @@ void GameUI::UpdateScreen() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             switch (mInfo.mType) {
-                case 0:
+                case InfoParam::TYPE_TEXT:
                     help = mInfo.mText.c_str();
                     break;
-                case 1:
+                case InfoParam::TYPE_ITEM:
                     if (mInfo.mItem != 0 && mInfo.mSkill != 0) {
                         wchar_t name[256];
                         atn::swprintf(name, L"[%s]\0", mInfo.mItem->mName);
@@ -2170,7 +2173,7 @@ void GameUI::UpdateScreen() {
                         help = mInfo.mSkill->mHelp;
                     }
                     break;
-                case 2:
+                case InfoParam::TYPE_WEAK_POINT:
                     if (mInfo.mChara != 0) {
                         if (!mInfo.mChara->HasWeakPoint(text)) {
                             atn::swprintf(text, L"??????\0");
@@ -2458,7 +2461,7 @@ void GameUI::UpdateScreen() {
                 ClearCurrentAccessPoint();
             }
         } else {
-            if (mButtonRHelp.mAction == 6 && !IsNewMap()) {
+            if (mButtonRHelp.mAction == IconInfo::ICON_TALK && !IsNewMap()) {
                 if (mReactionOpen[mButtonRHelp.mReactionIndex]->GetTimer() <= 6.0f) {
                     SetButtonHelp(mReactionOpen[mButtonRHelp.mReactionIndex], 0, &mButtonRHelp, 1);
                 }
@@ -2467,7 +2470,7 @@ void GameUI::UpdateScreen() {
                                   mReactionArrow[mButtonRHelp.mReactionIndex], &mButtonRHelp, 1);
                 }
             }
-            if (mButtonRCloseHelp.mAction == 6) {
+            if (mButtonRCloseHelp.mAction == IconInfo::ICON_TALK) {
                 if (!IsNewMap()) {
                     if (mReactionOpen[mButtonRCloseHelp.mReactionIndex]->GetTimer() <= 6.0f) {
                         mReactionOpen[mButtonRCloseHelp.mReactionIndex]->SetTimer(7.0f);
@@ -2476,7 +2479,8 @@ void GameUI::UpdateScreen() {
                         SetButtonHelp(mReactionOpen[mButtonRCloseHelp.mReactionIndex], 0, &mButtonRCloseHelp, 1);
                     }
                 }
-                if (mButtonRHelp.mAction != 6 && mReactionOpen[mButtonRCloseHelp.mReactionIndex]->IsFinished()) {
+                if (mButtonRHelp.mAction != IconInfo::ICON_TALK &&
+                    mReactionOpen[mButtonRCloseHelp.mReactionIndex]->IsFinished()) {
                     ClearCurrentAccessPoint();
                 }
             }
@@ -2495,7 +2499,8 @@ void GameUI::UpdateScreen() {
             mAccessPointScreenPosition.y = atn::GraphicsDevice::Order()->GetScreenHeight() / 2.0f;
         }
         float offset = 0.0f;
-        if (mButtonRHelp.mGimmickAction == 12 || mButtonRHelp.mGimmickAction == 13) {
+        if (mButtonRHelp.mGimmickAction == IconInfo::ICON_SUB_BATTLE ||
+            mButtonRHelp.mGimmickAction == IconInfo::ICON_SUB_RESUME) {
             offset = 30.0f;
         }
         mReactionOpen[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
@@ -2601,9 +2606,9 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targ
 
 void GameUI::ClearTacViewLines() {
     if (mIsTacViewEffShown != 0) {
-        atn::EffectManager::GetInstance()->SetKind(5);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
         atn::EffectManager::GetInstance()->GroupClear(mTacViewStartEffs, 0, 0);
-        atn::EffectManager::GetInstance()->SetKind(0);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         mIsTacViewEffShown = 0;
     }
 }
@@ -2725,7 +2730,7 @@ void GameUI::UpdateBattleLayouts() {
 
         // Lines from the characters to their targets.
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0) {
-            atn::EffectManager::GetInstance()->SetKind(5);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
             atn::EffectManager::GetInstance()->SetGroup(mTacViewStartEffs, 0);
             int index = 0;
             if (TacView::GetInstance()->mLineMode == 1) {
@@ -2757,7 +2762,7 @@ void GameUI::UpdateBattleLayouts() {
                     }
                 }
             }
-            atn::EffectManager::GetInstance()->SetKind(0);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
             mTacViewTarget = target;
             mIsTacViewEffShown = 1;
         } else {
@@ -2772,7 +2777,7 @@ void GameUI::UpdateBattleLayouts() {
         }
         if (effect != 0) {
             if (mAreaEffect != effect) {
-                atn::EffectManager::GetInstance()->SetKind(5);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
                 atn::EffectManager::GetInstance()->SetGroup(&mAreaStartEff, 0);
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -2806,12 +2811,12 @@ void GameUI::UpdateBattleLayouts() {
                     }
                     index++;
                 }
-                atn::EffectManager::GetInstance()->SetKind(0);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         } else if (mAreaEffect != 0) {
-            atn::EffectManager::GetInstance()->SetKind(5);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
             atn::EffectManager::GetInstance()->GroupClear(&mAreaStartEff, 0, 0);
-            atn::EffectManager::GetInstance()->SetKind(0);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         mAreaEffect = effect;
     }
@@ -2880,13 +2885,13 @@ void GameUI::UpdateBattleLayouts() {
             mBattleNoticeFrame -= atn::RenderConfig::Order()->GetFrameStep();
             if (mBattleNoticeFrame <= 0.0f) {
                 switch (mBattleNoticeType) {
-                case 0:
+                case NOTICE_INCOMING_ENEMY:
                     atn::SE::Play(sSoundNames[7], 1.0f, 0, -1);
                     break;
-                case 1:
+                case NOTICE_STRONG_ENEMY:
                     atn::SE::Play(sSoundNames[8], 1.0f, 0, -1);
                     break;
-                case 2:
+                case NOTICE_TENSION_MAX:
                     atn::SE::Play(sSoundNames[9], 1.0f, 0, -1);
                     break;
                 }
@@ -3120,7 +3125,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
             mOverlookWaitFrame--;
         }
         int isVisible = 0;
-        mEventIconAction = 0;
+        mEventIconAction = ICON_ACTION_NONE;
         TacView* view = TacView::GetInstance();
         if (view != 0 && view->IsOpen() != 0) {
             atn::Vector3 center;
@@ -3216,7 +3221,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
             if (mReplay.mAnimes[REPLAY_REMAIN] != 0 && view->mTarget.IsValid()) {
                 isVisible = 1;
                 mEventIconAction = TacView::GetInstance()->GetEventIconAction();
-                if (mEventIconAction == 0) {
+                if (mEventIconAction == ICON_ACTION_NONE) {
                     isVisible = 0;
                 }
             }
@@ -3261,15 +3266,15 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
             memset(text, 0, sizeof(text));
             memset(button, 0, sizeof(button));
             switch (mEventIconAction) {
-            case 2:
+            case ICON_ACTION_TARGET:
                 wcscpy(text, L"TARGET?");
                 wcscpy(button, L"A");
                 break;
-            case 1:
+            case ICON_ACTION_RETURN:
                 wcscpy(text, L"RETURN?");
                 wcscpy(button, L"A");
                 break;
-            case 3:
+            case ICON_ACTION_ORDER:
                 wcscpy(text, L"ORDER?");
                 wcscpy(button, L"A");
                 break;
@@ -3832,7 +3837,7 @@ void GameUI::UpdateSkillAreaNames() {
             skill = &effect->mChangedSkill;
         }
         if (effect->IsActive() && skill != 0 && IsAreaMagic(skill) && effect->GetRadius() >= 15.0f &&
-            skill->mLaunchKind != 4 && skill->mLaunchKind != 0) {
+            skill->mLaunchKind != db::SkillBase::LAUNCH_OWNER && skill->mLaunchKind != db::SkillBase::LAUNCH_TARGET) {
             mOverlookEffects[count++] = effect;
         }
     }
@@ -3854,7 +3859,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
         if (gTacView->GetArea().mKind == TacView::Area::KIND_AREA) {
             cursor = GameTask::Order()->GetCamera().mBirdViewTarget;
             hasCursor = 1;
-        } else if (GameTask::Order()->GetCamera().GetMode() == 7) {
+        } else if (GameTask::Order()->GetCamera().GetMode() == GameCamera::MODE_WALL) {
             cursor = player->GetProgramAction().mTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->GetCamera().GetMode() == GameCamera::MODE_CHANT) {
@@ -3950,16 +3955,16 @@ void GameUI::GetSkillAreaColors(const SkillEffect* effect, atn::Color* color, at
     } else if (IsRecoverCircle(skill)) {
         *back = mFrHealB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-    } else if (skill->mAttributes[0] > 0.0f) {
+    } else if (skill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f) {
         *back = mFrFlameB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-    } else if (skill->mAttributes[1] > 0.0f) {
+    } else if (skill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.0f) {
         *back = mFrFreezeB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-    } else if (skill->mAttributes[3] > 0.0f) {
+    } else if (skill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
         *back = mFrForestB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-    } else if (skill->mAttributes[4] > 0.0f) {
+    } else if (skill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.0f) {
         *back = mFrHolyB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     } else {
@@ -3974,16 +3979,16 @@ atn::Color GameUI::GetSkillAreaColor(const SkillEffect* effect) {
         if (IsRecoverCircle(skill)) {
             return atn::Color(220.0f / 255.0f, 220.0f / 255.0f, 200.0f / 255.0f, 1.0f);
         }
-        if (skill->mAttributes[0] > 0.0f) {
+        if (skill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f) {
             return atn::Color(250.0f / 255.0f, 150.0f / 255.0f, 90.0f / 255.0f, 1.0f);
         }
-        if (skill->mAttributes[1] > 0.0f) {
+        if (skill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.0f) {
             return atn::Color(140.0f / 255.0f, 170.0f / 255.0f, 220.0f / 255.0f, 1.0f);
         }
-        if (skill->mAttributes[3] > 0.0f) {
+        if (skill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
             return atn::Color(60.0f / 255.0f, 100.0f / 255.0f, 70.0f / 255.0f, 1.0f);
         }
-        if (skill->mAttributes[4] > 0.0f) {
+        if (skill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.0f) {
             return atn::Color(250.0f / 255.0f, 240.0f / 255.0f, 130.0f / 255.0f, 1.0f);
         }
         return atn::Color(250.0f / 255.0f, 150.0f / 255.0f, 90.0f / 255.0f, 1.0f);
@@ -4700,6 +4705,16 @@ struct ButtonIcon {
     atn::Vector4 mUv;  // +0x08
 };
 
+// Indexes of sButtonIcons. Names from the texts of the table and, for the cross, from the variables arrowU, arrowD,
+// arrowL and arrowR of the layout; those from 12 on belong to the Classic Controller.
+enum {
+    BUTTON_ICON_A = 0, BUTTON_ICON_B = 1, BUTTON_ICON_C = 2, BUTTON_ICON_Z = 3, BUTTON_ICON_1 = 4, BUTTON_ICON_2 = 5,
+    BUTTON_ICON_PLUS = 6, BUTTON_ICON_MINUS = 7, BUTTON_ICON_UP = 8, BUTTON_ICON_DOWN = 9, BUTTON_ICON_LEFT = 10,
+    BUTTON_ICON_RIGHT = 11, BUTTON_ICON_CLASSIC_A = 12, BUTTON_ICON_CLASSIC_B = 13, BUTTON_ICON_CLASSIC_X = 14,
+    BUTTON_ICON_CLASSIC_Y = 15, BUTTON_ICON_CLASSIC_L = 16, BUTTON_ICON_CLASSIC_R = 17, BUTTON_ICON_CLASSIC_ZL = 18,
+    BUTTON_ICON_CLASSIC_ZR = 19
+};
+
 static ButtonIcon sButtonIcons[] = {
     {L"A", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f)},
     {L"B", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f)},
@@ -4784,7 +4799,9 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
     if (Config::Order()->GetUI().mShowActionIcon == 0) {
         return;
     }
-    if (isReaction == 0 && (help->mAction == 6 || help->mAction == 12 || help->mAction == 9)) {
+    if (isReaction == 0 &&
+        (help->mAction == IconInfo::ICON_TALK || help->mAction == IconInfo::ICON_RESTORE_STONE ||
+         help->mAction == IconInfo::ICON_REVIVE)) {
         return;
     }
 
@@ -4802,8 +4819,9 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
         task->GetVars().SetVariableString("item_name", item->mName);
     }
 
-    int icon = 0;
-    int button = help->mAction == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
+    int icon = BUTTON_ICON_A;
+    int button = help->mAction == IconInfo::ICON_TALK
+                 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
     bool isInTacviewType0 = SetConfig::GetInstance()->GetController().mInTacviewType == 0;
@@ -4812,84 +4830,84 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
         if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
             case 0:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 1:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 2:
-                icon = 3;
+                icon = BUTTON_ICON_Z;
                 if (isGatheringType0) {
-                    icon = 2;
+                    icon = BUTTON_ICON_C;
                 }
                 break;
             case 3:
-                icon = 2;
+                icon = BUTTON_ICON_C;
                 if (isGatheringType0) {
-                    icon = 3;
+                    icon = BUTTON_ICON_Z;
                 }
                 break;
             case 4:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 5:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 6:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 7:
-                icon = 1;
+                icon = BUTTON_ICON_B;
                 break;
             case 8:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             }
         } else {
             switch (button) {
             case 0:
-                icon = 8;
+                icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
-                    icon = 9;
+                    icon = BUTTON_ICON_DOWN;
                 }
                 break;
             case 1:
-                icon = 8;
+                icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
-                    icon = 9;
+                    icon = BUTTON_ICON_DOWN;
                 }
                 break;
             case 2:
-                icon = 3;
+                icon = BUTTON_ICON_Z;
                 if (isGatheringType0) {
-                    icon = 2;
+                    icon = BUTTON_ICON_C;
                 }
                 break;
             case 3:
-                icon = 2;
+                icon = BUTTON_ICON_C;
                 if (isGatheringType0) {
-                    icon = 3;
+                    icon = BUTTON_ICON_Z;
                 }
                 break;
             case 4:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 5:
-                icon = 8;
+                icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
-                    icon = 9;
+                    icon = BUTTON_ICON_DOWN;
                 }
                 break;
             case 6:
-                icon = 0;
+                icon = BUTTON_ICON_A;
                 break;
             case 7:
-                icon = 1;
+                icon = BUTTON_ICON_B;
                 break;
             case 8:
-                icon = 8;
+                icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
-                    icon = 9;
+                    icon = BUTTON_ICON_DOWN;
                 }
                 break;
             }
@@ -4898,73 +4916,73 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
         if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
             case 0:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 1:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 2:
-                icon = 18;
+                icon = BUTTON_ICON_CLASSIC_ZL;
                 if (isGatheringType0) {
-                    icon = 16;
+                    icon = BUTTON_ICON_CLASSIC_L;
                 }
                 break;
             case 3:
-                icon = 16;
+                icon = BUTTON_ICON_CLASSIC_L;
                 if (isGatheringType0) {
-                    icon = 18;
+                    icon = BUTTON_ICON_CLASSIC_ZL;
                 }
                 break;
             case 4:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 5:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 6:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 7:
-                icon = 17;
+                icon = BUTTON_ICON_CLASSIC_R;
                 break;
             case 8:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             }
         } else {
             switch (button) {
             case 0:
-                icon = 15;
+                icon = BUTTON_ICON_CLASSIC_Y;
                 break;
             case 1:
-                icon = 15;
+                icon = BUTTON_ICON_CLASSIC_Y;
                 break;
             case 2:
-                icon = 18;
+                icon = BUTTON_ICON_CLASSIC_ZL;
                 if (isGatheringType0) {
-                    icon = 16;
+                    icon = BUTTON_ICON_CLASSIC_L;
                 }
                 break;
             case 3:
-                icon = 16;
+                icon = BUTTON_ICON_CLASSIC_L;
                 if (isGatheringType0) {
-                    icon = 18;
+                    icon = BUTTON_ICON_CLASSIC_ZL;
                 }
                 break;
             case 4:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 5:
-                icon = 15;
+                icon = BUTTON_ICON_CLASSIC_Y;
                 break;
             case 6:
-                icon = 12;
+                icon = BUTTON_ICON_CLASSIC_A;
                 break;
             case 7:
-                icon = 17;
+                icon = BUTTON_ICON_CLASSIC_R;
                 break;
             case 8:
-                icon = 15;
+                icon = BUTTON_ICON_CLASSIC_Y;
                 break;
             }
         }
@@ -4973,7 +4991,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
     task->SetVariableUv("btnUv", sButtonIcons[icon].mUv);
     task->SetVariableUv("btnUvMask", sButtonIcons[icon].mUv);
     task->GetVars().SetVariableFloat("crossOn", 0.0f);
-    if (icon >= 8 && icon <= 11) {
+    if (icon >= BUTTON_ICON_UP && icon <= BUTTON_ICON_RIGHT) {
         task->GetVars().SetVariableFloat("crossOn", 1.0f);
         if (arrow != 0) {
             arrow->Melt();
@@ -4982,23 +5000,23 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
             arrow->GetVars().SetVariableFloat("arrowL", 0.0f);
             arrow->GetVars().SetVariableFloat("arrowR", 0.0f);
             switch (icon) {
-            case 8:
+            case BUTTON_ICON_UP:
                 arrow->GetVars().SetVariableFloat("arrowU", 1.0f);
                 break;
-            case 9:
+            case BUTTON_ICON_DOWN:
                 arrow->GetVars().SetVariableFloat("arrowD", 1.0f);
                 break;
-            case 10:
+            case BUTTON_ICON_LEFT:
                 arrow->GetVars().SetVariableFloat("arrowL", 1.0f);
                 break;
-            case 11:
+            case BUTTON_ICON_RIGHT:
                 arrow->GetVars().SetVariableFloat("arrowR", 1.0f);
                 break;
             }
         }
     }
 
-    if (help->mAction == 6) {
+    if (help->mAction == IconInfo::ICON_TALK) {
         int text = sGimmickActionIcons[action].mText;
         task->GetVars().SetVariableString("action_name", gGameTextList->GetText(text));
         task->GetVars().SetVariableString("action_name_sub", gGameTextList->GetText(text));
@@ -5023,7 +5041,7 @@ void GameUI::OpenMessage(const GameMessage* message, int time, float priority) {
 }
 
 void GameUI::AddAccessPoint(const AccessPoint& point) {
-    if (point.mType == 0) {
+    if (point.mType == AccessPoint::TYPE_NONE) {
         if (point.mIsSelected != 0) {
             ClearCurrentAccessPoint();
         }
@@ -5248,7 +5266,7 @@ void GameUI::HideInfo() {
 void GameUI::ShowInfo(const wchar_t* text) {
     if (text != 0) {
         mInfo.mIsShown = 1;
-        mInfo.mType = 0;
+        mInfo.mType = InfoParam::TYPE_TEXT;
         mInfo.mText = text;
         mInfoBarFrame = 2;
     }
@@ -5257,7 +5275,7 @@ void GameUI::ShowInfo(const wchar_t* text) {
 void GameUI::ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill) {
     if (item != 0) {
         mInfo.mIsShown = 1;
-        mInfo.mType = 1;
+        mInfo.mType = InfoParam::TYPE_ITEM;
         mInfo.mItem = item;
         mInfo.mSkill = skill;
         mInfoBarFrame = 2;
@@ -5502,61 +5520,61 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
     }
 
     wchar_t text[256];
-    int isTargetType2 = item->mEffect.mTargetType == 2;
-    if (item->mDoping.mKind != db::SkillBase::Doping::KIND_NONE) {
+    int isTargetType2 = item->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS;
+    if (item->mDoping.mKind != db::itm::DOPING_TYPE_NONE) {
         int value = item->mDoping.mValue;
         switch (item->mDoping.mKind) {
-        case db::SkillBase::Doping::KIND_NONE:
+        case db::itm::DOPING_TYPE_NONE:
             break;
-        case db::SkillBase::Doping::KIND_PATK:
+        case db::itm::DOPING_TYPE_PATK:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_PDEF:
+        case db::itm::DOPING_TYPE_PDEF:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_MATK:
+        case db::itm::DOPING_TYPE_MATK:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_MDEF:
+        case db::itm::DOPING_TYPE_MDEF:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_SPD:
+        case db::itm::DOPING_TYPE_SPD:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_HP:
+        case db::itm::DOPING_TYPE_HP:
             if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP), value);
             }
             break;
-        case db::SkillBase::Doping::KIND_SKILL_HASTE:
+        case db::itm::DOPING_TYPE_SKILL_HASTE:
             atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_HASTE), value);
             break;
-        case db::SkillBase::Doping::KIND_SKILL_GATHERING:
+        case db::itm::DOPING_TYPE_SKILL_GATHERING:
             atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_GATHERING), value);
             break;
-        case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
+        case db::itm::DOPING_TYPE_ARROW_DAMAGE:
             atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ARROW_DAMAGE), value / 10.0f);
             break;
         }
@@ -5581,21 +5599,21 @@ void GameUI::LoadTownPictures(int town) {
         mTownOpen = atn::D2A_Task::SetTask(this, name, 0);
         mTownOpen->SetTaskPause(1);
         mTownOpen->SetLoop(0);
-        mTownOpen->SetLayer(18);
+        mTownOpen->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
     }
     if (mTownOpen2 == 0) {
         sprintf(name, "/data/d2anime/ui_shop_town%02d_op.d2a\0", town - 1);
         mTownOpen2 = atn::D2A_Task::SetTask(this, name, 0);
         mTownOpen2->SetTaskPause(1);
         mTownOpen2->SetLoop(0);
-        mTownOpen2->SetLayer(15);
+        mTownOpen2->SetLayer(atn::RenderManager::LAYER_2D_BLUR);
     }
     if (mTownLoop == 0) {
         sprintf(name, "/data/d2anime/ui_shop_town%02d_loop.d2a\0", town - 1);
         mTownLoop = atn::D2A_Task::SetTask(this, name, 0);
         mTownLoop->SetTaskPause(1);
         mTownLoop->SetLoop(1);
-        mTownLoop->SetLayer(15);
+        mTownLoop->SetLayer(atn::RenderManager::LAYER_2D_BLUR);
     }
 }
 

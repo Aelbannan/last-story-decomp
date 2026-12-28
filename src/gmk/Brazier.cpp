@@ -10,6 +10,7 @@
 #include "EnemyTask.h"
 #include "EventHookList.h"
 #include "GameTask.h"
+#include "GameUI.h"
 #include "MP/Manager2.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
@@ -70,8 +71,8 @@ Brazier::Brazier(atn::Task* parent, int id, int no)
     mState = STATE_INIT;
     mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
     mColli.SetOwner(this);
-    mHelpAction = 6;
-    mHelpGimmickAction = 0;
+    mHelpAction = GameUI::IconInfo::ICON_TALK;
+    mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_NONE;
 }
 
 Brazier::~Brazier() {}
@@ -254,11 +255,11 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mModelCrush.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.GetMatrix());
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        atn::EffectManager::instance_->SetKind(1);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         break;
     case STATE_ROLL_START:
     case STATE_ROLL: {

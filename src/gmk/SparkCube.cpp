@@ -216,10 +216,10 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     switch (mState) {
     case STATE_NORMAL:
         if (mEfp[mState].mData != 0) {
-            atn::EffectManager::instance_->SetKind(2);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         mVisible = 1;
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);

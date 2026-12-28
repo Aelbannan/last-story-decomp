@@ -563,9 +563,9 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
         mLastAttackChara = info.mAttacker;
         atn::Vector3 difference = mLastAttackChara->GetPosition() - mPosition;
         if (difference.GetLength() < mAttackRange) {
-            mCounterActionMode = 1;
+            mCounterActionMode = ACTION_MODE_ATTACK;
         } else {
-            mCounterActionMode = 6;
+            mCounterActionMode = ACTION_MODE_DASH;
         }
         int damage = 0;
         if (mBarrierHitsLeft > 0) {
@@ -587,8 +587,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
                         }
                     }
                 }
-                if (info.mSkill->mAttributes[6] > 0.0f || isStrong) {
-                    info.mResult.mElement = 6;
+                if (info.mSkill->mAttributes[db::SkillBase::ELEMENT_STAR] > 0.0f || isStrong) {
+                    info.mResult.mElement = db::SkillBase::ELEMENT_STAR;
                     damage *= 2;
                 }
             }

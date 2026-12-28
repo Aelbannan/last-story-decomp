@@ -195,7 +195,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionState(0), mMoveTime(600), mActionTimer(0), mHalfHPState(1),
       mCatchDamage(0), mAttackCount(0), mDamageSum(0), mFirstTacklePointIndex(-1), mTacklePointIndex(-1),
       mSpinTackleHpRate(0.5f), mSpinTackleCount(0), mSpinTackleMax(0), mSpinCountSinceTackle(0), mSpinTackleInterval(0),
-      mSpinTackleRound(0), mAttackType(0), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f),
+      mSpinTackleRound(0), mAttackType(ATTACK_NONE), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f),
       mTurnPositive(1), mDefaultShellColor(1.0f, 1.0f, 1.0f, 1.0f), mShellColor(1.0f, 1.0f, 1.0f, 1.0f),
       mCaughtPlayer(0), mStaggerHitCount(1), mSpinTackleID(0), mStunFlag(100), mThrustFlag(101), mHintFlag(0),
       mDebugDisp(0), mCommentary(0) {
@@ -518,7 +518,7 @@ void Em204Mulue::Execute() {
         if (difference.GetLength() < 50.0f && !player->GetCrouch() && !player->GetHide() &&
             (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::IconInfo help(6, 17);
+                GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_RIDE);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -633,7 +633,7 @@ void Em204Mulue::SelectAction() {
     }
     atn::Vector3 move = mPosition - mHomePosition;
     if (move.GetLength() >= mMoveDistMax) {
-        mAttackType = 6;
+        mAttackType = ATTACK_SPIN;
         mAfterSpinTimer = 0;
         StartSelectedAction();
     } else {
@@ -648,28 +648,28 @@ void Em204Mulue::SelectAction() {
             if (!GameTask::instance_->GetLocalFlag(220)) {
                 GameTask::instance_->SetLocalFlag(220, 1);
             }
-            mAttackType = 6;
+            mAttackType = ATTACK_SPIN;
             mAfterSpinTimer = 0;
         } else if (mAfterSpinTimer < mMoveTime) {
             switch (mAttackCount % 5) {
                 case 0:
                     if (70.0f < distance && distance < mMoveDistMax) {
-                        mAttackType = 2;
+                        mAttackType = ATTACK_CATCH;
                     } else {
-                        mAttackType = 1;
+                        mAttackType = ATTACK_BITE;
                     }
                     break;
                 case 1:
                 case 2:
                 case 4:
-                    mAttackType = 1;
+                    mAttackType = ATTACK_BITE;
                     break;
                 case 3:
-                    mAttackType = 3;
+                    mAttackType = ATTACK_PRESS;
                     break;
             }
         } else {
-            mAttackType = 6;
+            mAttackType = ATTACK_SPIN;
             mAfterSpinTimer = 0;
         }
         StartSelectedAction();
@@ -1371,7 +1371,7 @@ void Em204Mulue::StartSelectedAction() {
         front = true;
     }
     switch (mAttackType) {
-        case 1:
+        case ATTACK_BITE:
             if (distance < 40.0f) {
                 if (front) {
                     StartBite();
@@ -1381,7 +1381,7 @@ void Em204Mulue::StartSelectedAction() {
                 }
             }
             break;
-        case 2:
+        case ATTACK_CATCH:
             if (distance < 80.0f) {
                 if (front) {
                     StartCatch();
@@ -1391,7 +1391,7 @@ void Em204Mulue::StartSelectedAction() {
                 }
             }
             break;
-        case 3:
+        case ATTACK_PRESS:
             if (distance < 70.0f) {
                 if (front) {
                     StartPress();
@@ -1401,16 +1401,16 @@ void Em204Mulue::StartSelectedAction() {
                 }
             }
             break;
-        case 7:
+        case ATTACK_SPIN_ONCE:
             StartBeforeSpin(1);
             break;
-        case 4:
+        case ATTACK_TACKLE:
             StartTackle();
             break;
-        case 5:
+        case ATTACK_BACK_TACKLE:
             StartBackTackle();
             break;
-        case 6:
+        case ATTACK_SPIN:
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < mSpinTackleHpRate && mSpinTackleCount < mSpinTackleMax &&
                 mSpinCountSinceTackle >= mSpinTackleInterval) {
                 StartBeforeSpin(2);

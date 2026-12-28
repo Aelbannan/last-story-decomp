@@ -399,7 +399,8 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
         (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0)) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
+    if (GameTask::instance_ != 0 &&
+        GameTask::instance_->GetNextSceneInfo().mStep != GameTask::NextSceneInfo::STEP_NONE) {
         return;
     }
     if (!IsTextNearer(priority)) {
@@ -457,7 +458,8 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
 
 void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float priority) {
     atn::SoundHandle handle;
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
+    if (GameTask::instance_ != 0 &&
+        GameTask::instance_->GetNextSceneInfo().mStep != GameTask::NextSceneInfo::STEP_NONE) {
         return;
     }
     if (!IsTextNearer(priority)) {

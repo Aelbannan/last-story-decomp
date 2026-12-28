@@ -152,7 +152,7 @@ void EnemyTask::StartAttackedSpecialType(int type, CharaTask* attacker) {
     switch (type) {
     case 9:
     case 10:
-    case 11:
+    case ATTACKED_SPECIAL_THROWN_AWAY:
     case 12:
         SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(this, direction, type));
         break;

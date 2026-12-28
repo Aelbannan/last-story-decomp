@@ -341,7 +341,8 @@ void D2AMpMenuFriendRoom::Draw() {
         break;
     case STATE_CONNECT:
         mConnect->Melt();
-        if ((gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) &&
+        if ((gNetManager->GetNetThread()->GetCommand() == atn::net::SessionThread::COMMAND_PROCESS_MATCH ||
+             gNetManager->GetNetThread()->GetIdle() == 1) &&
             !gManager2->IsJoinWaiting()) {
             mInfoCancel->Melt();
         }

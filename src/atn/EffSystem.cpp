@@ -239,7 +239,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                         director->mTrailNum++;
                         int division = MAX((int)emitter->mParam->mSize.z, 1);
                         director->mVertexNum += division * particle->mTrail.mCount * 2;
-                    } else if (emitter->mSub->mEntries[emitter->mParam->mEntry].mKind == 1) {
+                    } else if (emitter->mSub->mEntries[emitter->mParam->mEntry].mKind == EffectEntry::KIND_MODEL) {
                         director->mModelNum++;
                     } else {
                         director->mVertexNum += 4;
@@ -426,7 +426,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
     unsigned int flags = emitter->mParam->mFlags;
     unsigned int layer = flags & EffectParam::FLAG_LAYER_MASK;
     switch (RenderManager::instance_->GetLayerNo()) {
-        case 4:
+        case RenderManager::LAYER_REFLECT:
             if ((emitter->mFlags & Emitter::FLAG_REFLECT) != Emitter::FLAG_REFLECT) {
                 return 0;
             }
@@ -435,7 +435,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
                 return 0;
             }
             break;
-        case 6:
+        case RenderManager::LAYER_3D_OBJECT:
             if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
@@ -443,7 +443,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
                 return 0;
             }
             break;
-        case 18:
+        case RenderManager::LAYER_2D_OBJECT:
             if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
@@ -451,7 +451,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
                 return 0;
             }
             break;
-        case 19:
+        case RenderManager::LAYER_DEBUG:
             if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
                 return 0;
             }
@@ -489,7 +489,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
         sphere.mRadius = emitter->mRadius;
         Scene* scene = RenderManager::instance_->GetScene();
         Sphere sceneSphere;
-        if (RenderManager::instance_->GetLayerNo() == 4) {
+        if (RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
             // BUG: sceneSphere is set only below.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
@@ -501,7 +501,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
         if (!camera.GetFrustum().IsInside(sphere)) {
             continue;
         }
-        if (RenderManager::instance_->GetLayerNo() == 4) {
+        if (RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
             view = camera.mViewMtx * scene->mReflectMatrix;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & EffectParam::FLAG_FOG) == EffectParam::FLAG_FOG) {
@@ -717,7 +717,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         centerX = 1.0f - centerX;
         billboard = 1;
     }
-    if (entry->mKind == 1) {
+    if (entry->mKind == EffectEntry::KIND_MODEL) {
         matrix.ClearTranslation();
         matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -1039,7 +1039,7 @@ void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Mat
 
 // 0x80230780: gives a new particle its first values.
 int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float share) {
-    if (sub->mEntries[param->mEntry].mKind == 1) {
+    if (sub->mEntries[param->mEntry].mKind == EffectEntry::KIND_MODEL) {
         particle->mModel = sub->mResources[param->mEntry].mModel;
         particle->mLife = param->mLife;
         particle->mEntry = &sub->mEntries[param->mEntry];
@@ -1052,7 +1052,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
             particle->mStartTexFrame = 0;
         }
         particle->mTexFrame = particle->mStartTexFrame;
-        if (sub->mEntries[param->mEntry].mKind == 2) {
+        if (sub->mEntries[param->mEntry].mKind == EffectEntry::KIND_TEXTURE_PAIR) {
             particle->mTexture = &sub->mResources[param->mEntry].mTextures->mTexture0;
             particle->mTexture2 = &sub->mResources[param->mEntry].mTextures->mTexture1;
             if ((param->mFlags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_BLUR) {
@@ -1183,7 +1183,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
             particle->mDrawFlags |= 0x1000;
             break;
     }
-    if (sub->mEntries[param->mEntry].mKind == 2) {
+    if (sub->mEntries[param->mEntry].mKind == EffectEntry::KIND_TEXTURE_PAIR) {
         particle->mDrawFlags |= DRAW_TEXTURE2;
     }
     particle->mStartOffset += position;
@@ -1200,7 +1200,7 @@ void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
     const EffectEntry* entry = particle->mEntry;
     const EffectParam* param = emitter->mParam;
     float radius;
-    if (entry->mKind == 1) {
+    if (entry->mKind == EffectEntry::KIND_MODEL) {
         const ModelBase* model = particle->mModel;
         float scale = EFF_MAX_ABS(particle->mScale);
         scale *= entry->mRadius;
@@ -1307,7 +1307,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
          particle->mColor.b < 1.0f / 255.0f)) {
         return 1;
     }
-    if (particle->mEntry->mKind != 1) {
+    if (particle->mEntry->mKind != EffectEntry::KIND_MODEL) {
         int time = (int)(particle->mTime * param->mAnimeSpeed);
         particle->mTexFrame = CalcTextureAnimation(&particle->mTexRect, particle->mEntry, time, (int)particle->mLife,
                                        &particle->mStartTexFrame, particle->mTexFrame);

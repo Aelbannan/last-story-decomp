@@ -34,7 +34,7 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     float length = direction.GetLength();
     direction.Normalize();
     mDirection = direction;
-    mStep = 0;
+    mStep = STEP_START;
     direction.y = 0.0f;
     direction.Normalize();
     mOwner->SetPosition(mStartPosition);
@@ -48,7 +48,7 @@ int ControlLadder::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     switch (mStep) {
-        case 0:
+        case STEP_START:
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
                 if (model->GetMotionNo(0) == 0x55) {
                     atn::Vector3 rotation(mOwner->GetRotation());
@@ -57,13 +57,13 @@ int ControlLadder::Execute() {
                 }
                 model->SetMotion(0, 0x58, 1.0f, 1, 0, 0.1f, 1);
                 mOwner->SetMotionMoveFlags(0, 0, 0);
-                mStep = 1;
+                mStep = STEP_CLIMBS;
             } else {
                 atn::Vector3 position(mOwner->GetPosition());
                 if (model->GetMotionNo(0) == 0x56) {
                     atn::Vector3 goal(mGoalPosition);
                     if (goal.y - position.y < 1.0f) {
-                        mStep = 2;
+                        mStep = STEP_END;
                         model->SetMotion(0, 0x59, 0.0f, 0, 0, 0.1f, 1);
                         model->SetMotionSpeed(0, 1.0f);
                         model->SetMotionFrame(0, 24.0f);
@@ -80,7 +80,7 @@ int ControlLadder::Execute() {
                 } else {
                     atn::Vector3 goal(mGoalPosition);
                     if (goal.y - position.y > -18.0f) {
-                        mStep = 2;
+                        mStep = STEP_END;
                         model->SetMotion(0, 0x5A, 1.0f, 0, 0, 0.1f, 1);
                         model->SetMotionSpeed(0, 1.0f);
                         mMotionStartPosition = position;
@@ -99,7 +99,7 @@ int ControlLadder::Execute() {
                 mOwner->SetPosition(position);
             }
             break;
-        case 1: {
+        case STEP_CLIMBS: {
             bool isUp = mDirection.y > 0.0f;
             float move = 0.0f;
             if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mAutoClimb) {
@@ -125,7 +125,7 @@ int ControlLadder::Execute() {
             if (move > 0.0f) {
                 atn::Vector3 goal(isUp ? mGoalPosition : mStartPosition);
                 if (goal.y - position.y < 1.0f) {
-                    mStep = 2;
+                    mStep = STEP_END;
                     model->SetMotion(0, 0x59, 0.0f, 0, 0, 0.1f, 1);
                     model->SetMotionSpeed(0, 1.0f);
                     model->SetMotionFrame(0, 24.0f);
@@ -140,7 +140,7 @@ int ControlLadder::Execute() {
             } else if (move < 0.0f) {
                 atn::Vector3 goal(!isUp ? mGoalPosition : mStartPosition);
                 if (goal.y - position.y > -18.0f) {
-                    mStep = 2;
+                    mStep = STEP_END;
                     model->SetMotion(0, 0x5A, 0.0f, 0, 0, 0.1f, 1);
                     model->SetMotionSpeed(0, 1.0f);
                     mMotionStartPosition = position;
@@ -196,7 +196,7 @@ int ControlLadder::Execute() {
             }
             break;
         }
-        case 2:
+        case STEP_END:
             if (model->GetMotionNo(0) == 0x5A) {
                 float rate = MIN(1.0f, 1.1f * (model->GetMotionFrame(0) / model->GetMotionEndFrame(0)));
                 atn::Vector3 position(atn::Lerp(mMotionStartPosition, mMotionGoalPosition, rate));
@@ -240,7 +240,7 @@ atn::Vector3 ControlLadder::GetPosition() const {
 }
 
 void ControlLadder::UpdateMotionCallback() {
-    if (mStep == 1) {
+    if (mStep == STEP_CLIMBS) {
         atn::Model* model = mOwner->GetModel();
         atn::MotionBuffer* buffers = &model->mMotionBuffers[0];
         atn::MotionBuffer& hips = buffers[model->GetNodeNoByName("hips", 0)];
@@ -364,7 +364,7 @@ int ControlClimbDeck::Execute() {
 }
 
 ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlBase(owner), mUnk08(start), mGoalPosition(end), mStep(0) {
+    : ControlBase(owner), mUnk08(start), mGoalPosition(end), mStep(STEP_START) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CRAWLING);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -384,12 +384,12 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
 int ControlCrawling::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
-    if (mStep == 0) {
+    if (mStep == STEP_START) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             model->SetMotion(0, 0x208, 0.0f, 1, 0, 0.1f, 1);
-            mStep = 1;
+            mStep = STEP_CRAWLS;
         }
-    } else if (mStep == 1) {
+    } else if (mStep == STEP_CRAWLS) {
         atn::Vector3 position(mOwner->GetPosition());
         float speed = 0.6f;
         float length = (mGoalPosition - position).GetLength();
@@ -400,11 +400,11 @@ int ControlCrawling::Execute() {
         atn::Vector3 way(mGoalPosition - position);
         if (way.GetSquareLength() < 1.0f) {
             model->SetMotion(0, 0x209, 0.0f, 0, 0, 0.1f, 1);
-            mStep = 2;
+            mStep = STEP_END;
         } else {
             mOwner->SetPosition(position);
         }
-    } else if (mStep == 2) {
+    } else if (mStep == STEP_END) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             result = 1;
         }

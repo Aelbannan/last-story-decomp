@@ -168,20 +168,20 @@ int Arms::IsEffectActive(const CharaTask* chara) const {
 
 void Arms::PlayEfp() {
     if (mEfp && !mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->SetKind(2);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
         // The key is only compared; here it is the model, although the declaration says atn::Task.
         atn::eff::nbEffGroup(&mModel, 0);
         atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         mEfpPlaying = 1;
     }
 }
 
 void Arms::StopEfp(unsigned int stop) {
     if (mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->SetKind(2);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
         atn::EffectManager::instance_->GroupClear(&mModel, 0, stop);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         mEfpPlaying = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
             GameTask::instance_->mReplayBuffer->RemoveEffects(*mEfp);

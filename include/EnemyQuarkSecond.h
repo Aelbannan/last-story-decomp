@@ -30,6 +30,12 @@ class Csv;
 // effect has the name of its file.
 class EnemyQuarkSecond : public EnemyTask {
 public:
+    // Values of mBarrierState. Names descriptive.
+    enum {
+        BARRIER_NONE = 0,
+        BARRIER_ACTIVE = 1,
+        BARRIER_DEFEATED = 2  // the HP are used up
+    };
     // Numbers of the skills. Names from the legend of the skill table in db_enemy_quark_second.csv; those of 6 to 9 are
     // descriptive, from the functions that they start.
     enum {
@@ -136,7 +142,7 @@ public:
     CharaTask* mTarget;                    // +0x14B0, 0x803388E8, the target
     int mActionState;                      // +0x14B4, 0x803388F8, step of the action
     int mActionTimer;                      // +0x14B8, 0x803388FC, frames of the action or of the step
-    int mBarrierState;                     // +0x14BC, 0x80338900, 1 = has a barrier, 2 = the HP are used up
+    int mBarrierState;                     // +0x14BC, 0x80338900, BARRIER_
     int mAttackWaitTimer;                  // +0x14C0, 0x80338904, frames since the last action
     PlayerTask* mYuris;                    // +0x14C4, 0x80338908
     bool mYurisChants;                     // +0x14C8, 0x8033890C: mYuris chants db::SKILL_ID_BIG_BANG

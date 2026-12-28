@@ -92,7 +92,7 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     atn::Model* model = mOwner->GetModel();
     int side = mOwner->FindHideSide();
     mDirection = mOwner->mHideDirection;
-    if (side == 1) {
+    if (side == CharaPointMove::HIDE_SIDE_START) {
         mDirection = -mDirection;
     }
     mTime = 0;
@@ -141,7 +141,7 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
 int ControlStool::Execute() { return --mTimer <= 0; }
 
 ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& direction)
-    : ControlBase(owner), mDirection(direction), mTurnState(0) {
+    : ControlBase(owner), mDirection(direction), mTurnState(TURN_UNDECIDED) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SWAP_POS);
     CharaTask* chara = mOwner;
     atn::Model* model = chara->GetModel();
@@ -177,21 +177,21 @@ int ControlSwapPos::Execute() {
         if (model->GetMotionFrame(0) <= 19.0f) {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
-        } else if (mTurnState == 0) {
+        } else if (mTurnState == TURN_UNDECIDED) {
             if (!mOwner->IsPlayer() ||
                 Config::instance_->GetKeyInput().On(CharaPadData::ACTION_GUARD)) {
-                mTurnState = 1;
+                mTurnState = TURN_TURNS;
             } else {
-                mTurnState = 2;
+                mTurnState = TURN_STRAIGHT;
             }
-        } else if (mTurnState == 1) {
+        } else if (mTurnState == TURN_TURNS) {
             rot = rotation;
         }
         mOwner->SetPosition(pos);
         mOwner->SetRotation(rot);
         mOwner->SetVelocity(vel);
         mOwner->MoveWithTurn(rate, rotation, rate * mOwner->mMoveSpeed, 1);
-        if (mTurnState == 1) {
+        if (mTurnState == TURN_TURNS) {
             rot = savedRot;
             rot.y = atn::NormalizeAngle(rot.y + (float)M_PI / (model->GetMotionEndFrame(0) - 19.0f));
             mOwner->SetRotation(rot);

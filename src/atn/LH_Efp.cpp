@@ -8,9 +8,9 @@ namespace atn {
 LoadEfp::~LoadEfp() {}
 
 void LoadEfp::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         if (mData.UpdateLoad(mBuffer, mBufferSize) == 0) {
-            SetState(3);
+            SetState(LoadHandle::STATE_READY);
             Clear();
         }
     }

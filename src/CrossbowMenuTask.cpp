@@ -37,7 +37,7 @@ CrossbowMenuTask* CrossbowMenuTask::SetTask(atn::Task* parent) {
 }
 
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
-    : atn::Task(parent), mCursor(0), mIsDirty(1), mDefaultItemId(ITEM_ARROW), mAnimeKind(1), mIsSingle(1) {
+    : atn::Task(parent), mCursor(0), mIsDirty(1), mDefaultItemId(ITEM_ARROW), mAnimeKind(ANIME_OPEN), mIsSingle(1) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_bowgun_select.d2a", 0);
     mLayout->SetTaskPause(1);
 }
@@ -112,21 +112,21 @@ void CrossbowMenuTask::Execute() {
         }
     }
     mIsSingle = count <= 1;
-    if (mAnimeKind == 1) {
+    if (mAnimeKind == ANIME_OPEN) {
         if (mLayout->GetTimer() >= 10.0f) {
-            mAnimeKind = 0;
+            mAnimeKind = ANIME_NONE;
             mLayout->SetTimer(10.0f);
             mLayout->SetTimerStep(0.0f);
         }
-    } else if (mAnimeKind == 2) {
+    } else if (mAnimeKind == ANIME_PREV) {
         if (mLayout->GetTimer() >= 15.0f) {
-            mAnimeKind = 0;
+            mAnimeKind = ANIME_NONE;
             mLayout->SetTimer(10.0f);
             mLayout->SetTimerStep(0.0f);
         }
-    } else if (mAnimeKind == 3) {
+    } else if (mAnimeKind == ANIME_NEXT) {
         if (mLayout->GetTimer() >= 20.0f) {
-            mAnimeKind = 0;
+            mAnimeKind = ANIME_NONE;
             mLayout->SetTimer(10.0f);
             mLayout->SetTimerStep(0.0f);
         }
@@ -137,7 +137,7 @@ void CrossbowMenuTask::Draw() {
     if (mItemIds.empty() || mIsDirty != 0) {
         return;
     }
-    if (mAnimeKind == 2) {
+    if (mAnimeKind == ANIME_PREV) {
         MoveSelection(-1, 0);
         SetArrowSlot(mCursor, 1);
         MoveSelection(1, 0);
@@ -226,7 +226,7 @@ void CrossbowMenuTask::Open() {
     mIsDirty = 1;
     mLayout->SetTimer(0.0f);
     mLayout->SetTimerStep(1.0f);
-    mAnimeKind = 1;
+    mAnimeKind = ANIME_OPEN;
 }
 
 void CrossbowMenuTask::MoveSelection(int step, int animate) {
@@ -237,11 +237,11 @@ void CrossbowMenuTask::MoveSelection(int step, int animate) {
         int dir = step > 0 ? 1 : -1;
         if (animate != 0) {
             if (dir < 0) {
-                mAnimeKind = 2;
+                mAnimeKind = ANIME_PREV;
                 mLayout->SetTimerStep(1.0f);
                 mLayout->SetTimer(10.0f);
             } else if (dir > 0) {
-                mAnimeKind = 3;
+                mAnimeKind = ANIME_NEXT;
                 mLayout->SetTimerStep(1.0f);
                 mLayout->SetTimer(15.0f);
             }

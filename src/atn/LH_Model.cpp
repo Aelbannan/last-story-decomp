@@ -33,8 +33,8 @@ LoadModel::~LoadModel() {
 }
 
 void LoadModel::Setup() {
-    if (mState == 2) {
-        SetState(3);
+    if (mState == LoadHandle::STATE_READ) {
+        SetState(LoadHandle::STATE_READY);
         char* buffer = mBuffer;
         ChunkFile file;
         file.Fix(buffer, mBufferSize, OnChunk, this);

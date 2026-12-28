@@ -24,6 +24,14 @@ struct Path {
 // The names of the members are descriptive, unless a comment says something else.
 class CharaPointMove {
 public:
+    // Values of mHideSide, CharaTask::mHideSide and CharaTask::FindHideSide. Names descriptive, after
+    // GameScene::HideWall::FLAG_.
+    enum {
+        HIDE_SIDE_NONE = 0,
+        HIDE_SIDE_START = 1,  // at the first point of the wall
+        HIDE_SIDE_END = 2,    // at the second one
+        HIDE_SIDE_OVER = 3    // looks over it
+    };
     // Bits of mFlags. Names descriptive.
     enum {
         FLAG_KEEP = 1,                  // StopUnlessKept does not stop it
@@ -96,7 +104,7 @@ public:
     int mDest;                     // +0x08
     int mHide;                     // +0x0C
     atn::Vector3 mHidePosition;    // +0x10, place behind the wall
-    int mHideSide;                 // +0x1C, side of the wall: 1 or 2, 3 for none
+    int mHideSide;                 // +0x1C, HIDE_SIDE_
     int mWarpPointId;              // +0x20, number of a WarpPoint as goal
     CharaTask* mTarget;            // +0x24, its position is read
     float mGoalDistance;           // +0x28, the goal is reached inside this distance

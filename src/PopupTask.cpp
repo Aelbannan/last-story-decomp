@@ -64,75 +64,75 @@ void PopupTask::LoadLayouts() {
         mCritical.mTask->SetTaskPause(1);
         mCritical.mTask->SetVisible(0);
         mCritical.mTask->SetLoop(0);
-        mSkill[0].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_weapon_skill.d2a", 0);
-        mSkill[0].mTask->SetTaskPause(1);
-        mSkill[0].mTask->SetVisible(0);
-        mSkill[0].mTask->SetLoop(0);
-        mSkill[0].mTask->GetVars().SetVariablePos("basePoint", 3.0f, 2);
-        mSkill[1].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_headshot.d2a", 0);
-        mSkill[1].mTask->SetTaskPause(1);
-        mSkill[1].mTask->SetVisible(0);
-        mSkill[2].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_steal.d2a", 0);
-        mSkill[2].mTask->SetLoop(0);
-        mSkill[2].mTask->SetTaskPause(1);
-        mSkill[2].mTask->SetVisible(0);
-        mSkill[2].mTask->SetLoop(0);
-        mDamage[0].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage.d2a", 0);
-        mDamage[0].mTask->SetTaskPause(1);
-        mDamage[0].mTask->SetVisible(0);
-        mDamage[0].mTask->SetLoop(0);
-        mDamage[1].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_guard.d2a", 0);
-        mDamage[1].mTask->SetTaskPause(1);
-        mDamage[1].mTask->SetVisible(0);
-        mDamage[1].mTask->SetLoop(0);
-        mDamage[2].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_fire.d2a", 0);
-        mDamage[2].mTask->SetTaskPause(1);
-        mDamage[2].mTask->SetVisible(0);
-        mDamage[2].mTask->SetLoop(0);
-        mDamage[3].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_ice.d2a", 0);
-        mDamage[3].mTask->SetTaskPause(1);
-        mDamage[3].mTask->SetVisible(0);
-        mDamage[3].mTask->SetLoop(0);
-        mDamage[4].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_holy.d2a", 0);
-        mDamage[4].mTask->SetTaskPause(1);
-        mDamage[4].mTask->SetVisible(0);
-        mDamage[4].mTask->SetLoop(0);
-        mDamage[5].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_forest.d2a", 0);
-        mDamage[5].mTask->SetTaskPause(1);
-        mDamage[5].mTask->SetVisible(0);
-        mDamage[5].mTask->SetLoop(0);
-        mDamage[6].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_star.d2a", 0);
-        mDamage[6].mTask->SetTaskPause(1);
-        mDamage[6].mTask->SetVisible(0);
-        mDamage[6].mTask->SetLoop(0);
-        mDamage[7].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_dark.d2a", 0);
-        mDamage[7].mTask->SetTaskPause(1);
-        mDamage[7].mTask->SetVisible(0);
-        mDamage[7].mTask->SetLoop(0);
-        mDamage[8].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_mydamage.d2a", 0);
-        mDamage[8].mTask->SetTaskPause(1);
-        mDamage[8].mTask->SetVisible(0);
-        mDamage[8].mTask->SetLoop(0);
-        mDamage[9].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_mydamage_guard.d2a", 0);
-        mDamage[9].mTask->SetTaskPause(1);
-        mDamage[9].mTask->SetVisible(0);
-        mDamage[9].mTask->SetLoop(0);
-        mDamage[10].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_heal.d2a", 0);
-        mDamage[10].mTask->SetTaskPause(1);
-        mDamage[10].mTask->SetVisible(0);
-        mDamage[10].mTask->SetLoop(0);
-        mExp[0].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp.d2a", 0);
-        mExp[0].mTask->SetTaskPause(1);
-        mExp[0].mTask->SetVisible(0);
-        mExp[0].mTask->SetLoop(0);
-        mExp[1].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp_summon.d2a", 0);
-        mExp[1].mTask->SetTaskPause(1);
-        mExp[1].mTask->SetVisible(0);
-        mExp[1].mTask->SetLoop(0);
-        mExp[2].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp_bonus.d2a", 0);
-        mExp[2].mTask->SetTaskPause(1);
-        mExp[2].mTask->SetVisible(0);
-        mExp[2].mTask->SetLoop(0);
+        mSkill[SKILL_WEAPON].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_weapon_skill.d2a", 0);
+        mSkill[SKILL_WEAPON].mTask->SetTaskPause(1);
+        mSkill[SKILL_WEAPON].mTask->SetVisible(0);
+        mSkill[SKILL_WEAPON].mTask->SetLoop(0);
+        mSkill[SKILL_WEAPON].mTask->GetVars().SetVariablePos("basePoint", 3.0f, 2);
+        mSkill[SKILL_HEADSHOT].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_headshot.d2a", 0);
+        mSkill[SKILL_HEADSHOT].mTask->SetTaskPause(1);
+        mSkill[SKILL_HEADSHOT].mTask->SetVisible(0);
+        mSkill[SKILL_STEAL].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_steal.d2a", 0);
+        mSkill[SKILL_STEAL].mTask->SetLoop(0);
+        mSkill[SKILL_STEAL].mTask->SetTaskPause(1);
+        mSkill[SKILL_STEAL].mTask->SetVisible(0);
+        mSkill[SKILL_STEAL].mTask->SetLoop(0);
+        mDamage[DAMAGE_NORMAL].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage.d2a", 0);
+        mDamage[DAMAGE_NORMAL].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_NORMAL].mTask->SetVisible(0);
+        mDamage[DAMAGE_NORMAL].mTask->SetLoop(0);
+        mDamage[DAMAGE_GUARD].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_guard.d2a", 0);
+        mDamage[DAMAGE_GUARD].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_GUARD].mTask->SetVisible(0);
+        mDamage[DAMAGE_GUARD].mTask->SetLoop(0);
+        mDamage[DAMAGE_FIRE].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_fire.d2a", 0);
+        mDamage[DAMAGE_FIRE].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_FIRE].mTask->SetVisible(0);
+        mDamage[DAMAGE_FIRE].mTask->SetLoop(0);
+        mDamage[DAMAGE_ICE].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_ice.d2a", 0);
+        mDamage[DAMAGE_ICE].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_ICE].mTask->SetVisible(0);
+        mDamage[DAMAGE_ICE].mTask->SetLoop(0);
+        mDamage[DAMAGE_HOLY].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_holy.d2a", 0);
+        mDamage[DAMAGE_HOLY].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_HOLY].mTask->SetVisible(0);
+        mDamage[DAMAGE_HOLY].mTask->SetLoop(0);
+        mDamage[DAMAGE_FOREST].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_forest.d2a", 0);
+        mDamage[DAMAGE_FOREST].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_FOREST].mTask->SetVisible(0);
+        mDamage[DAMAGE_FOREST].mTask->SetLoop(0);
+        mDamage[DAMAGE_STAR].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_star.d2a", 0);
+        mDamage[DAMAGE_STAR].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_STAR].mTask->SetVisible(0);
+        mDamage[DAMAGE_STAR].mTask->SetLoop(0);
+        mDamage[DAMAGE_DARK].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_dark.d2a", 0);
+        mDamage[DAMAGE_DARK].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_DARK].mTask->SetVisible(0);
+        mDamage[DAMAGE_DARK].mTask->SetLoop(0);
+        mDamage[DAMAGE_MY].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_mydamage.d2a", 0);
+        mDamage[DAMAGE_MY].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_MY].mTask->SetVisible(0);
+        mDamage[DAMAGE_MY].mTask->SetLoop(0);
+        mDamage[DAMAGE_MY_GUARD].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_mydamage_guard.d2a", 0);
+        mDamage[DAMAGE_MY_GUARD].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_MY_GUARD].mTask->SetVisible(0);
+        mDamage[DAMAGE_MY_GUARD].mTask->SetLoop(0);
+        mDamage[DAMAGE_HEAL].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_damage_heal.d2a", 0);
+        mDamage[DAMAGE_HEAL].mTask->SetTaskPause(1);
+        mDamage[DAMAGE_HEAL].mTask->SetVisible(0);
+        mDamage[DAMAGE_HEAL].mTask->SetLoop(0);
+        mExp[EXP_NORMAL].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp.d2a", 0);
+        mExp[EXP_NORMAL].mTask->SetTaskPause(1);
+        mExp[EXP_NORMAL].mTask->SetVisible(0);
+        mExp[EXP_NORMAL].mTask->SetLoop(0);
+        mExp[EXP_SUMMON].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp_summon.d2a", 0);
+        mExp[EXP_SUMMON].mTask->SetTaskPause(1);
+        mExp[EXP_SUMMON].mTask->SetVisible(0);
+        mExp[EXP_SUMMON].mTask->SetLoop(0);
+        mExp[EXP_BONUS].mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_exp_bonus.d2a", 0);
+        mExp[EXP_BONUS].mTask->SetTaskPause(1);
+        mExp[EXP_BONUS].mTask->SetVisible(0);
+        mExp[EXP_BONUS].mTask->SetLoop(0);
         mBoost.mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_boost.d2a", 0);
         mBoost.mTask->SetTaskPause(1);
         mBoost.mTask->SetVisible(0);
@@ -254,13 +254,14 @@ void PopupTask::Draw() {
             continue;
         }
         float size = 16.0f;
-        if (text->mSizeType == 0) {
+        if (text->mSizeType == SIZE_LARGE) {
             size *= 1.5f;
-        } else if (text->mSizeType == 2) {
+        } else if (text->mSizeType == SIZE_SMALL) {
             size *= 0.75f;
         }
         float scale = 1.0f;
-        if (GameTask::instance_->mActionCamera.mIsRunning != 0 && (text->mType == 0 || text->mType == 4)) {
+        if (GameTask::instance_->mActionCamera.mIsRunning != 0 &&
+            (text->mType == TYPE_DAMAGE || text->mType == TYPE_SLIP)) {
             scale *= 2.0f;
         }
         size *= scale;
@@ -292,8 +293,8 @@ void PopupTask::Draw() {
         float x;
         float y = screen.y;
         switch (text->mType) {
-        case 0:
-        case 1:
+        case TYPE_DAMAGE:
+        case TYPE_HEAL:
             if ((text->mFlags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
                 float fade = 1.0f;
                 if (text->mFrame < 10.0f) {
@@ -312,7 +313,7 @@ void PopupTask::Draw() {
                 alpha = (unsigned int)(255.0f * fade) << 24;
             }
             break;
-        case 3: {
+        case TYPE_CONDITION: {
             float fade = 1.0f;
             float rate = 1.0f;
             float rise = 20.0f;
@@ -330,7 +331,7 @@ void PopupTask::Draw() {
             x = screen.x - width * 0.5f;
             y -= rise;
             color = 0x33CC00;
-            if (text->mType == 3) {
+            if (text->mType == TYPE_CONDITION) {
                 color = text->mValue & 0xFFFFFF;
             }
             atn::DrawHelper::instance_->DrawFontU(x + 2.0f, y + 2.0f, z, size, size, text->mText.c_str(),
@@ -339,7 +340,7 @@ void PopupTask::Draw() {
                                                   1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             break;
         }
-        case 4: {
+        case TYPE_SLIP: {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text->mText.c_str(), true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= size * 1.2f;
@@ -355,7 +356,7 @@ void PopupTask::Draw() {
                                                   true, 4, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             break;
         }
-        case 5: {
+        case TYPE_SURROUND: {
             float fade = 1.0f;
             float rise = 15.0f;
             if (text->mFrame < 6.0f) {
@@ -375,7 +376,7 @@ void PopupTask::Draw() {
                                                   4, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             break;
         }
-        case 8: {
+        case TYPE_SCORE: {
             value = text->mValue;
             float fade = 1.0f;
             float rate = 1.0f;
@@ -511,32 +512,32 @@ void PopupTask::Draw() {
             text->mElementHit->mTask->GetVars().SetVariablePos("basePoint", 1.5f * scale, 3);
             text->mElementHit->mTask->GetVars().SetVariablePos("basePoint", z, 4);
             switch (text->mElementColor) {
-            case 0:
+            case db::SkillBase::ELEMENT_FIRE:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 255.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 155.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 55.0f);
                 break;
-            case 1:
+            case db::SkillBase::ELEMENT_ICE:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 100.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 150.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 200.0f);
                 break;
-            case 3:
+            case db::SkillBase::ELEMENT_FOREST:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 50.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 200.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 50.0f);
                 break;
-            case 4:
+            case db::SkillBase::ELEMENT_HOLY:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 255.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 255.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 200.0f);
                 break;
-            case 6:
+            case db::SkillBase::ELEMENT_STAR:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 0.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 100.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 200.0f);
                 break;
-            case 5:
+            case db::SkillBase::ELEMENT_DARK:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 150.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 50.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colB", 150.0f);
@@ -704,7 +705,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         return;
     }
     bool isHeal = false;
-    if (target != 0 && target->IsEnemy() && type == 1) {
+    if (target != 0 && target->IsEnemy() && type == TYPE_HEAL) {
         GameUI::Order()->AddEnemyHeal(target, atn::atoi(text));
         isHeal = true;
     }
@@ -726,72 +727,72 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     param.mIsShortened = 0;
     if (!isHeal) {
         switch (type) {
-        case 0:
+        case TYPE_DAMAGE:
             param.mEndFrame = 30.0f;
             if (target != 0 && (target->IsPlayer() || target->IsFriend())) {
                 if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
                     (flags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
-                    param.mDamage = GetLayout(mDamage[9]);
+                    param.mDamage = GetLayout(mDamage[DAMAGE_MY_GUARD]);
                 } else {
-                    param.mDamage = GetLayout(mDamage[8]);
+                    param.mDamage = GetLayout(mDamage[DAMAGE_MY]);
                 }
             } else if (element >= 0) {
                 switch (element) {
-                case 0:
-                    param.mDamage = GetLayout(mDamage[2]);
+                case db::SkillBase::ELEMENT_FIRE:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_FIRE]);
                     break;
-                case 1:
-                    param.mDamage = GetLayout(mDamage[3]);
+                case db::SkillBase::ELEMENT_ICE:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_ICE]);
                     break;
-                case 3:
-                    param.mDamage = GetLayout(mDamage[5]);
+                case db::SkillBase::ELEMENT_FOREST:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_FOREST]);
                     break;
-                case 4:
-                    param.mDamage = GetLayout(mDamage[4]);
+                case db::SkillBase::ELEMENT_HOLY:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_HOLY]);
                     break;
-                case 6:
-                    param.mDamage = GetLayout(mDamage[6]);
+                case db::SkillBase::ELEMENT_STAR:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_STAR]);
                     break;
-                case 5:
-                    param.mDamage = GetLayout(mDamage[7]);
+                case db::SkillBase::ELEMENT_DARK:
+                    param.mDamage = GetLayout(mDamage[DAMAGE_DARK]);
                     break;
                 }
             } else {
                 if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
                     (flags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
-                    param.mDamage = GetLayout(mDamage[1]);
+                    param.mDamage = GetLayout(mDamage[DAMAGE_GUARD]);
                 } else {
-                    param.mDamage = GetLayout(mDamage[0]);
+                    param.mDamage = GetLayout(mDamage[DAMAGE_NORMAL]);
                 }
             }
             break;
-        case 1:
+        case TYPE_HEAL:
             param.mEndFrame = 30.0f;
-            param.mDamage = GetLayout(mDamage[10]);
+            param.mDamage = GetLayout(mDamage[DAMAGE_HEAL]);
             break;
-        case 2:
+        case TYPE_EXP:
             param.mExp = GetLayout(mExp[value]);
             if (param.mExp != 0) {
                 param.mEndFrame = param.mExp->mTask->GetLastFrame();
             }
             break;
-        case 3:
-        case 4:
+        case TYPE_CONDITION:
+        case TYPE_SLIP:
             param.mEndFrame = 30.0f;
             break;
-        case 6:
+        case TYPE_BOOST:
             param.mBoost = GetBoostLayout();
             if (param.mBoost != 0) {
                 param.mEndFrame = param.mBoost->mTask->GetLastFrame();
             }
             break;
-        case 7:
+        case TYPE_POWERED:
             param.mBoost = GetLayout(mPowered);
             if (param.mBoost != 0) {
                 param.mEndFrame = param.mBoost->mTask->GetLastFrame();
             }
             break;
-        case 8: {
+        case TYPE_SCORE: {
             param.mEndFrame = 45.0f;
             wchar_t buffer[256];
             atn::swprintf(buffer, L"%+d", value);
@@ -810,12 +811,12 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
             }
         }
         if ((flags & AttackInfo::FLAG_STOLEN) == AttackInfo::FLAG_STOLEN) {
-            param.mSkill = GetSkillLayout(2, attacker, target);
+            param.mSkill = GetSkillLayout(SKILL_STEAL, attacker, target);
         } else if ((flags & AttackInfo::FLAG_WEAPON_SP) == AttackInfo::FLAG_WEAPON_SP) {
-            param.mSkill = GetSkillLayout(0, attacker, target);
+            param.mSkill = GetSkillLayout(SKILL_WEAPON, attacker, target);
         }
         if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
-            param.mHeadshot = GetSkillLayout(1, attacker, target);
+            param.mHeadshot = GetSkillLayout(SKILL_HEADSHOT, attacker, target);
         }
         if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             param.mCritical = GetCriticalLayout(attacker, target);
@@ -891,7 +892,7 @@ void PopupTask::PushPopup(PopupText& param) {
                 param.mDelayFrame += frames;
                 param.mEndFrame += frames;
                 mPopups[i].mIsShortened = 1;
-                mPopups[i].mDamage = GetLayout(mDamage[9]);
+                mPopups[i].mDamage = GetLayout(mDamage[DAMAGE_MY_GUARD]);
             } else {
                 float frames = 8.0f;
                 param.mDelayFrame += frames;

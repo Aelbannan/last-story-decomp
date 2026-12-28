@@ -247,7 +247,7 @@ void MakeCharaPacket(CharaPacket* packet, const CharaTask* chara) {
     packet->mSurrounded = chara->mSurrounded;
     packet->mHasChanted = chara->mHasChanted;
     packet->mTransparent = chara->mTransparent;
-    packet->mHasHideSide = chara->GetHide() && chara->GetHideSide() != 0;
+    packet->mHasHideSide = chara->GetHide() && chara->GetHideSide() != CharaPointMove::HIDE_SIDE_NONE;
     packet->mIsEntry = 0;
     packet->mTarget = gManager2->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK);
@@ -906,7 +906,8 @@ void Manager2::Execute() {
     } else {
         mStatusTextSent = 0;
     }
-    if ((ManagerMP::Instance()->GetConnectionState() == 3 || Ranking::GetInstance()->GetState() == 2) &&
+    if ((ManagerMP::Instance()->GetConnectionState() == atn::net::Manager::STATE_ERROR ||
+         Ranking::GetInstance()->GetState() == atn::net::Ranking::STATE_ERROR) &&
         mState.GetState() != -1 && mState.GetState() != STATE_ERROR && mState.GetState() != -2 &&
         mState.GetState() != -3) {
         SetError(-2, 22);
@@ -1090,7 +1091,7 @@ void Manager2::Execute() {
         mCallbacks.mSaveFriends = SaveUserList;
         mCallbacks.mIsSaveBusy = IsProcessingUserList;
         mCallbacks.mGetSaveError = GetSaveError;
-        ManagerMP::Instance()->GetNetThread()->StartCommand(1, &mCallbacks);
+        ManagerMP::Instance()->GetNetThread()->StartCommand(atn::net::SessionThread::COMMAND_START_SDK, &mCallbacks);
         mState = 4;
         break;
     case 4:
@@ -1149,7 +1150,7 @@ void Manager2::Execute() {
         break;
     }
     case STATE_OFFLINE:
-        if (D2AMpMenu::GetInstance()->GetState() == 7) {
+        if (D2AMpMenu::GetInstance()->GetState() == D2AMpMenu::STATE_CONNECT) {
             SetState(STATE_REGISTER);
         } else if (D2AMpMenu::GetInstance()->IsEnd()) {
             SetConfigClearColor(atn::RenderConfig::Order(), atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
@@ -1222,13 +1223,14 @@ void Manager2::Execute() {
                         ManagerMP::Instance()->SendPlayerInfo();
                     }
                     D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_LOBBY);
-                } else if (D2AMpMenu::GetInstance()->GetState() == 12) {
+                } else if (D2AMpMenu::GetInstance()->GetState() == D2AMpMenu::STATE_MATCHING) {
                     D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_LOBBY);
                 }
                 mFrame = 0;
             }
         } else if (--mJoinWait <= 0) {
-            if ((ManagerMP::Instance()->GetNetThread()->GetCommand() == 8 ||
+            if ((ManagerMP::Instance()->GetNetThread()->GetCommand() ==
+                atn::net::SessionThread::COMMAND_PROCESS_MATCH ||
                  ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) &&
                 atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_B) &&
                 !ManagerMP::Instance()->GetIsProcessing()) {
@@ -1274,7 +1276,8 @@ void Manager2::Execute() {
                 }
                 mLobbyHostId = hostId;
             }
-            if (mFrame % mLobbyUpdateTimer == 1 || ManagerMP::Instance()->GetConnectionState() == 13) {
+            if (mFrame % mLobbyUpdateTimer == 1 ||
+                ManagerMP::Instance()->GetConnectionState() == atn::net::Manager::STATE_PLAYING) {
                 if (player != 0) {
                     if (ManagerMP::Instance()->IsHost(player->mId) == 1) {
                         SendLobbyData(player, 2);
@@ -1290,7 +1293,7 @@ void Manager2::Execute() {
                     }
                 }
             }
-            if (ManagerMP::Instance()->GetConnectionState() == 13) {
+            if (ManagerMP::Instance()->GetConnectionState() == atn::net::Manager::STATE_PLAYING) {
                 if (D2AMpMenuLobby::GetInstance() != 0) {
                     if (D2AMpMenuLobby::GetInstance()->IsClosing()) {
                         mState = 14;
@@ -1852,9 +1855,11 @@ void Manager2::Execute() {
                         SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
                     }
                     if (GameBgm::GetInstance() != 0) {
-                        if (mResult.mOutcome == 0 || mResult.mOutcome == 3) {
+                        if (mResult.mOutcome == MatchResult::OUTCOME_WIN ||
+                            mResult.mOutcome == MatchResult::OUTCOME_CLEAR) {
                             GameBgm::GetInstance()->ChangeBgm(2251, 0.8f, 15, 1, 0);
-                        } else if (mResult.mOutcome == 1 || mResult.mOutcome == 4) {
+                        } else if (mResult.mOutcome == MatchResult::OUTCOME_LOSE ||
+                                   mResult.mOutcome == MatchResult::OUTCOME_FAILED) {
                             GameBgm::GetInstance()->ChangeBgm(1013, 0.8f, 15, 1, 0);
                         } else {
                             GameBgm::GetInstance()->ChangeBgm(502, 0.8f, 15, 1, 8700);
@@ -1997,7 +2002,7 @@ void Manager2::Execute() {
                     if (IsComPlayerIndex(i) == 1) {
                         mPlayers[i].Clear();
                     }
-                    mPlayers[i].mLobbyState = 2;
+                    mPlayers[i].mLobbyState = PlayerInfo::LOBBY_NONE;
                     if (GetMode() == GAME_MODE_TEAM && !ManagerMP::Instance()->GetConnectType()) {
                         mPlayers[i].mTeam = 0;
                     }
@@ -2037,17 +2042,17 @@ void Manager2::Execute() {
         RemoveLeftPlayers();
         break;
     case 35:
-        if (Ranking::GetInstance()->CanRequest(3) == 1) {
+        if (Ranking::GetInstance()->CanRequest(Ranking::KIND_SEND) == 1) {
             atn::net::UserData* list = ManagerMP::Instance()->GetUserData();
             const atn::net::UserSetting& record = *list->GetSetting();
             Ranking::GetInstance()->SendScore(0, record.mExp, list->GetName(), 32);
         } else {
-            Ranking::GetInstance()->SetState(5);
+            Ranking::GetInstance()->SetState(atn::net::Ranking::STATE_SENT);
         }
         mState = 36;
         break;
     case 36:
-        if (Ranking::GetInstance()->GetState() == 5) {
+        if (Ranking::GetInstance()->GetState() == atn::net::Ranking::STATE_SENT) {
             mState = 37;
         }
         break;
@@ -2076,7 +2081,7 @@ void Manager2::Execute() {
         mState = STATE_RANK_WAIT_LOAD_RANKING;
         break;
     case STATE_RANK_WAIT_LOAD_RANKING:
-        if (Ranking::GetInstance()->GetState() == 8) {
+        if (Ranking::GetInstance()->GetState() == atn::net::Ranking::STATE_RECEIVED) {
             mState = STATE_RANK_SHOW;
             D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_RANKING);
         }
@@ -2104,9 +2109,10 @@ void Manager2::Execute() {
                     GameBgm::GetInstance()->ChangeBgm(2232, 1.0f, 30, 1, 0);
                 }
             } else if (GetPlayStep() == 5) {
-                if (mResult.mOutcome == 0 || mResult.mOutcome == 3) {
+                if (mResult.mOutcome == MatchResult::OUTCOME_WIN || mResult.mOutcome == MatchResult::OUTCOME_CLEAR) {
                     GameBgm::GetInstance()->ChangeBgm(2251, 0.8f, 30, 1, 0);
-                } else if (mResult.mOutcome == 1 || mResult.mOutcome == 4) {
+                } else if (mResult.mOutcome == MatchResult::OUTCOME_LOSE ||
+                           mResult.mOutcome == MatchResult::OUTCOME_FAILED) {
                     GameBgm::GetInstance()->ChangeBgm(1013, 0.8f, 30, 1, 0);
                 } else {
                     GameBgm::GetInstance()->ChangeBgm(502, 0.8f, 30, 1, 8700);
@@ -2462,8 +2468,9 @@ void Manager2::AddScore(CharaTask* chara, int score) {
             if (old != player->mScore.GetScore()) {
                 PopupTask* popup = gPopupTask;
                 if (popup != 0) {
-                    popup->AddPopup(8, L"", player->mChara->GetChantCountPos(), player->mScore.GetScore() - old,
-                                    0, 1, 0, 0, 0, 1, -1, -1);
+                    popup->AddPopup(PopupTask::TYPE_SCORE, L"", player->mChara->GetChantCountPos(),
+                                    player->mScore.GetScore() - old,
+                                    0, 1, 0, 0, 0, PopupTask::SIZE_NORMAL, -1, -1);
                 }
             }
         }
@@ -3196,7 +3203,7 @@ int Manager2::ResetLobbyState(int) {
         if (!AreAllAnswered(0, 0)) {
             return 0;
         }
-        player->mLobbyState = 0;
+        player->mLobbyState = PlayerInfo::LOBBY_LEFT;
         SendLobbyData(player, 2);
         ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
     }
@@ -3468,7 +3475,7 @@ void Manager2::InitSlots() {
         player->mUnk0D0_20000000 = 0;
         player->mPlayEnd = 1;
         player->mTeam = 0;
-        player->mLobbyState = 2;
+        player->mLobbyState = PlayerInfo::LOBBY_NONE;
         player->mMapVote = 15;
         player->mIsOwn = 0;
         player->mProtectionTime = -1;
@@ -3533,24 +3540,24 @@ void Manager2::MakeResult() {
     int result;
     if (mGameMode == GAME_MODE_PLAYER) {
         if (place == 0) {
-            result = 0;
+            result = MatchResult::OUTCOME_WIN;
         } else if (GetLastPlace() != 0) {
-            result = 1;
+            result = MatchResult::OUTCOME_LOSE;
         } else {
-            result = 2;
+            result = MatchResult::OUTCOME_DRAW;
         }
     } else if (mGameMode == GAME_MODE_TEAM) {
         if (GetWinnerTeam() != 3) {
             if (player->mTeam == GetWinnerTeam()) {
-                result = 0;
+                result = MatchResult::OUTCOME_WIN;
             } else {
-                result = 1;
+                result = MatchResult::OUTCOME_LOSE;
             }
         } else {
-            result = 2;
+            result = MatchResult::OUTCOME_DRAW;
         }
     } else {
-        result = place == 0 ? 3 : 4;
+        result = place == 0 ? 3 : 4;  // OUTCOME_CLEAR or OUTCOME_FAILED
     }
     atn::net::UserData* list = gNetManager->GetUserData();
     mResult.mOutcome = result;
@@ -3637,23 +3644,23 @@ int Manager2::GetSavedSceneNo() {
 int Manager2::CalcPlaceKind(const PlayerInfo* player) {
     int result;
     if (mGameMode == GAME_MODE_PLAYER) {
-        if (mResult.mOutcome == 0) {
+        if (mResult.mOutcome == MatchResult::OUTCOME_WIN) {
             result = 0;
-        } else if (mResult.mOutcome == 1 && mResult.mRank == 5 && GetLastPlace() != 0) {
+        } else if (mResult.mOutcome == MatchResult::OUTCOME_LOSE && mResult.mRank == 5 && GetLastPlace() != 0) {
             result = 2;
         } else {
             result = 1;
         }
     } else if (mGameMode == GAME_MODE_TEAM) {
-        if (mResult.mOutcome == 0) {
+        if (mResult.mOutcome == MatchResult::OUTCOME_WIN) {
             result = 0;
-        } else if (mResult.mOutcome == 1) {
+        } else if (mResult.mOutcome == MatchResult::OUTCOME_LOSE) {
             result = 2;
         } else {
             result = 1;
         }
     } else {
-        result = mResult.mOutcome == 3 ? 0 : 2;
+        result = mResult.mOutcome == MatchResult::OUTCOME_CLEAR ? 0 : 2;
     }
     return result;
 }
@@ -3677,7 +3684,7 @@ int Manager2::GetPlace(const PlayerInfo* player) {
             }
         }
     } else {
-        result = mResult.mResult != 3;
+        result = mResult.mResult != MatchResult::RESULT_RAID_WON;
     }
     return result;
 }
@@ -3709,7 +3716,7 @@ int Manager2::GetWinnerTeam() const {
                 return team;
             }
         } else {
-            return mResult.mResult == 3 ? 2 : 1;
+            return mResult.mResult == MatchResult::RESULT_RAID_WON ? 2 : 1;
         }
     }
     return 3;
@@ -3908,7 +3915,7 @@ void Manager2::UpdatePlay() {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             PlayerInfo* player = GetPlayer(i);
             if (player->mValid == 1 && player->mScore.GetScore() >= mRule.mScoreLimit) {
-                mResult.mResult = 1;
+                mResult.mResult = MatchResult::RESULT_END;
                 mPlayStep = 1;
             }
         }
@@ -3920,7 +3927,7 @@ void Manager2::UpdatePlay() {
             if (time <= 0) {
                 time = 0;
                 if (!own->mPlayEnd) {
-                    mResult.mResult = 1;
+                    mResult.mResult = MatchResult::RESULT_END;
                     mPlayStep = 1;
                     mIsTimeUp = 1;
                 }
@@ -3936,7 +3943,7 @@ void Manager2::UpdatePlay() {
                 }
             }
             if (teamNum[2] == 0 || teamNum[1] == 0) {
-                mResult.mResult = 1;
+                mResult.mResult = MatchResult::RESULT_END;
                 mPlayStep = 1;
             }
         } else if (mGameMode == GAME_MODE_PLAYER) {
@@ -3948,7 +3955,7 @@ void Manager2::UpdatePlay() {
                 }
             }
             if (num <= 1) {
-                mResult.mResult = 1;
+                mResult.mResult = MatchResult::RESULT_END;
                 mPlayStep = 1;
             }
         } else if (mGameMode == GAME_MODE_RAID) {
@@ -3981,10 +3988,10 @@ void Manager2::UpdatePlay() {
                 }
             }
             if (lost) {
-                mResult.mResult = 1;
+                mResult.mResult = MatchResult::RESULT_END;
                 mPlayStep = 1;
             } else if (won) {
-                mResult.mResult = 3;
+                mResult.mResult = MatchResult::RESULT_RAID_WON;
                 mPlayStep = 1;
             }
         }
@@ -4500,7 +4507,7 @@ void Manager2::RemoveLeftPlayers() {
         if (console == 0 || console->mConnected == 0) {
             if (player->mValid == 1) {
                 player->Clear();
-                player->mLobbyState = 2;
+                player->mLobbyState = PlayerInfo::LOBBY_NONE;
                 left = true;
             }
             if (player->mChara != 0 && player->mChara->IsQueriedTask()) {
@@ -5541,7 +5548,7 @@ int EvaluateMatch(int server, void* param) {
     }
     for (int i = 0; i < 8; i++) {
         const atn::net::Manager::SessionKey& key = gNetManager->GetKey(i);
-        if (key.mType == 1) {
+        if (key.mType == atn::net::Manager::SessionKey::TYPE_STRING) {
             if ((key.mFlags & atn::net::Manager::SessionKey::FLAG_NO_SEARCH) !=
                 atn::net::Manager::SessionKey::FLAG_NO_SEARCH) {
                 const char* none = "notexiststring";
@@ -5550,7 +5557,7 @@ int EvaluateMatch(int server, void* param) {
                     goto error;
                 }
             }
-        } else if (key.mType == 2) {
+        } else if (key.mType == atn::net::Manager::SessionKey::TYPE_NUMBER) {
             if ((key.mFlags & atn::net::Manager::SessionKey::FLAG_NO_SEARCH) !=
                 atn::net::Manager::SessionKey::FLAG_NO_SEARCH) {
                 int value = DWC_GetMatchIntValue(server, key.mKey.c_str(), 66666);
@@ -7515,7 +7522,7 @@ void Manager2::Draw() {
     if (mState.GetState() == STATE_PLAY) {
         FindPlayerById(gNetManager->GetMyId());
     }
-    if (gNetManager->GetConnectionState() >= 11) {
+    if (gNetManager->GetConnectionState() >= atn::net::Manager::STATE_JOINED) {
         DrawDebugInfo();
     }
     if (mControlInfo) {
@@ -7967,7 +7974,7 @@ void Manager2::ShowErrorMessage(int message) {
             gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetText(text);
         }
-        if (Ranking::instance_->GetState() == 2) {
+        if (Ranking::instance_->GetState() == atn::net::Ranking::STATE_ERROR) {
             Ranking::instance_->End();
         }
     }
@@ -8096,7 +8103,7 @@ void Manager2::SetError(int message, int nextState) {
 }
 
 void Manager2::OnDvdError() {
-    if (gNetManager->GetConnectionState() >= 8) {
+    if (gNetManager->GetConnectionState() >= atn::net::Manager::STATE_REGISTERED) {
         mConnectionLost = 1;
     }
 }

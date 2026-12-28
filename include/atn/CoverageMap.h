@@ -16,6 +16,11 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class CoverageMap {
 public:
+    // Values of mBlendMode. Names from the texts of the map files.
+    enum {
+        BLEND_MUL = 0, BLEND_MUL2 = 1, BLEND_MUL4 = 2, BLEND_ADD = 3, BLEND_ADDBIAS = 4, BLEND_SUB = 5,
+        BLEND_SUBBIAS = 6
+    };
     CoverageMap();                     // 0x800C16C0
     CoverageMap(const char* texture);  // 0x800C1720
 
@@ -24,7 +29,7 @@ public:
     void Update();
     bool IsLoading();                       // 0x800C1990, name descriptive: is one of the textures loading
 
-    int mBlendMode;               // +0x00, 1
+    int mBlendMode;               // +0x00, BLEND_
     Vector2 mCenter;              // +0x04, position, moved by mSpeed
     Vector2 mSize;                // +0x0C, size
     Vector2 mSpeed;               // +0x14, added to mCenter every frame

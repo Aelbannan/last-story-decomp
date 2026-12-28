@@ -205,9 +205,9 @@ void Em201ZanGurgFinal::Execute() {
         if (mExplosionTime == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mBu033aEfp, 0, 1);
             atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-            atn::EffectManager::GetInstance()->SetKind(2);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
             atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-            atn::EffectManager::GetInstance()->SetKind(0);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         }
     }
     if (mExplosionEfpTime > 0) {
@@ -348,7 +348,8 @@ void Em201ZanGurgFinal::Execute() {
     Update();
     GameCamera& camera = GameTask::Order()->GetCamera();
     PlayerTask* player = PlayerManager::Order()->GetLeader();  // not used
-    if (mIsFinalDefeated == 0 && mSwordOut != 0 && mWatchSword != 0 && mSwordState == 1 && mSwordRate < 0.7f) {
+    if (mIsFinalDefeated == 0 && mSwordOut != 0 && mWatchSword != 0 && mSwordState == SWORD_STATE_FALLS &&
+        mSwordRate < 0.7f) {
         // The camera follows the sword.
         if (mSwordAttention == 0) {
             camera.StartAttention(mSword->GetModelBase()->GetMatrix().GetTranslation(), false, 0.0f);
@@ -365,7 +366,7 @@ void Em201ZanGurgFinal::Execute() {
 
 void Em201ZanGurgFinal::Draw() {
     BattleCharaTask::Draw();
-    if (mSwordOut != 0 && mSwordState != 3) {
+    if (mSwordOut != 0 && mSwordState != SWORD_STATE_HELD_BY_LEADER) {
         mSword->DrawRegister();
     }
     if (mShieldBroken == 0) {
@@ -574,7 +575,7 @@ void Em201ZanGurgFinal::SelectTarget() {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         PlayerTask* member = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_SEIREN);
-        if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == 3)) {
+        if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == SWORD_STATE_HELD_BY_LEADER)) {
             mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
         } else if (mActionMode == ACTION_MODE_THROW_SWORD && mThrowAtSeiren != 0 && member != 0 && member->IsLiving() &&
@@ -653,7 +654,7 @@ void Em201ZanGurgFinal::SelectAttack() {
     if (mActionTimer > mAtkInterval) {
         if (mSequence == 1) {
             int count = mSwordOut != 0 ? 6 : 4;
-            if (mSwordOut != 0 && mSwordState == 2) {
+            if (mSwordOut != 0 && mSwordState == SWORD_STATE_ON_GROUND) {
                 StartWarpAction(6, ACTION_MODE_PICK_UP_SWORD);
             } else if (mAttackCount >= count) {
                 if (mSwordOut == 0) {
@@ -735,13 +736,13 @@ void Em201ZanGurgFinal::SelectAttack() {
 
 int Em201ZanGurgFinal::GetAttackedSpecialType(CharaTask* attacker) {
     if (mSequence == 0 && mActionMode == ACTION_MODE_DEFEATED) {
-        return 8;
+        return ATTACKED_SPECIAL_ZAN_GURG;
     }
     return 0;
 }
 
 void Em201ZanGurgFinal::StartAttackedSpecialType(int type, CharaTask* attacker) {
-    if (type == 8) {
+    if (type == ATTACKED_SPECIAL_ZAN_GURG) {
         atn::Vector3 direction = mPosition - attacker->GetPosition();
         direction.y = 0.0f;
         direction.Normalize();
@@ -773,13 +774,13 @@ void Em201ZanGurgFinal::PlayModelEfp() {
     bool play = mEfp && !mModelEfpPlaying;
     if (play) {
         atn::EffectManager::GetInstance()->SetGroup(mEfp.get(), 0);
-        atn::EffectManager::GetInstance()->SetKind(2);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
         atn::EffectManager::GetInstance()->PlayEfp(*mEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetKind(0);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-        atn::EffectManager::GetInstance()->SetKind(2);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
         atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetKind(0);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         mModelEfpPlaying = 1;
     }
 }
@@ -1420,7 +1421,7 @@ void Em201ZanGurgFinal::StartDropSword() {
 }
 
 void Em201ZanGurgFinal::StartPickUpSword() {
-    if (mSwordState != 2) {
+    if (mSwordState != SWORD_STATE_ON_GROUND) {
         StartDefaultAction();
         return;
     }
@@ -1461,7 +1462,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
     int prevState = mSwordState;
     mSwordState = state;
     switch (mSwordState) {
-    case 0: {
+    case SWORD_STATE_THROWN: {
         mSword->SetParentMtx(0);
         const atn::Matrix3x4* hand = mModel.GetNodeMatrix("rightwepoint");
         mSword->GetModel()->SetMatrix(*hand);
@@ -1484,7 +1485,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         mSwordHitId = BattleTask::Order()->GetHitId();
         break;
     }
-    case 1: {
+    case SWORD_STATE_FALLS: {
         PlayerManager* manager = PlayerManager::instance_;
         CharaTask* player = manager->GetCharaTop();
         mSword->SetParentMtx(0);
@@ -1542,7 +1543,7 @@ inline void Em201ZanGurgFinal::ExchangeSword(PlayerTask* player) {
 
 void Em201ZanGurgFinal::UpdateSword() {
     switch (mSwordState) {
-    case 0: {
+    case SWORD_STATE_THROWN: {
         atn::Vector3 difference = mSwordEnd - mSwordStart;
         float step = MIN(1.0f, 15.0f / difference.GetLength());
         bool check = false;
@@ -1562,7 +1563,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 atn::SE::Play("SE_SP015_001", position, 1.0f, 0, -1);
             }
             if (mSwordRate >= 2.0f) {
-                mSwordState = 2;
+                mSwordState = SWORD_STATE_ON_GROUND;
                 mSwordRate = 2.0f;
                 int hitId = BattleTask::Order()->GetHitId();
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_SWORD_THUNDER);
@@ -1609,7 +1610,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     atn::Vector3 move = direction * force * 4.0f;
                     chara->StartControlGuard(move, this, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", hitPosition, 2.0f, 0, -1);
-                    mSwordState = 1;
+                    mSwordState = SWORD_STATE_FALLS;
                     mWatchSword = 1;
                     mSwordRate = 0.0f;
                     mSwordStart = mSword->GetModelBase()->GetMatrix().GetTranslation();
@@ -1644,11 +1645,11 @@ void Em201ZanGurgFinal::UpdateSword() {
         }
         break;
     }
-    case 1: {
+    case SWORD_STATE_FALLS: {
         mSwordRate += 0.03f * atn::RenderConfig::instance_->GetFrameStep();
         if (mSwordRate >= 1.0f) {
             atn::SE::Play("SE_SP015_001", mSwordEnd, 1.0f, 0, -1);
-            mSwordState = 2;
+            mSwordState = SWORD_STATE_ON_GROUND;
             mSwordRate = 1.0f;
         }
         atn::Vector3 position = atn::Lerp(mSwordStart, mSwordEnd, MIN(1.0f, mSwordRate));
@@ -1671,12 +1672,12 @@ void Em201ZanGurgFinal::UpdateSword() {
         mSword->GetModel()->SetMatrix(matrix);
         break;
     }
-    case 2: {
+    case SWORD_STATE_ON_GROUND: {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->GetPosition()).GetLengthXZ() < 20.0f &&
             player->IsNormalMode(0)) {
             if (GameUI::instance_ != 0) {
-                GameUI::IconInfo help(6, 14);
+                GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_EQUIP);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -1684,7 +1685,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 if (GameTask::Order()->GetLocalFlag(241) == 0) {
                     GameTask::Order()->SetLocalFlag(241, 1);
                 }
-                mSwordState = 3;
+                mSwordState = SWORD_STATE_HELD_BY_LEADER;
                 ExchangeSword(PlayerManager::instance_->GetCharaTop());
                 player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
                 atn::SE::Play("SE_BTCOM_102", player->GetPosition(), 1.0f, 0, -1);
@@ -1701,7 +1702,7 @@ void Em201ZanGurgFinal::UpdateSword() {
         }
         break;
     }
-    case 3: {
+    case SWORD_STATE_HELD_BY_LEADER: {
         if (mIsFinalDefeated == 0) {
             GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 1, 0);
         }

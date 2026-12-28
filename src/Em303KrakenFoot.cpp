@@ -428,25 +428,25 @@ void Em303KrakenFoot::SelectAction() {
         if (mTarget != 0) {
             float distance = (mTarget->GetPosition() - mPosition).GetLength();
             switch (mOrderedActionMode) {
-            case 12:
+            case ACTION_MODE_SWING:
                 if (distance < 60.0f) {
                     StartSwing();
                     mActionState = 2;
                 }
                 break;
-            case 13:
+            case ACTION_MODE_POUND:
                 if (distance < 60.0f) {
                     StartPound();
                     mActionState = 2;
                 }
                 break;
-            case 14:
+            case ACTION_MODE_STICK:
                 if (distance < 60.0f) {
                     StartStick();
                     mActionState = 2;
                 }
                 break;
-            case 8:
+            case ACTION_MODE_CATCH:
                 if (distance < mCatchDistance) {
                     StartCatch(mTarget);
                     mActionState = 2;
@@ -570,7 +570,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
         if (target->IsPlayer() && !target->IsDead()) {
             atn::Vector3 diff = mKraken->GetPosition() - mPosition;
             diff.y = 0.0f;
-            if (mKraken->mBattleState == 1) {
+            if (mKraken->mBattleState == Em302Kraken::BATTLE_STATE_FIGHT) {
                 mKraken->StartThrustDamage(this);
                 mCaughtChara->StartThrustForKraken(mKraken, mPosition);
                 StartHoldEnd();

@@ -129,7 +129,7 @@ void GameBgm::Execute() {
             mCurrent = mNext;
         }
         if (mCurrent.mCrossFade != 0) {
-            if (CanPlaySound(mCurrent.mName, 1, 1) != 0) {
+            if (CanPlaySound(mCurrent.mName, atn::SoundManager::CATEGORY_BGM, 1) != 0) {
                 mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
                 LoadBgm(mActivePlayers[0], mCurrent.mName);
                 mState = STATE_LOADING;
@@ -187,7 +187,7 @@ void GameBgm::Execute() {
             mActivePlayers[1]->mHandle.Release();
             if (mCurrent.mNumber > 0) {
                 const char* name = mCurrent.mName;
-                if (CanPlaySound(name, 1, 1) != 0) {
+                if (CanPlaySound(name, atn::SoundManager::CATEGORY_BGM, 1) != 0) {
                     mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
                     LoadBgm(mActivePlayers[0], name);
                     mState = STATE_LOADING;
@@ -241,11 +241,11 @@ void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
             }
         }
         previous = atn::SoundManager::instance_->mNextScope;
-        atn::SoundManager::instance_->mNextCategory = 1;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_BGM;
         atn::SoundManager::instance_->mNextScope = 1;
         atn::SoundManager::instance_->mRefuseSilent = 0;
         player->Load(name, startTime);
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
         atn::SoundManager::instance_->mNextScope = previous;
         atn::SoundManager::instance_->mRefuseSilent = 1;
     }

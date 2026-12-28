@@ -89,7 +89,7 @@ void LoadItemParam() {
     textSize = 0;
     while (csv.NextLine()) {
         db::Item& item = db::sItems[index];
-        item.mKind = 1;
+        item.mKind = db::SkillBase::KIND_ITEM;
         item.ReadParam(csv, version, db::sItemBuffer, db::sItemText, bufferSize, textSize);
         item.mSuccessRate = 100;
         item.mMenuCategory = atoi(csv.GetNextCell());
@@ -145,7 +145,7 @@ void LoadItemParam() {
     }
     for (; index < db::sItemNum; index++) {
         db::Item& item = db::sItems[index];
-        item.mKind = 1;
+        item.mKind = db::SkillBase::KIND_ITEM;
         item.mId = -1;
         item.mMenuCategory = 10;
         item.mDropMapFirst.clear();
@@ -227,9 +227,9 @@ Item::Item()
     : mMenuCategory(1), mIconNo(0), mUseType(0), mUser(0), mRare(0), mSetNum(1), mSkillId(0), mPrice(0) {
     mUpgradePrice = 0;
     mUpgradeId = 0;
-    mKind = 1;
+    mKind = KIND_ITEM;
     mType = TYPE_RECOVER;
-    mEffect.mTargetType = 0;
+    mEffect.mTargetType = SkillBase::Effect::TARGET_OWNER;
     memset(mMaterialIds, 0, sizeof(mMaterialIds));
     memset(mMaterialNums, 0, sizeof(mMaterialNums));
 }

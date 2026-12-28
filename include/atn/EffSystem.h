@@ -229,6 +229,17 @@ class NB_EFF_DIRECTOR;
 // One running element of an effect file, sizeof 0xE0, constructor 0x8022BDB4.
 // Member names without a source in their comment are descriptive.
 struct Emitter : NB_LINK {
+    // Values of mKind, what started the effect, also of NB_EFF_DIRECTOR::mKind, EfpInstance::mKind and
+    // EffectManager::SetKind. Names descriptive, from the classes that set them.
+    enum {
+        KIND_NONE = 0,
+        KIND_GIMMICK = 1,
+        KIND_CHARA = 2,
+        KIND_BULLET = 3,
+        KIND_EVENT = 4,
+        KIND_SKILL = 5,    // also the lines of the hate
+        KIND_CAMP = 6
+    };
     enum Flag {
         FLAG_STOPPED = 2,
         FLAG_HIDDEN = 4,
@@ -243,7 +254,7 @@ struct Emitter : NB_LINK {
     };
 
     Emitter()
-        : mFlags(0), mEmitState(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(0),
+        : mFlags(0), mEmitState(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(KIND_NONE),
           mSub(0), mParam(0), mParticles(0), mNextRadius(0.0f), mRadius(0.0f), mStepScale(1.0f) {}
 
     // Removes it with the next 0x8022C3F0.
@@ -263,8 +274,7 @@ struct Emitter : NB_LINK {
     int mGroup;                 // +0x28
     unsigned int mInfoId;       // +0x2C: set by 0x802346AC
     unsigned int mId;           // +0x30: number of the effect
-    int mKind;                  // +0x34: what started the effect:
-                                // 1 gimmick, 2 character, 3 bullet, 5 skill, 6 camp menu
+    int mKind;                  // +0x34: what started the effect, KIND_
     int mDrawGroup;             // +0x38: drawn only with this group, see NB_EFF_DIRECTOR::mDrawGroup
     Matrix3x4 mMatrix;          // +0x3C
     Matrix3x4 mStartMatrix;     // +0x6C
@@ -337,7 +347,7 @@ public:
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
           mFreeParticles(0), mUsedParticles(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0),
-          mKind(0), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
+          mKind(eff::Emitter::KIND_NONE), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
 
     void Create(int emitterNum, int particleNum, int efpNum);       // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails

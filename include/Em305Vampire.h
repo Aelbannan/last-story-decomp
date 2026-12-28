@@ -21,6 +21,10 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em305Vampire : public SpecialEnemyBase {
 public:
+    // Values of mXxxState. Names descriptive, from the parameters mSpdUpWait and mSpdUpTime.
+    enum { XXX_STATE_NONE = 0, XXX_STATE_WAIT = 1, XXX_STATE_SPEED_UP = 2 };
+    // Values of mWeakenType. Names after the parameters of each type (mSpeed1st and so on).
+    enum { WEAKEN_NONE = 0, WEAKEN_1ST = 1, WEAKEN_2ND = 2, WEAKEN_3RD = 3 };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_SHINE = 6,     // mShineSkill

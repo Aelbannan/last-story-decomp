@@ -105,7 +105,7 @@ void ReinforcePoint::Execute() {
                 changed = true;
             }
         }
-        if (Config::instance_->mCurrentLevel == 3 && mChara->IsSummoned()) {
+        if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD && mChara->IsSummoned()) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
                 mChara->SetFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL);
                 mChara->GetStatus()->mGrowth.mLv +=
@@ -172,7 +172,7 @@ void ReinforcePoint::Execute() {
         mChara->Update();
         mReinforceCount++;
         if (GameUI::instance_ != 0 && mState == 3) {
-            GameUI::instance_->StartCenterMessage(1, 30, 0);
+            GameUI::instance_->StartCenterMessage(GameUI::NOTICE_STRONG_ENEMY, 30, 0);
         }
         EventHookList::GetInstance()->Call(EventHookList::EVENT_REINFORCE, this, mChara);
     }

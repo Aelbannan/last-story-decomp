@@ -239,7 +239,7 @@ GameScene::~GameScene() {
     }
     int release = 1;
     if (IsQueriedTask() && mMapIdTable != 0 && GameTask::instance_ != 0 &&
-        GameTask::instance_->GetNextSceneInfo().mStep != 0) {
+        GameTask::instance_->GetNextSceneInfo().mStep != GameTask::NextSceneInfo::STEP_NONE) {
         const db::MapIDTable* next = db::GetMapIdTableFromId(GameTask::instance_->GetNextSceneInfo().mMapType,
                                                          GameTask::instance_->GetNextSceneInfo().mMapId,
                                                          GameTask::instance_->GetNextSceneInfo().mMapSubId);
@@ -253,7 +253,7 @@ GameScene::~GameScene() {
     }
     atn::SE::ReleaseExtraBank();
     if (SongManager::instance_ != 0) {
-        if (GameTask::instance_->GetNextSceneInfo().mStep == 0 ||
+        if (GameTask::instance_->GetNextSceneInfo().mStep == GameTask::NextSceneInfo::STEP_NONE ||
             !SongManager::IsSongScene(GameTask::instance_->GetNextSceneInfo().mMapType,
                                       GameTask::instance_->GetNextSceneInfo().mMapId,
                                       GameTask::instance_->GetNextSceneInfo().mMapSubId)) {
@@ -740,7 +740,9 @@ void GameScene::UpdateBgmBox() {
 
 const gs::CameraBox* GameScene::FindCameraBox(const CharaTask* chara) {
     const gs::CameraBox* box = FindCameraBox(mCameraBoxList, chara);
-    if (box != 0 && (box->mCameraKind == 1 || box->mCameraKind == 2)) {
+    if (box != 0 &&
+        (box->mCameraKind == gs::CameraBox::CAMERA_KIND_FIX ||
+         box->mCameraKind == gs::CameraBox::CAMERA_KIND_FIX_ROT_Y)) {
         return box;
     }
     return 0;
@@ -2138,7 +2140,7 @@ int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int poin
 
 int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
     int no = chara->mHideStartNo - 1;
-    if (chara->FindHideSide() == 2) {
+    if (chara->FindHideSide() == CharaPointMove::HIDE_SIDE_END) {
         no = chara->mHideEndNo - 1;
     }
     for (unsigned int i = 0; i < mHideWayList.size(); i++) {

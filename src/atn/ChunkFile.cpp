@@ -259,10 +259,10 @@ asm float HermitePS(register const short* start, register const short* end, regi
 }
 
 float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
-    if (curve->mType == 0) {
+    if (curve->mType == AnimationCurve::TYPE_CONSTANT) {
         return curve->mValues[0];
     }
-    if (curve->mType == 3) {
+    if (curve->mType == AnimationCurve::TYPE_LINEAR) {
         OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
         const LinearKey* keys = (const LinearKey*)curve->mValues;
         int count = curve->mCount;
@@ -293,7 +293,7 @@ float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
         float rate = (frame - start) / length;
         return endValue * rate + (1.0f - rate) * startValue;
     }
-    if (curve->mType == 4) {
+    if (curve->mType == AnimationCurve::TYPE_FRAMES) {
         OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
         const short* values = (const short*)curve->mValues;
         if (frame < 0.0f) {

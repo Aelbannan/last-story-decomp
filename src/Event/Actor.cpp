@@ -430,7 +430,7 @@ int Actor::check() const {
         if (mData.mCharaPuppeteer->GetObject()->IsLoadingArms() != 0) {
             return 0;
         }
-        if (mData.mCharaPuppeteer->GetObject()->mLoadState != 3) {
+        if (mData.mCharaPuppeteer->GetObject()->mLoadState != CharaTask::LOAD_STATE_READY) {
             return 0;
         }
         break;

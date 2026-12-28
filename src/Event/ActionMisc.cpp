@@ -79,7 +79,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         atn::ModelBase* model = actor->GetModel();
         const atn::Matrix3x4* matrix = actor->GetNodeMatrix(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
-        atn::EffectManager::instance_->mDirector.mKind = 4;
+        atn::EffectManager::instance_->mDirector.mKind = atn::eff::Emitter::KIND_EVENT;
         if (effect->GetType() == EffectData::TYPE_EFF) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
@@ -94,7 +94,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
             atn::eff::nbEffGroup(sequence, (int)action);
             atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
         }
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         break;
     }
     case MODE_END:
@@ -115,9 +115,9 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         }
         if ((action->GetLength() > 0 && isContinued == 0) || (isContinued != 0 && continueType == CONTINUE_STOP)) {
             int stop = action->GetParamInt(11);
-            atn::EffectManager::instance_->SetKind(4);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_EVENT);
             atn::EffectManager::instance_->GroupClear(sequence, group, stop == 0);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         break;
     }
@@ -600,12 +600,12 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                     unsigned int number = device != 0 ? device->GetSoundId(name->GetName().c_str()) : 0;
                     if (number != 0 && (number == atn::AudioDevice::Order()->GetSoundId("SE_EV0605_001") ||
                                         number == atn::AudioDevice::Order()->GetSoundId("SE_EV2527_001"))) {
-                        atn::SoundManager::instance_->mNextCategory = 5;
+                        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_SYSTEM;
                     } else {
-                        atn::SoundManager::instance_->mNextCategory = 3;
+                        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_EVENT;
                     }
                     atn::SoundHandle sound;
-                    if (CanPlaySound(name->GetName().c_str(), 3, 0) != 0) {
+                    if (CanPlaySound(name->GetName().c_str(), atn::SoundManager::CATEGORY_EVENT, 0) != 0) {
                         if (is3D != 0) {
                             sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
                             sound.SetFxSend(reverb, 0.0f, 0.0f);
@@ -613,7 +613,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                             sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                         }
                     }
-                    atn::SoundManager::instance_->mNextCategory = 0;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
                     if (action->GetFadeIn() > 0) {
                         sound.FadeIn(action->GetFadeIn());
                     }
@@ -684,11 +684,11 @@ int ActionEnvSound::Notify(Action* action, int mode) {
                 atn::SoundHandle* sound = sequence->GetEnvSound(slot);
                 if (name != 0 && sound != 0) {
                     sound->Stop(0, 0);
-                    atn::SoundManager::instance_->mNextCategory = 3;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_EVENT;
                     atn::SoundManager::instance_->mRefuseSilent = 0;
                     *sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                     atn::SoundManager::instance_->mRefuseSilent = 1;
-                    atn::SoundManager::instance_->mNextCategory = 0;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
                     if (action->GetFadeIn() > 0) {
                         sound->FadeIn(action->GetFadeIn());
                     }

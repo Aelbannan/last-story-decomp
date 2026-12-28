@@ -66,7 +66,7 @@ private:
     // Fades a player out and keeps its position. Inlined twice in Execute; the name is descriptive.
     void StopPlayer(atn::Bgm* player, int frame);
 
-    // +0x48, 1: start a change, 2: preparing, 3: old music stops, 4: starts, 5: both, 6: plays, 7: silent
+    // +0x48, STATE_
     int mState;
     atn::Bgm mPlayers[2];  // +0x4C
 

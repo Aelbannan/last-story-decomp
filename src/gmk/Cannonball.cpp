@@ -6,6 +6,7 @@
 #include "EnemyManager.h"
 #include "EventHookList.h"
 #include "GameTask.h"
+#include "GameUI.h"
 #include "MP/Manager2.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
@@ -51,11 +52,11 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
       mUserPlayerId(0xFF),
       mPendingMessage(-1) {
     mState = STATE_INIT;
-    mHelpAction = 6;
+    mHelpAction = GameUI::IconInfo::ICON_TALK;
     if (point->mGimmickId % 1000 == 1) {
-        mHelpGimmickAction = 19;
+        mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_BUG;
     } else {
-        mHelpGimmickAction = 3;
+        mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_LIFT;
     }
     if (mPoint->mIntParams[1] > 0) {
         mDropItem = DropItem::SetTask(this, 18000, mNo + 7000);
@@ -458,7 +459,7 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
         atn::EffectManager::instance_->PlayEfp(mEfpExplode, pos, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
         const db::Skill* skill = db::GetSkill(mExplodeSkill);
         if (mHitEnabled != 0) {
-            if (skill->mLaunchKind == 3) {
+            if (skill->mLaunchKind == db::SkillBase::LAUNCH_PLACE) {
                 if (attacker != 0) {
                     Battle::ApplyResult result;
                     Battle::ApplySkillGround(&result, skill, attacker, pos, atn::constant::VEC3_ZERO, 0);

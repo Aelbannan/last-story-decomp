@@ -1556,56 +1556,56 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
         if (db::GetSkillGrowth(growthKind) != 0) {
             value = add;
         }
-    } else if (kind == db::SkillBase::Doping::KIND_ARROW_DAMAGE) {
+    } else if (kind == db::itm::DOPING_TYPE_ARROW_DAMAGE) {
         value = add;
     }
     int message = -1;
     switch (kind) {
-        case db::SkillBase::Doping::KIND_PATK:
+        case db::itm::DOPING_TYPE_PATK:
             mGrowth.mAtk += value;
             mNakedParam.mAtk += value;
             mBaseParam.mAtk += value;
             message = BattleTask::LOG_EVENT_DOPING_ATK;
             break;
-        case db::SkillBase::Doping::KIND_PDEF:
+        case db::itm::DOPING_TYPE_PDEF:
             mGrowth.mDef += value;
             mNakedParam.mDef += value;
             mBaseParam.mDef += value;
             message = BattleTask::LOG_EVENT_DOPING_DEF;
             break;
-        case db::SkillBase::Doping::KIND_MATK:
+        case db::itm::DOPING_TYPE_MATK:
             mGrowth.mMAtk += value;
             mNakedParam.mMAtk += value;
             mBaseParam.mMAtk += value;
             message = BattleTask::LOG_EVENT_DOPING_MATK;
             break;
-        case db::SkillBase::Doping::KIND_MDEF:
+        case db::itm::DOPING_TYPE_MDEF:
             mGrowth.mMDef += value;
             mNakedParam.mMDef += value;
             mBaseParam.mMDef += value;
             message = BattleTask::LOG_EVENT_DOPING_MDEF;
             break;
-        case db::SkillBase::Doping::KIND_SPD:
+        case db::itm::DOPING_TYPE_SPD:
             mGrowth.mAgi += (int)value;
             mNakedParam.mAgi += (int)value;
             mBaseParam.mAgi += (int)value;
             message = BattleTask::LOG_EVENT_DOPING_AGI;
             break;
-        case db::SkillBase::Doping::KIND_HP:
+        case db::itm::DOPING_TYPE_HP:
             mGrowth.mMaxHP += value;
             mNakedParam.mMaxHP += (int)value;
             mBaseParam.mMaxHP += (int)value;
             message = BattleTask::LOG_EVENT_DOPING_HP;
             break;
-        case db::SkillBase::Doping::KIND_SKILL_HASTE:
+        case db::itm::DOPING_TYPE_SKILL_HASTE:
             mGrowth.mEffectValues[0] += (int)value;
             message = BattleTask::LOG_EVENT_DOPING_SKILL_HASTE;
             break;
-        case db::SkillBase::Doping::KIND_SKILL_GATHERING:
+        case db::itm::DOPING_TYPE_SKILL_GATHERING:
             mGrowth.mEffectValues[1] += (int)value;
             message = BattleTask::LOG_EVENT_DOPING_SKILL_GATHERING;
             break;
-        case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
+        case db::itm::DOPING_TYPE_ARROW_DAMAGE:
             if (GameTask::Order() != 0) {
                 int num = (int)value;
                 num += GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);

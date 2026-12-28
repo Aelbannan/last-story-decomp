@@ -137,7 +137,7 @@ TacView::TacView(atn::Task* parent)
     : atn::Task(parent),
       mIsOpen(0),
       mIsReleaseWaited(0),
-      mMode(6),
+      mMode(MODE_NONE),
       mCloseFrame(0),
       mSelectWaitFrame(0),
       mStepWaitFrame(0),
@@ -258,11 +258,11 @@ void TacView::Execute() {
                     mAreaChara = chara;
                     mLastCameraPosition = camera.mBirdViewTarget;
                 }
-                SetMode(4);
+                SetMode(MODE_AREA);
             } else if (mArea.mKind == TacView::Area::KIND_ENEMY) {
                 CharaTask* target =
                     mTarget.mType == TacView::Target::TYPE_CHARA ? mTarget.mChara->GetAIData()->mTarget : 0;
-                SetMode(1);
+                SetMode(MODE_TARGET);
                 if (target != 0) {
                     SelectTarget(target);
                 } else {
@@ -279,7 +279,7 @@ void TacView::Execute() {
     if (GameUI::instance_ != 0) {
         GameUI::instance_->mButtonRHelp = help;
     }
-    if (mMode == 0) {
+    if (mMode == MODE_COMMAND) {
         camera.ControlBirdView();
         GameCamera::Param param = camera.mBirdViewParam;
         param.mAngleOfView *= 0.7f;
@@ -349,7 +349,7 @@ void TacView::Execute() {
             gMenuCommonTask->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
             gMenuCommonTask->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
-    } else if (mMode == 1) {
+    } else if (mMode == MODE_TARGET) {
         camera.ControlBirdView();
         if (mIsMoved == 0 && (mLastCameraPosition - camera.mBirdViewTarget).GetLengthXZ() > 2.0f &&
             !IsAreaCameraMoving()) {
@@ -365,13 +365,13 @@ void TacView::Execute() {
             PlayTacViewSe(1, 1.0f);
         } else if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_CANCEL)) {
             mArea.mKind = TacView::Area::KIND_NONE;
-            SetMode(0);
+            SetMode(MODE_COMMAND);
             SelectTarget(mCharaIndex);
             CancelCommand(mTarget.mChara);
             mLayout.SetSelected(0);
             PlayTacViewSe(2, 1.0f);
         }
-    } else if (mMode == 4) {
+    } else if (mMode == MODE_AREA) {
         camera.ControlBirdView();
         mIsMoved = 1;
         GameCamera::Param param = camera.mBirdViewParam;
@@ -462,17 +462,17 @@ void TacView::Execute() {
                 GameTask::Order()->mChargeEnabled = 0;
             } else {
                 mArea.mKind = TacView::Area::KIND_NONE;
-                SetMode(0);
+                SetMode(MODE_COMMAND);
                 SelectTarget(mCharaIndex);
                 mLayout.SetSelected(0);
                 PlayTacViewSe(2, 1.0f);
                 mLastCameraPosition = camera.mBirdViewTarget;
             }
         }
-    } else if (mMode == 5) {
-        GameUI::IconInfo help(6, 12);
+    } else if (mMode == MODE_CONFIRM) {
+        GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_BATTLE);
         if (GameTask::Order() != 0 && GameTask::Order()->IsBattle()) {
-            help.mGimmickAction = 13;
+            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_RESUME;
         }
         if (GameUI::instance_ != 0) {
             GameUI::instance_->mButtonRHelp = help;
@@ -515,7 +515,7 @@ void TacView::Execute() {
                 PlayerManager::instance_->GetCharaTop()->GetStatus()->mMP = 0.0f;
             }
         } else if (atn::Pad::IsPress(atn::Pad::KEY_B)) {
-            SetMode(0);
+            SetMode(MODE_COMMAND);
             if (mCharaIndex < 0) {
                 mCharaIndex++;
             } else {
@@ -549,7 +549,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     mCommand.mChara = chara;
     const db::Skill* skill = mCommand.mSkills[direction];
     if (skill != 0) {
-        if (skill->mEffect.mTargetType == 0) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER) {
             mCommand.mTarget = chara;
         } else if (IsAttackSkill(skill) || IsAttackMagic(skill)) {
             mCommand.mTarget = chara->GetAIData()->mTarget;
@@ -885,9 +885,9 @@ void TacView::Open() {
     mAreaChara = 0;
     mCommands.clear();
     if (mArea.mKind == TacView::Area::KIND_AREA) {
-        SetMode(4);
+        SetMode(MODE_AREA);
     } else {
-        SetMode(0);
+        SetMode(MODE_COMMAND);
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         player->GetStatus()->SetPlayerSkills();
@@ -913,7 +913,7 @@ void TacView::Open() {
 void TacView::Close() {
     if (mIsOpen != 0) {
         mIsOpen = 0;
-        SetMode(6);
+        SetMode(MODE_NONE);
         mTarget.Clear();
         mArea.Clear();
         mMoveSe.Stop(15, 0);
@@ -944,7 +944,7 @@ void TacView::MoveToLastCameraPosition(atn::Vector3& position) {
 }
 
 void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
-    if (mMode == 0 || mMode == 4) {
+    if (mMode == MODE_COMMAND || mMode == MODE_AREA) {
         if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mIsShown == 0) {
             Target target;
             float nearest = 1e16f;
@@ -1005,7 +1005,8 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                         target.GetSkillEffect()->mOwner->IsEnemy()) {
                         skill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
                     }
-                    if (skill->mLaunchKind == 4 || skill->mLaunchKind == 0) {
+                    if (skill->mLaunchKind == db::SkillBase::LAUNCH_OWNER ||
+                        skill->mLaunchKind == db::SkillBase::LAUNCH_TARGET) {
                         skill = 0;
                     }
                 }
@@ -1025,7 +1026,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 }
             }
         }
-    } else if (mMode == 1) {
+    } else if (mMode == MODE_TARGET) {
         if (mSelectWaitFrame > 0) {
             mSelectWaitFrame--;
         }
@@ -1054,7 +1055,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                     if (target.mType == TacView::Target::TYPE_NONE) {
                         continue;
                     }
-                    if (mMode == 1 && target.mType == TacView::Target::TYPE_CHARA &&
+                    if (mMode == MODE_TARGET && target.mType == TacView::Target::TYPE_CHARA &&
                         mCommand.mChara->IsSameSide(target.mChara, 1)) {
                         continue;
                     }
@@ -1084,7 +1085,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                             if (next == 0) {
                                 continue;
                             }
-                            if (mMode == 1 && next->mType == TacView::Target::TYPE_CHARA &&
+                            if (mMode == MODE_TARGET && next->mType == TacView::Target::TYPE_CHARA &&
                                 mCommand.mChara->IsSameSide(next->mChara, 1)) {
                                 continue;
                             }
@@ -1306,7 +1307,7 @@ void TacView::FindCommands() {
                     mCommand.mSkillPackNos[1] = 0;
                     mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
                     const db::Skill* skill = db::GetSkill(chara->GetStatus()->mSkillPacks[0].mSkillIds[0]);
-                    if (skill != 0 && skill->mAttributes[1] > 0.0f) {
+                    if (skill != 0 && skill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.0f) {
                         mCommand.mIconOn[1] = 6;
                     } else {
                         mCommand.mIconOn[1] = 5;

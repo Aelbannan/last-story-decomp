@@ -18,6 +18,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/NandManager.h"
 #include "atn/Pad.h"
+#include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "atn/SequenceControl.h"
 #include "atn/SoundHandle.h"
@@ -444,7 +445,7 @@ void ErrorManager::Update() {
         if (!mIsLayoutLocked) {
             mErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mErrorLayout->SetTaskPause(1);
-            mErrorLayout->SetLayer(0x13);
+            mErrorLayout->SetLayer(atn::RenderManager::LAYER_DEBUG);
             mSaveErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mSaveErrorLayout->SetTaskPause(1);
             mChoiceLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info7.d2a", 0);
@@ -600,7 +601,8 @@ void ErrorManager::Update() {
             if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & PAUSE_REVERB) == PAUSE_REVERB) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
-            if (gVideoTHP != 0 && gVideoTHP->GetState() == 5 && (mPauseFlags & PAUSE_MOVIE) == PAUSE_MOVIE) {
+            if (gVideoTHP != 0 && gVideoTHP->GetState() == atn::Video::STATE_PAUSE &&
+                (mPauseFlags & PAUSE_MOVIE) == PAUSE_MOVIE) {
                 gVideoTHP->Resume();
             }
             if (GameTask::instance_ != 0) {
@@ -630,7 +632,7 @@ void ErrorManager::Update() {
                 atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
                 mPauseFlags |= PAUSE_REVERB;
             }
-            if (gVideoTHP != 0 && gVideoTHP->GetState() == 4) {
+            if (gVideoTHP != 0 && gVideoTHP->GetState() == atn::Video::STATE_PLAY) {
                 gVideoTHP->Pause();
                 mPauseFlags |= PAUSE_MOVIE;
             }

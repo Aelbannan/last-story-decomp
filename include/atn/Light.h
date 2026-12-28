@@ -47,7 +47,7 @@ public:
     void AddMindows(MindowsFolder* folder);  // 0x80079BC8, name descriptive: adds the values to a debug folder
 
     LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file
-    int mType;           // +0x04: 1 directional, 2 spot, 3 point, 4 none
+    int mType;           // +0x04: TYPE_
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
     int mDistAttnFn;     // +0x20: GXDistAttnFn

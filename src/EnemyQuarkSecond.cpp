@@ -57,7 +57,7 @@ inline bool EnemyQuarkSecond::IsMotionFrame(float start, float end) const {
 }
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(0),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(BARRIER_NONE),
       mAttackWaitTimer(0), mYuris(0), mYurisChants(false), mSonicSkill(0), mMode(0), mShortRangeIndex(0),
       mMiddleRangeIndex(0), mLongRangeIndex(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f),
       mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0), mDownCount(150), mStundUpDamageCount(10),
@@ -261,7 +261,7 @@ void EnemyQuarkSecond::Execute() {
             }
         }
         GameTask::Order()->SetLocalFlag(140, 0);
-        if (mBarrierState == 1) {
+        if (mBarrierState == BARRIER_ACTIVE) {
             atn::EffectManager::GetInstance()->GroupClear(&mBu040aEfp, 0, 0);
             atn::EffectManager::GetInstance()->SetGroup(&mBu040aEfp, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu040aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
@@ -286,7 +286,7 @@ void EnemyQuarkSecond::Execute() {
     } else {
         mStatus.SetTensionRate(0.0f);
     }
-    if (mBarrierState == 1 && mYuris->GetStatus()->mTension >= 1.0f) {
+    if (mBarrierState == BARRIER_ACTIVE && mYuris->GetStatus()->mTension >= 1.0f) {
         if (mYurisChants) {
             if (mYuris->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
                 SetLocalFlagOnce(119, 1);
@@ -400,7 +400,7 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int unused) {
     info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     info.mDamageSphereNo = 0;
     switch (mBarrierState) {
-    case 1:
+    case BARRIER_ACTIVE:
         if (info.mSkill->mId == db::SKILL_ID_BIG_BANG || info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
             SetLocalFlagOnce(148, 1);
@@ -415,7 +415,7 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int unused) {
             }
         }
         break;
-    case 2:
+    case BARRIER_DEFEATED:
         if (info.mAttacker == PlayerManager::Order()->GetLeader() && info.mKind == AttackInfo::KIND_ATTACK) {
             break;
         }
@@ -433,7 +433,7 @@ inline void EnemyQuarkSecond::StartDown() {
     StartMotion(61, 0, 1.0f);
     ReleaseCamera();
     mVelocity.y = 0.0f;
-    if (mBarrierState == 2) {
+    if (mBarrierState == BARRIER_DEFEATED) {
         mShowHateLine = 0;
     }
 }
@@ -443,18 +443,18 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         mDownHitCount++;
     }
     switch (mBarrierState) {
-    case 0:
+    case BARRIER_NONE:
         mBurstHitCount++;
         if (mStatus.mHP <= 0.0f) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
-            mBarrierState = 2;
+            mBarrierState = BARRIER_DEFEATED;
             StartDown();
         } else if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
             StartDown();
         }
         break;
-    case 2:
+    case BARRIER_DEFEATED:
         if (mStatus.mHP <= 0.0f) {
             if (mActionMode != ACTION_MODE_END || info.mSkill->mId != db::SKILL_ID_FINISHING_SLASH) {
                 mStatus.mHP = 1.0f;
@@ -466,7 +466,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
             }
         }
         break;
-    case 1:
+    case BARRIER_ACTIVE:
         mStatus.mHP += info.mResult.mAmount;
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
         mBarrierHp -= info.mResult.mAmount;
@@ -475,7 +475,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
             mBarrierHp = 0;
             info.mResultFlags &= ~AttackInfo::FLAG_PROTECTED;
             info.mResultFlags |= AttackInfo::FLAG_BARRIER_BROKEN;
-            mBarrierState = 0;
+            mBarrierState = BARRIER_NONE;
             atn::EffectManager::GetInstance()->GroupClear(&mBu040aEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu040hEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
@@ -498,7 +498,7 @@ void EnemyQuarkSecond::SelectAction() {
     atn::Vector3 position = mTarget->GetPosition();
     float distance = (mPosition - position).GetLengthXZ();
     int action = 0;
-    if (mBarrierState != 2) {
+    if (mBarrierState != BARRIER_DEFEATED) {
         if (mStatus.mTension >= 1.0f) {
             action = SKILL_SHOCK_WAVE;
         } else if (!mBarrierDone && mMode > 0) {
@@ -1196,7 +1196,7 @@ void EnemyQuarkSecond::UpdateDown() {
             mDownHitCount = 0;
         }
     } else if (mActionState == 1) {
-        if (mBarrierState != 2 && (mActionTimer >= mDownCount || mDownHitCount > mStundUpDamageCount)) {
+        if (mBarrierState != BARRIER_DEFEATED && (mActionTimer >= mDownCount || mDownHitCount > mStundUpDamageCount)) {
             StartMotion(63, 0, 1.0f);
             mActionState = 2;
         }
@@ -1278,7 +1278,7 @@ void EnemyQuarkSecond::UpdateEnd() {
         }
     } else if (camera->mTarget != 0) {
         camera->SetTargetChara(0);
-        camera->GetActionParamChange()->mState = 0;
+        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
         camera->GetAttention().mEnable = false;
     }
 }
@@ -1287,7 +1287,7 @@ void EnemyQuarkSecond::UpdateBarrier() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 35.0f) {
             mActionState++;
-            mBarrierState = 1;
+            mBarrierState = BARRIER_ACTIVE;
             atn::eff::nbEffGroup(&mBu040aEfp, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu040aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
@@ -1555,18 +1555,18 @@ void EnemyQuarkSecond::ReleaseCamera() {
     GameTask* task = GameTask::Order();
     if (task->GetCamera().mTarget != 0) {
         task->GetCamera().SetTargetChara(0);
-        task->GetCamera().GetActionParamChange()->mState = 0;
+        task->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
         task->GetCamera().GetAttention().mEnable = false;
     }
 }
 
 int EnemyQuarkSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                          const atn::Vector3& position, const atn::Vector3& direction) const {
-    return mBarrierState == 1 ? 3 : 0;
+    return mBarrierState == BARRIER_ACTIVE ? 3 : 0;
 }
 
 int EnemyQuarkSecond::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mBarrierState == 2 && attacker->IsPlayer()) {
+    if (mBarrierState == BARRIER_DEFEATED && attacker->IsPlayer()) {
         return 9;
     }
     return 0;

@@ -158,7 +158,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
                 const char* name = names + dirNames[i];
                 list->Add(name);
                 count++;
-                list->mStrings[list->GetCount() - 1].mType = 1;
+                list->mStrings[list->GetCount() - 1].mType = FileList::WorkStr::TYPE_DIRECTORY;
                 if (flags & FileList::LIST_RECURSIVE) {
                     char subPath[0x100];
                     sprintf(subPath, "%s/%s", path, name);
@@ -171,7 +171,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
                 if (all || strcmp(extension, "*") == 0 || FileGetExtension(name) == extension) {
                     list->Add(name);
                     count++;
-                    list->mStrings[list->GetCount() - 1].mType = 2;
+                    list->mStrings[list->GetCount() - 1].mType = FileList::WorkStr::TYPE_FILE;
                 }
             }
         }
@@ -181,14 +181,14 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
 
 void PackFile::LoadWait() {
     mRefCount++;
-    if (mData.GetState() == 0 || mData.GetState() == 4) {
+    if (mData.GetState() == LoadHandle::STATE_NONE || mData.GetState() == LoadHandle::STATE_ERROR) {
         mData.LoadRequestWait(mName.c_str());
     }
 }
 
 void PackFile::Load() {
     mRefCount++;
-    if (mData.GetState() == 0 || mData.GetState() == 4) {
+    if (mData.GetState() == LoadHandle::STATE_NONE || mData.GetState() == LoadHandle::STATE_ERROR) {
         mData.LoadRequest(mName.c_str());
     }
 }

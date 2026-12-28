@@ -69,7 +69,7 @@ inline void LastCocoonEgg::ReleaseChara() {
         mCaughtChara = 0;
     }
     mCatchTimer = 0;
-    mCatchState = 0;
+    mCatchState = CATCH_NONE;
 }
 
 inline void LastCocoonEgg::PlayGuardEffect() {
@@ -110,7 +110,8 @@ inline atn::Vector3 LastCocoonEgg::GetCenter() const {
 LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mFloatTimer(0),
       mIsFloating(1), mModelScale(1.0f), mScaleSpeed(0.05f), mLightPhase(0.0f), mLightSpeed(1.0f), mLightOn(0),
-      mCatchState(0), mIvyModel(0, 0x23A), mLastCaughtChara(0), mLastCaughtTimer(0), mIvyGoalPosition(0.0f, 0.0f, 0.0f),
+      mCatchState(CATCH_NONE), mIvyModel(0, 0x23A), mLastCaughtChara(0), mLastCaughtTimer(0),
+      mIvyGoalPosition(0.0f, 0.0f, 0.0f),
       mExplosionCount(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
       mThrowPower(40.0f), mGrowScaling(1) {
     mBoss = 1;
@@ -253,7 +254,7 @@ bool LastCocoonEgg::Query() {
 void LastCocoonEgg::Execute() {
     SelectTarget();
     if (mDebugDisp != 0) {
-        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M') && mCatchState == 0) {
+        if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M') && mCatchState == CATCH_NONE) {
             CatchChara(mTarget);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
@@ -301,13 +302,13 @@ void LastCocoonEgg::Execute() {
             }
         }
         switch (mCatchState) {
-            case 1:
+            case CATCH_START:
                 UpdateCatchStart();
                 break;
-            case 2:
+            case CATCH_HOLD:
                 UpdateCatchHold();
                 break;
-            case 3:
+            case CATCH_THROW:
                 UpdateCatchThrow();
                 break;
             default:
@@ -388,7 +389,8 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         StartShieldBreak();
         atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        gPopupTask->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
+        gPopupTask->AddPopup(PopupTask::TYPE_DAMAGE, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0,
+                             PopupTask::SIZE_NORMAL, -1, -1);
     } else {
         PlayGuardEffect();
         info.mResult.mAmount = 0;
@@ -409,7 +411,7 @@ atn::Vector3 LastCocoonEgg::GetTargetPosition(int kind) const {
 }
 
 void LastCocoonEgg::UpdateIvyModel() {
-    if (mCatchState != 0) {
+    if (mCatchState != CATCH_NONE) {
         mIvyModel.SetMatrix(mIvyMatrix);
         mIvyModel.ResetLodNo();
         mIvyModel.UpdateMotion(1);
@@ -728,7 +730,7 @@ void LastCocoonEgg::StartShieldBreak() {
 void LastCocoonEgg::CatchChara(CharaTask* chara) {
     if (chara != 0) {
         mCatchTimer = 0;
-        mCatchState = 1;
+        mCatchState = CATCH_START;
         SetCatchMotion(0x13F, 1.0f, 0, 0.7f);
         mIvyModel.SetMotionFrame(0, 21.0f);
         SetCaughtChara(chara);
@@ -741,7 +743,7 @@ void LastCocoonEgg::UpdateCatchStart() {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
         mCatchTimer = 0;
-        mCatchState = 2;
+        mCatchState = CATCH_HOLD;
         SetCatchMotion(0x140, 0.0f, 1, 0.7f);
         if (mCaughtChara != 0) {
             mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
@@ -760,7 +762,7 @@ void LastCocoonEgg::UpdateCatchHold() {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
         mCatchTimer = 0;
-        mCatchState = 3;
+        mCatchState = CATCH_THROW;
         SetCatchMotion(0x141, 0.0f, 0, 1.0f);
     }
 }
@@ -772,7 +774,7 @@ void LastCocoonEgg::UpdateCatchThrow() {
     } else {
         if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
             mCatchTimer = 0;
-            mCatchState = 0;
+            mCatchState = CATCH_NONE;
         }
         if (atn::Abs(mIvyModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON && mCaughtChara != 0) {
             atn::Vector3 direction = atn::GetFront(mRotation) * mThrowPower;

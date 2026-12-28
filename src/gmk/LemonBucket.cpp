@@ -6,6 +6,7 @@
 
 #include "ChaseManager.h"
 #include "Config.h"
+#include "GameUI.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
@@ -46,8 +47,8 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
       mScatterFrame(0.0f),
       mActiveDistance(300.0f) {
     mState = STATE_INIT;
-    mHelpAction = 6;
-    mHelpGimmickAction = 0;
+    mHelpAction = GameUI::IconInfo::ICON_TALK;
+    mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_NONE;
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mDirection.Set(0.0f, 0.0f, 1.0f);

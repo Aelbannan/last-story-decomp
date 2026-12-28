@@ -9,7 +9,7 @@
 
 namespace atn {
 
-D2A_Manager::TextTable::TextTable() : mState(0), mBuffer(0) {}
+D2A_Manager::TextTable::TextTable() : mState(STATE_NONE), mBuffer(0) {}
 
 D2A_Manager::TextTable::~TextTable() { Clear(); }
 
@@ -17,18 +17,18 @@ void D2A_Manager::TextTable::LoadRequest(const char* name, int wait) {
     if (wait) {
         mFile.LoadRequestWait(name);
         if (mFile.GetBuffer() != 0) {
-            mState = 2;
+            mState = STATE_READY;
         } else {
-            mState = 0;
+            mState = STATE_NONE;
         }
     } else {
-        mState = 1;
+        mState = STATE_LOADING;
         mFile.LoadRequest(name);
     }
 }
 
 int D2A_Manager::TextTable::IsLoading() {
-    if (mState == 1) {
+    if (mState == STATE_LOADING) {
         if (mFile.IsLoading()) {
             return 1;
         }
@@ -37,7 +37,7 @@ int D2A_Manager::TextTable::IsLoading() {
             Parse((const wchar_t*)mFile.GetBuffer(), length - 1);
         }
         mFile.Release();
-        mState = 2;
+        mState = STATE_READY;
     }
     return 0;
 }

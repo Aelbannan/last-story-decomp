@@ -32,6 +32,8 @@ class FadeColor;
 // csv file or debug label behind them.
 class NewTitleTask : public atn::Task {
 public:
+    // Values of mChoice. Names descriptive.
+    enum { CHOICE_NEW_GAME = 0, CHOICE_LOAD = 1, CHOICE_MULTIPLAYER = 2 };
     // State of a gimmick that the title changes, sizeof 0x10; line "Gimmick" of title_param%02d.csv (0x80536CAC). The
     // type name is descriptive.
     struct GimmickState {
@@ -142,7 +144,7 @@ public:
     int mQueryStep;                       // +0x2A8, 0x80532014: step of Query
     int mState;                           // +0x2AC, a State
     int mLastState;                       // +0x2B0, the last state
-    int mChoice;                          // +0x2B4, choice of the menu: 0 new game, 1 load, 2 multiplayer
+    int mChoice;                          // +0x2B4, CHOICE_, choice of the menu
     int mCursorIndex;                     // +0x2B8, cursor
     int mMenuIndex;                       // +0x2BC, 0x80532024: chosen line of the menu
     int mFrame;                           // +0x2C0, frames in this state

@@ -88,6 +88,15 @@ class Cannonball;
 // BattleCharaTask.cpp).
 class CharaTask : public atn::Task {
 public:
+    // Values of mLoadState. Names descriptive.
+    enum { LOAD_STATE_NONE = 0, LOAD_STATE_MODEL = 1, LOAD_STATE_MOTIONS = 2, LOAD_STATE_READY = 3 };
+    // Values of GetAttackedSpecialType: how the last enemy is finished off, also mKind of chr::ControlAttackLastOne and
+    // chr::ControlDamageLastOne. Names descriptive. The others only differ in the motions: 9 uses 0x16E and 0x171, 10
+    // and 12 use 0x16F, 0x171 and 0x1DD.
+    enum {
+        ATTACKED_SPECIAL_ZAN_GURG = 8,
+        ATTACKED_SPECIAL_THROWN_AWAY = 11  // motions 0x170 and 0x172
+    };
     // Bits of mSkillEffectFlags, BufferedSkill::mFlags and the result of GetSkillBuffFlags: what the skills do that
     // work on the character. Names descriptive. SkillEffectManager has one group of effects for each.
     enum {
@@ -530,7 +539,7 @@ public:
     // 0x801562A0, name descriptive
     void StartAttackTo(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius, int forceJump,
                        int byButton, const CharaTask* chara);
-    int FindHideSide();  // 0x80153B44, name descriptive: 0 to 3, which side of the hide point it is at
+    int FindHideSide();  // 0x80153B44, name descriptive: CharaPointMove::HIDE_SIDE_, where it is at the wall
     void StartHideSide();  // 0x80153FA0, name descriptive
     void StartGuardMountle(const atn::Vector3& direction);
     // 0x80155790, name descriptive: starts a ControlBase made by 0x801B0D88
@@ -1083,7 +1092,7 @@ public:
     void SetGuardStance(int guardStance) { mGuardStance = guardStance; }  // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
     // inlined in 0x80151448 and 0x801829B4, name descriptive
-    bool IsHidingAtSide() const { return GetHide() && mHideSide != 0; }
+    bool IsHidingAtSide() const { return GetHide() && mHideSide != CharaPointMove::HIDE_SIDE_NONE; }
     bool IsFriend() const { return mType == TYPE_FRIEND; }                         // 0x80140518, name descriptive
     bool IsPlayerOrBoss() const {  // name descriptive: TYPE_PLAYER or mBoss 1
         bool result = true;
@@ -1304,7 +1313,7 @@ public:
     atn::LH_MotionSet mMotionSet;           // +0x8C
     atn::LH_MotionSet mMotionSetEx;         // +0x98
     atn::LH_Binary mMotionFile;             // +0xA4, text of the motions, read by ParseMotionFile
-    int mLoadState;                         // +0xAC, 0, 1, 3; 2 while the motions of the scene are loaded
+    int mLoadState;                         // +0xAC, LOAD_STATE_
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
     atn::Model mModel;                      // +0xB0
     atn::ModelMaterialSet* mMaterialSet;    // +0x480, owned, never created

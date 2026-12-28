@@ -22,6 +22,15 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class LastCocoonQuadruped : public EnemyTask {
 public:
+    // Values of mMoveState. Names descriptive.
+    enum {
+        MOVE_STATE_NORMAL = 0,
+        MOVE_STATE_JUMP = 1,
+        MOVE_STATE_CHASE = 4,
+        MOVE_STATE_CATCH = 5,
+        MOVE_STATE_JUMP_ON_GIMMICK = 6,
+        MOVE_STATE_TO_ESCAPE_POINT = 7   // dies there
+    };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_DEATH = 6,

@@ -15,9 +15,11 @@ class ModelBase;
 // Element of the effect file, sizeof 0x138.
 // Member names without a source in their comment are descriptive.
 struct EffectEntry {
+    // Values of mKind. Names descriptive, from the classes of the results.
+    enum { KIND_TEXTURE = 0, KIND_MODEL = 1, KIND_TEXTURE_PAIR = 2 };
     char mName[0x80];            // +0x00: model or texture file
     char mSubName[0x84];         // +0x80: second file: material of the model or second texture
-    unsigned int mKind;          // +0x104: 1 model, 2 two textures, otherwise one texture
+    unsigned int mKind;          // +0x104: KIND_
     int mFrameNum;               // +0x108: frames of the texture animation (0x8022D790)
     float mTotalTexWidth;        // +0x10C: mFrameNum * mTexRect[2] (0x8022D754)
     float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)

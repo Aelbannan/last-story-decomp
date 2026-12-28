@@ -50,6 +50,12 @@ namespace Event {
 class Table {
 public:
     struct Entry {
+        // Values of mStartType. Also mEndType. Names from the words of the columns.
+        enum {
+            FADE_CAPTURE = 1,  // waits until the picture is dark; mEndType: cuts back to the player
+            FADE_CAMERA = 2,   // from the current camera; mEndType: moves the camera
+            FADE_TV = 3        // waits like FADE_CAPTURE
+        };
         // Bits of mFlags: who is frozen during the event. The names are the titles of the columns of
         // event_id_table.csv, FLAG_PLAYER_STOP is a translation.
         enum {
@@ -61,10 +67,9 @@ public:
         };
         int mId;                              // +0x00, column 1
         atn::static_string<64, char> mName;   // +0x04, column 「#データベース」, column 3
-        // The names below are descriptive. 1 "CAPTURE" and 3 "TV" wait until the picture is dark, 2 "CAMERA" starts
-        // from the current camera, 0 all others.
+        // The names below are descriptive.
         int mStartType;                       // +0x44, column 「#Startフェード」 of event_id_table.csv
-        int mEndType;  // +0x48, column 「#Endフェード」, the same words: 1 cuts back to the player, 2 moves the camera
+        int mEndType;  // +0x48, column 「#Endフェード」, the same words, FADE_
         unsigned int mFlags;                  // +0x4C, bit flags of columns 6 to 9 and 14
         // For Event::Manager::mAutoLightFix (0x803A11D8).
         int mAutoLightFixType;                // +0x50, column 「#自動ライト タイプ」, 1 "CAMERA", 2 "ADD", 0 all others

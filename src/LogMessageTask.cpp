@@ -38,7 +38,7 @@ bool LogMessageTask::Query() {
 void LogMessageTask::Execute() {
     for (LogMessage* it = mMessages.begin(); it != mMessages.end();) {
         it->mFrame++;
-        if (Config::instance_->mLogMessageMode == 2 && it->mFrame > 150) {
+        if (Config::instance_->mLogMessageMode == Config::LOG_MESSAGE_TIMED && it->mFrame > 150) {
             mMessages.erase(it);
         } else {
             it++;
@@ -68,7 +68,7 @@ void LogMessageTask::Draw() {
         return;
     }
 
-    if (Config::instance_->mLogMessageMode == 1) {
+    if (Config::instance_->mLogMessageMode == Config::LOG_MESSAGE_LIST) {
         unsigned int maxLine = 8;
         for (unsigned int i = 0; i < maxLine; i++) {
             if (i >= mMessages.size()) {
@@ -121,7 +121,7 @@ void LogMessageTask::Draw() {
                 x, y, 200.0f, 12.0f, 14.0f, msg.mText.c_str(),
                 color.ToArgb(), true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         }
-    } else if (Config::instance_->mLogMessageMode == 2) {
+    } else if (Config::instance_->mLogMessageMode == Config::LOG_MESSAGE_TIMED) {
         for (unsigned int i = 0; i < mMessages.size(); i++) {
             const LogMessage& msg = mMessages[i];
             float x = 400.0f;
@@ -134,7 +134,7 @@ void LogMessageTask::Draw() {
 }
 
 void LogMessageTask::AddMessage(const wchar_t* text, int color, unsigned int flags, int level) {
-    if (Config::instance_->mLogMessageMode <= 0) {
+    if (Config::instance_->mLogMessageMode <= Config::LOG_MESSAGE_OFF) {
         return;
     }
     if (level < Config::instance_->mLogMessageLimitLevel) {

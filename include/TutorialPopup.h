@@ -22,12 +22,18 @@ class TutorialPopup : public atn::Task {
 public:
     // sizeof 0x10.
     struct PageInfo {
+        // Values of mType. Names descriptive.
+        enum {
+            TYPE_NORMAL = 0,
+            TYPE_WAIT = 1,    // waits for the character
+            TYPE_POINTER = 2  // page for the pointer
+        };
         PageInfo() : mUsed(0) {}
 
         int mUsed;               // +0x00
         atn::D2A_Task* mLayout;  // +0x04
         float mFrame;            // +0x08, how long the page stays
-        int mType;               // +0x0C, 1: waits for the character, 2: page for the pointer
+        int mType;               // +0x0C, TYPE_
     };
 
     enum State {

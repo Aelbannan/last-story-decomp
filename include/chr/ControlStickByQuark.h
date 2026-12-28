@@ -221,6 +221,8 @@ public:
 // Vtable 0x8077E600.
 class ControlThrown : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_WITH_CANNONBALL = 0, STEP_THROWN = 1, STEP_RECOVERS = 2, STEP_FALLS = 3 };
     ControlThrown(CharaTask* owner, const atn::Vector3& target, int time);  // 0x80198C08
     virtual int Execute();  // slot 1, 0x8019905C
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x80199334
@@ -387,6 +389,8 @@ public:
 // Vtable 0x8077DFE8.
 class ControlCliffhangZanGurg : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_JUMPS = 0, STEP_CATCHES = 1, STEP_HOLDS = 2 };
     // 0x8019E4F4
     ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end,
                             const atn::Vector3 endDirection);

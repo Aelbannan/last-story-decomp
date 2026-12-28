@@ -23,6 +23,10 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em202Spider : public EnemyTask {
 public:
+    // Values of mNeedleState. Names descriptive.
+    enum { NEEDLE_START = 0, NEEDLE_CHARGE = 1, NEEDLE_SHOOT = 2 };
+    // Values of mStartState. Names from the texts of the parameter "start_state".
+    enum { START_STATE_1ST = 0, START_STATE_2ND = 1 };
     // Values of mActionMode from 1 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_CROW = 1, ACTION_MODE_JUMP_ATTACK = 2, ACTION_MODE_TACKLE = 3, ACTION_MODE_JUMP = 4,
@@ -70,7 +74,7 @@ public:
     int mActionTimer;                // +0x14D8, 0x8027CA08
     float mStopDistance;             // +0x14DC, 0x8027CA0C
     float mOrgCollisionRadius;       // +0x14E0, 0x8027D7F0: value before Query changed it; set back every frame
-    int mStartState;                 // +0x14E4, 0x8027CA10, "start_state", 0: "1st", 1: "2nd"
+    int mStartState;                 // +0x14E4, 0x8027CA10, "start_state", START_STATE_
     int mMustJump;                   // +0x14E8, 0x8027CA14: ends the first state
     CharaTask* mTarget;              // +0x14EC, 0x8027CA18
     int mRunPointIndex;              // +0x14F0, 0x8027CA1C

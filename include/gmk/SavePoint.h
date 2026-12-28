@@ -2,6 +2,7 @@
 #ifndef GMK_SAVEPOINT_H
 #define GMK_SAVEPOINT_H
 
+#include "GameUI.h"
 #include "GimmickCommon.h"
 #include "atn/EfpFile.h"
 #include "atn/ModelBase.h"
@@ -31,8 +32,8 @@ public:
           mIsEnabled(1),
           mIsTargeted(0) {
         mState = STATE_CLOSED;
-        mHelpAction = 6;
-        mHelpGimmickAction = 15;
+        mHelpAction = GameUI::IconInfo::ICON_TALK;
+        mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_SAVE;
     }
     virtual ~SavePoint();
     virtual bool Query();

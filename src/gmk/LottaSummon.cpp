@@ -107,7 +107,7 @@ void LottaSummon::Execute() {
                     if (!player->GetCrouch() && !player->IsHidingAtSide() && !player->GetHide()) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::IconInfo help;
-                        help.mAction = 0xF;
+                        help.mAction = GameUI::IconInfo::ICON_SUMMON_ENEMY;
                         ui->mButtonLHelp = help;
                         mIsPlayerNear = 1;
                     }
@@ -192,9 +192,9 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         }
         if (mChara != 0) {
@@ -213,16 +213,16 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         }
         if (atn::EffectManager::instance_ != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->SetKind(1);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
             atn::EffectManager::instance_->PlayEfp(mEfp[4], mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         if (mPoint != 0) {
             mChara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByScriptId(mPoint->mIntParams[0]) : 0;
@@ -247,9 +247,9 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         }
         if (mChara != 0) {

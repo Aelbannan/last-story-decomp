@@ -15,16 +15,16 @@ MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int field48, atn::CsvTab& c
 }
 
 MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv)
-    : MapPartsBase(parent, field48), mModel(0), mPlayMode(0), mRandomRange(0), mPlayed(0) {
+    : MapPartsBase(parent, field48), mModel(0), mPlayMode(PLAY_MODE_ONCE), mRandomRange(0), mPlayed(0) {
     mEfp.LoadRequest(csv.GetNextCell());
     const char* mode = csv.GetNextCell();
     if (strcmp(mode, "ONCE") == 0) {
-        mPlayMode = 0;
+        mPlayMode = PLAY_MODE_ONCE;
     } else if (strcmp(mode, "RANDOM") == 0) {
-        mPlayMode = 1;
+        mPlayMode = PLAY_MODE_RANDOM;
         mRandomRange = MAX(1, atoi(csv.GetNextCell()));
     } else if (strcmp(mode, "LOOP") == 0) {
-        mPlayMode = 2;
+        mPlayMode = PLAY_MODE_LOOP;
     }
 }
 
@@ -36,24 +36,24 @@ bool MapPartsEfp::Query() {
 
 void MapPartsEfp::Execute() {
     switch (mPlayMode) {
-    case 0:
+    case PLAY_MODE_ONCE:
         if (mPlayed != 0) {
             return;
         }
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->SetKind(1);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         mPlayed = 1;
         break;
-    case 1:
+    case PLAY_MODE_RANDOM:
         if (rand() % mRandomRange != 0) {
             return;
         }
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
         break;
-    case 2:
+    case PLAY_MODE_LOOP:
         if (atn::EffectManager::instance_->GroupCheck(this, 0) != 0) {
             return;
         }

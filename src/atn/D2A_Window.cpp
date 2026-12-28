@@ -32,7 +32,7 @@ void D2A_Window::Draw() {
     Color shadowColor(outTransform.mColor);
 
     if (mData->GetWindowCallback() != 0) {
-        if (mShadowKind == 0) {
+        if (mShadowKind == DrawHelper::SHADOW_NONE) {
             mData->GetWindowCallback()(this, &color, 0);
         } else {
             mData->GetWindowCallback()(this, &color, &shadowColor);
@@ -48,11 +48,11 @@ void D2A_Window::Draw() {
     DrawFrame(mResource, color.ToArgbSecond(), rect.mX, rect.mY,
               rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
 
-    if (mShadowKind == 1) {
+    if (mShadowKind == DrawHelper::SHADOW_DROP) {
         DrawFrame(mResource, shadowColor.ToArgb(),
                   rect.mX + outTransform.mShadowOffsetX, rect.mY + outTransform.mShadowOffsetY,
                   0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
-    } else if (mShadowKind == 2) {
+    } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
         DrawFrame(mResource, shadowColor.ToArgb(),
                   rect.mX + outTransform.mShadowOffsetX, rect.mY,
                   0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
@@ -65,7 +65,7 @@ void D2A_Window::Draw() {
         DrawFrame(mResource, shadowColor.ToArgb(), rect.mX,
                   rect.mY - outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
                   rect.mHeight, param.mBlend);
-    } else if (mShadowKind == 3) {
+    } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
         DrawFrame(mResource, shadowColor.ToArgb(),
                   rect.mX + outTransform.mShadowOffsetX, rect.mY,
                   0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);

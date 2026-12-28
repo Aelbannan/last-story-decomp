@@ -120,7 +120,7 @@ void DropItem::Execute() {
                 }
                 if (mIsMpWeapon != 0) {
                     if (mIsTargeted != 0) {
-                        GameUI::IconInfo help(6, 14);
+                        GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_EQUIP);
                         help.mReactionIndex = 1;
                         if (GameUI::instance_ != 0) {
                             GameUI::instance_->mButtonRHelp = help;
@@ -226,11 +226,11 @@ void DropItem::Execute() {
         int isVisible = !GameTask::IsEvent() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
                                                        mColor);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
@@ -464,11 +464,11 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             mNameAlpha = 0.0f;
             mItemSlot.SetItem(mPosition + mNameOffset, 25, 25, mItem, mItemNum, mShowName, mTreasureTable);
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
                                                        mColor);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         } else {
             ScriptParam endParam(6);

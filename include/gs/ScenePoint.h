@@ -178,6 +178,8 @@ struct AttentionPoint : public BaseLocation {
 
 // Box that changes the area or the camera of the map, section "CameraBox". sizeof 0x58.
 struct CameraBox : public BaseLocation {
+    // Values of mCameraKind. Names from the GameCamera::MODE_ that they select.
+    enum { CAMERA_KIND_FIX = 1, CAMERA_KIND_FIX_ROT_Y = 2 };
     // Bit of mFlags. The name is descriptive.
     enum {
         FLAG_DEPTH_OF_FIELD = 1  // the box has its own
@@ -187,7 +189,7 @@ struct CameraBox : public BaseLocation {
     atn::Vector3 mSize;               // +0x18, half of the size
     int mCameraId;  // +0x24, column 「CameraID」, first argument of MapTask::SetCameraId, with the next two
     int mCameraFadeFrame;             // +0x28, length of the change of the camera, or -1
-    int mCameraKind;                  // +0x2C, 1: fixed camera, 2: fixed camera that turns around y
+    int mCameraKind;                  // +0x2C, CAMERA_KIND_
     int mViewDistance;                // +0x30, distance from which the angle of view gets smaller
     unsigned int mFlags;              // +0x34, bit 0: own depth of field
     PointCondition mCondition;        // +0x38
@@ -227,7 +229,7 @@ struct CharaPointGroup : public BaseLocation {
 
 // Characters made from one CharaPointGroup (0x803CA0F4). sizeof 0x90.
 struct CharaTeam {
-    int mType;               // +0x00, 2 enemies, 3 friends
+    int mType;               // +0x00, CharaTask::TYPE_
     int mId;                 // +0x04
     int mAIType;             // +0x08, copy of CharaPointGroup +0x98
     CharaTask* mMembers[32];  // +0x0C

@@ -22,6 +22,8 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenu : public atn::Task {
 public:
+    // Values of mNameState. Names descriptive.
+    enum { NAME_STATE_NOTICE = 0, NAME_STATE_QUESTION = 1, NAME_STATE_WARNING = 2, NAME_STATE_KEYBOARD = 3 };
     // Values of mMode. Names descriptive; Manager2 has other numbers for them (GameMode).
     enum {
         MODE_NONE = 0,
@@ -266,7 +268,7 @@ private:
     int mPrevState;                                   // +0xC0
 
 public:
-    int mMode;                                        // +0xC4, 2 raid, 3 versus
+    int mMode;                                        // +0xC4, MODE_
 
 private:
     int mTab;                                         // +0xC8, which ranking
@@ -281,7 +283,7 @@ private:
     int mArrowTimes[2];                               // +0xEC, flashing of the arrows of the ranking, -1 for none
     int mCursors[STATE_NUM];                          // +0xF4, last cursor of every state, -1 for none
     int mCancelTime;                                  // +0x150
-    int mNameState;                                   // +0x154, 0 first notice, 1 question, 2 warning, 3 keyboard
+    int mNameState;                                   // +0x154, NAME_STATE_
     atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0x158
     RANKING_DATA_LIST* mRankings[RANKING_TAB_NUM];    // +0x25C
     RANKING_DATA_LIST_IMPL_NEAR mNearList;            // +0x268

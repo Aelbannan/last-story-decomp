@@ -1020,20 +1020,20 @@ void EnemyTasha::StartMotion(int motionNo, int loop, float speed) {
 
 void EnemyTasha::PlayActionEffect(int actionMode) {
     switch (actionMode) {
-    case 11: {
+    case ACTION_MODE_JUMP_ATTACK: {
         atn::Vector3 offset(0.0f, 0.0f, 10.0f);
         offset.Transform(atn::EulerMatrix(mRotation));
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mCm006Efp, mPosition + offset, mRotation, 1.5f);
         break;
     }
-    case 14:
+    case ACTION_MODE_CHANGE_STANCE:
         atn::eff::nbEffGroup(this, 5);
-        atn::EffectManager::instance_->SetKind(2);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
         atn::EffectManager::instance_->PlayEfp(mSp007dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         break;
-    case 17:
+    case ACTION_MODE_WARP:
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
         break;
@@ -1097,7 +1097,7 @@ void EnemyTasha::StartAttackedSpecialType(int type, CharaTask* attacker) {
     switch (type) {
     case 9:
     case 10:
-    case 11:
+    case ATTACKED_SPECIAL_THROWN_AWAY:
     case 12:
         SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(this, direction, type));
         mActionMode = ACTION_MODE_IDLE;

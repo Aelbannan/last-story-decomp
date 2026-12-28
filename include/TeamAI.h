@@ -31,6 +31,16 @@ struct TeamNode {
 // 0x805B1C88; the names of the members and of the nested types are descriptive.
 class TeamAI : public TeamNode {
 public:
+    // Values of mTargetType: the characters whose hate is doubled. Names descriptive.
+    enum {
+        TARGET_TYPE_ANY = 0,
+        TARGET_TYPE_LEAST_HP = 1,
+        TARGET_TYPE_MOST_HP = 2,
+        TARGET_TYPE_LEADERS = 3,
+        TARGET_TYPE_SWORDS = 4,
+        TARGET_TYPE_CROSSBOWS = 5,
+        TARGET_TYPE_MAGIC_ARMS = 6  // with a weapon of ArmsParam::CATEGORY_MAGIC
+    };
     // Bit of mWaitFlags. The name is descriptive.
     enum {
         WAIT_FLAG_MOVE = 1  // until a movement is over
@@ -136,6 +146,8 @@ public:
     };
     // The members go to the points of a group.
     struct MoveCommand {
+        // Values of mPointType. Names descriptive, from the types of the points.
+        enum { POINT_MOVE = 0, POINT_HIDE = 1, POINT_WARP = 2 };
         // Bit of mFlags. The name is descriptive.
         enum {
             FLAG_NO_LEADER = 4  // the leader stays
@@ -146,7 +158,7 @@ public:
             const gs::PointGroup<gs::WarpPoint>* mWarpPoints;
         };
         unsigned int mFlags;       // +0x04, bit 2: without the leader
-        unsigned char mPointType;  // +0x08, 0 MovePoint, 1 HidePoint, 2 WarpPoint
+        unsigned char mPointType;  // +0x08, POINT_
         unsigned char mWait;       // +0x09, see 0x805AEB38
         unsigned char mSelect;     // +0x0A, how the points are given to the members
     };
@@ -156,23 +168,31 @@ public:
 
         int mIndex;                // +0x00
         int mValue;                // +0x04
-        unsigned char mFlagType;   // +0x08, 0 local, 1 global
-        unsigned char mValueType;  // +0x09, 0 number, 1 local flag, 2 global flag, 3 random
+        unsigned char mFlagType;   // +0x08, FLAG_
+        unsigned char mValueType;  // +0x09, VALUE_
         unsigned char mOperator;   // +0x0A
     };
     struct AimGimmickCommand {
+        // Values of mType. Names descriptive.
+        enum {
+            MEMBERS_ALL = 0,
+            MEMBERS_LIVING = 1,
+            MEMBERS_MAGICIAN = 2  // GetMagician
+        };
         int mGimmickId;  // +0x00
         int mNo;         // +0x04
-        int mType;       // +0x08, 0 all members, 1 all that can act, 2 the mage (GetMagician)
+        int mType;       // +0x08, MEMBERS_
     };
     struct AimCharaCommand {
+        // Values of mType. Names descriptive.
+        enum { MEMBERS_ALL = 0, MEMBERS_LIVING = 1, MEMBERS_NEAREST = 2 };
         CharaTask* mTarget;   // +0x00
-        unsigned char mType;  // +0x04, 0 all members, 1 all that can act, 2 the nearest one
+        unsigned char mType;  // +0x04, MEMBERS_
     };
     struct InfoCommand {
         int mValue;           // +0x00, or the index of the flag
-        unsigned char mType;  // +0x04, type of the value or of the flag
-        unsigned char mInfo;  // +0x05, 0 HP of the team, 1 members, 2 HP of the leader, 3 to 5 numbers
+        unsigned char mType;  // +0x04, FlagCommand::VALUE_ or FlagCommand::FLAG_
+        unsigned char mInfo;  // +0x05, INFO_
     };
     struct Command {
         unsigned short mType;   // +0x00
@@ -238,7 +258,7 @@ public:
     unsigned char mBaseAreaID;           // +0x242: CharaAIData::mBaseAreaID of the members, second number of the label
                                          // "AreaID %d / %d"
     unsigned char mTargetMode;           // +0x243: 0, selects mAttackerMax
-    unsigned char mTargetType;           // +0x244: 0, characters that are attacked first (0x805B27A4)
+    unsigned char mTargetType;           // +0x244: 0, TARGET_TYPE_, characters that are attacked first
     unsigned char mAttackerMax;          // +0x245: 2
     int mState;                          // +0x248: 0
     unsigned char mMemberNum;            // +0x24C: 0, number of the members

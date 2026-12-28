@@ -20,6 +20,19 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class SoundManager {
 public:
+    // Players of the sounds, for SetPlayerVolume. Names from the volumes of SetConfig::SoundConfig.
+    enum { PLAYER_BGM = 0, PLAYER_SE = 1, PLAYER_VOICE = 2 };
+    // Values of mNextCategory. Names descriptive, from the classes that set them.
+    enum {
+        CATEGORY_NORMAL = 0,
+        CATEGORY_BGM = 1,
+        CATEGORY_ENV = 2,
+        CATEGORY_EVENT = 3,
+        CATEGORY_EVENT_MULTI = 4,  // Event::Manager::mMultiAudio
+        CATEGORY_SYSTEM = 5,       // menus and messages
+        CATEGORY_GIMMICK = 7,      // from the motions
+        CATEGORY_VOICE = 8
+    };
     typedef boost::function<void(SoundCore&)> Function;
 
     enum {

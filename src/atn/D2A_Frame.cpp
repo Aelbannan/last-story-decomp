@@ -35,11 +35,11 @@ void D2A_Frame::Draw() {
     DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight,
         0.0f, 0.0f, 1.0f, 1.0f, packedColor, white, param.mBlend, 1);
 
-    if (mShadowKind == 1) {
+    if (mShadowKind == DrawHelper::SHADOW_DROP) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY +
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
             1.0f, packedShadowColor, white, param.mBlend, 1);
-    } else if (mShadowKind == 2) {
+    } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY, 0.001f +
             rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
@@ -52,7 +52,7 @@ void D2A_Frame::Draw() {
         DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - outTransform.mShadowOffsetY, 0.001f +
             rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
-    } else if (mShadowKind == 3) {
+    } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY, 0.001f +
             rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);

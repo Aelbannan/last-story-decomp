@@ -39,7 +39,7 @@ inline void SetConfig::BattleUIConfig::SetDefault() {
 inline void SetConfig::EventUIConfig::SetDefault() {
     mShowDialog = 1;
     mShowTutorial = 1;
-    mEventSkipType = 1;
+    mEventSkipType = EVENT_SKIP_NORMAL;
     mEventCameraControl = 0;
     memset(mUnk10, 0, sizeof(mUnk10));
 }
@@ -113,7 +113,7 @@ void SetConfig::SetDefault() {
     mBattleUI.SetDefault();
     mEventUI.SetDefault();
 
-    mSound.mSoundType = 1;
+    mSound.mSoundType = SoundConfig::SOUND_TYPE_STEREO;
     mSound.mBgmVolume = 1.0f;
     mSound.mSeVolume = 1.0f;
     mSound.mVoiceVolume = 1.0f;
@@ -125,22 +125,22 @@ void SetConfig::SetDefault() {
 void SetConfig::LoadSoundMode() {
     u8 mode = SCGetSoundMode();
     if (mode == SC_SND_MONO) {
-        mSound.mSoundType = 2;
+        mSound.mSoundType = SoundConfig::SOUND_TYPE_MONO;
     } else if (mode == SC_SND_SURROUND) {
-        mSound.mSoundType = 0;
+        mSound.mSoundType = SoundConfig::SOUND_TYPE_SURROUND;
     } else {
-        mSound.mSoundType = 1;
+        mSound.mSoundType = SoundConfig::SOUND_TYPE_STEREO;
     }
 }
 
 void SetConfig::SetSoundMode(int mode) {
     mSound.mSoundType = mode;
-    if (mode == 2) {
-        atn::SoundManager::instance_->mOutputMode = 3;
-    } else if (mode == 0) {
-        atn::SoundManager::instance_->mOutputMode = 2;
+    if (mode == SoundConfig::SOUND_TYPE_MONO) {
+        atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_MONO;
+    } else if (mode == SoundConfig::SOUND_TYPE_SURROUND) {
+        atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_DPL2;
     } else {
-        atn::SoundManager::instance_->mOutputMode = 0;
+        atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_STEREO;
     }
 }
 
@@ -154,18 +154,18 @@ void SetConfig::SetBrightness(int brightness) {
 void SetConfig::SetSound(const SoundConfig& sound) {
     mSound = sound;
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->SetPlayerVolume(0, mSound.mBgmVolume, 0);
-        atn::SoundManager::instance_->SetPlayerVolume(1, mSound.mSeVolume, 0);
-        atn::SoundManager::instance_->SetPlayerVolume(2, mSound.mVoiceVolume, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(atn::SoundManager::PLAYER_BGM, mSound.mBgmVolume, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(atn::SoundManager::PLAYER_SE, mSound.mSeVolume, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(atn::SoundManager::PLAYER_VOICE, mSound.mVoiceVolume, 0);
         switch (mSound.mSoundType) {
-        case 0:
-            atn::SoundManager::instance_->mOutputMode = 2;
+        case SoundConfig::SOUND_TYPE_SURROUND:
+            atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_DPL2;
             break;
-        case 2:
-            atn::SoundManager::instance_->mOutputMode = 3;
+        case SoundConfig::SOUND_TYPE_MONO:
+            atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_MONO;
             break;
         default:
-            atn::SoundManager::instance_->mOutputMode = 0;
+            atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_STEREO;
             break;
         }
     }

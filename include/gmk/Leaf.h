@@ -19,6 +19,8 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Leaf : public GimmickCommon {
 public:
+    // Values of mType. Names from the functions UpdateWind, UpdateFalling and UpdateChara.
+    enum { TYPE_WIND = 0, TYPE_FALLING = 1, TYPE_CHARA = 2 };
     // sizeof 0x30. Constructor 0x80401610.
     struct Piece {
         Piece();

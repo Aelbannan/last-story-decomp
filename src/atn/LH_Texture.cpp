@@ -10,8 +10,8 @@ namespace atn {
 LoadTexture::~LoadTexture() {}
 
 void LoadTexture::Setup() {
-    if (mState == 2) {
-        SetState(3);
+    if (mState == LoadHandle::STATE_READ) {
+        SetState(LoadHandle::STATE_READY);
         ChunkFile file;
         file.Fix(mBuffer, mBufferSize, ChunkFile::Callback(), 0);
         DCFlushRange(mBuffer, mBufferSize);

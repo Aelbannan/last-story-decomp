@@ -14,9 +14,9 @@ LoadXsca::~LoadXsca() {
 }
 
 void LoadXsca::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         mXscaData = new (MEMORY_TAG_6, "", "", 0) XSCAObject(mBuffer);
-        SetState(3);
+        SetState(LoadHandle::STATE_READY);
     }
 }
 

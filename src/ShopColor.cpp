@@ -407,5 +407,5 @@ void ShopColor::DrawMaterials(DyeEntry* entry) {
 }
 
 int ShopColor::GetShopType() {
-    return 1;
+    return SHOP_ICON_COLOR;
 }

@@ -110,11 +110,11 @@ void GameOverTask::MakeItems() {
     mItems.clear();
     if (GameTask::instance_ != 0 && gHasCheckPoint != 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
-            mMenuKind = 5;
+            mMenuKind = MENU_KIND_REVISIT;
             for (int i = 0; i < sizeof(sRevisitItems) / sizeof(sRevisitItems[0]); i++) {
                 mItems.push_back(sRevisitItems[i]);
             }
-        } else if (mMenuKind == 1) {
+        } else if (mMenuKind == MENU_KIND_RETRY) {
             for (int i = 0; i < sizeof(sRetryItems) / sizeof(sRetryItems[0]); i++) {
                 mItems.push_back(sRetryItems[i]);
             }
@@ -123,23 +123,23 @@ void GameOverTask::MakeItems() {
                 mCursor = 3;
             }
         } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEMO) == 0) {
-            mMenuKind = 0;
+            mMenuKind = MENU_KIND_CHECK_POINT;
             for (int i = 0; i < sizeof(sCheckPointItems) / sizeof(sCheckPointItems[0]); i++) {
                 mItems.push_back(sCheckPointItems[i]);
             }
         } else {
-            mMenuKind = 3;
+            mMenuKind = MENU_KIND_NO_LOAD;
             for (int i = 0; i < sizeof(sNoLoadItems) / sizeof(sNoLoadItems[0]); i++) {
                 mItems.push_back(sNoLoadItems[i]);
             }
         }
     } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEMO) == 0) {
-        mMenuKind = 2;
+        mMenuKind = MENU_KIND_NO_CHECK_POINT;
         for (int i = 0; i < sizeof(sNoCheckPointItems) / sizeof(sNoCheckPointItems[0]); i++) {
             mItems.push_back(sNoCheckPointItems[i]);
         }
     } else {
-        mMenuKind = 4;
+        mMenuKind = MENU_KIND_TITLE_ONLY;
         for (int i = 0; i < sizeof(sTitleOnlyItems) / sizeof(sTitleOnlyItems[0]); i++) {
             mItems.push_back(sTitleOnlyItems[i]);
         }
@@ -331,22 +331,22 @@ void GameOverTask::Execute() {
     for (int i = 0; i < 5; i++) {
         int msgId = sCheckPointTexts[i];
         switch (mMenuKind) {
-        case 0:
+        case MENU_KIND_CHECK_POINT:
             msgId = sCheckPointTexts[i];
             break;
-        case 1:
+        case MENU_KIND_RETRY:
             msgId = sRetryTexts[i];
             break;
-        case 2:
+        case MENU_KIND_NO_CHECK_POINT:
             msgId = sNoCheckPointTexts[i];
             break;
-        case 3:
+        case MENU_KIND_NO_LOAD:
             msgId = sNoLoadTexts[i];
             break;
-        case 4:
+        case MENU_KIND_TITLE_ONLY:
             msgId = sTitleOnlyTexts[i];
             break;
-        case 5:
+        case MENU_KIND_REVISIT:
             msgId = sRevisitTexts[i];
             break;
         }

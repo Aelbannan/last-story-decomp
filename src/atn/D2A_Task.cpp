@@ -7,6 +7,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/File.h"
 #include "atn/Font.h"
+#include "atn/RenderManager.h"
 #include "atn/StringUtil.h"
 
 namespace atn {
@@ -20,7 +21,7 @@ D2A_Task* D2A_Task::SetTask(Task* parent, const char* name, int noWait) {
 
 D2A_Task::D2A_Task(Task* parent, const char* name, int noWait)
     : Task(parent),
-      mState(1),
+      mState(STATE_FILE),
       mNoWait(noWait),
       mVisible(1),
       mPlaying(1),
@@ -29,7 +30,7 @@ D2A_Task::D2A_Task(Task* parent, const char* name, int noWait)
       mRequested(0),
       mTimer(0.0f),
       mTimerStep(1.0f),
-      mLayer(18) {
+      mLayer(RenderManager::LAYER_2D_OBJECT) {
     std::string path = name;
     FileChangeExtension(path, "d2b");
     mRequested = 1;
@@ -41,10 +42,10 @@ D2A_Task::~D2A_Task() {
 
 bool D2A_Task::Query() {
     switch (mState) {
-    case 0:
-        mState = 1;
+    case STATE_START:
+        mState = STATE_FILE;
         break;
-    case 1:
+    case STATE_FILE:
         if (mHandle.IsLoading() != 0) {
             break;
         }
@@ -57,22 +58,22 @@ bool D2A_Task::Query() {
             mData.CalcLastFrame();
             mHandle.Release();
             if (mNoWait != 0) {
-                mState = 3;
+                mState = STATE_READY;
             } else {
-                mState = 2;
+                mState = STATE_PARTS;
             }
         } else {
-            mState = 4;
+            mState = STATE_ERROR;
             return true;
         }
         break;
-    case 2:
+    case STATE_PARTS:
         if (mData.IsLoading() != 0) {
             break;
         }
-        mState = 3;
+        mState = STATE_READY;
         return true;
-    case 3:
+    case STATE_READY:
         return true;
     default:
         break;

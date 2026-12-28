@@ -395,7 +395,8 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
             int isOldWall = 0;
             int second = -1;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mHitType != 1) {
+                if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400 || i == index ||
+                    entries[i].mHitType != ColliResult::HIT_TYPE_FACE) {
                     continue;
                 }
                 float distance = last.GetSquareDistance(entries[i].mContact);
@@ -419,11 +420,12 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                 }
             }
             if (found >= 0) {
-                if (entries[index].mHitType == 1) {
+                if (entries[index].mHitType == ColliResult::HIT_TYPE_FACE) {
                     if (upDot < 0.25881904f && num >= 2) {
                         int other = -1;
                         for (int i = 0; i < num; i++) {
-                            if (hits[i].mHitType == 1 && hits[i].mTriangle != entries[index].mTriangle &&
+                            if (hits[i].mHitType == ColliResult::HIT_TYPE_FACE &&
+                                hits[i].mTriangle != entries[index].mTriangle &&
                                 hits[i].mNormal.Dot(up) < 0.25881904f) {
                                 float dot = entries[index].mNormal.Dot(hits[i].mNormal);
                                 if (dot > -0.9659258f && dot < 0.9659258f) {
@@ -448,7 +450,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
 
             // Between two walls the sphere stops where it touches both.
             int isSliding = 1;
-            if (second >= 0 && entries[index].mHitType == 1 && upDot < 0.25881904f) {
+            if (second >= 0 && entries[index].mHitType == ColliResult::HIT_TYPE_FACE && upDot < 0.25881904f) {
                 float halfCosine = (float)cos(0.5f * (float)acos(cosine));
                 Vector3 middle = entries[index].mNormal + entries[second].mNormal;
                 if (middle.GetSquareLength() > 1e-05f) {
@@ -489,7 +491,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
             if (isSliding) {
                 if (upDot > 0.5f && entries[index].mOwner != 0 &&
                     (entries[index].mOwner->GetFlags() & ColliBase::FLAG_CHARA) != ColliBase::FLAG_CHARA &&
-                    entries[index].mHitType == 1) {
+                    entries[index].mHitType == ColliResult::HIT_TYPE_FACE) {
                     // On the ground it only moves up.
                     float distance = (float)sqrt(nearest);
                     float height = distance / upDot;

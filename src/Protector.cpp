@@ -33,12 +33,12 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
     }
     mParam = db::GetEquipParam(kind, number);
     atn::static_string<32, char> name(mParam->mFileName);
-    if (mHidden && 0 <= mKind && mKind < 4) {
+    if (mHidden && 0 <= mKind && mKind < EquipParam::CATEGORY_SHIELD) {
         name = sHiddenModels[mKind];
         mEditParam = 0;
     }
     if (db::IsArmorDress(mParam)) {
-        if (kind != 0) {
+        if (kind != EquipParam::CATEGORY_UPPER) {
             mCovered = 1;
         } else {
             mDress = 1;
@@ -62,7 +62,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
         sprintf(path, "/database/equipment/%s", file);
         LoadRequest(path);
     }
-    if (Config::instance_->mRandomEquip && kind == 0) {
+    if (Config::instance_->mRandomEquip && kind == EquipParam::CATEGORY_UPPER) {
         int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
         if (type < Inventory::PARTY_MAX) {
             int* colors = Inventory::instance_->mColors[type].mColorNos;
@@ -130,10 +130,10 @@ void Protector::LoadEditDatabase() {
             strcpy(name, csv.GetNextCell());
             int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
             switch (mKind) {
-                case 0:
-                case 1:
-                case 2:
-                case 3:
+                case EquipParam::CATEGORY_UPPER:
+                case EquipParam::CATEGORY_LOWER:
+                case EquipParam::CATEGORY_UPPER_2:
+                case EquipParam::CATEGORY_LOWER_2:
                     switch (type) {
                         case db::PLAYER_TYPE_ELZA:
                         case db::PLAYER_TYPE_YURIS:
@@ -171,10 +171,10 @@ void Protector::LoadModel() {
                 int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
                 model = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model));
                 switch (mKind) {
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
+                    case EquipParam::CATEGORY_UPPER:
+                    case EquipParam::CATEGORY_LOWER:
+                    case EquipParam::CATEGORY_UPPER_2:
+                    case EquipParam::CATEGORY_LOWER_2:
                         switch (type) {
                             case db::PLAYER_TYPE_ELZA:
                             case db::PLAYER_TYPE_YURIS:
@@ -194,8 +194,8 @@ void Protector::LoadModel() {
                 if (strcmp(material.c_str(), "") != 0) {
                     material = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(material));
                     switch (mKind) {
-                        case 0:
-                        case 1:
+                        case EquipParam::CATEGORY_UPPER:
+                        case EquipParam::CATEGORY_LOWER:
                             switch (type) {
                                 case db::PLAYER_TYPE_ELZA:
                                 case db::PLAYER_TYPE_YURIS:
@@ -219,8 +219,8 @@ void Protector::LoadModel() {
                                     break;
                             }
                             break;
-                        case 2:
-                        case 3:
+                        case EquipParam::CATEGORY_UPPER_2:
+                        case EquipParam::CATEGORY_LOWER_2:
                             switch (type) {
                                 case db::PLAYER_TYPE_ELZA:
                                 case db::PLAYER_TYPE_YURIS:
@@ -258,7 +258,7 @@ void Protector::LoadModel() {
         }
     } while (csv.NextLine());
 
-    if (mKind < 4) {
+    if (mKind < EquipParam::CATEGORY_SHIELD) {
         mEditInfo.reset(new (MEMORY_TAG_6, "", "", 0) db::CostumeEditInfo);
         ParseCostumeEditInfo(*mEditInfo, mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
         int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
@@ -327,7 +327,7 @@ void Protector::ReadModelOptions() {
         }
     } while (csv.NextLine());
 
-    if (mKind < 4 && mOption) {
+    if (mKind < EquipParam::CATEGORY_SHIELD && mOption) {
         ResetOptions();
         HideArmorMaterials();
         HideOwnerParts();
@@ -352,7 +352,7 @@ void Protector::HideArmorMaterials() {
 }
 
 void Protector::HideOwnerParts() {
-    if (mKind != 0) {
+    if (mKind != EquipParam::CATEGORY_UPPER) {
         return;
     }
     if (!mEditInfo || mOwner == 0) {
@@ -407,17 +407,17 @@ void Protector::UpdateModel() {
         return;
     }
     switch (mKind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
+        case EquipParam::CATEGORY_UPPER:
+        case EquipParam::CATEGORY_LOWER:
+        case EquipParam::CATEGORY_UPPER_2:
+        case EquipParam::CATEGORY_LOWER_2:
             mModel.CopyMatrix(*mOwner->GetModel());
             mModel.CopyNodeMatrices(*mOwner->GetModel(), mNodeNo.GetData(), 0);
             if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskShown()) {
                 StartEffect();
             }
             break;
-        case 4: {
+        case EquipParam::CATEGORY_SHIELD: {
             if (mParentMtx == 0) {
                 mParentMtx = mOwner->GetModel()->GetNodeMatrix("leftarmwepoint");
             }
@@ -464,7 +464,7 @@ void Protector::CreateMatrixMap() {
 }
 
 void Protector::StartEffect() {
-    if (mKind != 0) {
+    if (mKind != EquipParam::CATEGORY_UPPER) {
         return;
     }
     int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) : -1;
@@ -500,9 +500,9 @@ void Protector::StartEffect() {
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-        atn::EffectManager::instance_->SetKind(6);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CAMP);
     } else {
-        atn::EffectManager::instance_->SetKind(2);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -512,10 +512,10 @@ void Protector::StartEffect() {
                                                atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
     } else {
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
     }
 }
 

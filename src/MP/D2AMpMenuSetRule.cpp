@@ -30,7 +30,7 @@ D2AMpMenuSetRule* D2AMpMenuSetRule::CreateInstance(atn::Task* parent) {
 }
 
 D2AMpMenuSetRule::D2AMpMenuSetRule(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_NONE), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(0) {
+    : atn::Task(parent), mState(STATE_NONE), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(GAME_MODE_PLAYER) {
     mRuleBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rule_base.d2a", 0);
     mLayouts.push_back(mRuleBase);
     mInfoBack = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_back.d2a", 0);
@@ -263,7 +263,7 @@ void D2AMpMenuSetRule::SetRuleTexts(int item, int before, int after, int directi
     } else if (item == 1) {
         atn::swprintf(beforeText, before == 0 ? gMpText->GetText(217) : gMpText->GetText(216));
         atn::swprintf(afterText, after == 0 ? gMpText->GetText(217) : gMpText->GetText(216));
-    } else if (mMode != 2) {
+    } else if (mMode != GAME_MODE_RAID) {
         atn::swprintf(beforeText, gMpText->GetText(218), sTimeLimits[before]);
         atn::swprintf(afterText, gMpText->GetText(218), sTimeLimits[after]);
     }
@@ -297,7 +297,7 @@ void D2AMpMenuSetRule::Draw() {
             rect.mZ = -10.0f;
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
         }
-        if (mMode == 2) {
+        if (mMode == GAME_MODE_RAID) {
             gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 214), 0);
         } else {
             gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 211), 0);
@@ -318,12 +318,12 @@ void D2AMpMenuSetRule::ReadRule() {
     mMode = gManager2->GetMode();
     mRuleList[0]->GetVars().SetVariableString("name(1)", gMpText->GetText(219));
     mValues[0] = gManager2->mRule.mComPlayerMax;
-    if (mMode == 2) {
+    if (mMode == GAME_MODE_RAID) {
         mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(220));
         mValues[1] = gManager2->mRule.mUseHealer != 0;
     } else {
         mRuleList[1]->GetVars().SetVariableString("name(1)", gMpText->GetText(221));
-        mValues[1] = mMode != 0;
+        mValues[1] = mMode != GAME_MODE_PLAYER;
         mRuleList[2]->GetVars().SetVariableString("name(1)", gMpText->GetText(222));
         mValues[2] = 1;
         int minutes = gManager2->mRule.mTimeLimit / 60;
@@ -355,20 +355,20 @@ void D2AMpMenuSetRule::ResetRule() {
 
 void D2AMpMenuSetRule::ApplyRule(int keepMode) {
     int seconds = sTimeLimits[mValues[2]] * 60;
-    if (mMode == 2) {
+    if (mMode == GAME_MODE_RAID) {
         seconds = -1;
     }
     if (seconds != gManager2->mRule.mTimeLimit) {
         gManager2->SetTimeLimit(seconds, 0);
     }
     gManager2->SetComPlayerMax(mValues[0]);
-    if (mMode == 2) {
+    if (mMode == GAME_MODE_RAID) {
         gManager2->SetUseHealer(mValues[1] == 1);
     } else if (keepMode == 0) {
-        if (mMode == 0 && mValues[1] == 1) {
+        if (mMode == GAME_MODE_PLAYER && mValues[1] == 1) {
             gManager2->mGameMode = GAME_MODE_TEAM;
             gD2AMpMenu->mMode = D2AMpMenu::MODE_TEAM;
-        } else if (mMode == 1 && mValues[1] == 0) {
+        } else if (mMode == GAME_MODE_TEAM && mValues[1] == 0) {
             gManager2->mGameMode = GAME_MODE_PLAYER;
             gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
         }

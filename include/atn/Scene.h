@@ -141,7 +141,7 @@ public:
     int mCloudsEnabled;            // +0x070: 0, set while mCloudMapOverride or mCloudMap is used
     CoverageMap* mCloudMapOverride;  // +0x074: 0, used instead of mCloudMap if set
     CoverageMap mCloudMap;         // +0x078: shadow of the clouds, word CLOUDMAP of the map file
-    int mCloudTargets;             // +0x0C8: -1; what the clouds are drawn on: 1 characters, 2 the background, 3 both
+    int mCloudTargets;             // +0x0C8: CLOUD_TARGET_, -1: both
     int mHasCoverageMap;           // +0x0CC: 0, set while mCoverageMap is used (0x800C2B24)
     CoverageMap mCoverageMap;      // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file

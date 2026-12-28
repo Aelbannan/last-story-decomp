@@ -1,5 +1,6 @@
 #include "atn/D2A_Common.h"
 #include "atn/D2A_Data.h"
+#include "atn/DrawHelper.h"
 #include "atn/MatrixUtil.h"
 #include "atn/ParseByteCode.h"
 
@@ -8,7 +9,8 @@
 namespace atn {
 
 D2A_Common::D2A_Common(D2A_Data* data, int index)
-    : mCrc(0), mIndex(index), mParentIndex(0), mShadowKind(0), mFlags(0), mCenterX(0.0f), mCenterY(0.0f), mData(data),
+    : mCrc(0), mIndex(index), mParentIndex(0), mShadowKind(DrawHelper::SHADOW_NONE), mFlags(0), mCenterX(0.0f),
+      mCenterY(0.0f), mData(data),
       mParent(0) {
     char name[32];
     mStartFrame = 0.0f;

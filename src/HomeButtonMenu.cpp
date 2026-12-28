@@ -78,7 +78,7 @@ void HomeButtonMenu::Update() {
                 break;
             }
         } else {
-            atn::RenderManager::instance_->AddRender(this, 19, -100000.0f);
+            atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_DEBUG, -100000.0f);
         }
     }
 }
@@ -108,9 +108,9 @@ void HomeButtonMenu::DrawIcon() {
     float height = 64.0f;
     width /= scaleY * (aspect * scaleX);
     height *= scaleY;
-    atn::DrawHelper::instance_->mLayer = 19;
+    atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_DEBUG;
     atn::DrawHelper::instance_->DrawD2(60.0f, 60.0f, -10000.0f, width, height, color, &mIcon, true);
-    atn::DrawHelper::instance_->mLayer = 18;
+    atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
 
     mIconTime++;
     if (mIconTime > 46) {

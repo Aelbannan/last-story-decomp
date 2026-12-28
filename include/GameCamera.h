@@ -84,34 +84,40 @@ public:
 
     // Replaces the parameters while it is active, sizeof 0x48.
     struct ParamChangeSet {
-        ParamChangeSet() : mState(0) {}
+        // Values of mState. Names descriptive.
+        enum {
+            STATE_OFF = 0,
+            STATE_ON = 1,
+            STATE_SPECIAL = 4  // a special attack, nothing else can replace it
+        };
+        ParamChangeSet() : mState(STATE_OFF) {}
 
         // The next four are weak functions; the names are descriptive.
         void Start(int state, const Param& param, float step) {  // 0x8037E89C
-            if (mState != state && mState != 4) {
+            if (mState != state && mState != STATE_SPECIAL) {
                 mState = state;
                 mParam = param;
                 mStep = step;
                 mRate = 1.0f;
             }
         }
-        int IsActive() const { return mState != 0; }  // 0x803829C0
-        void End() { mState = 0; }                    // 0x8032EC94
+        int IsActive() const { return mState != STATE_OFF; }  // 0x803829C0
+        void End() { mState = STATE_OFF; }                    // 0x8032EC94
         void Update() {                               // 0x803829D4
             mRate -= mStep;
             mRate = MAX(0.0f, mRate);
         }
         // Inlined in 0x803731E8; the name is descriptive.
         void Start(const Param& param, float rate, float step) {
-            if (mState != 1 && mState != 4) {
-                mState = 1;
+            if (mState != STATE_ON && mState != STATE_SPECIAL) {
+                mState = STATE_ON;
                 mParam = param;
                 mStep = step;
                 mRate = rate;
             }
         }
 
-        int mState;    // +0x00, 0 = off, 4 while a special attack changes the parameters (0x80261DC0)
+        int mState;    // +0x00, STATE_
         float mRate;   // +0x04
         float mStep;   // +0x08
         Param mParam;  // +0x0C
@@ -271,8 +277,8 @@ public:
     const Param& GetDefaultParam() const { return mDefaultParam; }  // 0x80122558, name descriptive, weak
     void StartParamChange(const Param& param, float step) {
         ParamChangeSet& set = mActionParamChange;
-        if (set.mState != 4) {
-            set.mState = 4;
+        if (set.mState != ParamChangeSet::STATE_SPECIAL) {
+            set.mState = ParamChangeSet::STATE_SPECIAL;
             set.mParam = param;
             set.mStep = step;
             set.mRate = 1.0f;

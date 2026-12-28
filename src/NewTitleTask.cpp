@@ -98,7 +98,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     mFadeColor->SetActive(1);
     mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
     mFadeCapture->SetTaskPause(1);
-    mFadeCapture->SetLayer(18);
+    mFadeCapture->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
     atn::SoundManager::instance_->Start();
     const char* groups[] = {"GROUP_SYSTEM"};
     atn::AudioDevice::Order()->LoadBankStatic(groups, 1);
@@ -409,7 +409,7 @@ void NewTitleTask::SetState(int state) {
             mFadeCapture->SetStart(0);
             mFadeCapture->SetColorStart(0xFFFFFFFF);
             mFadeCapture->SetColorEnd(0x00FFFFFF);
-            mFadeCapture->SetLayer(18);
+            mFadeCapture->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
             mFadeCapture->SetDuration(60);
             mFadeCapture->SetTime(0);
             mFadeCapture->SetDepth(-100.0f);
@@ -830,13 +830,13 @@ void NewTitleTask::Execute() {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                     switch (menu[mMenuIndex]) {
                         case 0:
-                            mChoice = 1;
+                            mChoice = CHOICE_LOAD;
                             break;
                         case 1:
-                            mChoice = 0;
+                            mChoice = CHOICE_NEW_GAME;
                             break;
                         case 2:
-                            mChoice = 2;
+                            mChoice = CHOICE_MULTIPLAYER;
                             break;
                     }
                     SetState(STATE_DECIDED);
@@ -855,7 +855,7 @@ void NewTitleTask::Execute() {
             mTitleCursor->MeltTask();
             if (mUi->IsFinished() && mTitleCursor->IsFinished()) {
                 switch (mChoice) {
-                    case 0: {
+                    case CHOICE_NEW_GAME: {
                         char name[0x100];
                         int size;
                         GameSaveLoadCommon::GetWholeSaveFilename(name, size);
@@ -871,10 +871,10 @@ void NewTitleTask::Execute() {
                         }
                         break;
                     }
-                    case 1:
+                    case CHOICE_LOAD:
                         SetState(STATE_LOAD);
                         break;
-                    case 2:
+                    case CHOICE_MULTIPLAYER:
                         SetState(STATE_LOAD);
                         break;
                 }
@@ -1091,7 +1091,7 @@ void NewTitleTask::Execute() {
                 mTitleBgm.mHandle.Release();
                 DeleteTask();
                 switch (mChoice) {
-                    case 0: {
+                    case CHOICE_NEW_GAME: {
                         GameTask::StageSelectData data;
                         data.mEnable = 1;
                         data.mOption = GameTask::Option(MapTask::MAP_TYPE_DUNGEON, db::DUNGEON_LIZARD_CAVE, 1, 101000,
@@ -1101,10 +1101,10 @@ void NewTitleTask::Execute() {
                         Sequence::Order()->SetNextSequence("Game");
                         break;
                     }
-                    case 1:
+                    case CHOICE_LOAD:
                         Sequence::Order()->SetNextSequence("Game");
                         break;
-                    case 2:
+                    case CHOICE_MULTIPLAYER:
                         Sequence::Order()->SetNextSequence("Multiplayer");
                         break;
                 }
@@ -1346,8 +1346,8 @@ void NewTitleTask::MapSettings::Save() {
     mDof = atn::RenderConfig::instance_->GetDof();
     mColorMatrix = atn::RenderConfig::instance_->GetColorMatrix();
     mGamma = atn::RenderConfig::instance_->GetGamma();
-    if (atn::RenderManager::instance_->GetLayer(4) != 0) {
-        mIsLayer4Enabled = atn::RenderManager::instance_->GetLayer(4)->IsEnabled();
+    if (atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT) != 0) {
+        mIsLayer4Enabled = atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->IsEnabled();
     } else {
         mIsLayer4Enabled = 0;
     }
@@ -1361,7 +1361,7 @@ void NewTitleTask::MapSettings::Restore() {
     atn::RenderConfig::instance_->SetShadowParams(mShadow);
     atn::RenderConfig::instance_->SetColorMatrix(mColorMatrix);
     atn::RenderConfig::instance_->SetGamma(mGamma);
-    if (atn::RenderManager::instance_->GetLayer(4) != 0) {
-        atn::RenderManager::instance_->GetLayer(4)->SetEnabled(mIsLayer4Enabled);
+    if (atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT) != 0) {
+        atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->SetEnabled(mIsLayer4Enabled);
     }
 }

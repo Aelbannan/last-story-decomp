@@ -19,6 +19,11 @@ class FadeColor;
 // The names of the members are descriptive, unless a comment says something else.
 class GameOverTask : public atn::Task {
 public:
+    // Values of mMenuKind. Names descriptive.
+    enum {
+        MENU_KIND_CHECK_POINT = 0, MENU_KIND_RETRY = 1, MENU_KIND_NO_CHECK_POINT = 2, MENU_KIND_NO_LOAD = 3,
+        MENU_KIND_TITLE_ONLY = 4, MENU_KIND_REVISIT = 5
+    };
     // Values of mState. Names descriptive, from what each value does.
     enum {
         STATE_LOGO = 0,

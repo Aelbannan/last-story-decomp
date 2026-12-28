@@ -163,7 +163,7 @@ void PostFxGodRay::Update() {
     float height = GraphicsDevice::Order()->GetHeight();
     const RenderConfig::GodRay* settings = mSettings;
     switch (settings->mMode) {
-    case 0: {
+    case RenderConfig::GodRay::MODE_POINT: {
         Vector3 position;
         position = settings->mPosition;
         if (settings->mDirectional != 0) {
@@ -202,7 +202,7 @@ void PostFxGodRay::Update() {
         }
         break;
     }
-    case 1: {
+    case RenderConfig::GodRay::MODE_DIRECTION: {
         mStrength = 1.0f;
         Vector3 direction = settings->mPosition;
         if (direction.IsZero()) {
@@ -216,7 +216,7 @@ void PostFxGodRay::Update() {
         mPosition = Vector2(view.x, view.y);
         break;
     }
-    case 2: {
+    case RenderConfig::GodRay::MODE_CAMERA: {
         mStrength = 1.0f;
         Vector3 direction = settings->mPosition;
         if (direction.IsZero()) {
@@ -318,12 +318,12 @@ void PostFxGodRay::Render(RenderManager* render) {
 
     BlurTexture(&mFarTexObj, buffer1, width, height, copyFormat, 1.0f, 0.0f);
     BlurTexture(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
-    if (settings->mMode == 0 || settings->mMode == 2) {
+    if (settings->mMode == RenderConfig::GodRay::MODE_POINT || settings->mMode == RenderConfig::GodRay::MODE_CAMERA) {
         for (int i = 0; i < settings->mIterations; i++) {
             StretchTexture(&mFarTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y,
                            settings->mBlurWidth, settings->mBlurHeight, settings->mRadialScale);
         }
-    } else if (settings->mMode == 1) {
+    } else if (settings->mMode == RenderConfig::GodRay::MODE_DIRECTION) {
         for (int i = 0; i < settings->mIterations; i++) {
             BlurTexture(&mFarTexObj, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
                         mPosition.y * settings->mBlurHeight, 0, 1);

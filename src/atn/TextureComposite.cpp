@@ -108,7 +108,7 @@ void TextureComposite::Setup(Texture* texture, int format) {
     mFormat = format;
     mTexture = texture;
     mIsFinished = 0;
-    RenderManager::instance_->AddRender(this, 1, 0.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_COMPOSITE, 0.0f);
 }
 
 void TextureComposite::Render(RenderManager* render) {

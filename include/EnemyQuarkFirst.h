@@ -64,7 +64,7 @@ private:
 public:
 
     int mPhase;                     // +0x14D4, debug label "Phase"
-    int mStance;                    // +0x14D8, index in mStanceSkill; 1 = full guard, 0 = power hit, 2 = none
+    int mStance;                    // +0x14D8, STANCE_, index in mStanceSkill
     int mNextStance;                // +0x14DC, next value of mStance
     float mStanceTimer;             // +0x14E0, time until the stance changes
     CharaTask* mTarget;             // +0x14E4, 0x80335890

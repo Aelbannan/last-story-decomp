@@ -36,7 +36,7 @@ GameSaveBanner* gGameSaveBanner;
 static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";
 
 inline GameSaveBanner::GameSaveBanner(atn::Task* parent, GameSaveBackground* background)
-    : atn::Task(parent), mBackground(background), mState(0), mIconNum(0) {
+    : atn::Task(parent), mBackground(background), mState(STATE_LIST_FILE), mIconNum(0) {
     mHasLastBanner = 0;
     mListFile.LoadRequest(sBannerListName);
 }
@@ -52,7 +52,7 @@ GameSaveBanner::~GameSaveBanner() { gGameSaveBanner = 0; }
 
 bool GameSaveBanner::Query() {
     switch (mState) {
-    case 0: {
+    case STATE_LIST_FILE: {
         if (mListFile.IsLoading()) {
             return false;
         }
@@ -61,20 +61,20 @@ bool GameSaveBanner::Query() {
         int error;
         GameSaveLoadCommon::GetSaveBannerFilename(name);
         atn::NandManager::instance_->LoadRequest(name, (char*)&mLastBanner, GetSize(), 0, error);
-        mState = 1;
+        mState = STATE_LAST_BANNER;
     }
-    case 1: {
+    case STATE_LAST_BANNER: {
         int error;
         if (!atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
                 mHasLastBanner = 1;
             }
-            mState = 2;
+            mState = STATE_BANNER_FILES;
         } else {
             return false;
         }
     }
-    case 2:
+    case STATE_BANNER_FILES:
         if (mBannerFile.IsLoading()) {
             return false;
         }
@@ -83,7 +83,7 @@ bool GameSaveBanner::Query() {
                 return false;
             }
         }
-        mState = 3;
+        mState = STATE_READY;
         break;
     }
     return true;
@@ -151,7 +151,7 @@ inline void GameSaveBanner::MakeBanner() {
 }
 
 void GameSaveBanner::SaveBanner() {
-    if (mState < 3) {
+    if (mState < STATE_READY) {
         return;
     }
     MakeBanner();

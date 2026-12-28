@@ -130,7 +130,7 @@ int ControlChant::Execute() {
         skill = mOwner->GetSkill();
         if (skill != 0) {
             mRadius = skill->mEffect.mRadius;
-            if (skill->mLaunchKind == 4) {
+            if (skill->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
                 mTarget = mOwner;
                 mCursorPosition = mOwner->GetPosition() + mOwner->GetDirection() * 0.1f;
             } else {
@@ -147,7 +147,8 @@ int ControlChant::Execute() {
             if (mTarget != 0) {
                 mCursorPosition = mTarget->GetPosition();
             }
-            if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4) {
+            if (skill->mLaunchKind == db::SkillBase::LAUNCH_PLACE ||
+                skill->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
                 mCursorPosition = mBasePosition + mOwner->GetDirection() * 0.1f;
             }
         } else if (mChantFrame >= mChantTime || (skill != 0 && mChantFrame >= skill->mCastTime)) {
@@ -190,7 +191,7 @@ int ControlChant::Execute() {
                     target->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHANT) {
                     mCursorPosition.y += 5.0f;
                 }
-                if (skill == 0 || skill->mLaunchKind != 8) {
+                if (skill == 0 || skill->mLaunchKind != db::SkillBase::LAUNCH_HOMING) {
                     atn::Vector3 start(mOwner->GetPosition());
                     start.y += 20.0f;
                     atn::Vector3 end(mCursorPosition);
@@ -414,7 +415,8 @@ int ControlMagic::Execute() {
         mMagicTime += step;
     }
     int isHoming = 0;
-    if (Config::instance_->GetPlayerConfig().mFlickMagic != 0 && !mMagicStarted && skill->mLaunchKind == 2 &&
+    if (Config::instance_->GetPlayerConfig().mFlickMagic != 0 && !mMagicStarted &&
+        skill->mLaunchKind == db::SkillBase::LAUNCH_STRAIGHT &&
         mTarget != 0 && mTarget != mOwner && mTarget->IsLiving()) {
         atn::Vector3 position(mTarget->GetTargetPosition(2));
         mTargetPosition = position;
@@ -445,7 +447,8 @@ int ControlMagic::Execute() {
         atn::Vector3 direction(mTargetPosition - start);
         float length = direction.GetLength();
         direction.Normalize();
-        if (skill->mLaunchKind == 2 || skill->mLaunchKind == 1 || skill->mLaunchKind == 6 || skill->mLaunchKind == 9) {
+        if (skill->mLaunchKind == db::SkillBase::LAUNCH_STRAIGHT || skill->mLaunchKind == db::SkillBase::LAUNCH_THROW ||
+            skill->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE || skill->mLaunchKind == db::SkillBase::LAUNCH_PIERCE) {
             switch (skill->mId) {
                 case db::SKILL_ID_BIG_BANG: {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
@@ -509,7 +512,7 @@ int ControlMagic::Execute() {
                     }
                     break;
             }
-        } else if (skill->mLaunchKind == 8) {
+        } else if (skill->mLaunchKind == db::SkillBase::LAUNCH_HOMING) {
             if (skill->mId >= db::SKILL_ID_BIG_BANG && skill->mId <= db::SKILL_ID_SHINING_TENSION) {
                 atn::static_vector<CharaTask*, 16> targets;
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {

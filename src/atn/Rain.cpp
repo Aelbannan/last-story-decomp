@@ -22,11 +22,11 @@ Rain::Rain()
 Rain::~Rain() {}
 
 void Rain::Draw() {
-    RenderManager::instance_->AddRender(this, 8, -1.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_ALPHA, -1.0f);
 }
 
 void Rain::Render(RenderManager* render) {
-    if (render->GetLayerNo() != 8) {
+    if (render->GetLayerNo() != RenderManager::LAYER_3D_ALPHA) {
         return;
     }
     DrawDrops(render);

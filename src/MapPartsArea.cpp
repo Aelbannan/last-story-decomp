@@ -125,19 +125,19 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 } else if (strcmp(option, "CHARACTER") == 0) {
                     scene->mCloudTargets = 1;
                 } else if (strcmp(option, "MUL") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 0;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_MUL;
                 } else if (strcmp(option, "MUL2") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 1;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_MUL2;
                 } else if (strcmp(option, "MUL4") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 2;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_MUL4;
                 } else if (strcmp(option, "ADD") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 3;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_ADD;
                 } else if (strcmp(option, "ADDBIAS") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 4;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_ADDBIAS;
                 } else if (strcmp(option, "SUB") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 5;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_SUB;
                 } else if (strcmp(option, "SUBBIAS") == 0) {
-                    scene->GetCloudMap()->mBlendMode = 6;
+                    scene->GetCloudMap()->mBlendMode = atn::CoverageMap::BLEND_SUBBIAS;
                 } else if (strcmp(option, "DIRECTION") == 0) {
                     float x = atn::atof(csv.GetNextCell());
                     float y = atn::atof(csv.GetNextCell());
@@ -194,7 +194,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             scene->GetFog().mEnd = end;
             scene->GetFog().mColor = atn::Color(r, g, b, 1.0f);
         } else {
-            scene->GetFog().mMode = 0;
+            scene->GetFog().mMode = atn::FogSettings::MODE_NONE;
         }
     } else if (strcmp(word, "LIGHT") == 0) {
         const char* type = csv.GetNextCell();

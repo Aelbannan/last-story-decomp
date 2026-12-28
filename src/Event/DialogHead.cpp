@@ -64,7 +64,7 @@ void DialogHead::SetFadeCamera(float top, float bottom) {
     mModel.SetTextureProjectEffect(mFadeParam);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
-        if (part != 0 && part->mKind < 4) {
+        if (part != 0 && part->mKind < EquipParam::CATEGORY_SHIELD) {
             part->GetModel()->SetTextureProjectEffect(mFadeParam);
         }
     }
@@ -99,7 +99,7 @@ bool DialogHead::Query() {
         mModel.SetPixelMode(4);
         for (unsigned int i = 0; i < 8; i++) {
             Protector*& part = mProtectorParts[i];
-            if (part != 0 && part->mKind < 4) {
+            if (part != 0 && part->mKind < EquipParam::CATEGORY_SHIELD) {
                 part->GetModel()->SetPixelMode(4);
             }
         }
@@ -173,7 +173,7 @@ void DialogHead::Execute() {
     mModel.SetPixelMode(pixelMode);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
-        if (part != 0 && part->mKind < 4) {
+        if (part != 0 && part->mKind < EquipParam::CATEGORY_SHIELD) {
             part->GetModel()->SetPixelMode(pixelMode);
         }
     }
@@ -186,8 +186,8 @@ void DialogHead::Execute() {
 
 // 0x802262B8
 void DialogHead::Draw() {
-    atn::RenderManager::instance_->AddRender(this, 2, 10.0f);
-    atn::RenderManager::instance_->AddRender(this, 16, 10.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_PRERENDER, 10.0f);
+    atn::RenderManager::instance_->AddRender(this, atn::RenderManager::LAYER_2D_3D, 10.0f);
 }
 
 // 0x80226320
@@ -197,7 +197,7 @@ void DialogHead::Prerender(atn::RenderManager* render) {
     GetModel()->Prerender(render);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
-        if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
+        if (part != 0 && IsPartVisible(i) && part->mKind < EquipParam::CATEGORY_SHIELD) {
             part->GetModel()->Prerender(render);
         }
     }
@@ -226,7 +226,7 @@ void DialogHead::Render(atn::RenderManager* render) {
     GetModel()->Render(render);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
-        if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
+        if (part != 0 && IsPartVisible(i) && part->mKind < EquipParam::CATEGORY_SHIELD) {
             part->GetModel()->Render(render);
         }
     }

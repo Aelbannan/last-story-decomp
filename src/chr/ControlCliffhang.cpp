@@ -17,7 +17,8 @@
 namespace chr {
 
 ControlCliffhang::ControlCliffhang(CharaTask* owner, int pointId, int flags, float angle)
-    : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUseOtherMotions(0) {
+    : ControlBase(owner), mMoving(0), mFinished(0), mStep(STEP_HANGS), mFlags(flags), mDropDown(0),
+      mUseOtherMotions(0) {
     owner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
@@ -27,7 +28,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int pointId, int flags, flo
         mOwner->EndHide();
     }
     if ((mFlags & FLAG_OTHER_MOTIONS) == FLAG_OTHER_MOTIONS) {
-        mStep = 0;
+        mStep = STEP_START;
         mUseOtherMotions = 1;
     }
     StartPoint(pointId, 1, angle);
@@ -38,7 +39,7 @@ int ControlCliffhang::Execute() {
         atn::Model* model = mOwner->GetModel();
         atn::Vector3 rot(mOwner->GetRotation());
         switch (mStep) {
-            case 0: {
+            case STEP_START: {
                 float rate = 0.0f;  // its constant stands in front of the 2.0f
                 if (model->GetMotionFrame(0) <= model->GetMotionEndFrame(0) - 2.0f) {
                     rate = model->GetMotionFrame(0) / (model->GetMotionEndFrame(0) - 2.0f);
@@ -49,12 +50,12 @@ int ControlCliffhang::Execute() {
                     mOwner->SetPosition(mFromPosition);
                 }
                 if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-                    mStep = 1;
+                    mStep = STEP_HANGS;
                     StartPoint(mPointId, 0, 0.0f);
                 }
                 break;
             }
-            case 1: {
+            case STEP_HANGS: {
                 if (mMoving == 0) {
                     int motionNo = -1;
                     int dir = GetInputDirection();
@@ -119,7 +120,7 @@ int ControlCliffhang::Execute() {
                 }
                 break;
             }
-            case 2: {
+            case STEP_END: {
                 if (model->GetMotionFrame(0) <= 30.0f) {
                     float step = atn::RenderConfig::instance_->GetFrameStep();
                     float speed = model->GetMotionSpeed(0);
@@ -149,7 +150,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
     atn::Model* model = mOwner->GetModel();
     if (!LoadPoint(pointId)) {
         if ((mFlags & FLAG_CLIMB_UP) == FLAG_CLIMB_UP) {
-            mStep = 2;
+            mStep = STEP_END;
             model->SetMotion(0, mUseOtherMotions != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mStartPosition = mOwner->GetPosition();
@@ -170,7 +171,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
     }
 
     switch (mStep) {
-        case 0: {
+        case STEP_START: {
             model->SetMotion(0, mUseOtherMotions != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 0.1f, 1);
             mStartPosition = mOwner->GetPosition();
             float diffY = atn::NormalizeAngle(rot.y - mOwner->GetRotation().y);
@@ -181,7 +182,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
             }
             break;
         }
-        case 1: {
+        case STEP_HANGS: {
             mOwner->SetPosition(mFromPosition);
             mOwner->SetRotation(rot);
             if (mAutoMove != 0) {
@@ -251,15 +252,15 @@ int ControlCliffhang::LoadPoint(int pointId) {
             normal = -side;
         }
         if (dir.Cross(normal).y < 0.0f) {
-            mDirection = 3;
+            mDirection = DIRECTION_LEFT;
         } else {
-            mDirection = 4;
+            mDirection = DIRECTION_RIGHT;
         }
     } else {
         if (to.mPosition.y > from.mPosition.y) {
-            mDirection = 1;
+            mDirection = DIRECTION_UP;
         } else {
-            mDirection = 2;
+            mDirection = DIRECTION_DOWN;
         }
     }
 
@@ -333,26 +334,26 @@ int ControlCliffhang::GetInputDirection() {
     int left = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT);
     int right = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT);
     int result = -1;
-    if (mDirection == 1) {
+    if (mDirection == DIRECTION_UP) {
         if (up != 0 && mRate < 1.0f) {
             result = 1;
             mMoveForward = 1;
         } else if (down != 0 && (mFlags & FLAG_DROP_DOWN) == FLAG_DROP_DOWN) {
             mDropDown = 1;
         }
-    } else if (mDirection == 2) {
+    } else if (mDirection == DIRECTION_DOWN) {
         if (up != 0 && mRate > 0.0f) {
         } else if (down != 0 && mRate < 1.0f) {
             mMoveForward = 1;
             result = 2;
         }
-    } else if (mDirection == 3) {
+    } else if (mDirection == DIRECTION_LEFT) {
         if (left != 0 && mRate < 1.0f) {
             mMoveForward = 1;
             result = 3;
         } else if (right != 0 && mRate > 0.0f) {
         }
-    } else if (mDirection == 4) {
+    } else if (mDirection == DIRECTION_RIGHT) {
         if (left != 0 && mRate > 0.0f) {
         } else if (right != 0 && mRate < 1.0f) {
             mMoveForward = 1;

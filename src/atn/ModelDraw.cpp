@@ -303,7 +303,7 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
                           (GXTevColorChan)material->GetColorSwap().g, (GXTevColorChan)material->GetColorSwap().b,
                           (GXTevColorChan)material->GetColorSwap().a);
     // The reflection turns the triangles around.
-    if (RenderManager::instance_->mLayerNo == 4 && material->IsCullBack() == 1) {
+    if (RenderManager::instance_->mLayerNo == RenderManager::LAYER_REFLECT && material->IsCullBack() == 1) {
         device->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     }
     GraphicsDevice::instance_->ApplyRenderStates();
@@ -554,7 +554,7 @@ void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descript
     int width = 0;
     for (int i = 0; i < material->mShader->mChunk->mTexMapNum; i++) {
         const MaterialTexture* texture = material->GetTexture(i);
-        if (texture->mType == 0) {
+        if (texture->mType == TEXTURE_TYPE_COLOR1) {
             if (texture->GetTexture()->IsValid()) {
                 width = GXGetTexObjWidth(&texture->GetTexture()->mTexObj);
             }
@@ -669,14 +669,15 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
     command.mName = mChunk->mMaterialNames[displayList->mMaterialNo];
     float distance = 0.0f;
     if (gIsDepthOnly) {
-        const LayerShadow* shadow = static_cast<const LayerShadow*>(RenderManager::instance_->mLayers[3]);
+        const LayerShadow* shadow =
+            static_cast<const LayerShadow*>(RenderManager::instance_->mLayers[RenderManager::LAYER_SHADOW]);
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
     if (flags & GraphicsDevice::MATERIAL_FLAG_COVERAGE) {
         command.mCoverageMap = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
-        (RenderConfig::instance_->mDeferred || RenderManager::instance_->mLayerNo == 8)) {
+        (RenderConfig::instance_->mDeferred || RenderManager::instance_->mLayerNo == RenderManager::LAYER_3D_ALPHA)) {
         RenderManager::instance_->AddMeshCommand(command);
     } else if (priority > 0) {
         RenderManager::instance_->AddMeshCommand(command);

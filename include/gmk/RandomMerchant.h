@@ -16,6 +16,8 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class RandomMerchant : public GimmickCommon {
 public:
+    // Values of mMerchantState. Names descriptive, from the flags mTalkFlag and mTimeOverFlag.
+    enum { MERCHANT_NONE = 0, MERCHANT_HIDDEN = 1, MERCHANT_WAIT = 2, MERCHANT_TALK = 3, MERCHANT_TIME_OVER = 4 };
     // A merchant, a line CHARA_SET of the file. sizeof 0x29C. The name is descriptive.
     struct CharaSet {
         CharaSet()

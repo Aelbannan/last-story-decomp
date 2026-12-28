@@ -43,7 +43,7 @@ CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
     mLight.mCenter = atn::Vector2(0.0f, 0.0f);
     mLight.mSize = atn::Vector2(0.0f, 0.0f);
     mLight.mDirection = atn::Vector3(0.0f, -1.0f, 0.0f);
-    mLight.mBlendMode = 0;
+    mLight.mBlendMode = atn::CoverageMap::BLEND_MUL;
 }
 
 CharaLight::~CharaLight() {

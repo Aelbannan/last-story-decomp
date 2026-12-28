@@ -262,7 +262,7 @@ public:
         float mX;               // +0x0C: part of the screen
         float mY;               // +0x10
         int mLayout;            // +0x14, "layout": if it and mAlign are 0, the text depends on SetConfig +0x78
-        int mAlign;             // +0x18: 0 centre, 1 left, 2 right
+        int mAlign;             // +0x18: atn::TextAnimation::ALIGN_
         unsigned int mColor;    // +0x1C
         unsigned int mFlags;    // +0x20: 1 outline, 2 shadow, 0x01000000 stays, 0x02000000 does not fade in
     };

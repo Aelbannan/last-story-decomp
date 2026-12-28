@@ -23,6 +23,8 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class LastCocoonEgg : public EnemyTask {
 public:
+    // Values of mCatchState. Names from the functions UpdateCatchStart, UpdateCatchHold and UpdateCatchThrow.
+    enum { CATCH_NONE = 0, CATCH_START = 1, CATCH_HOLD = 2, CATCH_THROW = 3 };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_EXPLOSION = 6,     // explosion at the place of the target, skill 0x5AA
@@ -114,7 +116,7 @@ private:
     float mLightPhase;              // +0x14D8: 0, phase of the light
     float mLightSpeed;              // +0x14DC: 1, speed of the light
     int mLightOn;                   // +0x14E0: 0, is the light on
-    int mCatchState;                // +0x14E4: 0, step of the catching
+    int mCatchState;                // +0x14E4: CATCH_, step of the catching
     int mCatchTimer;                // +0x14E8: counter of the catching
     atn::Model mIvyModel;           // +0x14EC: em314_00_bs00.model
     atn::Matrix3x4 mIvyMatrix;      // +0x18BC: matrix of that model

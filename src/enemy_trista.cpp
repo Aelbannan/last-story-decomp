@@ -178,7 +178,7 @@ inline void EnemyTrista::SetAction(int mode, int timer) {
 inline void EnemyTrista::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
         camera->SetTargetChara(0);
-        camera->GetActionParamChange()->mState = 0;
+        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
         camera->GetAttention().mEnable = false;
         mCameraActive = 0;
     }
@@ -649,9 +649,9 @@ void EnemyTrista::SetShinganActive(int enable, float time) {
     if (enable) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
-            atn::EffectManager::instance_->SetKind(2);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
             PlayEfpOnModel(mShinganLoopEfp);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {

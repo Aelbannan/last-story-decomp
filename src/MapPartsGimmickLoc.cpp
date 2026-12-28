@@ -88,7 +88,7 @@ bool MapPartsGimmickLoc::Query() {
             atn::ChunkFile file;
             file.Fix(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
         }
-        if (mFile.GetState() == 3) {
+        if (mFile.GetState() == atn::LoadHandle::STATE_READY) {
             const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
             LoadTexture(mName, mFile, file, mTexture);
         }
@@ -208,7 +208,7 @@ void MapPartsGimmickLoc::Draw() {
 }
 
 void MapPartsGimmickLoc::CreateGimmicks() {
-    if (mFile.GetState() == 3) {
+    if (mFile.GetState() == atn::LoadHandle::STATE_READY) {
         const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
         std::string path = atn::FileGetBranchPath(mFile.GetName());
         std::vector<const atn::LocatorNode*> effects;

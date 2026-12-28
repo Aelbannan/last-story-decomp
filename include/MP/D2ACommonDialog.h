@@ -54,7 +54,7 @@ public:
     bool IsClosed() const { return mState == STATE_CLOSED; }  // 0x804D6000
 
     int mCursor;               // +0x48, cursor of the answer
-    int mState;                // +0x4C, 0 while closed, 4 or 5 once answered
+    int mState;                // +0x4C, STATE_
     int mType;                 // +0x50, layout in use
     atn::D2A_Task* mLayouts[6];  // +0x54, camp_info.d2a and others
     int mCursorNum;            // +0x6C, argument num of MoveListCursor

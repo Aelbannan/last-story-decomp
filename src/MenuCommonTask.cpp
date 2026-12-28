@@ -22,6 +22,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
+#include "atn/RenderManager.h"
 #include "atn/StringUtil.h"
 #include "atn/WordWrap.h"
 #include "db/CharaParam.h"
@@ -684,9 +685,9 @@ void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int is
     atn::D2ARect rect = task->GetRect(name);
     float width = atn::Font::instance_->GetFontSizeUnicode(rect.mWidth, message->mText.GetValue(0, 0).c_str(),
                                                            true, message->mLang, 0.0f);
-    if (message->mAlign == 1) {
+    if (message->mAlign == atn::D2A_Message::ALIGN_CENTER) {
         rect.mX -= width * 0.5f + 1.0f;
-    } else if (message->mAlign == 2) {
+    } else if (message->mAlign == atn::D2A_Message::ALIGN_RIGHT) {
         rect.mX -= width + 1.0f;
     } else {
         rect.mX -= 1.0f;
@@ -786,11 +787,11 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
         if (no == 6 || no == 7) {
-            mReactionOpcl[mButtonHintNum]->SetLayer(19);
-            mReactionLoop[mButtonHintNum]->SetLayer(19);
+            mReactionOpcl[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_DEBUG);
+            mReactionLoop[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_DEBUG);
         } else {
-            mReactionOpcl[mButtonHintNum]->SetLayer(18);
-            mReactionLoop[mButtonHintNum]->SetLayer(18);
+            mReactionOpcl[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
+            mReactionLoop[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
         }
         mButtonHintNum++;
     }

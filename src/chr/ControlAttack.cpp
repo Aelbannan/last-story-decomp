@@ -833,7 +833,7 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
         case 12:
             model->SetMotion(0, 0x16F, 0.0f, 0, 1, 0.1f, 1);
             break;
-        case 11:
+        case CharaTask::ATTACKED_SPECIAL_THROWN_AWAY:
             model->SetMotion(0, 0x170, 0.0f, 0, 1, 0.1f, 1);
             break;
     }
@@ -899,7 +899,7 @@ int ControlAttackLastOne::Execute() {
             GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
         }
     }
-    if (mKind == 11 && model->GetMotionFrame(0) < 100.0f) {
+    if (mKind == CharaTask::ATTACKED_SPECIAL_THROWN_AWAY && model->GetMotionFrame(0) < 100.0f) {
         move = 0.7f;
         speed = 0.15f;
     }

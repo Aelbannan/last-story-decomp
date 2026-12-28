@@ -151,29 +151,29 @@ RenderManager::RenderManager()
     folder->AddFloat("LS G", &mScene->GetLightSurround().g, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddFloat("LS B", &mScene->GetLightSurround().b, 0.0f, 1.0f, 0.01f, 0, 0);
 
-    mLayers[2] = new (MEMORY_TAG_6, "", "", 0) LayerPrerender;
-    mLayers[3] = new (MEMORY_TAG_6, "", "", 0) LayerShadow;
-    mLayers[0] = new (MEMORY_TAG_6, "", "", 0) LayerOcclusionCPU;
-    mLayers[4] = new (MEMORY_TAG_6, "", "", 0) LayerReflect;
-    mLayers[5] = 0;
-    mLayers[1] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Composite");
-    mLayers[10] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Outline", -1, 1, 0);
-    mLayers[6] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Object", 9, -1, 1);
-    mLayers[7] = new (MEMORY_TAG_6, "", "", 0) LayerZPrePass;
-    mLayers[8] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Alpha", 10, -1, 0);
-    mLayers[9] = new (MEMORY_TAG_6, "", "", 0) LayerPost3D;
-    mLayers[11] = new (MEMORY_TAG_6, "", "", 0) Layer3D("Effect", -1, -1, 0);
-    mLayers[12] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Effect");
-    mLayers[13] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Debug", -1, -1, 0);
-    mLayers[14] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
-    mLayers[15] = new (MEMORY_TAG_6, "", "", 0) Layer2DBlur;
-    mLayers[18] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Object");
-    mLayers[16] = new (MEMORY_TAG_6, "", "", 0) Layer2D3D;
-    mLayers[17] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
-    mLayers[19] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Debug");
+    mLayers[LAYER_PRERENDER] = new (MEMORY_TAG_6, "", "", 0) LayerPrerender;
+    mLayers[LAYER_SHADOW] = new (MEMORY_TAG_6, "", "", 0) LayerShadow;
+    mLayers[LAYER_OCCLUSION_CPU] = new (MEMORY_TAG_6, "", "", 0) LayerOcclusionCPU;
+    mLayers[LAYER_REFLECT] = new (MEMORY_TAG_6, "", "", 0) LayerReflect;
+    mLayers[LAYER_OUTLINE_COLOR] = 0;
+    mLayers[LAYER_COMPOSITE] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Composite");
+    mLayers[LAYER_3D_OUTLINE] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Outline", -1, 1, 0);
+    mLayers[LAYER_3D_OBJECT] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Object", 9, -1, 1);
+    mLayers[LAYER_Z_PRE_PASS] = new (MEMORY_TAG_6, "", "", 0) LayerZPrePass;
+    mLayers[LAYER_3D_ALPHA] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Alpha", 10, -1, 0);
+    mLayers[LAYER_POST_3D] = new (MEMORY_TAG_6, "", "", 0) LayerPost3D;
+    mLayers[LAYER_EFFECT] = new (MEMORY_TAG_6, "", "", 0) Layer3D("Effect", -1, -1, 0);
+    mLayers[LAYER_2D_EFFECT] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Effect");
+    mLayers[LAYER_3D_DEBUG] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Debug", -1, -1, 0);
+    mLayers[LAYER_POST_FX] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
+    mLayers[LAYER_2D_BLUR] = new (MEMORY_TAG_6, "", "", 0) Layer2DBlur;
+    mLayers[LAYER_2D_OBJECT] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Object");
+    mLayers[LAYER_2D_3D] = new (MEMORY_TAG_6, "", "", 0) Layer2D3D;
+    mLayers[LAYER_POST_FX_OVER_2D] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
+    mLayers[LAYER_DEBUG] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Debug");
 
     folder = RenderConfig::instance_->mFolder->AddFolder("Layers");
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < LAYER_NUM; i++) {
         if (mLayers[i] != 0) {
             mLayers[i]->AddMindows(folder);
         }
@@ -239,12 +239,12 @@ void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float top = height * rateY;
     float right = width * (1.0f - rateX);
     float bottom = height * (1.0f - rateY);
-    DrawHelper::instance_->mLayer = 19;
+    DrawHelper::instance_->mLayer = RenderManager::LAYER_DEBUG;
     DrawHelper::instance_->DrawD2Line(left, top, right, top, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(right, bottom, left, bottom, 0.0f, color);
     DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, color);
-    DrawHelper::instance_->mLayer = 18;
+    DrawHelper::instance_->mLayer = RenderManager::LAYER_2D_OBJECT;
 }
 
 inline void RenderManager::CalcTextureMatrices() {
@@ -304,7 +304,7 @@ void RenderManager::Render() {
 
     {
         SimpleVector<RenderCommand*> commands;
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < LAYER_NUM; i++) {
             commands.reserve(mListSizes[i]);
             if (mLists[i] != 0) {
                 commands.erase_all();
@@ -332,10 +332,10 @@ void RenderManager::Render() {
         float right = width - (width - wide) * 0.5f;
         float top = 0.0f;
         float bottom = height;
-        DrawHelper::instance_->mLayer = 19;
+        DrawHelper::instance_->mLayer = RenderManager::LAYER_DEBUG;
         DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->mLayer = 18;
+        DrawHelper::instance_->mLayer = RenderManager::LAYER_2D_OBJECT;
     }
     if (RenderConfig::instance_->mDebugParam.mDrawSafeArea != 0) {
         DrawSafeArea(0.844f, 0.808f, 0xFFFFFF00);
@@ -353,8 +353,8 @@ void RenderManager::Render() {
         gLightList->DrawDebug();
     }
 
-    for (int i = 0; i < 20; i++) {
-        if (i == 3 && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
+    for (int i = 0; i < LAYER_NUM; i++) {
+        if (i == LAYER_SHADOW && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
             continue;
         }
         if (i == 4 && mReflectionEnabled == 0) {
@@ -369,9 +369,9 @@ void RenderManager::Render() {
     CalcTextureMatrices();
 
     LCEnable();
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < LAYER_NUM; i++) {
         mIsFogSet = 0;
-        if (i == 3 && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
+        if (i == LAYER_SHADOW && RenderConfig::instance_->GetShadowParams().mEnabled == 0) {
             continue;
         }
         if (i == 4 && mReflectionEnabled == 0) {
@@ -527,22 +527,22 @@ void RenderManager::SetFog(const FogSettings& fog) {
     mIsFogSet = 1;
     GXFogType type = GX_FOG_NONE;
     switch (mFog.mMode) {
-    case 0:
+    case FogSettings::MODE_NONE:
         type = GX_FOG_NONE;
         break;
-    case 1:
+    case FogSettings::MODE_LIN:
         type = GX_FOG_PERSP_LIN;
         break;
-    case 2:
+    case FogSettings::MODE_EXP:
         type = GX_FOG_PERSP_EXP;
         break;
-    case 3:
+    case FogSettings::MODE_EXP2:
         type = GX_FOG_PERSP_EXP2;
         break;
-    case 4:
+    case FogSettings::MODE_REVEXP:
         type = GX_FOG_PERSP_REVEXP;
         break;
-    case 5:
+    case FogSettings::MODE_REVEXP2:
         type = GX_FOG_PERSP_REVEXP2;
         break;
     }
@@ -575,18 +575,18 @@ Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int unused, co
 }
 
 int RenderManager::IsBoxVisible(const AABB& box) const {
-    if (mLayers[0] != 0) {
-        return !static_cast<LayerOcclusionCPU*>(mLayers[0])->IsHidden(box);
+    if (mLayers[LAYER_OCCLUSION_CPU] != 0) {
+        return !static_cast<LayerOcclusionCPU*>(mLayers[LAYER_OCCLUSION_CPU])->IsHidden(box);
     }
     return 1;
 }
 
 Texture& RenderManager::GetReflectTexture() {
-    return static_cast<LayerReflect*>(mLayers[4])->GetTexture();
+    return static_cast<LayerReflect*>(mLayers[LAYER_REFLECT])->GetTexture();
 }
 
 Texture& RenderManager::GetReflectTexture2() {
-    return static_cast<LayerReflect*>(mLayers[5])->GetTexture();
+    return static_cast<LayerReflect*>(mLayers[LAYER_OUTLINE_COLOR])->GetTexture();
 }
 
 // Changes one texture from lines to blocks. The sizes of the blocks are given as shifts, the widths in bytes.
@@ -768,8 +768,8 @@ void RenderManager::AddResolveTexture(Texture* texture, int layer) {
 }
 
 float RenderManager::GetHiddenRate(const AABB& box) const {
-    if (mLayers[0] != 0) {
-        return static_cast<LayerOcclusionCPU*>(mLayers[0])->GetHiddenRate(box);
+    if (mLayers[LAYER_OCCLUSION_CPU] != 0) {
+        return static_cast<LayerOcclusionCPU*>(mLayers[LAYER_OCCLUSION_CPU])->GetHiddenRate(box);
     }
     return 0.0f;
 }

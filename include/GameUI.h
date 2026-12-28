@@ -39,6 +39,11 @@ struct SkillGrowth;
 // csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
+    // Indexes of mBattleNotices, also the type of StartCenterMessage. Names from the files of the layouts,
+    // ui_in_coming_enemy.d2b and so on.
+    enum { NOTICE_INCOMING_ENEMY = 0, NOTICE_STRONG_ENEMY = 1, NOTICE_TENSION_MAX = 2 };
+    // Values of mEventIconAction. Names from the texts "RETURN?", "TARGET?" and "ORDER?".
+    enum { ICON_ACTION_NONE = 0, ICON_ACTION_RETURN = 1, ICON_ACTION_TARGET = 2, ICON_ACTION_ORDER = 3 };
     // Bits of mSoundFlags, the indexes of sSoundNames. Names descriptive, from the places that set them.
     enum { SOUND_SEEK = 0x10, SOUND_BUTTON_R = 0x20, SOUND_CIRCLE_BREAK = 0x400, SOUND_TARGET = 0x2000 };
     // Values of mNewMapType and mShownNewMapType: the signs for a new tutorial and for Gathering. Names descriptive.
@@ -50,6 +55,50 @@ public:
     // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is in
     // LastWorld_tools.rso, whose debug symbols have it between the types of mHate and mSlashTargets.
     struct IconInfo {
+        // Values of mGimmickAction, index in sGimmickActionIcons. Names from the ids of the texts there
+        // (ID_ICON_SUB_NONE and so on).
+        enum {
+            ICON_SUB_NONE = 0,
+            ICON_SUB_OPEN = 1,
+            ICON_SUB_TALK = 2,
+            ICON_SUB_LIFT = 3,
+            ICON_SUB_UP = 6,
+            ICON_SUB_DOWN = 7,
+            ICON_SUB_CHECK = 8,
+            ICON_SUB_OPERATE = 9,
+            ICON_SUB_SHOP = 10,
+            ICON_SUB_MAP = 11,
+            ICON_SUB_BATTLE = 12,
+            ICON_SUB_RESUME = 13,
+            ICON_SUB_EQUIP = 14,
+            ICON_SUB_SAVE = 15,
+            ICON_SUB_ATTACK = 16,
+            ICON_SUB_RIDE = 17,
+            ICON_SUB_WATCH = 18,
+            ICON_SUB_BUG = 19,
+            ICON_SUB_REBOOT = 20,
+            ICON_SUB_UPGRADE = 21,
+            ICON_SUB_COVERSLIP = 22  // text ID_ICON_COVERSLIP
+        };
+        // Values of mAction, index in sActionIcons. Names from the ids of the texts there (ID_ICON_COVER and so on).
+        enum {
+            ICON_COVER = 0,
+            ICON_COVER_CANCEL = 1,
+            ICON_DIVE = 2,
+            ICON_SWAT = 3,
+            ICON_MOUNTLE = 4,
+            ICON_COVERSLIP = 5,
+            ICON_TALK = 6,            // all that the player does with a gimmick: mGimmickAction tells which action
+            ICON_REVIVE = 9,
+            ICON_SLASH = 10,
+            ICON_BOWGUN = 11,
+            ICON_RESTORE_STONE = 12,
+            ICON_SEEK = 13,
+            ICON_SLASH_LEVER = 14,
+            ICON_SUMMON_ENEMY = 15,
+            ICON_DASH = 16,
+            ICON_OBJ_CHANCE = 17
+        };
         // Inlined at 0x8045EE20 and 0x802C5FD0.
         IconInfo()
             : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {}
@@ -182,11 +231,20 @@ public:
 
     // RSO, sizeof 0x20.
     struct AccessPoint {
-        AccessPoint() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mIsSelected(0), mIsFar(0), mAlpha(0.0f) {}
+        // Values of mType. Names descriptive, from the layouts of AccessPointAnime that they use; 3 uses the same as
+        // TYPE_EVENT.
+        enum {
+            TYPE_NONE = 0,     // no layout, only the help for a button
+            TYPE_EVENT = 1,
+            TYPE_HOSTILE = 2,
+            TYPE_LARGE = 4,
+            TYPE_NORMAL = 5
+        };
+        AccessPoint() : mType(TYPE_NONE), mPosition(0.0f, 0.0f, 0.0f), mIsSelected(0), mIsFar(0), mAlpha(0.0f) {}
 
         // Inlined in 0x803CF74C; the name is descriptive.
         void Clear() {
-            mType = 0;
+            mType = TYPE_NONE;
             mChara = 0;
             mPosition = atn::constant::VEC3_ZERO;
             mIsSelected = 0;
@@ -204,10 +262,12 @@ public:
 
     // RSO, sizeof 0x20.
     struct InfoParam {
-        InfoParam() : mIsShown(0), mType(0), mItem(0), mSkill(0), mChara(0) {}
+        // Values of mType. Names descriptive, from the members that are used.
+        enum { TYPE_TEXT = 0, TYPE_ITEM = 1, TYPE_WEAK_POINT = 2 };
+        InfoParam() : mIsShown(0), mType(TYPE_TEXT), mItem(0), mSkill(0), mChara(0) {}
 
         int mIsShown;            // +0x00, the text of mInfoBar is set in this frame
-        int mType;               // +0x04, 0: mText, 1: mItem and mSkill, 2: the weak point of mChara; 2 is never set
+        int mType;               // +0x04, TYPE_; TYPE_WEAK_POINT is never set
         std::wstring mText;      // +0x08
         const db::SkillBase* mItem;   // +0x14, a skill or an item
         const db::SkillBase* mSkill;  // +0x18, its help is shown
@@ -607,9 +667,9 @@ public:
     int mIsTacViewEffShown;                                   // +0x15B8, 1 while the lines of mTacViewStartEffs exist
     TacViewEffParent mTacViewEffParents[32];                  // +0x15BC, matrixes of mTacViewStartEffs and
                                                               // mTacViewEndEffs
-    int mEventIconAction;                                     // +0x253C, 1 "RETURN?", 2 "TARGET?", 3 "ORDER?", text of
+    int mEventIconAction;                                     // +0x253C, ICON_ACTION_, text of
                                                               // mEventIconNewMapOpen
-    int mEventIconState;                                      // +0x2540, 0 closed, 1 opening, 2 open, 3 closing
+    int mEventIconState;                                      // +0x2540, EVENT_ICON_
     atn::D2A_Task* mEventIconNewMapOpen;                      // +0x2544, ui_event_icon_new_map_opcl
     atn::D2A_Task* mEventIconNewMapLoop;                      // +0x2548, ui_event_icon_new_map_loop
     atn::D2A_Task* mMagic3;                                   // +0x254C

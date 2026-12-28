@@ -19,6 +19,14 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class RandomItem : public GimmickCommon {
 public:
+    // Values of mItemState. Names descriptive.
+    enum {
+        ITEM_STATE_NONE = 0,
+        ITEM_STATE_WAIT = 1,
+        ITEM_STATE_UNSEEN = 2,
+        ITEM_STATE_FOUND = 3,   // can be taken
+        ITEM_STATE_OVER = 4
+    };
     // Reached only through a pointer or stored in a list; the real type is unknown.
     struct Unk12C;
 
@@ -69,7 +77,7 @@ private:
     atn::EfpFile mEfpItem;              // +0x100, EFP_ITEM
     atn::EfpFile mEfpGet;               // +0x10C, EFP_GET
     int mPrevCameraMode;                // +0x118, mode of the camera in the last frame
-    int mItemState;                     // +0x11C, 0: none, 1: waits, 2: not seen yet, 3: can be taken, 4: over
+    int mItemState;                     // +0x11C, ITEM_STATE_
     float mItemRadius;                  // +0x120, 10, radius of the item, csv DROP
     int mMessageNo;                     // +0x124, number of the first of four texts of the scene, csv DROP
     int mDrawDebug;                     // +0x128, draws the areas and the item

@@ -340,7 +340,7 @@ BattleTask::BattleTask(atn::Task* parent)
       mTensionMagicAttack(0.01f), mTensionDefeat(0.05f), mTensionDamage(0.012f), mTensionBoss(0.005f), mUnk38C74(0),
       mUnk38C78(0.0f), mUnk38C7C(0.0f), mUnk38C80(0.0f), mUnk38C84(0.0f), mUnk38C88(0.0f), mUnk38C8C(1.0f),
       mDrawAttackLog(0), mReticleChara(0), mReticleGimmick(0), mReticleColli(0), mReticleOnGimmick(0), mHpUpAmount(0),
-      mAimEffAlpha(0.1f), mAimEffState(0), mDrawPick(0), mFilesRequested(0), mSPAttacker(0), mDisableSP(0),
+      mAimEffAlpha(0.1f), mAimEffState(AIM_EFF_NONE), mDrawPick(0), mFilesRequested(0), mSPAttacker(0), mDisableSP(0),
       mReticleBlur(4.0f), mReticleCenterLerp(0.1f), mReticleCenterOfs(6.0f) {
     SkillEffectManager::SetTask(this);
     PopupTask::SetTask(this);
@@ -1487,12 +1487,12 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     if (atn::EffectManager::GetInstance()->GroupCheck(&line, 0) == 0) {
         HateLineEff& eff = (type == 1 || type == 3) ? mAttractHateLineEff : mHateLineEff;
         atn::EffectManager::GetInstance()->SetDisableCallback(1);
-        atn::EffectManager::GetInstance()->SetKind(5);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
         atn::EffectManager::GetInstance()->SetGroup(&line, 0);
         atn::EffectManager::GetInstance()->PlayEx(&eff.mLineEff, -1, 5, &line.mLineMatrix, 0, 0, 1.0f, &color, 0, -1,
                                                   1);
         atn::EffectManager::GetInstance()->PlayEx(&eff.mTipEff, -1, 5, &line.mTipMatrix, 0, 0, 1.0f, &color, 0, -1, 1);
-        atn::EffectManager::GetInstance()->SetKind(0);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
         atn::EffectManager::GetInstance()->SetDisableCallback(0);
     }
 }
@@ -1909,13 +1909,13 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         if (player->IsIgnoreHit(hitId, skill) && !IsForcedHealMagic(skill)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(player, 1)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES && attacker->IsSameSide(player, 1)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 2 && !attacker->IsSameSide(player, 0)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS && !attacker->IsSameSide(player, 0)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 0 && attacker != player) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER && attacker != player) {
             continue;
         }
         if ((position - player->GetPosition()).GetSquareLength() < radius * radius) {
@@ -1938,13 +1938,13 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         if (enemy->IsIgnoreHit(hitId, skill) && !IsForcedHealMagic(skill)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(enemy, 1)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES && attacker->IsSameSide(enemy, 1)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 2 && !attacker->IsSameSide(enemy, 1)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS && !attacker->IsSameSide(enemy, 1)) {
             continue;
         }
-        if (skill->mEffect.mTargetType == 0 && attacker != enemy) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER && attacker != enemy) {
             continue;
         }
         if ((position - enemy->GetPosition()).GetSquareLength() < radius * radius) {
@@ -1993,10 +1993,11 @@ int BattleTask::FindAttackHitSphere(CharaTask* attacker, CharaTask* target, cons
         return -1;
     }
     if (attacker != 0 && skill != 0) {
-        if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(target, 1) && !attacker->CanHitFriend(target)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES && attacker->IsSameSide(target, 1) &&
+            !attacker->CanHitFriend(target)) {
             return -1;
         }
-        if (skill->mEffect.mTargetType == 2 && !attacker->IsSameSide(target, 1)) {
+        if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS && !attacker->IsSameSide(target, 1)) {
             return -1;
         }
     }
@@ -2057,20 +2058,22 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
     }
     if (ignoreTargetType == 0) {
         if (attacker != 0) {
-            if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(target, 1) && !attacker->CanHitFriend(target)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES &&
+                attacker->IsSameSide(target, 1) && !attacker->CanHitFriend(target)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 2 && !attacker->IsSameSide(target, 1)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS &&
+                !attacker->IsSameSide(target, 1)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 0 && attacker != target) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER && attacker != target) {
                 return -1;
             }
         } else {
-            if (skill->mEffect.mTargetType == 4 && target->IsSameSideType(type)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES && target->IsSameSideType(type)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 2 && !target->IsSameSideType(type)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS && !target->IsSameSideType(type)) {
                 return -1;
             }
         }
@@ -2120,20 +2123,22 @@ int BattleTask::FindBulletHitSphere(CharaTask* attacker, CharaTask* target, cons
     }
     if (ignoreTargetType == 0) {
         if (attacker != 0) {
-            if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(target, 1) && !attacker->CanHitFriend(target)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES &&
+                attacker->IsSameSide(target, 1) && !attacker->CanHitFriend(target)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 2 && !attacker->IsSameSide(target, 1)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS &&
+                !attacker->IsSameSide(target, 1)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 0 && attacker != target) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER && attacker != target) {
                 return -1;
             }
         } else {
-            if (skill->mEffect.mTargetType == 4 && target->IsSameSideType(type)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_ENEMIES && target->IsSameSideType(type)) {
                 return -1;
             }
-            if (skill->mEffect.mTargetType == 2 && !target->IsSameSideType(type)) {
+            if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS && !target->IsSameSideType(type)) {
                 return -1;
             }
         }
@@ -2464,7 +2469,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                                 const db::CharaIdTable* data = attacker->GetCharaIdTable();
                                 atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
                                               num);
-                                if (Config::instance_->mLogMessageMode > 0 && LogMessageTask::instance_ != 0) {
+                                if (Config::instance_->mLogMessageMode > Config::LOG_MESSAGE_OFF &&
+                                    LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);
                                 }
                                 atn::SE::Play(SE_NAME[21], 1.0f, 0, -1);
@@ -4444,7 +4450,8 @@ void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelB
         if (model != 0 && model->GetNodeMatrix("neck") != 0) {
             position += atn::GetTranslation(*model->GetNodeMatrix("neck"));
         }
-        gPopupTask->AddPopup(6, text, position, level == 2, 0, 1, false, 0, 0, 1, -1, -1);
+        gPopupTask->AddPopup(PopupTask::TYPE_BOOST, text, position, level == 2, 0, 1, false, 0, 0,
+                             PopupTask::SIZE_NORMAL, -1, -1);
     }
 }
 
@@ -4590,7 +4597,7 @@ void BattleTask::RemoveBetoModel(const CharaTask* chara) {
 
 // 0x8010743C
 void BattleTask::PlayAimEff(const atn::Vector3* position, int restart, float scale) {
-    mAimEffState = 1;
+    mAimEffState = AIM_EFF_SHOWN;
     atn::EffectManager::instance_->SetDisableCallback(1);
     if (restart != 0) {
         atn::EffectManager::instance_->GroupClear(&mAimEff, 0, 0);
@@ -4606,28 +4613,28 @@ void BattleTask::PlayAimEff(const atn::Vector3* position, int restart, float sca
 
 // 0x80107574
 void BattleTask::StopAimEff() {
-    mAimEffState = 2;
+    mAimEffState = AIM_EFF_ENDS;
 }
 
 // 0x80107584
 void BattleTask::UpdateAimEff() {
     atn::EffectManager::instance_->SetDisableCallback(1);
     switch (mAimEffState) {
-    case 1: {
+    case AIM_EFF_SHOWN: {
         mAimEffAlpha = MIN(1.0f, mAimEffAlpha + 0.1f);
         atn::Color color = mAimEffColor;
         color.a = mAimEffAlpha;
         atn::EffectManager::instance_->GroupSetColor(&mAimEff, 0, &color);
         break;
     }
-    case 2: {
+    case AIM_EFF_ENDS: {
         mAimEffAlpha = MAX(0.0f, mAimEffAlpha - 0.1f);
         atn::Color color = mAimEffColor;
         color.a = mAimEffAlpha;
         atn::EffectManager::instance_->GroupSetColor(&mAimEff, 0, &color);
         if (mAimEffAlpha < 0.001f) {
             atn::EffectManager::instance_->GroupClear(&mAimEff, 0, 0);
-            mAimEffState = 0;
+            mAimEffState = AIM_EFF_NONE;
         }
         break;
     }
@@ -4711,17 +4718,17 @@ void BattleTask::StopBetoEfp(const atn::ModelBase* model) {
 
 // 0x80107BE8
 void BattleTask::PlayCurseEffect(const CharaTask* chara, const atn::ModelBase* model) {
-    atn::EffectManager::instance_->SetKind(2);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
     atn::eff::nbEffGroup(chara, 27);
     atn::EffectManager::instance_->PlayEfp(mCurseEfp, model, 1.0f);
-    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
 }
 
 // 0x80107CA8
 void BattleTask::StopCurseEffect(const CharaTask* chara, unsigned int stop) {
-    atn::EffectManager::instance_->SetKind(2);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
     atn::EffectManager::instance_->GroupClear(chara, 27, stop);
-    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
 }
 
 // 0x80107CEC
@@ -5045,9 +5052,9 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         }
     }
     int amount = result.mAmount;
-    int type = 0;
+    int type = PopupTask::TYPE_DAMAGE;
     if (amount < 0) {
-        type = 1;
+        type = PopupTask::TYPE_HEAL;
         amount = -amount;
     }
     int sizeType = 1;
@@ -5129,17 +5136,17 @@ void BattleTask::PopupCondition(const atn::Vector3& position, unsigned int condi
             break;
         case CharaStatus::COND_SLIP:
             text = gGameTextList->GetText(ID_POPUP_COND_SLIP);
-            type = 4;
+            type = PopupTask::TYPE_SLIP;
             break;
     }
     if (text != 0) {
-        gPopupTask->AddPopup(type, text, position, -188, 0, 1, 0, 0, 0, 1, -1, -1);
+        gPopupTask->AddPopup(type, text, position, -188, 0, 1, 0, 0, 0, PopupTask::SIZE_NORMAL, -1, -1);
     }
 }
 
 // 0x801092C8
 void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int num) {
-    if (Config::instance_->mLogMessageMode <= 0 || LogMessageTask::instance_ == 0) {
+    if (Config::instance_->mLogMessageMode <= Config::LOG_MESSAGE_OFF || LogMessageTask::instance_ == 0) {
         return;
     }
     int important = 0;
@@ -5148,7 +5155,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
     memset(text, 0, sizeof(text));
     switch (kind) {
         case LOG_EVENT_TEXT:
-            if (value == 67 || value == 68) {
+            if (value == ID_ATTACK_AUTO || value == ID_ATTACK_MANUAL) {
                 important = 1;
             }
             wcscpy(text, gGameTextList->GetText(value));
@@ -5256,7 +5263,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
 
 // 0x80109828
 void BattleTask::AddLogMessage(const wchar_t* text) {
-    if (Config::instance_->mLogMessageMode <= 0 || LogMessageTask::instance_ == 0) {
+    if (Config::instance_->mLogMessageMode <= Config::LOG_MESSAGE_OFF || LogMessageTask::instance_ == 0) {
         return;
     }
     if (text != 0) {
@@ -5266,7 +5273,7 @@ void BattleTask::AddLogMessage(const wchar_t* text) {
 
 // 0x80109864
 void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
-    if (Config::instance_->mLogMessageMode <= 0 || LogMessageTask::instance_ == 0) {
+    if (Config::instance_->mLogMessageMode <= Config::LOG_MESSAGE_OFF || LogMessageTask::instance_ == 0) {
         return;
     }
     wchar_t text[256];
@@ -5531,7 +5538,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
                                            atn::constant::VEC3_ZERO, scale, atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1,
                                            1);
     PopupTask::PopupText param;
-    param.mType = 5;
+    param.mType = PopupTask::TYPE_SURROUND;
     param.mText = gGameTextList->GetText(ID_POPUP_SURROUND);
     param.mPosition.Set(0.0f, 3.0f, 0.0f);
     param.mNode = chara->GetModel()->GetNodeMatrix("neck");
@@ -5542,7 +5549,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     }
     param.mEndFrame = 40.0f;
     param.mValue = enemy ? 0xFF6496E6 : 0xFFFF2020;
-    param.mSizeType = 2;
+    param.mSizeType = PopupTask::SIZE_SMALL;
     gPopupTask->PushPopup(param);
     if (chara->IsPlayer() && GameTask::instance_ != 0 &&
         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG010_PROGRESS) >= 7) {
@@ -6207,7 +6214,8 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
                         } else {
                             atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), itemId);
                         }
-                        if (Config::instance_->mLogMessageMode > 0 && LogMessageTask::instance_ != 0) {
+                        if (Config::instance_->mLogMessageMode > Config::LOG_MESSAGE_OFF &&
+                            LogMessageTask::instance_ != 0) {
                             LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);
                         }
                         atn::SE::Play(SE_NAME[21], 1.0f, 0, -1);

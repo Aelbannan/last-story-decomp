@@ -431,7 +431,7 @@ void NewCampTask::Open(const OpenOption& option) {
 void NewCampTask::StartClose() {
     if (mIsClosing == 0) {
         if (GameTask::instance_ != 0) {
-            GameTask::instance_->mFadeCaptureLayer = 18;
+            GameTask::instance_->mFadeCaptureLayer = atn::RenderManager::LAYER_2D_OBJECT;
         }
         mIsClosing = 1;
         PlaySystemSe(32);

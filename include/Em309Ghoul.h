@@ -27,6 +27,10 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em309Ghoul : public EnemyTask {
 public:
+    // Values of mRollGoal. Names descriptive.
+    enum { ROLL_GOAL_BASE_POINT = 0, ROLL_GOAL_CENTER = 1, ROLL_GOAL_TARGET = 2 };
+    // Values of mMoveState. Names descriptive.
+    enum { MOVE_STATE_STAY = 0, MOVE_STATE_TO_BASE_POINT = 1, MOVE_STATE_AT_POINT = 2 };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_SHAKE = 6,            // charges, then three rows of explosions
@@ -81,8 +85,7 @@ public:
     CharaTask* mTarget;             // +0x14EC, 0x802FC880
     int mActionState;               // +0x14F0, 0x802FC890
     int mActionTimer;               // +0x14F4, 0x802FC894
-    int mMoveState;                 // +0x14F8, 0x802FC898: 0: stays at a point, 1: to one of the base points,
-                                    // 2: at the point
+    int mMoveState;                 // +0x14F8, 0x802FC898: MOVE_STATE_
     float mDamageSum;               // +0x14FC, 0x802FC89C
     int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
     const gs::WarpPoint* mBasePoints[3];     // +0x150C, their points (0x802FCC84)
@@ -121,7 +124,7 @@ public:
     atn::Vector3 mCenterPosition;       // +0x1608, 0x802FCD50
     GimmickCommon* mGimmick2058;        // +0x1614, gimmick 2058 (0x802FD2C0)
     atn::Vector3 mHitPosition;          // +0x1618, 0x80303CC0
-    int mRollGoal;                      // +0x1624, 0x802FC948: 0: base point, 1: center, 2: target
+    int mRollGoal;                      // +0x1624, 0x802FC948: ROLL_GOAL_
     int mBaseIndex;                     // +0x1628, 0x802FC94C
     unsigned char mUnk162C[0xC];        // +0x162C, never used
     atn::Vector2 mWallEnds[2][2];       // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)

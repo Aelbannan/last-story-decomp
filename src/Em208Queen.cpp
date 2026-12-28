@@ -798,16 +798,16 @@ void Em208Queen::UpdateTackle() {
                 }
             }
             switch (mAfterTackleAction) {
-            case 6:
+            case ACTION_MODE_WAIT:
                 SetAction(ACTION_MODE_WAIT);
                 return;
-            case 7:
+            case ACTION_MODE_JUMP:
                 StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 return;
-            case 9:
+            case ACTION_MODE_CATCH:
                 StartCatch();
                 return;
-            case 8:
+            case ACTION_MODE_ROAR:
                 StartRoar();
                 return;
             }

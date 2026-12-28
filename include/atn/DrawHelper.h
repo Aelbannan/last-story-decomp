@@ -26,7 +26,7 @@ public:
     enum { SHADOW_NONE = 0, SHADOW_DROP = 1, SHADOW_OUTLINE4 = 2, SHADOW_OUTLINE8 = 3 };
     // Blend modes of the commands. Names descriptive, after the modes of Material with the same factors.
     enum { BLEND_ALPHA = 0, BLEND_ADD = 1, BLEND_SCREEN = 2, BLEND_SUBTRACT = 3, BLEND_SUBTRACT2 = 4 };
-    DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
+    DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // RenderManager::LAYER_2D_OBJECT; inlined in 0x8005DD60
     virtual ~DrawHelper();                                // 0x8005DE30
 
     static void CreateInstance();  // 0x8005DD60, name descriptive: creates the instance
@@ -274,7 +274,7 @@ public:
         bool mZWrite;               // +0x2C
         bool mAdd;                  // +0x2D: adds to the picture
         Matrix3x4 mMatrix;          // +0x30: the one of DrawHelper
-        int mShadowKind;            // +0x60: 1: shadow, 2: outline of 4, 3: outline of 8
+        int mShadowKind;            // +0x60: SHADOW_
         Vector2 mShadowOffset;      // +0x64
         unsigned int mShadowColor;  // +0x6C: a second color
     };

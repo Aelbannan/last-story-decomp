@@ -18,6 +18,9 @@
 // IsLoading, ResetEditParam and CreateMatrixMap are in LastWorld_tools.rso; member names are descriptive.
 class Protector {
 public:
+    // Values of GetKind. Names from equip_param.csv: the numbers 80 to 89 are the dragon armor, 460 to 469 the dress of
+    // Kanan.
+    enum { KIND_DRAGON = 8, KIND_KANAN_DRESS = 46 };
     enum State {
         STATE_FILE = 0,      // the .chr file loads
         STATE_DATABASE = 1,  // the file with the parts and colours loads

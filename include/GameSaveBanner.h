@@ -16,6 +16,8 @@ class GameSaveBackground;
 // The names of the members are descriptive, unless a comment says something else.
 class GameSaveBanner : public atn::Task {
 public:
+    // Values of mState. Names descriptive, from what Query waits for.
+    enum { STATE_LIST_FILE = 0, STATE_LAST_BANNER = 1, STATE_BANNER_FILES = 2, STATE_READY = 3 };
     GameSaveBanner(atn::Task* parent, GameSaveBackground* background);
     virtual ~GameSaveBanner();   // slot 0, 0x803B9140
     virtual bool Query();        // slot 1, 0x803B91DC

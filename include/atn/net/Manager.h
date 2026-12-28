@@ -37,6 +37,12 @@ struct SessionArgument {};
 // Thread that runs the blocking calls of the session. sizeof 0x340. The name is descriptive.
 class SessionThread {
 public:
+    // Values of mCommand. Names descriptive, from the functions that Manager::ThreadMain calls.
+    enum {
+        COMMAND_NONE = 0, COMMAND_START_SDK = 1, COMMAND_START_LOGIN = 2, COMMAND_FINISH_LOGIN = 3,
+        COMMAND_CONNECT_ANYBODY = 5, COMMAND_GAME_SERVER = 6, COMMAND_DISCONNECT = 7, COMMAND_PROCESS_MATCH = 8,
+        COMMAND_IDLE = 11, COMMAND_END = 12
+    };
     enum { STACK_SIZE = 0xFFFF };
 
     SessionThread() : mIdle(1), mCancel(0) { memset(&mThread, 0, sizeof(mThread)); }
@@ -61,7 +67,7 @@ public:
     OSThread mThread;       // +0x008
     SessionArgument* mArg;  // +0x320
     int mIdle;              // +0x324: 0 while a command waits or runs
-    int mCommand;           // +0x328: 0 to 12, see 0x8050CFCC
+    int mCommand;           // +0x328: COMMAND_, see 0x8050CFCC
     int mResult;            // +0x32C
     int mCancel;            // +0x330
     OSThreadQueue mQueue;   // +0x334
@@ -292,16 +298,22 @@ public:
 
     // Condition for the search of a session, sizeof 0x24. The name is descriptive.
     struct SessionKey {
+        // Values of mType. Names descriptive.
+        enum {
+            TYPE_NONE = 0,    // the end of the list
+            TYPE_STRING = 1,
+            TYPE_NUMBER = 2
+        };
         // Bit of mFlags. The name is descriptive.
         enum {
             FLAG_NO_SEARCH = 1  // not part of the search
         };
-        SessionKey() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
+        SessionKey() : mType(TYPE_NONE), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
         SessionKey(const char* key, int number, int flags)  // inlined in 0x804DB478
-            : mKey(key), mType(2), mNumber(number), mFlags(flags) {}
+            : mKey(key), mType(TYPE_NUMBER), mNumber(number), mFlags(flags) {}
 
         std::basic_string<char> mKey;     // +0x00
-        unsigned int mType;               // +0x0C: 1 text, 2 number, 0 for the end of the list
+        unsigned int mType;               // +0x0C: TYPE_
         std::basic_string<char> mString;  // +0x10
         int mNumber;                      // +0x1C
         unsigned int mFlags;              // +0x20: bit 0, not part of the search
@@ -491,7 +503,7 @@ public:
     // Conditions of the search for other players, inlined in 0x804DB478.
     void ClearKeys() {
         for (int i = 0; i < 8; i++) {
-            mSearchKeys[i].mType = 0;
+            mSearchKeys[i].mType = SessionKey::TYPE_NONE;
         }
     }
     void SetKey(int index, const char* name, int value, int flags) {
@@ -655,6 +667,13 @@ protected:
 // Rankings of the server, sizeof 0x754. The name is descriptive.
 class Ranking : public SingletonNoStatic<Ranking> {
 public:
+    // Values of mKind and indexes of mTimes. Names after the DWC_RNK_GET_MODE_ of each request.
+    enum { KIND_NEAR = 0, KIND_TOPLIST = 1, KIND_FRIENDS = 2, KIND_SEND = 3 };
+    // Values of mState. Names descriptive.
+    enum {
+        STATE_NONE = 0, STATE_READY = 1, STATE_ERROR = 2, STATE_CHECK_NAME = 3, STATE_SEND = 4, STATE_SENT = 5,
+        STATE_RECEIVE = 6, STATE_RECEIVED = 8
+    };
     static Ranking* instance_;                           // 0x8087F5A4
     // A copy of DWCRnkData.
     struct Entry {
@@ -686,21 +705,21 @@ public:
     typedef void (*Callback)(int error, Entry* entries);
 
     // Inlined in the constructor of MP::Manager2.
-    Ranking() : mState(0), mCallback(0) {
-        mTimes[0] = -1;
-        mTimes[1] = -1;
-        mTimes[2] = -1;
-        mTimes[3] = -1;
+    Ranking() : mState(STATE_NONE), mCallback(0) {
+        mTimes[KIND_NEAR] = -1;
+        mTimes[KIND_TOPLIST] = -1;
+        mTimes[KIND_FRIENDS] = -1;
+        mTimes[KIND_SEND] = -1;
     }
 
     ~Ranking() {}
 
     int GetState() const { return mState; }  // 0x804D5FA4
     void SetState(int state) {               // 0x804D65E0
-        if (state == 2) {
+        if (state == STATE_ERROR) {
             Cancel();
         }
-        if (state == 2 && mKind != -1) {
+        if (state == STATE_ERROR && mKind != -1) {
             mTimes[mKind] = -1;
         }
         mState = state;
@@ -727,7 +746,7 @@ public:
 
     void Abort();
 
-    int mState;                         // +0x000: 0 to 8
+    int mState;                         // +0x000: STATE_
     int mTimes[4];                      // +0x004: frame of the last call of each kind, -1 after an error
     static_vector<Entry, 65> mEntries;  // +0x014
     Callback mCallback;                 // +0x734
@@ -737,7 +756,7 @@ public:
     int mScore;                         // +0x744
     const wchar_t* mName;               // +0x748
     int mNameSize;                      // +0x74C
-    int mKind;                          // +0x750: 0 to 3, -1 for none
+    int mKind;                          // +0x750: KIND_, -1 for none
 };
 
 }  // namespace net

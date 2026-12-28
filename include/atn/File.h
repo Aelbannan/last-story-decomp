@@ -51,7 +51,9 @@ public:
         LIST_FULL_PATH = 0x10000  // the names begin with the path
     };
     struct WorkStr {
-        int mType;          // +0x00: 1 directory, 2 file
+        // Values of mType. Names descriptive.
+        enum { TYPE_DIRECTORY = 1, TYPE_FILE = 2 };
+        int mType;          // +0x00: TYPE_
         std::string mName;  // +0x04
     };
 

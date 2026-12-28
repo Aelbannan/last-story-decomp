@@ -30,6 +30,8 @@ class D2A_TaskInstance;
 // The names of the members are descriptive, unless a comment says something else.
 class TacView : public atn::Task {
 public:
+    // Values of mMode. Names descriptive.
+    enum { MODE_COMMAND = 0, MODE_TARGET = 1, MODE_AREA = 4, MODE_CONFIRM = 5, MODE_NONE = 6 };
     // Selected target, sizeof 0xC. The type name is descriptive.
     struct Target {
         // Values of mType. Names descriptive, from the members that belong to them.
@@ -65,7 +67,7 @@ public:
             return false;
         }
 
-        int mType;                  // +0x00, 0 = character, 1 = area of a skill, 2 = none
+        int mType;                  // +0x00, TYPE_
         BattleCharaTask* mChara;    // +0x04
         SkillEffect* mSkillEffect;  // +0x08
     };
@@ -161,7 +163,7 @@ public:
             mTarget.Clear();
         }
 
-        int mKind;               // +0x00, 1 = an area is selected, 2 = an enemy (0x805A9EA0)
+        int mKind;               // +0x00, KIND_ (0x805A9EA0)
         atn::Vector3 mPosition;  // +0x04, position (0x805A9C1C)
         float mRadius;           // +0x10, radius
         bool mIsFixed;           // +0x14, 0x805A7290: the place cannot be chosen
@@ -252,11 +254,11 @@ private:
     }
     void NextCommand() {
         mCharaIndex++;
-        SetMode(0);
+        SetMode(MODE_COMMAND);
         if (mCharaIndex < (int)mTargets.size()) {
             SelectTarget(mCharaIndex);
         } else {
-            SetMode(5);
+            SetMode(MODE_CONFIRM);
         }
         mLayout.SetSelected(0);
     }
@@ -277,8 +279,7 @@ public:
     atn::static_vector<Command, 16> mCommands;              // +0xEC
     int mIsOpen;                                            // +0xA70, is the view open
     int mIsReleaseWaited;                                   // +0xA74, wait until the directions are released
-    int mMode;                                              // +0xA78, 0 command, 1 target, 4 area,
-                                                            // 5 confirmation, 6 none
+    int mMode;                                              // +0xA78, MODE_
     int mCloseFrame;                                        // +0xA7C, frames until the view is closed
     int mSelectWaitFrame;                                   // +0xA80, frames until the next target can be selected
     int mStepWaitFrame;                                     // +0xA84, frames until the next step

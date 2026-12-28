@@ -575,22 +575,22 @@ void Em308ParmCrab::UpdateNeedle() {
 void Em308ParmCrab::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
-        case 6:
+        case ACTION_MODE_WAIT:
             StartWait();
             break;
-        case 7:
+        case ACTION_MODE_TACKLE:
             StartTackle(mTurnTarget);
             break;
-        case 8:
+        case ACTION_MODE_NEEDLE:
             StartNeedle(mTurnTarget);
             break;
-        case 10:
+        case ACTION_MODE_APPROACH:
             StartApproach(mTurnTarget);
             break;
-        case 11:
+        case ACTION_MODE_KEEP_DISTANCE:
             StartKeepDistance(mTarget);
             break;
-        case 12:
+        case ACTION_MODE_ESCAPE:
             StartEscape(mTarget);
             break;
         }

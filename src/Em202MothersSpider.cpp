@@ -272,7 +272,7 @@ void Em202MothersSpider::Execute() {
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int unused) {
     if (IsAttackMagic(info.mSkill) && info.mAttacker->IsFriend() && !IsCaught(info.mAttacker) &&
-        info.mSkill->mAttributes[4] > 0.0f) {
+        info.mSkill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.0f) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
@@ -350,7 +350,8 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
 
 int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                           const atn::Vector3& direction) const {
-    if (IsAttackMagic(skill) && attacker->IsFriend() && !IsCaught(attacker) && skill->mAttributes[4] > 0.0f) {
+    if (IsAttackMagic(skill) && attacker->IsFriend() && !IsCaught(attacker) &&
+        skill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.0f) {
         return 3;
     }
     return 0;

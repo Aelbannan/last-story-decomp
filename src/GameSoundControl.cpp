@@ -96,7 +96,7 @@ void GameSoundControl::Execute() {
                 }
             }
         }
-        if (!game->IsQueriedTask() || game->GetNextSceneInfo().mStep != 0) {
+        if (!game->IsQueriedTask() || game->GetNextSceneInfo().mStep != GameTask::NextSceneInfo::STEP_NONE) {
             mute = 1;
         }
         if (Config::instance_->GetKeyInput().IsPadDisable() != 0) {
@@ -114,11 +114,11 @@ void GameSoundControl::Execute() {
         if (mute != 0) {
             for (int i = 0; i < 9; i++) {
                 switch (i) {
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                case 7:
+                case atn::SoundManager::CATEGORY_BGM:
+                case atn::SoundManager::CATEGORY_ENV:
+                case atn::SoundManager::CATEGORY_EVENT_MULTI:
+                case atn::SoundManager::CATEGORY_SYSTEM:
+                case atn::SoundManager::CATEGORY_GIMMICK:
                     continue;
                 }
                 atn::SoundManager::instance_->SetCategoryVolume(i, 0.0f, 5);
@@ -126,11 +126,11 @@ void GameSoundControl::Execute() {
         } else {
             for (int i = 0; i < 9; i++) {
                 switch (i) {
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                case 7:
+                case atn::SoundManager::CATEGORY_BGM:
+                case atn::SoundManager::CATEGORY_ENV:
+                case atn::SoundManager::CATEGORY_EVENT_MULTI:
+                case atn::SoundManager::CATEGORY_SYSTEM:
+                case atn::SoundManager::CATEGORY_GIMMICK:
                     continue;
                 }
                 atn::SoundManager::instance_->SetCategoryVolume(i, 1.0f, 5);

@@ -53,6 +53,8 @@ public:
 // Member names without a source in their comment are descriptive.
 class BattleTask : public atn::Task {
 public:
+    // Values of mAimEffState. Names descriptive.
+    enum { AIM_EFF_NONE = 0, AIM_EFF_SHOWN = 1, AIM_EFF_ENDS = 2 };
     enum { CHARA_MAX = 72, BULLET_MAX = 256, HOMING_BULLET_MAX = 32 };
 
     // Kinds of AddLogEvent, the rows of LOG_LINES in BattleTask.cpp in their order. The names are those of the texts of
@@ -695,7 +697,7 @@ public:
     atn::D2A_Task* mHpUpTask;                            // +0x3E2F4
     int mHpUpAmount;                                     // +0x3E2F8
     float mAimEffAlpha;                                  // +0x3E2FC, 0.1
-    int mAimEffState;                                    // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
+    int mAimEffState;                                    // +0x3E300, AIM_EFF_, effect of 0x8010743C
     atn::Color mAimEffColor;                             // +0x3E304, 1, 1, 1, 0
     atn::static_vector<SurroundInfo, 4> mSurroundMarks;  // +0x3E314
     atn::EfpFile mSurroundEfp[2][3];                     // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c

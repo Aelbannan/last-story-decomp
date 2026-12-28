@@ -105,7 +105,7 @@ inline void Em302KrakenMp::UpdatePosition() {
     }
     mPosition += mPositionOffset;
     mPosition.y += mPosYOffset;
-    if (mBattleState == 3 && mActionMode != ACTION_MODE_DISAPPEAR) {
+    if (mBattleState == BATTLE_STATE_HIDDEN && mActionMode != ACTION_MODE_DISAPPEAR) {
         mPosition.y -= 1000.0f;
     }
 }
@@ -177,7 +177,7 @@ inline void Em302KrakenMp::RepairPillars(int no) {
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mQueryStep(0),
-      mBattleState(2),
+      mBattleState(BATTLE_STATE_DISAPPEAR),
       mPrevBattleState(2),
       mBattleStateTimer(0),
       mActionTimer(0),
@@ -195,7 +195,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mNextReinforceType(1),
       mGimmickOffToggle(0),
       mPrevGimmickOffToggle(0),
-      mPillarCommand(0),
+      mPillarCommand(PILLAR_NONE),
       mPrevPillarCommand(0),
       mLaserSkillId(db::SKILL_ID_KRAKEN_FOOT_SWING),
       mPositionOffset(0.0f, 0.0f, 0.0f),
@@ -391,9 +391,9 @@ void Em302KrakenMp::Execute() {
         mPrevGimmickOffToggle = mGimmickOffToggle;
     }
     if (mPillarCommand != mPrevPillarCommand) {
-        if (mPillarCommand == 1) {
+        if (mPillarCommand == PILLAR_BREAK) {
             BreakPillar(mAppearPointIndex);
-        } else if (mPillarCommand == 2) {
+        } else if (mPillarCommand == PILLAR_REPAIR) {
             RepairPillars(mAppearPointIndex);
         }
         mPrevPillarCommand = mPillarCommand;
@@ -402,7 +402,7 @@ void Em302KrakenMp::Execute() {
         if (mAIData.mTarget == 0) {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
-        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && mBattleState != 3 && !CanFight()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && mBattleState != BATTLE_STATE_HIDDEN && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
         if (mLeaderCommandUsed == 0 && mReinforceCount > 3) {
@@ -416,8 +416,8 @@ void Em302KrakenMp::Execute() {
     } else if (mActionMode == ACTION_MODE_DEAD) {
         ControlDead();
     }
-    mAIData.mBattleMode = mBattleState != 3;
-    if (mBattleState == 3) {
+    mAIData.mBattleMode = mBattleState != BATTLE_STATE_HIDDEN;
+    if (mBattleState == BATTLE_STATE_HIDDEN) {
         mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     } else {
         mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
@@ -471,7 +471,7 @@ void Em302KrakenMp::SetActionMode(int mode) {
 void Em302KrakenMp::UpdateActionMode() {
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!IsDead() && mBattleState != 1) {
+        if (!IsDead() && mBattleState != BATTLE_STATE_FIGHT) {
             UpdatePhase();
         }
         if (mActionMode == ACTION_MODE_DISAPPEAR) {
@@ -532,7 +532,7 @@ void Em302KrakenMp::UpdateActionMode() {
 void Em302KrakenMp::UpdateAction() {}
 
 void Em302KrakenMp::Damaged(AttackInfo& info, int unused) {
-    if (mBattleState == 3) {
+    if (mBattleState == BATTLE_STATE_HIDDEN) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
@@ -584,7 +584,7 @@ void Em302KrakenMp::UpdateCollision() {
 }
 
 bool Em302KrakenMp::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mBattleState != 1) {
+    if (mBattleState != BATTLE_STATE_FIGHT) {
         return false;
     }
     target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.GetShape().mRadius * 0.6f;
@@ -601,7 +601,7 @@ boost::function<void()> Em302KrakenMp::GetSpecialWallSlashFunc(CharaTask* chara)
 // Chooses the next attack; 0 when the state ends.
 int Em302KrakenMp::UpdateFight() {
     if (mBattleStateTimer > 300) {
-        SetState(3);
+        SetState(BATTLE_STATE_HIDDEN);
         return 0;
     }
     if (mSinceAttackTimer > 0) {
@@ -614,7 +614,7 @@ int Em302KrakenMp::UpdateFight() {
 
 void Em302KrakenMp::UpdatePhase() {
     switch (mBattleState) {
-    case 0:
+    case BATTLE_STATE_APPEAR:
         if (mBattleStateTimer == 0) {
             if (!mAppearPoint.empty()) {
                 mAppearPointIndex++;
@@ -627,14 +627,14 @@ void Em302KrakenMp::UpdatePhase() {
             StartAppearAction(0);
         }
         if (mBattleStateTimer == 1) {
-            SetState(4);
+            SetState(BATTLE_STATE_LASER);
             mSinceAttackTimer = 0;
             return;
         }
         break;
-    case 1:
+    case BATTLE_STATE_FIGHT:
         if (mEndBattleState != 0 || mAttackCount >= 5) {
-            SetState(3);
+            SetState(BATTLE_STATE_HIDDEN);
             SelectReinforce();
             return;
         }
@@ -642,27 +642,27 @@ void Em302KrakenMp::UpdatePhase() {
             return;
         }
         break;
-    case 2:
+    case BATTLE_STATE_DISAPPEAR:
         if (mBattleStateTimer == 0) {
             StartDisappear();
         }
         if (mBattleStateTimer == 1) {
             SelectReinforce();
-            SetState(3);
+            SetState(BATTLE_STATE_HIDDEN);
             return;
         }
         break;
-    case 3:
+    case BATTLE_STATE_HIDDEN:
         if (GetFootCount() <= 0) {
             mCurrentAppearPoint = 0;
-            SetState(0);
+            SetState(BATTLE_STATE_APPEAR);
             return;
         }
         if (!UpdateHiddenWait()) {
             return;
         }
         break;
-    case 4:
+    case BATTLE_STATE_LASER:
         if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
             StartAppearAction(1);
         }
@@ -675,7 +675,7 @@ void Em302KrakenMp::UpdatePhase() {
                 mReinforceType = mNextReinforceType;
                 mNextReinforceType = 3;
             }
-            SetState(1);
+            SetState(BATTLE_STATE_FIGHT);
             mSinceAttackTimer = 0;
             mAttackCount = 0;
             mEndBattleState = 0;
@@ -702,7 +702,7 @@ int Em302KrakenMp::UpdateHiddenWait() {
     }
     if (mBattleStateTimer > 900) {
         mCurrentAppearPoint = 0;
-        SetState(0);
+        SetState(BATTLE_STATE_APPEAR);
         return 0;
     }
     return 1;
@@ -765,7 +765,7 @@ void Em302KrakenMp::UpdateLaser() {
         BattleTask::instance_->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         position.Set(1400.0f, 20.0f, -1810.0f);
         BattleTask::instance_->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-        mPillarCommand = 2;
+        mPillarCommand = PILLAR_REPAIR;
     }
 }
 
@@ -877,7 +877,7 @@ void Em302KrakenMp::StartLaser() {
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBs029aEfp, &mModel, 1.0f);
-    mPillarCommand = 1;
+    mPillarCommand = PILLAR_BREAK;
 }
 
 void Em302KrakenMp::StartDeath() {

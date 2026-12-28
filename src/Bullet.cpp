@@ -96,12 +96,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
     mDistance = 0.0f;
     mHitChara = 0;
     UpdateMatrix();
-    atn::EffectManager::GetInstance()->SetKind(3);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::GetInstance()->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetKind(0);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
     if (hitId < 0) {
         mHitId = BattleTask::instance_->GetHitId();
     } else {
@@ -126,12 +126,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
 }
 
 void Bullet::PlayBulletEffect(const BulletParam& param) {
-    atn::EffectManager::GetInstance()->SetKind(3);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetKind(0);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
 }
 
 void Bullet::End(int record, int unused) {
@@ -147,13 +147,13 @@ void Bullet::End(int record, int unused) {
 }
 
 void Bullet::StopBulletEffect() {
-    atn::EffectManager::GetInstance()->SetKind(3);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
     int clear = (mFlags & FLAG_CLEAR_EFFECT) != 0;
     atn::EffectManager::GetInstance()->GroupClear(this, 0, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 10, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 1, 1);
     atn::EffectManager::GetInstance()->GroupClear(this, 11, 1);
-    atn::EffectManager::GetInstance()->SetKind(0);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
 }
 
 void Bullet::UpdateMatrix() {
@@ -228,7 +228,7 @@ void Bullet::Execute() {
             atn::ColliResult entry;
             entry.mPosition = entry.mContact = mPosition;
             entry.mContactNormal = entry.mNormal = -mVelocity.GetNormalize();
-            entry.mHitType = 1;
+            entry.mHitType = atn::ColliResult::HIT_TYPE_FACE;
             HitEntry(entry);
         }
         End(1, 0);
@@ -237,7 +237,8 @@ void Bullet::Execute() {
     mLastPosition = mPosition;
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
-    if ((mParam.mSkill->mLaunchKind == 1 || mParam.mSkill->mLaunchKind == 5) &&
+    if ((mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW ||
+         mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE) &&
         ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP ||
          (mFlags & FLAG_SPHERE) != FLAG_SPHERE)) {
         mVelocity.y += step * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate));
@@ -252,7 +253,7 @@ void Bullet::Execute() {
     UpdateMatrix();
     if ((mFlags & FLAG_BOUNCED) != FLAG_BOUNCED) {
         if (mOwnerKind == 0) {
-            if (mParam.mSkill->mLaunchKind == 6) {
+            if (mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE) {
                 CheckMapHit();
             } else {
                 CheckHits();
@@ -275,7 +276,8 @@ void Bullet::Move(const atn::Matrix3x4* matrix) {
     mLastPosition = mPosition;
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
-    if (mParam.mSkill->mLaunchKind == 1 || mParam.mSkill->mLaunchKind == 5) {
+    if (mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW ||
+        mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE) {
         mVelocity.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     }
     UpdateMatrix();
@@ -461,12 +463,12 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 mSpeed = 1.0f;
                 mDistance = mParam.mSkill->mEffect.mDistance - 15.0f * (30.0f * mSpeed);
                 UpdateMatrix();
-                atn::EffectManager::GetInstance()->SetKind(3);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 0, 1);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 10, 1);
                 atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
                 atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
-                atn::EffectManager::GetInstance()->SetKind(0);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
             } else {
                 atn::Vector3 normal = entry.mNormal.Dot(mVelocity) * entry.mNormal;
                 atn::Vector3 tangent = mVelocity - normal;
@@ -491,10 +493,10 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         mSpeed = mVelocity.GetLength();
         mDistance = mParam.mSkill->mEffect.mDistance - 30.0f * mSpeed;
         type = -1;
-        atn::EffectManager::GetInstance()->SetKind(3);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
         atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
         atn::EffectManager::instance_->GroupClrFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
-        atn::EffectManager::GetInstance()->SetKind(0);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
     }
     if (mParam.mExplodeEfp != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
         if (mParam.mSkill->mEffect.mEffectDelay == 0) {
@@ -557,7 +559,8 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         }
         GameTask::instance_->SetActionCameraHit(mOwner, entry.mContact, hit);
     }
-    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mLaunchKind != 9) {
+    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP &&
+        mParam.mSkill->mLaunchKind != db::SkillBase::LAUNCH_PIERCE) {
         if ((mFlags & FLAG_STAY) == FLAG_STAY) {
             if ((mFlags & FLAG_STICK) == FLAG_STICK) {
                 mEndTime = (float)mParam.mSkill->mEffect.mEffectDelay;
@@ -568,7 +571,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             End(1, 0);
         }
     }
-    if (mParam.mSkill->mLaunchKind != 9) {
+    if (mParam.mSkill->mLaunchKind != db::SkillBase::LAUNCH_PIERCE) {
         mPosition = entry.mPosition;
     }
     if ((mFlags & FLAG_STICK) == FLAG_STICK) {

@@ -53,13 +53,13 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     mIsAreaEffectShown = 0;
     mIsSkillChanged = 0;
 
-    if (mSkill->mLaunchKind == 0) {
+    if (mSkill->mLaunchKind == db::SkillBase::LAUNCH_TARGET) {
         mPosition = mTarget->GetPosition();
         mRotation = mTarget->GetRotation();
-    } else if (mSkill->mLaunchKind == 4) {
+    } else if (mSkill->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
         mPosition = mOwner->GetPosition();
         mRotation = mOwner->GetRotation();
-    } else if (mSkill->mLaunchKind == 3) {  // the same as the last branch
+    } else if (mSkill->mLaunchKind == db::SkillBase::LAUNCH_PLACE) {  // the same as the last branch
         mPosition = position;
         mRotation = rotation;
     } else {
@@ -153,12 +153,12 @@ void SkillEffect::Update(int isPaused) {
         const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mEffectId);
         float scale = GetEfpScale(1);
         switch (mSkill->mLaunchKind) {
-            case 0:
-            case 1:
-            case 2:
-            case 6:
-            case 8:
-            case 9:
+            case db::SkillBase::LAUNCH_TARGET:
+            case db::SkillBase::LAUNCH_THROW:
+            case db::SkillBase::LAUNCH_STRAIGHT:
+            case db::SkillBase::LAUNCH_DIFFUSE:
+            case db::SkillBase::LAUNCH_HOMING:
+            case db::SkillBase::LAUNCH_PIERCE:
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->GetPosition(), 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
@@ -167,7 +167,7 @@ void SkillEffect::Update(int isPaused) {
                                                            atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
-            case 4:  // the same as above, although Start and state 1 take the owner
+            case db::SkillBase::LAUNCH_OWNER:  // the same as above, although Start and state 1 take the owner
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->GetPosition(), 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
@@ -176,9 +176,10 @@ void SkillEffect::Update(int isPaused) {
                                                            atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
-            case 3:
-            case 5: {
-                bool fail = !FitToGround(mPosition, mRotation, mSkill->mLaunchKind == 5);
+            case db::SkillBase::LAUNCH_PLACE:
+            case db::SkillBase::LAUNCH_THROW_PLACE: {
+                bool fail = !FitToGround(mPosition, mRotation,
+                                         mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE);
                 if (fail) {
                     Finish();
                     return;
@@ -191,7 +192,7 @@ void SkillEffect::Update(int isPaused) {
                 }
                 break;
             }
-            case 7:
+            case db::SkillBase::LAUNCH_DIFFUSE_CIRCLES:
                 break;
         }
         const char* se1 = GetApplySe(mSkill->mEffectId);
@@ -226,7 +227,8 @@ void SkillEffect::Update(int isPaused) {
                     mState = STATE_END;
                 }
             }
-            if (mSkill->mLaunchKind == 5 || mSkill->mLaunchKind == 3) {
+            if (mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE ||
+                mSkill->mLaunchKind == db::SkillBase::LAUNCH_PLACE) {
                 if (gColliList->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                          mPosition + atn::Vector3(0.0f, -12.0f,
                                                                                   0.0f), atn::ColliList::QUERY_NO_CHARA,
@@ -234,12 +236,12 @@ void SkillEffect::Update(int isPaused) {
                     mState = STATE_END;
                 }
             }
-            if (mTarget != 0 && mSkill->mLaunchKind == 0) {
+            if (mTarget != 0 && mSkill->mLaunchKind == db::SkillBase::LAUNCH_TARGET) {
                 mPosition = mTarget->GetPosition();
                 mRotation = mTarget->GetRotation();
                 mSound.SetPosition(mPosition);
             }
-            if (mOwner != 0 && mSkill->mLaunchKind == 4) {
+            if (mOwner != 0 && mSkill->mLaunchKind == db::SkillBase::LAUNCH_OWNER) {
                 mPosition = mOwner->GetPosition();
                 mRotation = mOwner->GetRotation();
                 mSound.SetPosition(mPosition);
@@ -266,7 +268,7 @@ bool SkillEffect::IsTarget(const CharaTask* chara) const {
     if (IsSkillChanged()) {
         skill = &mChangedSkill;
     }
-    if (skill->mEffect.mTargetType == 0) {
+    if (skill->mEffect.mTargetType == db::SkillBase::Effect::TARGET_OWNER) {
         if (chara != mOwner) {
             return false;
         }
@@ -303,7 +305,8 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
             return false;
         }
     }
-    if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4 || skill->mLaunchKind == 5 || skill->mLaunchKind == 0) {
+    if (skill->mLaunchKind == db::SkillBase::LAUNCH_PLACE || skill->mLaunchKind == db::SkillBase::LAUNCH_OWNER ||
+        skill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE || skill->mLaunchKind == db::SkillBase::LAUNCH_TARGET) {
         atn::Vector3 diff = chara->GetPosition() - mPosition;
         float radius = GetRadius();
         if (diff.GetSquareLength() <= radius * radius) {
@@ -341,7 +344,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
         return;
     }
     atn::EffectManager::instance_->SetDisableCallback(1);
-    atn::EffectManager::instance_->SetKind(5);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_SKILL);
     if (atn::EffectManager::instance_->GroupCheck(&mMatrix, 1) == 0) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
         atn::Sphere sphere;
@@ -352,7 +355,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
         atn::EffectManager::instance_->PlayEx(eff, -1, 5, &mMatrix, &offset, 0, (1.0f + mRadius) / 15.0f * mScale,
                                               &color, 0, -1, 1);
     }
-    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
     atn::EffectManager::instance_->SetDisableCallback(0);
     mIsAreaEffectShown = 1;
 }

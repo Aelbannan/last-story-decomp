@@ -17,12 +17,14 @@ class FlyObjManager : public GimmickCommon {
 public:
     // sizeof 0x450. Constructor 0x80427730, destructor 0x80427804.
     struct Unit {
+        // Values of mState. Names descriptive.
+        enum { STATE_SIT = 1, STATE_FLY = 2, STATE_FALL = 3 };
         Unit();
         ~Unit();
 
         // Inline/helper methods; names are descriptive.
         void Reset(const atn::Vector3& pos, const atn::Vector3& vel) {
-            mState = 1;
+            mState = STATE_SIT;
             mPosition = pos;
             mVelocity = vel;
             mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -41,7 +43,7 @@ public:
         atn::Vector3 mPosition;   // +0x424
         atn::Vector3 mRotation;   // +0x430
         atn::Vector3 mVelocity;   // +0x43C
-        int mState;               // +0x448, 1
+        int mState;               // +0x448, STATE_
         int mFallTimer;           // +0x44C
     };
 

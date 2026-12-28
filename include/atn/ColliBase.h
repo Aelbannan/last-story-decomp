@@ -77,6 +77,13 @@ struct Line {
 // constructor is inlined in 0x80184188 and 0x80184548.
 // Member names without a source in their comment are descriptive.
 struct ColliResult {
+    // Values of mHitType. Names descriptive.
+    enum {
+        HIT_TYPE_NONE = 0,   // or a round shape
+        HIT_TYPE_FACE = 1,
+        HIT_TYPE_EDGE = 2,
+        HIT_TYPE_CORNER = 3
+    };
     // Bits of mFlags. Names descriptive, from ColliList::FindSegmentHit, the attributes of the surface and their uses.
     enum {
         HIT_GROUND = 0x1,

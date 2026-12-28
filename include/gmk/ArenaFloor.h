@@ -3,6 +3,7 @@
 #define GMK_ARENAFLOOR_H
 
 #include "GimmickCommon.h"
+#include "MapPartsBase.h"
 #include "atn/SimpleArray.h"
 #include "atn/Vector3.h"
 
@@ -33,7 +34,7 @@ public:
     };
     // sizeof 0x14. Constructor 0x8041E23C.
     struct Piece {
-        Piece() : mType(0), mPosition(0.0f, 0.0f, 0.0f) {}
+        Piece() : mType(MapPartsBase::TYPE_MODEL), mPosition(0.0f, 0.0f, 0.0f) {}
         atn::Model* GetModel() const { return mModel; }  // inlined in 0x8041E480, name is descriptive
 
         int mType;  // +0x00, MapPartsBase::mType (0, 4, or 5)

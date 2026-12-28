@@ -39,7 +39,7 @@ struct ArmsParam : public BattleParam {
 
     int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
-    int mCategory;            // +0x78, first two letters of column 1: 0, 1 or 2; 3 if there is none
+    int mCategory;            // +0x78, CATEGORY_, first two letters of column 1; 3 if there is none
     int mSubType;             // +0x7C, column 「サブタイプ」, 1: some other motions; the constructor leaves it out
     int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x84, first column of the text file
@@ -70,7 +70,7 @@ namespace db {
 struct WeaponEffect {
     WeaponEffect() : mCategory(-1), mNumber(0), mCondition(0) {}  // 0x80207250
 
-    int mCategory;   // +0x00, 0 "ws", 1 "wg", 2 all others
+    int mCategory;   // +0x00, CATEGORY_ of ArmsParam
     int mNumber;     // +0x04, number of the weapon below 1000
     int mCondition;  // +0x08, condition for the effect as in db::wp::SP::mCondition, column 3
     int mArgument;   // +0x0C, argument of the condition; the loader does not set it
@@ -83,10 +83,31 @@ struct WeaponEffect {
 // descriptive.
 struct EquipParam : public BattleParam {
     // Values of mCategory, names descriptive: "qu" for the upper and "ql" for the lower half of the body. "qg" is worn
-    // together with "qu" and "qw" together with "ql" (ShopUpGrade). "qs" is 4.
-    enum { CATEGORY_UPPER = 0, CATEGORY_LOWER = 1, CATEGORY_UPPER_2 = 2, CATEGORY_LOWER_2 = 3 };
-    // Values of mType with a use: the dresses, which cover both halves. Names descriptive, from CanEquipArmor.
-    enum { TYPE_DRESS_MEN = 8, TYPE_DRESS_WOMEN = 9, TYPE_DRESS_WOMEN_2 = 10 };
+    // together with "qu" and "qw" together with "ql" (ShopUpGrade). "qs" are the shields of enemies, called
+    // 「グルグ用盾」 and so on in the column 「表示名」 of equip_param.csv.
+    enum {
+        CATEGORY_UPPER = 0,
+        CATEGORY_LOWER = 1,
+        CATEGORY_UPPER_2 = 2,
+        CATEGORY_LOWER_2 = 3,
+        CATEGORY_SHIELD = 4
+    };
+    // Values of mType, from the letter in the name of the model. 0 to 7 have their names from the column 「表示名」 of
+    // equip_param.csv, 「レザーARMOR」 for the models with "a" and so on. The others are the dresses, which cover both
+    // halves; their names are descriptive, from CanEquipArmor.
+    enum {
+        TYPE_LEATHER = 0,         // "a"
+        TYPE_DRAGON = 1,          // "b"
+        TYPE_BRAVE = 2,           // "d"
+        TYPE_STEALTH = 3,         // "f"
+        TYPE_HUNTER = 4,          // "g"
+        TYPE_FEATHER = 5,         // "j"
+        TYPE_CLOTH = 6,           // "l"
+        TYPE_HEAVY = 7,           // "m"
+        TYPE_DRESS_MEN = 8,       // "w", 「騎士の鎧」
+        TYPE_DRESS_WOMEN = 9,     // "x", 「カナンのワンピ」
+        TYPE_DRESS_WOMEN_2 = 10   // "y", 「カナンのドレス」
+    };
 
     EquipParam() : mCategory(5), mNumber(0), mListPrice(0), mUpgradeLevel(0) {  // 0x8020E990
         memset(mSkillIds, 0, sizeof(mSkillIds));
@@ -96,13 +117,13 @@ struct EquipParam : public BattleParam {
 
     int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
-    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs", -1 if
-                              // there is none; 5 in a free entry
+    int mCategory;            // +0x78, CATEGORY_, first two letters of column 1; -1 if
+                              // there is none, 5 in a free entry
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file
     atn::static_string<32, char> mFileName;  // +0x88, file name; its tenth letter gives mType
-    int mType;                                   // +0xA8, 0..10; 8..10: db::IsArmorDress
+    int mType;                                   // +0xA8, TYPE_, -1 for others
     int mSkillIds[4];                            // +0xAC, column 「スキル１」 to 「スキル４」, never read
     int mListPrice;                              // +0xBC, column 「定価」 of equip_param.csv
     atn::static_string<16, char> mDropMapFirst;  // +0xC0, column 「登場1」 of equip_param.csv

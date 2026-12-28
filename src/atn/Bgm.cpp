@@ -7,7 +7,7 @@
 
 namespace atn {
 
-Bgm::Bgm() : mPrepareState(0), mPlayer(0), mFlags(0) {}
+Bgm::Bgm() : mPrepareState(PREPARE_NONE), mPlayer(0), mFlags(0) {}
 
 Bgm::~Bgm() {
     Stop(0);
@@ -26,12 +26,12 @@ bool Bgm::Load(const char* name, int startTime) {
     core->mPlayerParam = SoundManager::instance_->GetPlayerParam(mPlayer);
     core->SetStartOffset(startTime);
     core->PrepareSound(name);
-    mPrepareState = 0;
+    mPrepareState = PREPARE_NONE;
     if (core->mStartResult == 0) {
-        mPrepareState = 1;
+        mPrepareState = PREPARE_PREPARING;
     }
     mHandle.Set(core);
-    return mPrepareState == 1;
+    return mPrepareState == PREPARE_PREPARING;
 }
 
 bool Bgm::Prepare(const char* name, const Vector3& position, int startTime) {
@@ -50,23 +50,23 @@ bool Bgm::Prepare(const char* name, const Vector3& position, int startTime) {
     } else {
         core->PrepareSound(name);
     }
-    mPrepareState = 0;
+    mPrepareState = PREPARE_NONE;
     if (core->mStartResult == 0) {
-        mPrepareState = 1;
+        mPrepareState = PREPARE_PREPARING;
     }
     mHandle.Set(core);
-    return mPrepareState == 1;
+    return mPrepareState == PREPARE_PREPARING;
 }
 
 bool Bgm::IsPreparing() {
     if (mHandle.GetCore() == 0) {
         return false;
     }
-    if (mPrepareState == 1) {
+    if (mPrepareState == PREPARE_PREPARING) {
         if (mHandle.IsLoading() != 0) {
             return true;
         }
-        mPrepareState = 2;
+        mPrepareState = PREPARE_READY;
         return false;
     }
     return false;

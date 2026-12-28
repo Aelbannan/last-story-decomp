@@ -17,6 +17,8 @@ class NodeChunk;
 // folder "Sight" that shows them (type, offset, speed, eyeType, eyeOffset, eyeSpeed).
 class CharaSightControl {
 public:
+    // Values of mEyeType, the debug value "eyeType". Names descriptive, from the functions that set them.
+    enum { EYE_TYPE_NONE = 0, EYE_TYPE_MATRIX = 1, EYE_TYPE_POSITION = 2, EYE_TYPE_ROTATION = 3 };
     // Values of mType: what the character looks at. Names descriptive, from what each value does.
     enum { TYPE_NONE = 0, TYPE_NODE = 1, TYPE_POSITION = 2, TYPE_ROTATION = 3 };
     CharaSightControl();

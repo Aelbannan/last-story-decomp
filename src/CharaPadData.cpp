@@ -383,10 +383,10 @@ int CharaPadData::Press(int id) const {
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
             switch (SetConfig::GetInstance()->GetEventUI().mEventSkipType) {
-                case 0:
+                case SetConfig::EventUIConfig::EVENT_SKIP_NEVER:
                     return 0;
-                case 1:
-                case 2:
+                case SetConfig::EventUIConfig::EVENT_SKIP_NORMAL:
+                case SetConfig::EventUIConfig::EVENT_SKIP_AT_ONCE:
                     return PressKey(GetKey(id), 1);
                 default:
                     return 0;
@@ -415,8 +415,8 @@ int CharaPadData::Repeat(int id) const {
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
             switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
-                case 1:
-                case 2:
+                case SetConfig::EventUIConfig::EVENT_SKIP_NORMAL:
+                case SetConfig::EventUIConfig::EVENT_SKIP_AT_ONCE:
                     break;
                 default:
                     return 0;
@@ -442,11 +442,12 @@ int CharaPadData::Release(int id) const {
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
             switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
-                case 1:
-                case 2:
+                case SetConfig::EventUIConfig::EVENT_SKIP_NORMAL:
+                case SetConfig::EventUIConfig::EVENT_SKIP_AT_ONCE:
                     break;
                 default:
-                    return SetConfig::instance_->GetEventUI().mEventSkipType == 0;
+                    return SetConfig::instance_->GetEventUI().mEventSkipType ==
+                    SetConfig::EventUIConfig::EVENT_SKIP_NEVER;
             }
             return ReleaseKey(GetKey(id), 1);
         default:
@@ -475,8 +476,8 @@ int CharaPadData::On(int id) const {
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
             switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
-                case 1:
-                case 2:
+                case SetConfig::EventUIConfig::EVENT_SKIP_NORMAL:
+                case SetConfig::EventUIConfig::EVENT_SKIP_AT_ONCE:
                     break;
                 default:
                     return 0;

@@ -159,7 +159,7 @@ int ControlThrust::Execute() {
     atn::Vector3 rotation(mOwner->GetRotation());
     if (mRewinding != 0) {
         if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsLiving() && GameUI::instance_ != 0) {
-            GameUI::IconInfo help(6, 0x10);
+            GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_ATTACK);
             help.mReactionIndex = 1;
             GameUI::instance_->mButtonRHelp = help;
         }
@@ -191,7 +191,7 @@ int ControlThrust::Execute() {
         if (repeat) {
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f && repeat &&
                 GameUI::instance_ != 0) {
-                GameUI::IconInfo help(6, 0x10);
+                GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_ATTACK);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -884,10 +884,10 @@ ControlThrown::ControlThrown(CharaTask* owner, const atn::Vector3& target, int t
     model.SetMotionSpeed(0, 1.0f);
     if (mOwner->HasCannonball()) {
         model.SetMotion(0, 0x221, 0.0f, 1, 0, 0.1f, 1);
-        mStep = 0;
+        mStep = STEP_WITH_CANNONBALL;
     } else {
         model.SetMotion(0, 0x220, 0.0f, 1, 0, 0.1f, 1);
-        mStep = 1;
+        mStep = STEP_THROWN;
     }
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_EARTHQUAKE_FALL, 0, 1.0f, 10.0f);
@@ -900,7 +900,7 @@ int ControlThrown::Execute() {
     mVelocity.y += atn::RenderConfig::instance_->GetFrameStep() * (0.5f * Config::instance_->GetGravity());
     mTimer--;
     switch (mStep) {
-        case 0:
+        case STEP_WITH_CANNONBALL:
             if (mTimer < 0) {
                 if (mOwner->HasCannonball()) {
                     gmk::Cannonball* ball = mOwner->mCannonball;
@@ -915,7 +915,7 @@ int ControlThrown::Execute() {
                 return 1;
             }
             break;
-        case 1:
+        case STEP_THROWN:
             if (mOwner->IsPlayer() && mRestSwingCount > 0 && mTimer > 30) {
                 GameUI::instance_->mIsLeverShown = 1;
                 if (Config::instance_->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
@@ -930,19 +930,19 @@ int ControlThrown::Execute() {
                 model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x222, 0.0f, 0, 0, 0.1f, 1);
-                mStep = 2;
+                mStep = STEP_RECOVERS;
             }
             break;
-        case 2:
+        case STEP_RECOVERS:
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 model.SetActiveSetNum(1);
                 model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x68, 0.0f, 1, 0, 0.1f, 1);
-                mStep = 3;
+                mStep = STEP_FALLS;
             }
             break;
-        case 3:
+        case STEP_FALLS:
             if (mTimer < 0) {
                 return 1;
             }
@@ -1379,7 +1379,8 @@ int ControlAbsorbedHP::Execute() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             wchar_t text[32];
             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", result.mAmount);
-            gPopupTask->AddPopup(1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            gPopupTask->AddPopup(PopupTask::TYPE_HEAL, text, position, 0, 0, 1, false, 0, 0, PopupTask::SIZE_NORMAL, -1,
+                                 -1);
         }
         if (mOwner->IsPlayer()) {
             GameUI::instance_->mIsLeverShown = 1;
@@ -1418,7 +1419,7 @@ int ControlAbsorbedHPReleased::Execute() {
 
 ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end,
                                                  const atn::Vector3 endDirection)
-    : ControlBase(owner), mStep(0), mPressCount(0), mStartPosition(start), mGoalPosition(end),
+    : ControlBase(owner), mStep(STEP_JUMPS), mPressCount(0), mStartPosition(start), mGoalPosition(end),
       mGoalDirection(endDirection) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG_ZAN_GURG);
     mOwner->ClearChant();
@@ -1441,7 +1442,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Ve
 
 int ControlCliffhangZanGurg::Execute() {
     atn::Model& model = *mOwner->GetModel();
-    if (mStep == 0) {
+    if (mStep == STEP_JUMPS) {
         atn::Vector3 position(atn::Lerp(mStartPosition, mGoalPosition, model.GetMotionFrame(0) / 20.0f));
         mOwner->SetPosition(position);
         atn::Vector3 rotation(mOwner->GetRotation());
@@ -1449,26 +1450,26 @@ int ControlCliffhangZanGurg::Execute() {
         rotation.y = atn::GetRotationFromDirection(direction).y;
         mOwner->SetRotation(rotation);
         if (model.GetMotionFrame(0) >= 20.0f) {
-            mStep = 1;
+            mStep = STEP_CATCHES;
             model.SetActiveSetNum(1);
             model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x22A, 0.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
-    } else if (mStep == 1) {
+    } else if (mStep == STEP_CATCHES) {
         GameUI::instance_->mIsEventButtonShown = 1;
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             mPressCount++;
         }
         mOwner->SetPosition(mGoalPosition);
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            mStep = 2;
+            mStep = STEP_HOLDS;
             model.SetActiveSetNum(1);
             model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x22B, 0.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
-    } else if (mStep == 2) {
+    } else if (mStep == STEP_HOLDS) {
         GameUI::instance_->mIsEventButtonShown = 1;
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             mPressCount++;

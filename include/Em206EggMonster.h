@@ -20,6 +20,12 @@ struct CharaParam;
 // effect has the name of its file.
 class Em206EggMonster : public EnemyTask {
 public:
+    // Values of mPhase. Names descriptive.
+    enum {
+        PHASE_WALK = 0,
+        PHASE_RUN = 1,     // after a hit on the weak point
+        PHASE_GO_AWAY = 2
+    };
     // Values of mActionMode from 1 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_WALK = 1, ACTION_MODE_SWING = 2, ACTION_MODE_THROW = 3, ACTION_MODE_JUMP = 4, ACTION_MODE_CALL = 5,
@@ -98,7 +104,7 @@ public:
     CharaTask* mPrevTarget;           // +0x1588, previous mTarget (0x802C12B0)
     int mUnk158C;                     // +0x158C, 0x802C0CA4, never read
     int mActionTimer;                 // +0x1590, 0x802C0CA8
-    int mPhase;                       // +0x1594, 0x802C0CAC: 0: walks, 1: after the weak point, runs, 2: goes away
+    int mPhase;                       // +0x1594, 0x802C0CAC: PHASE_
     unsigned char mUnk1598[0xC];      // +0x1598, never used
     float mUnk15A4;                   // +0x15A4, 0x802C35FC, never read
     float mGoalAngle;                 // +0x15A8, 0x802C37E8

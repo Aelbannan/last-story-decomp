@@ -128,8 +128,10 @@ void CharaAIData::StartAction(CharaTask* chara, int action) {
     if (chara->GetHide()) {
         if (mActMode != ACT_WAIT && mActMode != ACT_FAR_ATTACK && mActMode != ACT_SKILL) {
             int side = chara->FindHideSide();
-            if ((side == 1 || side == 2) && chara->HasSwordArms() && rand() % 100 < 50) {
-                chara->StartDive(chara->FindHideSide() == 1 ? -chara->mHideDirection : chara->mHideDirection);
+            if ((side == CharaPointMove::HIDE_SIDE_START || side == CharaPointMove::HIDE_SIDE_END) &&
+                chara->HasSwordArms() && rand() % 100 < 50) {
+                chara->StartDive(chara->FindHideSide() == CharaPointMove::HIDE_SIDE_START
+                                 ? -chara->mHideDirection : chara->mHideDirection);
             }
             chara->EndHide();
         }

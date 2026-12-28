@@ -25,6 +25,18 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em203GreaterDaemon : public EnemyTask {
 public:
+    // Values of mTargetLineType. Names descriptive.
+    enum {
+        TARGET_LINE_HATE = 0,
+        TARGET_LINE_ARGANAN = 1,  // one line to mArganan
+        TARGET_LINE_ALL = 2,      // a line to each player
+        TARGET_LINE_PLAYER = 3    // one line to the player who draws the hate
+    };
+    // Values of mNextAirAction. Names descriptive, from what SelectAirAction starts.
+    enum {
+        AIR_ACTION_FLY = 0, AIR_ACTION_ABSORB = 1, AIR_ACTION_SKILL = 2, AIR_ACTION_NONE = 3,
+        AIR_ACTION_SPECIAL_BREATH = 4
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_AIR_WAIT = 6, ACTION_MODE_FLY = 7, ACTION_MODE_HOVER = 8, ACTION_MODE_FLARE = 9,
@@ -192,7 +204,7 @@ public:
     int mAbsorbCount;                  // +0x162C, counts to mAbsorbNum
     CharaTask* mArganan;               // +0x1630
     atn::EfpFile mBs034cEfp;           // +0x1634, ef_bs034c
-    int mTargetLineType;               // +0x1640, kind of the lines, 0 to 3
+    int mTargetLineType;               // +0x1640, TARGET_LINE_, kind of the lines
     atn::Texture mUnk1644;   // +0x1644, constructed at 0x80287F84, never used
     TargetLine mTargetLines[6];        // +0x1674, lines to the characters
     LineEffect mIdleLineEffect;        // +0x192C, lines without an attack

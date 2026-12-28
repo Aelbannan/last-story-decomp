@@ -30,6 +30,13 @@ struct KrakenFootMpOrder {
 // effect has the name of its file.
 class Em302KrakenMp : public SpecialEnemyBase {
 public:
+    // Values of mPillarCommand. Names descriptive.
+    enum { PILLAR_NONE = 0, PILLAR_BREAK = 1, PILLAR_REPAIR = 2 };
+    // Values of mBattleState. Names descriptive.
+    enum {
+        BATTLE_STATE_APPEAR = 0, BATTLE_STATE_FIGHT = 1, BATTLE_STATE_DISAPPEAR = 2, BATTLE_STATE_HIDDEN = 3,
+        BATTLE_STATE_LASER = 4
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_LASER_CHARGE = 9,
@@ -40,7 +47,7 @@ public:
     struct KrakenSyncState : public SyncState {
         short mHidden;                  // +0x08, mHidden
         short mAppearPointIndex;        // +0x0A, mAppearPointIndex
-        signed char mBattleState;       // +0x0C, mBattleState
+        signed char mBattleState;       // +0x0C, BATTLE_STATE_
         signed char mReinforceType;     // +0x0D, mReinforceType
         signed char mGimmickOffToggle;  // +0x0E, mGimmickOffToggle
         signed char mPillarCommand;     // +0x0F, mPillarCommand
@@ -117,7 +124,7 @@ public:
 
     int mQueryStep;                    // +0x14D4, step of Query
     unsigned char mUnk14D8[0x4];       // +0x14D8, never used
-    int mBattleState;                  // +0x14DC, state: 0 = appears, 1 = fights, 2 = disappears, 3 = hidden, 4 = laser
+    int mBattleState;                  // +0x14DC, BATTLE_STATE_
     int mPrevBattleState;              // +0x14E0, previous state
     int mBattleStateTimer;             // +0x14E4, frames in this state
     int mActionTimer;                  // +0x14E8, frames in this action
@@ -139,7 +146,7 @@ public:
     int mNextReinforceType;            // +0x1548, next value of mReinforceType
     int mGimmickOffToggle;             // +0x154C, changes when the gimmicks 1092 are turned off
     int mPrevGimmickOffToggle;         // +0x1550, mGimmickOffToggle of the last frame
-    int mPillarCommand;                // +0x1554, 1 = breaks a pillar, 2 = repairs the others
+    int mPillarCommand;                // +0x1554, PILLAR_
     int mPrevPillarCommand;            // +0x1558, mPillarCommand of the last frame
     int mLaserSkillId;                 // +0x155C
     atn::SoundHandle mChargeSound;     // +0x1560, sound of the charge

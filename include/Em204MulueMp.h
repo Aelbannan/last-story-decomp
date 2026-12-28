@@ -24,6 +24,10 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em204MulueMp : public SpecialEnemyBase {
 public:
+    // Values of mAttackType. Names descriptive, from the functions that they start.
+    enum { ATTACK_NONE = 0, ATTACK_BITE = 1, ATTACK_PRESS = 2, ATTACK_SPIN = 3, ATTACK_SPIN_ONCE = 4 };
+    // Values of mColorType. Names descriptive.
+    enum { COLOR_NORMAL = 0, COLOR_RED = 1, COLOR_BLUE = 2 };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_MOVE = 6, ACTION_MODE_BITE = 7, ACTION_MODE_PRESS = 8, ACTION_MODE_BEFORE_SPIN = 9,
@@ -105,7 +109,7 @@ public:
     int mSpinTackleRound;                    // +0x150C, rounds of the spin tackle
     int mAttackType;                         // +0x1510, kind of attack, 1 to 4
     int mAfterSpinAction;                    // +0x1514, what follows action mode 9
-    int mColorType;                          // +0x1518, color: 0 normal, 1 red, 2 blue
+    int mColorType;                          // +0x1518, COLOR_
     int mCapsuleActive;                      // +0x151C, are the capsules active
     int mMoveTime;                           // +0x1520, "MoveTime"
     atn::EffFile mSk002bEff;                 // +0x1524, ef_sk002b

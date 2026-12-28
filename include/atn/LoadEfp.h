@@ -12,6 +12,13 @@ namespace atn {
 // Contents of an effect set file, sizeof 0x14. All names are descriptive.
 class EfpData {
 public:
+    // Values of mState. Names descriptive.
+    enum {
+        STATE_NONE = 0,
+        STATE_PARSE = 1,    // the file has to be parsed
+        STATE_LOADING = 2,  // the effects are loading
+        STATE_READY = 3
+    };
     // sizeof 0x54.
     struct Entry {
         // 0x8024405C, weak
@@ -36,7 +43,7 @@ public:
     EfpData();  // 0x8024373C
     ~EfpData() { Release(); }
 
-    // 0x802437B4, name descriptive: sets mState to 1; the name is not used
+    // 0x802437B4, name descriptive: sets mState to STATE_PARSE; the name is not used
     void StartLoad(const char* name);
     void Release();                                    // 0x802437C0, name descriptive: frees the entries
     int UpdateLoad(char* buffer, unsigned int size);   // 0x80243814, name descriptive: 0 once everything is loaded
@@ -45,7 +52,7 @@ public:
     void CalcLength();                                      // 0x802440F0, name descriptive: calculates mLength
 
     SimpleArray<Entry> mEntries;  // +0x00
-    int mState;                   // +0x08: 1 = the file has to be parsed, 2 = the effects are loading, 3 = ready
+    int mState;                   // +0x08: STATE_
     int mLength;                   // +0x0C
     int mLastFrame;                // +0x10
 };

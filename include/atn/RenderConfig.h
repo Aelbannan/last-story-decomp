@@ -15,9 +15,12 @@ class MindowsFolder;
 
 // Fog of a scene, sizeof 0x1C. The name is in LastWorld_tools.rso.
 struct FogSettings {
-    FogSettings() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}  // inlined at 0x800BC8FC
+    // Values of mMode. Names after the GX_FOG_ types that they select.
+    enum { MODE_NONE = 0, MODE_LIN = 1, MODE_EXP = 2, MODE_EXP2 = 3, MODE_REVEXP = 4, MODE_REVEXP2 = 5 };
+    // inlined at 0x800BC8FC
+    FogSettings() : mMode(MODE_NONE), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}
 
-    int mMode;     // +0x00: 0 is off
+    int mMode;     // +0x00: MODE_
     float mStart;  // +0x04
     float mEnd;    // +0x08
     Color mColor;  // +0x0C
@@ -112,8 +115,10 @@ public:
 
     // sizeof 0x48.
     struct GodRay {
+        // Values of mMode. Names from the texts of the map files.
+        enum { MODE_POINT = 0, MODE_DIRECTION = 1, MODE_CAMERA = 2 };
         GodRay()
-            : mEnabled(0), mDebug(0), mSizeShift(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
+            : mEnabled(0), mDebug(0), mSizeShift(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(MODE_POINT),
               mBlurWidth(-3.0f),
               mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mPosition(0.0f, 1.0f, 0.0f),
               mRadius(100.0f) {
@@ -129,7 +134,7 @@ public:
         int mIterations;  // +0x0C
         int mDirectional;  // +0x10: 0 or 1, the meaning of mPosition
         int mUseColor;   // +0x14
-        int mMode;       // +0x18: 0 to 2
+        int mMode;       // +0x18: MODE_
         float mBlurWidth;  // +0x1C
         float mBlurHeight;  // +0x20
         float mRadialScale;  // +0x24

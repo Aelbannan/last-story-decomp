@@ -9,7 +9,7 @@
 
 namespace atn {
 
-LoadCore::LoadCore(const char* name) : mState(1), mReadSkipped(0) {
+LoadCore::LoadCore(const char* name) : mState(LoadHandle::STATE_LOADING), mReadSkipped(0) {
     if (name != mName) {
         unsigned int len = strlen(name);
         len++;
@@ -45,7 +45,7 @@ void LoadCore::Release() {
 
 void LoadCore::SetState(int state) {
     mState = state;
-    if (mState == 4) {
+    if (mState == LoadHandle::STATE_ERROR) {
         if (atn::ErrorMessage::instance_ != 0) {
             atn::ErrorMessage::instance_->AddLoadError(mName);
         }
@@ -63,8 +63,8 @@ void LoadCore::Clear() {
 }
 
 void LoadCore::Setup() {
-    if (mState == 2) {
-        SetState(3);
+    if (mState == LoadHandle::STATE_READ) {
+        SetState(LoadHandle::STATE_READY);
     }
 }
 

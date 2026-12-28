@@ -202,7 +202,7 @@ void SkillEffectManager::Draw() {
 SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
                                       const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                                       const boost::function<void(SkillEffect*)>& callback) {
-    if (skill->mLaunchKind == 7) {
+    if (skill->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE_CIRCLES) {
         DiffuseCircles(skill, owner, position, rotation);
     } else {
         SkillEffect* effect = FindFree();
@@ -363,8 +363,10 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
             chara->AddBufferedSkillOfEffect(effect, 0);
         } else if (IsMagicCircle(effect->mSkill) && effect->IsInside(chara, 0)) {
             const db::Skill* skill = effect->mSkill;
-            if (skill->mAttributes[0] > 0.0f || skill->mAttributes[1] > 0.0f || skill->mAttributes[4] > 0.0f ||
-                skill->mAttributes[3] > 0.0f) {
+            if (skill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f ||
+                skill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.0f ||
+                skill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.0f ||
+                skill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
                 chara->AddBufferedSkillOfEffect(effect, 1);
             }
         }

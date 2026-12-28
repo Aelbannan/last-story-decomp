@@ -83,7 +83,7 @@ inline void Em301LShade::StartAbsorb() {
         StartMotion(0x33, 1);
         GameTask::instance_->SetLocalFlag(50, 3);
     }
-    mBattleState = 1;
+    mBattleState = BATTLE_STATE_FIGHT;
     mBattleStateTimer = 0;
     mSinceAttackTimer = 0;
 }
@@ -124,7 +124,7 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
       mBigShade(0),
       mAppearPointIndex(0),
       mPhase(0),
-      mBattleState(1),
+      mBattleState(BATTLE_STATE_FIGHT),
       mBattleStateTimer(0),
       mActionTimer(0),
       mDamagedCount(0),
@@ -294,7 +294,7 @@ void Em301LShade::Execute() {
         if (mActionMode == ACTION_MODE_DISAPPEAR) {
             UpdateDisappear();
         }
-        if (mActionMode == ACTION_MODE_NORMAL && mBattleState == 3) {
+        if (mActionMode == ACTION_MODE_NORMAL && mBattleState == BATTLE_STATE_HIDDEN) {
             UpdatePhase();
         }
     } else {
@@ -340,7 +340,7 @@ void Em301LShade::Execute() {
     if (mBigShade != 0 && mTarget != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map != 0) {
-            int cameraId = mBattleState == 3 ? 0 : 1;
+            int cameraId = mBattleState == BATTLE_STATE_HIDDEN ? 0 : 1;
             if (cameraId != map->GetCameraId()) {
                 map->SetCameraId(cameraId, 20, -1, 0);
                 map->SetDefaultCameraId(cameraId);
@@ -461,7 +461,7 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
         DamagedSub(info);
         return;
     }
-    if (mBattleState != 1 || mActionMode == ACTION_MODE_ABSORB || mActionMode == ACTION_MODE_APPEAR ||
+    if (mBattleState != BATTLE_STATE_FIGHT || mActionMode == ACTION_MODE_ABSORB || mActionMode == ACTION_MODE_APPEAR ||
         mActionMode == ACTION_MODE_DISAPPEAR || mActionMode == ACTION_MODE_CALL_ENEMIES) {
         info.mResult.mAmount = 0;
         info.mIsPopupShown = 1;
@@ -469,9 +469,9 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
         info.mIsHateAdded = 0;
         return;
     }
-    if (info.mSkill->mAttributes[0] > 0.0f) {
+    if (info.mSkill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f) {
         if (mVulnerableTimer <= 0) {
-            mMagicType = 0;
+            mMagicType = MAGIC_TYPE_FIRE;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mMagicEfps, 0, 1);
             atn::eff::nbEffGroup(mMagicEfps, 0);
@@ -482,9 +482,9 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
             }
         }
         mVulnerableTimer = 450;
-    } else if (info.mSkill->mAttributes[3] > 0.0f) {
+    } else if (info.mSkill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
         if (mVulnerableTimer <= 0) {
-            mMagicType = 1;
+            mMagicType = MAGIC_TYPE_FOREST;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mMagicEfps, 0, 1);
             atn::eff::nbEffGroup(mMagicEfps, 0);
@@ -592,7 +592,7 @@ atn::Vector3 Em301LShade::GetTargetPosition(int kind) const {
 void Em301LShade::UpdatePhase() {
     if (mPhase == 0) {
         switch (mBattleState) {
-        case 0:
+        case BATTLE_STATE_APPEAR:
             if (mBattleStateTimer == 0) {
                 AppearAtPoint(mFirstAppearNumber);
             }
@@ -601,14 +601,14 @@ void Em301LShade::UpdatePhase() {
                 return;
             }
             break;
-        case 1:
+        case BATTLE_STATE_FIGHT:
             if (!SelectAttack()) {
                 return;
             }
             break;
-        case 2:
+        case BATTLE_STATE_CALL_ENEMIES:
             if (mBattleStateTimer == 0) {
-                mCallKind = 0;
+                mCallKind = CALL_KIND_QUARK;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
@@ -616,12 +616,12 @@ void Em301LShade::UpdatePhase() {
                 mWeakStateTimer = 0;
             }
             if (mBattleStateTimer == 1) {
-                mBattleState = 3;
+                mBattleState = BATTLE_STATE_HIDDEN;
                 mBattleStateTimer = 0;
                 return;
             }
             break;
-        case 3:
+        case BATTLE_STATE_HIDDEN:
             if (!UpdateHiddenWait()) {
                 mPhase = 1;
                 return;
@@ -630,7 +630,7 @@ void Em301LShade::UpdatePhase() {
         }
     } else if (mPhase == 1) {
         switch (mBattleState) {
-        case 0:
+        case BATTLE_STATE_APPEAR:
             if (mBattleStateTimer == 0) {
                 AppearAtPoint(rand() % mAppearPoint.size());
             }
@@ -639,14 +639,14 @@ void Em301LShade::UpdatePhase() {
                 return;
             }
             break;
-        case 1:
+        case BATTLE_STATE_FIGHT:
             if (!SelectAttack()) {
                 return;
             }
             break;
-        case 2:
+        case BATTLE_STATE_CALL_ENEMIES:
             if (mBattleStateTimer == 0) {
-                mCallKind = 3;
+                mCallKind = CALL_KIND_REINFORCE;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
@@ -654,12 +654,12 @@ void Em301LShade::UpdatePhase() {
                 mWeakStateTimer = 0;
             }
             if (mBattleStateTimer == 1) {
-                mBattleState = 3;
+                mBattleState = BATTLE_STATE_HIDDEN;
                 mBattleStateTimer = 0;
                 return;
             }
             break;
-        case 3:
+        case BATTLE_STATE_HIDDEN:
             if (!UpdateHiddenWait()) {
                 mPhase = 2;
                 return;
@@ -668,7 +668,7 @@ void Em301LShade::UpdatePhase() {
         }
     } else if (mPhase == 2) {
         switch (mBattleState) {
-        case 0:
+        case BATTLE_STATE_APPEAR:
             if (mBattleStateTimer == 0) {
                 AppearAtPoint(mFirstAppearNumber);
             }
@@ -677,14 +677,14 @@ void Em301LShade::UpdatePhase() {
                 return;
             }
             break;
-        case 1:
+        case BATTLE_STATE_FIGHT:
             if (!SelectAttack()) {
                 return;
             }
             break;
-        case 2:
+        case BATTLE_STATE_CALL_ENEMIES:
             if (mBattleStateTimer == 0) {
-                mCallKind = 1;
+                mCallKind = CALL_KIND_PLAYERS;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
@@ -692,12 +692,12 @@ void Em301LShade::UpdatePhase() {
                 mWeakStateTimer = 0;
             }
             if (mBattleStateTimer == 1) {
-                mBattleState = 3;
+                mBattleState = BATTLE_STATE_HIDDEN;
                 mBattleStateTimer = 0;
                 return;
             }
             break;
-        case 3:
+        case BATTLE_STATE_HIDDEN:
             if (!UpdateHiddenWait()) {
                 mPhase = 3;
                 return;
@@ -706,7 +706,7 @@ void Em301LShade::UpdatePhase() {
         }
     } else if (mPhase == 3) {
         switch (mBattleState) {
-        case 0:
+        case BATTLE_STATE_APPEAR:
             if (mBattleStateTimer == 0) {
                 AppearAtPoint(rand() % mAppearPoint.size());
             }
@@ -715,14 +715,14 @@ void Em301LShade::UpdatePhase() {
                 return;
             }
             break;
-        case 1:
+        case BATTLE_STATE_FIGHT:
             if (!SelectAttack()) {
                 return;
             }
             break;
-        case 2:
+        case BATTLE_STATE_CALL_ENEMIES:
             if (mBattleStateTimer == 0) {
-                mCallKind = 1;
+                mCallKind = CALL_KIND_PLAYERS;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
@@ -730,12 +730,12 @@ void Em301LShade::UpdatePhase() {
                 mWeakStateTimer = 0;
             }
             if (mBattleStateTimer == 1) {
-                mBattleState = 3;
+                mBattleState = BATTLE_STATE_HIDDEN;
                 mBattleStateTimer = 0;
                 return;
             }
             break;
-        case 3:
+        case BATTLE_STATE_HIDDEN:
             if (!UpdateHiddenWait()) {
                 mPhase = 2;
                 return;
@@ -752,7 +752,7 @@ int Em301LShade::SelectAttack() {
     }
     if (mDamagedCount > mDamagedCountMax || mEndBattleState != 0) {
         mDamagedCount = 0;
-        mBattleState = 2;
+        mBattleState = BATTLE_STATE_CALL_ENEMIES;
         mBattleStateTimer = 0;
         mStateEndTimer = 0;
         return 0;
@@ -810,7 +810,7 @@ int Em301LShade::UpdateHiddenWait() {
     if (mBattleStateTimer > 450) {
         mAIData.mBattleMode = 1;
         mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
-        mBattleState = 0;
+        mBattleState = BATTLE_STATE_APPEAR;
         mBattleStateTimer = 0;
         return 0;
     }
@@ -979,7 +979,7 @@ void Em301LShade::UpdateCallEnemies() {
     if (mActionTimer > 120) {
         if (mIsFirstCall == 0) {
             ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
-            if (mCallKind == 3 && mReinforceNotifyFlag.mType >= 0) {
+            if (mCallKind == CALL_KIND_REINFORCE && mReinforceNotifyFlag.mType >= 0) {
                 SetEventFlag(mReinforceNotifyFlag, 1);
             }
         }
@@ -1067,7 +1067,7 @@ void Em301LShade::StartDeath() {
     param.mAngleOfView = 55.0f * (float)M_PI / 180.0f;
     param.mPlayerOffset = 0;
     GameTask::Order()->GetCamera().mFixProgramParam = param;
-    GameTask::instance_->GetCamera().SetMode(19);
+    GameTask::instance_->GetCamera().SetMode(GameCamera::MODE_19);
     atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
     effect.mEnabled = 1;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
@@ -1082,7 +1082,7 @@ void Em301LShade::StartDeath() {
 void Em301LShade::ChangeFriendsToShades(int callKind) {
     int result = 0;
     switch (mCallKind) {
-    case 0:
+    case CALL_KIND_QUARK:
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
             if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
                 if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE) &&
@@ -1095,7 +1095,7 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
             }
         }
         break;
-    case 1: {
+    case CALL_KIND_PLAYERS: {
         atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
             if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&

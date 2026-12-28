@@ -14,6 +14,15 @@ class CharaTask;
 // The names of the members are descriptive, unless a comment says something else.
 class ArenaTask : public atn::Task {
 public:
+    // Values of mResult. Names from the layouts arena_win_xx.d2a and so on that they show.
+    enum {
+        RESULT_START = 1,  // arena_ready_go_xx.d2a
+        RESULT_WIN = 2,
+        RESULT_LOSE = 3,
+        RESULT_DRAW = 4
+    };
+    // Values of mState. Names descriptive.
+    enum { STATE_WAIT = 0, STATE_MATCH = 1, STATE_END = 2 };
     // Element of mMembers, sizeof 0x14. The names of this and the next type are descriptive.
     struct Member {
         // Bit of mFlag. The name is descriptive.
@@ -65,7 +74,7 @@ public:
 
     static ArenaTask* instance_;  // 0x8087EE78
 
-    int mState;                // +0x048: 1 during the match, 2 after it
+    int mState;                // +0x048: STATE_
     GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
     int mUnk50;                // +0x050, only set by the constructor
     int mUnk54;                // +0x054, only set by the constructor
@@ -76,7 +85,7 @@ public:
     int mEnemyDeathNum;                                                  // +0x2A8: deaths of the team with number 2
     int mAllyDeathNum;                                                   // +0x2AC: deaths of the other team
     int mFlashTimer;                                                     // +0x2B0: 15 after a kill
-    int mResult;                                                         // +0x2B4: 1 to 4 select the layout
+    int mResult;                                                         // +0x2B4: RESULT_, selects the layout
     atn::D2A_Task* mLayouts[4];                                          // +0x2B8: names at 0x80730DD0
     int mStartLayout;                                                    // +0x2C8: 1 until the layout has started
     atn::static_vector<MessageRange, 8> mMessages[4];                    // +0x2CC

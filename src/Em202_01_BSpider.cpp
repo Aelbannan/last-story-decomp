@@ -64,7 +64,8 @@ inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
 
 Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mTarget(0), mActionTimer(0), mUnk14B8(0), mPointIndex(0), mUnk14C0(0),
-      mAttackCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
+      mAttackCount(0), mAfterTurnAction(ACTION_MODE_NORMAL), mTurnProgress(0), mTurnStartRotation(0.0f),
+      mTurnEndRotation(0.0f),
       mUnk14EC(0), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
         sPointPositions[i] = GameTask::instance_->GetCurrentScene()->FindMovePoint(POINT_IDS[i])->mPosition;
@@ -311,9 +312,9 @@ void Em202_01_BSpider::StartGuarded(int noPush) {
 
 void Em202_01_BSpider::UpdateNeedle() {
     switch (mNeedleState) {
-        case 0:
+        case NEEDLE_START:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mNeedleState = 1;
+                mNeedleState = NEEDLE_CHARGE;
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mNeedleChargeSound = atn::SE::Play(NEEDLE_SE[0], mPosition, 1.0f, 0, -1);
@@ -323,10 +324,10 @@ void Em202_01_BSpider::UpdateNeedle() {
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
-        case 1:
+        case NEEDLE_CHARGE:
             mNeedleChargeFrame++;
             if (mNeedleChargeFrame >= 60) {
-                mNeedleState = 2;
+                mNeedleState = NEEDLE_SHOOT;
                 mNeedleChargeFrame = 0;
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 mNeedleChargeSound.Stop(0, 0);
@@ -337,7 +338,7 @@ void Em202_01_BSpider::UpdateNeedle() {
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }
             break;
-        case 2:
+        case NEEDLE_SHOOT:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 StartWait();
                 sPointUsed[mPointIndex] = 0;
@@ -375,17 +376,17 @@ void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
 void Em202_01_BSpider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
-            case 0:
+            case ACTION_MODE_NORMAL:
                 mActionMode = ACTION_MODE_NORMAL;
                 break;
-            case 6:
+            case ACTION_MODE_CROW:
                 StartCrow(mTurnTarget);
                 break;
-            case 7:
-            case 8:
+            case ACTION_MODE_JUMP_ATTACK:
+            case ACTION_MODE_TACKLE:
                 StartTackle(mTurnTarget);
                 break;
-            case 10:
+            case ACTION_MODE_NEEDLE:
                 StartNeedle(mTurnTarget);
                 break;
         }
@@ -476,7 +477,7 @@ void Em202_01_BSpider::StartNeedle(CharaTask* target) {
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mNeedleChargeFrame = 0;
-        mNeedleState = 0;
+        mNeedleState = NEEDLE_START;
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -542,7 +543,7 @@ int Em202_01_BSpider::StartTurn(CharaTask* target, int mode) {
 }
 
 void Em202_01_BSpider::StartDeath() {
-    if (mActionMode == ACTION_MODE_NEEDLE && mNeedleState == 1) {
+    if (mActionMode == ACTION_MODE_NEEDLE && mNeedleState == NEEDLE_CHARGE) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }
     StopEffects();

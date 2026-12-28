@@ -258,9 +258,9 @@ void TutorialTask::Execute() {
                 }
             }
             if (page.mVideo != 0) {
-                if (!page.mLayout->IsFinished() && page.mVideo->GetState() == 4) {
+                if (!page.mLayout->IsFinished() && page.mVideo->GetState() == atn::Video::STATE_PLAY) {
                     page.mVideo->Pause();
-                } else if (page.mLayout->IsFinished() && page.mVideo->GetState() == 5) {
+                } else if (page.mLayout->IsFinished() && page.mVideo->GetState() == atn::Video::STATE_PAUSE) {
                     page.mVideo->Resume();
                 }
                 if (page.mMovieLayout != 0) {
@@ -563,7 +563,7 @@ bool TutorialPopup::Query() {
             }
         }
         mPage = 0;
-        if (mPages[mPage].mType == 2 && SetConfig::instance_->GetController().mAttackType != 0) {
+        if (mPages[mPage].mType == PageInfo::TYPE_POINTER && SetConfig::instance_->GetController().mAttackType != 0) {
             mPage = 1;
         }
         mPages[mPage].mLayout->MeltTask();
@@ -575,7 +575,7 @@ bool TutorialPopup::Query() {
 }
 
 inline bool TutorialPopup::IsWaiting() const {
-    if (mPages[mPage].mType == 1) {
+    if (mPages[mPage].mType == PageInfo::TYPE_WAIT) {
         return mChara == 0 || mChara->GetCrouch() || mChara->IsHidingAtSide();
     }
     return false;
@@ -651,7 +651,7 @@ void TutorialPopup::NextPage() {
         }
         mPage++;
     }
-    if (mPage < mPages.size() && mPages[mPage].mType != 2) {
+    if (mPage < mPages.size() && mPages[mPage].mType != PageInfo::TYPE_POINTER) {
         mPages[mPage].mLayout->MeltTask();
         mTimer = 0.0f;
         mState = STATE_OPEN;

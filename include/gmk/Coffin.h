@@ -18,6 +18,8 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Coffin : public GimmickCommon {
 public:
+    // Values of mCharaKind. Names descriptive.
+    enum { CHARA_KIND_NONE = 0, CHARA_KIND_ENEMY = 1, CHARA_KIND_PLAYER = 2 };
     // Values of mState. Names descriptive, from Execute and ScriptTrigger. The sides are those of the words
     // COLLI_AFTER_LEFT and COLLI_AFTER_RIGHT.
     enum {

@@ -82,7 +82,7 @@ inline void Em005DoppelGanger::PlayTargetEfp() {
 inline void Em005DoppelGanger::ChangeState(int state) {
     mMirrorState = state;
     int visible = 1;
-    if (mMirrorState == 0 || mMirrorState == 2) {
+    if (mMirrorState == MIRROR_STATE_INSIDE || mMirrorState == MIRROR_STATE_OUTSIDE) {
         visible = 0;
     }
     SetVisible(visible);
@@ -106,7 +106,8 @@ inline void Em005DoppelGanger::ControlMove() {
 }
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(0), mNextActionTimer(240),
+    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(MIRROR_STATE_INSIDE),
+      mNextActionTimer(240),
       mActionChosen(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
       mAfterCounterRequest(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0),
       mMirrorAreaTimer(0), mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
@@ -241,7 +242,7 @@ void Em005DoppelGanger::Execute() {
             mPosition = mJumpPoint->mPosition;
             mCopySource->SetPosition(mJumpPoint->mPosition);
         }
-        ChangeState(1);
+        ChangeState(MIRROR_STATE_COMES_OUT);
         ResetAction(ACTION_MODE_NORMAL);
         StartJumpAt(mPosition, mCopySource);
         mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
@@ -279,7 +280,7 @@ void Em005DoppelGanger::Execute() {
     } else if (mCopyRobotInArea == 0 && wasInArea != 0) {
         SkillEffectManager::GetInstance()->StopGroup11(mCopyRobot);
     }
-    if (mMirrorState == 0) {
+    if (mMirrorState == MIRROR_STATE_INSIDE) {
         GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 1, 0);
         if (mCopyRobot != 0) {
             mCopyRobot->SetModelAttributes(0x20, 1);
@@ -291,9 +292,9 @@ void Em005DoppelGanger::Execute() {
                 mActionMode == ACTION_MODE_COPY_IN_AREA || mActionMode == ACTION_MODE_ATTACK_SETUP ||
                 mActionMode == ACTION_MODE_AFTER_COUNTER ||
                 mActionMode == ACTION_MODE_ATTACK) {
-                mCopyRobot->SetCopyMode(1);
+                mCopyRobot->SetCopyMode(CopyRobotTask::COPY_MIRROR);
             } else {
-                mCopyRobot->SetCopyMode(0);
+                mCopyRobot->SetCopyMode(CopyRobotTask::COPY_CHARA);
             }
         }
         for (int i = 0; i < 32; i++) {
@@ -337,7 +338,7 @@ void Em005DoppelGanger::Execute() {
             }
             effect->Finish();
         }
-    } else if (mMirrorState == 1) {
+    } else if (mMirrorState == MIRROR_STATE_COMES_OUT) {
         atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 0);
         GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 0, 0);
         mMirrorAreaTimer = 0;
@@ -352,9 +353,9 @@ void Em005DoppelGanger::Execute() {
             if (mWarpPoint != 0) {
                 mPosition = mWarpPoint->mPosition;
             }
-            ChangeState(2);
+            ChangeState(MIRROR_STATE_OUTSIDE);
         }
-    } else if (mMirrorState == 2) {
+    } else if (mMirrorState == MIRROR_STATE_OUTSIDE) {
         GameTask::Order()->SetGlobalFlag(906, 1, 0);
         if (mCopyRobot != 0) {
             if (mSwapHitCount < mSwapHitMax) {
@@ -373,7 +374,7 @@ void Em005DoppelGanger::Execute() {
                 }
             }
             mCopyRobot->mDoppelGanger = this;
-            mCopyRobot->SetCopyMode(2);
+            mCopyRobot->SetCopyMode(CopyRobotTask::COPY_DOPPEL_GANGER);
             mCopyRobot->SetModelAttributes(0x20, 0);
             mCopyRobot->SetModelAttributes(0x10, 0);
             mCopyRobot->SetModelAttributes(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER, 0);
@@ -409,19 +410,19 @@ void Em005DoppelGanger::Execute() {
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
             }
         }
-    } else if (mMirrorState == 3) {
+    } else if (mMirrorState == MIRROR_STATE_DEAD) {
         if (mCopyRobot != 0) {
             if (mCopyRobot->IsVisible()) {
                 mCopyRobot->SetVisible(0);
             }
-            mCopyRobot->SetCopyMode(3);
+            mCopyRobot->SetCopyMode(CopyRobotTask::COPY_DOPPEL_GANGER_NO_EFFECT);
         }
     }
 
     mUnk14B8++;
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-    } else if (GetMirrorState() == 2 || GetMirrorState() == 3) {
+    } else if (GetMirrorState() == MIRROR_STATE_OUTSIDE || GetMirrorState() == MIRROR_STATE_DEAD) {
         if (mActionMode == ACTION_MODE_SWAP_PLACE) {
             UpdateSwapPlace();
         } else {
@@ -477,7 +478,7 @@ void Em005DoppelGanger::Execute() {
     }
     UpdateStatus();
     Update();
-    if ((GetMirrorState() == 2 || GetMirrorState() == 3) && mCopyRobot != 0) {
+    if ((GetMirrorState() == MIRROR_STATE_OUTSIDE || GetMirrorState() == MIRROR_STATE_DEAD) && mCopyRobot != 0) {
         mColliCapsule.mShape = mCopyRobot->GetColliCapsule()->GetShape();
     }
 
@@ -495,7 +496,7 @@ void Em005DoppelGanger::Execute() {
         }
         sIsAreaSearched = 1;
     }
-    if (mMirrorState != 0 && mStatus.IsSilence() &&
+    if (mMirrorState != MIRROR_STATE_INSIDE && mStatus.IsSilence() &&
         GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
     }
@@ -504,7 +505,7 @@ void Em005DoppelGanger::Execute() {
 void Em005DoppelGanger::UpdateDamageSphere() {
     CharaTask::UpdateDamageSphere();
     if (mDamageSpheres.size() != 0) {
-        if (mMirrorState == 0) {
+        if (mMirrorState == MIRROR_STATE_INSIDE) {
             mDamageSpheres[0].mRadius = 5.0f;
             mDamageSpheres[0].mPosition += sMirrorNormal * -3.0f;
         } else {
@@ -519,7 +520,7 @@ void Em005DoppelGanger::Draw() {
 }
 
 void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
-    if (mMirrorState == 0) {
+    if (mMirrorState == MIRROR_STATE_INSIDE) {
         if (info.mAttacker == mCopySource) {
             if (mActionMode == ACTION_MODE_COPY_IN_AREA || mActionMode == ACTION_MODE_DAMAGED ||
                 mActionMode == ACTION_MODE_AFTER_COUNTER) {
@@ -547,7 +548,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
         } else {
             return;
         }
-    } else if (mMirrorState == 2 && mActionMode == ACTION_MODE_SWAP_PLACE) {
+    } else if (mMirrorState == MIRROR_STATE_OUTSIDE && mActionMode == ACTION_MODE_SWAP_PLACE) {
         return;
     }
     ApplyDamage(info);
@@ -555,7 +556,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
-    if (mMirrorState == 0 && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_GUARD &&
+    if (mMirrorState == MIRROR_STATE_INSIDE && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_GUARD &&
         mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mActionMode = ACTION_MODE_DAMAGED;
         mUnk14B4 = 0;
@@ -563,7 +564,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         mHitId = BattleTask::instance_->GetHitId();
     }
     if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
-        if (mMirrorState == 0) {
+        if (mMirrorState == MIRROR_STATE_INSIDE) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
         } else {
@@ -572,7 +573,8 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
             StartMotion(330, 0, 1.0f);
             AddDefeatExp();
         }
-    } else if (mMirrorState == 2 && mCtrlModeSub >= CTRL_SUB_GUARD && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
+    } else if (mMirrorState == MIRROR_STATE_OUTSIDE && mCtrlModeSub >= CTRL_SUB_GUARD &&
+               mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mSwapHitCount++;
         if (mSwapHitCount >= mSwapHitMax &&
             mNextAction.mCommand != BattleCharaTask::NextActionCommand::COMMAND_SWAP_PLACE) {
@@ -589,7 +591,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
 }
 
 void Em005DoppelGanger::SetDead() {
-    if (mMirrorState == 0) {
+    if (mMirrorState == MIRROR_STATE_INSIDE) {
         mStatus.mHP = 1.0f;
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
     } else {
@@ -647,7 +649,7 @@ void Em005DoppelGanger::UpdateHate() {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (index >= 0) {
-                if (mMirrorState == 0) {
+                if (mMirrorState == MIRROR_STATE_INSIDE) {
                     hate->mHateRate[index] = player == mCopySource ? 1.0f : 0.0f;
                 } else {
                     hate->mHateRate[index] = 1.0f;
@@ -714,7 +716,7 @@ void Em005DoppelGanger::UpdateMirror() {
                 if (mWarpPoint != 0) {
                     mPosition = mWarpPoint->mPosition;
                 }
-                ChangeState(2);
+                ChangeState(MIRROR_STATE_OUTSIDE);
             }
         }
     } else {
@@ -753,7 +755,7 @@ void Em005DoppelGanger::ControlDeadNpc() {
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
         }
         if (fabsf(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
-            ChangeState(3);
+            ChangeState(MIRROR_STATE_DEAD);
         }
     }
 }

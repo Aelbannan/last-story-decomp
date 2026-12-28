@@ -180,8 +180,7 @@ public:
     CharaTask* mLastTarget;                // +0x1440, last target found by 0x800E7214
     atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor (0x800E589C)
     int mReviveTime;                       // +0x1450, counter
-    int mTargetMode;                       // +0x1454, 1: BattleTask chooses mTarget, 3: it comes from the network,
-                                           // 0: not at all
+    int mTargetMode;                       // +0x1454, TARGET_MODE_
     float mInfoDistanceRate;               // +0x1458, initially 1.0
     int mSkillPackNo;                      // +0x145C, index in CharaStatus::mSkillPacks
     int mUnk1460;                          // +0x1460, only cleared

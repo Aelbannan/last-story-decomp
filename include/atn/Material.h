@@ -573,8 +573,8 @@ public:
     int mReflectivity;               // +0x3C
     int mUnk40;                      // +0x40: always 0, green of the first constant color
     int mSortPriority;               // +0x44, highest bits of the sort key (0x800BC438)
-    unsigned char mFlags;            // +0x48: 1 for a projected shadow, 2 for a depth pass before the drawing
-    unsigned char mPass;             // +0x49: 1 opaque, 2 transparent, 4 needs the frame buffer, 8 reflection
+    unsigned char mFlags;            // +0x48: FLAG_
+    unsigned char mPass;             // +0x49: PASS_
     unsigned char mTextureNum;       // +0x4A
     unsigned char mAnimationNum;     // +0x4B
     signed char mLighting;           // +0x4C, Lighting

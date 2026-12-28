@@ -119,11 +119,11 @@ int GetPaletteColorIndex(int index) {
 
 atn::SoundHandle PlaySystemSe(int sound) {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 5;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_SYSTEM;
     }
     atn::SoundHandle handle = atn::SE::Play(sSystemSe[sound], 1.0f, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
     }
     return handle;
 }

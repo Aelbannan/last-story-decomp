@@ -158,7 +158,7 @@ void TeamAIManager::CreateTeams() {
 
 TeamAI::TeamAI()
     : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0),
-      mTargetMode(0), mTargetType(0), mAttackerMax(2), mState(0), mMemberNum(0) {}
+      mTargetMode(0), mTargetType(TARGET_TYPE_ANY), mAttackerMax(2), mState(0), mMemberNum(0) {}
 
 void TeamAIManager::Execute() {
     for (TeamNode* team = mRoot.mFirstChild; team != 0; team = team->mNext) {
@@ -183,15 +183,15 @@ void TeamAIManager::AddMoveCommand(const gs::Command* command) {
     cmd.mData.mMove.mFlags = com->mFlags;
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
-    case 0:
+    case TeamAI::MoveCommand::POINT_MOVE:
         cmd.mData.mMove.mMovePoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mMovePointGroupList, com->mGroupId);
         break;
-    case 1:
+    case TeamAI::MoveCommand::POINT_HIDE:
         cmd.mData.mMove.mHidePoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mHidePointGroupList, com->mGroupId);
         break;
-    case 2:
+    case TeamAI::MoveCommand::POINT_WARP:
         cmd.mData.mMove.mWarpPoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mWarpPointGroupList, com->mGroupId);
         break;
@@ -212,15 +212,15 @@ void TeamAIManager::AddHideCommand(const gs::Command* command) {
     cmd.mData.mMove.mFlags = com->mFlags;
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
-    case 0:
+    case TeamAI::MoveCommand::POINT_MOVE:
         cmd.mData.mMove.mMovePoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mMovePointGroupList, com->mGroupId);
         break;
-    case 1:
+    case TeamAI::MoveCommand::POINT_HIDE:
         cmd.mData.mMove.mHidePoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mHidePointGroupList, com->mGroupId);
         break;
-    case 2:
+    case TeamAI::MoveCommand::POINT_WARP:
         cmd.mData.mMove.mWarpPoints =
             FindGroupById(GameTask::instance_->GetCurrentScene()->mWarpPointGroupList, com->mGroupId);
         break;

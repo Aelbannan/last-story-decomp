@@ -50,7 +50,9 @@ class Sequence;
 
 // The folder AutoLightFix of the debug menu.
 struct AutoLightFix {
-    AutoLightFix() : mType(0), mRatio(0.5f), mKeyIntensity(1.0f), mAmbientIntensity(1.0f) {}
+    // Values of mType. Names from the words of the column 「#自動ライト タイプ」 of event_id_table.csv.
+    enum { TYPE_NONE = 0, TYPE_CAMERA = 1, TYPE_ADD = 2 };
+    AutoLightFix() : mType(TYPE_NONE), mRatio(0.5f), mKeyIntensity(1.0f), mAmbientIntensity(1.0f) {}
 
     int mType;                // +0x00: 0 to 3
     float mRatio;             // +0x04: 0.5
@@ -63,6 +65,8 @@ struct AutoLightFix {
 // tables of the actions, of a file name or of the debug texts; the other member names are descriptive.
 class Manager : public atn::Task {
 public:
+    // Values of mFlashEndState. Names descriptive.
+    enum { FLASH_END_NONE = 0, FLASH_END_WAIT = 1, FLASH_END_RUN = 2 };
     // Bits of mPausedSounds. Names descriptive, from PauseSounds.
     enum {
         PAUSED_BGM = 1,

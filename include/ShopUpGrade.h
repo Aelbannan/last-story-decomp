@@ -20,6 +20,15 @@ class D2A_TaskInstance;
 // members and helpers are descriptive.
 class ShopUpGrade : public ShopBase {
 public:
+    // Values of mSortType. Names descriptive.
+    enum { SORT_VALUE = 0, SORT_NAME = 1 };
+    // Values of mKind. Names descriptive, from the armor that each shop takes.
+    enum {
+        KIND_NORMAL = 0,
+        KIND_ROTTA = 1,        // shop_rotta_top_base.d2a
+        KIND_WOMEN_DRESS = 2,
+        KIND_MEN_DRESS = 3
+    };
     // More values of mState, names descriptive from UpdateItemList and UpdateLoading.
     enum { STATE_ITEM_LIST = 7, STATE_LOADING = 8 };
 
@@ -110,7 +119,7 @@ private:
     int mMenuLine;                      // +0x26078, chosen line of the menu
     int mUnk2607C;                      // +0x2607C, only set by the constructor
     int mUpgradeEffectIndex;            // +0x26080, index in mUpgradeEffects, -1 if there is none
-    int mSortType;                      // +0x26084, 0: sorted by value, 1: by name
+    int mSortType;                      // +0x26084, SORT_
     int mTab;                           // +0x26088, Category
     int mListCursors[CATEGORY_MAX];     // +0x2608C, cursor
     int mListTops[CATEGORY_MAX];        // +0x26098, first visible line

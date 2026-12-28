@@ -72,7 +72,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
 
 // Can a skill with tension start ACTION_MODE_AIR_DAMAGE? Only while it is silenced, and not during some actions.
 inline bool Em203GreaterDaemon::CanStartAirDamage(int mode) const {
-    if (mNextAirAction != 3) {
+    if (mNextAirAction != AIR_ACTION_NONE) {
         return false;
     }
     if (mode == 13) {
@@ -98,10 +98,12 @@ inline bool Em203GreaterDaemon::IsWaitEnd() {
 }
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mStepNo(0), mNextAirAction(0),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mStepNo(0),
+      mNextAirAction(AIR_ACTION_FLY),
       mFirstFlightDone(0), mLowHp(0), mSpecialBreathID(0), mCenterPoint(0), mRouteRate(0.0f), mFlownDistance(0.0f),
       mFlyingDist(1695.0f), mUnk1544(0), mBreathTimer(0), mBreathActive(0), mTargetDistance(0.0f), mChargeTimer(0),
-      mUnk15E4(0.0f), mStepSkillIndex(0), mAbsorbCount(0), mTargetLineType(0), mUnk1974(0), mDebugDisp(0),
+      mUnk15E4(0.0f), mStepSkillIndex(0), mAbsorbCount(0), mTargetLineType(TARGET_LINE_HATE), mUnk1974(0),
+      mDebugDisp(0),
       mFlySpeed(0.1f), mBulletSpeed(3.0f), mAngryAttachWaitTime(3), mAbsorbTime(1), mAbsorbNum(3), mAbsorbValue(10),
       mBreathExplodeDelay(20), mGrandTime(5), mGrandAttackTime(35), mGrandBreathTime(35) {
     mBoss = 1;
@@ -273,9 +275,9 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     distance.GetLengthXZ();  // the result is not used
     if (!mStatus.IsSilence()) {
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
-            mNextAirAction = 4;
+            mNextAirAction = AIR_ACTION_SPECIAL_BREATH;
         } else {
-            mNextAirAction = 0;
+            mNextAirAction = AIR_ACTION_FLY;
         }
         StartTakeOff();
     } else {
@@ -398,7 +400,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
             mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
-            mNextAirAction = 3;
+            mNextAirAction = AIR_ACTION_NONE;
             if (GameTask::Order()->GetLocalFlag(230) == 0) {
                 GameTask::Order()->SetLocalFlag(230, 1);
             }
@@ -417,7 +419,8 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
     if (mActionMode >= ACTION_MODE_AIR_WAIT && mActionMode <= ACTION_MODE_ABSORB && info.mSkill != 0 &&
         info.mKind == AttackInfo::KIND_EXPLOSION) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
-        if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mLaunchKind != 7) {
+        if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 &&
+            skill->mLaunchKind != db::SkillBase::LAUNCH_DIFFUSE_CIRCLES) {
             info.mResultFlags |= AttackInfo::FLAG_NO_EFFECT;
             atn::Vector3 position(mPosition + (info.mAttacker->GetPosition() - mPosition) * 0.5f);
             if (mCenterPoint != 0) {
@@ -553,16 +556,16 @@ void Em203GreaterDaemon::UpdateTarget() {
     int kind = mTargetLineType;
     if (mActionMode == ACTION_MODE_LASER) {
         if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
-            mTargetLineType = 3;
+            mTargetLineType = TARGET_LINE_PLAYER;
         } else {
-            mTargetLineType = 2;
+            mTargetLineType = TARGET_LINE_ALL;
         }
         mTarget = PlayerManager::Order()->GetCharaTop();
     } else if (mActionMode == ACTION_MODE_ABSORB) {
-        mTargetLineType = 1;
+        mTargetLineType = TARGET_LINE_ARGANAN;
         mTarget = mArganan;
     } else {
-        mTargetLineType = 0;
+        mTargetLineType = TARGET_LINE_HATE;
         if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
             mTarget = PlayerManager::Order()->GetCharaTop();
         } else {
@@ -665,28 +668,28 @@ void Em203GreaterDaemon::SelectAirAction() {
         return;
     }
     int next = mNextAirAction;
-    if (next == 0) {
+    if (next == AIR_ACTION_FLY) {
         bool found = FindNearFlyPoint();
         if (mFlightStartPoint == mFlightEndPoint || !found) {
-            mNextAirAction = 1;
+            mNextAirAction = AIR_ACTION_ABSORB;
         } else {
             StartFly();
             if (mFirstFlightDone == 0) {
-                mNextAirAction = 1;
+                mNextAirAction = AIR_ACTION_ABSORB;
                 mFirstFlightDone = 1;
             } else {
-                mNextAirAction = 2;
+                mNextAirAction = AIR_ACTION_SKILL;
             }
         }
-    } else if (next == 1) {
+    } else if (next == AIR_ACTION_ABSORB) {
         StartAbsorbArganan();
-        mNextAirAction = 0;
-    } else if (next == 3) {
-        mNextAirAction = 0;
-    } else if (next == 4) {
+        mNextAirAction = AIR_ACTION_FLY;
+    } else if (next == AIR_ACTION_NONE) {
+        mNextAirAction = AIR_ACTION_FLY;
+    } else if (next == AIR_ACTION_SPECIAL_BREATH) {
         StartSpecialBreath();
-        mNextAirAction = 0;
-    } else if (next == 2) {
+        mNextAirAction = AIR_ACTION_FLY;
+    } else if (next == AIR_ACTION_SKILL) {
         std::vector<int>& skill = mStepSkill[0];
         if (!skill.empty()) {
             switch (skill[mStepSkillIndex]) {
@@ -729,7 +732,7 @@ void Em203GreaterDaemon::SelectAirAction() {
 
 void Em203GreaterDaemon::SelectGroundAction(int force) {
     if (mLowHp != 0) {
-        mNextAirAction = 0;
+        mNextAirAction = AIR_ACTION_FLY;
         StartTakeOff();
         return;
     }
@@ -753,9 +756,9 @@ void Em203GreaterDaemon::SelectGroundAction(int force) {
             }
         } else if (!mStatus.IsSilence()) {
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
-                mNextAirAction = 4;
+                mNextAirAction = AIR_ACTION_SPECIAL_BREATH;
             } else {
-                mNextAirAction = 0;
+                mNextAirAction = AIR_ACTION_FLY;
             }
             StartTakeOff();
         } else {
@@ -1131,7 +1134,7 @@ void Em203GreaterDaemon::UpdateStun() {
         }
     } else if (mActionState == 1) {
         if (mActionTimer > mStunTime * 30) {
-            mNextAirAction = 2;
+            mNextAirAction = AIR_ACTION_SKILL;
             mUnk1974 = 0;
             StartTakeOff();
         }
@@ -1515,12 +1518,12 @@ void Em203GreaterDaemon::StartTargetLine(CharaTask* chara, int no, bool attack) 
 }
 
 void Em203GreaterDaemon::StartTargetLines() {
-    if (mTargetLineType == 0) {
+    if (mTargetLineType == TARGET_LINE_HATE) {
         mShowHateLine = 1;
-    } else if (mTargetLineType == 1 || mTargetLineType == 3) {
+    } else if (mTargetLineType == TARGET_LINE_ARGANAN || mTargetLineType == TARGET_LINE_PLAYER) {
         mShowHateLine = 0;
-        StartTargetLine(mTarget, 0, mTargetLineType == 3);
-    } else if (mTargetLineType == 2) {
+        StartTargetLine(mTarget, 0, mTargetLineType == TARGET_LINE_PLAYER);
+    } else if (mTargetLineType == TARGET_LINE_ALL) {
         mShowHateLine = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {

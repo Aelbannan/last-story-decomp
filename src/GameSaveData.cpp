@@ -183,9 +183,9 @@ void GameSceneSaveData::LoadFlags() {
             }
         }
         if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0) {
-            Config::instance_->mCurrentLevel = 3;
+            Config::instance_->mCurrentLevel = Config::LEVEL_VERY_HARD;
         } else {
-            Config::instance_->mCurrentLevel = 1;
+            Config::instance_->mCurrentLevel = Config::LEVEL_NORMAL;
         }
     }
 }

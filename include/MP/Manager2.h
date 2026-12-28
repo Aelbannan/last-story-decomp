@@ -274,6 +274,12 @@ struct CharaSlot {
 // One player, sizeof 0xD5C (0x802B592C), constructor 0x804D16FC, destructor 0x804D1FDC.
 // Member names without a source in their comment are descriptive.
 struct PlayerInfo : CharaSlot {
+    // Values of mLobbyState. Names descriptive.
+    enum {
+        LOBBY_LEFT = 0,     // for the match
+        LOBBY_CHOOSES = 1,  // chooses a character
+        LOBBY_NONE = 2
+    };
     PlayerInfo() {
         Clear();
     }
@@ -312,7 +318,7 @@ struct PlayerInfo : CharaSlot {
             unsigned int mLevel : 8;  // the debug text calls it "Level"
             unsigned int mUnk0D0_00002000 : 1;  // always 0, only sent
             unsigned int mIsEndPhase : 1;  // the local flag 251 is 3: the own match has ended; only sent
-            unsigned int mLobbyState : 2;  // 2: none, 1: chooses a character, 0: has left the lobby for the match
+            unsigned int mLobbyState : 2;  // LOBBY_
             unsigned int mMapVote : 4;    // map wanted by the player (0x804BED2C)
             unsigned int mMapNumber : 4;  // map chosen by the host (0x804C2610)
             unsigned int mIsStartLocked : 1;  // only used of the host: the match cannot be started
@@ -358,9 +364,15 @@ struct ListEntry : CharaSlot {
 // Result of a match, sizeof 0x6B34. The numbers in the names from +0x6AF0 on are the offsets in Manager2.
 // Member names without a source in their comment are descriptive.
 struct MatchResult {
+    // Values of mResult. Names descriptive.
+    enum { RESULT_NONE = 0, RESULT_END = 1, RESULT_RAID_WON = 3 };
+    // Values of mOutcome. Names from the layouts arena_win_xx.d2a and so on, which D2AMpMenuResult shows for them.
+    enum {
+        OUTCOME_WIN = 0, OUTCOME_LOSE = 1, OUTCOME_DRAW = 2, OUTCOME_CLEAR = 3, OUTCOME_FAILED = 4, OUTCOME_NONE = 5
+    };
     void Clear() {
-        mResult = 0;
-        mOutcome = 5;
+        mResult = RESULT_NONE;
+        mOutcome = OUTCOME_NONE;
         mPlayers.clear();
         mRank = -1;
         mPlaceKind = -1;
@@ -375,7 +387,7 @@ struct MatchResult {
         memset(mPlayerItemIds, -1, sizeof(mPlayerItemIds));
     }
 
-    int mResult;                                          // +0x0000, 1 or 3; 3: the raid is won
+    int mResult;                                          // +0x0000, RESULT_
     int mOutcome;                                         // +0x0004
     atn::static_vector<PlayerInfo, PLAYER_MAX> mPlayers;  // +0x0008
     int mRank;                                            // +0x6AEC

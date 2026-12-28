@@ -33,6 +33,14 @@ struct KrakenFootOrder {
 // effect has the name of its file.
 class Em302Kraken : public EnemyTask {
 public:
+    // Values of mBattleState. Names descriptive.
+    enum {
+        BATTLE_STATE_APPEAR = 0,
+        BATTLE_STATE_FIGHT = 1,
+        BATTLE_STATE_CALL_ENEMIES = 2,
+        BATTLE_STATE_HIDDEN = 3,
+        BATTLE_STATE_LASER = 4          // or the thunder
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_ABSORB = 9,
@@ -124,8 +132,7 @@ public:
 
     int mQueryStep;                          // +0x14B0, step of Query
     int mUnk14B4;                            // +0x14B4, 0x802D74CC, only set by the constructor
-    int mBattleState;                        // +0x14B8, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden,
-                                             // 4 = laser or thunder
+    int mBattleState;                        // +0x14B8, BATTLE_STATE_
     int mPrevBattleState;                    // +0x14BC, previous state
     int mBattleStateTimer;                   // +0x14C0, frames in this state
     int mActionTimer;                        // +0x14C4, frames in this action

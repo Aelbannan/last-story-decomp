@@ -57,12 +57,14 @@ private:
 // Vtable 0x80780428.
 class ControlSwapPos : public ControlBase {
 public:
+    // Values of mTurnState. Names descriptive.
+    enum { TURN_UNDECIDED = 0, TURN_TURNS = 1, TURN_STRAIGHT = 2 };
     ControlSwapPos(CharaTask* owner, const atn::Vector3& direction);  // 0x801B19E4
     virtual int Execute();  // slot 1, 0x801B1AAC
 
 private:
     atn::Vector3 mDirection;  // +0x08
-    int mTurnState;           // +0x14, 0 not decided, 1 turns, 2 does not turn
+    int mTurnState;           // +0x14, TURN_
 };
 
 // Vtable 0x807803B0.

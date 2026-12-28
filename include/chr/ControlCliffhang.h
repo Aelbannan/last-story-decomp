@@ -11,6 +11,10 @@ namespace chr {
 // Vtable 0x8077FB68.
 class ControlCliffhang : public ControlBase {
 public:
+    // Values of mDirection. Names descriptive.
+    enum { DIRECTION_UP = 1, DIRECTION_DOWN = 2, DIRECTION_LEFT = 3, DIRECTION_RIGHT = 4 };
+    // Values of mStep. Names descriptive.
+    enum { STEP_START = 0, STEP_HANGS = 1, STEP_END = 2 };
     // Bits of mFlags, those of the event command 45. Names descriptive.
     enum {
         FLAG_OTHER_MOTIONS = 2,
@@ -27,11 +31,11 @@ private:
     void StartPoint(int pointId, int useAngle, float angle);  // 0x801AB6B8, starts to move along the point
     // 0x801AB9E4, reads the way of the point, 0 if there is none
     int LoadPoint(int pointId);
-    int GetInputDirection();                                  // 0x801AC14C, 1 to 4 as in mDirection, -1 without input
+    int GetInputDirection();                                  // 0x801AC14C, DIRECTION_, -1 without input
 
     int mMoving;                  // +0x08
     int mFinished;                // +0x0C
-    int mDirection;               // +0x10, 1 up, 2 down, 3 left, 4 right
+    int mDirection;               // +0x10, DIRECTION_
     atn::Vector3 mFromPosition;   // +0x14
     atn::Vector3 mToPosition;     // +0x20
     int mPointId;                 // +0x2C

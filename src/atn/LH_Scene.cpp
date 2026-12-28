@@ -10,8 +10,8 @@ namespace atn {
 LoadScene::~LoadScene() {}
 
 void LoadScene::Setup() {
-    if (mState == 2) {
-        SetState(3);
+    if (mState == LoadHandle::STATE_READ) {
+        SetState(LoadHandle::STATE_READY);
         ChunkFile file;
         file.Fix(mBuffer, mBufferSize, ChunkFile::Callback(), 0);
         ReadChunk(GetFirstChunk<SceneChunk>(mBuffer));

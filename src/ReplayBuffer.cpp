@@ -625,7 +625,8 @@ void ReplayBuffer::OnEffect(const atn::EffectManagerCallback::Param& param) {
     if (mIsDisable != 0) {
         return;
     }
-    if (param.mKind == 3 || param.mKind == 4 || param.mKind == 5 || param.mKind == 1) {
+    if (param.mKind == atn::eff::Emitter::KIND_BULLET || param.mKind == atn::eff::Emitter::KIND_EVENT ||
+        param.mKind == atn::eff::Emitter::KIND_SKILL || param.mKind == atn::eff::Emitter::KIND_GIMMICK) {
         return;
     }
     EffectEntry* entry = 0;

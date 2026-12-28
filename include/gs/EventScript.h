@@ -63,6 +63,12 @@ struct EventBootCondition {
 // whose debug symbols have EventBootCondition as a type of its members.
 // The names of the members are descriptive, unless a comment says something else.
 struct EventScript {
+    // Values of mKeyHelpKind. Names from the GameUI::IconInfo::ICON_SUB_ that they select.
+    enum {
+        KEY_HELP_OPEN = 1, KEY_HELP_UP = 2, KEY_HELP_DOWN = 3, KEY_HELP_CHECK = 4, KEY_HELP_OPERATE = 5,
+        KEY_HELP_TALK = 6, KEY_HELP_SHOP = 7, KEY_HELP_MAP = 8, KEY_HELP_WATCH = 9, KEY_HELP_UPGRADE = 10,
+        KEY_HELP_COVERSLIP = 11
+    };
     // Bits of mFlags. Names descriptive.
     enum {
         FLAG_COLLISION = 1,  // the box is a collision object

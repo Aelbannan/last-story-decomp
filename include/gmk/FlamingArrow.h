@@ -16,6 +16,8 @@ class FlamingArrow : public GimmickCommon {
 public:
     // sizeof 0x3EC. Constructor 0x80417098, destructor 0x804170D8.
     struct Arrow {
+        // Values of mState. Names descriptive.
+        enum { STATE_FREE = 0, STATE_FLY = 1, STATE_STUCK = 2, STATE_FADE = 3 };
         Arrow();
         ~Arrow();
 

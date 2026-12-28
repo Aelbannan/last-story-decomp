@@ -148,7 +148,8 @@ inline void LastCocoonQuadruped::StartFall() {
 }
 
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mEscapeCount(0),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(MOVE_STATE_NORMAL),
+      mEscapeCount(0),
       mUnk14CC(0), mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mRoarDone(0), mVictim(0),
       mCatchCount(1), mHoldChara(0), mHoldHitCount(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f),
       mDiveTarget(0), mBodyTurn(0.0f, 0.0f, 0.0f), mPiyoEfpOn(0), mCameraActive(0), mDebugDisp(0) {
@@ -225,7 +226,7 @@ void LastCocoonQuadruped::Execute() {
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else {
-        if (mMoveState == 0 && mActionMode != ACTION_MODE_DEATH && mActionMode != ACTION_MODE_ESCAPE) {
+        if (mMoveState == MOVE_STATE_NORMAL && mActionMode != ACTION_MODE_DEATH && mActionMode != ACTION_MODE_ESCAPE) {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
@@ -235,7 +236,7 @@ void LastCocoonQuadruped::Execute() {
                     mEscapePosition = FindFarPoint(&mJumpPointId, 0, 1);
                     atn::Vector3 next = GetNextPoint(mJumpPointId, 0);
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
-                    mMoveState = 1;
+                    mMoveState = MOVE_STATE_JUMP;
                     mRoarDone = 0;
                     mJumpCount = (rand() % 3) * 2 + 4;
                     mEscapeCount = 0;
@@ -385,13 +386,14 @@ void LastCocoonQuadruped::Draw() {
 }
 
 void LastCocoonQuadruped::Damaged(AttackInfo& info, int unused) {
-    if (mMoveState == 7) {
+    if (mMoveState == MOVE_STATE_TO_ESCAPE_POINT) {
         return;
     }
     if (mActionMode == ACTION_MODE_ESCAPE) {
         return;
     }
-    if (mMoveState == 6 || mMoveState == 1 || mActionMode == ACTION_MODE_DIVE_ATTACK ||
+    if (mMoveState == MOVE_STATE_JUMP_ON_GIMMICK || mMoveState == MOVE_STATE_JUMP ||
+        mActionMode == ACTION_MODE_DIVE_ATTACK ||
         mActionMode == ACTION_MODE_FALL || mActionMode == ACTION_MODE_ROAR) {
         info.mForce *= 0.0f;
     }
@@ -414,7 +416,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
         mHitBySwordThrow = 1;
     }
     if (mStatus.GetHPRate() < 0.5f) {
-        mMoveState = 7;
+        mMoveState = MOVE_STATE_TO_ESCAPE_POINT;
         const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(600);
         if (point != 0) {
             mEscapePosition = point->mPosition;
@@ -519,7 +521,7 @@ void LastCocoonQuadruped::UpdateMove() {
             rotation = mRotation;
         }
     } else if (mCtrlMode == CONTROL_MODE_ACTION) {
-        if (mMoveState == 0) {
+        if (mMoveState == MOVE_STATE_NORMAL) {
             atn::Vector3 direction = mTarget->GetPosition() - mPosition;
             float distance = direction.GetLength();
             if (distance < 0.00001f) {
@@ -790,11 +792,11 @@ void LastCocoonQuadruped::SelectAction() {
     atn::Vector3 target = mTarget->GetPosition();
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
-    if (mMoveState == 0) {
+    if (mMoveState == MOVE_STATE_NORMAL) {
         if (mActionTimer > 60 && distance < 35.0f) {
             StartNormalAttack();
         }
-    } else if (mMoveState == 1) {
+    } else if (mMoveState == MOVE_STATE_JUMP) {
         if (mRoarDone == 0) {
             StartRoar();
             mRoarDone = 1;
@@ -823,12 +825,12 @@ void LastCocoonQuadruped::SelectAction() {
                 }
                 if (isFound) {
                     mCatchCount = 0;
-                    mMoveState = 6;
+                    mMoveState = MOVE_STATE_JUMP_ON_GIMMICK;
                     StartJumpOnGimmick(no, position);
                     isJump = false;
                 } else if (mJumpCount < -2) {
                     mCatchCount++;
-                    mMoveState = 4;
+                    mMoveState = MOVE_STATE_CHASE;
                     mVictim = mTarget;
                     MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId, 1);
                     StartJumpBeforeCatch();
@@ -841,9 +843,9 @@ void LastCocoonQuadruped::SelectAction() {
                 StartJump();
             }
         }
-    } else if (mMoveState == 4) {
+    } else if (mMoveState == MOVE_STATE_CHASE) {
         if (mVictim == 0 || !mVictim->IsLiving()) {
-            mMoveState = 0;
+            mMoveState = MOVE_STATE_NORMAL;
             StartNormal();
         }
         // BUG: goes on after StartNormal, also when mVictim is 0.
@@ -860,22 +862,22 @@ void LastCocoonQuadruped::SelectAction() {
                                                                       atn::ColliAttribute::FLAG_PASS_ENEMY |
                                                                       atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
                                                                       0) == 0) {
-                mMoveState = 5;
+                mMoveState = MOVE_STATE_CATCH;
                 StartCatch();
             }
         }
-    } else if (mMoveState == 5) {
-        mMoveState = 0;
+    } else if (mMoveState == MOVE_STATE_CATCH) {
+        mMoveState = MOVE_STATE_NORMAL;
         mHoldChara = 0;
-    } else if (mMoveState == 6) {
-        mMoveState = 0;
-    } else if (mMoveState == 7) {
+    } else if (mMoveState == MOVE_STATE_JUMP_ON_GIMMICK) {
+        mMoveState = MOVE_STATE_NORMAL;
+    } else if (mMoveState == MOVE_STATE_TO_ESCAPE_POINT) {
         StartDeath();
     }
 }
 
 void LastCocoonQuadruped::UpdateNormal() {
-    if (mMoveState == 4 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
+    if (mMoveState == MOVE_STATE_CHASE && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         MoveToChara(mVictim, -1.0f, 0);
     }
     UpdateMove();
@@ -965,7 +967,7 @@ void LastCocoonQuadruped::UpdateEscape() {
 
 void LastCocoonQuadruped::UpdateEscapeEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        if (mMoveState == 1 || mMoveState == 7) {
+        if (mMoveState == MOVE_STATE_JUMP || mMoveState == MOVE_STATE_TO_ESCAPE_POINT) {
             StartNormal();
         } else {
             StartNormalAttack();

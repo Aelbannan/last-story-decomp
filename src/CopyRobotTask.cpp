@@ -43,7 +43,7 @@ static inline int ResolveCharaId(int charaId) {
 
 CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, ResolveCharaId(point->mCharaId)),
-      mCopyMode(0),
+      mCopyMode(COPY_CHARA),
       mCopyChara(0),
       mDoppelGanger(0),
       mExtraMotionSet(db::GetMotionIdFromMotionName) {
@@ -81,7 +81,7 @@ void CopyRobotTask::Execute() {
     }
     UpdateStatus();
     switch (mCopyMode) {
-    case 0:
+    case COPY_CHARA:
         if (mCopyChara != 0) {
             if (mCopyChara->mArmsNo != mArmsNo) {
                 ChangeArms(mCopyChara->mArmsNo, 0, 0);
@@ -100,7 +100,7 @@ void CopyRobotTask::Execute() {
             UpdateDamageSphere();
         }
         break;
-    case 1:
+    case COPY_MIRROR:
         if (mDoppelGanger != 0) {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
@@ -130,8 +130,8 @@ void CopyRobotTask::Execute() {
             mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         break;
-    case 2:
-    case 3:
+    case COPY_DOPPEL_GANGER:
+    case COPY_DOPPEL_GANGER_NO_EFFECT:
         if (mDoppelGanger != 0) {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
@@ -170,15 +170,15 @@ void CopyRobotTask::SetCopyMode(int mode) {
         return;
     }
     mCopyMode = mode;
-    atn::EffectManager::instance_->SetKind(2);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
-    if (mCopyMode == 1 || mCopyMode == 2) {
+    if (mCopyMode == COPY_MIRROR || mCopyMode == COPY_DOPPEL_GANGER) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mBu016Efp, &mModel, 1.0f);
-        if (mCopyMode == 1) {
+        if (mCopyMode == COPY_MIRROR) {
             atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
             atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
         }
     }
-    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
 }

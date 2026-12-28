@@ -19,6 +19,8 @@ class Actor;
 // word is one of the parameter tables of the actions; the other member names are descriptive.
 class Camera : public atn::Camera {
 public:
+    // Values of mMode. Names from the functions SetGameplayMode, SetTargetMode and so on.
+    enum { MODE_GAMEPLAY = 0, MODE_TARGET = 1, MODE_FIRST_PERSON = 2, MODE_ZOOM = 3, MODE_PATH = 4, MODE_MOVABLE = 5 };
     // Place that the camera stands at or looks at: a point beside an actor or on a path. sizeof 0x18.
     // The name is in LastWorld_tools.rso, assigned by elimination.
     struct Localisation {
@@ -50,7 +52,14 @@ public:
     // Change to a new position. The name is in LastWorld_tools.rso; the size of its record is that of two members
     // "type" and "frames".
     struct Transition {
-        short mType;    // +0x00: 0 none, 1 linear, 2 keeps the distance to the target, 3 around it
+        // Values of mType. Names descriptive.
+        enum {
+            TYPE_NONE = 0,
+            TYPE_LINEAR = 1,
+            TYPE_KEEP_DISTANCE = 2,  // to the target
+            TYPE_AROUND_TARGET = 3
+        };
+        short mType;    // +0x00: TYPE_
         short mFrames;  // +0x02
     };
 

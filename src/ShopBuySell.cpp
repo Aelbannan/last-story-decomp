@@ -559,7 +559,7 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
                     bonusDef = dress->mDef - baseArmor->mDef;
                     bonusMdef = dress->mMDef - baseArmor->mMDef;
                 }
-                if (category == 0) {
+                if (category == EquipParam::CATEGORY_UPPER) {
                     bonusDef *= -0.5f;
                     bonusMdef *= -0.5f;
                 } else {
@@ -604,5 +604,5 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
 }
 
 int ShopBuySell::GetShopType() {
-    return 0;
+    return SHOP_ICON_BUY_SELL;
 }

@@ -1,6 +1,7 @@
 #include "GimmickCommon.h"
 
 #include "Config.h"
+#include "GameUI.h"
 #include "GimmickManager.h"
 #include "TownTask.h"
 #include "atn/MathConstant.h"
@@ -452,7 +453,7 @@ int GimmickCommon::CheckCommonState() {
             isLoading = 1;
         }
         if (!isLoading) {
-            if (mFile.GetState() == 3) {
+            if (mFile.GetState() == atn::LoadHandle::STATE_READY) {
                 ParseFile();
                 mMotionCommand.ParseFile(mFile.GetBuffer(), mFile.GetSize());
                 switch (mKind) {

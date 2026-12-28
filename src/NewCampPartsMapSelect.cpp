@@ -834,7 +834,7 @@ void NewCampPartsMapSelect::ExecutePage() {
                 mCampTask->StartFadeOut(15);
             } else if (30.0f <= mLeaveFrame) {
                 if (GameTask::instance_ != 0) {
-                    GameTask::instance_->mFadeCapture->SetLayer(18);
+                    GameTask::instance_->mFadeCapture->SetLayer(atn::RenderManager::LAYER_2D_OBJECT);
                     GameTask::instance_->mFadeCapture->CaptureScreen();
                     mGoToMapNext = true;
                 }
@@ -961,7 +961,7 @@ void NewCampPartsMapSelect::GoToMap() {
     Place* place = FindPlace(mSelectedPlaceId);
     mCampTask->ResetPage();
     mCampTask->Close();
-    GameTask::instance_->mFadeCaptureLayer = 18;
+    GameTask::instance_->mFadeCaptureLayer = atn::RenderManager::LAYER_2D_OBJECT;
     if (GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN &&
         place->mMapType == MapTask::MAP_TYPE_TOWN) {
         GameTask::instance_->StartWarp(place->mPointNo);
@@ -1372,7 +1372,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
             MapParam* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-                atn::EffectManager::instance_->SetKind(6);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CAMP);
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mPart->GetInstance()->mMtx.GetTranslation();
@@ -1383,7 +1383,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
                     atn::EffectManager::instance_->PlayEfp(mWayEfp, position, rotation, 1.0f);
                 }
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
             }
         }

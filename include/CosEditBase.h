@@ -175,7 +175,7 @@ public:
     int mLoadSound;                       // +0xA8C, 0x801CCFFC: sound after the load
     int mUnkA90;                          // +0xA90, 0x801CD048, only cleared
     int mUnkA94;                          // +0xA94, 0x801CD04C, only cleared
-    int mShowState;                       // +0xA98, 0x801CD000: 0 shown, 1 hidden, 2 shown after mShowWaitFrame
+    int mShowState;                       // +0xA98, 0x801CD000: SHOW_
     float mShowWaitFrame;                 // +0xA9C, 0x801CD004: frames until the character is shown
     atn::MindowsScopePtr mMindowsFolder;  // +0xAA0, destroyed at 0x801CD1C8: folder of the debug menu
     float mUnkAA4;                        // +0xAA4, 0x801CD00C, only set by the constructor

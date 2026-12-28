@@ -191,7 +191,7 @@ atn::AABB MapPartsLocatorSet::MakeBox(atn::AABBTree* tree) {
 }
 
 void MapPartsLocatorSet::CreateBuildings() {
-    if (mFile.GetState() != 3) {
+    if (mFile.GetState() != atn::LoadHandle::STATE_READY) {
         return;
     }
     atn::ChunkFile chunkFile;

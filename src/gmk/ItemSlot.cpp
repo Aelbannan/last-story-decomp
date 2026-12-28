@@ -519,7 +519,7 @@ void ItemSlot::GiveItem() {
             }
         }
     }
-    if (mItem != 0 && mItem->mDoping.mKind != db::SkillBase::Doping::KIND_NONE && GameUI::instance_ != 0) {
+    if (mItem != 0 && mItem->mDoping.mKind != db::itm::DOPING_TYPE_NONE && GameUI::instance_ != 0) {
         GameUI::instance_->StartItemGet(mItem->mId, mNum, 1);
     }
 }

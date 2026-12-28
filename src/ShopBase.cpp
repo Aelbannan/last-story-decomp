@@ -87,7 +87,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     folder->AddBool("disableGlobalFlag", &mDisableGlobalFlag, 0, 0);
     folder->AddInt("gameChapter", &mGameChapter, 0, MONEY_MAX, 1, 0, 0);
 
-    if (mShopType == SHOP_TYPE_SERVICE && shopNo == 2) {
+    if (mShopType == SHOP_TYPE_SERVICE && shopNo == SERVICE_COLOR) {
         mShopFile.LoadRequest("database/shop/color_shop.csv");
     } else {
         char path[256];
@@ -318,22 +318,22 @@ void ShopBase::DrawTitle() {
     mShopLogo->GetVars().SetVariableString("title", gGameTextList->GetText(mShopTitle + MENU_TEXT_SHOP));
     mShopLogo->GetVars().SetVariableString("shopName", gGameTextList->GetText(mShopName + MENU_TEXT_SHOP));
     switch (GetShopType()) {
-    case 0:
+    case SHOP_ICON_BUY_SELL:
         mShopLogo->GetVars().SetVariableFloat("iconType", 0.0f);
         break;
-    case 1:
+    case SHOP_ICON_COLOR:
         mShopLogo->GetVars().SetVariableFloat("iconType", 1.0f);
         break;
-    case 2:
+    case SHOP_ICON_UPGRADE:
         mShopLogo->GetVars().SetVariableFloat("iconType", 2.0f);
         break;
-    case 3:
+    case SHOP_ICON_IDENTIFY:
         mShopLogo->GetVars().SetVariableFloat("iconType", 3.0f);
         break;
     }
 }
 
-int ShopBase::GetShopType() { return 0; }
+int ShopBase::GetShopType() { return SHOP_ICON_BUY_SELL; }
 
 void ShopBase::DrawSellSelect() {
     DrawSellItems();

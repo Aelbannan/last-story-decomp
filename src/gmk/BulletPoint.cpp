@@ -87,7 +87,7 @@ void BulletPoint::Execute() {
     target += offset;
     float speed = skill->mEffect.mBulletSpeed;
     atn::Vector3 direction;
-    if (skill->mLaunchKind == 1) {
+    if (skill->mLaunchKind == db::SkillBase::LAUNCH_THROW) {
         // Thrown: the bullet falls on the target.
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;

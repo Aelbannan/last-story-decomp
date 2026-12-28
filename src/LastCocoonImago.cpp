@@ -1050,7 +1050,7 @@ void LastCocoonImago::UpdateDown() {
             }
             if (enable != 0) {
                 if (GameUI::instance_ != 0) {
-                    GameUI::IconInfo help(6, 0x11);
+                    GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_RIDE);
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }

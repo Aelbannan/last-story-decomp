@@ -68,11 +68,17 @@ public:
         unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44), never read
     };
     struct EventUIConfig {
+        // Values of mEventSkipType. Names descriptive.
+        enum {
+            EVENT_SKIP_NEVER = 0,
+            EVENT_SKIP_NORMAL = 1,  // after 90 frames
+            EVENT_SKIP_AT_ONCE = 2
+        };
         void SetDefault();
 
         int mShowDialog;            // +0x00, "ShowDialog"
         int mShowTutorial;          // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
-        int mEventSkipType;         // +0x08, "EventSkipType", 0 to 2; 2: an event can be skipped at once (0x8036AB18)
+        int mEventSkipType;         // +0x08, "EventSkipType", EVENT_SKIP_
         int mEventCameraControl;    // +0x0C, "EventCameraControl"
         unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44), never read
     };
@@ -99,6 +105,8 @@ public:
 
     // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
     struct SoundConfig {
+        // Values of mSoundType. Names from the SC_SND_ values of the system settings.
+        enum { SOUND_TYPE_SURROUND = 0, SOUND_TYPE_STEREO = 1, SOUND_TYPE_MONO = 2 };
         int mSoundType;    // +0x00, "SoundType", 0 to 2, selects a mode of the SoundManager
         float mBgmVolume;  // +0x04, "BGM Volume", 0.0 to 1.0
         float mSeVolume;   // +0x08, "SE Volume"

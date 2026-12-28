@@ -303,7 +303,7 @@ static inline void SetFog(atn::Scene* scene, const Action* action) {
         scene->GetFog().mEnd = action->GetParamFloat(4);
         scene->GetFog().mColor = atn::Color((unsigned int)action->GetParamInt(5));
     } else {
-        scene->GetFog().mMode = 0;
+        scene->GetFog().mMode = atn::FogSettings::MODE_NONE;
     }
 }
 

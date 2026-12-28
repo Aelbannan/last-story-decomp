@@ -78,6 +78,33 @@ struct DeferredMeshIndex {
 // Member names without a source in their comment are descriptive.
 class RenderManager {
 public:
+    // Indexes of mLayers in the order in which they are drawn, also values of mKind. Names from the classes of the
+    // layers and the names that the constructor gives them (3D Object, 2D Effect and so on); layer 5 is never created,
+    // Model draws mOutlineColorMaterialSet for it, and the second layer of LayerPostFx is told apart by its place
+    // behind the 2D layers.
+    enum {
+        LAYER_OCCLUSION_CPU = 0,
+        LAYER_COMPOSITE = 1,
+        LAYER_PRERENDER = 2,
+        LAYER_SHADOW = 3,
+        LAYER_REFLECT = 4,
+        LAYER_OUTLINE_COLOR = 5,     // never created
+        LAYER_3D_OBJECT = 6,
+        LAYER_Z_PRE_PASS = 7,
+        LAYER_3D_ALPHA = 8,
+        LAYER_POST_3D = 9,
+        LAYER_3D_OUTLINE = 10,
+        LAYER_EFFECT = 11,
+        LAYER_2D_EFFECT = 12,
+        LAYER_3D_DEBUG = 13,
+        LAYER_POST_FX = 14,
+        LAYER_2D_BLUR = 15,
+        LAYER_2D_3D = 16,
+        LAYER_POST_FX_OVER_2D = 17,  // dialogs move the effects here
+        LAYER_2D_OBJECT = 18,        // where D2A_Task and DrawHelper draw
+        LAYER_DEBUG = 19,
+        LAYER_NUM = 20
+    };
     // Function that is called at one point of a frame. main sets functions of the type void (*)(void*), see the type
     // information at 0x80756168. The name is in LastWorld_tools.rso, assigned by elimination.
     struct FrameCallbackEntry {
@@ -209,7 +236,7 @@ public:
     static RenderManager* instance_;  // 0x8087EFB4
     static Scene* sMainScene;         // 0x8087EFB8, the name is descriptive
 
-    IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
+    IRenderLayer* mLayers[LAYER_NUM];     // +0x000: created by the constructor (0x800BC874)
     RenderCommand* mLists[20];     // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
     CommandBuffer mCommands;       // +0x0F0: memory for the commands of one frame

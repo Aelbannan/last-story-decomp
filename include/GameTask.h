@@ -134,9 +134,14 @@ public:
 
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
-        NextSceneInfo() : mPointId(0), mScene(0), mStep(0), mSaveData(0), mPlayerStatusSave(0) {}
+        // Values of mStep. Names descriptive, from what GameTask::Execute does in each step.
+        enum {
+            STEP_NONE = 0, STEP_START = 1, STEP_FILE_LIST = 2, STEP_LEAVE_SCENE = 3, STEP_LOAD_COMMON = 4,
+            STEP_WAIT_CHARAS = 5, STEP_LOAD_BATTLE = 6, STEP_WAIT_BATTLE = 7, STEP_CREATE_SCENE = 8, STEP_WAIT_SCENE = 9
+        };
+        NextSceneInfo() : mPointId(0), mScene(0), mStep(STEP_NONE), mSaveData(0), mPlayerStatusSave(0) {}
         int GetStep() const { return mStep; }          // inlined in 0x80368280, the name is descriptive
-        bool HasStep() const { return mStep != 0; }   // 0x803D7044, weak
+        bool HasStep() const { return mStep != STEP_NONE; }   // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
         int mMapId;                      // +0x0C
@@ -374,7 +379,7 @@ public:
     int mState;                             // +0x54E4, 0 = normal play, else a step of an event, menu or game over
     int mLastState;                         // +0x54E8, 15
     int mStateFrame;                        // +0x54EC
-    int mFadeState;                         // +0x54F0, 1 = fading out (0x80370B78), 2 = fading in (0x80370BD0)
+    int mFadeState;                         // +0x54F0, FADE_
     GameMessageList mSystemMessages;        // +0x54F4
     NextSceneInfo mNextSceneInfo;           // +0x550C
     int mUnk555C;                           // +0x555C, only set by the constructor

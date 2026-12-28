@@ -48,7 +48,7 @@ void LoadSkillParam() {
     int index = 0;
     while (csv.NextLine()) {
         db::Skill& skill = db::sSkills[index];
-        skill.mKind = 0;
+        skill.mKind = db::SkillBase::KIND_SKILL;
         skill.ReadParam(csv, version, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
         skill.mMPCost = atoi(csv.GetNextCell());
         skill.mCastTime = atoi(csv.GetNextCell());
@@ -124,9 +124,9 @@ Skill::Skill() {
     mCastTime = 0;
     mHitEffectType = 1;
     mEffectKind = 0;
-    mKind = 0;
+    mKind = KIND_SKILL;
     mType = TYPE_ATTACK;
-    mEffect.mTargetType = 4;
+    mEffect.mTargetType = SkillBase::Effect::TARGET_ENEMIES;
 }
 
 }  // namespace db

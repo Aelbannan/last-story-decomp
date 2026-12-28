@@ -126,7 +126,7 @@ void HomingBullet::Execute() {
     UpdateMatrix();
     if ((mFlags & FLAG_BOUNCED) != FLAG_BOUNCED) {
         if (mOwnerKind == 0) {
-            if (mParam.mSkill->mLaunchKind == 6) {
+            if (mParam.mSkill->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE) {
                 CheckMapHit();
             } else {
                 CheckHits();
@@ -220,13 +220,13 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                         way.Transform(atn::EulerMatrix(atn::GetRotationFromDirection(back)));
                         atn::Vector3 start = position + back * 5.0f;
                         int skillId = db::SKILL_ID_ZEFA_REFLECT_FIRE;
-                        if (mParam.mSkill->mAttributes[0] > 0.5f) {
+                        if (mParam.mSkill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.5f) {
                             skillId = db::SKILL_ID_ZEFA_REFLECT_FIRE;
-                        } else if (mParam.mSkill->mAttributes[1] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.5f) {
                             skillId = db::SKILL_ID_ZEFA_REFLECT_ICE;
-                        } else if (mParam.mSkill->mAttributes[3] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.5f) {
                             skillId = db::SKILL_ID_ZEFA_REFLECT_FOREST;
-                        } else if (mParam.mSkill->mAttributes[4] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[db::SkillBase::ELEMENT_HOLY] > 0.5f) {
                             skillId = db::SKILL_ID_ZEFA_REFLECT_HOLY;
                         }
                         BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f,

@@ -22,10 +22,10 @@ MotionSetEntry::~MotionSetEntry() {}
 LoadMotionSet::~LoadMotionSet() {}
 
 void LoadMotionSet::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         if (mIsParsed != 0) {
             if (mRefCount == 0) {
-                SetState(5);
+                SetState(LoadHandle::STATE_DELETED);
             } else {
                 bool ok = true;
                 for (unsigned int i = 0; i < mEntries.size(); i++) {
@@ -35,7 +35,7 @@ void LoadMotionSet::Setup() {
                 }
                 if (ok) {
                     mRefHolder.Release();
-                    SetState(3);
+                    SetState(LoadHandle::STATE_READY);
                 }
             }
         } else {

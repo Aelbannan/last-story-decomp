@@ -71,7 +71,7 @@ public:
     int mWaitFrame;                   // +0x08, frames until the message may disappear
     int mCheckPad;                    // +0x0C, 1 while the Wii Remote is checked
     int mExtensionWaitFrame;          // +0x10, frames until the extension is checked after a new connection
-    unsigned int mPauseFlags;         // +0x14, what is paused: 1 game, 2 sounds, 4 reverb, 8 movie
+    unsigned int mPauseFlags;         // +0x14, PAUSE_, what is paused
     int mIsLoading;                   // +0x18, 1 while files are loaded
     int mIsLayoutLocked;              // +0x1C, the same, and the layouts are not made yet
     int mIsStopped;                 // +0x20, 1 turns Update off

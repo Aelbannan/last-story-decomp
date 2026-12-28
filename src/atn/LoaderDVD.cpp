@@ -106,7 +106,7 @@ public:
             length = queue->mSize - queue->mReadSize;
         }
         if (!state->Read(dest, length, queue->mOffset + queue->mReadSize)) {
-            queue->mCore->SetState(4);
+            queue->mCore->SetState(LoadHandle::STATE_ERROR);
             delete queue;
             // BUG: the deleted queue stays in mQueues of the state.
             state->Close();
@@ -195,11 +195,11 @@ void LoaderDVD::OnReadDone(LoadState* state) {
             int result = state->mResult;
             queue->mBuffer[queue->mSize] = 0;
             if (result == DVD_RESULT_CANCELED) {
-                queue->mCore->SetState(3);
+                queue->mCore->SetState(LoadHandle::STATE_READY);
             } else if (result < 0) {
-                queue->mCore->SetState(4);
+                queue->mCore->SetState(LoadHandle::STATE_ERROR);
             } else {
-                queue->mCore->SetState(2);
+                queue->mCore->SetState(LoadHandle::STATE_READ);
             }
             delete queue;
         } else {
@@ -243,7 +243,7 @@ void LoaderDVD::ReadNext() {
         if (core->mRefCount == 0 && strstr(core->GetName(), ".pk") == 0) {
             core->mReadSkipped = 1;
             queue->mBuffer[queue->mSize] = 0;
-            queue->mCore->SetState(3);
+            queue->mCore->SetState(LoadHandle::STATE_READY);
             delete queue;
             continue;
         }
@@ -281,7 +281,7 @@ void Loader::LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int 
     }
     core->mBuffer = buffer;
     core->mBufferSize = size;
-    core->SetState(2);
+    core->SetState(LoadHandle::STATE_READ);
     if (pack->mUseInPlace != 0) {
         core->mPack = pack;
     }

@@ -20,6 +20,12 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class WindyItem : public GimmickCommon {
 public:
+    // Values of mCatchState. Names descriptive.
+    enum {
+        CATCH_START = 0,  // motion before the hand closes
+        CATCH_HOLD = 1,
+        CATCH_NONE = 2
+    };
     // Box that the wind blows through, a line LOC of the file, sizeof 0x64. The names are descriptive.
     struct WindBox {
         WindBox()
@@ -44,10 +50,13 @@ public:
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
     // The name is descriptive.
     struct FlyingItem {
+        // Values of mState. Names descriptive.
+        enum { STATE_FREE = 0, STATE_WAIT = 1, STATE_FLY = 2, STATE_SHOW_ITEM = 3, STATE_END = 4 };
         FlyingItem()
-            : mState(0), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
+            : mState(STATE_FREE), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0),
+              mWindBox(0) {}
 
-        int mState;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
+        int mState;                    // +0x00, STATE_
         atn::Matrix3x4 mMatrix;        // +0x04
         atn::NaturalCubicCurve mPath;  // +0x34
         float mPathRate;               // +0x84, part of the way, 0 to 1
@@ -85,7 +94,7 @@ private:
     FlyingItem mUnits[8];      // +0x288
     int mUnitNum;              // +0xEC8, items in use
     int mGustItemNum;          // +0xECC, 5, csv PARAM
-    int mCatchState;           // +0xED0, 2, state of the catch: 0: motion before the hand closes, 1: after it, 2: none
+    int mCatchState;           // +0xED0, 2, CATCH_, state of the catch
     int mCatchIndex;           // +0xED4, -1, item that is caught
     int mGustTimer;            // +0xED8, frames until the next gust
     int mGustInterval;         // +0xEDC, 300, csv PARAM

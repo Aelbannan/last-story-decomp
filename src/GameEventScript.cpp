@@ -509,6 +509,8 @@ struct Com065 : gs::Command {  // チェイス情報設定
     int mValueType;  // +0x10
 };
 struct Com066 : gs::Command {  // 描画設定
+    // Values of mType. Names from the layers that they switch.
+    enum { DRAW_REFLECT = 0, DRAW_SHADOW = 1 };
     int mType;  // +0x08
     int mValue;  // +0x0C
 };
@@ -534,11 +536,22 @@ struct Com071 : gs::Command {  // イベント情報取得
     int mFlagIndex;  // +0x14
 };
 struct Com072 : gs::Command {  // アリーナ情報取得
+    // Values of mInfo. Names descriptive, from the members of ArenaTask.
+    enum {
+        INFO_IS_MATCH = 0, INFO_RULE = 1, INFO_ENEMY_DEATHS = 3, INFO_ALLY_DEATHS = 4, INFO_RESULT = 5
+    };
     int mInfo;  // +0x08
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
 };
 struct Com073 : gs::Command {  // アリーナ情報設定
+    // Values of mInfo. Names descriptive, from the members of ArenaTask.
+    enum {
+        INFO_MATCH = 0, INFO_RULE = 1, INFO_ENEMY_DEATHS = 3, INFO_ALLY_DEATHS = 4, INFO_RESULT = 5,
+        INFO_KILL_SE = 6, INFO_ENABLE_MESSAGE = 7, INFO_CLEAR_MESSAGES_0 = 8, INFO_ADD_MESSAGES_0 = 9,
+        INFO_CLEAR_MESSAGES_1 = 10, INFO_ADD_MESSAGES_1 = 11, INFO_CLEAR_MESSAGES_2 = 12,
+        INFO_ADD_MESSAGES_2 = 13, INFO_CLEAR_MESSAGES_3 = 14, INFO_ADD_MESSAGES_3 = 15
+    };
     int mInfo;  // +0x08
     int mValueType0;  // +0x0C
     int mValue0;  // +0x10
@@ -558,6 +571,8 @@ struct Com075 : gs::Command {  // レーダー設定
     int mCharaId;  // +0x10
 };
 struct Com076 : gs::Command {  // マップパーツ設定
+    // Values of mType. Names descriptive, from what the command changes.
+    enum { PARTS_VISIBLE = 0, PARTS_REFLECT = 1 };
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
@@ -754,6 +769,11 @@ struct Com106 : gs::Command {  // PICK情報設定
     int mValue;  // +0x10
 };
 struct Com107 : gs::Command {  // 2D表示
+    // Values of mType. Names descriptive, from the functions of GameUI that they call and GameUI::NOTICE_.
+    enum {
+        SHOW_STRONG_ENEMY = 0, SHOW_MUSIC_NAME = 1, SHOW_INCOMING_ENEMY = 2, SHOW_ARENA_CLEAR = 3,
+        SHOW_FRIENDS_RESET = 4
+    };
     int mType;  // +0x08
 };
 struct Com108 : gs::Command {  // キャラクター選択
@@ -1286,11 +1306,11 @@ bool GameEventScript::HasPage(const gs::NpcSetPoint& point) {
 // 0x803935AC
 atn::SoundHandle PlayEventSe(const char* name, float volume) {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 5;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_SYSTEM;
     }
     atn::SoundHandle sound = atn::SE::Play(name, volume, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
     }
     return sound;
 }
@@ -1821,43 +1841,43 @@ void GameEventScript::StartBoxPages() {
                 if (page->mTrigger == gs::EventScript::TRIGGER_KEY) {
                     if ((info.mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY && mKeyPageInfo == &info) {
                         help.mHasPriority = 1;
-                        help.mAction = 6;
+                        help.mAction = GameUI::IconInfo::ICON_TALK;
                         switch (page->mKeyHelpKind) {
-                        case 1:
-                            help.mGimmickAction = 1;
+                        case gs::EventScript::KEY_HELP_OPEN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPEN;
                             break;
-                        case 2:
-                            help.mGimmickAction = 6;
+                        case gs::EventScript::KEY_HELP_UP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UP;
                             break;
-                        case 3:
-                            help.mGimmickAction = 7;
+                        case gs::EventScript::KEY_HELP_DOWN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_DOWN;
                             break;
-                        case 4:
-                            help.mGimmickAction = 8;
+                        case gs::EventScript::KEY_HELP_CHECK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_CHECK;
                             break;
-                        case 5:
-                            help.mGimmickAction = 9;
+                        case gs::EventScript::KEY_HELP_OPERATE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPERATE;
                             break;
-                        case 6:
-                            help.mGimmickAction = 2;
+                        case gs::EventScript::KEY_HELP_TALK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
                             break;
-                        case 7:
-                            help.mGimmickAction = 10;
+                        case gs::EventScript::KEY_HELP_SHOP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_SHOP;
                             break;
-                        case 8:
-                            help.mGimmickAction = 11;
+                        case gs::EventScript::KEY_HELP_MAP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_MAP;
                             break;
-                        case 9:
-                            help.mGimmickAction = 18;
+                        case gs::EventScript::KEY_HELP_WATCH:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_WATCH;
                             break;
-                        case 10:
-                            help.mGimmickAction = 21;
+                        case gs::EventScript::KEY_HELP_UPGRADE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UPGRADE;
                             break;
-                        case 11:
-                            help.mGimmickAction = 22;
+                        case gs::EventScript::KEY_HELP_COVERSLIP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_COVERSLIP;
                             break;
                         default:
-                            help.mGimmickAction = 1;
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPEN;
                             break;
                         }
                         GameUI::instance_->mButtonRHelp = help;
@@ -1939,43 +1959,43 @@ void GameEventScript::StartSpherePages() {
                 case gs::EventScript::TRIGGER_KEY:
                     if ((info.mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY && mKeyPageInfo == &info) {
                         help.mHasPriority = 1;
-                        help.mAction = 6;
+                        help.mAction = GameUI::IconInfo::ICON_TALK;
                         switch (page->mKeyHelpKind) {
-                        case 1:
-                            help.mGimmickAction = 1;
+                        case gs::EventScript::KEY_HELP_OPEN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPEN;
                             break;
-                        case 2:
-                            help.mGimmickAction = 6;
+                        case gs::EventScript::KEY_HELP_UP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UP;
                             break;
-                        case 3:
-                            help.mGimmickAction = 7;
+                        case gs::EventScript::KEY_HELP_DOWN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_DOWN;
                             break;
-                        case 4:
-                            help.mGimmickAction = 8;
+                        case gs::EventScript::KEY_HELP_CHECK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_CHECK;
                             break;
-                        case 5:
-                            help.mGimmickAction = 9;
+                        case gs::EventScript::KEY_HELP_OPERATE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPERATE;
                             break;
-                        case 6:
-                            help.mGimmickAction = 2;
+                        case gs::EventScript::KEY_HELP_TALK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
                             break;
-                        case 7:
-                            help.mGimmickAction = 10;
+                        case gs::EventScript::KEY_HELP_SHOP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_SHOP;
                             break;
-                        case 8:
-                            help.mGimmickAction = 11;
+                        case gs::EventScript::KEY_HELP_MAP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_MAP;
                             break;
-                        case 9:
-                            help.mGimmickAction = 18;
+                        case gs::EventScript::KEY_HELP_WATCH:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_WATCH;
                             break;
-                        case 10:
-                            help.mGimmickAction = 21;
+                        case gs::EventScript::KEY_HELP_UPGRADE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UPGRADE;
                             break;
-                        case 11:
-                            help.mGimmickAction = 22;
+                        case gs::EventScript::KEY_HELP_COVERSLIP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_COVERSLIP;
                             break;
                         default:
-                            help.mGimmickAction = 1;
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPEN;
                             break;
                         }
                         GameUI::instance_->mButtonRHelp = help;
@@ -2237,7 +2257,7 @@ void GameEventScript::ShowBoxMarks() {
                     if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                         continue;
                     }
-                    mark.mType = 0;
+                    mark.mType = GameUI::AccessPoint::TYPE_NONE;
                 } else {
                     mark.mType = page->mMarkType;
                 }
@@ -2283,7 +2303,7 @@ void GameEventScript::ShowSphereMarks() {
                     if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                         continue;
                     }
-                    mark.mType = 0;
+                    mark.mType = GameUI::AccessPoint::TYPE_NONE;
                 } else {
                     mark.mType = page->mMarkType;
                 }
@@ -3594,7 +3614,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
             atn::RenderConfig::instance_->mEnableCoverage = 0;
         }
         if (id == db::EVENT_STAFF_ROLL) {
-            atn::RenderManager::instance_->GetLayer(4)->SetEnabled(0);
+            atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->SetEnabled(0);
         }
         if (id == db::EVENT_FIND_PICKPOCKET) {
             EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(400004);
@@ -3632,7 +3652,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
     Event::Manager::s_Instance->Play(id, position, rotationY, notifyFlag);
     Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFixType, info->mAutoLightFixRatio);
     Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mKeyIntensity, info->mAmbientIntensity);
-    if (info->mStartType == 2) {
+    if (info->mStartType == db::Event::Table::Entry::FADE_CAMERA) {
         StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera],
                    GameTask::Order()->GetCamera().mCamera, 30.0f);
     }
@@ -3666,7 +3686,7 @@ bool StopEventById(int id, int unlockPlayer, int skip) {
             atn::RenderConfig::instance_->mEnableCoverage = 1;
         }
         if (id == db::EVENT_STAFF_ROLL) {
-            atn::RenderManager::instance_->GetLayer(4)->SetEnabled(1);
+            atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->SetEnabled(1);
         }
         if (id == db::EVENT_MEET_TASHA) {
             for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -3688,12 +3708,14 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
     bool wait = false;
     const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (info != 0 && (info->mStartType == 1 || info->mStartType == 3)) {
+    if (info != 0 &&
+        (info->mStartType == db::Event::Table::Entry::FADE_CAPTURE ||
+         info->mStartType == db::Event::Table::Entry::FADE_TV)) {
         if ((com->mFlags & Com037::FLAG_PREPARE) != Com037::FLAG_PREPARE &&
             (com->mFlags & Com037::FLAG_STOP) != Com037::FLAG_STOP &&
             Event::Manager::s_Instance->IsMain(com->mEventId)) {
             mWaitFrames = -1;
-            GameTask::instance_->mFadeCaptureLayer = 18;
+            GameTask::instance_->mFadeCaptureLayer = atn::RenderManager::LAYER_2D_OBJECT;
             GameTask::instance_->DelayFade();
             wait = true;
             if ((info->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
@@ -3754,7 +3776,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
     result.mNext = GetNextCommand(com);
     if (mWaitFrames == -1) {
         StartEventAtPoint(com->mEventId, com->mNotifyFlag, com->mPointId, info);
-        if (info->mStartType == 1) {
+        if (info->mStartType == db::Event::Table::Entry::FADE_CAPTURE) {
             GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
         mComWork0 = 0;
@@ -3768,7 +3790,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
         return;
     }
     mWaitFrames++;
-    if (info != 0 && mWaitFrames > 15 && info->mStartType != 3) {
+    if (info != 0 && mWaitFrames > 15 && info->mStartType != db::Event::Table::Entry::FADE_TV) {
         bool ready = Event::Manager::s_Instance->mFadeCaptureState == Event::Manager::FADE_CAPTURE_NONE;
         if (Event::Manager::s_Instance->mFadeCaptureState == Event::Manager::FADE_CAPTURE_READY &&
             (com->mEventId == db::EVENT_DAY_TOWN_NARRATION || com->mEventId == db::EVENT_SONG ||
@@ -3776,18 +3798,18 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
             ready = true;
         }
         if (ready) {
-            GameTask::instance_->mFadeCaptureLayer = 18;
+            GameTask::instance_->mFadeCaptureLayer = atn::RenderManager::LAYER_2D_OBJECT;
         }
     }
     if (Event::Manager::s_Instance->IsFinished(com->mEventId)) {
         const db::Event::Table::Entry* endInfo = db::Event::Table::Instance()->GetEntryById(com->mEventId);
         if (endInfo != 0) {
             switch (endInfo->mEndType) {
-            case 1:
+            case db::Event::Table::Entry::FADE_CAPTURE:
                 GameTask::instance_->GetCamera().StartRollBack(1, 1, -1.0f);
                 GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 30);
                 break;
-            case 2:
+            case db::Event::Table::Entry::FADE_CAMERA:
                 GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 5, 0, 10);
                 GameTask::instance_->GetCamera().StartInterpolation(
                     Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], 0.05f);
@@ -4289,7 +4311,9 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::Command* com
             }
         } else {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, com->mType == 3 ? 13 : 12);
+                // ICON_SUB_RESUME or ICON_SUB_BATTLE
+                GameUI::instance_->mButtonRHelp =
+                    GameUI::IconInfo(GameUI::IconInfo::ICON_TALK, com->mType == 3 ? 13 : 12);
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 atn::SE::Play(sSeNames[8], 1.0f, 0, -1);
@@ -4738,7 +4762,7 @@ void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::Command* com
     GameTextMessageWindow* window = GameUI::instance_->GetTextMessageWindow();
     if ((com->mFlags & Com062::FLAG_CLOSE) != Com062::FLAG_CLOSE) {
         if (window != 0 && window->IsReady(5.0f) && message != 0) {
-            if (window->GetState() == 2) {
+            if (window->GetState() == GameTextMessageWindow::STATE_OPEN) {
                 window->Reopen(*message, com->mTime, 5.0f);
             } else {
                 window->Open(*message, com->mTime, 5.0f);
@@ -4919,11 +4943,11 @@ void GameEventScript::ExecComSetDrawing(ExecResult& result, const gs::Command* c
     const Com066* com = static_cast<const Com066*>(command);
     atn::IRenderLayer* target = 0;
     switch (com->mType) {
-    case 0:
-        target = atn::RenderManager::instance_->GetLayer(4);
+    case Com066::DRAW_REFLECT:
+        target = atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT);
         break;
-    case 1:
-        target = atn::RenderManager::instance_->GetLayer(3);
+    case Com066::DRAW_SHADOW:
+        target = atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_SHADOW);
         atn::RenderConfig::instance_->GetShadowParams().mEnabled = com->mValue;
         break;
     }
@@ -5005,22 +5029,22 @@ void GameEventScript::ExecComGetArenaInfo(ExecResult& result, const gs::Command*
     int value = 0;
     if (ArenaTask::instance_ != 0) {
         switch (com->mInfo) {
-        case 0:
-            value = ArenaTask::instance_->mState == 1;
+        case Com072::INFO_IS_MATCH:
+            value = ArenaTask::instance_->mState == ArenaTask::STATE_MATCH;
             break;
-        case 1:
+        case Com072::INFO_RULE:
             value = ArenaTask::instance_->mRule;
             break;
         case 2:
             value = ArenaTask::instance_->mUnk5C;
             break;
-        case 3:
+        case Com072::INFO_ENEMY_DEATHS:
             value = ArenaTask::instance_->mEnemyDeathNum;
             break;
-        case 4:
+        case Com072::INFO_ALLY_DEATHS:
             value = ArenaTask::instance_->mAllyDeathNum;
             break;
-        case 5:
+        case Com072::INFO_RESULT:
             value = ArenaTask::instance_->mResult;
             break;
         }
@@ -5038,57 +5062,57 @@ void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::Command*
     ArenaTask* arena = ArenaTask::instance_;
     if (arena != 0) {
         switch (com->mInfo) {
-        case 0:
+        case Com073::INFO_MATCH:
             if (value0 != 0) {
                 arena->Start();
             } else {
                 arena->Finish();
             }
             break;
-        case 1:
+        case Com073::INFO_RULE:
             arena->mRule = value0;
             break;
         case 2:
             arena->mUnk5C = value0;
             break;
-        case 3:
+        case Com073::INFO_ENEMY_DEATHS:
             arena->mEnemyDeathNum = value0;
             break;
-        case 4:
+        case Com073::INFO_ALLY_DEATHS:
             arena->mAllyDeathNum = value0;
             break;
-        case 5:
+        case Com073::INFO_RESULT:
             arena->mResult = value0;
             arena->mStartLayout = 1;
             break;
-        case 6:
+        case Com073::INFO_KILL_SE:
             arena->mKillSe = value0;
             break;
-        case 7:
+        case Com073::INFO_ENABLE_MESSAGE:
             arena->mEnableMessage = value0;
             break;
-        case 8:
+        case Com073::INFO_CLEAR_MESSAGES_0:
             arena->mMessages[0].clear();
             break;
-        case 9:
+        case Com073::INFO_ADD_MESSAGES_0:
             arena->mMessages[0].push_back(ArenaTask::MessageRange(value0, value1));
             break;
-        case 10:
+        case Com073::INFO_CLEAR_MESSAGES_1:
             arena->mMessages[1].clear();
             break;
-        case 11:
+        case Com073::INFO_ADD_MESSAGES_1:
             arena->mMessages[1].push_back(ArenaTask::MessageRange(value0, value1));
             break;
-        case 12:
+        case Com073::INFO_CLEAR_MESSAGES_2:
             arena->mMessages[2].clear();
             break;
-        case 13:
+        case Com073::INFO_ADD_MESSAGES_2:
             arena->mMessages[2].push_back(ArenaTask::MessageRange(value0, value1));
             break;
-        case 14:
+        case Com073::INFO_CLEAR_MESSAGES_3:
             arena->mMessages[3].clear();
             break;
-        case 15:
+        case Com073::INFO_ADD_MESSAGES_3:
             arena->mMessages[3].push_back(ArenaTask::MessageRange(value0, value1));
             break;
         }
@@ -5160,7 +5184,7 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
         for (unsigned int i = 0; i < maps.size(); i++) {
             MapTask* map = maps[i];
             switch (com->mType) {
-            case 0:
+            case Com076::PARTS_VISIBLE:
                 map->SetPartsVisible(name, value);
                 if (info != 0) {
                     if (value != 0) {
@@ -5171,8 +5195,9 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
                     info->mFlags |= MapPartsInfo::FLAG_VISIBLE_SET;
                 }
                 break;
-            case 1: {
-                MapPartsLocatorSet* parts = static_cast<MapPartsLocatorSet*>(map->FindParts(4, name));
+            case Com076::PARTS_REFLECT: {
+                MapPartsLocatorSet* parts =
+                    static_cast<MapPartsLocatorSet*>(map->FindParts(MapPartsBase::TYPE_LOCATOR_SET, name));
                 if (parts != 0) {
                     int flags = parts->GetModelFlags();
                     parts->SetModelFlags(value != 0 ? flags | atn::ModelBase::ATTRIBUTE_REFLECT
@@ -6309,7 +6334,7 @@ void GameEventScript::ExecComSetPickInfo(ExecResult& result, const gs::Command* 
     const Com106* com = static_cast<const Com106*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (com->mType == 1 && GameUI::instance_ != 0 && value == 0) {
-        GameUI::instance_->StartCenterMessage(0, 30, 0);
+        GameUI::instance_->StartCenterMessage(GameUI::NOTICE_INCOMING_ENEMY, 30, 0);
     }
     result.mWait = 0;
     result.mNext = GetNextCommand(com);
@@ -6319,19 +6344,19 @@ void GameEventScript::ExecComSetPickInfo(ExecResult& result, const gs::Command* 
 void GameEventScript::ExecComShow2D(ExecResult& result, const gs::Command* command) {
     const Com107* com = static_cast<const Com107*>(command);
     switch (com->mType) {
-    case 0:
-        GameUI::instance_->StartCenterMessage(1, 0, 0);
+    case Com107::SHOW_STRONG_ENEMY:
+        GameUI::instance_->StartCenterMessage(GameUI::NOTICE_STRONG_ENEMY, 0, 0);
         break;
-    case 1:
+    case Com107::SHOW_MUSIC_NAME:
         GameUI::instance_->StartMusicName();
         break;
-    case 2:
-        GameUI::instance_->StartCenterMessage(0, 0, 0);
+    case Com107::SHOW_INCOMING_ENEMY:
+        GameUI::instance_->StartCenterMessage(GameUI::NOTICE_INCOMING_ENEMY, 0, 0);
         break;
-    case 3:
+    case Com107::SHOW_ARENA_CLEAR:
         GameUI::instance_->StartArenaClear();
         break;
-    case 4:
+    case Com107::SHOW_FRIENDS_RESET:
         GameUI::instance_->ResetFriends();
         break;
     }
@@ -6726,7 +6751,7 @@ void GameEventScript::ShowMarks(Manager* manager, const atn::SimpleArray<gs::Npc
                             if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                                 continue;
                             }
-                            mark.mType = 0;
+                            mark.mType = GameUI::AccessPoint::TYPE_NONE;
                         } else {
                             mark.mType = page->mMarkType;
                         }
@@ -6937,43 +6962,43 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                         mKeyPageInfo == &infos[i] && (chara->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM ||
                                                       chara->GetCtrlModeSub() != CharaTask::CTRL_SUB_PUSHED_DOWN)) {
                         help.mHasPriority = 1;
-                        help.mAction = 6;
+                        help.mAction = GameUI::IconInfo::ICON_TALK;
                         switch (page->mKeyHelpKind) {
-                        case 1:
-                            help.mGimmickAction = 1;
+                        case gs::EventScript::KEY_HELP_OPEN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPEN;
                             break;
-                        case 2:
-                            help.mGimmickAction = 6;
+                        case gs::EventScript::KEY_HELP_UP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UP;
                             break;
-                        case 3:
-                            help.mGimmickAction = 7;
+                        case gs::EventScript::KEY_HELP_DOWN:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_DOWN;
                             break;
-                        case 4:
-                            help.mGimmickAction = 8;
+                        case gs::EventScript::KEY_HELP_CHECK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_CHECK;
                             break;
-                        case 5:
-                            help.mGimmickAction = 9;
+                        case gs::EventScript::KEY_HELP_OPERATE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_OPERATE;
                             break;
-                        case 6:
-                            help.mGimmickAction = 2;
+                        case gs::EventScript::KEY_HELP_TALK:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
                             break;
-                        case 7:
-                            help.mGimmickAction = 10;
+                        case gs::EventScript::KEY_HELP_SHOP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_SHOP;
                             break;
-                        case 8:
-                            help.mGimmickAction = 11;
+                        case gs::EventScript::KEY_HELP_MAP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_MAP;
                             break;
-                        case 9:
-                            help.mGimmickAction = 18;
+                        case gs::EventScript::KEY_HELP_WATCH:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_WATCH;
                             break;
-                        case 10:
-                            help.mGimmickAction = 21;
+                        case gs::EventScript::KEY_HELP_UPGRADE:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_UPGRADE;
                             break;
-                        case 11:
-                            help.mGimmickAction = 22;
+                        case gs::EventScript::KEY_HELP_COVERSLIP:
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_COVERSLIP;
                             break;
                         default:
-                            help.mGimmickAction = 2;
+                            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
                             break;
                         }
                         GameUI::instance_->mButtonRHelp = help;

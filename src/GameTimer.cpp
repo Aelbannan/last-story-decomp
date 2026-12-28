@@ -21,7 +21,7 @@ bool GameTimer::Query() {
 }
 
 void GameTimer::Execute() {
-    if (mState == 1) {
+    if (mState == STATE_RUNNING) {
         if (mCountDown) {
             mTime = mTime - 1 > mEndTime ? mTime - 1 : mEndTime;
         } else {
@@ -30,7 +30,7 @@ void GameTimer::Execute() {
     }
 
     if (GameTask::instance_) {
-        GameTask::instance_->SetTimerActive(mState != 0);
+        GameTask::instance_->SetTimerActive(mState != STATE_STOPPED);
         GameTask::instance_->SetTimerTime(mTime);
     }
 }
@@ -46,19 +46,19 @@ void GameTimer::Start(int time, int countDown) {
         mTime = 0;
         mEndTime = time;
     }
-    mState = 1;
+    mState = STATE_RUNNING;
 }
 
 void GameTimer::SetPause(int pause) {
-    if (pause && mState == 1) {
-        mState = 2;
-    } else if (!pause && mState == 2) {
-        mState = 1;
+    if (pause && mState == STATE_RUNNING) {
+        mState = STATE_PAUSED;
+    } else if (!pause && mState == STATE_PAUSED) {
+        mState = STATE_RUNNING;
     }
 }
 
 void GameTimer::Stop() {
-    mState = 0;
+    mState = STATE_STOPPED;
 }
 
 void GameTimer::AddTime(int time) {

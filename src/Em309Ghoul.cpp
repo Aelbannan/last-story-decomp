@@ -32,9 +32,11 @@
 #include "gs/NpcSetPoint.h"
 
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mDamageSum(0.0f),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(MOVE_STATE_STAY),
+      mDamageSum(0.0f),
       mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
-      mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackCount(1), mRollGoal(0),
+      mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackCount(1),
+      mRollGoal(ROLL_GOAL_BASE_POINT),
       mBaseIndex(1), mNoMove(false), mUnk1669(false), mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f),
       mWaitTime(15), mStayTime(30), mChargeTime(60), mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3),
       mUnk16B4(30.0f), mAttackLenge(40.0f), mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f),
@@ -387,7 +389,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
             StartDamageRolling();
         }
         atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
-        mMoveState = 1;
+        mMoveState = MOVE_STATE_TO_BASE_POINT;
     } else {
         if (mActionMode == ACTION_MODE_FIT &&
             (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
@@ -575,7 +577,7 @@ void Em309Ghoul::UpdateMove() {
         speed = move.GetLength();
         if (speed > 0.0001f) {
             float limit = -100.0f;
-            if (mMoveState == 2) {
+            if (mMoveState == MOVE_STATE_AT_POINT) {
                 limit = 25.0f;
             }
             if (distance < limit) {
@@ -641,27 +643,27 @@ void Em309Ghoul::SelectAction() {
             leaderAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(difference).y - mRotation.y);
         }
     }
-    if (mMoveState == 0) {
+    if (mMoveState == MOVE_STATE_STAY) {
         if (mStayTimer > mStayTime) {
-            mMoveState = 1;
+            mMoveState = MOVE_STATE_TO_BASE_POINT;
             return;
         }
     } else if (pointDistance < 10.0f) {
-        mMoveState = 2;
+        mMoveState = MOVE_STATE_AT_POINT;
     } else if (mAttackCount > mAttackTime) {
-        mMoveState = 1;
+        mMoveState = MOVE_STATE_TO_BASE_POINT;
     }
 
     int move;
     if (mNoMove) {
         move = 0;
-    } else if (mMoveState == 0) {
+    } else if (mMoveState == MOVE_STATE_STAY) {
         if (pointDistance > 15.0f) {
             move = 2;
         } else {
             move = 3;
         }
-    } else if (mMoveState == 1) {
+    } else if (mMoveState == MOVE_STATE_TO_BASE_POINT) {
         int isSame = 0;
         float distance1 = (mBasePoints[1]->mPosition - mTarget->GetPosition()).GetLength();
         float distance2 = (mBasePoints[2]->mPosition - mTarget->GetPosition()).GetLength();
@@ -690,11 +692,11 @@ void Em309Ghoul::SelectAction() {
             move = 2;
         }
     } else {
-        move = mMoveState == 2;
+        move = mMoveState == MOVE_STATE_AT_POINT;
     }
 
     int attack = 0;
-    if (mMoveState == 0) {
+    if (mMoveState == MOVE_STATE_STAY) {
         if (mActionTimer > mWaitTime && pointDistance < 20.0f) {
             if (targetDistance < 0.7f * db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mRadius) {
                 attack = 1;
@@ -1322,7 +1324,7 @@ void Em309Ghoul::UpdateAttackRolling() {
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
             atn::Vector3 rotation1 = atn::GetRotationFromDirection((target - mPosition).GetNormalize());
             atn::Vector3 rotation2 = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize());
-            mRollGoal = 2;
+            mRollGoal = ROLL_GOAL_TARGET;
             mRotation.y = rotation1.y;
             atn::Vector3 rotation(mRotation);
             rotation.x = 0.0f;
@@ -1344,7 +1346,7 @@ void Em309Ghoul::UpdateAttackRolling() {
         mPosition += mRollMove;
         mPosition.y = 16.0f;
         mRotation.x += atn::math::DegreeToRadian(rollingRot);
-        if (mRollGoal == 0) {
+        if (mRollGoal == ROLL_GOAL_BASE_POINT) {
             atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mPosition = mCurrentBasePoint->mPosition;
@@ -1353,21 +1355,21 @@ void Em309Ghoul::UpdateAttackRolling() {
                 atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::Order()->SetLocalFlag(0xA4, 0);
             }
-        } else if (mRollGoal == 1) {
+        } else if (mRollGoal == ROLL_GOAL_CENTER) {
             atn::Vector3 difference = mCenterPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toTarget.y;
                 mPosition = mCenterPosition;
-                mRollGoal = 2;
+                mRollGoal = ROLL_GOAL_TARGET;
                 isHit = 1;
                 mRollHitCount++;
             }
-        } else if (mRollGoal == 2) {
+        } else if (mRollGoal == ROLL_GOAL_TARGET) {
             atn::Vector3 difference = target - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toCenter.y;
                 mPosition = target;
-                mRollGoal = 1;
+                mRollGoal = ROLL_GOAL_CENTER;
                 isHit = 1;
                 mRollHitCount++;
             }
@@ -1376,7 +1378,7 @@ void Em309Ghoul::UpdateAttackRolling() {
             atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             mRotation.y = atn::GetRotationFromDirection(difference.GetNormalize()).y;
             isHit = 1;
-            mRollGoal = 0;
+            mRollGoal = ROLL_GOAL_BASE_POINT;
             mRollHitCount = 0;
         }
         if (isHit) {
@@ -1423,7 +1425,7 @@ void Em309Ghoul::UpdateFit() {
             mPosition.y = 0.0f;
             if (mAttackRollingNext == 1) {
                 StartAttackRolling();
-                mMoveState = 2;
+                mMoveState = MOVE_STATE_AT_POINT;
                 mUnk15EC = 0;
             } else {
                 StartAttackRolling();

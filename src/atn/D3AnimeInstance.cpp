@@ -158,7 +158,7 @@ void D3AnimeInstance::DrawLayout() {
     verts[2] = Vector3(0.0f, 1.0f, 0.0f) * mat;
     verts[3] = Vector3(1.0f, 1.0f, 0.0f) * mat;
 
-    DrawHelper::GetInstance()->mLayer = 13;
+    DrawHelper::GetInstance()->mLayer = RenderManager::LAYER_3D_DEBUG;
     DrawHelper::GetInstance()->mMatrix = mat;
 
     if (mModel != 0) {

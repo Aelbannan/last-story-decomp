@@ -15,6 +15,14 @@
 // effect has the name of its file.
 class Em403WarLion : public EnemyTask {
 public:
+    // Values of mMoveState. Names descriptive.
+    enum {
+        MOVE_STATE_NORMAL = 0,
+        MOVE_STATE_JUMPS = 1,
+        MOVE_STATE_JUMP_END = 2,          // nothing sets it
+        MOVE_STATE_LOOKS_FOR_VICTIM = 3,
+        MOVE_STATE_CATCHES = 4
+    };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_WAIT = 6,           // moves and chooses the next attack
@@ -115,8 +123,7 @@ private:
     int mUnk14C0;                       // +0x14C0, 0x80322CAC, only set by the constructor
     int mActionState;                   // +0x14C4, 0x80322CB0
     int mActionTimer;                   // +0x14C8, 0x80322CB4
-    int mMoveState;                     // +0x14CC, 0x80322CB8: 0: usual, 1: jumps between points,
-                                        // 2: jumps end (nothing sets it), 3: looks for a victim, 4: catches it
+    int mMoveState;                     // +0x14CC, 0x80322CB8: MOVE_STATE_
     int mEscapeCount;                   // +0x14D0, 0x80322CBC
     int mUnk14D4;                       // +0x14D4, 0x80322CC0, only set by the constructor
     unsigned char mUnk14D8[0x4];        // +0x14D8, never used

@@ -118,28 +118,28 @@ void LoadEquipParam() {
         if (armor.mFileName.c_str()[0] == 'p' && armor.mFileName.c_str()[1] == 'c') {
             switch (armor.mFileName.c_str()[9]) {
             case 'a':
-                armor.mType = 0;
+                armor.mType = EquipParam::TYPE_LEATHER;
                 break;
             case 'b':
-                armor.mType = 1;
+                armor.mType = EquipParam::TYPE_DRAGON;
                 break;
             case 'd':
-                armor.mType = 2;
+                armor.mType = EquipParam::TYPE_BRAVE;
                 break;
             case 'f':
-                armor.mType = 3;
+                armor.mType = EquipParam::TYPE_STEALTH;
                 break;
             case 'g':
-                armor.mType = 4;
+                armor.mType = EquipParam::TYPE_HUNTER;
                 break;
             case 'j':
-                armor.mType = 5;
+                armor.mType = EquipParam::TYPE_FEATHER;
                 break;
             case 'l':
-                armor.mType = 6;
+                armor.mType = EquipParam::TYPE_CLOTH;
                 break;
             case 'm':
-                armor.mType = 7;
+                armor.mType = EquipParam::TYPE_HEAVY;
                 break;
             case 'w':
                 armor.mType = EquipParam::TYPE_DRESS_MEN;
@@ -206,9 +206,9 @@ namespace db {
 
 EquipParam* GetEquipParam(int category, int number) {
     if (number >= 1000) {
-        if (category >= 2) {
+        if (category >= EquipParam::CATEGORY_UPPER_2) {
             number %= 1000;
-        } else if (category == 1) {
+        } else if (category == EquipParam::CATEGORY_LOWER) {
             if (450 <= number % 1000 && number % 1000 <= 480) {
                 number %= 1000;
             }

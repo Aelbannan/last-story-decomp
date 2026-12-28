@@ -65,9 +65,9 @@ void ModelInstance::AddRender(int drawFlag) {
         return;
     }
 
-    RenderManager::instance_->AddRender(this, 2, 0.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_PRERENDER, 0.0f);
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER) && mFlag.mInView != 0) {
-        RenderManager::instance_->AddRender(this, 3, mEntry->mModel.mPriority);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_SHADOW, mEntry->mModel.mPriority);
     }
 
     {
@@ -77,26 +77,27 @@ void ModelInstance::AddRender(int drawFlag) {
                 if (mFlag.mReflectionInView != 0) {
                     const Plane2& plane = model.GetScene()->mReflectPlane;
                     if (plane.mNormal.Dot(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
-                        RenderManager::instance_->AddRender(this, 4, mEntry->mModel.mPriority);
+                        RenderManager::instance_->AddRender(this, RenderManager::LAYER_REFLECT,
+                                                            mEntry->mModel.mPriority);
                     }
                 }
             } else if (mFlag.mInView != 0) {
-                RenderManager::instance_->AddRender(this, 4, model.mPriority);
+                RenderManager::instance_->AddRender(this, RenderManager::LAYER_REFLECT, model.mPriority);
             }
         }
     }
 
     if (mFlag.mInView != 0) {
         if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_TRANSPARENT)) {
-            RenderManager::instance_->AddRender(this, 8, mEntry->mModel.mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_ALPHA, mEntry->mModel.mPriority);
         }
         if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_OPAQUE)) {
-            RenderManager::instance_->AddRender(this, 6, mEntry->mModel.mPriority);
+            RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_OBJECT, mEntry->mModel.mPriority);
         }
     }
 
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_USE_FRAME_BUFFER)) {
-        RenderManager::instance_->AddRender(this, 9, mEntry->mModel.mPriority);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_POST_3D, mEntry->mModel.mPriority);
     }
 
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_USE_REFLECTION)) {
@@ -104,7 +105,7 @@ void ModelInstance::AddRender(int drawFlag) {
     }
 
     if (mFlag.mIsOccluder != 0) {
-        RenderManager::instance_->AddRender(this, 0, 0.0f);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_OCCLUSION_CPU, 0.0f);
     }
 }
 
@@ -159,18 +160,18 @@ inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* render)
 void ModelInstance::Render(RenderManager* render) {
     ModelBase* pModel = &mEntry->mModel;
     switch (render->GetLayerNo()) {
-    case 0:
+    case RenderManager::LAYER_OCCLUSION_CPU:
         if (mFlag.mIsOccluder == 0) {
             return;
         }
         break;
-    case 4:
+    case RenderManager::LAYER_REFLECT:
         if (mFlag.mReflectionInView == 0) {
             return;
         }
         break;
-    case 6:
-    case 8:
+    case RenderManager::LAYER_3D_OBJECT:
+    case RenderManager::LAYER_3D_ALPHA:
         if (mFlag.mInView == 0) {
             return;
         }
@@ -220,7 +221,7 @@ void ModelInstance::OnEndSwap(ModelInstance* pInstance, ModelBase* pModel) {
 void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
     if ((mAttributes & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT &&
-        RenderManager::instance_->GetLayerNo() == 4) {
+        RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
         mtx = RenderManager::instance_->GetScene()->mReflectMatrix * mtx;
     }
     Matrix3x4* nodeMtx = &pModel->GetPose().mNodeMtx[0];

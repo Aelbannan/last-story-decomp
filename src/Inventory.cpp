@@ -195,7 +195,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             }
         }
     } else if (item->mMenuCategory == db::Item::CATEGORY_GROWTH) {
-        if (item->mEffect.mTargetType == 2) {
+        if (item->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS) {
             for (int i = 0; i < PARTY_MAX; i++) {
                 UseDoping(item, i);
             }
@@ -234,7 +234,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_EQUIPMENT);
         }
         if (item->mMenuCategory == db::Item::CATEGORY_GROWTH &&
-            item->mDoping.mKind == db::SkillBase::Doping::KIND_SPD) {
+            item->mDoping.mKind == db::itm::DOPING_TYPE_SPD) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AGILITY);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
@@ -784,7 +784,7 @@ static inline int IsBodyArmor(const EquipParam* armor) {
     if (armor == 0) {
         return 0;
     }
-    if (armor->mCategory != 0 && armor->mCategory != 1) {
+    if (armor->mCategory != EquipParam::CATEGORY_UPPER && armor->mCategory != EquipParam::CATEGORY_LOWER) {
         return 0;
     }
     return 1;
@@ -1103,16 +1103,16 @@ void Inventory::UseDoping(const db::Item* item, int no) {
     int type = item->mDoping.mKind;
     int isSummon = 8 <= type && type <= 10;
     int kind = -1;
-    if (type == db::SkillBase::Doping::KIND_ARROW_DAMAGE) {
+    if (type == db::itm::DOPING_TYPE_ARROW_DAMAGE) {
         kind = type;
     } else if (!isSummon) {
         kind = type;
     } else {
         switch (type) {
-            case db::SkillBase::Doping::KIND_SKILL_GATHERING:
+            case db::itm::DOPING_TYPE_SKILL_GATHERING:
                 kind = 10;
                 break;
-            case db::SkillBase::Doping::KIND_SKILL_HASTE:
+            case db::itm::DOPING_TYPE_SKILL_HASTE:
                 kind = 28;
                 break;
         }
@@ -1151,7 +1151,7 @@ void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level
         return;
     }
     if (playerLevel <= level) {
-        if (Config::instance_->mCurrentLevel == 3) {
+        if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
             first *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
             second *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
         } else {
@@ -1227,7 +1227,7 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
     }
 
     int gameLevel = GameTask::instance_->GetAdditionalLevel();
-    if (level > gameLevel && Config::instance_->mCurrentLevel == 3) {
+    if (level > gameLevel && Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
         gameLevel = level;
     }
     for (unsigned int i = 0; i < members.size(); i++) {
@@ -1340,10 +1340,10 @@ int Inventory::GetEquipProtector(int slot, int charaId) {
         // Random armor.
         int upper = rand() % 8 * 20 + rand() % 10;
         int lower = rand() % 8 * 20 + rand() % 10;
-        mEquipInfos[no].mArmor[0].mNumber = upper;
-        mEquipInfos[no].mArmor[1].mNumber = lower;
-        mEquipInfos[no].mArmor[2].mNumber = upper;
-        mEquipInfos[no].mArmor[3].mNumber = upper;
+        mEquipInfos[no].mArmor[EquipParam::CATEGORY_UPPER].mNumber = upper;
+        mEquipInfos[no].mArmor[EquipParam::CATEGORY_LOWER].mNumber = lower;
+        mEquipInfos[no].mArmor[EquipParam::CATEGORY_UPPER_2].mNumber = upper;
+        mEquipInfos[no].mArmor[EquipParam::CATEGORY_LOWER_2].mNumber = upper;
     }
     return mEquipInfos[no].mArmor[slot].mNumber;
 }

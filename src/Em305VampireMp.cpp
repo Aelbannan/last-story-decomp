@@ -159,7 +159,7 @@ void Em305VampireMp::Execute() {
         }
         UpdateActionMode();
     }
-    if (mWeakenType == 0) {
+    if (mWeakenType == WEAKEN_NONE) {
         GameUI::instance_->AddBarrierCount(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
     }
     if (!IsLiving()) {
@@ -192,19 +192,19 @@ void Em305VampireMp::UpdateActionMode() {
     if (mWeakenTimer > 0 && mActionMode != ACTION_MODE_STUN) {
         mWeakenTimer--;
     }
-    if (mWeakenType != 0) {
-        if (mXxxState == 1) {
+    if (mWeakenType != WEAKEN_NONE) {
+        if (mXxxState == XXX_STATE_WAIT) {
             mXxxSpeed = 0.0f;
             mXxxTime++;
             if (mXxxTime >= mSpdUpWait * 30) {
-                mXxxState = 2;
+                mXxxState = XXX_STATE_SPEED_UP;
                 mXxxTime = 0;
             }
-        } else if (mXxxState == 2) {
+        } else if (mXxxState == XXX_STATE_SPEED_UP) {
             mXxxSpeed = mSpdUpRate;
             mXxxTime++;
             if (mXxxTime >= mSpdUpTime * 30) {
-                mXxxState = 0;
+                mXxxState = XXX_STATE_NONE;
                 mXxxTime = 0;
             }
         } else {
@@ -280,7 +280,7 @@ void Em305VampireMp::SetActionMode(int mode) {
 }
 
 void Em305VampireMp::Draw() {
-    if (mWeakenType != 0) {
+    if (mWeakenType != WEAKEN_NONE) {
         mModel.SetColor(mWeakenColor);
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
@@ -337,8 +337,8 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
                 mSilverArrowHitCount = 0;
             }
         }
-    } else if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f && mXxxState == 0) {
-        mXxxState = 1;
+    } else if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f && mXxxState == XXX_STATE_NONE) {
+        mXxxState = XXX_STATE_WAIT;
         mXxxTime = 0;
     }
 }

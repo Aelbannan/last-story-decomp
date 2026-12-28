@@ -147,7 +147,8 @@ void Em209SmallGolem::Execute() {
             StartRevive(0);
         } else if (distance < 50.0f && player->IsNormalMode(0) && player->GetCtrlMode() != CONTROL_MODE_PROGRAM) {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, 20);
+                GameUI::instance_->mButtonRHelp = GameUI::IconInfo(GameUI::IconInfo::ICON_TALK,
+                                                                   GameUI::IconInfo::ICON_SUB_REBOOT);
             }
             if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_INTERACT)) {
                 StartRevive(player);
@@ -288,15 +289,15 @@ void Em209SmallGolem::PlayModelEfp() {
     if (!mModelEfpPlaying) {
         if (mEfp) {
             atn::eff::nbEffGroup(mEfp.get(), 0);
-            atn::EffectManager::instance_->SetKind(2);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
             atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         if (mMainArms != 0) {
             atn::eff::nbEffGroup(&mUc051aEfp, 0);
-            atn::EffectManager::instance_->SetKind(2);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
             atn::EffectManager::instance_->PlayEfp(mUc051aEfp, mMainArms->GetModelBase(), 1.0f);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         mModelEfpPlaying = 1;
     }

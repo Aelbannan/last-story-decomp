@@ -21,6 +21,7 @@
 #include "atn/Pad.h"
 #include "atn/PostFxManager.h"
 #include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "atn/TextAnimation.h"
 #include "db/MapTable.h"
@@ -77,7 +78,7 @@ inline void Dialog::SetPlaces() {
 }
 
 Dialog::Dialog(atn::Task* parent)
-    : atn::Task(parent), mTextState(0), mTextWait(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1),
+    : atn::Task(parent), mTextState(TEXT_STATE_NONE), mTextWait(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1),
       mIsTextComplete(0), mIsStarted(0) {
     for (int i = 0; i < 4; i++) {
         mPlaces[i].mRate = &sPlaceInfos[i];
@@ -237,10 +238,10 @@ void Dialog::AddText(int section, const wchar_t* text, int anim, int size, int s
     animText.mEffect = anim;
     animText.mAlign = mPlaces[section].mRate->mAlign;
     switch (animText.mAlign) {
-    case 1:
+    case atn::TextAnimation::ALIGN_LEFT:
         animText.mEffect = 1;
         break;
-    case 2:
+    case atn::TextAnimation::ALIGN_RIGHT:
         animText.mEffect = 2;
         break;
     }
@@ -281,7 +282,7 @@ void Dialog::Start() {
         }
     }
     atn::TextAnimation::instance_->FadeOut(0);
-    gPostFxManager->mLayer = 17;
+    gPostFxManager->mLayer = atn::RenderManager::LAYER_POST_FX_OVER_2D;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->GetDof();
     mIsTextComplete = 0;
@@ -304,7 +305,7 @@ bool Dialog::WaitForButton() {
 
 // 0x80229240
 void Dialog::End() {
-    gPostFxManager->mLayer = 14;
+    gPostFxManager->mLayer = atn::RenderManager::LAYER_POST_FX;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mSavedFlag, 0);
     }
@@ -331,26 +332,26 @@ void Dialog::Clear(int hideHeads) {
     mButton->SetTaskPause(0);
     atn::TextAnimation::instance_->FadeOut(10);
     Manager::s_Instance->mDialogCutSkipped = 0;
-    mTextState = 0;
+    mTextState = TEXT_STATE_NONE;
 }
 
 // 0x80229414
 void Dialog::UpdateInput() {
     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || Manager::s_Instance->mForceInput != 0) {
-        if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
+        if (mTextState == TEXT_STATE_APPEARS && atn::TextAnimation::instance_->GetFade() <= -1) {
             if (atn::TextAnimation::instance_->IsShownAll()) {
                 Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->ShowAll();
-                mTextState = 3;
+                mTextState = TEXT_STATE_WAITS;
             } else {
                 Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->ShowAll();
-                mTextState = 2;
+                mTextState = TEXT_STATE_COMPLETE;
                 mTextWait = 2;
                 mIsTextComplete = 1;
             }
         }
-        if (mTextState == 3) {
+        if (mTextState == TEXT_STATE_WAITS) {
             atn::SE::Play(sNextTextSe, 1.0f, 0, -1);
             Clear(0);
             for (int i = 0; i < 4; i++) {
@@ -363,21 +364,21 @@ void Dialog::UpdateInput() {
             }
         }
     }
-    if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1 &&
+    if (mTextState == TEXT_STATE_APPEARS && atn::TextAnimation::instance_->GetFade() <= -1 &&
         atn::TextAnimation::instance_->IsShownAll()) {
         Manager::s_Instance->SkipDialogCut();
         atn::TextAnimation::instance_->ShowAll();
-        mTextState = 2;
+        mTextState = TEXT_STATE_COMPLETE;
         mTextWait = 2;
         mIsTextComplete = 1;
     }
-    if (mTextState == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 &&
+    if (mTextState == TEXT_STATE_NONE && Manager::GetInstance()->GetCurrentSequence() != 0 &&
         Manager::GetInstance()->GetCurrentSequence()->GetState() == Event::Sequence::STATE_PLAYING) {
-        mTextState = 1;
+        mTextState = TEXT_STATE_APPEARS;
     }
-    if (mTextState == 2) {
+    if (mTextState == TEXT_STATE_COMPLETE) {
         if (mTextWait == 0) {
-            mTextState = 3;
+            mTextState = TEXT_STATE_WAITS;
         }
         if (mTextWait > 0) {
             mTextWait--;

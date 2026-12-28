@@ -28,7 +28,7 @@ RoomLight::RoomLight(atn::Task* parent, int id, int no)
     mState = 0;
     mLightParam.mLight.mCenter = atn::Vector2(0.0f, 0.0f);
     mLightParam.mLight.mSize = atn::Vector2(0.0f, 0.0f);
-    mLightParam.mLight.mBlendMode = 0;
+    mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_MUL;
     mLightParam.mCloudTargets = -1;
 }
 
@@ -124,19 +124,19 @@ void RoomLight::ParseFile() {
                 mDefSize.x = atn::atof(csv.GetNextCell());
                 mDefSize.y = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "MUL") == 0) {
-                mLightParam.mLight.mBlendMode = 0;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_MUL;
             } else if (strcmp(token, "MUL2") == 0) {
-                mLightParam.mLight.mBlendMode = 1;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_MUL2;
             } else if (strcmp(token, "MUL4") == 0) {
-                mLightParam.mLight.mBlendMode = 2;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_MUL4;
             } else if (strcmp(token, "ADD") == 0) {
-                mLightParam.mLight.mBlendMode = 3;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_ADD;
             } else if (strcmp(token, "ADDBIAS") == 0) {
-                mLightParam.mLight.mBlendMode = 4;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_ADDBIAS;
             } else if (strcmp(token, "SUB") == 0) {
-                mLightParam.mLight.mBlendMode = 5;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_SUB;
             } else if (strcmp(token, "SUBBIAS") == 0) {
-                mLightParam.mLight.mBlendMode = 6;
+                mLightParam.mLight.mBlendMode = atn::CoverageMap::BLEND_SUBBIAS;
             } else if (strcmp(token, "DIRECTION") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());

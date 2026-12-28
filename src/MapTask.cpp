@@ -222,7 +222,8 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
             height = atn::GraphicsDevice::instance_->GetHeight() / 4;
         }
         atn::Texture& texture =
-            static_cast<atn::LayerReflect*>(atn::RenderManager::instance_->GetLayer(4))->GetTexture();
+            static_cast<atn::LayerReflect*>(
+                atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT))->GetTexture();
         int oldWidth = texture.GetWidth();
         int oldHeight = texture.GetHeight();
         if (oldWidth != width || oldHeight != height) {
@@ -434,7 +435,7 @@ void MapTask::ReadMapFile() {
         atn::RenderConfig::instance_->mNoDepth = IsNoDepthMap(mType, mId, mSubId);
         atn::RenderConfig::instance_->mDeferred = GetMapDeferred(mType, mId, mSubId);
         gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < atn::RenderManager::LAYER_NUM; i++) {
             if (atn::RenderManager::instance_->GetLayer(i) != 0) {
                 atn::RenderManager::instance_->GetLayer(i)->SetEnabled(1);
             }
@@ -539,7 +540,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                 scene->GetFog().mEnd = end;
                 scene->GetFog().mColor = atn::Color(r, g, b, 1.0f);
             } else {
-                scene->GetFog().mMode = 0;
+                scene->GetFog().mMode = atn::FogSettings::MODE_NONE;
             }
         } else if (strcmp(cell, "BLOOM") == 0 && isLocked == 0) {
             int enabled = strcmp(csv.GetNextCell(), "true") == 0;
@@ -872,7 +873,7 @@ void MapTask::LoadAreaFromFlags() {
         float blend = (int)(value >> 16) / 10000.0f;
         float speed = (int)(value & 0xFFFF) / 10000.0f;
         ChangeArea(index, blend, speed);
-        atn::RenderManager::instance_->GetLayer(4)->SetEnabled(
+        atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->SetEnabled(
             GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4));
     }
 }
@@ -882,7 +883,8 @@ void MapTask::SaveAreaToFlags() {
         int value = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX, mAreaIndex, 0);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND, value, 0);
-        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4,
-                                           atn::RenderManager::instance_->GetLayer(4)->IsEnabled(), 0);
+        GameTask::instance_->SetGlobalFlag(
+            GLOBAL_FLAG_SAVED_LAYER_4,
+            atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->IsEnabled(), 0);
     }
 }

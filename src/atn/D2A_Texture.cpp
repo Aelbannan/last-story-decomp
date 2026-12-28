@@ -93,7 +93,7 @@ void D2A_Texture::Draw() {
     GetRect(&uv, &maskUv);
     Color shadowColor = transform.mColor;
     if (mData->mTextureCallback != 0) {
-        if (mShadowKind == 0) {
+        if (mShadowKind == DrawHelper::SHADOW_NONE) {
             mData->mTextureCallback(this, &color, 0);
         } else {
             mData->mTextureCallback(this, &color, &shadowColor);
@@ -113,12 +113,12 @@ void D2A_Texture::Draw() {
                 DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY, rect.mZ, rect.mWidth,
                                                 rect.mHeight, uv.x, uv.y, uv.z, uv.w, argb, &mTexture, param.mBlend,
                                                 1);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY +
                                                     transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
                                                     rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
                                                     param.mBlend, 1);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
                                                     rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                     shadowArgb, white, param.mBlend, 1);
@@ -131,7 +131,7 @@ void D2A_Texture::Draw() {
                     DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
                                                     rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                     shadowArgb, white, param.mBlend, 1);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
                                                     rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                     shadowArgb, white, param.mBlend, 1);
@@ -164,11 +164,11 @@ void D2A_Texture::Draw() {
             } else {
                 DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY, rect.mZ, rect.mWidth,
                                                     rect.mHeight, uv.x, uv.y, uv.z, uv.w, argb, &mTexture);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY +
                                                         transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
                                                         rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
                                                         rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
@@ -181,7 +181,7 @@ void D2A_Texture::Draw() {
                     DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
                                                         rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
                                                         rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
@@ -213,12 +213,12 @@ void D2A_Texture::Draw() {
                 DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY, rect.mZ, rect.mWidth,
                                                     rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                     maskUv.w, argb, &mTexture, &mMask, param.mBlend);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2UVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                         shadowArgb, white, &mMask, param.mBlend);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2UVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
@@ -235,7 +235,7 @@ void D2A_Texture::Draw() {
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                         param.mBlend);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2UVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
@@ -273,12 +273,12 @@ void D2A_Texture::Draw() {
                 DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                                                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
                                                         &mTexture, &mMask);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2MonoUVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                         shadowArgb, white, &mMask);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2MonoUVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
@@ -291,7 +291,7 @@ void D2A_Texture::Draw() {
                     DrawHelper::instance_->DrawD2MonoUVMask(
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2MonoUVMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, uv.x,
                         uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
@@ -329,12 +329,12 @@ void D2A_Texture::Draw() {
                 DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, mCenterX,
                                                       mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z,
                                                       uv.w, argb, &mTexture, param.mBlend, 1);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2UVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y,
                         uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2UVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
@@ -351,7 +351,7 @@ void D2A_Texture::Draw() {
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                         white, param.mBlend, 1);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2UVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
@@ -389,12 +389,12 @@ void D2A_Texture::Draw() {
                 DrawHelper::instance_->DrawD2MonoUVRotate(
                     rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
                     math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, argb, &mTexture);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2MonoUVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y,
                         uv.z, uv.w, shadowArgb, white);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2MonoUVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
@@ -411,7 +411,7 @@ void D2A_Texture::Draw() {
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                         white);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2MonoUVRotate(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
@@ -452,12 +452,12 @@ void D2A_Texture::Draw() {
                     rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
                     math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                     argb, &mTexture, &mMask, param.mBlend);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2UVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y,
                         uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask, param.mBlend);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2UVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
@@ -474,7 +474,7 @@ void D2A_Texture::Draw() {
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                         maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask, param.mBlend);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2UVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
@@ -513,12 +513,12 @@ void D2A_Texture::Draw() {
                     rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
                     math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                     argb, &mTexture, &mMask);
-                if (mShadowKind == 1) {
+                if (mShadowKind == DrawHelper::SHADOW_DROP) {
                     DrawHelper::instance_->DrawD2MonoUVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY + transform.mShadowOffsetY, 0.001f + rect.mZ,
                         rect.mWidth, rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y,
                         uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                } else if (mShadowKind == 2) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE4) {
                     DrawHelper::instance_->DrawD2MonoUVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
@@ -535,7 +535,7 @@ void D2A_Texture::Draw() {
                         rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                         maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                } else if (mShadowKind == 3) {
+                } else if (mShadowKind == DrawHelper::SHADOW_OUTLINE8) {
                     DrawHelper::instance_->DrawD2MonoUVRotateMask(
                         rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight,
                         mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,

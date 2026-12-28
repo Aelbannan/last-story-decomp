@@ -162,7 +162,7 @@ void ClearDrawLists() {
 // Draws a strip that is lit: the normals are made from its center. The game tests two values that are always 0 and 1
 // here; what they stand for is not known, the names are descriptive.
 static inline void DrawLitStrip(const DrawStrip* strip, int useCenter, int useCenter2) {
-    if (RenderManager::instance_->GetLayerNo() == 4) {
+    if (RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
         GXLoadNrmMtxImm(GetTranspose(GetInverse(strip->mView)).m, GX_PNMTX0);
     }
@@ -218,7 +218,7 @@ void DrawModelsAndStrips() {
                                         (item->mFlags & DRAW_FOG) == 0,
                                         (item->mFlags & DRAW_NO_DEPTH_TEST) == DRAW_NO_DEPTH_TEST,
                                         (item->mFlags & DRAW_NO_DEPTH_WRITE) == DRAW_NO_DEPTH_WRITE);
-                if (RenderManager::instance_->GetLayerNo() == 4) {
+                if (RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
                     model->SetAttribute(ModelBase::ATTRIBUTE_REFLECT | ModelBase::ATTRIBUTE_FORCE_REFLECT);
                 } else {
                     model->ClearAttribute(ModelBase::ATTRIBUTE_REFLECT);
@@ -324,7 +324,7 @@ void DrawModelsAndStrips() {
                     }
                     SetDepthState(strip->mFlags);
                     SetStripBlend(strip);
-                    if (RenderManager::instance_->GetLayerNo() == 4) {
+                    if (RenderManager::instance_->GetLayerNo() == RenderManager::LAYER_REFLECT) {
                         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
                     }
                     SendStrip(strip->mVertexNum, strip->mVertices, &strip->mColor, 0, 0);

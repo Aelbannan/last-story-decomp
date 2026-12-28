@@ -224,11 +224,11 @@ void EnvSeManager::UpdateBgm() {
     if (mMusicState == MUSIC_REQUESTED) {
         if (mCurrent.mSoundId != mNext.mSoundId) {
             if (mNext.mSoundId > 0 && mNext.mCrossFade != 0 && mMusicStopFlags == 0) {
-                if (CanPlaySound(mNext.mName, 2, 1) != 0) {
+                if (CanPlaySound(mNext.mName, atn::SoundManager::CATEGORY_ENV, 1) != 0) {
                     mMusicState = MUSIC_LOADING;
-                    atn::SoundManager::instance_->mNextCategory = 2;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_ENV;
                     mNextPlayer->Load(mNext.mName, 0);
-                    atn::SoundManager::instance_->mNextCategory = 0;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
                 }
             } else {
                 mMusicState = MUSIC_FADE_OUT;
@@ -261,11 +261,11 @@ void EnvSeManager::UpdateBgm() {
         if (mCurrentPlayer->mHandle.GetCore() == 0 || !mCurrentPlayer->mHandle.IsFading()) {
             mCurrentPlayer->mHandle.Release();
             if (mNext.mSoundId > 0 && mMusicStopFlags == 0) {
-                if (CanPlaySound(mNext.mName, 2, 0) != 0) {
+                if (CanPlaySound(mNext.mName, atn::SoundManager::CATEGORY_ENV, 0) != 0) {
                     mMusicState = MUSIC_LOADING;
-                    atn::SoundManager::instance_->mNextCategory = 2;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_ENV;
                     mNextPlayer->Load(mNext.mName, 0);
-                    atn::SoundManager::instance_->mNextCategory = 0;
+                    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
                 }
             } else {
                 mMusicState = MUSIC_DONE;
@@ -528,10 +528,10 @@ inline int EnvSeManager::CanPlay(EnvSe& slot) {
         return 1;
     }
     if (slot.mParam.mIsVoice == 1) {
-        return CanPlaySound(slot.mParam.mName, 8, 0);
+        return CanPlaySound(slot.mParam.mName, atn::SoundManager::CATEGORY_VOICE, 0);
     }
     if (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0) {
-        return CanPlaySound(slot.mParam.mName, 2, 0);
+        return CanPlaySound(slot.mParam.mName, atn::SoundManager::CATEGORY_ENV, 0);
     }
     return 0;
 }
@@ -544,15 +544,15 @@ int EnvSeManager::Play(int index) {
         return 0;
     }
     if (slot.mParam.mIsVoice != 1) {
-        atn::SoundManager::instance_->mNextCategory = 2;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_ENV;
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             sound = atn::SE::Play(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume, 0, -1);
         } else {
             sound = atn::SE::Play(slot.mParam.mName, slot.mParam.mVolume, 0, -1);
         }
         sound.FadeIn(60);
-        atn::SoundManager::instance_->mNextCategory = 0;
-    } else if (CanPlaySound(slot.mParam.mName, 8, 0) != 0) {
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
+    } else if (CanPlaySound(slot.mParam.mName, atn::SoundManager::CATEGORY_VOICE, 0) != 0) {
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             GameVoice* voice = GameVoice::instance_;
             sound = voice->Play(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume,
@@ -607,7 +607,7 @@ void EnvSeManager::ChangeVolume(float volume, int frame) {
     if (frame < 60) {
         frame = 60;
     }
-    atn::SoundManager::instance_->SetCategoryVolume(2, mVolume, frame);
+    atn::SoundManager::instance_->SetCategoryVolume(atn::SoundManager::CATEGORY_ENV, mVolume, frame);
 }
 
 void EnvSeManager::SetSoundStopFlags(int clear, unsigned int bits, int frame) {
@@ -710,9 +710,9 @@ int EnvSeManager::StartLoadingSe() {
     if (atn::SE::IsLoadingExtraBank() == 0) {
         char name[0x100];
         if (mLoadingEnvSe != 0 && GetLoadingEnvSeName(mLoadingEnvSe, name) != 0) {
-            atn::SoundManager::instance_->mNextCategory = 2;
+            atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_ENV;
             mLoadingSound = atn::SE::Play(name, 1.0f, 0, -1);
-            atn::SoundManager::instance_->mNextCategory = 0;
+            atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
             mLoadingSound.FadeIn(60);
         }
         mIsLoadingSoundStarted = 1;

@@ -48,7 +48,7 @@ Fireworks::Fireworks(atn::Task* parent, int id, int no)
     mState = 0;
     mLight.mCenter = atn::Vector2(0.0f, 0.0f);
     mLight.mSize = atn::Vector2(0.0f, 0.0f);
-    mLight.mBlendMode = 1;
+    mLight.mBlendMode = atn::CoverageMap::BLEND_MUL2;
 }
 
 Fireworks::~Fireworks() {

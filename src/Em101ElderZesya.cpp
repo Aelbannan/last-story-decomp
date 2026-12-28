@@ -30,7 +30,8 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const int sBarrierElement[4] = {3, 0, 1, 4};
+static const int sBarrierElement[4] = {db::SkillBase::ELEMENT_FOREST, db::SkillBase::ELEMENT_FIRE,
+                                      db::SkillBase::ELEMENT_ICE, db::SkillBase::ELEMENT_HOLY};
 
 static atn::Vector3 sBarrierSize(35.0f, 80.0f, 1.0f);
 
@@ -43,7 +44,7 @@ inline void Em101ElderZesya::ResetAction() {
 
 inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
     camera->SetTargetChara(0);
-    camera->GetActionParamChange()->mState = 0;
+    camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
     camera->GetAttention().mEnable = false;
     mCameraActive = 0;
 }
@@ -108,11 +109,11 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
       mThunderPosition(0.0f, 0.0f, 0.0f), mChantPointIndex(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f),
       mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mUnk16A4(0), mStopTimer(0), mAtFirstChantPoint(1), mWaitFrame(120),
       mAttackChanceFrame(9.0f), mDebugDisp(0) {
-    mBarrierColor[0] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
-    mBarrierColor[1] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
-    mBarrierColor[2] = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-    mBarrierColor[3] = atn::Color(0.235294119f, 0.392156869f, 0.274509817f, 1.0f);
-    mBarrierColor[4] = atn::Color(0.90196079f, 0.823529422f, 0.196078435f, 1.0f);
+    mBarrierColor[db::SkillBase::ELEMENT_FIRE] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
+    mBarrierColor[db::SkillBase::ELEMENT_ICE] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
+    mBarrierColor[db::SkillBase::ELEMENT_WIND] = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+    mBarrierColor[db::SkillBase::ELEMENT_FOREST] = atn::Color(0.235294119f, 0.392156869f, 0.274509817f, 1.0f);
+    mBarrierColor[db::SkillBase::ELEMENT_HOLY] = atn::Color(0.90196079f, 0.823529422f, 0.196078435f, 1.0f);
     mBoss = 1;
     mIsHomingTarget = 1;
 
@@ -136,10 +137,10 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     folder->AddFloat("AttackChanceFrame", &mAttackChanceFrame, 0.0f, 100000.0f, 1.0f, 0, 0);
     folder->AddInt("ComboWaitTime", &mComboWaitTime, 0, 100000, 1, 0, 0);
     folder->AddInt("bossActPhase_", &mBossActPhase, 3, 5, 1, 0, 0);
-    folder->AddColorRGB("FireBarrier", &mBarrierColor[0], 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddColorRGB("IceBarrier", &mBarrierColor[1], 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddColorRGB("ForestBarrier", &mBarrierColor[3], 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddColorRGB("HolyBarrier", &mBarrierColor[4], 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddColorRGB("FireBarrier", &mBarrierColor[db::SkillBase::ELEMENT_FIRE], 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddColorRGB("IceBarrier", &mBarrierColor[db::SkillBase::ELEMENT_ICE], 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddColorRGB("ForestBarrier", &mBarrierColor[db::SkillBase::ELEMENT_FOREST], 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddColorRGB("HolyBarrier", &mBarrierColor[db::SkillBase::ELEMENT_HOLY], 0.0f, 1.0f, 0.01f, 0, 0);
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mBs066eEfp.LoadRequest("ef_bs066e.efp");
     mBs066cEfp.LoadRequest("ef_bs066c.efp");
@@ -291,9 +292,9 @@ void Em101ElderZesya::Execute() {
         if (mChantPointIndex < 4) {
             ChantPoint& chantPoint = mChantPoint[mChantPointIndex];
             if (mBarrierTimer == 0) {
-                chantPoint.mBarrier.mState = 0;
+                chantPoint.mBarrier.mState = Barrier::STATE_ACTIVE;
                 if (chantPoint.mBarrier.mPoint != 0) {
-                    SetBarrierState(mChantPointIndex, 0);
+                    SetBarrierState(mChantPointIndex, Barrier::STATE_ACTIVE);
                 }
             }
             if (mBarrierTimer % 16 == 15) {
@@ -504,7 +505,7 @@ void Em101ElderZesya::Execute() {
         camera->SetTargetChara(0);
         camera->GetAttention().mEnable = false;
         mCameraActive = 0;
-        camera->GetActionParamChange()->mState = 0;
+        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
     }
     mCameraRequest = 0;
 }
@@ -512,7 +513,7 @@ void Em101ElderZesya::Execute() {
 atn::Vector3 Em101ElderZesya::GetTargetPosition(int kind) const {
     atn::Vector3 position(mPosition);
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
-    if (barrier.mState != 2 && barrier.mPoint != 0) {
+    if (barrier.mState != Barrier::STATE_GONE && barrier.mPoint != 0) {
         position = barrier.mPoint->mPosition;
         position.y += 0.8f * sBarrierSize.y;
         return position;
@@ -524,7 +525,7 @@ atn::Vector3 Em101ElderZesya::GetTargetPosition(int kind) const {
 int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                        const atn::Vector3& direction) const {
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
-    if (barrier.mState != 2 && barrier.mPoint != 0) {
+    if (barrier.mState != Barrier::STATE_GONE && barrier.mPoint != 0) {
         atn::Vector3 difference = position - barrier.mPoint->mPosition;
         difference.y = 0.0f;
         if (difference.GetLength() < sBarrierSize.x && skill->mAttributes[barrier.mElement] < 0.5f) {
@@ -558,7 +559,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
     } else {
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
     }
-    if (barrier.mState != 2) {
+    if (barrier.mState != Barrier::STATE_GONE) {
         mDamageSpheres[0].mPosition.y -= 10000.0f;
         mHasBodyDamageSphere = 0;
     } else {
@@ -573,7 +574,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
         offset.Transform(atn::RotMatrix('y', barrier.mPoint->mRotationY));
         mDamageSpheres[1].mPosition += offset;
         mDamageSpheres[1].mFlags = 0;
-        if (barrier.mState == 2) {
+        if (barrier.mState == Barrier::STATE_GONE) {
             mDamageSpheres[1].mPosition.y += 10000.0f;
             mDamageSpheres[1].mFlags |= DamageSphere::FLAG_NO_TARGET;
         }
@@ -591,7 +592,7 @@ inline void Em101ElderZesya::StartHighJump() {
     FindHighJumpPosition();
     StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
     Em101LittleZesya::Reservation reservation;
-    reservation.mAction = 1;
+    reservation.mAction = Em101LittleZesya::Reservation::ACTION_HIGH_JUMP;
     reservation.mPosition = mHighJumpAttackGoal;
     reservation.mFrame = 2;
     mLittle->ReserveAction(reservation);
@@ -786,14 +787,14 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
     }
     if (info.mDamageSphereNo != 0) {
         const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
-        if (barrier.mState == 0) {
+        if (barrier.mState == Barrier::STATE_ACTIVE) {
             if (info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
                 info.mResult.mKind = Battle::ApplyResult::KIND_RESISTED;
                 info.mIsPopupShown = 0;
                 info.mResult.mAmount = 0;
             } else if (info.mKind == AttackInfo::KIND_EXPLOSION && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
-                SetBarrierState(mChantPointIndex, 2);
+                SetBarrierState(mChantPointIndex, Barrier::STATE_GONE);
                 mBarrierBreaking = 1;
                 mBarrierTimer = 0;
                 if (GameTask::instance_->GetLocalFlag(200) == 0) {
@@ -813,7 +814,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
     if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
         for (unsigned int i = 0; i < 4; i++) {
-            SetBarrierState(i, 2);
+            SetBarrierState(i, Barrier::STATE_GONE);
         }
     }
     if (info.mResult.mAmount > 0) {
@@ -887,13 +888,13 @@ void Em101ElderZesya::SetBarrierState(int index, int state) {
                 game->GetCamera().GetAttention().Start(position);
             }
             GameTask::instance_->SetLocalFlag(202, 1);
-            if (barrier.mElement == 3) {
+            if (barrier.mElement == db::SkillBase::ELEMENT_FOREST) {
                 GameTask::instance_->SetLocalFlag(203, 1);
-            } else if (barrier.mElement == 0) {
+            } else if (barrier.mElement == db::SkillBase::ELEMENT_FIRE) {
                 GameTask::instance_->SetLocalFlag(203, 2);
-            } else if (barrier.mElement == 1) {
+            } else if (barrier.mElement == db::SkillBase::ELEMENT_ICE) {
                 GameTask::instance_->SetLocalFlag(203, 3);
-            } else if (barrier.mElement == 4) {
+            } else if (barrier.mElement == db::SkillBase::ELEMENT_HOLY) {
                 GameTask::instance_->SetLocalFlag(203, 4);
             }
             break;

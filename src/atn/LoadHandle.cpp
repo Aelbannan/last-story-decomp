@@ -30,7 +30,7 @@ unsigned int LoadHandle::GetFileNameCrc() const {
 
 int LoadHandle::IsLoading() const {
     if (mCore != 0) {
-        return mCore->GetState() == 1 || mCore->GetState() == 2;
+        return mCore->GetState() == STATE_LOADING || mCore->GetState() == STATE_READ;
     }
     return 0;
 }

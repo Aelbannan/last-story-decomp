@@ -35,7 +35,7 @@ public:
 
     // From 0x8003E918, which sets the initial values, and the loop at 0x80257420.
     CharaTask* mOwner;  // +0x04, the character that has the target (0x800185CC)
-    int mType;          // +0x08, 4 at first, 0 while mChara is the target
+    int mType;          // +0x08, TYPE_
     union {
         CharaTask* mChara;          // +0x0C
         SkillEffect* mSkillEffect;  // the target of mMagicCircleTarget (0x80018A30)
@@ -51,6 +51,10 @@ public:
 // The names of the members are descriptive, unless a comment says something else.
 class AIManager : public atn::Task {
 public:
+    // Values of mDebugKind. Names from the texts "[TPC]", "[Enemy]" and so on.
+    enum {
+        DEBUG_KIND_TPC = 0, DEBUG_KIND_ENEMY = 1, DEBUG_KIND_FRIEND = 2, DEBUG_KIND_PLAYER = 3, DEBUG_KIND_NPC = 4
+    };
     // Element of mUnk6C, a struct without a destructor (0x8001486C). The size and the members are not known.
     struct Unk6C {
         int mUnk00;  // never used
@@ -142,8 +146,7 @@ public:
     std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h);
                                             // never used
     // The character that the debug window shows, for each kind the present one (0x80015000).
-    int mDebugKind;                         // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]",
-                                            // 3 "[Player]", 4 "[NPC]"
+    int mDebugKind;                         // +0x78, DEBUG_KIND_
     PlayerTask* mDebugPlayer;               // +0x7C, the player
     PlayerTask* mDebugFriend;               // +0x80, a friend
     NpcTask* mDebugNpc;                     // +0x84, with NpcTask::mIsTpc 0

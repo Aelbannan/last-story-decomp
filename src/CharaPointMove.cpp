@@ -63,7 +63,7 @@ void CharaPointMove::Reset() {
     mUsePoints = 1;
     mNow = mNext = mDest = mHide = 0;
     mHidePosition = atn::constant::VEC3_ZERO;
-    mHideSide = 0;
+    mHideSide = HIDE_SIDE_NONE;
     mWarpPointId = 0;
     mTarget = 0;
     mGoalDistance = 0.0f;
@@ -244,16 +244,16 @@ void CharaPointMove::Update() {
             GameScene::HideWall wall;
             if (GameTask::instance_->FindHideWall(&wall, mOwner, 0, mHide)) {
                 mOwner->StartHide(wall, 0);
-                if (mHideSide == 3) {
+                if (mHideSide == HIDE_SIDE_OVER) {
                     Stop(1, 0, 0);
                 } else {
-                    if (mHideSide == 1) {
+                    if (mHideSide == HIDE_SIDE_START) {
                         mOwner->mHideForward = 1;
                     } else {
                         mOwner->mHideForward = 0;
                     }
                     mNextPosition = scene->mHidePointList[mHide - 1].mPosition;
-                    mMoveVector = mHideSide == 1 ? wall.mDirection : -wall.mDirection;
+                    mMoveVector = mHideSide == HIDE_SIDE_START ? wall.mDirection : -wall.mDirection;
                     mMoveKind = MOVE_HIDE_SIDE;
                 }
             }

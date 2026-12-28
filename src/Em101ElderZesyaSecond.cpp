@@ -148,10 +148,10 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
     if (fabsf(frame - 24.0f) < FLT_EPSILON) {
         mBarrierActive = 1;
         mUnk1558 = 0;
-        atn::EffectManager::instance_->SetKind(2);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
         atn::eff::nbEffGroup(this, 1001);
         PlayBarrierEfp();
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
         int flag = mBarrierType == 0 ? 233 : 234;
         if (GameTask::instance_->GetLocalFlag(flag) == 0) {
@@ -301,10 +301,10 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int unused) {
     } else if (mBarrierActive != 0) {
         if (info.mAttacker != 0 && info.mSkill != 0) {
             bool broken = false;
-            if (mBarrierType == 0 && info.mSkill->mAttributes[3] > 0.0f) {
+            if (mBarrierType == 0 && info.mSkill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
                 broken = true;
             }
-            if (mBarrierType == 1 && info.mSkill->mAttributes[0] > 0.0f) {
+            if (mBarrierType == 1 && info.mSkill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f) {
                 broken = true;
             }
             if (broken) {
@@ -554,10 +554,10 @@ int Em101ElderZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skil
                                              const atn::Vector3& direction) const {
     if (mBarrierActive != 0 && skill != 0) {
         bool broken = false;
-        if (mBarrierType == 0 && skill->mAttributes[3] > 0.0f) {
+        if (mBarrierType == 0 && skill->mAttributes[db::SkillBase::ELEMENT_FOREST] > 0.0f) {
             broken = true;
         }
-        if (mBarrierType == 1 && skill->mAttributes[0] > 0.0f) {
+        if (mBarrierType == 1 && skill->mAttributes[db::SkillBase::ELEMENT_FIRE] > 0.0f) {
             broken = true;
         }
         if (!broken) {

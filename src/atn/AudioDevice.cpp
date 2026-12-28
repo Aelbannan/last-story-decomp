@@ -246,43 +246,43 @@ void AudioDevice::Update() {
             if (group->mIsReading != 0) {
                 break;
             }
-            if (group->mState == 0) {
-                group->mState = 1;
+            if (group->mState == LoadBankQueue::STATE_NEW) {
+                group->mState = LoadBankQueue::STATE_DATA;
                 group->mIsReading = 1;
                 mFileInfo.block.userData = group;
                 if (group->mData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size,
                                                            group->mInfo.offset, OnGroupRead, 2)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                     group->mIsReading = 0;
                 }
                 break;
-            } else if (group->mState == 1) {
-                group->mState = 2;
+            } else if (group->mState == LoadBankQueue::STATE_DATA) {
+                group->mState = LoadBankQueue::STATE_WAVE_DATA;
                 group->mIsReading = 1;
                 mFileInfo.block.userData = group;
                 if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                                group->mInfo.waveDataOffset, OnGroupRead, 2)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                     group->mIsReading = 0;
                 }
                 break;
-            } else if (group->mState == 2) {
-                group->mState = 3;
+            } else if (group->mState == LoadBankQueue::STATE_WAVE_DATA) {
+                group->mState = LoadBankQueue::STATE_FINISHED;
                 if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                 }
-            } else if (group->mState == 4) {
+            } else if (group->mState == LoadBankQueue::STATE_ERROR) {
                 char text[0x100];
                 sprintf(text, "SoundError: LoadError Bank[%s]\0", group->mName);
                 if (ErrorMessage::instance_ != 0) {
                     ErrorMessage::instance_->AddError(text);
                 }
-                group->mState = 3;
+                group->mState = LoadBankQueue::STATE_FINISHED;
             }
         }
         mIsLoadingCommon = 0;
         for (LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
-            if (group->mState != 3 && group->mState != 4) {
+            if (group->mState != LoadBankQueue::STATE_FINISHED && group->mState != LoadBankQueue::STATE_ERROR) {
                 mIsLoadingCommon = 1;
                 return;
             }
@@ -292,37 +292,37 @@ void AudioDevice::Update() {
         if (group->mIsReading != 0) {
             return;
         }
-        if (group->mState == 0) {
-            group->mState = 1;
+        if (group->mState == LoadBankQueue::STATE_NEW) {
+            group->mState = LoadBankQueue::STATE_DATA;
             group->mIsReading = 1;
             mFileInfo.block.userData = group;
             if (group->mData == 0 ||
                 !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size, group->mInfo.offset, OnGroupRead, 2)) {
-                group->mState = 4;
+                group->mState = LoadBankQueue::STATE_ERROR;
                 group->mIsReading = 0;
             }
-        } else if (group->mState == 1) {
-            group->mState = 2;
+        } else if (group->mState == LoadBankQueue::STATE_DATA) {
+            group->mState = LoadBankQueue::STATE_WAVE_DATA;
             group->mIsReading = 1;
             mFileInfo.block.userData = group;
             if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                            group->mInfo.waveDataOffset, OnGroupRead, 2)) {
-                group->mState = 4;
+                group->mState = LoadBankQueue::STATE_ERROR;
                 group->mIsReading = 0;
             }
-        } else if (group->mState == 2) {
-            group->mState = 3;
+        } else if (group->mState == LoadBankQueue::STATE_WAVE_DATA) {
+            group->mState = LoadBankQueue::STATE_FINISHED;
             if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
-                group->mState = 4;
+                group->mState = LoadBankQueue::STATE_ERROR;
             }
             mIsLoadingExtra = 0;
-        } else if (group->mState == 4) {
+        } else if (group->mState == LoadBankQueue::STATE_ERROR) {
             char text[0x100];
             sprintf(text, "SoundError: LoadError Extra Bank[%s]\0", group->mName);
             if (ErrorMessage::instance_ != 0) {
                 ErrorMessage::instance_->AddError(text);
             }
-            group->mState = 3;
+            group->mState = LoadBankQueue::STATE_FINISHED;
             mIsLoadingExtra = 0;
         }
     } else {
@@ -330,38 +330,38 @@ void AudioDevice::Update() {
             if (group->mIsReading != 0) {
                 return;
             }
-            if (group->mState == 0) {
-                group->mState = 1;
+            if (group->mState == LoadBankQueue::STATE_NEW) {
+                group->mState = LoadBankQueue::STATE_DATA;
                 group->mIsReading = 1;
                 mFileInfo.block.userData = group;
                 if (group->mData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size,
                                                            group->mInfo.offset, OnGroupRead, 2)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                     group->mIsReading = 0;
                 }
                 return;
-            } else if (group->mState == 1) {
-                group->mState = 2;
+            } else if (group->mState == LoadBankQueue::STATE_DATA) {
+                group->mState = LoadBankQueue::STATE_WAVE_DATA;
                 group->mIsReading = 1;
                 mFileInfo.block.userData = group;
                 if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                                group->mInfo.waveDataOffset, OnGroupRead, 2)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                     group->mIsReading = 0;
                 }
                 return;
-            } else if (group->mState == 2) {
-                group->mState = 3;
+            } else if (group->mState == LoadBankQueue::STATE_WAVE_DATA) {
+                group->mState = LoadBankQueue::STATE_FINISHED;
                 if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
-                    group->mState = 4;
+                    group->mState = LoadBankQueue::STATE_ERROR;
                 }
-            } else if (group->mState == 4) {
+            } else if (group->mState == LoadBankQueue::STATE_ERROR) {
                 char text[0x100];
                 sprintf(text, "SoundError: LoadError Bank[%s]\0", group->mName);
                 if (ErrorMessage::instance_ != 0) {
                     ErrorMessage::instance_->AddError(text);
                 }
-                group->mState = 3;
+                group->mState = LoadBankQueue::STATE_FINISHED;
             }
         }
     }
@@ -454,7 +454,7 @@ int AudioDevice::IsLoadingBank(const char* name) {
     }
     if (name == 0) {
         for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
-            if (group->mState != 3 && group->mState != 4) {
+            if (group->mState != LoadBankQueue::STATE_FINISHED && group->mState != LoadBankQueue::STATE_ERROR) {
                 return 1;
             }
         }
@@ -468,7 +468,8 @@ int AudioDevice::IsLoadingBank(const char* name) {
         if (instance_->GetBankId(name) - 1 != nw4r::snd::SoundArchive::INVALID_ID) {
             unsigned int id = GetBankId(name);
             for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
-                if (id == group->mId && group->mState != 3 && group->mState != 4) {
+                if (id == group->mId && group->mState != LoadBankQueue::STATE_FINISHED &&
+                    group->mState != LoadBankQueue::STATE_ERROR) {
                     return 1;
                 }
             }
@@ -556,7 +557,8 @@ int AudioDevice::LoadOneFileSync(const char* name) {
 
 // 0x800498A4
 int AudioDevice::IsLoadingOneFile() {
-    if (mIsLoadingExtra != 0 && mExtraGroup.mState != 3 && mExtraGroup.mState != 4) {
+    if (mIsLoadingExtra != 0 && mExtraGroup.mState != LoadBankQueue::STATE_FINISHED &&
+        mExtraGroup.mState != LoadBankQueue::STATE_ERROR) {
         return 1;
     }
     return 0;

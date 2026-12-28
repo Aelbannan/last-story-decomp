@@ -55,7 +55,7 @@ void VideoTHP::Close() {
 }
 
 void VideoTHP::DrawRegister() {
-    RenderManager::instance_->AddRender(this, 18, mDepth);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_2D_OBJECT, mDepth);
 }
 
 void VideoTHP::Render(RenderManager* render) {
@@ -64,7 +64,7 @@ void VideoTHP::Render(RenderManager* render) {
             THPSimplePreLoad(1);
             THPSimpleAudioStart();
             if (AudioDevice::Order() != 0) {
-                THPSimpleSetOutputMode(AudioDevice::Order()->GetOutputMode() != 3);
+                THPSimpleSetOutputMode(AudioDevice::Order()->GetOutputMode() != nw4r::snd::OUTPUT_MODE_MONO);
             }
             mState = STATE_PLAY;
             mFrame = 0;
@@ -137,7 +137,7 @@ void VideoTHP::Render(RenderManager* render) {
     }
     mFrame = THPSimpleDrawCurrentFrame(&device->mRenderMode, x, y, width, height);
     GXDrawDone();
-    RenderManager::instance_->GetLayer(18)->Begin();
+    RenderManager::instance_->GetLayer(RenderManager::LAYER_2D_OBJECT)->Begin();
 }
 
 void VideoTHP::Prerender(RenderManager* render) {}

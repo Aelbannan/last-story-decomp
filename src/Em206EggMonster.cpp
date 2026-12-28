@@ -75,7 +75,7 @@ inline void Em206EggMonster::StartWeakPoint() {
     } else {
         GameTask::instance_->SetLocalFlag(0xFC, 3);
     }
-    mPhase = 1;
+    mPhase = PHASE_RUN;
     mUnk16BC = 1;
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager* manager = atn::EffectManager::instance_;
@@ -84,7 +84,8 @@ inline void Em206EggMonster::StartWeakPoint() {
 
 Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mSwordActive(0), mSwordStuck(0), mSwordTimer(0), mSwordTarget(0), mTarget(0),
-      mPrevTarget(0), mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0),
+      mPrevTarget(0), mUnk158C(0), mActionTimer(0), mPhase(PHASE_WALK), mEnemyGroupIndex(0), mCameraTurnTime(-1),
+      mQueryStep(0),
       mFastGlow(0), mWeakPointHitCount(0), mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
@@ -248,7 +249,7 @@ void Em206EggMonster::Execute() {
         default:
             if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-                    if (mPhase != 2 && mTarget != mAIData.mPrevTarget) {
+                    if (mPhase != PHASE_GO_AWAY && mTarget != mAIData.mPrevTarget) {
                         SetControlMode(CONTROL_MODE_ACTION);
                         MoveToChara(mTarget, -1.0f, 0);
                     }
@@ -286,10 +287,10 @@ void Em206EggMonster::Execute() {
     UpdateMaterialColor();
     UpdateParts();
     UpdateSword();
-    if (IsBetweenLines() && mPhase != 2) {
+    if (IsBetweenLines() && mPhase != PHASE_GO_AWAY) {
         mUnk16BC = 0;
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
-        mPhase = 2;
+        mPhase = PHASE_GO_AWAY;
         GameTask::instance_->SetLocalFlag(0xFA, 1);
         mActionMode = ACTION_MODE_NORMAL;
     }
@@ -500,7 +501,7 @@ void Em206EggMonster::UpdateMove() {
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
         }
-        if (mPhase == 0) {
+        if (mPhase == PHASE_WALK) {
             atn::Vector2 position(mPosition.x, mPosition.z);
             atn::Vector2 diff = position - mAreaCenter;
             atn::Vector2 direction(velocity.x, velocity.z);
@@ -538,7 +539,7 @@ void Em206EggMonster::StartWalk() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    if (mPhase == 2) {
+    if (mPhase == PHASE_GO_AWAY) {
         mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
     } else {
         mModel.SetMotion(0, 0x14, 0.0f, 1, 0, 0.025f, 1);
@@ -643,7 +644,7 @@ void Em206EggMonster::StartNextAction() {
 
 int Em206EggMonster::SelectAction() {
     int action = -1;
-    if (mMustCall != 0 && mCallWait < 0 && mPhase != 2 && mCallCount < 2) {
+    if (mMustCall != 0 && mCallWait < 0 && mPhase != PHASE_GO_AWAY && mCallCount < 2) {
         action = 5;
     } else if (mTarget != 0) {
         atn::Vector3 target = mTarget->GetPosition();
@@ -657,7 +658,7 @@ int Em206EggMonster::SelectAction() {
         end.y += 20.0f;
         bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
         switch (mPhase) {
-        case 0:
+        case PHASE_WALK:
             if (distance < 60.0f && mCanAttack != 0) {
                 if (mIsPoweredUp != 0) {
                     action = rand() % 2 == 0 ? 2 : 4;
@@ -676,7 +677,7 @@ int Em206EggMonster::SelectAction() {
                 action = 1;
             }
             break;
-        case 1:
+        case PHASE_RUN:
             if (distance < 60.0f && mCanAttack != 0) {
                 action = 4;
             } else if (distance < 120.0f && isVisible && mCanAttack != 0) {
@@ -685,7 +686,7 @@ int Em206EggMonster::SelectAction() {
                 action = 10;
             }
             break;
-        case 2:
+        case PHASE_GO_AWAY:
             action = 10;
             break;
         }
@@ -717,11 +718,11 @@ atn::Vector3 Em206EggMonster::GetTargetPosition(int kind) const {
 
 void Em206EggMonster::UpdateWalk() {
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        if (mPhase != 2 && mAIData.mTarget != mAIData.mPrevTarget) {
+        if (mPhase != PHASE_GO_AWAY && mAIData.mTarget != mAIData.mPrevTarget) {
             SetControlMode(CONTROL_MODE_ACTION);
             MoveToChara(mTarget, -1.0f, 0);
         }
-    } else if (mPhase == 2) {
+    } else if (mPhase == PHASE_GO_AWAY) {
         SetControlMode(CONTROL_MODE_ACTION);
         mPointMove.SetMovePointType(0);
         MoveToMovePoint(172, 0);
@@ -729,7 +730,7 @@ void Em206EggMonster::UpdateWalk() {
         SetControlMode(CONTROL_MODE_ACTION);
         MoveToChara(mTarget, -1.0f, 0);
     }
-    if (mPhase == 1) {
+    if (mPhase == PHASE_RUN) {
         mMoveSpeed = 0.85f;
         mModel.SetMotionSpeed(0, 3.0f);
     } else {
@@ -737,13 +738,13 @@ void Em206EggMonster::UpdateWalk() {
         mModel.SetMotionSpeed(0, 1.0f);
     }
     UpdateMove();
-    if (mPhase != 2) {
+    if (mPhase != PHASE_GO_AWAY) {
         atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         float distance = direction.GetNormalize().GetLength();
         int time;
-        if (mPhase == 1) {
+        if (mPhase == PHASE_RUN) {
             time = 300;
         } else {
             time = MAX(15, 150 - mAttackCount * 10);
@@ -856,7 +857,7 @@ void Em206EggMonster::ControlDead() {
             Deactivate();
             GameTask::instance_->SetLocalFlag(0xF9, 1);
             game->GetCamera().SetTargetChara(0);
-            game->GetCamera().GetActionParamChange()->mState = 0;
+            game->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
             game->GetCamera().GetAttention().mEnable = false;
         }
     } else {

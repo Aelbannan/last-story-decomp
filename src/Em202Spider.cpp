@@ -154,7 +154,8 @@ inline void Em202Spider::RunAway() {
 }
 
 Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mActionTimer(0), mStopDistance(55.0f), mStartState(0), mMustJump(0),
+    : EnemyTask(parent, point->mCharaId), mActionTimer(0), mStopDistance(55.0f), mStartState(START_STATE_1ST),
+      mMustJump(0),
       mTarget(0), mRunPointIndex(0), mDamageSum(0), mMustRunAway(0), mRunPointId(0), mCrowSkill(0), mJumpAttackSkill(0),
       mTackleSkill(0), mDashSkill(0), mNeedleSkill(0), mIsRunning(0), mStepTimer(0), mAttackCount(0),
       mActionAfterJump(0), mNeedleCount(0), mNeedleChargeTime(60), mAfterTurnAction(0), mTurnAngle(0.0f),
@@ -204,9 +205,9 @@ bool Em202Spider::Query() {
                 if (strcmp(cell, "start_state") == 0) {
                     const char* state = csv.GetNextCell();
                     if (strcmp(state, "1st") == 0) {
-                        mStartState = 0;
+                        mStartState = START_STATE_1ST;
                     } else if (strcmp(state, "2nd") == 0) {
-                        mStartState = 1;
+                        mStartState = START_STATE_2ND;
                     }
                 } else if (strcmp(cell, "1st_needle_point") == 0) {
                     m1stNeedlePoint = atn::atoi(csv.GetNextCell());
@@ -265,7 +266,7 @@ void Em202Spider::Execute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_RUN || mActionMode == ACTION_MODE_TURN) {
         mTargetMode = TARGET_MODE_NONE;
-    } else if (mStartState == 0) {
+    } else if (mStartState == START_STATE_1ST) {
         mTargetMode = TARGET_MODE_NONE;
         mTarget = GetNearestPlayer();
     } else {
@@ -451,12 +452,12 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         StartStun();
     }
     switch (mStartState) {
-        case 0:
+        case START_STATE_1ST:
             if (info.mSkill->mType == db::Skill::TYPE_MAGIC || mDamageSum >= 60.0f) {
                 mMustJump = 1;
             }
             break;
-        case 1:
+        case START_STATE_2ND:
             if (mActionMode != ACTION_MODE_JUMP && mActionMode != ACTION_MODE_NEEDLE) {
                 if (info.mSkill->mType == db::Skill::TYPE_MAGIC) {
                     mMustRunAway = 1;
@@ -553,7 +554,7 @@ void Em202Spider::SelectAction() {
     atn::Vector3 position(mTarget->GetPosition());
     float distance = (position - mPosition).GetLength();
     switch (mStartState) {
-        case 0:
+        case START_STATE_1ST:
             if (mMustJump == 0) {
                 if (mAttackCount < 2) {
                     if (distance < 50.0f) {
@@ -566,12 +567,12 @@ void Em202Spider::SelectAction() {
                 }
             } else {
                 StartJump(mTarget, 6);
-                mStartState = 1;
+                mStartState = START_STATE_2ND;
                 mMustJump = 0;
                 mDamageSum = 0;
             }
             break;
-        case 1:
+        case START_STATE_2ND:
             if (mMustRunAway == 0 && mTackleCount < 3) {
                 if (mActionTimer > 60) {
                     if (mAttackCount < 2) {
@@ -651,9 +652,9 @@ void Em202Spider::UpdateJump() {
 
 void Em202Spider::UpdateNeedle() {
     switch (mNeedleState) {
-        case 0:
+        case NEEDLE_START:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mNeedleState = 1;
+                mNeedleState = NEEDLE_CHARGE;
                 atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mNeedleChargeSound = atn::SE::Play(SPIDER_SE[0], mPosition, 1.0f, 0, -1);
@@ -663,10 +664,10 @@ void Em202Spider::UpdateNeedle() {
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
-        case 1:
+        case NEEDLE_CHARGE:
             mStepTimer++;
             if (mStepTimer >= mNeedleChargeTime) {
-                mNeedleState = 2;
+                mNeedleState = NEEDLE_SHOOT;
                 mStepTimer = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
                 mNeedleChargeSound.Stop(0, 0);
@@ -677,7 +678,7 @@ void Em202Spider::UpdateNeedle() {
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }
             break;
-        case 2:
+        case NEEDLE_SHOOT:
             if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = GetDirection();
@@ -689,10 +690,10 @@ void Em202Spider::UpdateNeedle() {
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mNeedleCount++;
-                if (mStartState == 0 && mNeedleCount >= 2) {
+                if (mStartState == START_STATE_1ST && mNeedleCount >= 2) {
                     StartJump(mTarget, 6);
-                    mStartState = 1;
-                } else if (mStartState == 1) {
+                    mStartState = START_STATE_2ND;
+                } else if (mStartState == START_STATE_2ND) {
                     StartRun(mTarget);
                 } else {
                     StartWait();
@@ -822,7 +823,7 @@ void Em202Spider::StartNeedle(CharaTask* target) {
         ResetAction();
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
-        if (mStartState == 0) {
+        if (mStartState == START_STATE_1ST) {
             mRotation = atn::GetRotationFromDirection(atn::Vector3(0.0f, 0.0f, -1.0f));
         } else {
             // Middle of the player and the friends that are alive.
@@ -836,7 +837,7 @@ void Em202Spider::StartNeedle(CharaTask* target) {
             mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         }
         mStepTimer = 0;
-        mNeedleState = 0;
+        mNeedleState = NEEDLE_START;
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
@@ -987,7 +988,7 @@ int Em202Spider::StartTurn(CharaTask* target, int next) {
 }
 
 void Em202Spider::StartDeath() {
-    if (mActionMode == ACTION_MODE_NEEDLE && mNeedleState == 1) {
+    if (mActionMode == ACTION_MODE_NEEDLE && mNeedleState == NEEDLE_CHARGE) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }
     StopEffects();

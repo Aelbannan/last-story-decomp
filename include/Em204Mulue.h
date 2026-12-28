@@ -25,6 +25,11 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em204Mulue : public EnemyTask {
 public:
+    // Values of mAttackType. Names descriptive, from the functions that they start.
+    enum {
+        ATTACK_NONE = 0, ATTACK_BITE = 1, ATTACK_CATCH = 2, ATTACK_PRESS = 3, ATTACK_TACKLE = 4, ATTACK_BACK_TACKLE = 5,
+        ATTACK_SPIN = 6, ATTACK_SPIN_ONCE = 7
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_MOVE = 6, ACTION_MODE_TACKLE = 7, ACTION_MODE_BACK_TACKLE = 8, ACTION_MODE_BITE = 9,

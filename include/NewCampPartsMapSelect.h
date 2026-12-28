@@ -100,7 +100,7 @@ public:
 
         MapParam* mParam;  // +0x00, element of mMapParams
         int mId;           // +0x04, number of the place
-        int mState;        // +0x08, 0 hidden, 1 shown, 2 can be entered
+        int mState;        // +0x08, STATE_
         int mMapType;      // +0x0C, map type
         int mMapNo;        // +0x10, map number
         int mMapSubNo;     // +0x14, map sub number
@@ -255,7 +255,7 @@ public:
     bool mGoToMapNext;                         // +0xD5, 0x8051B9E4
     bool mUnkD6;                               // +0xD6, 0x8051B9E8, never read
     bool mUnkD7;                               // +0xD7, 0x8051B9EC, never read
-    int mPlaceStep;                            // +0xD8, 0x8051B9F0: 1 the list of places has to be made, 2 it is made
+    int mPlaceStep;                            // +0xD8, 0x8051B9F0: PLACE_STEP_, list of the places
     int mZoom;                                 // +0xDC, zoom step, 0 to 2
     LayoutPart mBattleParts[32];               // +0xE0, elements of 0x40 bytes: copies of mBattleAnime at the places
     LayoutPart mGoParts[32];                   // +0x8E0, elements of 0x40 bytes: copies of mGoAnime at the places

@@ -174,9 +174,9 @@ void SongManager::SetState(int state) {
     if (prevState == 0 && mState == 1) {
         GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
         mBgm = GameBgm::instance_->mActivePlayers[1];
-        atn::SoundManager::instance_->mNextCategory = 1;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_BGM;
         mBgm->Prepare(sSongs[mSongNo].mName, mPosition.mValue, 0);
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
         mLoading = 1;
     } else if (prevState == 1 && mState == 0) {
         if (mBgm != 0) {
@@ -202,9 +202,9 @@ void SongManager::SetSongNo(int value) {
         }
         GameBgm::instance_->ChangeBgm(mSongNo * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
         mBgm = GameBgm::instance_->mActivePlayers[1];
-        atn::SoundManager::instance_->mNextCategory = 1;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_BGM;
         mBgm->Prepare(sSongs[mSongNo].mName, mPosition.mValue, startTime);
-        atn::SoundManager::instance_->mNextCategory = 0;
+        atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
         mLoading = 1;
     }
 }

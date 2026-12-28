@@ -9,7 +9,10 @@
 // The names of the members are descriptive, unless a comment says something else.
 class GameTimer : public atn::Task {
 public:
-    explicit GameTimer(atn::Task* parent) : atn::Task(parent), mState(0), mTime(0), mEndTime(0), mCountDown(1) {}
+    // Values of mState. Names descriptive.
+    enum { STATE_STOPPED = 0, STATE_RUNNING = 1, STATE_PAUSED = 2 };
+    explicit GameTimer(atn::Task* parent) : atn::Task(parent), mState(STATE_STOPPED), mTime(0), mEndTime(0),
+        mCountDown(1) {}
     virtual ~GameTimer();        // slot 0, 0x803CE550
     virtual bool Query();        // slot 1, 0x803CE5B0
     virtual void Execute();  // slot 2, 0x803CE5DC
@@ -28,7 +31,7 @@ public:
 
     static GameTimer* instance_;  // 0x8087F488, name as in the other task singletons
 
-    int mState;      // +0x48, 0 = stopped, 1 = running, 2 = paused
+    int mState;      // +0x48, STATE_
     int mTime;       // +0x4C, current time
     int mEndTime;    // +0x50, time at which it stops
     int mCountDown;  // +0x54, counts down if set

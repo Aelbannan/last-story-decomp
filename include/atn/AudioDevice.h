@@ -35,14 +35,17 @@ public:
     // Group of the sound archive that is loaded into a heap, sizeof 0x54. The type name is in LastWorld_tools.rso
     // (SimpleVector<>), those of the members are descriptive.
     struct LoadBankQueue {
+        // Values of mState. Names descriptive: what is being loaded.
+        enum { STATE_NEW = 0, STATE_DATA = 1, STATE_WAVE_DATA = 2, STATE_FINISHED = 3, STATE_ERROR = 4 };
         // 0x800465E8
-        LoadBankQueue() : mId(0), mRefCount(1), mHeapLevel(0), mState(0), mIsReading(0), mData(0), mWaveData(0) {}
+        LoadBankQueue() : mId(0), mRefCount(1), mHeapLevel(0), mState(STATE_NEW), mIsReading(0), mData(0),
+            mWaveData(0) {}
 
         char mName[0x20];                            // +0x00
         unsigned int mId;                            // +0x20: one more than the number in the archive
         int mRefCount;                               // +0x24
         int mHeapLevel;                              // +0x28: state of the heap behind this group
-        int mState;                                  // +0x2C: 0 new, 1 data, 2 wave data, 3 finished, 4 error
+        int mState;                                  // +0x2C: STATE_
         int mIsReading;                              // +0x30
         nw4r::snd::SoundArchive::GroupInfo mInfo;    // +0x34
         unsigned char* mData;                                 // +0x4C
@@ -137,7 +140,7 @@ public:
     // Inlined in 0x80048F8C; the name is descriptive.
     int IsLoadingCommon() const {
         for (const LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
-            if (group->mState != 3 && group->mState != 4) {
+            if (group->mState != LoadBankQueue::STATE_FINISHED && group->mState != LoadBankQueue::STATE_ERROR) {
                 return 1;
             }
         }

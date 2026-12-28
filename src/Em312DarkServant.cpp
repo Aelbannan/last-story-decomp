@@ -47,19 +47,19 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
     mAttackMotions[0].mMotionNo = 319;
     mAttackMotions[0].mHitFrame = 54.0f;
     mAttackMotions[0].mHitId = -1;
-    mAttackMotions[0].mTurnType = 2;
+    mAttackMotions[0].mTurnType = AttackMotion::TURN_START;
     mAttackMotions[1].mMotionNo = 322;
     mAttackMotions[1].mHitFrame = 52.0f;
     mAttackMotions[1].mHitId = -1;
-    mAttackMotions[1].mTurnType = 1;
+    mAttackMotions[1].mTurnType = AttackMotion::TURN_UNTIL_HIT;
     mAttackMotions[2].mMotionNo = 325;
     mAttackMotions[2].mHitFrame = 15.0f;
     mAttackMotions[2].mHitId = -1;
-    mAttackMotions[2].mTurnType = 2;
+    mAttackMotions[2].mTurnType = AttackMotion::TURN_START;
     mAttackMotions[3].mMotionNo = 330;
     mAttackMotions[3].mHitFrame = 38.0f;
     mAttackMotions[3].mHitId = -1;
-    mAttackMotions[3].mTurnType = 2;
+    mAttackMotions[3].mTurnType = AttackMotion::TURN_START;
 }
 
 Em312DarkServant::~Em312DarkServant() {}
@@ -551,11 +551,11 @@ void Em312DarkServant::UpdateAction() {
                     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                         direction.Normalize();
                     }
-                    if (motion.mTurnType == 0 || mAction.mTimer < 15) {
+                    if (motion.mTurnType == AttackMotion::TURN_ALWAYS || mAction.mTimer < 15) {
                         rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (mAction.mState == 0) {
-                        if (motion.mTurnType == 1) {
+                        if (motion.mTurnType == AttackMotion::TURN_UNTIL_HIT) {
                             rotation = atn::GetRotationFromDirection(direction);
                         }
                         if (frame >= motion.mHitFrame) {
@@ -586,11 +586,11 @@ void Em312DarkServant::UpdateAction() {
                 } else {
                     direction = GetDirection();
                 }
-                if (motion.mTurnType == 0 || mAction.mTimer < 15) {
+                if (motion.mTurnType == AttackMotion::TURN_ALWAYS || mAction.mTimer < 15) {
                     rotation = atn::GetRotationFromDirection(direction);
                 }
                 if (mAction.mState == 0) {
-                    if (motion.mTurnType == 1) {
+                    if (motion.mTurnType == AttackMotion::TURN_UNTIL_HIT) {
                         rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -599,7 +599,7 @@ void Em312DarkServant::UpdateAction() {
                         StartBreathEffect();
                     }
                 } else if (mAction.mState == 1) {
-                    if (motion.mTurnType == 1) {
+                    if (motion.mTurnType == AttackMotion::TURN_UNTIL_HIT) {
                         rotation = atn::GetRotationFromDirection(direction);
                     }
                     mAction.mBreathTimer++;
@@ -609,7 +609,7 @@ void Em312DarkServant::UpdateAction() {
                         StopBreathEffect();
                     }
                 } else if (mAction.mState == 2) {
-                    if (motion.mTurnType == 1) {
+                    if (motion.mTurnType == AttackMotion::TURN_UNTIL_HIT) {
                         rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (frame >= motion.mHitFrame) {

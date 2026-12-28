@@ -12,6 +12,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MindowsFolder.h"
 #include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
 #include "atn/StringUtil.h"
 #include "db/EventTable.h"
 
@@ -45,31 +46,31 @@ bool NewStaffRoll::Query() {
 
 static inline int GetKind(const wchar_t* str) {
     if (wcscmp(str, L"FONT") == 0) {
-        return 1;
+        return NewStaffRoll::Line::KIND_FONT;
     }
     if (wcscmp(str, L"END") == 0) {
-        return 4;
+        return NewStaffRoll::Line::KIND_END;
     }
     if (wcscmp(str, L"BRAKE") == 0) {
-        return 3;
+        return NewStaffRoll::Line::KIND_BRAKE;
     }
-    return wcscmp(str, L"COPYRIGHT") != 0 ? 0 : 2;
+    return wcscmp(str, L"COPYRIGHT") != 0 ? 0 : 2;  // KIND_NONE or KIND_COPYRIGHT
 }
 
 static inline int GetAlign(const wchar_t* str) {
     if (wcscmp(str, L"CENTER") == 0) {
-        return 0;
+        return NewStaffRoll::Line::ALIGN_CENTER;
     }
     if (wcscmp(str, L"LEFT") == 0) {
-        return 1;
+        return NewStaffRoll::Line::ALIGN_LEFT;
     }
     if (wcscmp(str, L"RIGHT") == 0) {
-        return 2;
+        return NewStaffRoll::Line::ALIGN_RIGHT;
     }
     if (wcscmp(str, L"LEFT_R") == 0) {
-        return 3;
+        return NewStaffRoll::Line::ALIGN_LEFT_R;
     }
-    return wcscmp(str, L"RIGHT_L") != 0 ? 0 : 4;
+    return wcscmp(str, L"RIGHT_L") != 0 ? 0 : 4;  // ALIGN_CENTER or ALIGN_RIGHT_L
 }
 
 void NewStaffRoll::ParseFile() {
@@ -77,7 +78,7 @@ void NewStaffRoll::ParseFile() {
 
     unsigned int count = 0;
     while (csv.NextLine()) {
-        if (GetKind(csv.GetNextCell()) != 0) {
+        if (GetKind(csv.GetNextCell()) != Line::KIND_NONE) {
             count++;
         }
     }
@@ -92,7 +93,7 @@ void NewStaffRoll::ParseFile() {
             break;
         }
         mLines[index].mKind = GetKind(csv.GetNextCell());
-        if (mLines[index].mKind == 0) {
+        if (mLines[index].mKind == Line::KIND_NONE) {
             continue;
         }
         mLines[index].mPos = y + atn::atof(csv.GetNextCell()) * 3.0f;
@@ -100,7 +101,7 @@ void NewStaffRoll::ParseFile() {
         mLines[index].mAlign = GetAlign(csv.GetNextCell());
         mLines[index].mText = csv.GetNextCell();
         y = mLines[index].mPos;
-        if (mLines[index].mKind == 3) {
+        if (mLines[index].mKind == Line::KIND_BRAKE) {
             mBrakePos = y;
         }
         index++;
@@ -152,69 +153,69 @@ void NewStaffRoll::Draw() {
         const Line& item = mLines[i];
         float y = screenH - (mScrollPos - item.mPos);
         if (y >= -item.mFontSize && y <= screenH) {
-            if (item.mKind == 2) {
+            if (item.mKind == Line::KIND_COPYRIGHT) {
                 float texW = (int)GXGetTexObjWidth(mLogoTexture.GetTexObj()) * 0.95f;
                 float texH = (int)GXGetTexObjHeight(mLogoTexture.GetTexObj()) * 0.95f;
                 float x = 0.0f;
                 switch (item.mAlign) {
-                    case 0:
+                    case Line::ALIGN_CENTER:
                         x = (screenW - texW) * 0.5f - 100.0f;
                         break;
-                    case 1:
+                    case Line::ALIGN_LEFT:
                         x = (screenW - texW) * 0.5f - (screenW - 40.0f) * 0.25f;
                         break;
-                    case 2:
+                    case Line::ALIGN_RIGHT:
                         x = (screenW - texW) * 0.5f + (screenW - 40.0f) * 0.25f;
                         break;
-                    case 3:
+                    case Line::ALIGN_LEFT_R:
                         x = screenW * 0.5f - 20.0f - texW;
                         break;
-                    case 4:
+                    case Line::ALIGN_RIGHT_L:
                         x = screenW * 0.5f + 20.0f;
                         break;
                 }
-                atn::DrawHelper::instance_->mLayer = 0x13;
+                atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_DEBUG;
                 atn::DrawHelper::instance_->DrawD2UVWholeMask(x, y, -1.05f, texW, texH, 0.0f, 0.0f, 1.0f, 1.0f,
                                                               0xFFFFFFFF, 0, &mLogoTexture);
-                atn::DrawHelper::instance_->mLayer = 0x12;
+                atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
             } else {
                 float textW =
                     atn::Font::instance_->GetFontSizeUnicode(item.mFontSize, item.mText.c_str(), true, 1, 0.0f);
                 float x = 0.0f;
                 switch (item.mAlign) {
-                    case 0:
+                    case Line::ALIGN_CENTER:
                         x = (screenW - textW) * 0.5f;
                         break;
-                    case 1:
+                    case Line::ALIGN_LEFT:
                         x = (screenW - textW) * 0.5f - (screenW - 40.0f) * 0.25f;
                         break;
-                    case 2:
+                    case Line::ALIGN_RIGHT:
                         x = (screenW - textW) * 0.5f + (screenW - 40.0f) * 0.25f;
                         break;
-                    case 3:
+                    case Line::ALIGN_LEFT_R:
                         x = screenW * 0.5f - 20.0f - textW;
                         break;
-                    case 4:
+                    case Line::ALIGN_RIGHT_L:
                         x = screenW * 0.5f + 20.0f;
                         break;
                 }
-                atn::DrawHelper::instance_->mLayer = 0x13;
+                atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_DEBUG;
                 atn::DrawHelper::instance_->DrawFontU(x + 1.0f, y + 1.0f, -1.05f, item.mFontSize, item.mFontSize,
                                                       item.mText.c_str(), 0xFF000000, true, 1, 0.0f, false, 0, 0.0f,
                                                       0.0f, 0xFF000000);
                 atn::DrawHelper::instance_->DrawFontU(x, y, -1.05f, item.mFontSize, item.mFontSize, item.mText.c_str(),
                                                       0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-                atn::DrawHelper::instance_->mLayer = 0x12;
+                atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
             }
         }
     }
     if (mEndTime > 300.0f) {
         float rate = MIN(MAX((mEndTime - 300.0f) / 90.0f, 0.0f), 1.0f);
         unsigned int alpha = (unsigned int)(rate * 255.0f) << 24;
-        atn::DrawHelper::instance_->mLayer = 0x13;
+        atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_DEBUG;
         atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, -3.0f, (float)atn::GraphicsDevice::instance_->GetWidth(),
                                                (float)atn::GraphicsDevice::instance_->GetHeight(), alpha);
-        atn::DrawHelper::instance_->mLayer = 0x12;
+        atn::DrawHelper::instance_->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
     }
 }
 
@@ -223,7 +224,7 @@ bool NewStaffRoll::IsEndReached() const {
         return true;
     }
     const Line& last = mLines[mLines.size() - 1];
-    if (last.mKind == 4 && mScrollPos >= last.mPos) {
+    if (last.mKind == Line::KIND_END && mScrollPos >= last.mPos) {
         return true;
     }
     return false;

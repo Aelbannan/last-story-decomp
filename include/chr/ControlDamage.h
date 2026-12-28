@@ -45,6 +45,8 @@ private:
 // Vtable 0x8077FF18. sizeof 0x40 (operator new in 0x8018F254).
 class ControlKnockdown : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_THROWN = 0, STEP_HIT_WALL = 1, STEP_FALLING = 2, STEP_LANDED = 3 };
     ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick);  // 0x801AD34C
     virtual int Execute();  // slot 1, 0x801ADC14
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AE4E8
@@ -57,7 +59,7 @@ public:
 private:
     atn::Vector3 mRotation;                 // +0x08, rotation
     int mStepFrame;                         // +0x14, frames in this step
-    int mStep;                              // +0x18, step: 0 thrown, 1 hit a wall, 2 falling, 3 landed
+    int mStep;                              // +0x18, STEP_
     float mPushEndFrame;                    // +0x1C, the owner's mPushVelocity is cleared after this motion frame
     int mHitGimmick;                        // +0x20, triggers the gimmick that is hit
     boost::function<void()> mNextFunction;  // +0x24, what the owner does next if set
@@ -100,13 +102,15 @@ private:
 // Vtable 0x8077FD38.
 class ControlFallDead : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_START = 0, STEP_FALLING = 1, STEP_END = 2 };
     ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation);  // 0x801AF264
     virtual int Execute();  // slot 1, 0x801AF484
     
     int IsEnd() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
 
 private:
-    int mStep;                   // +0x08, step
+    int mStep;                   // +0x08, STEP_
     int mTimer;                  // +0x0C, starts at 45
     atn::Vector3 mDirection;     // +0x10
     atn::Vector3 mPrevColliEnd;  // +0x1C, end of the owner's capsule at the last update

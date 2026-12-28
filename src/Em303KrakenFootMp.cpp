@@ -395,9 +395,9 @@ void Em303KrakenFootMp::SelectAction() {
             } else {
                 mActionState = 1;
                 if (rand() % 2 == 0) {
-                    mNextAttackMode = 8;
+                    mNextAttackMode = ACTION_MODE_SWING;
                 } else {
-                    mNextAttackMode = 9;
+                    mNextAttackMode = ACTION_MODE_POUND;
                 }
             }
         }
@@ -406,13 +406,13 @@ void Em303KrakenFootMp::SelectAction() {
         if (mTarget != 0) {
             float distance = (mTarget->GetPosition() - mPosition).GetLength();
             switch (mNextAttackMode) {
-            case 8:
+            case ACTION_MODE_SWING:
                 if (distance < 60.0f) {
                     StartSwing();
                     mActionState = 2;
                 }
                 break;
-            case 9:
+            case ACTION_MODE_POUND:
                 if (distance < 60.0f) {
                     StartPound();
                     mActionState = 2;

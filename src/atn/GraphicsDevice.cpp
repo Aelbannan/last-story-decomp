@@ -919,31 +919,31 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* coverageMap) {
     GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
     switch (coverageMap->mBlendMode) {
-    case 0:
+    case CoverageMap::BLEND_MUL:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
-    case 1:
+    case CoverageMap::BLEND_MUL2:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_TRUE, GX_TEVPREV);
         break;
-    case 2:
+    case CoverageMap::BLEND_MUL4:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_4, GX_TRUE, GX_TEVPREV);
         break;
-    case 3:
+    case CoverageMap::BLEND_ADD:
         GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
-    case 4:
+    case CoverageMap::BLEND_ADDBIAS:
         GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_SUBHALF, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
-    case 5:
+    case CoverageMap::BLEND_SUB:
         GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
-    case 6:
+    case CoverageMap::BLEND_SUBBIAS:
         GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ADDHALF, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
@@ -997,8 +997,9 @@ void AddDepthShadowStages(TevState& state, int flags) {
     GXSetTexCoordGen2(depthCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, depthMatrix);
     GraphicsDevice::Order()->LoadTexObj(&RenderManager::Order()->mDepthRamp, rampMap);
     GraphicsDevice::Order()->LoadTexObj(
-        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3))->GetDepthTexture(), depthMap);
-    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3));
+        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(RenderManager::LAYER_SHADOW))->GetDepthTexture(),
+        depthMap);
+    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(RenderManager::LAYER_SHADOW));
     GXLoadTexMtxImm(layer->GetRampMatrix().m, rampMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(layer->GetDepthMatrix().m, depthMatrix, GX_MTX_3x4);
 
@@ -1098,7 +1099,8 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     GXSetTexCoordGen2(shadowCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, shadowMatrix);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_NRM, GX_PNMTX1, GX_FALSE, rampMatrix);
     GraphicsDevice::Order()->LoadTexObj(
-        static_cast<LayerShadow*>(RenderManager::instance_->GetLayer(3))->GetShadowTexture(), shadowMap);
+        static_cast<LayerShadow*>(RenderManager::instance_->GetLayer(RenderManager::LAYER_SHADOW))->GetShadowTexture(),
+        shadowMap);
     GraphicsDevice::Order()->LoadTexObj(&RenderManager::instance_->mRampTexObj, rampMap);
 
     RenderManager* manager = RenderManager::Order();
@@ -1153,7 +1155,8 @@ void AddSimpleShadowStage(TevState& state, int flags) {
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
     GraphicsDevice::Order()->LoadTexObj(
-        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3))->GetShadowTexture(), map);
+        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(RenderManager::LAYER_SHADOW))->GetShadowTexture(),
+        map);
 
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;

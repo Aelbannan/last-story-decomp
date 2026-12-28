@@ -38,7 +38,7 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
     : EnemyTask(parent, point->mCharaId),
       mUnk14B0(0),
       mUnk14B4(0),
-      mExplodeState(0),
+      mExplodeState(EXPLODE_NONE),
       mUnk14E4(0),
       mCountDownFrame(0),
       mWasPlayerHide(0),
@@ -102,7 +102,7 @@ void Np131LivingArmor::Execute() {
         mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     case ACTION_MODE_DEAD:
-        if (mExplodeState == 1) {
+        if (mExplodeState == EXPLODE_COUNTDOWN) {
             mCountDownFrame++;
             mPosition.y += 0.2f;
             mRotation.y += (float)M_PI / 10.0f;
@@ -121,9 +121,9 @@ void Np131LivingArmor::Execute() {
                 battle->Explode(this, db::GetSkill(db::SKILL_ID_SOUL_EXPLOSION), battle->GetHitId(), mPosition,
                                 mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 SetDead();
-                mExplodeState = 2;
+                mExplodeState = EXPLODE_EXPLODED;
             }
-        } else if (mExplodeState == 2) {
+        } else if (mExplodeState == EXPLODE_EXPLODED) {
             ControlDeadNpc();
             Update();
             UpdateStatus();
@@ -172,7 +172,7 @@ void Np131LivingArmor::Draw() {
 }
 
 void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
-    if (mActionMode == ACTION_MODE_DEAD && mExplodeState == 1) {
+    if (mActionMode == ACTION_MODE_DEAD && mExplodeState == EXPLODE_COUNTDOWN) {
         float rest = 1.0f - mCountDownFrame / 60.0f;
         rest *= 90.0f;
         atn::Vector3 position = mPosition + atn::Vector3(0.0f, 10.0f, 0.0f);
@@ -192,7 +192,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mActionGimmick = ChooseGimmick();
     }
     if (mActionGimmick == 0) {
-        mExplodeState = 1;
+        mExplodeState = EXPLODE_COUNTDOWN;
         mCountDownFrame = 0;
         SetDead();
         return;
@@ -291,8 +291,8 @@ void Np131LivingArmor::UpdateNearGimmick() {
     if (mWasGimmickUsable != 0) {
         if (GameUI::instance_ != 0) {
             GameUI::IconInfo& help = GameUI::instance_->mButtonRHelp;
-            help.mAction = 6;
-            help.mGimmickAction = 16;
+            help.mAction = GameUI::IconInfo::ICON_TALK;
+            help.mGimmickAction = GameUI::IconInfo::ICON_SUB_ATTACK;
             help.mItemNum = -1;
             help.mTarget = 0;
             help.mItem = 0;

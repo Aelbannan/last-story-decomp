@@ -99,7 +99,7 @@ void SoundManager::Create() {
 
 SoundManager::SoundManager()
     : mLastCoreNo(0),
-      mOutputMode(0),
+      mOutputMode(nw4r::snd::OUTPUT_MODE_STEREO),
       mMasterVolume(1.0f),
       mEnabled(1),
       mStreamEnabled(1),
@@ -115,7 +115,7 @@ SoundManager::SoundManager()
       mMinimumVolume(0.05f),
       mRefuseSilent(1),
       mRandomPitch(0.4f),
-      mNextCategory(0),
+      mNextCategory(CATEGORY_NORMAL),
       mNextOwner(0),
       mDebugLevel(0) {
     mOutputMode = AudioDevice::Order()->GetOutputMode();

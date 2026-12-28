@@ -26,7 +26,7 @@ struct CharaParam : public CharaParamBase {
     };
     // Values of mAttribute in the order of sAttributeWords. The names are translations of the titles in
     // sp_conds_text_jp.u16, except for HOLY, which follows GameUI::mFrHolyB. db::wp::SP uses the same numbers;
-    // db::SkillBase::mAttributes has another order: fire, ice, wind, forest, holy, dark, star.
+    // db::SkillBase::mAttributes has another order, that of db::SkillBase::ELEMENT_.
     enum {
         ATTRIBUTE_NONE = 0,    // "aN"
         ATTRIBUTE_ICE = 1,     // "aI", 「氷属性」

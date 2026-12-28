@@ -13,6 +13,15 @@ class LoadCore;
 // the request that creates its LoadCore-series counterpart.
 class LoadHandle {
 public:
+    // Values of GetState and of LoadCore::mState. Names descriptive.
+    enum {
+        STATE_NONE = 0,     // a handle without a core
+        STATE_LOADING = 1,
+        STATE_READ = 2,     // Setup has to use the data
+        STATE_READY = 3,
+        STATE_ERROR = 4,
+        STATE_DELETED = 5   // Loader deletes the core
+    };
     LoadHandle();
     virtual ~LoadHandle();
     virtual void LoadRequest(const char* name) = 0;  // name descriptive

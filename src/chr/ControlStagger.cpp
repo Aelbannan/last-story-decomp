@@ -38,10 +38,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->GetRotation().y - (float)M_PI / 2.0f);
 
     if (db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
-        kind = 1;
+        kind = KIND_LOOP;
     }
 
-    if (kind == 0) {
+    if (kind == KIND_NORMAL) {
         float x = mOwner->mMotionSpeeds.x;
         float y = mOwner->mMotionSpeeds.y;
         float z = mOwner->mMotionSpeeds.z;
@@ -63,10 +63,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
             loop = 1;
         }
     }
-    if (kind == 1) {
+    if (kind == KIND_LOOP) {
         motionNo = 0x11;
         loop = 1;
-    } else if (kind == 2) {
+    } else if (kind == KIND_FALL_OVER) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) != 0) {
             motionNo = 0x51;
@@ -77,7 +77,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
             motionNo = 0x46;
             loop = 0;
         }
-    } else if (kind == 3) {
+    } else if (kind == KIND_EARTHQUAKE) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) != 0) {
             motionNo = 0x51;
@@ -96,9 +96,9 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     model->SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
-        if (kind == 2) {
+        if (kind == KIND_FALL_OVER) {
             GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
-        } else if (kind == 3) {
+        } else if (kind == KIND_EARTHQUAKE) {
             GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_EARTHQUAKE_FALL, 0, 1.0f, 10.0f);
         }
     }

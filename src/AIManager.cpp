@@ -72,7 +72,7 @@ AIManager::AIManager(atn::Task* parent)
       mDebugMode(0),
       mDrawHate(0),
       mDrawGlobalVar(0),
-      mDebugKind(0),
+      mDebugKind(DEBUG_KIND_TPC),
       mDebugPlayer(0),
       mDebugFriend(0),
       mDebugNpc(0),
@@ -131,17 +131,17 @@ void AIManager::Draw() {
                 if (atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B8)) {
                     mDebugKind--;
                     if (mDebugKind < 0) {
-                        mDebugKind = 4;
+                        mDebugKind = DEBUG_KIND_NPC;
                     }
                 } else if (atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B2)) {
                     mDebugKind++;
                     if (mDebugKind >= 5) {
-                        mDebugKind = 0;
+                        mDebugKind = DEBUG_KIND_TPC;
                     }
                 }
             } else if (atn::Keyboard::instance_->Repeat(atn::Keyboard::PORT_0, 0xF1B4)) {
                 switch (mDebugKind) {
-                case 0:
+                case DEBUG_KIND_TPC:
                     if (mDebugTpc != 0) {
                         NpcTask* npc = mDebugTpc->GetPrev();
                         while (npc != 0 && npc->mIsTpc == 0) {
@@ -157,7 +157,7 @@ void AIManager::Draw() {
                         mDebugTpc = npc;
                     }
                     break;
-                case 1:
+                case DEBUG_KIND_ENEMY:
                     if (mDebugEnemy != 0) {
                         if (mDebugEnemy->GetPrev() != 0) {
                             mDebugEnemy = mDebugEnemy->GetPrev();
@@ -166,7 +166,7 @@ void AIManager::Draw() {
                         }
                     }
                     break;
-                case 2:
+                case DEBUG_KIND_FRIEND:
                     if (mDebugFriend != 0) {
                         if (mDebugFriend->GetPrev() != 0) {
                             mDebugFriend = mDebugFriend->GetPrev();
@@ -175,7 +175,7 @@ void AIManager::Draw() {
                         }
                     }
                     break;
-                case 4:
+                case DEBUG_KIND_NPC:
                     if (mDebugNpc != 0) {
                         NpcTask* npc = mDebugNpc->GetPrev();
                         while (npc != 0 && npc->mIsTpc != 0) {
@@ -194,7 +194,7 @@ void AIManager::Draw() {
                 }
             } else if (atn::Keyboard::instance_->Repeat(atn::Keyboard::PORT_0, 0xF1B6)) {
                 switch (mDebugKind) {
-                case 0:
+                case DEBUG_KIND_TPC:
                     if (mDebugTpc != 0) {
                         NpcTask* npc = mDebugTpc->GetNext();
                         while (npc != 0 && npc->mIsTpc == 0) {
@@ -209,7 +209,7 @@ void AIManager::Draw() {
                         mDebugTpc = npc;
                     }
                     break;
-                case 1:
+                case DEBUG_KIND_ENEMY:
                     if (mDebugEnemy != 0) {
                         if (mDebugEnemy->GetNext() != 0) {
                             mDebugEnemy = mDebugEnemy->GetNext();
@@ -218,7 +218,7 @@ void AIManager::Draw() {
                         }
                     }
                     break;
-                case 2:
+                case DEBUG_KIND_FRIEND:
                     if (mDebugFriend != 0) {
                         if (mDebugFriend->GetNext() != 0) {
                             mDebugFriend = mDebugFriend->GetNext();
@@ -227,7 +227,7 @@ void AIManager::Draw() {
                         }
                     }
                     break;
-                case 4:
+                case DEBUG_KIND_NPC:
                     if (mDebugNpc != 0) {
                         NpcTask* npc = mDebugNpc->GetNext();
                         while (npc != 0 && npc->mIsTpc != 0) {
@@ -271,19 +271,19 @@ void AIManager::Draw() {
         unsigned int nameColor = 0xD0FFFFAA;
         CharaTask* chara = 0;
         switch (mDebugKind) {
-        case 0:
+        case DEBUG_KIND_TPC:
             chara = mDebugTpc;
             break;
-        case 1:
+        case DEBUG_KIND_ENEMY:
             chara = mDebugEnemy;
             break;
-        case 2:
+        case DEBUG_KIND_FRIEND:
             chara = mDebugFriend;
             break;
-        case 3:
+        case DEBUG_KIND_PLAYER:
             chara = mDebugPlayer;
             break;
-        case 4:
+        case DEBUG_KIND_NPC:
             chara = mDebugNpc;
             break;
         }

@@ -87,7 +87,7 @@ void TeamAI::SetTeam(int side, const gs::CharaTeam* team) {
         SetAIType(team->mAIType);
     }
     mTargetMode = 0;
-    mTargetType = 0;
+    mTargetType = TARGET_TYPE_ANY;
     mIsChanged = 1;
     mTgtCtrlMode.push_back(0);
     mIsChanged = 1;
@@ -430,11 +430,11 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     std::map<float, CharaTask*>::const_iterator chara = charas.begin();
     std::map<float, int>::const_iterator point = points.begin();
     for (unsigned int i = 0; i < number; i++) {
-        if (pointType == 0) {
+        if (pointType == MoveCommand::POINT_MOVE) {
             chara->second->MoveToMovePoint(point->second, 0);
-        } else if (pointType == 1) {
+        } else if (pointType == MoveCommand::POINT_HIDE) {
             chara->second->MoveToHidePoint(point->second, 0);
-        } else if (pointType == 2) {
+        } else if (pointType == MoveCommand::POINT_WARP) {
             chara->second->MoveToWarpPoint(point->second, 0);
         }
         ++chara;
@@ -446,11 +446,11 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
 void TeamAI::ExecMoveCommand(MoveCommand& command) {
     if (!(mWaitFlags & WAIT_FLAG_MOVE)) {
         if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
-            if (command.mPointType == 0) {
+            if (command.mPointType == MoveCommand::POINT_MOVE) {
                 MoveToPoints(command.mPointType, command.mMovePoints, command.mFlags, command.mSelect);
-            } else if (command.mPointType == 1) {
+            } else if (command.mPointType == MoveCommand::POINT_HIDE) {
                 MoveToPoints(command.mPointType, command.mHidePoints, command.mFlags, command.mSelect);
-            } else if (command.mPointType == 2) {
+            } else if (command.mPointType == MoveCommand::POINT_WARP) {
                 MoveToPoints(command.mPointType, command.mWarpPoints, command.mFlags, command.mSelect);
             }
         } else {
@@ -466,13 +466,13 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
                     continue;
                 }
                 switch (command.mPointType) {
-                    case 0:
+                    case MoveCommand::POINT_MOVE:
                         chara->MoveToMovePoint(SelectPoint(i, command.mMovePoints->mPoints, SELECT_NEAREST), 0);
                         break;
-                    case 1:
+                    case MoveCommand::POINT_HIDE:
                         chara->MoveToHidePoint(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
                         break;
-                    case 2:
+                    case MoveCommand::POINT_WARP:
                         chara->MoveToWarpPoint(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     default:
@@ -507,7 +507,7 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
                     continue;
                 }
                 switch (command.mPointType) {
-                    case 1:
+                    case MoveCommand::POINT_HIDE:
                         chara->MoveToHidePoint(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     default:
@@ -528,10 +528,10 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
 void TeamAI::ExecFlagCommand(FlagCommand& command) {
     int result;
     switch (command.mFlagType) {
-        case 0:
+        case FlagCommand::FLAG_LOCAL:
             result = GameTask::instance_->GetLocalFlag(command.mIndex);
             break;
-        case 1:
+        case FlagCommand::FLAG_GLOBAL:
             result = GameTask::instance_->GetGlobalFlag(command.mIndex);
             break;
         default:
@@ -539,16 +539,16 @@ void TeamAI::ExecFlagCommand(FlagCommand& command) {
     }
     int value;
     switch (command.mValueType) {
-        case 0:
+        case FlagCommand::VALUE_NUMBER:
             value = command.mValue;
             break;
-        case 1:
+        case FlagCommand::VALUE_LOCAL:
             value = GameTask::instance_->GetLocalFlag(command.mValue);
             break;
-        case 2:
+        case FlagCommand::VALUE_GLOBAL:
             value = GameTask::instance_->GetGlobalFlag(command.mValue);
             break;
-        case 3:
+        case FlagCommand::VALUE_RANDOM:
             value = rand();  // BUG: no break, the command does nothing
         default:
             return;
@@ -597,10 +597,10 @@ void TeamAI::ExecFlagCommand(FlagCommand& command) {
             return;
     }
     switch (command.mFlagType) {
-        case 0:
+        case FlagCommand::FLAG_LOCAL:
             GameTask::instance_->SetLocalFlag(command.mIndex, result);
             break;
-        case 1:
+        case FlagCommand::FLAG_GLOBAL:
             GameTask::instance_->SetGlobalFlag(command.mIndex, result, 0);
             break;
     }
@@ -609,16 +609,16 @@ void TeamAI::ExecFlagCommand(FlagCommand& command) {
 // 0x805B1C88
 void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
     switch (command.mType) {
-        case 0:
-        case 1:
+        case AimGimmickCommand::MEMBERS_ALL:
+        case AimGimmickCommand::MEMBERS_LIVING:
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if (chara->IsLiving() || command.mType == 0) {
+                if (chara->IsLiving() || command.mType == AimGimmickCommand::MEMBERS_ALL) {
                     gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
                 }
             }
             break;
-        case 2: {
+        case AimGimmickCommand::MEMBERS_MAGICIAN: {
             CharaTask* chara = GetMagician();
             if (chara != 0) {
                 gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
@@ -636,17 +636,17 @@ void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
 // 0x805B1E60
 void TeamAI::ExecAimCharaCommand(AimCharaCommand& command) {
     switch (command.mType) {
-        case 0:
-        case 1:
+        case AimCharaCommand::MEMBERS_ALL:
+        case AimCharaCommand::MEMBERS_LIVING:
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if (chara->IsLiving() || command.mType == 0) {
+                if (chara->IsLiving() || command.mType == AimCharaCommand::MEMBERS_ALL) {
                     BattleTask* battle = BattleTask::instance_;
                     battle->AddAttractHate(chara, command.mTarget, 100000, -1);
                 }
             }
             break;
-        case 2: {
+        case AimCharaCommand::MEMBERS_NEAREST: {
             CharaTask* chara = GetNearestChara(command.mTarget);
             BattleTask* battle = BattleTask::instance_;
             battle->AddAttractHate(chara, command.mTarget, 100000, -1);
@@ -659,16 +659,16 @@ void TeamAI::ExecAimCharaCommand(AimCharaCommand& command) {
 void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
     int value;
     switch (command.mType) {
-        case 0:
+        case FlagCommand::VALUE_NUMBER:
             value = command.mValue;
             break;
-        case 1:
+        case FlagCommand::VALUE_LOCAL:
             value = GameTask::instance_->GetLocalFlag(command.mValue);
             break;
-        case 2:
+        case FlagCommand::VALUE_GLOBAL:
             value = GameTask::instance_->GetGlobalFlag(command.mValue);
             break;
-        case 3:
+        case FlagCommand::VALUE_RANDOM:
             value = rand();  // BUG: no break, the command does nothing
         default:
             return;
@@ -715,10 +715,10 @@ void TeamAI::ExecGetInfoCommand(InfoCommand& command) {
             return;
     }
     switch (command.mType) {
-        case 0:
+        case FlagCommand::FLAG_LOCAL:
             GameTask::instance_->SetLocalFlag(command.mValue, value);
             break;
-        case 1:
+        case FlagCommand::FLAG_GLOBAL:
             GameTask::instance_->SetGlobalFlag(command.mValue, value, 0);
             break;
     }
@@ -804,7 +804,7 @@ void TeamAI::UpdateHate() {
                 break;
         }
         switch (mTargetType) {
-            case 1: {
+            case TARGET_TYPE_LEAST_HP: {
                 float minimum = 1e16f;
                 int no = -1;
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
@@ -829,7 +829,7 @@ void TeamAI::UpdateHate() {
                 }
                 break;
             }
-            case 2: {
+            case TARGET_TYPE_MOST_HP: {
                 float maximum = 0.0f;
                 int no = -1;
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
@@ -854,7 +854,7 @@ void TeamAI::UpdateHate() {
                 }
                 break;
             }
-            case 3:
+            case TARGET_TYPE_LEADERS:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
                         const CharaTask* chara = hates[i].mChara;
@@ -868,7 +868,7 @@ void TeamAI::UpdateHate() {
                     }
                 }
                 break;
-            case 4:
+            case TARGET_TYPE_SWORDS:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
                         if (hates[i].mChara->HasSwordArms()) {
@@ -879,7 +879,7 @@ void TeamAI::UpdateHate() {
                     }
                 }
                 break;
-            case 5:
+            case TARGET_TYPE_CROSSBOWS:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
                         if (hates[i].mChara->HasCrossbow()) {
@@ -890,7 +890,7 @@ void TeamAI::UpdateHate() {
                     }
                 }
                 break;
-            case 6:
+            case TARGET_TYPE_MAGIC_ARMS:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
                         if (hates[i].mChara->HasMagicArms()) {

@@ -10,34 +10,34 @@
 namespace atn {
 
 // 0x8024373C
-EfpData::EfpData() : mState(0), mLength(0), mLastFrame(0) {}
+EfpData::EfpData() : mState(STATE_NONE), mLength(0), mLastFrame(0) {}
 
 // 0x802437B4
 void EfpData::StartLoad(const char* name) {
-    mState = 1;
+    mState = STATE_PARSE;
 }
 
 // 0x802437C0
 void EfpData::Release() {
     mEntries.Destroy();
-    mState = 0;
+    mState = STATE_NONE;
 }
 
 // 0x80243814
 int EfpData::UpdateLoad(char* buffer, unsigned int size) {
     switch (mState) {
-        case 1:
+        case STATE_PARSE:
             Parse(buffer, size);
-            mState = 2;
+            mState = STATE_LOADING;
             // fall through
-        case 2:
+        case STATE_LOADING:
             for (unsigned int i = 0; i < mEntries.size(); i++) {
                 if (mEntries[i].mFile.IsLoading()) {
                     return 1;
                 }
             }
             CalcLength();
-            mState = 3;
+            mState = STATE_READY;
             break;
     }
     return 0;

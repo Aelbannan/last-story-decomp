@@ -6,6 +6,7 @@
 
 #include "CharaTask.h"
 #include "Config.h"
+#include "GameUI.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
@@ -96,7 +97,7 @@ void MotionObject::Execute() {
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
         if (efp.mEfp.mData != 0) {
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
             }
             atn::eff::nbEffGroup(this, 0);
             if (mHasModel[mState] != 0) {
@@ -108,7 +109,7 @@ void MotionObject::Execute() {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
             }
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         }
         if (prevColli.mColli != 0) {
@@ -307,8 +308,8 @@ void MotionObject::ParseFile() {
             mPlayerAction[state].mOffset.y = atn::atof(csv.GetNextCell());
             mPlayerAction[state].mOffset.z = atn::atof(csv.GetNextCell());
             mPlayerAction[state].mRotationY = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
-            mHelpAction = 6;
-            mHelpGimmickAction = 0;
+            mHelpAction = GameUI::IconInfo::ICON_TALK;
+            mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_NONE;
         } else if (strcmp(token, "MATALPHA") == 0) {
             alphaNum++;
         } else if (strcmp(token, "NODEVIS") == 0) {

@@ -101,7 +101,7 @@ inline void Em302Kraken::UpdatePosition() {
     }
     mPosition += mPositionOffset;
     mPosition.y += mPosYOffset;
-    if (mBattleState == 3) {
+    if (mBattleState == BATTLE_STATE_HIDDEN) {
         mPosition.y -= 1000.0f;
     }
 }
@@ -166,7 +166,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mQueryStep(0),
       mUnk14B4(0),
-      mBattleState(2),
+      mBattleState(BATTLE_STATE_CALL_ENEMIES),
       mPrevBattleState(2),
       mBattleStateTimer(0),
       mActionTimer(0),
@@ -413,7 +413,7 @@ void Em302Kraken::Execute() {
     }
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (mActionMode == ACTION_MODE_DISAPPEAR && mBattleState == 3) {
+        if (mActionMode == ACTION_MODE_DISAPPEAR && mBattleState == BATTLE_STATE_HIDDEN) {
             UpdatePhase();
         }
     } else {
@@ -560,7 +560,7 @@ void Em302Kraken::UpdateCollision() {
 }
 
 bool Em302Kraken::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mBattleState != 1) {
+    if (mBattleState != BATTLE_STATE_FIGHT) {
         return false;
     }
     target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.GetShape().mRadius * 0.6f;
@@ -597,7 +597,7 @@ atn::Vector3 Em302Kraken::GetKagenuiTargetPosition(const CharaTask* attacker) co
 int Em302Kraken::UpdateFight() {
     if (mBattleStateTimer > 300) {
         SetEnable(1);
-        SetState(3);
+        SetState(BATTLE_STATE_HIDDEN);
         return 0;
     }
     if (mSinceAttackTimer > 0) {
@@ -617,7 +617,7 @@ int Em302Kraken::UpdateHidden() {
     }
     if (mBattleStateTimer > 900) {
         SetEnable(1);
-        SetState(0);
+        SetState(BATTLE_STATE_APPEAR);
         return 0;
     }
     return 1;
@@ -651,7 +651,7 @@ void Em302Kraken::StartThunderCharge() {
 
 void Em302Kraken::UpdatePhase() {
     switch (mBattleState) {
-    case 0:
+    case BATTLE_STATE_APPEAR:
         if (mBattleStateTimer == 0) {
             if (!mAppearPoint.empty()) {
                 mAppearPointIndex++;
@@ -664,14 +664,14 @@ void Em302Kraken::UpdatePhase() {
             StartAppearAction(0);
         }
         if (mBattleStateTimer == 1) {
-            SetState(4);
+            SetState(BATTLE_STATE_LASER);
             mSinceAttackTimer = 0;
             return;
         }
         break;
-    case 1:
+    case BATTLE_STATE_FIGHT:
         if (mEndBattleState != 0 || mAttackCount >= 5) {
-            SetState(3);
+            SetState(BATTLE_STATE_HIDDEN);
             ReviveFeet();
             return;
         }
@@ -679,7 +679,7 @@ void Em302Kraken::UpdatePhase() {
             return;
         }
         break;
-    case 2:
+    case BATTLE_STATE_CALL_ENEMIES:
         if (mBattleStateTimer == 0) {
             int no = mCallKind + 1;  // always 0 in the end, there is only one kind
             if (no >= 1) {
@@ -691,21 +691,21 @@ void Em302Kraken::UpdatePhase() {
         }
         if (mBattleStateTimer == 1) {
             ReviveFeet();
-            SetState(3);
+            SetState(BATTLE_STATE_HIDDEN);
             return;
         }
         break;
-    case 3:
+    case BATTLE_STATE_HIDDEN:
         if (GetFootCount() <= 0) {
             SetEnable(1);
-            SetState(0);
+            SetState(BATTLE_STATE_APPEAR);
             return;
         }
         if (!UpdateHidden()) {
             return;
         }
         break;
-    case 4:
+    case BATTLE_STATE_LASER:
         if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
             StartAppearAction(1);
         }
@@ -718,7 +718,7 @@ void Em302Kraken::UpdatePhase() {
             }
         }
         if (mBattleStateTimer == 2) {
-            SetState(1);
+            SetState(BATTLE_STATE_FIGHT);
             mSinceAttackTimer = 0;
             mAttackCount = 0;
             mEndBattleState = 0;
@@ -1095,7 +1095,8 @@ void Em302Kraken::StartDeath() {
 
 // Is it one of the actions of a foot that catch a character? The name is a guess.
 inline bool IsCatchMode(int mode) {
-    return mode == 8 || mode == 9 || mode == 10 || mode == 11;
+    return mode == Em303KrakenFoot::ACTION_MODE_CATCH || mode == Em303KrakenFoot::ACTION_MODE_CATCH_MISS ||
+           mode == Em303KrakenFoot::ACTION_MODE_HOLD_END || mode == Em303KrakenFoot::ACTION_MODE_HOLD;
 }
 
 const KrakenFootOrder* Em302Kraken::GetNextFootOrder() {

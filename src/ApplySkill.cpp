@@ -189,16 +189,16 @@ static int CalcAttributeDamage(int damage, const float* values, const CharaStatu
 static void AddFlagAttributes(float* values, unsigned int flags) {
     float least = 1.0f;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
-        values[0] = MAX(values[0], least);
+        values[db::SkillBase::ELEMENT_FIRE] = MAX(values[db::SkillBase::ELEMENT_FIRE], least);
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
-        values[1] = MAX(values[1], least);
+        values[db::SkillBase::ELEMENT_ICE] = MAX(values[db::SkillBase::ELEMENT_ICE], least);
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
-        values[4] = MAX(values[4], least);
+        values[db::SkillBase::ELEMENT_HOLY] = MAX(values[db::SkillBase::ELEMENT_HOLY], least);
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
-        values[3] = MAX(values[3], least);
+        values[db::SkillBase::ELEMENT_FOREST] = MAX(values[db::SkillBase::ELEMENT_FOREST], least);
     }
 }
 
@@ -210,7 +210,7 @@ static float GetHitRate(int num) {
     if (gManager2 != 0) {
         step = 1.07f;
         max = 2.6f;
-    } else if (Config::instance_->mCurrentLevel == 3) {
+    } else if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
         max = 3.0f;
     }
     for (int i = 1; i < num; i++) {
@@ -302,7 +302,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
                 damage *= Config::instance_->mGuard.mMagicNormalGuard;
             } else {
                 damage /= 4;
-                if (Config::instance_->mCurrentLevel == 3 && target->mOwner != 0 &&
+                if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD && target->mOwner != 0 &&
                     !target->mOwner->IsEnemy()) {
                     damage /= 2;
                 }
@@ -360,7 +360,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             }
             if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) != AttackInfo::FLAG_NO_ATTRIBUTE) {
                 damage += CalcAttributeDamage(damage, skill->mAttributes, target, 1);
-                float values[7];
+                float values[db::SkillBase::ELEMENT_NUM];
                 memset(values, 0, sizeof(values));
                 AddWeaponAttributes(values, attacker, flags);
                 damage += CalcAttributeDamage(damage, values, target, 1);
@@ -423,22 +423,22 @@ void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flag
             if (sp.mType == db::wp::SP_TYPE_ENCHANT_SWORD) {
                 switch (sp.mValue) {
                 case CharaParam::ATTRIBUTE_ICE:
-                    values[1] = MAX(values[1], 1.0f);
+                    values[db::SkillBase::ELEMENT_ICE] = MAX(values[db::SkillBase::ELEMENT_ICE], 1.0f);
                     break;
                 case CharaParam::ATTRIBUTE_FIRE:
-                    values[0] = MAX(values[0], 1.0f);
+                    values[db::SkillBase::ELEMENT_FIRE] = MAX(values[db::SkillBase::ELEMENT_FIRE], 1.0f);
                     break;
                 case CharaParam::ATTRIBUTE_FOREST:
-                    values[3] = MAX(values[3], 1.0f);
+                    values[db::SkillBase::ELEMENT_FOREST] = MAX(values[db::SkillBase::ELEMENT_FOREST], 1.0f);
                     break;
                 case CharaParam::ATTRIBUTE_HOLY:
-                    values[4] = MAX(values[4], 1.0f);
+                    values[db::SkillBase::ELEMENT_HOLY] = MAX(values[db::SkillBase::ELEMENT_HOLY], 1.0f);
                     break;
                 case CharaParam::ATTRIBUTE_DARK:
-                    values[5] = MAX(values[5], 1.0f);
+                    values[db::SkillBase::ELEMENT_DARK] = MAX(values[db::SkillBase::ELEMENT_DARK], 1.0f);
                     break;
                 case CharaParam::ATTRIBUTE_STAR:
-                    values[6] = MAX(values[6], 1.0f);
+                    values[db::SkillBase::ELEMENT_STAR] = MAX(values[db::SkillBase::ELEMENT_STAR], 1.0f);
                     break;
                 }
             }
@@ -450,7 +450,7 @@ void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flag
 float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly) {
     float best = 0.0f;
     int index = -1;
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < db::SkillBase::ELEMENT_NUM; i++) {
         float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
@@ -480,34 +480,34 @@ int FindAttackAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
     }
     int index = -1;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
-        index = 0;
-        if (target->mBaseParam.mAttributeResists[0] < 0.0f) {
-            return 0;
+        index = db::SkillBase::ELEMENT_FIRE;
+        if (target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FIRE] < 0.0f) {
+            return db::SkillBase::ELEMENT_FIRE;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
-        index = 1;
-        if (target->mBaseParam.mAttributeResists[1] < 0.0f) {
-            return 1;
+        index = db::SkillBase::ELEMENT_ICE;
+        if (target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_ICE] < 0.0f) {
+            return db::SkillBase::ELEMENT_ICE;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
-        index = 4;
-        if (target->mBaseParam.mAttributeResists[4] < 0.0f) {
-            return 4;
+        index = db::SkillBase::ELEMENT_HOLY;
+        if (target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_HOLY] < 0.0f) {
+            return db::SkillBase::ELEMENT_HOLY;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
-        index = 3;
-        if (target->mBaseParam.mAttributeResists[3] < 0.0f) {
-            return 3;
+        index = db::SkillBase::ELEMENT_FOREST;
+        if (target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FOREST] < 0.0f) {
+            return db::SkillBase::ELEMENT_FOREST;
         }
     }
-    float values[7];
+    float values[db::SkillBase::ELEMENT_NUM];
     memcpy(values, skill->mAttributes, sizeof(values));
     AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < db::SkillBase::ELEMENT_NUM; i++) {
         float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
@@ -528,29 +528,29 @@ int FindWeaknessAttribute(const db::SkillBase* skill, CharaStatus* attacker, con
         return -1;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE &&
-        target->mBaseParam.mAttributeResists[0] < 0.0f) {
-        index = 0;
+        target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FIRE] < 0.0f) {
+        index = db::SkillBase::ELEMENT_FIRE;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE &&
-        target->mBaseParam.mAttributeResists[1] < 0.0f) {
-        index = 1;
+        target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_ICE] < 0.0f) {
+        index = db::SkillBase::ELEMENT_ICE;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY &&
-        target->mBaseParam.mAttributeResists[4] < 0.0f) {
-        index = 4;
+        target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_HOLY] < 0.0f) {
+        index = db::SkillBase::ELEMENT_HOLY;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST &&
-        target->mBaseParam.mAttributeResists[3] < 0.0f) {
-        index = 3;
+        target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FOREST] < 0.0f) {
+        index = db::SkillBase::ELEMENT_FOREST;
     }
     if (index >= 0) {
         return index;
     }
-    float values[7];
+    float values[db::SkillBase::ELEMENT_NUM];
     memcpy(values, skill->mAttributes, sizeof(values));
     AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < db::SkillBase::ELEMENT_NUM; i++) {
         float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
@@ -571,7 +571,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
     bool absorbed = false;
     bool notAbsorbed = false;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
-        bool absorb = target->mBaseParam.mAttributeResists[0] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FIRE] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -580,7 +580,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
-        bool absorb = target->mBaseParam.mAttributeResists[1] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_ICE] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -589,7 +589,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
-        bool absorb = target->mBaseParam.mAttributeResists[4] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_HOLY] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -598,7 +598,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
-        bool absorb = target->mBaseParam.mAttributeResists[3] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[db::SkillBase::ELEMENT_FOREST] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -612,9 +612,9 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
     if (absorbed) {
         return true;
     }
-    float skillValues[7];
+    float skillValues[db::SkillBase::ELEMENT_NUM];
     memcpy(skillValues, skill->mAttributes, sizeof(skillValues));
-    float values[7];
+    float values[db::SkillBase::ELEMENT_NUM];
     memcpy(values, skillValues, sizeof(values));
     AddWeaponAttributes(values, attacker, flags);
     return CalcAttributeDamage(10, values, target, 0) < 0;
@@ -764,7 +764,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mAmount = damage;
         result->mLevelChange = -level;
 
-        float values[7];
+        float values[db::SkillBase::ELEMENT_NUM];
         memcpy(values, skill->mAttributes, sizeof(values));
         AddWeaponAttributes(values, attacker, flags);
         AddFlagAttributes(values, flags);

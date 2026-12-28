@@ -11,6 +11,9 @@ namespace chr {
 // Vtable 0x807820F8.
 class ControlStagger : public ControlBase {
 public:
+    // Values of the kind of the constructor. Names descriptive, from the motions and the voices VOICE_FALL_OVER and
+    // VOICE_EARTHQUAKE_FALL.
+    enum { KIND_NORMAL = 0, KIND_LOOP = 1, KIND_FALL_OVER = 2, KIND_EARTHQUAKE = 3 };
     ControlStagger(CharaTask* owner, int time, int kind);  // 0x801C82F8
     virtual int Execute();  // slot 1, 0x801C87D8
 

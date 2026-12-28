@@ -148,7 +148,8 @@ int ControlAvoid::Execute() {
 }
 
 ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick)
-    : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick), mCheckWall(1),
+    : ControlBase(owner), mStepFrame(0), mStep(STEP_THROWN), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick),
+      mCheckWall(1),
       mCheckWater(1) {
     int wasThrownAway = 0;
     if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_THROWN_AWAY) {
@@ -233,7 +234,7 @@ int ControlKnockdown::Execute() {
         result = 1;
     }
     switch (mStep) {
-    case 0:
+    case STEP_THROWN:
         if (model->GetMotionFrame(0) > mPushEndFrame) {
             mOwner->SetPushVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
         }
@@ -260,7 +261,7 @@ int ControlKnockdown::Execute() {
                 if ((entry.mFlags & atn::ColliResult::HIT_STEEP) != atn::ColliResult::HIT_STEEP) {
                     model->SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
                     mStepFrame = 0;
-                    mStep = 1;
+                    mStep = STEP_HIT_WALL;
                     if (mOwner->GetCollisionRadius() < 10.0f) {
                         atn::SE::Play(sHitSeNames[1], mOwner->GetPosition(), 1.0f, 0, -1);
                     } else {
@@ -271,17 +272,17 @@ int ControlKnockdown::Execute() {
         }
         mStepFrame++;
         break;
-    case 1:
+    case STEP_HIT_WALL:
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             model->SetMotion(0, 0x40, 0.0f, 1, 0, 0.1f, 1);
-            mStep = 2;
+            mStep = STEP_FALLING;
         } else {
             atn::Vector3 velocity(mOwner->GetVelocity());
             velocity.y = 0.0f;
             mOwner->SetVelocity(velocity);
         }
         break;
-    case 2:
+    case STEP_FALLING:
         if (mOwner->mVelocity.y > -0.1f) {
             atn::Vector3 start(mOwner->GetPosition());
             atn::Vector3 end(mOwner->GetPosition());
@@ -293,12 +294,12 @@ int ControlKnockdown::Execute() {
                                                               0)) {
                 model->SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mStepFrame = 0;
-                mStep = 3;
+                mStep = STEP_LANDED;
             }
         }
         mStepFrame++;
         break;
-    case 3:
+    case STEP_LANDED:
         mStepFrame++;
         break;
     }
@@ -364,9 +365,9 @@ int ControlKnockdown::IsEnd() const {
     }
     atn::Model* model = mOwner->GetModel();
     switch (mStep) {
-    case 0:
+    case STEP_THROWN:
         return model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) && mOwner->mVelocity.y > -0.01f;
-    case 3:
+    case STEP_LANDED:
         return mStepFrame > 0xF;
     }
     return 0;
@@ -488,7 +489,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
         mOwner->SetRotation(rotation);
     }
     model->SetMotionSpeed(0, 1.0f);
-    mStep = 0;
+    mStep = STEP_START;
     mPrevColliEnd = mOwner->GetColliCapsule()->GetEnd();
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_DEATH_1, 0xF, 1.0f, 10.0f);
@@ -498,7 +499,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
 int ControlFallDead::Execute() {
     int landed = 0;
     atn::Model* model = mOwner->GetModel();
-    if (mStep != 2) {
+    if (mStep != STEP_END) {
         atn::Vector3 start(mOwner->GetColliCapsule()->GetEnd());
         atn::Vector3 end(start);
         end.y -= mOwner->GetColliCapsule()->GetShape().mRadius;
@@ -513,19 +514,19 @@ int ControlFallDead::Execute() {
             return 1;
         }
     }
-    if (mStep == 0) {
+    if (mStep == STEP_START) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
             model->SetMotionSpeed(0, 0.0f);
             atn::Vector3 velocity(mOwner->GetVelocity());
             velocity.y = mOwner->GetColliCapsule()->GetEnd().y - mPrevColliEnd.y;
             mOwner->SetVelocity(velocity);
-            mStep = 1;
+            mStep = STEP_FALLING;
         }
         atn::Vector3 position(mOwner->GetPosition());
         position += mDirection * 0.2f;
         position.y += -34.0f / model->GetMotionEndFrame(0);
         mOwner->SetPosition(position);
-    } else if (mStep == 1) {
+    } else if (mStep == STEP_FALLING) {
         mTimer--;
         if (landed || mTimer <= 0) {
             if (BattleTask::instance_ != 0) {
@@ -533,7 +534,7 @@ int ControlFallDead::Execute() {
             }
             model->SetMotion(0, 0x1D6, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
-            mStep = 2;
+            mStep = STEP_END;
         } else {
             atn::Vector3 position(mOwner->GetPosition());
             position.y += mOwner->mVelocity.y;
@@ -545,7 +546,7 @@ int ControlFallDead::Execute() {
         }
         mOwner->ControlActionSub(0.0f, mOwner->GetRotation(), 1.0f, 1);
     }
-    if (mStep != 2) {
+    if (mStep != STEP_END) {
         atn::Vector3 from(mPrevColliEnd);
         atn::Vector3 to(mOwner->GetColliCapsule()->GetEnd());
         if (BattleTask::instance_ != 0) {
@@ -559,7 +560,7 @@ int ControlFallDead::Execute() {
 int ControlFallDead::IsEnd() const {
     int result = 0;
     const atn::Model* model = mOwner->GetModel();
-    if (mStep == 2 && model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
+    if (mStep == STEP_END && model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
     }
     return result;
@@ -623,7 +624,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     case 12:
         model->SetMotion(0, 0x171, 0.0f, 0, 1, 0.1f, 1);
         break;
-    case 11:
+    case CharaTask::ATTACKED_SPECIAL_THROWN_AWAY:
         model->SetMotion(0, 0x172, 0.0f, 0, 1, 0.1f, 1);
         mPushVelocity.Set(-10.0f, 0.0f, -25.0f);
         mPushVelocity.Transform(atn::RotMatrixY(mRotation.y));
@@ -660,7 +661,7 @@ int ControlDamageLastOne::Execute() {
             }
         }
         break;
-    case 11:
+    case CharaTask::ATTACKED_SPECIAL_THROWN_AWAY:
         if (model.GetMotionFrame(0) > 30.0f && model.GetMotionFrame(0) < 54.0f) {
             mOwner->SetPushVelocity(mPushVelocity);
             mOwner->SetVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));

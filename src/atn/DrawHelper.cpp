@@ -81,14 +81,15 @@ void DrawHelper::DrawTexture(float x, float y, float z, float w, float h, float 
     vertices[1].Set(positions[1], color, Vector2(right, top));
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -121,14 +122,15 @@ void DrawHelper::DrawTextureAdd(float x, float y, float z, float w, float h, flo
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -163,14 +165,15 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
     vertices[2].Set(positions[2], color, Vector4(right, bottom, maskRight, maskBottom));
     vertices[3].Set(positions[3], color, Vector4(left, bottom, maskLeft, maskBottom));
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -233,14 +236,15 @@ void DrawHelper::DrawTextureRotate(float x, float y, float z, float w, float h, 
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
     }
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture;
     command->mVertices = vertices;
     command->mBlend = blend;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -278,14 +282,15 @@ void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h,
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
     }
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -314,13 +319,14 @@ void DrawHelper::DrawD2MonoUV(float x, float y, float z, float w, float h, float
     vertices[2].Set(positions[2], color, Vector2(right, bottom));
     vertices[3].Set(positions[3], color, Vector2(left, bottom));
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -349,14 +355,15 @@ void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, f
     vertices[2].Set(positions[2], color, Vector4(right, bottom, maskRight, maskBottom));
     vertices[3].Set(positions[3], color, Vector4(left, bottom, maskLeft, maskBottom));
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -390,13 +397,14 @@ void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h,
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
     }
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -433,14 +441,15 @@ void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, floa
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
     }
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -467,7 +476,8 @@ void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigne
     vertices[2].Set(positions[2], color);
     vertices[3].Set(positions[3], color);
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -475,7 +485,7 @@ void DrawHelper::DrawD2Rect(float x, float y, float z, float w, float h, unsigne
     command->mNumPrimitives = 2;
     command->mNumVertices = 4;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -504,7 +514,8 @@ void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, uns
     vertices[3].Set(positions[3], color);
     vertices[4].Set(positions[4], color);
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -512,7 +523,7 @@ void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, uns
     command->mNumPrimitives = 4;
     command->mNumVertices = 5;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -535,7 +546,8 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     vertices[0].Set(positions[0], color);
     vertices[1].Set(positions[1], color);
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -543,7 +555,7 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     command->mNumPrimitives = 1;
     command->mNumVertices = 2;
     command->mVertices = vertices;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -577,7 +589,8 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     wcscpy(buffer, text);
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -587,7 +600,8 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     if (proportional) {
         command->mFlags |= Font::DRAW_PROPORTIONAL;
     }
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mFlags |= Font::DRAW_3D;
     }
     command->mX = x;
@@ -596,7 +610,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     command->mHeight = h;
     command->mColor = color;
     command->mSpacing = spacing;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -623,7 +637,8 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     }
     wcscpy(buffer, text);
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
@@ -633,7 +648,8 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     if (proportional) {
         command->mFlags |= Font::DRAW_PROPORTIONAL;
     }
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mFlags |= Font::DRAW_3D;
     }
     command->mX = x;
@@ -642,7 +658,7 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     command->mHeight = h;
     command->mColor = color;
     command->mSpacing = spacing;
-    if (is2D == 1 || mLayer == 8 || mLayer == 13) {
+    if (is2D == 1 || mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
@@ -760,14 +776,15 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
         command->mVertices[4 + i] = vertices;
     }
     int is2D = 1;
-    if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_OBJECT || mLayer == RenderManager::LAYER_3D_ALPHA ||
+        mLayer == RenderManager::LAYER_3D_DEBUG) {
         is2D = 0;
     }
     command->mIs2D = is2D;
     command->mCornerTexture = corner != 0 && corner->IsValid() ? corner->GetTexObj() : 0;
     command->mSideTexture = side != 0 && side->IsValid() ? side->GetTexObj() : 0;
     command->mZWrite = true;
-    if (mLayer == 8 || mLayer == 13) {
+    if (mLayer == RenderManager::LAYER_3D_ALPHA || mLayer == RenderManager::LAYER_3D_DEBUG) {
         command->mZWrite = false;
     }
     command->mBlendMode = blendMode;
@@ -784,7 +801,7 @@ void DrawHelper::DrawColliObject(ColliObject* object, int unused1, int color, in
     command->mUnk08 = unused1;
     command->mColor = color;
     command->mAttrColor = attrColor;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawColliTree(ColliTree* tree, int unused1, int color, int attrColor, int unused2, float depth) {
@@ -797,7 +814,7 @@ void DrawHelper::DrawColliTree(ColliTree* tree, int unused1, int color, int attr
     command->mUnk08 = unused1;
     command->mColor = color;
     command->mAttrColor = attrColor;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawBox(const Vector3& center, const Vector3& halfSize, float depth, unsigned int color,
@@ -843,7 +860,7 @@ void DrawHelper::DrawBox(const Vector3& center, const Vector3& halfSize, float d
     command->mNumVertices = 20;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawCylinder(float x, float y, float z, float depth, float radius, float height, unsigned int num,
@@ -872,7 +889,7 @@ void DrawHelper::DrawCylinder(float x, float y, float z, float depth, float radi
     command->mNumVertices = (num + 1) * 2;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawCylinderArrow(float x, float y, float z, float depth, float radius, float height, float rotationY,
@@ -907,7 +924,7 @@ void DrawHelper::DrawCylinderArrow(float x, float y, float z, float depth, float
     command->mNumVertices = 4;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawCircle(float x, float y, float z, float depth, float radius, unsigned int num,
@@ -934,7 +951,7 @@ void DrawHelper::DrawCircle(float x, float y, float z, float depth, float radius
     command->mNumVertices = num + 1;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawFan(float x, float y, float z, float rotationY, float depth, float radius, float angle,
@@ -962,7 +979,7 @@ void DrawHelper::DrawFan(float x, float y, float z, float rotationY, float depth
     command->mNumVertices = num + 2;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawLine(const Vector3& start, const Vector3& end, float depth, unsigned int color) {
@@ -982,7 +999,7 @@ void DrawHelper::DrawLine(const Vector3& start, const Vector3& end, float depth,
     command->mNumVertices = 2;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth, float headLength,
@@ -1003,7 +1020,7 @@ void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth
     command->mNumVertices = 2;
     command->mVertices = vertices;
     // BUG: mZWrite of this command is never set.
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 
     command = mCommands.New<ComDrawLine>();
     if (command == 0) {
@@ -1039,7 +1056,7 @@ void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth
     command->mNumVertices = 6;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawLineSphere(const Vector3& center, float radius, float depth, unsigned int color) {
@@ -1087,7 +1104,7 @@ void DrawHelper::DrawLineSphere(const Vector3& center, float radius, float depth
     command->mNumVertices = numVertices;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawCone(const Vector3& position, const Vector3& direction, float length, float angle, float depth,
@@ -1139,7 +1156,7 @@ void DrawHelper::DrawCone(const Vector3& position, const Vector3& direction, flo
     command->mNumVertices = numVertices;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawCapsule(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color) {
@@ -1183,7 +1200,7 @@ void DrawHelper::DrawCapsule(const Vector3& start, const Vector3& end, float rad
     command->mNumVertices = numVertices;
     command->mVertices = vertices;
     command->mZWrite = true;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawD3RectMask(const Vector3& position, const Vector3& rotation, const Vector3& scale, float depth,
@@ -1214,7 +1231,7 @@ void DrawHelper::DrawD3RectMask(const Vector3& position, const Vector3& rotation
     command->mMask = mask;
     command->mVertices = vertices;
     command->mZTest = zTest;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::DrawD3Vertices(const Vertex* vertices, int num, GXPrimitive primitive, Texture* texture, Texture* mask,
@@ -1236,7 +1253,7 @@ void DrawHelper::DrawD3Vertices(const Vertex* vertices, int num, GXPrimitive pri
     command->mMask = mask;
     command->mVertices = copy;
     command->mZTest = 1;
-    RenderManager::instance_->AddRender(command, 13, depth);
+    RenderManager::instance_->AddRender(command, RenderManager::LAYER_3D_DEBUG, depth);
 }
 
 void DrawHelper::ComDrawLine::Render(RenderManager* render) {

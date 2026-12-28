@@ -30,7 +30,7 @@ inline void Em101LittleZesyaSecond::ResetAction() {
 
 inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
     game->GetCamera().SetTargetChara(0);
-    game->GetCamera().GetActionParamChange()->mState = 0;
+    game->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
     game->GetCamera().GetAttention().mEnable = false;
     mCameraActive = 0;
 }

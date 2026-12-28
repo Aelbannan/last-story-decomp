@@ -30,13 +30,13 @@ FlyObjManager::Unit::Unit()
 FlyObjManager::Unit::~Unit() {}
 
 void FlyObjManager::Unit::Update() {
-    if (mState <= 1) {
+    if (mState <= STATE_SIT) {
         return;
     }
-    if (mState == 2) {
+    if (mState == STATE_FLY) {
         mPosition += mVelocity;
         mRotation = atn::GetRotationFromDirection(mVelocity);
-    } else if (mState == 3) {
+    } else if (mState == STATE_FALL) {
         mFallTimer--;
         if (mFallTimer < 0) {
             return;
@@ -62,7 +62,7 @@ void FlyObjManager::Unit::Update() {
 }
 
 void FlyObjManager::Unit::Start() {
-    mState = 2;
+    mState = STATE_FLY;
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0, 1.0f, 1, 1, 0.1f, 1);
@@ -138,10 +138,10 @@ void FlyObjManager::Draw() {
     if (mPoint->mEnable != 0 && mFlyState == 3) {
         for (unsigned int i = 0; i < mUnitNum; i++) {
             Unit& unit = mUnits[i];
-            if (unit.mState <= 1) {
+            if (unit.mState <= Unit::STATE_SIT) {
                 continue;
             }
-            if (unit.mState == 3 && unit.mFallTimer < 0) {
+            if (unit.mState == Unit::STATE_FALL && unit.mFallTimer < 0) {
                 continue;
             }
             if (Config::instance_->mDrawMap != 0) {
@@ -212,7 +212,7 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
     }
     if (nearest >= 0 && nearest < mUnitNum) {
         Unit& unit = mUnits[nearest];
-        unit.mState = 3;
+        unit.mState = Unit::STATE_FALL;
         unit.mModel.SetActiveSetNum(1);
         unit.mModel.SetMotionWeight(0, 1.0f);
         unit.mModel.SetMotion(0, 1, 0.0f, 1, 1, 0.1f, 1);
@@ -227,7 +227,8 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
         if (gPopupTask != 0) {
             wchar_t text[32];
             swprintf(text, 32, L"%d", exp);
-            gPopupTask->AddPopup(2, text, unit.mPosition, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            gPopupTask->AddPopup(PopupTask::TYPE_EXP, text, unit.mPosition, 0, 0, 1, false, 0, 0,
+                                 PopupTask::SIZE_NORMAL, -1, -1);
         }
     }
     return 0;

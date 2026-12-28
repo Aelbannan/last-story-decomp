@@ -18,7 +18,7 @@ namespace atn {
 PostFxRain::PostFxRain() : mRainSettings(0), mHazeSettings(0), mScroll(0.0f, 0.0f) {
     mDrops.Create(256);
     for (unsigned int i = 0; i < mDrops.size(); i++) {
-        mDrops[i].mState = 0;
+        mDrops[i].mState = Drop::STATE_FREE;
     }
     mHeatWaves.SetWrap(GX_REPEAT, GX_REPEAT);
     mHeatWaves.LoadRequestWait("heat_waves01.texture");
@@ -52,7 +52,7 @@ void PostFxRain::DrawDrops() {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         const Drop& drop = mDrops[i];
-        if (drop.mState != 0) {
+        if (drop.mState != Drop::STATE_FREE) {
             int x = drop.mPosition.x;
             int y = drop.mPosition.y;
             int width = drop.mSize.x;
@@ -200,7 +200,7 @@ void PostFxRain::Reset() {
     mRain.mWarp = 0.0f;
     mHaze.mWarp = 0.0f;
     for (unsigned int i = 0; i < mDrops.size(); i++) {
-        mDrops[i].mState = 0;
+        mDrops[i].mState = Drop::STATE_FREE;
     }
 }
 
@@ -256,8 +256,8 @@ void PostFxRain::Update() {
         if (GetRandom(0.0f, 1.0f) < rate) {
             for (unsigned int i = 0; i < mDrops.size(); i++) {
                 Drop& drop = mDrops[i];
-                if (drop.mState == 0) {
-                    drop.mState = 1;
+                if (drop.mState == Drop::STATE_FREE) {
+                    drop.mState = Drop::STATE_STAY;
                     drop.mPosition.x = GetRandom(0.0f, GraphicsDevice::Order()->GetWidth());
                     drop.mPosition.y = GetRandom(0.0f, GraphicsDevice::Order()->GetHeight());
                     drop.mSize.y = drop.mSize.x = GetRandom(10.0f, 64.0f);
@@ -272,16 +272,16 @@ void PostFxRain::Update() {
 
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         Drop& drop = mDrops[i];
-        if (drop.mState == 0) {
+        if (drop.mState == Drop::STATE_FREE) {
             continue;
         }
         drop.mTime += 1.0f / 30.0f;
-        if (drop.mState == 1) {
+        if (drop.mState == Drop::STATE_STAY) {
             if (drop.mTime > 0.8f) {
                 drop.mTime = 0.0f;
-                drop.mState = 2;
+                drop.mState = Drop::STATE_RUN;
             }
-        } else if (drop.mState == 2) {
+        } else if (drop.mState == Drop::STATE_RUN) {
             drop.mAlpha *= 0.92f;
             float speed = drop.mTime / 5.0f;
             drop.mPosition.y += 2.0f * (speed * speed);
@@ -290,7 +290,7 @@ void PostFxRain::Update() {
             drop.mPosition.x -= 0.5f * (drop.mSize.x - width);
             drop.mSize.y = Min(1.04f * drop.mSize.y, 256.0f);
             if (drop.mAlpha < 0.01f) {
-                drop.mState = 0;
+                drop.mState = Drop::STATE_FREE;
             }
         }
     }

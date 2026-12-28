@@ -12,6 +12,8 @@ class Vector3;
 // Member names without a source in their comment are descriptive.
 class Bgm {
 public:
+    // Values of mPrepareState. Names descriptive.
+    enum { PREPARE_NONE = 0, PREPARE_PREPARING = 1, PREPARE_READY = 2 };
     Bgm();           // 0x8004AD9C
     virtual ~Bgm();  // 0x8004ADF4
 
@@ -34,7 +36,7 @@ public:
 
     SoundHandle& GetHandle() { return mHandle; }  // descriptive name, inlined in 0x805A2510
 
-    int mPrepareState;   // +0x04: 1 while the stream is being prepared (0x8004B0E4)
+    int mPrepareState;   // +0x04: PREPARE_ (0x8004B0E4)
     SoundHandle mHandle;  // +0x08
     int mPlayer;         // +0x0C: second argument of 0x800CFDA0
     unsigned int mFlags;  // +0x10: bit 0: GameBgm keeps the position when this music stops

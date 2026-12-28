@@ -68,7 +68,7 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
       mCanShow(0),
       mCursor(0),
       mNextCursor(-1),
-      mNameState(3) {
+      mNameState(NAME_STATE_KEYBOARD) {
     atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 0.0f));
     mRankings[0] = &mNearList;
     mRankings[1] = &mTopList;
@@ -259,16 +259,16 @@ void D2AMpMenu::SetState(int state) {
             atn::net::UserData* user = gNetManager->GetUserData();
             if (wcslen(user->GetName()) != 0) {
                 if (user->GetSetting()->mExp > 0) {
-                    mNameState = 1;
+                    mNameState = NAME_STATE_QUESTION;
                     gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 1);
                     gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_RENAME), 0);
                     gD2ACommonDialog->ShowLayouts();
                 } else {
-                    mNameState = 3;
+                    mNameState = NAME_STATE_KEYBOARD;
                     StartKeyboard();
                 }
             } else {
-                mNameState = 0;
+                mNameState = NAME_STATE_NOTICE;
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
                 gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_NAMESET), 0);
                 gD2ACommonDialog->ShowLayouts();
@@ -905,41 +905,41 @@ void D2AMpMenu::UpdateGame() {
 
 void D2AMpMenu::UpdateName() {
     switch (mNameState) {
-    case 0:
+    case NAME_STATE_NOTICE:
         if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
             ClearCursors();
             StartKeyboard();
             mCanShow = 0;
-            mNameState = 3;
+            mNameState = NAME_STATE_KEYBOARD;
         }
         break;
-    case 1:
+    case NAME_STATE_QUESTION:
         if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
                 gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_RENAME_CHECK), 0);
                 gD2ACommonDialog->ShowLayouts();
-                mNameState = 2;
+                mNameState = NAME_STATE_WARNING;
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
             }
         }
         break;
-    case 2:
+    case NAME_STATE_WARNING:
         if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 ClearCursors();
                 StartKeyboard();
                 mCanShow = 0;
-                mNameState = 3;
+                mNameState = NAME_STATE_KEYBOARD;
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
             }
         }
         break;
-    case 3:
+    case NAME_STATE_KEYBOARD:
         if (gSoftKeyboard->mState == MP::SoftKeyboard::STATE_CLOSED) {
-            mNameState = 1;
+            mNameState = NAME_STATE_QUESTION;
             SetState(STATE_TITLE);
         }
         break;
@@ -1009,7 +1009,7 @@ void D2AMpMenu::Draw() {
         break;
     case STATE_NAME:
         gD2ACommonDialog->MeltTask();
-        if (mNameState == 3) {
+        if (mNameState == NAME_STATE_KEYBOARD) {
             if (gSoftKeyboard->mState == MP::SoftKeyboard::STATE_OPEN) {
                 DrawScreen(100.0f, 0x80000000);
             }
@@ -1050,7 +1050,8 @@ void D2AMpMenu::Draw() {
         break;
     case STATE_MATCHING:
         mConnect->Melt();
-        if (gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) {
+        if (gNetManager->GetNetThread()->GetCommand() == atn::net::SessionThread::COMMAND_PROCESS_MATCH ||
+            gNetManager->GetNetThread()->GetIdle() == 1) {
             if (!gManager2->IsJoinWaiting()) {
                 if (gNetManager->GetIsProcessingByte() == 1) {
                     mCancelTime++;

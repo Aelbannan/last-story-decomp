@@ -37,7 +37,8 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mTarget(0), mActionTimer(0), mThreadWait(0),
-      mAttackCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
+      mAttackCount(0), mAfterTurnAction(ACTION_MODE_NORMAL), mTurnProgress(0), mTurnStartRotation(0.0f),
+      mTurnEndRotation(0.0f),
       mIsFastMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f),
       mAttackID(db::SKILL_ID_SPIDER_NEEDLE), mTackleID(db::SKILL_ID_SPIDER_NEEDLE),
       mStopDist(40.0f), mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60),
@@ -654,13 +655,13 @@ void Em202ForestSpider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mTarget = mTurnTarget;
         switch (mAfterTurnAction) {
-            case 7:
+            case ACTION_MODE_NORMAL_ATTACK:
                 StartAttack();
                 break;
-            case 8:
+            case ACTION_MODE_TACKLE:
                 StartTackle();
                 break;
-            case 9:
+            case ACTION_MODE_THREAD:
                 StartThread();
                 break;
             default:

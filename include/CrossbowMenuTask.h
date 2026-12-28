@@ -19,6 +19,8 @@ struct Item;
 // The names of the members are descriptive, unless a comment says something else.
 class CrossbowMenuTask : public atn::Task {
 public:
+    // Values of mAnimeKind. Names descriptive, from the parts of the layout that they play.
+    enum { ANIME_NONE = 0, ANIME_OPEN = 1, ANIME_PREV = 2, ANIME_NEXT = 3 };
     // sizeof 0x14, icon index and color returned by GetArrowIcon. The name is descriptive.
     struct ArrowIcon {
         int mIndex;         // +0x00
@@ -49,7 +51,7 @@ public:
     int mCursor;                 // +0x150, index of the selected entry (0x801EA0B4)
     int mIsDirty;                // +0x154, 0x801E9420: the items are read again
     int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from the global flag 109
-    int mAnimeKind;              // +0x15C, 0x801E9428: motion of the layout: 1 opens, 2 and 3 move
+    int mAnimeKind;              // +0x15C, 0x801E9428: ANIME_, motion of the layout
     int mIsSingle;               // +0x160, 0x801E942C: there is only one kind of arrow
     unsigned char mUnk164[0x4];  // +0x164, never used
 };

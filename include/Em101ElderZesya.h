@@ -40,7 +40,9 @@ public:
     };
     // Three walls around one place, sizeof 0x30. Its address is the owner given to the EffectManager.
     struct Barrier {
-        Barrier() : mState(2), mElement(0) {
+        // Values of mState. Also the row of mObjects that is active. Names descriptive.
+        enum { STATE_ACTIVE = 0, STATE_GONE = 2 };
+        Barrier() : mState(STATE_GONE), mElement(db::SkillBase::ELEMENT_FIRE) {
             for (int i = 0; i < 3; i++) {
                 for (int j = 0; j < 3; j++) {
                     mObjects[i][j] = 0;
@@ -59,8 +61,8 @@ public:
             }
         }
 
-        int mState;                        // +0x00, 0 and 1: there, 2: gone; index of the active row of mObjects
-        int mElement;                      // +0x04, index in db::Skill::mAttributes and mBarrierColor
+        int mState;                        // +0x00, STATE_, index of the active row of mObjects
+        int mElement;                      // +0x04, db::SkillBase::ELEMENT_, index in mAttributes and mBarrierColor
         atn::ColliObject* mObjects[3][3];  // +0x08, owned; one row for each state, left out for state 2
         const gs::WarpPoint* mPoint;    // +0x2C
     };

@@ -14,6 +14,8 @@
 // effect has the name of its file.
 class Em202_01_BSpider : public EnemyTask {
 public:
+    // Values of mNeedleState. Names descriptive.
+    enum { NEEDLE_START = 0, NEEDLE_CHARGE = 1, NEEDLE_SHOOT = 2 };
     // Values of mActionMode from 6 on. Names descriptive, the same attacks as in Em202Spider; 7 and 9 have no code of
     // their own.
     enum {

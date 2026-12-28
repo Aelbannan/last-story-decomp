@@ -20,11 +20,11 @@ LoadColliObject::LoadColliObject(const char* name) : LoadCore(name), mObjectData
 LoadColliObject::~LoadColliObject() {}
 
 void LoadColliObject::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         HcColliObjectReader reader(mBuffer);
         mObjectData = reader.mObjectData;
         ExtendBound(mObjectData->mNodes, MTX34_IDENTITY, Vector3(1.0f, 1.0f, 1.0f));
-        SetState(3);
+        SetState(LoadHandle::STATE_READY);
     }
 }
 

@@ -533,27 +533,27 @@ void Em202SpiderBase::UpdateNeedle() {
 void Em202SpiderBase::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
-            case 6:
+            case ACTION_MODE_WAIT:
                 StartWait();
                 break;
-            case 7:
+            case ACTION_MODE_TACKLE:
                 StartTackle(mTurnTarget);
                 break;
-            case 8:
+            case ACTION_MODE_NEEDLE:
                 // BUG: 8 is ACTION_MODE_NEEDLE, the other spiders start StartNeedle here.
                 StartTackle(mTurnTarget);
                 break;
-            case 10:
+            case ACTION_MODE_APPROACH:
                 if (!StartTurn(mTurnTarget, ACTION_MODE_APPROACH)) {
                     StartApproach();
                 }
                 break;
-            case 11:
+            case ACTION_MODE_KEEP_DISTANCE:
                 if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {
                     StartKeepDistance();
                 }
                 break;
-            case 12:
+            case ACTION_MODE_ESCAPE:
                 StartEscape(mTarget);
                 break;
         }

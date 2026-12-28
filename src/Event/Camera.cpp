@@ -58,11 +58,11 @@ Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mT
     mRotation = atn::constant::VEC3_ZERO;
     mRotationLimit = atn::constant::VEC3_ZERO;
     mNewRoll = 0.0f;
-    mMode = 0;
+    mMode = MODE_GAMEPLAY;
     mFlag.mAll = 0;
-    mTransition.mType = 0;
+    mTransition.mType = Transition::TYPE_NONE;
     mTransition.mFrames = 0;
-    mNextTransition.mType = 0;
+    mNextTransition.mType = Transition::TYPE_NONE;
     mNextTransition.mFrames = 0;
     mInterpolationTime = 0.0f;
     mShake.mTime = -1.0f;
@@ -79,7 +79,7 @@ Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mT
 
 // 0x80112784
 void Camera::Reset() {
-    mMode = 0;
+    mMode = MODE_GAMEPLAY;
     ResetSetting();
     mAmbient.mFile = 0;
     mAmbient.mSpeed = 1.0f;
@@ -110,7 +110,7 @@ void Camera::StartTransition(int reset) {
     mInterpolationTime = 0.0f;
     mTransition.mType = mNextTransition.mType;
     mTransition.mFrames = mNextTransition.mFrames;
-    mNextTransition.mType = 0;
+    mNextTransition.mType = Transition::TYPE_NONE;
     mNextTransition.mFrames = 0;
     mFlag.mIsImmediate = 0;
     if (reset) {
@@ -151,7 +151,7 @@ void Camera::SetInertia(float accel, float decel, int enable) {
 
 // 0x801129B4
 void Camera::SetGameplayMode() {
-    mMode = 0;
+    mMode = MODE_GAMEPLAY;
 }
 
 // 0x801129C0
@@ -205,7 +205,7 @@ void Camera::SetTargetMode(const Localisation& position, const Localisation& tar
                            float roll) {
     StartTransition(reset);
     mPathCurve = Manager::GetInstance()->AddMoveCurve(curve);
-    mMode = 1;
+    mMode = MODE_TARGET;
     mPositionLocalisation = position;
     mTargetLocalisation = target;
     AddPathPoint(mPositionLocalisation.GetPosition(0.0f), mPositionPath, keep);
@@ -224,7 +224,7 @@ void Camera::SetTargetMode(const Localisation& position, const Localisation& tar
 // 0x8011375C
 void Camera::SetFirstPersonMode(const Localisation& position, int reset, float limitX, float limitY, float speed) {
     StartTransition(reset);
-    mMode = 2;
+    mMode = MODE_FIRST_PERSON;
     mPositionLocalisation = position;
     mNewPosition = mPositionLocalisation.GetPosition(0.0f);
     if (limitX > atn::math::DegreeToRadian(89.0f)) {
@@ -240,7 +240,7 @@ void Camera::SetFirstPersonMode(const Localisation& position, int reset, float l
 // 0x801139E4
 void Camera::SetZoomMode(const Localisation& target, int reset, float distance, float roll) {
     StartTransition(reset);
-    mMode = 3;
+    mMode = MODE_ZOOM;
     mTargetLocalisation = target;
     mNewTarget = mTargetLocalisation.GetPosition(0.0f);
     mNewPosition = mNewTarget + (GetPosition() - mNewTarget).GetNormalize() * distance;
@@ -254,7 +254,7 @@ void Camera::SetZoomMode(const Localisation& target, int reset, float distance, 
 void Camera::SetPathMode(const Localisation& position, const Localisation& target, int curve, int reset, float roll) {
     StartTransition(reset);
     mPathCurve = Manager::s_Instance->AddMoveCurve(curve);
-    mMode = 4;
+    mMode = MODE_PATH;
     mPathRate = 0.0f;
     float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
     mPositionLocalisation = position;
@@ -272,7 +272,7 @@ void Camera::SetMovableMode(Path* path, const Localisation& target, int curve, i
                             float roll) {
     StartTransition(reset);
     mPathCurve = Manager::s_Instance->AddMoveCurve(curve);
-    mMode = 5;
+    mMode = MODE_MOVABLE;
     mPathSpeed = speed;
     mPathRate = start;
     float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
@@ -556,7 +556,7 @@ void Camera::UpdatePosition() {
         atn::Vector3 target = Step(mTarget, mNewTarget, count);
         FollowTarget(target);
         atn::Vector3 position;
-        if (mTransition.mType == 3) {
+        if (mTransition.mType == Transition::TYPE_AROUND_TARGET) {
             // Around the target.
             float oldLength = GetDistanceXZ(mPosition, mTarget);
             float newLength = GetDistanceXZ(mNewPosition, mNewTarget);
@@ -579,7 +579,7 @@ void Camera::UpdatePosition() {
             position.y = height;
             position.x += target.x;
             position.z += target.z;
-        } else if (mTransition.mType == 2) {
+        } else if (mTransition.mType == Transition::TYPE_KEEP_DISTANCE) {
             float oldLength = GetDistanceXZ(mPosition, mTarget);
             float newLength = GetDistanceXZ(mNewPosition, mNewTarget);
             float length = Step(oldLength, newLength, count);
@@ -616,20 +616,20 @@ void Camera::Update(int active) {
         isFree = 1;
     }
     switch (mMode) {
-    case 0:
+    case MODE_GAMEPLAY:
         return;
-    case 1: {
+    case MODE_TARGET: {
         float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
         mNewPosition = mPositionLocalisation.GetPosition(rate);
         mNewTarget = mTargetLocalisation.GetPosition(rate);
         UpdatePosition();
         break;
     }
-    case 3:
+    case MODE_ZOOM:
         mNewTarget = mTargetLocalisation.GetPosition(0.0f);
         UpdatePosition();
         break;
-    case 2:
+    case MODE_FIRST_PERSON:
         if (0.0f == mBaseDirection.GetSquareLength()) {
             mBaseDirection.z = 1.0f;
         }
@@ -639,10 +639,10 @@ void Camera::Update(int active) {
         UpdatePosition();
         isFree = 0;
         break;
-    case 5:
+    case MODE_MOVABLE:
         UpdateMovable();
         isFree = 0;
-    case 4: {
+    case MODE_PATH: {
         float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
         mNewPosition = mPositionLocalisation.GetPosition(rate);
         mNewTarget = mTargetLocalisation.GetPosition(rate);
@@ -740,7 +740,7 @@ void Camera::Update(int active) {
 
 // 0x80116E7C
 bool Camera::IsProcessing() const {
-    return mMode != 0 && mFlag.mIsDisabled != 1;
+    return mMode != MODE_GAMEPLAY && mFlag.mIsDisabled != 1;
 }
 
 }  // namespace Event

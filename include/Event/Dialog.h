@@ -22,6 +22,8 @@ class DialogHead;
 // constructor 0x802280B4, primary vtable 0x807839E0.
 class Dialog : public atn::Task {
 public:
+    // Values of mTextState. Names descriptive.
+    enum { TEXT_STATE_NONE = 0, TEXT_STATE_APPEARS = 1, TEXT_STATE_COMPLETE = 2, TEXT_STATE_WAITS = 3 };
     static Dialog* SetTask(atn::Task* parent);  // 0x802288D0, name as in the other tasks
 
     explicit Dialog(atn::Task* parent);
@@ -81,7 +83,7 @@ private:
     Head mHeads[16];                                           // +0x04C
     Place mPlaces[4];                                          // +0x0CC
     atn::D2A_Task* mButton;                                    // +0x10C: ui_c_event_button.d2a
-    int mTextState;                                            // +0x110: 0 none, 1 appears, 2 complete, 3 waits
+    int mTextState;                                            // +0x110: TEXT_STATE_
     int mTextWait;                                             // +0x114: -1, frames of the state 2
     int mSavedFlag;                                            // +0x118: 0
     int mLastPlace;                                            // +0x11C: -1

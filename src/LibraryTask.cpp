@@ -291,7 +291,7 @@ BookTask::BookTask(atn::Task* parent, const char* file, const wchar_t* name)
     : atn::Task(parent),
       mPreviousState(STATE_FADE_IN),
       mState(STATE_FADE_IN),
-      mLoadState(0),
+      mLoadState(LOAD_STATE_FILES),
       mFade(0.0f),
       mTextFade(0.0f),
       mFlashL(0),
@@ -316,7 +316,7 @@ BookTask::~BookTask() {
 }
 
 bool BookTask::Query() {
-    if (mLoadState == 0) {
+    if (mLoadState == LOAD_STATE_FILES) {
         if (mFile.IsLoading()) {
             return false;
         }
@@ -333,8 +333,8 @@ bool BookTask::Query() {
             StartTextLayout(mRight[i], 0.0f, 1, 1.0f, 0);
             mRight[i]->FreezeTask();
         }
-        mLoadState = 1;
-    } else if (mLoadState == 1) {
+        mLoadState = LOAD_STATE_PICTURES;
+    } else if (mLoadState == LOAD_STATE_PICTURES) {
         for (unsigned int i = 0; i < mPages.size(); i++) {
             if (mPages[i].mPicture.IsLoading()) {
                 return false;
@@ -347,7 +347,7 @@ bool BookTask::Query() {
         if (page.mRightLayout == LAYOUT_PICTURE) {
             mRight[LAYOUT_PICTURE]->SetMaskTexture("picture", page.mPicture.mHandle.GetName());
         }
-        mLoadState = 2;
+        mLoadState = LOAD_STATE_READY;
         return true;
     }
     return false;

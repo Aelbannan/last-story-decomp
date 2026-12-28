@@ -17,6 +17,8 @@ class Bat : public GimmickCommon {
 public:
     // sizeof 0x42C. Constructor 0x80403B58, destructor 0x80402A40.
     struct Unit {
+        // Values of mState. Names descriptive, from mFunc.
+        enum { STATE_WAIT = 1, STATE_FIRST_FLIGHT = 2, STATE_SECOND_FLIGHT = 3, STATE_GONE = 4 };
         Unit();
 
         void (Bat::*mFunc)(int);      // +0x00

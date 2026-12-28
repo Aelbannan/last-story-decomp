@@ -53,7 +53,7 @@ int LensFlare::IsLoading() {
 }
 
 void LensFlare::Draw() {
-    RenderManager::instance_->AddRender(this, 12, 0.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_2D_EFFECT, 0.0f);
 }
 
 void LensFlare::Render(RenderManager* render) {

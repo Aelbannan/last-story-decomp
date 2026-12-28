@@ -96,10 +96,10 @@ void Light::SetFrame(float frame) {
 
 void Light::DrawDebug() {
     switch (mType) {
-        case 3:
+        case TYPE_POINT:
             DrawHelper::instance_->DrawLineSphere(mPosition, GetRadius(), 0.0f, mColor.ToArgb());
             break;
-        case 2:
+        case TYPE_SPOT:
             DrawHelper::instance_->DrawCone(mPosition, mDirection, 2.0f * GetRadius(), mAngle, 0.0f, mColor.ToArgb());
             break;
     }
@@ -191,11 +191,11 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
     position.Transform(view);
     GXInitLightPos(object, position.x, position.y, position.z);
     switch (mType) {
-        case 3:
+        case TYPE_POINT:
             GXInitLightAttn(object, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             GXInitLightDistAttn(object, mRadius, 0.07f, GX_DA_MEDIUM);
             break;
-        case 2: {
+        case TYPE_SPOT: {
             Vector3 direction = mDirection;
             // BUG: not brought into the view space as the position is.
             GXInitLightDir(object, direction.x, direction.y, direction.z);
@@ -203,7 +203,7 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);
             break;
         }
-        case 1:
+        case TYPE_DIRECTIONAL:
             GXInitLightAttn(object, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);
             break;
@@ -212,7 +212,7 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
 
 void Light::AddMindows(MindowsFolder* folder) {
     switch (mType) {
-        case 3:
+        case TYPE_POINT:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddFloat("Radius", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddFloat("Radius2", &mRadius2, 0.0f, 10000.0f, 1.0f, 0, 0);
@@ -220,7 +220,7 @@ void Light::AddMindows(MindowsFolder* folder) {
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
             break;
-        case 2:
+        case TYPE_SPOT:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Length", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
@@ -230,7 +230,7 @@ void Light::AddMindows(MindowsFolder* folder) {
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
             break;
-        case 1:
+        case TYPE_DIRECTIONAL:
             folder->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color R", &mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);

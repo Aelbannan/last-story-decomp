@@ -8,8 +8,14 @@ namespace atn {
 // LastWorld_tools.rso, assigned by the four letters of the sections ('anim' and 'anmn'; the curve by elimination).
 // Member names without a source in their comment are descriptive.
 struct AnimationCurve {
+    // Values of mType. Names descriptive; all others have keys with tangents.
+    enum {
+        TYPE_CONSTANT = 0,
+        TYPE_LINEAR = 3,
+        TYPE_FRAMES = 4     // one value for each frame
+    };
     unsigned short mUnk00;  // +0x00, never used
-    unsigned short mType;   // +0x02: 0 constant, 3 linear keys, 4 one value for each frame, others with tangents
+    unsigned short mType;   // +0x02: TYPE_
     unsigned short mCount;  // +0x04
     unsigned short mScale;  // +0x06: scale of the quantised values
     float* mValues;         // +0x08: only the first one is a float if the values are quantised

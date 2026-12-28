@@ -16,6 +16,8 @@ struct NpcSetPoint;
 // The names of the members are descriptive, unless a comment says something else.
 class Np131LivingArmor : public EnemyTask {
 public:
+    // Values of mExplodeState. Names descriptive.
+    enum { EXPLODE_NONE = 0, EXPLODE_COUNTDOWN = 1, EXPLODE_EXPLODED = 2 };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum { ACTION_MODE_FLY_TO_GIMMICK = 6, ACTION_MODE_GIMMICK_ACTION = 7 };
 
@@ -44,7 +46,7 @@ private:
     atn::EffFile mFlyEff;           // +0x14C4, "gm005_009a_01.eff"
     atn::EfpFile mGimmickEfp;       // +0x14D0, "ef_uc068.efp"
     GimmickCommon* mActionGimmick;  // +0x14DC, gimmick used by the action (0x80546F18)
-    int mExplodeState;              // +0x14E0, 1: counts down, 2: exploded
+    int mExplodeState;              // +0x14E0, EXPLODE_
     int mUnk14E4;                   // +0x14E4, never read
     int mCountDownFrame;            // +0x14E8, frames of the count down, 60 at the end
     float mRestoreHP;               // +0x14EC, HP after it has come back

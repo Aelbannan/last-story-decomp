@@ -139,20 +139,20 @@ void ArenaFloor::MovePieces(float rate) {
     for (unsigned int i = 0; i < mPieces.size(); i++) {
         Piece& piece = mPieces[i];
         switch (piece.mType) {
-        case 0: {
+        case MapPartsBase::TYPE_MODEL: {
             atn::Matrix3x4 mtx = piece.GetModel()->GetMatrix();
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
             piece.GetModel()->SetMatrix(mtx);
             piece.GetModel()->CalcMatrixStack(0);
             break;
         }
-        case 4: {
+        case MapPartsBase::TYPE_LOCATOR_SET: {
             atn::Matrix3x4 mtx = piece.mInstance->mMtx;
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
             piece.mInstance->SetMatrix(mtx);
             break;
         }
-        case 5:
+        case MapPartsBase::TYPE_GIMMICK_LOC:
             piece.mGimmick->SetPosition(piece.mPosition + mOffset * rate);
             break;
         }

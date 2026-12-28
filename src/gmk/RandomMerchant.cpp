@@ -37,12 +37,13 @@ RandomMerchant* RandomMerchant::SetTask(atn::Task* parent, int id, int no) {
 }
 
 RandomMerchant::RandomMerchant(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mModel(8, 32), mEfp(), mMerchantState(0), mIsLoadRequested(0), mCharaIndex(0),
+    : GimmickCommon(parent, id, no), mModel(8, 32), mEfp(), mMerchantState(MERCHANT_NONE), mIsLoadRequested(0),
+      mCharaIndex(0),
       mCharaNum(0), mItem(0), mItemNum(0), mPrice(0), mAppearPosNum(0), mAppearTimer(0), mAppearBrank(0),
       mFirstAppearTime(0), mTimeLimitTimer(0), mTimeLimit(0), mAppearLengthMax(0.0f), mAppearLengthMin(0.0f),
       mUnk3064(0), mMessage(), mSound() {
-    mHelpAction = 6;
-    mHelpGimmickAction = 2;
+    mHelpAction = GameUI::IconInfo::ICON_TALK;
+    mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
 }
 
 RandomMerchant::~RandomMerchant() {
@@ -79,7 +80,7 @@ bool RandomMerchant::Query() {
                 }
             }
             if (ready) {
-                mMerchantState = 1;
+                mMerchantState = MERCHANT_HIDDEN;
                 for (int i = 0; i < mCharaNum; i++) {
                     CharaSet& data = mCharaSet[i];
                     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
@@ -110,7 +111,7 @@ inline void RandomMerchant::SetItem(int itemId, int num, int price) {
 }
 
 void RandomMerchant::Execute() {
-    if (mMerchantState >= 2) {
+    if (mMerchantState >= MERCHANT_WAIT) {
         if (mCharaSet[mCharaIndex].mGimmick != 0) {
             atn::Vector3 offset(0.0f, 0.0f, -3.0f);
             offset.Transform(atn::EulerMatrix(mRotation));
@@ -130,7 +131,7 @@ void RandomMerchant::Execute() {
         return;
     }
 
-    if (mMerchantState == 1) {
+    if (mMerchantState == MERCHANT_HIDDEN) {
         for (int i = 0; i < mCharaNum; i++) {
             if (mCharaSet[i].mChara != 0 && !mCharaSet[i].mChara->IsFreezeTask()) {
                 mCharaSet[i].mChara->Deactivate();
@@ -229,11 +230,11 @@ void RandomMerchant::Execute() {
                 GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_MERCHANT);
             }
             mState = 1;
-            mMerchantState = 2;
+            mMerchantState = MERCHANT_WAIT;
         } else {
             mAppearTimer--;
         }
-    } else if (mMerchantState == 2) {
+    } else if (mMerchantState == MERCHANT_WAIT) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->GetModel()->SetActiveSetNum(1);
         chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo, 0.0f, 1, 0, 0.1f, 1);
@@ -251,25 +252,25 @@ void RandomMerchant::Execute() {
             model->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
             chara->GetModel()->SetMotionSpeed(0, 1.0f);
         }
-    } else if (mMerchantState == 3) {
+    } else if (mMerchantState == MERCHANT_TALK) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->GetModel()->SetActiveSetNum(1);
         chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 1, 0, 0.1f, 1);
         chara->GetModel()->SetMotionSpeed(0, 1.0f);
         if (mState == 1) {
-            mMerchantState = 2;
+            mMerchantState = MERCHANT_WAIT;
         }
-    } else if (mMerchantState == 4) {
+    } else if (mMerchantState == MERCHANT_TIME_OVER) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
         chara->GetModel()->SetActiveSetNum(1);
         chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
         chara->GetModel()->SetMotionSpeed(0, 1.0f);
     }
 
-    if ((mMerchantState == 2 && mTimeLimitTimer < 0) || mMerchantState >= 3) {
+    if ((mMerchantState == MERCHANT_WAIT && mTimeLimitTimer < 0) || mMerchantState >= MERCHANT_TALK) {
         atn::Vector3 playerPos = player->GetPosition();
         if ((mPosition - playerPos).GetSquareLength() >= mAppearLengthMax * mAppearLengthMax) {
-            mMerchantState = 1;
+            mMerchantState = MERCHANT_HIDDEN;
         }
     }
 }
@@ -349,10 +350,10 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 0:
     case 1:
-        mMerchantState = 1;
+        mMerchantState = MERCHANT_HIDDEN;
         break;
     case 2:
-        if (mState == 1 && mMerchantState == 3) {
+        if (mState == 1 && mMerchantState == MERCHANT_TALK) {
             Inventory::instance_->SubMoney(mPrice);
             Inventory::instance_->AddItem(mItem, mItemNum, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
@@ -374,7 +375,7 @@ void RandomMerchant::SetGimmickState(int state) {
 
 bool RandomMerchant::IsActive() {
     bool result = false;
-    if (2 <= mMerchantState && mMerchantState <= 4) {
+    if (2 <= mMerchantState && mMerchantState <= MERCHANT_TIME_OVER) {
         result = true;
     }
     return result;
@@ -396,7 +397,7 @@ bool RandomMerchant::CanOperate(const atn::Vector3& position, const atn::Vector3
 
 void RandomMerchant::Operate(CharaTask* chara) {
     if (mState == 1) {
-        if (mMerchantState == 2) {
+        if (mMerchantState == MERCHANT_WAIT) {
             if (mTimeLimitTimer >= 0) {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
                 merchant->GetModel()->SetActiveSetNum(1);
@@ -409,7 +410,7 @@ void RandomMerchant::Operate(CharaTask* chara) {
                     mSound.Stop(15, 0);
                 }
                 mUnk3064 = 1;
-                mMerchantState = 3;
+                mMerchantState = MERCHANT_TALK;
             } else {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
                 merchant->GetModel()->SetActiveSetNum(1);
@@ -422,23 +423,23 @@ void RandomMerchant::Operate(CharaTask* chara) {
                     mSound.Stop(15, 0);
                 }
                 mUnk3064 = 0;
-                mMerchantState = 4;
+                mMerchantState = MERCHANT_TIME_OVER;
             }
-        } else if (mMerchantState == 3) {
+        } else if (mMerchantState == MERCHANT_TALK) {
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
             }
-        } else if (mMerchantState == 4) {
+        } else if (mMerchantState == MERCHANT_TIME_OVER) {
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
             }
         }
     } else {
-        if (mMerchantState == 3) {
+        if (mMerchantState == MERCHANT_TALK) {
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
             }
-        } else if (mMerchantState == 4) {
+        } else if (mMerchantState == MERCHANT_TIME_OVER) {
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
             }

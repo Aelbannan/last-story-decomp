@@ -74,8 +74,8 @@ static void DeleteUnusedUpgradeItems() {  // 0x8058AAC0, name descriptive
                 PlayerEquipInfo& equipment = Inventory::instance_->GetEquipInfo(j);
                 if (db::IsArmorItemId(item->mId)) {
                     const EquipParam* armor = db::GetArmorByItemId(item->mId);
-                    if (armor != 0 && (equipment.mArmor[0].mNumber == armor->mNumber ||
-                                       equipment.mArmor[1].mNumber == armor->mNumber)) {
+                    if (armor != 0 && (equipment.mArmor[EquipParam::CATEGORY_UPPER].mNumber == armor->mNumber ||
+                                       equipment.mArmor[EquipParam::CATEGORY_LOWER].mNumber == armor->mNumber)) {
                         found = 1;
                         break;
                     }
@@ -106,24 +106,24 @@ ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
     : ShopBase(parent, SHOP_TYPE_SERVICE, shopNo, town), mKind(kind), mIsLoaded(0), mMenuCursor(0), mMenuLine(0),
       mUnk2607C(0),
-      mUpgradeEffectIndex(-1), mSortType(0), mTab(0), mNewItemId(-1), mNewPlayerType(-1), mOldItemId(-1) {
-    if (mKind == 1 && !GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_B)) {
-        mKind = 0;
+      mUpgradeEffectIndex(-1), mSortType(SORT_VALUE), mTab(0), mNewItemId(-1), mNewPlayerType(-1), mOldItemId(-1) {
+    if (mKind == KIND_ROTTA && !GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_B)) {
+        mKind = KIND_NORMAL;
     }
     memset(mListCursors, 0, sizeof(mListCursors));
     memset(mListTops, 0, sizeof(mListTops));
 
     switch (mKind) {
-    case 0:
+    case KIND_NORMAL:
         mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_upgrade_top_base.d2a", 0);
         mTopBase->SetTaskPause(1);
         break;
-    case 1:
+    case KIND_ROTTA:
         mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_rotta_top_base.d2a", 0);
         mTopBase->SetTaskPause(1);
         break;
-    case 2:
-    case 3:
+    case KIND_WOMEN_DRESS:
+    case KIND_MEN_DRESS:
         mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_upgrade_extra_top_base.d2a", 0);
         mTopBase->SetTaskPause(1);
         break;
@@ -607,8 +607,8 @@ void ShopUpGrade::UpdateItemList() {
         PlaySystemSe(2);
         ChangeState(STATE_TOP_MENU);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
-        if (mSortType == 1) {
-            mSortType = 0;
+        if (mSortType == SORT_NAME) {
+            mSortType = SORT_VALUE;
             Entry entry = mEntries[mListCursors[mTab]];
             MakeList();
             SetCursorToEntry(entry, mCursor, mTop);
@@ -617,8 +617,8 @@ void ShopUpGrade::UpdateItemList() {
         }
         PlaySystemSe(18);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
-        if (mSortType == 0) {
-            mSortType = 1;
+        if (mSortType == SORT_VALUE) {
+            mSortType = SORT_NAME;
             Entry entry = mEntries[mListCursors[mTab]];
             MakeList();
             SetCursorToEntry(entry, mCursor, mTop);
@@ -706,10 +706,10 @@ void ShopUpGrade::DrawItemPage() {
         mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
         mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
     }
-    if (mSortType == 0) {
+    if (mSortType == SORT_VALUE) {
         mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
         mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
-    } else if (mSortType == 1) {
+    } else if (mSortType == SORT_NAME) {
         mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
         mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
     }
@@ -995,18 +995,18 @@ static bool IsShopArmor(int kind, const EquipParam* armor) {
     bool result = false;
     if (armor != 0) {
         switch (kind) {
-        case 0:
-        case 1:
+        case ShopUpGrade::KIND_NORMAL:
+        case ShopUpGrade::KIND_ROTTA:
             if (!(armor->mType >= EquipParam::TYPE_DRESS_MEN && armor->mType <= EquipParam::TYPE_DRESS_WOMEN_2)) {
                 result = true;
             }
             break;
-        case 2:
+        case ShopUpGrade::KIND_WOMEN_DRESS:
             if (armor->mType == EquipParam::TYPE_DRESS_WOMEN || armor->mType == EquipParam::TYPE_DRESS_WOMEN_2) {
                 result = true;
             }
             break;
-        case 3:
+        case ShopUpGrade::KIND_MEN_DRESS:
             if (armor->mType == EquipParam::TYPE_DRESS_MEN) {
                 result = true;
             }
@@ -1086,13 +1086,13 @@ void ShopUpGrade::MakeList() {
     }
 
     if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CURSED_WEAPON) {
-        if (mSortType == 0) {
+        if (mSortType == SORT_VALUE) {
             std::sort(mEntries.begin(), mEntries.end(), WeaponValueLess());
         } else {
             std::sort(mEntries.begin(), mEntries.end(), WeaponNameLess());
         }
     } else if (mTab == CATEGORY_ARMOR) {
-        if (mSortType == 0) {
+        if (mSortType == SORT_VALUE) {
             std::sort(mEntries.begin(), mEntries.end(), ArmorValueLess());
         } else {
             std::sort(mEntries.begin(), mEntries.end(), ArmorNameLess());
@@ -1560,4 +1560,4 @@ void ShopUpGrade::RefreshList() {
     }
 }
 
-int ShopUpGrade::GetShopType() { return 2; }
+int ShopUpGrade::GetShopType() { return SHOP_ICON_UPGRADE; }

@@ -76,7 +76,7 @@ Coffin::Coffin(atn::Task* parent, const gs::GimmickPoint* point)
       mEfpTimer(0),
       mOpenSide(0),
       mOpenTimer(0),
-      mCharaKind(0),
+      mCharaKind(CHARA_KIND_NONE),
       mChara(0) {
     mState = STATE_INIT;
 }
@@ -198,7 +198,7 @@ void Coffin::Execute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mCharaKind == 0 && mEfpTimer > 0) {
+        if (mCharaKind == CHARA_KIND_NONE && mEfpTimer > 0) {
             if (--mEfpTimer == 0) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
@@ -206,7 +206,7 @@ void Coffin::Execute() {
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             bool done = false;
-            if (mCharaKind == 0) {
+            if (mCharaKind == CHARA_KIND_NONE) {
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_COFFIN_EXPLOSION);
                 if (skill != 0) {
                     atn::SE::Play("SE_MB003_003", mPosition, 1.0f, 0, -1);
@@ -291,7 +291,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             angle += (float)(M_PI / 2.0);
         }
         offset.Transform(atn::RotMatrixY(angle));
-        player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mCharaKind == 1);
+        player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mCharaKind == CHARA_KIND_ENEMY);
 
         if (mOpenSide == 0) {
             mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
@@ -302,10 +302,10 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->PlayEfp(mOpenEfp[mOpenSide], &mModel, 1.0f);
 
         switch (mCharaKind) {
-        case 1:
+        case CHARA_KIND_ENEMY:
             WakeUpChara();
             break;
-        case 2:
+        case CHARA_KIND_PLAYER:
             WakeUpChara();
             break;
         }
@@ -375,15 +375,15 @@ void Coffin::FindChara() {
     if (playerType < 0) {
         mChara = EnemyManager::instance_->FindByScriptId(charaId);
         if (mChara == 0) {
-            mCharaKind = 0;
+            mCharaKind = CHARA_KIND_NONE;
         } else {
-            mCharaKind = 1;
+            mCharaKind = CHARA_KIND_ENEMY;
             GameTask::instance_->SetLocalFlag(111, 1);
         }
     } else {
         mChara = PlayerManager::instance_->FindByCharaId(charaId);
         if (mChara != 0) {
-            mCharaKind = 2;
+            mCharaKind = CHARA_KIND_PLAYER;
             switch (playerType) {
             case db::PLAYER_TYPE_QUARK:
                 GameTask::instance_->SetLocalFlag(30, 0);
@@ -399,7 +399,7 @@ void Coffin::FindChara() {
                 break;
             }
         } else {
-            mCharaKind = 0;
+            mCharaKind = CHARA_KIND_NONE;
         }
     }
 }

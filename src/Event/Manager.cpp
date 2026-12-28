@@ -353,7 +353,8 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
 Manager::Manager(atn::Task* parent)
     : atn::Task(parent), mSequence(0), mFrameStep(1.0f), mSkip(0), mActiveCamera(0), mPreCamIndex(0), mDebugCamera(0),
       mDebugInfoDisplay(0), mLastDebugInfoDisplay(0), mUnk1A4C(1), mUnk1A50(62), mUnk1A54(0), mFastForwardSpeed(8.0f),
-      mScene(0), mFlashEndFrame(0.0f), mFlashEndState(0), mBlackMaskDelay(5), mBlackMaskEnds(0), mOverrideCamera(0),
+      mScene(0), mFlashEndFrame(0.0f), mFlashEndState(FLASH_END_NONE), mBlackMaskDelay(5), mBlackMaskEnds(0),
+      mOverrideCamera(0),
       mOverrideCameraIndex(0), mFadeCapture(0), mDebugInfoPage(0), mHasMultiAudio(0), mEventTime(0.0f),
       mMultiAudioTime(0.0f), mDrawViewEventSphere(0), mShowSeek(0), mIsTargetSeen(0), mSeekFrames(0), mSeekEndFrames(0),
       mFps(30.0f), mPausedSounds(0), mMultiAudioPrepared(0), mMultiAudioFrame(0), mMultiAudioResumeDelayed(0),
@@ -405,7 +406,7 @@ Manager::Manager(atn::Task* parent)
     folder->AddFloat("FastForwardSpeed", &mFastForwardSpeed, 1.0f, 100.0f, 0.1f, 0, 0);
 
     mCloudMap.LoadTexture("/data/texture/gm044_000a.texture");
-    mCloudMap.mBlendMode = 0;
+    mCloudMap.mBlendMode = atn::CoverageMap::BLEND_MUL;
     mCloudMap.mCenter = atn::Vector2(0.0f, 0.0f);
     mCloudMap.mSize = atn::Vector2(0.0f, 0.0f);
     mCloudMapFadeIn = 1;
@@ -763,7 +764,7 @@ void Manager::UpdateFadeCapture() {
         fade->mStart = 0;
         fade->mColorStart = 0xFFFFFFFF;
         fade->mColorEnd = 0x00FFFFFF;
-        fade->mLayer = 18;
+        fade->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
         fade->mDuration = mFadeCaptureFrames;
         fade->mStep = 1;
         fade->CaptureScreen();
@@ -1228,7 +1229,7 @@ void Manager::StartFlash() {
 void Manager::EndFlash() {
     if (!mStartFlash->IsFreezeTask()) {
         mStartFlash->FreezeTask();
-        mFlashEndState = 1;
+        mFlashEndState = FLASH_END_WAIT;
     }
 }
 
@@ -1240,13 +1241,13 @@ void Manager::ShowSeek(int value) {
 }
 
 void Manager::StartFlashEnd() {
-    if (mFlashEndState == 1) {
+    if (mFlashEndState == FLASH_END_WAIT) {
         atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetDamage();
         if (param.mEnabled == 0) {
-            mFlashEndState = 0;
+            mFlashEndState = FLASH_END_NONE;
             return;
         }
-        mFlashEndState = 2;
+        mFlashEndState = FLASH_END_RUN;
         mFlashEndFrame = mSequence->mFrame;
         if (mPlayAcceptAnime != 0) {
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -1268,16 +1269,16 @@ void Manager::StartFlashEnd() {
 
 
 void Manager::UpdateFlashEnd() {
-    if (mFlashEndState == 2) {
+    if (mFlashEndState == FLASH_END_RUN) {
         float time = mSequence->mFrame - mFlashEndFrame;
         atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetDamage();
         if (param.mEnabled == 0) {
-            mFlashEndState = 0;
+            mFlashEndState = FLASH_END_NONE;
             return;
         }
         param.mZoom = atn::Lerp(0.05f, -0.6f, MIN(MAX(time / 20.0f, 0.0f), 1.0f));
         if (time >= 20.0f) {
-            mFlashEndState = 0;
+            mFlashEndState = FLASH_END_NONE;
             param.mEnabled = 0;
         }
         atn::RenderConfig::instance_->SetDamage(param);
@@ -1681,7 +1682,7 @@ bool Manager::Query() {
     if (GameTask::instance_ == 0 && mFadeCapture == 0) {
         mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 0);
         mFadeCapture->SetTaskPause(1);
-        mFadeCapture->mLayer = 0x12;
+        mFadeCapture->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
     }
     if (!mBlackMask->IsQueriedTask()) {
         return false;
@@ -2090,11 +2091,11 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
         mMultiAudio.Stop(frame);
         mMultiAudio.mHandle.Release();
     }
-    CanPlaySound(name, 4, 0);
-    atn::SoundManager::instance_->mNextCategory = 4;
+    CanPlaySound(name, atn::SoundManager::CATEGORY_EVENT_MULTI, 0);
+    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_EVENT_MULTI;
     mMultiAudio.mPlayer = 1;
     mMultiAudio.Load(name, startTime + mMultiAudioStartOffset);
-    atn::SoundManager::instance_->mNextCategory = 0;
+    atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
     mMultiAudioPrepared = 1;
     mMultiAudioName = name;
 }
@@ -2248,7 +2249,8 @@ void Manager::PreloadNextVoice(Action* action, int now) {
     if (next != 0) {
         int id = next->GetParamInt(0);
         const StringData* name = next->GetSequence()->mStrings.Find(id);
-        if (name != 0 && CanPlaySound(name->GetName().c_str(), 8, 0) != 0 && GameVoice::instance_ != 0 &&
+        if (name != 0 && CanPlaySound(name->GetName().c_str(), atn::SoundManager::CATEGORY_VOICE, 0) != 0 &&
+            GameVoice::instance_ != 0 &&
             GameVoice::instance_->HasPreparedVoice() == 0 &&
             GameVoice::instance_->PrepareVoice(name->GetName().c_str(), 0) != 0) {
             mVoiceIndex++;
@@ -2696,7 +2698,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
     Cut::LightCommandInfo info = cut->GetLightCommandInfo();
     if (info.mSun == 0 && info.mPoint == 0 && info.mSpot == 0) {
         switch (mAutoLightFix.mType) {
-        case 1: {
+        case AutoLightFix::TYPE_CAMERA: {
             Camera* camera = Manager::GetInstance()->GetActiveCamera();
             atn::Vector3 direction = TurnDirection(camera->GetDirection(), mBackup.mMainScene.mLight.GetDirection(),
                                                    mAutoLightFix.mRatio);
@@ -2705,7 +2707,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
             MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
             break;
         }
-        case 2: {
+        case AutoLightFix::TYPE_ADD: {
             Camera* camera = Manager::GetInstance()->GetActiveCamera();
             AddDirectionalLight(camera->GetDirection(), (GetCurrentLight().GetColor() * mAutoLightFix.mRatio).ToArgb());
             break;
@@ -2728,14 +2730,14 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
 
 void Manager::ResetAutoLightFix() {
     switch (mAutoLightFix.mType) {
-    case 1: {
+    case AutoLightFix::TYPE_CAMERA: {
         Camera* camera = Manager::GetInstance()->GetActiveCamera();
         atn::RenderManager::Order()->GetKeyLight()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
         AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, 0.0f);
         MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
         break;
     }
-    case 2:
+    case AutoLightFix::TYPE_ADD:
         RemoveDirectionalLight();
         break;
     }

@@ -22,6 +22,16 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em301LShade : public SpecialEnemyBase {
 public:
+    // Values of mMagicType. Names from db::SkillBase::ELEMENT_FIRE and ELEMENT_FOREST, which select them.
+    enum { MAGIC_TYPE_FIRE = 0, MAGIC_TYPE_FOREST = 1 };
+    // Values of mCallKind. Names descriptive, from ChangeFriendsToShades and ControlCallEnemies.
+    enum {
+        CALL_KIND_QUARK = 0,     // makes Quark a shade
+        CALL_KIND_PLAYERS = 1,   // makes some players shades
+        CALL_KIND_REINFORCE = 3  // only the reinforcements
+    };
+    // Values of mBattleState. Names descriptive.
+    enum { BATTLE_STATE_APPEAR = 0, BATTLE_STATE_FIGHT = 1, BATTLE_STATE_CALL_ENEMIES = 2, BATTLE_STATE_HIDDEN = 3 };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_ABSORB = 9,
@@ -86,7 +96,7 @@ public:
     int mBigShade;                           // +0x14D4
     int mAppearPointIndex;                   // +0x14D8, index in mAppearPoint, -1 while it is hidden
     int mPhase;                              // +0x14DC, 0 to 3, order of the states
-    int mBattleState;                        // +0x14E0, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden
+    int mBattleState;                        // +0x14E0, BATTLE_STATE_
     int mBattleStateTimer;                   // +0x14E4, frames in this state
     int mActionTimer;                        // +0x14E8, frames in this action
     int mDamagedCount;                       // +0x14EC, number of hits, compared with mDamagedCountMax
@@ -98,7 +108,7 @@ public:
     int mUnk1504;                            // +0x1504, only cleared
     int mEndBattleState;                     // +0x1508, 1 = the state ends
     int mUnk150C;                            // +0x150C, counted down, never read
-    int mCallKind;                           // +0x1510, what action 12 does, 0, 1 or 3
+    int mCallKind;                           // +0x1510, CALL_KIND_, what ACTION_MODE_CALL_ENEMIES does
     atn::EfpFile mSk006aEfp;                 // +0x1514, ef_sk006a
     atn::EfpFile mSk006cEfp;                 // +0x1520, ef_sk006c
     int mIsFirstCall;                        // +0x152C, 1 until action 12 ends for the first time
@@ -123,7 +133,7 @@ public:
     int mHidden;                             // +0x15C8, 1 = not drawn
     atn::EfpFile mUc020dEfp;                 // +0x15CC, ef_uc020d
     atn::EfpFile mUc020aEfp;                 // +0x15D8, ef_uc020a
-    int mMagicType;                          // +0x15E4, kind of the magic that hit it: 0 red, 1 green;
+    int mMagicType;                          // +0x15E4, MAGIC_TYPE_, kind of the magic that hit it;
                                              // index in mMagicEfps
     int mVulnerableTimer;                    // +0x15E8, frames in which it can be hurt after a hit of magic
     int mWeakStateTimer;                     // +0x15EC, never above mVulnerableTimer

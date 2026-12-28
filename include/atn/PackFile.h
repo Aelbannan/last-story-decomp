@@ -44,7 +44,7 @@ public:
     int UpdateHeader();
 
     // Inlined in 0x8046C3FC, 0x8046DD60 and 0x8046E058.
-    bool IsLoaded() { return mData.GetState() == 3 && mData.GetBuffer() != 0; }
+    bool IsLoaded() { return mData.GetState() == LoadHandle::STATE_READY && mData.GetBuffer() != 0; }
 
     int mEntryCount;                 // +0x00
     const Entry* mEntries;           // +0x04

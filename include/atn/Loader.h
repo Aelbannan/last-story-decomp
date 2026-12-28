@@ -185,7 +185,7 @@ T* Loader::Request(const char* name, int share) {
         if (LoadFromDVD(core)) {
             mRequests.push_back(core);
         } else {
-            core->SetState(4);
+            core->SetState(LoadHandle::STATE_ERROR);
             AddCore(core);
         }
     } else {

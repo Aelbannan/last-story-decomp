@@ -77,13 +77,13 @@ public:
     // Inlined wherever an action ends; the name is descriptive.
     void ClearEffect(int actionMode) {
         switch (actionMode) {
-        case 11:
+        case ACTION_MODE_JUMP_ATTACK:
             atn::EffectManager::instance_->GroupClear(this, 1000, 1);
             break;
-        case 14:
+        case ACTION_MODE_CHANGE_STANCE:
             atn::EffectManager::instance_->GroupClear(this, 5, 1);
             break;
-        case 17:
+        case ACTION_MODE_WARP:
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             break;
         }

@@ -52,7 +52,7 @@ public:
 
     // Character that stays where it is while an event is running, sizeof 8. The names of the members are descriptive.
     struct ComEvFreezeParam {
-        int mType;  // +0x00, 0 and 3 player, 1 npc, 2 enemy (0x803CCCC0)
+        int mType;  // +0x00, CharaTask::TYPE_ (0x803CCCC0)
         int mId;    // +0x04, compared with CharaTask::mScriptID
     };
 

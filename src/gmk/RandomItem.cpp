@@ -44,7 +44,7 @@ RandomItem* RandomItem::SetTask(atn::Task* parent, int id, int no) {
 RandomItem::RandomItem(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mPrevCameraMode(0),
-      mItemState(0),
+      mItemState(ITEM_STATE_NONE),
       mItemRadius(10.0f),
       mMessageNo(0),
       mDrawDebug(0),
@@ -100,8 +100,8 @@ void RandomItem::Start() {
 void RandomItem::Execute() {
     if (mState == 0) {
         mPrevCameraMode = 0;
-        if (mItemState != 0) {
-            SetState(0);
+        if (mItemState != ITEM_STATE_NONE) {
+            SetState(ITEM_STATE_NONE);
         }
         return;
     }
@@ -113,7 +113,7 @@ void RandomItem::Draw() {
     if (mDrawDebug == 0) {
         return;
     }
-    if (mItemState == 2 || mItemState == 3) {
+    if (mItemState == ITEM_STATE_UNSEEN || mItemState == ITEM_STATE_FOUND) {
         atn::DrawHelper::instance_->DrawLineSphere(mItemPosition, 3.0f, 0.0f, 0xFFFFFF00);
     }
     for (unsigned int i = 0; i < mAreas.size(); i++) {
@@ -205,7 +205,7 @@ void RandomItem::FindPlayerArea() {
     if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
-    if (mState == 0 || (mItemState == 2 && mHasItem != 0) || mItemState == 3) {
+    if (mState == 0 || (mItemState == ITEM_STATE_UNSEEN && mHasItem != 0) || mItemState == ITEM_STATE_FOUND) {
         return;
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -235,18 +235,18 @@ void RandomItem::FindPlayerArea() {
         return;
     }
     if (mArea != 0) {
-        if (mItemState != 4) {
-            SetState(1);
+        if (mItemState != ITEM_STATE_OVER) {
+            SetState(ITEM_STATE_WAIT);
         }
-    } else if (mItemState != 0) {
-        SetState(0);
+    } else if (mItemState != ITEM_STATE_NONE) {
+        SetState(ITEM_STATE_NONE);
     }
 }
 
 void RandomItem::UpdateItem() {
     if (mArea == 0 || mState == 0) {
-        if (mItemState != 0) {
-            SetState(0);
+        if (mItemState != ITEM_STATE_NONE) {
+            SetState(ITEM_STATE_NONE);
         }
         return;
     }
@@ -256,15 +256,15 @@ void RandomItem::UpdateItem() {
         camera.mIsTurning = 0;
     }
     switch (mItemState) {
-    case 1:
+    case ITEM_STATE_WAIT:
         mAppearTimer--;
         if (mAppearTimer <= 0) {
-            SetState(2);
+            SetState(ITEM_STATE_UNSEEN);
         }
         break;
-    case 2:
+    case ITEM_STATE_UNSEEN:
         if (mHasItem == 0) {
-            SetState(2);
+            SetState(ITEM_STATE_UNSEEN);
             break;
         }
         if (camera.IsLookMode()) {
@@ -301,7 +301,7 @@ void RandomItem::UpdateItem() {
                     GameTask::instance_->GetCurrentScene()->GetMessage(mMessageNo + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.TurnOnlyTo(mItemPosition);
-                SetState(3);
+                SetState(ITEM_STATE_FOUND);
             }
             if (!isFound && distance < 800.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
@@ -310,10 +310,10 @@ void RandomItem::UpdateItem() {
         }
         mVisibleTimer--;
         if (mVisibleTimer <= 0) {
-            SetState(4);
+            SetState(ITEM_STATE_OVER);
         }
         break;
-    case 3:
+    case ITEM_STATE_FOUND:
         if (PlayerManager::instance_ != 0 && GameTask::instance_ != 0 && Inventory::instance_ != 0 &&
             BattleTask::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -325,7 +325,7 @@ void RandomItem::UpdateItem() {
                 atn::EffectManager::instance_->PlayEfp(mEfpGet, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
                 if (gPopupTask != 0) {
                     PopupTask::PopupText param;
-                    param.mType = 9;
+                    param.mType = PopupTask::TYPE_COUNT;
                     param.mCombo = gPopupTask->TakeComboLayout(player, mTakenNum);
                     if (mTakenNum >= mTakenNumMax) {
                         param.mComboNum = 100;
@@ -370,15 +370,15 @@ void RandomItem::UpdateItem() {
                     }
                 }
                 if (mTakenNum < mTakenNumMax) {
-                    SetState(2);
+                    SetState(ITEM_STATE_UNSEEN);
                 } else {
-                    SetState(4);
+                    SetState(ITEM_STATE_OVER);
                 }
             }
         }
         mTakeTimer--;
         if (mTakeTimer <= 0) {
-            SetState(4);
+            SetState(ITEM_STATE_OVER);
         }
         break;
     }
@@ -403,14 +403,14 @@ void RandomItem::UpdateItem() {
 
 void RandomItem::SetState(int state) {
     switch (state) {
-    case 0:
+    case ITEM_STATE_NONE:
         mItemState = state;
         mHasItem = 0;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
         break;
-    case 1:
+    case ITEM_STATE_WAIT:
         mItemState = state;
         mAppearTimer = mArea->mAppearTime;
         if (mArea->mAppearTimeRand > 0) {
@@ -422,7 +422,7 @@ void RandomItem::SetState(int state) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
         break;
-    case 2:
+    case ITEM_STATE_UNSEEN:
         mItemState = state;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
@@ -431,26 +431,26 @@ void RandomItem::SetState(int state) {
             mHasItem = 1;
             mVisibleTimer = mArea->mVisibleTime;
             if (atn::EffectManager::instance_ != 0) {
-                atn::EffectManager::instance_->SetKind(1);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-                atn::EffectManager::instance_->SetKind(0);
+                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
             }
         }
         break;
-    case 3:
+    case ITEM_STATE_FOUND:
         mItemState = state;
         mTakeTimer = mArea->mTakeTime - mArea->mTakeTimeSub * mTakenNum;
         mHasItem = 1;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            atn::EffectManager::instance_->SetKind(1);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpItem, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-            atn::EffectManager::instance_->SetKind(0);
+            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         }
         break;
-    case 4:
+    case ITEM_STATE_OVER:
         mItemState = state;
         mHasItem = 0;
         if (atn::EffectManager::instance_ != 0) {
@@ -497,7 +497,7 @@ int RandomItem::ChoosePoint() {
 }
 
 int RandomItem::HasUnseenItem() const {
-    if (mItemState == 2 && mHasItem != 0) {
+    if (mItemState == ITEM_STATE_UNSEEN && mHasItem != 0) {
         return 1;
     }
     return 0;

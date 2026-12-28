@@ -10,6 +10,7 @@
 #include "EnemyManager.h"
 #include "EnemyTask.h"
 #include "GameTask.h"
+#include "GameUI.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
 #include "NpcManager.h"
@@ -56,8 +57,8 @@ WaitObject::WaitObject(atn::Task* parent, int id, int no)
       mStartRotation(0.0f, 0.0f, 0.0f),
       mPoint(0) {
     mState = 0;
-    mHelpAction = 6;
-    mHelpGimmickAction = 0;
+    mHelpAction = GameUI::IconInfo::ICON_TALK;
+    mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_NONE;
 }
 
 WaitObject::~WaitObject() {
@@ -291,9 +292,9 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             mState = 0;
         }
         atn::eff::nbEffGroup(this, mState);
-        atn::EffectManager::instance_->SetKind(1);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
         atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
         mStateFrame = 0;
         if (mColli) {
             mColli->SetFlags(1);

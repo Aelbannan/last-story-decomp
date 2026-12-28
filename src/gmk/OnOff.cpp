@@ -408,7 +408,7 @@ void OnOff::SetOn(int on) {
     atn::EffectManager::instance_->GroupClear(this, 0, (mOnOffFlags & FLAG_EFF_CLEAR_IMMEDIATE) == 0);
     if (mIsOn != 0 || (mOnOffFlags & FLAG_FORCE_EFF_ENABLE) == FLAG_FORCE_EFF_ENABLE) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->SetKind(1);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
         if (mId == 5049) {
             atn::EffectManager::instance_->SetKind(7);
         }
@@ -431,7 +431,7 @@ void OnOff::SetOn(int on) {
         if ((mOnOffFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
             atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
         }
-        atn::EffectManager::instance_->SetKind(0);
+        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
     }
 }
 

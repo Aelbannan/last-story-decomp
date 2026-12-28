@@ -15,6 +15,14 @@ class D2A_Task : public Task {
     friend class D3Anime;  // Start clears mVisible, CheckState reads mFlags (0x802020B4, 0x80202138)
 
 public:
+    // Values of mState. Names descriptive.
+    enum {
+        STATE_START = 0,
+        STATE_FILE = 1,   // the file is loading
+        STATE_PARTS = 2,  // the pictures are loading
+        STATE_READY = 3,
+        STATE_ERROR = 4
+    };
     // Creates a layout task; the name is that of the layout file.
     static D2A_Task* SetTask(Task* parent, const char* name, int noWait);  // 0x801F3FF8
 

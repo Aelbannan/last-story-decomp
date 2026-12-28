@@ -11,6 +11,7 @@
 #include "atn/NandManager.h"
 #include "atn/PackFile.h"
 #include "atn/Pad.h"
+#include "atn/RenderManager.h"
 
 #include <algorithm>
 #include <revolution/DVD.h>
@@ -237,18 +238,19 @@ void Loader::Execute() {
     if (it != mRequests.end()) {
         while (it != mRequests.end()) {
             LoadCore* core = *it;
-            if (core->GetState() == 2) {
+            if (core->GetState() == LoadHandle::STATE_READ) {
                 core->Setup();
             }
             bool waiting = IsWaiting(core);
-            if (!waiting && (core->GetState() == 3 || core->GetState() == 4)) {
+            if (!waiting &&
+                (core->GetState() == LoadHandle::STATE_READY || core->GetState() == LoadHandle::STATE_ERROR)) {
                 if (core->mRefCount == 0) {
                     delete core;
                 } else {
                     AddCore(core);
                 }
                 it = mRequests.erase(it);
-            } else if (!waiting && core->GetState() == 5) {
+            } else if (!waiting && core->GetState() == LoadHandle::STATE_DELETED) {
                 delete core;
                 it = mRequests.erase(it);
             } else {
@@ -290,7 +292,7 @@ void Loader::Draw() {
             if (mLoadingTask->IsFreezeTask() &&
                 (NandManager::instance_ == 0 || !NandManager::instance_->IsActive())) {
                 mLoadingTask->MeltTask();
-                mLoadingTask->SetLayer(0x13);
+                mLoadingTask->SetLayer(RenderManager::LAYER_DEBUG);
                 if (GraphicsDevice::instance_ != 0) {
                     if (GraphicsDevice::instance_->mIsWide) {
                         mLoadingTask->GetVars().SetVariableFloat("ofsX", 0.0f);

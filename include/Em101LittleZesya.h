@@ -21,6 +21,8 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em101LittleZesya : public EnemyTask {
 public:
+    // Values of mAfterWarpAction. Names descriptive.
+    enum { AFTER_WARP_SLASH = 1, AFTER_WARP_APPEAR = 2, AFTER_WARP_SHOT = 3 };
     // Values of mActionMode from 8 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_WARP_TO_GOAL = 8, ACTION_MODE_WARP_SLASH = 9, ACTION_MODE_HIGH_JUMP_ATTACK = 10,
@@ -29,7 +31,9 @@ public:
 
     // Action that starts after a number of frames, sizeof 0x14 (copied as a whole at 0x8025FD54).
     struct Reservation {
-        int mAction;             // +0x00, 0: StartWarpToGoal, 1: StartHighJump, 2: StartWarpToPoint
+        // Values of mAction. Names from the functions StartWarpToGoal, StartHighJump and StartWarpToPoint.
+        enum { ACTION_WARP_TO_GOAL = 0, ACTION_HIGH_JUMP = 1, ACTION_WARP_TO_POINT = 2 };
+        int mAction;             // +0x00, ACTION_
         int mFrame;              // +0x04, frames left
         atn::Vector3 mPosition;  // +0x08
     };
@@ -93,7 +97,7 @@ public:
     int mLightSwordWaitTime;                               // +0x153C, frames to wait before the light swords
     float mActionMotionFrame;                              // +0x1540, motion frame of action mode 9
     unsigned char mUnk1544[0x4];                           // +0x1544, never used
-    int mAfterWarpAction;                                  // +0x1548, after the warp: 1 slash, 2 recover, 3 shot
+    int mAfterWarpAction;                                  // +0x1548, AFTER_WARP_, 0 for none
     atn::Vector3 mWarpPosition;                            // +0x154C, position after the warp
     float mWarpRotationY;                                  // +0x1558, rotation after the warp
     float mUnk155C;                                        // +0x155C, 0x8025CA58, only set by the constructor

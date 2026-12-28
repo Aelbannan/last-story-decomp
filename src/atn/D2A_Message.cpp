@@ -57,7 +57,7 @@ void D2A_Message::Draw() {
 
     Color shadowColor = transform.mColor;
     if (mData->mTextCallback != 0) {
-        if (mShadowKind == 0) {
+        if (mShadowKind == DrawHelper::SHADOW_NONE) {
             mData->mTextCallback(this, &color, 0);
         } else {
             mData->mTextCallback(this, &color, &shadowColor);
@@ -89,10 +89,10 @@ void D2A_Message::Draw() {
     for (unsigned int i = 0; i < sLines.size(); i++) {
         float x = 0.0f;
         float width = D2A_Manager::GetTextWidth(sLines[i].c_str(), rect.mWidth, true, mLang, 0.0f);
-        if (mAlign == 1) {
+        if (mAlign == ALIGN_CENTER) {
             x = 0.5f * -width;
         }
-        if (mAlign == 2) {
+        if (mAlign == ALIGN_RIGHT) {
             x = -width;
         }
         x = rect.mX + x;

@@ -91,7 +91,7 @@ inline void Em101LittleZesya::StartWarp() {
 
 inline void Em101LittleZesya::StartWarpSlash() {
     StartWarp();
-    mAfterWarpAction = 1;
+    mAfterWarpAction = AFTER_WARP_SLASH;
 }
 
 inline void Em101LittleZesya::StartAppear() {
@@ -294,13 +294,13 @@ void Em101LittleZesya::UpdateAction() {
     }
     if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == CONTROL_MODE_ACTION) {
         switch (mReservation.mAction) {
-            case 0:
+            case Reservation::ACTION_WARP_TO_GOAL:
                 StartWarpToGoal();
                 break;
-            case 1:
+            case Reservation::ACTION_HIGH_JUMP:
                 StartHighJump();
                 break;
-            case 2:
+            case Reservation::ACTION_WARP_TO_POINT:
                 StartWarpToPoint();
                 break;
         }
@@ -395,14 +395,14 @@ void Em101LittleZesya::UpdateAttack() {
 
 void Em101LittleZesya::StartWarpToPoint() {
     StartWarp();
-    mAfterWarpAction = 2;
+    mAfterWarpAction = AFTER_WARP_APPEAR;
 }
 
 void Em101LittleZesya::UpdateWarp() {
     if (mActionTimer > 10) {
-        if (mAfterWarpAction == 1) {
+        if (mAfterWarpAction == AFTER_WARP_SLASH) {
             StartSlash();
-        } else if (mAfterWarpAction == 3) {
+        } else if (mAfterWarpAction == AFTER_WARP_SHOT) {
             StartShot();
         } else {
             StartAppear();
@@ -573,7 +573,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
         }
         if (mIsReserved == 0) {
             Reservation reservation;
-            reservation.mAction = 2;
+            reservation.mAction = Reservation::ACTION_WARP_TO_POINT;
             float angle;
             GetWarpPosition(mElder, reservation.mPosition, angle);
             reservation.mFrame = 20;

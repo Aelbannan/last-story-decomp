@@ -104,7 +104,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     mRotation = mOwner->GetRotation();
     mStartPosition = mOwner->GetPosition();
     mStartRotation = mOwner->GetRotation();
-    mStep = 0;
+    mStep = STEP_FALLS;
     atn::SoundHandle handle = PlayPushedSe(0, mOwner->GetPosition(), 0.5f);
     handle.SetPitch(0.2f * RANDOM_RATE() + 1.0f - 0.1f, 0);
     if (mPlayVoice != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
@@ -138,7 +138,7 @@ int ControlPushedDown::Execute() {
     int result = 0;
     atn::Vector3 rotation(mRotation);
     switch (mStep) {
-    case 0:
+    case STEP_FALLS:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) ||
             (mEndFallEarly != 0 && model.GetMotionFrame(0) >= 30.0f)) {
             int level = GameTask::instance_ != 0 ? GameTask::instance_->GetFavorabilityLevel() : 0;
@@ -165,18 +165,18 @@ int ControlPushedDown::Execute() {
                 }
             }
             if (level > 1) {
-                mStep = 1;
+                mStep = STEP_TURNS;
             } else if (mReturnToStart == 0) {
                 result = 1;
             } else {
-                mStep = 3;
+                mStep = STEP_GOES_BACK;
             }
         } else {
             mOwner->ControlActionSub(move, rotation, speed, 0);
             mOwner->ClearTwist();
         }
         break;
-    case 1: {
+    case STEP_TURNS: {
         model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.5f);
@@ -199,29 +199,29 @@ int ControlPushedDown::Execute() {
             mOwner->SetRotation(newRotation);
             if (fabsf(angle) < limit) {
                 mRotation = mOwner->GetRotation();
-                mStep = 2;
+                mStep = STEP_ANGRY;
                 model.SetActiveSetNum(1);
                 model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
             }
         } else {
-            mStep = 3;
+            mStep = STEP_GOES_BACK;
         }
         break;
     }
-    case 2:
+    case STEP_ANGRY:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             if (mReturnToStart == 0) {
                 result = 1;
             } else {
-                mStep = 3;
+                mStep = STEP_GOES_BACK;
             }
         }
         mOwner->ControlActionSub(move, rotation, speed, 0);
         mOwner->ClearTwist();
         break;
-    case 3: {
+    case STEP_GOES_BACK: {
         model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.2f);
@@ -353,7 +353,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     mStartPosition = mOwner->GetPosition();
     mUnk20 = mOwner->GetRotation();
     mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-    mStep = 0;
+    mStep = STEP_STEPS_ASIDE;
 }
 
 int ControlPushedAvoid::Execute() {
@@ -362,12 +362,12 @@ int ControlPushedAvoid::Execute() {
     mTime = mTime + step;
     atn::Model* model = mOwner->GetModel();
     switch (mStep) {
-    case 0:
+    case STEP_STEPS_ASIDE:
         if (mTime >= 0.6f * (model->GetMotionEndFrame(0) / fabsf(model->GetMotionSpeed(0)))) {
             model->SetMotion(0, mOwner->GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
             model->SetActiveSetNum(1);
             model->SetMotionSpeed(0, 1.0f);
-            mStep = 1;
+            mStep = STEP_WAITS;
         } else {
             mOwner->ClearTwist();
             float rate = MIN(1.0f, mTime / 8.0f);
@@ -385,7 +385,7 @@ int ControlPushedAvoid::Execute() {
             mOwner->SetRotation(rotation);
             break;
         }
-    case 1: {
+    case STEP_WAITS: {
         atn::Vector3 direction = mStartPosition - mPassingChara->GetPosition();
         if (direction.GetLength() > 5.0f) {
             atn::Segment segment;
@@ -397,12 +397,12 @@ int ControlPushedAvoid::Execute() {
                 model->SetMotion(0, mOwner->GetBaseMotions(1), 0.0f, 1, 0, 0.1f, 1);
                 model->SetActiveSetNum(1);
                 model->SetMotionSpeed(0, 2.0f);
-                mStep = 2;
+                mStep = STEP_GOES_BACK;
             }
         }
         break;
     }
-    case 2: {
+    case STEP_GOES_BACK: {
         atn::Vector3 position(mOwner->GetPosition());
         atn::Vector3 direction = mStartPosition - position;
         float distance = direction.GetLength();

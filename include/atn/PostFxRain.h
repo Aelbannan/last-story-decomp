@@ -15,11 +15,13 @@ class PostFxRain : public IPostFx {
 public:
     // Drop on the lens, sizeof 0x1C. Its constructor is 0x800B0A44.
     struct Drop {
+        // Values of mState. Names descriptive.
+        enum { STATE_FREE = 0, STATE_STAY = 1, STATE_RUN = 2 };
         Vector2 mPosition;  // +0x00: in pixels
         Vector2 mSize;      // +0x08
         float mAlpha;       // +0x10
         float mTime;        // +0x14
-        int mState;         // +0x18: 0 is free, 1 stays where it is, 2 runs down
+        int mState;         // +0x18: STATE_
     };
 
     PostFxRain();                                // 0x800B089C

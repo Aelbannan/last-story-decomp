@@ -60,7 +60,7 @@ void LoadChapterTable() {
     db::ChapterTable& debug = sChapters[0];
     debug.mAct = 0;
     debug.mChapter = 0;
-    debug.mMapType = 0;
+    debug.mMapType = MapTask::MAP_TYPE_WORLD;
     debug.mMapNo = 0;
     debug.mSubNo = 0;
     sprintf(debug.mName, "debug");

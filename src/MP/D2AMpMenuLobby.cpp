@@ -275,7 +275,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", -120.0f, 4);
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", -120.0f, 4);
             if (player != 0) {
-                player->mLobbyState = 1;
+                player->mLobbyState = PlayerInfo::LOBBY_CHOOSES;
                 player->mReady = 0;
             }
             mLastTime = 0x7FFFFFFF;
@@ -736,7 +736,7 @@ static inline bool HasMemberLeft() {
     }
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         const PlayerInfo* player = GetMember(i);
-        if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_LEFT) {
             return true;
         }
     }
@@ -1519,7 +1519,7 @@ int D2AMpMenuLobby::HasPlayerLeft() {
     }
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
-        if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_LEFT) {
             return 1;
         }
     }

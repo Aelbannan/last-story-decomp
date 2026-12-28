@@ -11,6 +11,8 @@ namespace chr {
 // Vtable 0x807815A8.
 class ControlLadder : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_START = 0, STEP_CLIMBS = 1, STEP_END = 2 };
     ControlLadder(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B9A54
     virtual int Execute();  // slot 1, 0x801B9DE4
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801BAC74
@@ -20,7 +22,7 @@ private:
     atn::Vector3 mStartPosition;        // +0x08
     atn::Vector3 mGoalPosition;         // +0x14
     atn::Vector3 mDirection;            // +0x20, direction from the start to the end
-    int mStep;                          // +0x2C, state: 0 start, 1 climbs, 2 end
+    int mStep;                          // +0x2C, STEP_
     atn::Vector3 mMotionStartPosition;  // +0x30, start of the last motion
     atn::Vector3 mMotionGoalPosition;   // +0x3C, goal of the last motion
     int mUnk48;                         // +0x48, the owner climbs up, never read
@@ -55,6 +57,8 @@ private:
 // Vtable 0x80781440.
 class ControlCrawling : public ControlBase {
 public:
+    // Values of mStep. Names descriptive.
+    enum { STEP_START = 0, STEP_CRAWLS = 1, STEP_END = 2 };
     ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801BBC48
     virtual int Execute();  // slot 1, 0x801BBF84
 

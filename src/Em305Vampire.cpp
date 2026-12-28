@@ -67,9 +67,9 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mShineSkill(0),
       mRollingSkill(0),
       mWeakenTimer(0),
-      mWeakenType(0),
+      mWeakenType(WEAKEN_NONE),
       mXxxSpeed(0.0f),
-      mXxxState(0),
+      mXxxState(XXX_STATE_NONE),
       mXxxTime(0),
       mWeakenSpeedRate(1.0f),
       mSilverArrowHit(0),
@@ -205,19 +205,19 @@ void Em305Vampire::Execute() {
     if (mWeakenTimer > 0 && mActionMode != ACTION_MODE_STUN) {
         mWeakenTimer--;
     }
-    if (mWeakenType != 0) {
-        if (mXxxState == 1) {
+    if (mWeakenType != WEAKEN_NONE) {
+        if (mXxxState == XXX_STATE_WAIT) {
             mXxxSpeed = 0.0f;
             mXxxTime++;
             if (mXxxTime >= mSpdUpWait * 30) {
-                mXxxState = 2;
+                mXxxState = XXX_STATE_SPEED_UP;
                 mXxxTime = 0;
             }
-        } else if (mXxxState == 2) {
+        } else if (mXxxState == XXX_STATE_SPEED_UP) {
             mXxxSpeed = mSpdUpRate;
             mXxxTime++;
             if (mXxxTime >= mSpdUpTime * 30) {
-                mXxxState = 0;
+                mXxxState = XXX_STATE_NONE;
                 mXxxTime = 0;
             }
         } else {
@@ -280,7 +280,7 @@ void Em305Vampire::Execute() {
 }
 
 void Em305Vampire::Draw() {
-    if (mWeakenType != 0) {
+    if (mWeakenType != WEAKEN_NONE) {
         mModel.SetColor(mWeakenColor);
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
@@ -303,7 +303,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int unused) {
         if (mBlockedHitCount == 3) {
             GameTask::instance_->SetLocalFlag(4, 1);
         }
-        if (mWeakenType == 0 && mActionMode == ACTION_MODE_NORMAL) {
+        if (mWeakenType == WEAKEN_NONE && mActionMode == ACTION_MODE_NORMAL) {
             StartTackle();
         }
     } else {
@@ -338,8 +338,8 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
         }
     } else if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
-    } else if (mXxxState == 0) {
-        mXxxState = 1;
+    } else if (mXxxState == XXX_STATE_NONE) {
+        mXxxState = XXX_STATE_WAIT;
         mXxxTime = 0;
     }
     if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
@@ -398,16 +398,16 @@ void Em305Vampire::UpdateMove() {
         } else {
             rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         }
-        if (mWeakenType == 1) {
+        if (mWeakenType == WEAKEN_1ST) {
             speed *= mWeakenSpeedRate * (mSpeed1st + mXxxSpeed);
-        } else if (mWeakenType == 2) {
+        } else if (mWeakenType == WEAKEN_2ND) {
             speed *= mWeakenSpeedRate * (mSpeed2nd + mXxxSpeed);
-        } else if (mWeakenType == 3) {
+        } else if (mWeakenType == WEAKEN_3RD) {
             speed *= mWeakenSpeedRate * (mSpeed3rd + mXxxSpeed);
         } else {
             speed *= mNormalSpeedRate;
         }
-        if (mWeakenType != 0) {
+        if (mWeakenType != WEAKEN_NONE) {
             speed *= mStatus.GetMotionSpeedRate();
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -568,17 +568,17 @@ void Em305Vampire::UpdateWeaken() {
     if (2.0f <= frame && frame <= 2.5f) {
         float hpRate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (hpRate < mWeaken2to3) {
-            mWeakenType = 3;
+            mWeakenType = WEAKEN_3RD;
         } else if (hpRate < mWeaken1to2) {
-            mWeakenType = 2;
+            mWeakenType = WEAKEN_2ND;
         } else {
-            mWeakenType = 1;
+            mWeakenType = WEAKEN_1ST;
         }
-        if (mWeakenType == 1) {
+        if (mWeakenType == WEAKEN_1ST) {
             mWeakenTimer = mTime1st * 30;
-        } else if (mWeakenType == 2) {
+        } else if (mWeakenType == WEAKEN_2ND) {
             mWeakenTimer = mTime2nd * 30;
-        } else if (mWeakenType == 3) {
+        } else if (mWeakenType == WEAKEN_3RD) {
             mWeakenTimer = mTime3rd * 30;
         }
         mWeakenRouteIndex = GetNearestWeakenRoute();
@@ -593,13 +593,13 @@ void Em305Vampire::UpdateRolling() {
     } else if (45.0f <= mModel.GetMotionFrame(0)) {
         BattleTask::instance_->Explode(this, mRollingSkill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
-    if (mWeakenType != 0) {
+    if (mWeakenType != WEAKEN_NONE) {
         float frame = mModel.GetMotionFrame(0);
         if (80.0f <= frame && frame <= 83.0f) {
             BattleTask::Order()->Explode(this, mRollingSkill, BattleTask::Order()->GetHitId(), mPosition, mRotation,
                                                0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->SetLocalFlag(5, 1);
-            mWeakenType = 0;
+            mWeakenType = WEAKEN_NONE;
             mSilverArrowHitCount = 0;
         }
     }
@@ -697,7 +697,7 @@ void Em305Vampire::StartRolling() {
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_ROLLING;
     mXxxSpeed = 0.0f;
-    mXxxState = 0;
+    mXxxState = XXX_STATE_NONE;
     mXxxTime = 0;
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);

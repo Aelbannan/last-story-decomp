@@ -39,6 +39,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "atn/TextAnimation.h"
 #include "db/EventTable.h"
 
 namespace Event {
@@ -853,13 +854,13 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
     while (line != 0) {
         float left;
         switch (align) {
-        case 0:
+        case atn::TextAnimation::ALIGN_CENTER:
             left = width * x - 0.5f * atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
-        case 1:
+        case atn::TextAnimation::ALIGN_LEFT:
             left = width * x;
             break;
-        case 2:
+        case atn::TextAnimation::ALIGN_RIGHT:
             left = width * x - atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
         }

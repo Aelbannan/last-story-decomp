@@ -61,12 +61,12 @@ void EffectManager::RemoveEndedAndCount() {
 
 void EffectManager::Draw() {
     eff::RemoveEndedAndCount(&mDirector);
-    RenderManager::instance_->AddRender(this, 11, 0.0f);
+    RenderManager::instance_->AddRender(this, RenderManager::LAYER_EFFECT, 0.0f);
     if ((mDirector.mUsedLayers & 1) == 1) {
-        RenderManager::instance_->AddRender(this, 6, 0.0f);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_OBJECT, 0.0f);
     }
     if ((mDirector.mUsedLayers & 8) == 8) {
-        RenderManager::instance_->AddRender(this, 4, -10000000.0f);
+        RenderManager::instance_->AddRender(this, RenderManager::LAYER_REFLECT, -10000000.0f);
     }
 }
 
@@ -453,7 +453,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
                     eff::nbEffGroup(0, 0);
                     eff::SetEffectId(0);
                     mDirector.mDrawGroup = 0;
-                    mDirector.mKind = 0;
+                    mDirector.mKind = eff::Emitter::KIND_NONE;
                 } else if (entry.mEnd != 0 && entry.mEnd == info->mFrame) {
                     StopById(id, 1);
                 }
@@ -516,7 +516,7 @@ void EffectManager::WriteEffCounts(std::basic_ostream<char, std::char_traits<cha
                 int division = param->mSize.z > 1.0f ? (int)param->mSize.z : 1;
                 count.mTrailNum++;
                 count.mVertexNum += division * particle->mTrail.mCount * 2;
-            } else if (emitter->mSub->mEntries[param->mEntry].mKind == 1) {
+            } else if (emitter->mSub->mEntries[param->mEntry].mKind == EffectEntry::KIND_MODEL) {
                 count.mModelNum++;
             } else {
                 count.mVertexNum += 4;

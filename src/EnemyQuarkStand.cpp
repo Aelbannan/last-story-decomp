@@ -1240,7 +1240,7 @@ void EnemyQuarkStand::UpdateBattleEnd() {
             }
             if (isEnabled) {
                 if (GameUI::instance_ != 0) {
-                    GameUI::IconInfo help(6, 17);
+                    GameUI::IconInfo help(GameUI::IconInfo::ICON_TALK, GameUI::IconInfo::ICON_SUB_RIDE);
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
@@ -1756,7 +1756,7 @@ void EnemyQuarkStand::ReleaseCamera() {
     if (mHasCamera) {
         GameTask* task = GameTask::Order();
         task->GetCamera().SetTargetChara(0);
-        task->GetCamera().GetActionParamChange()->mState = 0;
+        task->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
         task->GetCamera().GetAttention().mEnable = false;
         mHasCamera = false;
     }
@@ -1779,11 +1779,11 @@ void EnemyQuarkStand::PlayModelEfp() {
     }
     mModel.SetNodeVisible("op_01_horn_l", 0);
     mModel.SetNodeVisible("op_01_hornlight_l", 0);
-    atn::EffectManager::instance_->SetKind(2);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
     atn::eff::nbEffGroup(mEfp.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mBd008bEfp, &mModel, 1.0f);
-    atn::EffectManager::instance_->SetKind(0);
+    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
     mModelEfpPlaying = 1;
 }
 

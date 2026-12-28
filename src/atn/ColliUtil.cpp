@@ -391,7 +391,7 @@ bool IsOverlap(const Capsule& capsule, const Box& box) {
 
 bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& other) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     Vector3 diff = sphere.mCenter - other.mCenter;
     float distance = diff.GetSquareLength();
@@ -402,7 +402,7 @@ bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& oth
         return false;
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         if (fabsf(distance) < FLT_EPSILON) {
             diff.y = 0.1f;
         }
@@ -419,7 +419,7 @@ bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& oth
 
 bool HitSphereCapsule(ColliResult* entry, const Sphere& sphere, const Capsule& capsule) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     Vector3 nearest;
     float distance = GetSquareDistance(sphere.mCenter, capsule, &nearest);
@@ -428,7 +428,7 @@ bool HitSphereCapsule(ColliResult* entry, const Sphere& sphere, const Capsule& c
         return false;
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         Vector3 diff = sphere.mCenter - nearest;
         if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
             diff.Normalize();
@@ -476,7 +476,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
     }
     if (side < 0) {
         if (entry != 0) {
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             entry->mContact = foot;
             entry->mPosition = foot + normal * radius;
             entry->mContactNormal = normal;
@@ -498,7 +498,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
         }
         if (length >= 0.0f && edge10.Dot(from1) >= 0.0f) {
             if (entry != 0) {
-                entry->mHitType = 2;
+                entry->mHitType = ColliResult::HIT_TYPE_EDGE;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
@@ -519,7 +519,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
         }
         if (length >= 0.0f && edge21.Dot(from2) >= 0.0f) {
             if (entry != 0) {
-                entry->mHitType = 2;
+                entry->mHitType = ColliResult::HIT_TYPE_EDGE;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
@@ -540,7 +540,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
         }
         if (length >= 0.0f && edge02.Dot(from0) >= 0.0f) {
             if (entry != 0) {
-                entry->mHitType = 2;
+                entry->mHitType = ColliResult::HIT_TYPE_EDGE;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
@@ -576,7 +576,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
         return false;
     }
     if (entry != 0) {
-        entry->mHitType = 3;
+        entry->mHitType = ColliResult::HIT_TYPE_CORNER;
         Vector3 cornerNormal = diff.GetNormalize();
         Vector3 position = vertex + cornerNormal * radius;
         entry->mContact = vertex;
@@ -588,7 +588,7 @@ bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3&
 
 bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle& triangle) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float sphereRadius = sphere.mRadius;
     float triangleRadius = triangle.mRadius;
@@ -617,7 +617,7 @@ bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle&
 bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle& triangle, const Matrix3x4& matrix,
                        float scale) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float sphereRadius = sphere.mRadius;
     // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3
@@ -667,13 +667,13 @@ inline Vector3 GetSphereSurface(const Vector3& foot, const Vector3& direction, c
 
 int HitSegmentSphere(ColliResult* entry, const Segment& segment, const Sphere& sphere) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float radius = sphere.mRadius;
     if ((sphere.mCenter - segment.mStart).GetSquareLength() <= radius * radius) {
         if (entry != 0) {
             // BUG: mNormal is never set here, but ColliList::FindSegmentHit reads it.
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             Vector3 start = segment.mStart;
             if (segment.mStart == sphere.mCenter) {
                 start = segment.mStart + (segment.mStart - segment.mEnd);
@@ -705,7 +705,7 @@ int HitSegmentSphere(ColliResult* entry, const Segment& segment, const Sphere& s
         }
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         Vector3 foot = sphere.mCenter - diff;
         Vector3 hit = GetSphereSurface(foot, back, sphere.mCenter, radius);
         entry->mContactNormal = (hit - sphere.mCenter).GetNormalize();
@@ -721,7 +721,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
         return HitSegmentSphere(entry, segment, *(const Sphere*)&capsule.mEnd);
     }
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float radius = capsule.mRadius;
     Vector3 nearest;
@@ -729,7 +729,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
     if (distance < radius * radius) {
         if (entry != 0) {
             // BUG: mNormal is never set here, but ColliList::FindSegmentHit reads it.
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             if (distance < 1e-7f) {
                 entry->mContactNormal.Set(0.0f, 0.0f, 1.0f);
             } else {
@@ -745,7 +745,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
         return 0;
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         Line line;
         Line capsuleLine;
         line.mDirection = (segment.mEnd - segment.mStart).GetNormalize();
@@ -787,7 +787,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
 
 bool HitSegmentTriangle(ColliResult* entry, const Segment& segment, const Triangle& triangle) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     const Vector3& normal = triangle.mNormal;
     const Vector3& end = segment.mEnd;
@@ -835,7 +835,7 @@ bool HitSegmentTriangle(ColliResult* entry, const Segment& segment, const Triang
         return false;
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         entry->mPosition = entry->mContact = hit;
         entry->mContactNormal = normal;
         entry->mNormal = triangle.mNormal;
@@ -881,7 +881,7 @@ inline float IntersectAxisPlane(const Line& line, int axis, float pos, float sig
 
 bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     Matrix3x4 inv = GetInverse(box.mMatrix);
     Segment local;
@@ -906,7 +906,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
                 hit.Transform(box.mMatrix);
                 // BUG: the matrix also adds the position of the box, here and below.
                 Vector3 normal = box.mMatrix * Vector3(-1.0f, 0.0f, 0.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -920,7 +920,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(1.0f, 0.0f, 0.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -934,7 +934,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, -1.0f, 0.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -948,7 +948,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 1.0f, 0.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -962,7 +962,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, -1.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -976,7 +976,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, 1.0f);
-                entry->mHitType = 1;
+                entry->mHitType = ColliResult::HIT_TYPE_FACE;
                 entry->mContactNormal = normal;
                 entry->mContact = hit;
                 entry->mPosition = hit;
@@ -989,7 +989,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
 
 int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& sphere) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float sphereRadius = sphere.mRadius;
     float capsuleRadius = capsule.mRadius;
@@ -997,7 +997,7 @@ int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& s
     Vector3 start = capsule.mStart;
     if ((sphere.mCenter - start).GetSquareLength() <= radius * radius) {
         if (entry != 0) {
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             if (start == sphere.mCenter) {
                 start += start - capsule.mEnd;
             }
@@ -1029,7 +1029,7 @@ int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& s
         }
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         Vector3 foot = sphere.mCenter - diff;
         Vector3 hit = GetSphereSurface(foot, back, sphere.mCenter, radius);
         Vector3 normal = (hit - sphere.mCenter).GetNormalize();
@@ -1044,7 +1044,7 @@ int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& s
 
 bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float radius = a.mRadius + b.mRadius;
     Segment lineNearest;
@@ -1052,10 +1052,10 @@ bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
         return false;
     }
     if (entry != 0) {
-        entry->mHitType = 1;
+        entry->mHitType = ColliResult::HIT_TYPE_FACE;
         Vector3 nearest;
         if (GetSquareDistance(a.mStart, b, &nearest) <= radius * radius) {
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             entry->mContactNormal = (a.mStart - nearest).GetNormalize();
             entry->mContact = nearest + entry->mContactNormal * b.mRadius;
             entry->mPosition = nearest + entry->mContactNormal * radius;
@@ -1069,7 +1069,7 @@ bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
         lineB.mOrigin = lineNearest.mEnd;
         Segment hit;
         if (FindSegmentContact(hit, a, lineA, b, lineB, radius) != -1) {
-            entry->mHitType = 1;
+            entry->mHitType = ColliResult::HIT_TYPE_FACE;
             entry->mPosition = hit.mStart;
             entry->mContactNormal = (hit.mStart - hit.mEnd).GetNormalize();
             entry->mContact = hit.mEnd + entry->mContactNormal * b.mRadius;
@@ -1138,7 +1138,7 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
             }
             if (side < 0) {
                 if (entry != 0) {
-                    entry->mHitType = 1;
+                    entry->mHitType = ColliResult::HIT_TYPE_FACE;
                     entry->mContact = pos - normal * radius;
                     entry->mPosition = pos;
                     entry->mContactNormal = normal;
@@ -1214,7 +1214,7 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
         if (entry != 0) {
             entry->mPosition = bestHit.mStart;
             entry->mContact = bestHit.mEnd;
-            entry->mHitType = 2;
+            entry->mHitType = ColliResult::HIT_TYPE_EDGE;
             entry->mContactNormal = (entry->mPosition - entry->mContact).GetNormalize();
         }
         return 1;
@@ -1251,7 +1251,7 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
             break;
         }
         if (entry != 0) {
-            entry->mHitType = 3;
+            entry->mHitType = ColliResult::HIT_TYPE_CORNER;
             Vector3 hit = GetSphereSurface(cornerNearest[minI][minJ], backDir, vertex, radius);
             entry->mContactNormal = (hit - vertex).GetNormalize();
             entry->mContact = vertex;
@@ -1264,7 +1264,7 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
 
 bool HitCapsuleTriangle(ColliResult* entry, const Capsule& capsule, const Triangle& triangle) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float capsuleRadius = capsule.mRadius;
     float triangleRadius = triangle.mRadius;
@@ -1293,7 +1293,7 @@ bool HitCapsuleTriangle(ColliResult* entry, const Capsule& capsule, const Triang
 bool HitCapsuleTriangle(ColliResult* entry, const Capsule& capsule, const Triangle& triangle,
                         const Matrix3x4& matrix, float scale) {
     if (entry != 0) {
-        entry->mHitType = 0;
+        entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     float capsuleRadius = capsule.mRadius;
     const Vector3& end = capsule.mEnd;

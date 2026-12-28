@@ -46,7 +46,7 @@ void Bat::Execute() {
         atn::Vector3 playerPos = PlayerManager::instance_->GetCharaTop()->GetPosition();
         int nearest = -1;
         for (i = 0; i < mNum; i++) {
-            if (mUnits[i].mState == 1) {
+            if (mUnits[i].mState == Unit::STATE_WAIT) {
                 if (nearest == -1) {
                     nearest = i;
                 } else {
@@ -63,7 +63,7 @@ void Bat::Execute() {
         if (nearest != -1) {
             mUnits[nearest].mStartOffset = mUnits[nearest].mOffset;
             mUnits[nearest].mRate = 0.0f;
-            mUnits[nearest].mState = 2;
+            mUnits[nearest].mState = Unit::STATE_FIRST_FLIGHT;
             mUnits[nearest].mFunc = &Bat::UpdateFirstFlight;
             mUnits[nearest].mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
         }
@@ -73,7 +73,7 @@ void Bat::Execute() {
     }
     for (int j = 0; j < mNum; j++) {
         mUnits[j].mModel.UpdateLod();
-        if (mUnits[j].mState != 1) {
+        if (mUnits[j].mState != Unit::STATE_WAIT) {
             atn::Matrix3x4 matrix;
             matrix = MTX34_IDENTITY;
             matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[j].mRotation));
@@ -88,7 +88,7 @@ void Bat::Execute() {
 void Bat::Draw() {
     for (int i = 0; i < mNum; i++) {
         Unit& unit = mUnits[i];
-        if (unit.mState != 4 && Config::instance_->mDrawMap != 0) {
+        if (unit.mState != Unit::STATE_GONE && Config::instance_->mDrawMap != 0) {
             DrawModel(&unit.mModel);
         }
     }
@@ -116,7 +116,7 @@ void Bat::Reset() {
         mUnits[i].mModel.SetMotionFrame(0, mUnits[i].mModel.GetMotionEndFrame(0));
         mUnits[i].mOffset.Set(40.0f * RANDOM_RATE() - 20.0f, 0.0f, 40.0f * RANDOM_RATE() - 20.0f);
         mUnits[i].mRotation.Set(0.0f, 0.0f, 0.0f);
-        mUnits[i].mState = 1;
+        mUnits[i].mState = Unit::STATE_WAIT;
         mUnits[i].mModel.UpdateLod();
         UpdateModel(i);
     }
@@ -181,7 +181,7 @@ inline void Bat::StartNext(int index) {
     mUnits[index].mEndVector = mUnits[index].mControlVector * 2.0f;
     mUnits[index].mEndVector.y += 30.0f;
     mUnits[index].mRate = 0.0f;
-    mUnits[index].mState = 3;
+    mUnits[index].mState = Unit::STATE_SECOND_FLIGHT;
     mUnits[index].mFunc = &Bat::UpdateSecondFlight;
     mUnits[index].mRateStep = 2.5f / mUnits[index].mEndVector.GetLength();
     mUnits[index].mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
@@ -209,7 +209,7 @@ void Bat::UpdateSecondFlight(int index) {
     float t = mUnits[index].mRate;
     mUnits[index].mOffset = ((1.0f - t) * (1.0f - t)) * p0 + (2.0f * t * (1.0f - t)) * p1 + (t * t) * p2;
     if (t >= 1.0f) {
-        mUnits[index].mState = 4;
+        mUnits[index].mState = Unit::STATE_GONE;
         mUnits[index].mFunc = &Bat::UpdateEnd;
     }
 }

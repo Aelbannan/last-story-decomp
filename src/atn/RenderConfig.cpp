@@ -284,11 +284,11 @@ void RenderConfig::GodRay::ReadCsv(CsvTab& csv) {
             } else if (strcmp("MODE", cell) == 0) {
                 cell = csv.GetNextCell();
                 if (strcmp("POINT", cell) == 0) {
-                    mMode = 0;
+                    mMode = MODE_POINT;
                 } else if (strcmp("DIRECTION", cell) == 0) {
-                    mMode = 1;
+                    mMode = MODE_DIRECTION;
                 } else if (strcmp("CAMERA", cell) == 0) {
-                    mMode = 2;
+                    mMode = MODE_CAMERA;
                 }
             } else {
                 cell = csv.GetNextCell();

@@ -115,7 +115,8 @@ inline bool Em203GreaterDaemonRedMp::IsMotionEnd(float rest) const {
 }
 
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mTarget(0), mActionState(0), mActionTimer(0), mSkillListNo(0), mNextAirAction(2),
+    : SpecialEnemyBase(parent, point), mTarget(0), mActionState(0), mActionTimer(0), mSkillListNo(0),
+      mNextAirAction(AIR_ACTION_SKILL),
       mLaserID(0), mTackleID(0), mClawID(0), mDamageCircleID(0), mThunderBoltID(0), mThunderBoltPreID(0),
       mSkillListIndex(0), mCameraActive(0), mHoverRate(0.0f), mNearestHoverPoint(0), mNextHoverPoint(0), mUnk15C0(0),
       mBreathTimer(0), mBreathActive(0), mChargeTimer(0), mThunderBoltTimer(0), mGroundTimer(0), mStunPhase(0),
@@ -516,19 +517,19 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
     distance.GetLength();  // the result is not used
-    if (mNextAirAction == 0) {
+    if (mNextAirAction == AIR_ACTION_FLY) {
         if (FindFarHoverPoint()) {
             StartFly(0);
         }
-        mNextAirAction = 2;
+        mNextAirAction = AIR_ACTION_SKILL;
         mSkillListNo = 0;
     } else if (mNextAirAction == 1) {
         if (FindFarHoverPoint()) {
             StartFly(1);
         }
-        mNextAirAction = 2;
+        mNextAirAction = AIR_ACTION_SKILL;
         mSkillListNo = 1;
-    } else if (mNextAirAction == 2) {
+    } else if (mNextAirAction == AIR_ACTION_SKILL) {
         int next = 0;
         if (!mSkillList[mSkillListNo][mStunPhase].empty()) {
             int skill = mSkillList[mSkillListNo][mStunPhase][mSkillListIndex];
@@ -575,16 +576,16 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
         }
         if (mSkillListNo == 0) {
             if (next != SKILL_TACKLE) {
-                mNextAirAction = 0;
+                mNextAirAction = AIR_ACTION_FLY;
             }
         } else if (mSkillListNo == 1) {
             if (next != SKILL_TACKLE) {
                 mNextAirAction = 1;
             }
         }
-    } else if (mNextAirAction == 4) {
+    } else if (mNextAirAction == AIR_ACTION_LAND) {
         StartGroundWait();
-    } else if (mNextAirAction == 5) {
+    } else if (mNextAirAction == AIR_ACTION_TAKE_OFF) {
         StartTakeOff(5);
     }
 }
@@ -595,7 +596,7 @@ void Em203GreaterDaemonRedMp::SelectGroundAction(int force) {
         return;
     }
     if (mOwnerDaemon != 0 && mOwnerDaemon->IsLiving() && !mOwnerDaemon->IsInAir()) {
-        mNextAirAction = 5;
+        mNextAirAction = AIR_ACTION_TAKE_OFF;
         StartTakeOff(5);
         return;
     }
@@ -928,7 +929,7 @@ void Em203GreaterDaemonRedMp::UpdateGroundWait() {
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();  // the result is not used
     if (mGroundTimer > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->IsInAir() && mOwnerDaemon->IsLiving())) {
-        mNextAirAction = 5;
+        mNextAirAction = AIR_ACTION_TAKE_OFF;
         StartTakeOff(5);
     } else {
         SelectGroundAction(1);

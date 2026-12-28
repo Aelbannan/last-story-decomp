@@ -9,10 +9,10 @@ namespace atn {
 LoadColliTree::~LoadColliTree() {}
 
 void LoadColliTree::Setup() {
-    if (mState == 2) {
+    if (mState == LoadHandle::STATE_READ) {
         HcColliOctTreeReader file(mBuffer);
         mTreeData = file.mTreeData;
-        SetState(3);
+        SetState(LoadHandle::STATE_READY);
     }
 }
 

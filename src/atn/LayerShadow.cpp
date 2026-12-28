@@ -104,7 +104,7 @@ Camera LayerShadow::CalcShadowCamera(const AABB& box, const Vector3& direction) 
 
 void LayerShadow::Prepare(RenderCommand* list) {
     if (list == 0) {
-        RenderManager::Order()->AddRender(0, 3, 0.0f);
+        RenderManager::Order()->AddRender(0, RenderManager::LAYER_SHADOW, 0.0f);
     }
     mCamera = RenderManager::Order()->GetCamera();
 

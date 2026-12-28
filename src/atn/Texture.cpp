@@ -32,7 +32,7 @@ void Texture::LoadRequest(const char* name) {
 void Texture::LoadRequestWait(const char* name) {
     mHandle.LoadRequestWait(name);
     mIsCreated = 0;
-    if (mHandle.GetState() == 3) {
+    if (mHandle.GetState() == LoadHandle::STATE_READY) {
         mIsCreated = 1;
         mHandle.InitTexObj(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }
@@ -42,7 +42,7 @@ int Texture::IsLoading() {
     if (mHandle.IsLoading()) {
         return 1;
     }
-    if (mIsCreated == 0 && mHandle.GetState() == 3) {
+    if (mIsCreated == 0 && mHandle.GetState() == LoadHandle::STATE_READY) {
         mIsCreated = 1;
         mHandle.InitTexObj(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }

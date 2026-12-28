@@ -82,7 +82,7 @@ inline void Em403WarLion::StartHoldEnd(float speed) {
 
 Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mBodyTurn(0.0f, 0.0f, 0.0f), mTarget(0), mUnk14C0(0), mActionState(0),
-      mActionTimer(0), mMoveState(0), mEscapeCount(0), mUnk14D4(0), mEscapePosition(0.0f, 0.0f, 0.0f),
+      mActionTimer(0), mMoveState(MOVE_STATE_NORMAL), mEscapeCount(0), mUnk14D4(0), mEscapePosition(0.0f, 0.0f, 0.0f),
       mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mHoldHitCount(0), mUnk15D0(0), mStartAngerEnd(0),
       mStartRoomLight(0), mStartExplosion(0), mEscapeNotified(0), mJumpNotified(0), mHoldNotified(0), mAngryTimer(0),
       mAngryHitCount(0), mDizzyHitCount(0), mDebugDisp(0) {
@@ -152,7 +152,8 @@ void Em403WarLion::Execute() {
         SetControlMode(CONTROL_MODE_ACTION);
         StoreActionMode(ACTION_MODE_WAIT);
     } else {
-        if (mMoveState == 0 && mActionMode != ACTION_MODE_ANGER_END && mActionMode != ACTION_MODE_ROOM_LIGHT &&
+        if (mMoveState == MOVE_STATE_NORMAL && mActionMode != ACTION_MODE_ANGER_END &&
+            mActionMode != ACTION_MODE_ROOM_LIGHT &&
             mActionMode != ACTION_MODE_ESCAPE && mActionMode != ACTION_MODE_DIZZY &&
             mActionMode != ACTION_MODE_EXPLOSION && !IsAngry()) {
             int count = 0;
@@ -164,7 +165,7 @@ void Em403WarLion::Execute() {
                     mEscapePosition = FindFarPoint(&mJumpPointId, 0, 1);
                     atn::Vector3 next = GetNextPoint(mJumpPointId, 0);
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
-                    mMoveState = 1;
+                    mMoveState = MOVE_STATE_JUMPS;
                     mJumpCount = rand() % 3 + 4;
                     AdjustJumpCount(&mJumpCount, mJumpPointId);
                     mEscapeCount = 0;
@@ -262,7 +263,7 @@ void Em403WarLion::Execute() {
         if (hate != 0) {
             int index = hate->GetCharaIndex(this);
             if (index >= 0) {
-                if (mMoveState == 1 || mMoveState == 2) {
+                if (mMoveState == MOVE_STATE_JUMPS || mMoveState == MOVE_STATE_JUMP_END) {
                     hate->mHateRate[index] = 0.0f;
                 } else {
                     hate->mHateRate[index] = 1.0f;
@@ -420,7 +421,7 @@ void Em403WarLion::UpdateMove() {
             }
         }
     } else if (mCtrlMode == CONTROL_MODE_ACTION) {
-        if (mMoveState == 0) {
+        if (mMoveState == MOVE_STATE_NORMAL) {
             atn::Vector3 direction = mTarget->GetPosition() - mPosition;
             float distance = direction.GetLength();
             if (distance < 0.00001f) {
@@ -755,7 +756,7 @@ void Em403WarLion::SelectAction() {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 difference = target - mPosition;
         float distance = difference.GetLength();
-        if (mMoveState == 0) {
+        if (mMoveState == MOVE_STATE_NORMAL) {
             if (mActionTimer > (IsAngry() ? 30 : 180)) {
                 if (distance < 40.0f) {
                     if (IsAngry() && rand() % 50 < 30) {
@@ -810,13 +811,13 @@ void Em403WarLion::SelectAction() {
                     StartEscape();
                 }
             }
-        } else if (mMoveState == 1) {
+        } else if (mMoveState == MOVE_STATE_JUMPS) {
             if (mJumpNotified == 0) {
                 mJumpNotified = 1;
                 GameTask::Order()->SetLocalFlag(90, 3);
             }
             if (mJumpCount <= 0) {
-                mMoveState = 0;
+                mMoveState = MOVE_STATE_NORMAL;
                 mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
                 mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
                 StartJumpEnd();
@@ -828,12 +829,12 @@ void Em403WarLion::SelectAction() {
                 }
                 StartJump();
             }
-        } else if (mMoveState == 2) {
-            mMoveState = 3;
+        } else if (mMoveState == MOVE_STATE_JUMP_END) {
+            mMoveState = MOVE_STATE_LOOKS_FOR_VICTIM;
             mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
             mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
             StartJumpEnd();
-        } else if (mMoveState == 3) {
+        } else if (mMoveState == MOVE_STATE_LOOKS_FOR_VICTIM) {
             float angle = atn::NormalizeDegree(
                 atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
             if (atn::Abs(angle) <= 60.0f && distance < 200.0f) {
@@ -844,12 +845,12 @@ void Em403WarLion::SelectAction() {
                 if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA,
                                                                           &mColliCapsule,
                                                                           0) == 0) {
-                    mMoveState = 4;
+                    mMoveState = MOVE_STATE_CATCHES;
                     StartLeap();
                 }
             }
-        } else if (mMoveState == 4) {
-            mMoveState = 0;
+        } else if (mMoveState == MOVE_STATE_CATCHES) {
+            mMoveState = MOVE_STATE_NORMAL;
             mHoldChara = 0;
         }
     }
@@ -939,7 +940,8 @@ void Em403WarLion::StartLeap() {
 }
 
 void Em403WarLion::UpdateWait() {
-    if (mMoveState == 3 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
+    if (mMoveState == MOVE_STATE_LOOKS_FOR_VICTIM &&
+        (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         MoveToChara(mTarget, -1.0f, 0);
     }
     UpdateMove();
@@ -1092,7 +1094,7 @@ void Em403WarLion::UpdateEscape() {
 
 void Em403WarLion::UpdateEscapeEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        if (mMoveState == 1) {
+        if (mMoveState == MOVE_STATE_JUMPS) {
             ResetAction(ACTION_MODE_WAIT);
         } else {
             StartNormalAttack(1);
@@ -1235,7 +1237,7 @@ void Em403WarLion::UpdateHoldEnd() {
 void Em403WarLion::UpdateDizzy() {
     if (mDizzyHitCount > 5 || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mAngryTimer = 450;
-        mMoveState = 0;
+        mMoveState = MOVE_STATE_NORMAL;
         mStartExplosion = 1;
         mAngryHitCount = 0;
         BattleTask::instance_->StopPiyoEfp(&mModel);

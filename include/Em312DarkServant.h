@@ -40,12 +40,18 @@ public:
 
     // The motion of an attack, sizeof 0x10. The name is descriptive.
     struct AttackMotion {
-        AttackMotion() : mMotionNo(-1), mHitFrame(-1.0f), mHitId(-1), mTurnType(0) {}
+        // Values of mTurnType. How long the attack turns to the target. Names descriptive.
+        enum {
+            TURN_ALWAYS = 0,
+            TURN_UNTIL_HIT = 1,
+            TURN_START = 2       // the first 15 frames
+        };
+        AttackMotion() : mMotionNo(-1), mHitFrame(-1.0f), mHitId(-1), mTurnType(TURN_ALWAYS) {}
 
         int mMotionNo;    // +0x00, motion number (0x8030DA4C)
         float mHitFrame;  // +0x04, frame of the hit
         int mHitId;       // +0x08, hit id, -1 for a new one
-        int mTurnType;    // +0x0C, 0: always turns to the target, 1: until the hit, 2: for 15 frames
+        int mTurnType;    // +0x0C, TURN_
     };
 
     Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* point);

@@ -1,5 +1,6 @@
 #include "gmk/Item.h"
 #include "EventHookList.h"
+#include "GameUI.h"
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
@@ -35,8 +36,8 @@ void Item::Execute() {
     if (mState == 2) {
         if (mPoint->mEnable != 0) {
             if (mDropItem->mIsMpWeapon != 0 && mDropItem->IsActive()) {
-                mHelpAction = 6;
-                mHelpGimmickAction = 0;
+                mHelpAction = GameUI::IconInfo::ICON_TALK;
+                mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_NONE;
             }
             if (isHost) {
                 if (!mDropItem->IsActive()) {
