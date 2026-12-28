@@ -33,6 +33,12 @@ inline void SwizzleBlock(unsigned char* dst, const unsigned char* src) {
     dst[7] = SwizzleIndices(src[7]);
 }
 
+// Index of the block at a position. Inferred: the code of the second loop below asks for an unsigned width; name descriptive.
+inline int GetBlockIndex(int x, int y, unsigned int width) {
+    int line = y * width;
+    return x + line;
+}
+
 }  // namespace
 
 // 0x800D6BE0, name descriptive: orders the DXT1 blocks of a texture for GX, which has them in groups of two by two.
@@ -50,14 +56,13 @@ void SwizzleDxt1(unsigned char* dst, const unsigned char* src, int width, int he
     } else {
         int halfNumX = blockNumX / 2;
         for (int y = 0; y < blockNumY; y++) {
-            int index = y * blockNumX;
             for (int x = 0; x < blockNumX; x++) {
                 int dstY = y / 2 * 2 + x / halfNumX % 2;
                 int dstX = y % 2 * 2 + x / 2 * 4 % blockNumX;
                 dstX += x % 2;
-                int dstIndex = dstX + dstY * blockNumX;
-                SwizzleBlock(&dst[dstIndex * 8], &src[index * 8]);
-                index++;
+                int dstIndex = GetBlockIndex(dstX, dstY, blockNumX);
+                int srcIndex = GetBlockIndex(x, y, blockNumX);
+                SwizzleBlock(&dst[dstIndex * 8], &src[srcIndex * 8]);
             }
         }
     }
