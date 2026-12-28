@@ -3,6 +3,7 @@
 #include "CharaTask.h"
 #include "Config.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "GameVoice.h"
 #include "MP/Manager2.h"
 #include "MenuCommonTask.h"

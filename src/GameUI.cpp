@@ -22,6 +22,7 @@
 #include "atn/WordWrap.h"
 
 #include "GameUI.h"
+#include "GameUIInline.h"
 
 #include "AIManager.h"
 #include "Arms.h"

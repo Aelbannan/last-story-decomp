@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "GameTask.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "MemoryTag.h"
 #include "atn/Camera.h"
 #include "atn/Csv.h"

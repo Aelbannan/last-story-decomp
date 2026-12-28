@@ -33,6 +33,7 @@
 #include "GameTask.h"
 #include "GameTextList.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "GameVoice.h"
 #include "GimmickCommon.h"
 #include "GimmickManager.h"

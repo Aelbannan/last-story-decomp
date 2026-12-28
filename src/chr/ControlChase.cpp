@@ -7,6 +7,7 @@
 #include "Config.h"
 #include "GameTask.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"

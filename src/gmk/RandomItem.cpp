@@ -9,6 +9,7 @@
 #include "GameScene.h"
 #include "GameTask.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"

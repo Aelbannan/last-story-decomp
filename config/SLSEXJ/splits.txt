@@ -1235,6 +1235,7 @@ atn/D2A_Reference.cpp:
 	.text       start:0x801F3EF4 end:0x801F3FF8
 	.rodata     start:0x8073E3F0 end:0x8073E403
 	.data       start:0x80782BD0 end:0x80782C08
+	.sdata      start:0x8087DAF8 end:0x8087DB00
 	.sdata2     start:0x80882C78 end:0x80882C80
 
 atn/D2A_Task.cpp:
@@ -3536,10 +3537,10 @@ SkillEffect.cpp:
 
 SkillEffectManager.cpp:
 	.text       start:0x8059AB9C end:0x8059D7DC
-	.rodata     start:0x80762128 end:0x807622E0
+	.rodata     start:0x80762128 end:0x807622D9
 	.data       start:0x80796B28 end:0x80796B60
-	.sbss       start:0x8087F9E8 end:0x8087F9F0
-	.sdata2     start:0x808881C0 end:0x80888218
+	.sbss       start:0x8087F9E8 end:0x8087F9EC
+	.sdata2     start:0x808881C0 end:0x80888214
 
 snd/DvdSoundArchive.cpp:
 	.text       start:0x8059D7DC end:0x8059E220

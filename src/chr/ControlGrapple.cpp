@@ -6,6 +6,7 @@
 
 #include "Config.h"
 #include "GameUI.h"
+#include "GameUIInline.h"
 #include "MemoryTag.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliUtil.h"
