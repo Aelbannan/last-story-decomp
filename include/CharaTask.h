@@ -131,7 +131,6 @@ public:
         CHARA_FLAG_DUCK_PASS_WALLS = 0x8000000,  // CHARA_FLAG_PASS_WALLS during ControlDuckUnderA
         CHARA_FLAG_REINFORCE_LEVEL = 0x10000000  // a ReinforcePoint has added 8 levels
     };
-    // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
     // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole.
     // The type name is descriptive.
     struct SkillPlace {
@@ -142,12 +141,13 @@ public:
         float mRadius;        // +0x18, radius (mEffect.mRadius of the skill)
     };
 
+    // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
     struct DamageSphere {
         // Bits of mFlags. Names descriptive, from IsGuardSphere in BattleTask.cpp.
         enum {
             FLAG_NO_ATTACK = 1,     // attacks do not hit it
             FLAG_NO_MAGIC = 2,      // magic does not hit it
-            FLAG_NO_SKILL_203 = 4,  // the skill 203 does not hit it
+            FLAG_NO_SLASH = 4,      // db::SKILL_ID_SLASH does not hit it
             FLAG_NO_TARGET = 8      // nobody aims at it
         };
         DamageSphere() : mFlags(0), mPosition(atn::Vector3(0.0f, 0.0f, 0.0f)), mRadius(5.0f) {}
@@ -419,8 +419,8 @@ public:
         CTRL_SUB_ATTACK_LAST_ONE = 141,         // ControlAttackLastOne
         CTRL_SUB_DAMAGE_LAST_ONE = 142,         // ControlDamageLastOne
     };
-    // Values of mActionMode, names descriptive from BattleCharaTask::ExecNextAction and ControlButtons (which ends the
-    // conditions stone and paralysis for 3 and 4; nothing sets these two). The enemies have more of them, from 6 on.
+    // Values of mActionMode, names descriptive from BattleCharaTask::ExecActionModeNpc and ControlButtons (which ends
+    // the conditions stone and paralysis for 3 and 4; nothing sets these two). The enemies have more of them, from 6 on.
     enum {
         ACTION_MODE_NORMAL = 0,
         ACTION_MODE_ATTACK = 1,
@@ -486,7 +486,7 @@ public:
     void SetDissolveEffect(float top, float bottom, int flags, const atn::Texture* texture);
     void SetBrightness(int brightness);  // 0x80147A18, name descriptive: stores mBrightness and gives it to the models
     void Update();                                       // 0x80145334, per-frame part of every Execute, 118 calls
-    void UpdateEquipModels(float distance);  // 0x80148B38, name descriptive: a is not used
+    void UpdateEquipModels(float distance);  // 0x80148B38, name descriptive: distance is not used
     // 0x80148B0C, name descriptive: one of mDamageSpheres, 0 out of range
     DamageSphere* GetDamageSphere(int index);
     bool IsShieldShown();                                // inlined in DrawRegister, the name is descriptive
@@ -597,7 +597,7 @@ public:
     void StartDragged(CharaTask* chara);
     void Deactivate();   // 0x801765D8, name descriptive
     void Activate();     // 0x80176ACC, name descriptive
-    // 0x80176DFC, name descriptive: stores bits 1, 2 and 4 of mMotionCommand's first word
+    // 0x80176DFC, name descriptive: sets the bits of mMotionMoveFlags
     void SetMotionMoveFlags(int moves, int turns, int scales);
     // Each starts a chr control, given in the comment.
     // 0x80162A08, name descriptive: ControlLadder
@@ -671,7 +671,6 @@ public:
     void ReactToAttractHate(CharaTask* chara);
     // 0x80166544, name descriptive: ends condition 0x40, stone
     void EndStone();
-    // Inlined; without it 0x80167038 and 0x80167640 are too long to be inlined in 0x8014C540. The name is descriptive.
     void EndShade();                                               // 0x80167038, name descriptive: ends condition 0x100
     // 0x80167640, name descriptive: ends condition 0x10000
     void EndCharm();
@@ -1192,7 +1191,6 @@ public:
     void SetAttachMatrix(atn::Matrix3x4* matrix) { mAttachMatrix = matrix; }  // the destructor at 0x801993EC
     atn::Matrix3x4* GetAttachMatrix() const { return mAttachMatrix; }
 
-    // Weak, called by 0x803D2A6C.
     // Inlined in 0x80109950 (register use) and used in Em315Coffin, the name is descriptive.
     atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
     // Point of the body that a hit of damage sphere `no` starts from: the middle of the capsule for the first sphere of
@@ -1232,7 +1230,6 @@ public:
                             push.z * MIN(1.0f, (1.0f - 0.8f) * step));
     }
     bool IsRunning() const { return !IsFreezeTask() && !IsPausedTask(); }  // name descriptive
-    // condition 5
     bool IsDead() const {  // name descriptive: COND_DEAD
         return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
     }
@@ -1336,7 +1333,7 @@ public:
     float mLeanTwist;                       // +0x584
     float mWallPushBack;                    // +0x588
     int mActionMode;                        // +0x58C, debug label "ActionMode"
-    int mHitId;                             // +0x590, motion handle returned by 0x800F8548
+    int mHitId;                             // +0x590, number of the attack, from BattleTask::GetHitId
     int mRestHitNum;                        // +0x594
     int mHitCount;                          // +0x598
     unsigned char mIsAttackNext;            // +0x59C

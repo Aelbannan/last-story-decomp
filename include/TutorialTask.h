@@ -55,7 +55,7 @@ public:
 
     // Gets the fades at the end of a page instead of GameTask. The names are descriptive.
     struct FadeCaptureReceiver {
-        virtual void SetFadeCaptureType(int type) = 0;               // slot 0, 0x805BB598 of GameTask
+        virtual void SetFadeCaptureLayer(int type) = 0;               // slot 0, 0x805BB598 of GameTask
         // slot 1, GameTask 0x8037529C, name descriptive
         virtual void StartFadeCapture(int colorStart, int colorEnd, int start, int hold, int duration) = 0;
     };

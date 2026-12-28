@@ -233,7 +233,7 @@ public:
     void PauseGame(int state);            // 0x8036EA6C, name descriptive: stops the game and changes mState
     void ResumeGame();                    // 0x8036EE0C, name descriptive: continues the game with the state before
     // Changes to another map: the one of the save data if there is any.
-    void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
+    void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeLayer,
                    int unused);  // 0x8036F268, name descriptive
     void StartWarp(int pointId);          // 0x8036FB4C, name descriptive: stops the game with a fade to black
     void EndWarp();                       // 0x8036FC58, name descriptive: continues it
@@ -246,19 +246,20 @@ public:
     void StartFadeColor(int color, int duration, int start, float depth);
     void StartFadeIn(int duration, int start, float depth);  // 0x80370BD0, name descriptive: fades in again
     bool IsFadeFinished() const;          // 0x80370C2C, name descriptive: is the fade finished
-    // 0x80370C6C, name descriptive: asks for the game over, except in the areas 3 and 4
+    // 0x80370C6C, name descriptive: asks for the game over, except in multiplayer maps
     void RequestGameOver();
     void StartGameOver();                 // 0x80370CD0, name descriptive: starts the GameOverTask
     // 0x80370F8C, name descriptive: continues after a game over
     void ContinueGame(int retry, GameSaveData* saveData, int noMapChange);
-    void ChangeMapAfterArena();           // 0x80371164, name descriptive: changes to the map after an arena
+    void ReturnToTown();           // 0x80371164, name descriptive: to a town, for the command 街に戻る
     void ReturnToTitle();                 // 0x803712BC, name descriptive: back to the title
     void StartEvent();                    // 0x80371334; the name is from LastWorld_tools.rso, inferred
     void EndEvent();                      // 0x80371674; the name is from LastWorld_tools.rso, inferred
     void DelayFade();                     // 0x80373118, name descriptive: one more frame before the fades start
-    void StartMpResultCamera(CharaTask* chara);  // the same after a network battle, with the players of the other side
+    // 0x803729B4, name descriptive: shows the players of the result after a network battle
+    void StartMpResultCamera(CharaTask* chara);
     void EndLevelUpView();                // 0x803727DC, name descriptive: ends the display of the members
-    void StartReplay();                   // 0x803731E8, name descriptive: starts the view of the battlefield
+    void StartReplay();                   // 0x803731E8, name descriptive: starts the replay
     void EndReplay();                     // 0x803737C0, name descriptive: ends the replay
     void UpdateReplay();                  // 0x80373AE8, name descriptive: moves the replay on
     // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
@@ -294,11 +295,10 @@ public:
     void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
     void EndTutorial();              // 0x80376568, name descriptive: ends the tutorial
     void StartAutoSave();            // 0x80376730, name descriptive: starts the automatic save
-    bool IsTownMap() const;          // 0x8036823C, name descriptive: area 1, or area 2 with map 0x44 and sub number 1
+    bool IsTownMap() const;          // 0x8036823C, name descriptive: a town, or the square at the north gate
     // 0x80373164, name descriptive: passes a hit to mActionCamera
     void SetActionCameraHit(CharaTask* chara, const atn::Vector3& position, int hit);
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
-    // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;           // mBattleState == 0; 28 callers
     void SetGamePausePlayer(PlayerTask* player);  // 0x80371320, name descriptive: passes the value to the GamePauseTask
     // 0x8036DAA8, name descriptive: sets mActionCameraRequest if nothing else is running
@@ -342,7 +342,7 @@ public:
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetCurrentScene() { return mScene; }  // 0x8013C504, name in LastWorld_tools.rso
     unsigned int GetPlayTime() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
-    void SetFadeCaptureType(int value) { mFadeCaptureType = value; }  // 0x805BB598, name descriptive
+    void SetFadeCaptureLayer(int value) { mFadeCaptureLayer = value; }  // 0x805BB598, name descriptive
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 
 
@@ -366,7 +366,7 @@ public:
     const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mScene;                        // +0x10D8, current scene
     int mQueryStep;                         // +0x10DC
-    GamePauseTask* mGamePauseTask;          // +0x10E0, null in area 3 and 4
+    GamePauseTask* mGamePauseTask;          // +0x10E0, null in multiplayer maps
     int mGlobalFlag[GLOBAL_FLAG_LAST + 1];      // +0x10E4
     int mLocalFlag[LOCAL_FLAG_LAST + 1];       // +0x50E4
     int mState;                             // +0x54E4, 0 = normal play, else a step of an event, menu or game over
@@ -405,7 +405,7 @@ public:
     int mIsUnsaved;                         // +0x5630, 0 after a save was loaded or written, else 1
     GameSaveBackground* mGameSaveBackground;  // +0x5634
     int mBattleState;                       // +0x5638, 1
-    int mFadeCaptureType;                   // +0x563C, -1
+    int mFadeCaptureLayer;                   // +0x563C, -1
     int mStrategyAiType;                    // +0x5640, StrategyAi::mType of the current strategy
     int mStrategyAiNo;                      // +0x5644, StrategyAi::mNo of the current strategy
     int mUnk5648;                           // +0x5648, only set by the constructor
@@ -416,7 +416,7 @@ public:
     int mEventSkipRequest;                  // +0x565C
     int mIsChased;                          // +0x5660, set when a guard finds a player (0x80182788)
     int mUpdateCamera;                      // +0x5664, 1
-    int mIsArenaReturn;                     // +0x5668, the friend of type 1 is placed at the point 9020
+    int mIsTownReturn;                     // +0x5668, set by ReturnToTown: Kanan is placed at the point 9020
     int mGameOverRequest;                   // +0x566C
     int mUnk5670;                           // +0x5670, value of the global flag 12 after a change of the map, always 0
     int mChargeEnabled;                     // +0x5674, 1

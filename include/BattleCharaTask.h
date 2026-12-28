@@ -39,7 +39,7 @@ public:
             COMMAND_FOLLOW_PLAYER = 9,
             COMMAND_SEIREN_ATTACK = 10,
             COMMAND_FINISH_MAGIC = 11,
-            COMMAND_PICK_STATE = 12,     // PickData::SetState with mUnk18
+            COMMAND_PICK_STATE = 12,     // PickData::SetState with mArgument
             COMMAND_CALL = 13,           // only Em005DoppelGanger
             COMMAND_SWAP_PLACE = 14      // only Em005DoppelGanger
         };
@@ -87,8 +87,8 @@ public:
     int FindLockOnTarget(BattleTask::LockOnPoint& point, int forNextAttack);
     // 0x800E73EC, name descriptive: the buttons that attack and aim
     bool ControlAttackButtons(GameTask* task, int helpAction, int helpHasPriority);
-    // 0x800E7650, name descriptive: the buttons of the player in its normal mode
-    void ControlNormalButtons(GameTask* task, int helpAction, int helpHasPriority);
+    // 0x800E7650, name descriptive: the buttons with a crossbow
+    void ControlCrossbowButtons(GameTask* task, int helpAction, int helpHasPriority);
     void CheckAutoTensionSkill();  // 0x800E7BB0, name descriptive
     void CheckAttractHateButton();  // 0x800E7F04, name descriptive
     void ShootCrossbow();  // 0x800E8FB8, name descriptive
@@ -98,15 +98,15 @@ public:
     void ChantSelectedSkill();  // 0x800E9110, name descriptive
     // 0x800E932C, name descriptive: where a shot starts and its direction
     void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);
-    void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
+    void ExecActionModeNpc();  // 0x800E9ED8, name descriptive: ExecActionMode of the other characters
     void UpdateDeadTime();  // 0x800EAECC, name descriptive
     void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
     void Die();                                          // 0x800EB49C, only calls SetDead, name descriptive
     void ExecAiShoot();  // 0x800EB4AC, name descriptive
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
     void ResetState();  // 0x800EBA5C, name descriptive
-    // 0x800EBD00, name descriptive: loads the motions for a kind of scene, 1 is a town
-    void LoadSceneMotions(int kind, int oldKind);
+    // 0x800EBD00, name descriptive: loads the motions for the type of the next map, MapTask::MAP_TYPE_
+    void LoadSceneMotions(int mapType, int oldMapType);
     // 0x800EBE84, name descriptive: not 0 while the motions are loading
     int IsLoadingSceneMotions();
     bool CanDrawHateLine();  // 0x800EE180, name descriptive

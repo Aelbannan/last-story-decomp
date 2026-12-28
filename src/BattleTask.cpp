@@ -110,11 +110,11 @@ static const char* const EFP_SC030 = "effect/ef_sc030.efp";
 static const char* const EFP_SC031 = "effect/ef_sc031.efp";
 static const char* const EFP_SC038A = "ef_sc038a.efp";
 static const char* const EFP_SC039 = "ef_sc039.efp";
-static const char* const EFP_364F8[] = {"ef_cm015.efp", "ef_uc036.efp", "ef_cm020.efp"};
+static const char* const EFP_SPLASH[] = {"ef_cm015.efp", "ef_uc036.efp", "ef_cm020.efp"};
 static const char* const EFP_BS007A = "ef_bs007a.efp";
 static const char* const BETO_MODEL = "ef_neb01o.model";
 static const char* const EFP_SC017 = "ef_sc017.efp";
-static const char* const EFP_365D0 = "ef_cm008.efp";
+static const char* const EFP_ARMS_USED_UP = "ef_cm008.efp";
 static const char* const EFP_CM008 = "ef_cm008.efp";
 static const char* const EFP_WS000[] = {"ef_ws000_00.efp", "ef_ws000_01.efp", "ef_ws000_02.efp", "ef_ws000_04.efp",
                                         "ef_ws000_05.efp", "ef_ws000_07.efp", "ef_ws000_14.efp"};
@@ -187,7 +187,7 @@ BattleTask* BattleTask::instance_;
 static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     bool result = false;
     if (skill->mId == db::SKILL_ID_SLASH) {
-        if ((flags & CharaTask::DamageSphere::FLAG_NO_SKILL_203) == CharaTask::DamageSphere::FLAG_NO_SKILL_203) {
+        if ((flags & CharaTask::DamageSphere::FLAG_NO_SLASH) == CharaTask::DamageSphere::FLAG_NO_SLASH) {
             result = true;
         }
     } else {
@@ -485,7 +485,7 @@ void BattleTask::LoadBattleResource() {
     mWarpEfp.LoadRequest(EFP_BS007A);
     mHateEfp.LoadRequest("ef_uc067.efp");
     mTensionMaxEfp.LoadRequest(EFP_SC017);
-    mArmsUsedUpEfp.LoadRequest(EFP_365D0);
+    mArmsUsedUpEfp.LoadRequest(EFP_ARMS_USED_UP);
     mDefenseDownStartEfp.LoadRequest(EFP_CM008);
     for (int i = 0; i < 7; i++) {
         mAttackMotionEfp[i].LoadRequest(EFP_WS000[i]);
@@ -696,7 +696,7 @@ void BattleTask::LoadCommonResource() {
     mHpUpTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_hp_up.d2a", 0);
     mHpUpTask->SetTaskPause(1);
     for (int i = 0; i < 3; i++) {
-        mSplashEfp[i].LoadRequest(EFP_364F8[i]);
+        mSplashEfp[i].LoadRequest(EFP_SPLASH[i]);
     }
     mCurseEfp.LoadRequest("data/eff/ef_sc024.efp");
     for (int i = 0; i < sizeof(mProtectorEfp) / sizeof(mProtectorEfp[0]); i++) {
@@ -886,7 +886,7 @@ void BattleTask::Execute() {
         UpdateTarget(chara);
         if (Config::Order()->mEnableHoldBack != 0) {
             if (chara->IsMainChara()) {
-                bool isLocked = false;
+                bool leaderAttractsHate = false;
                 bool hasTarget = false;
                 bool hasMorale = false;
                 bool isFree = !GameTask::instance_->IsGatheringEnabled();
@@ -900,7 +900,7 @@ void BattleTask::Execute() {
                 }
                 PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                 if (leader != 0 && leader->IsLiving() && chara->IsSameSide(leader, 1)) {
-                    isLocked = leader->GetAttractHate();
+                    leaderAttractsHate = leader->GetAttractHate();
                 }
                 if (gAIManager->IsOffensiveWithTarget() != 0) {
                     hasTarget = gAIManager->GetTargetNum() != 0;
@@ -935,7 +935,7 @@ void BattleTask::Execute() {
                 if (isFree) {
                     chara->GetAIData()->mHoldBack = 0;
                 } else {
-                    chara->GetAIData()->mHoldBack = !isLocked && !hasTarget && !hasMorale;
+                    chara->GetAIData()->mHoldBack = !leaderAttractsHate && !hasTarget && !hasMorale;
                 }
                 if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK) == 1) {
                     chara->GetAIData()->mHoldBack = 1;
@@ -1148,22 +1148,22 @@ void BattleTask::Draw() {
             wchar_t text[256];
             char buffer[256];
             for (int i = 0; i < mCharaNum; i++) {
-                const HelpData& hates = mHelpData[i];
+                const HelpData& help = mHelpData[i];
                 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-                BattleCharaTask* enemy;
+                BattleCharaTask* chara;
                 if (i < 0 || mCharaNum <= i) {
-                    enemy = 0;
+                    chara = 0;
                 } else {
-                    enemy = mHate[i].mChara;
+                    chara = mHate[i].mChara;
                 }
-                if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsFriend()) {
+                if (chara == 0 || chara->IsFreezeTask() || !chara->IsFriend()) {
                     continue;
                 }
-                if ((atn::RenderManager::instance_->GetCamera().GetPosition() - enemy->mPosition).GetSquareLength() >
+                if ((atn::RenderManager::instance_->GetCamera().GetPosition() - chara->mPosition).GetSquareLength() >
                     300.0f * 300.0f) {
                     continue;
                 }
-                atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(enemy->mPosition);
+                atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(chara->mPosition);
                 if (position.z < 0.0f || 1.0f < position.z) {
                     continue;
                 }
@@ -1173,7 +1173,7 @@ void BattleTask::Draw() {
                     for (; j < mCharaNum; j++) {
                         BattleCharaTask* other = GetChara(j);
                         if (other != 0 && !other->IsFreezeTask() && !other->IsUntargetable() &&
-                            other->IsSameSide(enemy, 1)) {
+                            other->IsSameSide(chara, 1)) {
                             num++;
                         }
                     }
@@ -1181,18 +1181,18 @@ void BattleTask::Draw() {
                 float size = 12.0f;
                 float x = position.x + 50.0f;
                 float y = position.y - 50.0f - size * num;
-                CharaTask* highest = GetHelpTarget(enemy);
+                CharaTask* highest = GetHelpTarget(chara);
                 int k = 0;
                 if (mCharaNum > 0) {
                     for (; k < mCharaNum; k++) {
                         BattleCharaTask* other = GetChara(k);
                         if (other != 0 && !other->IsFreezeTask() && !other->IsUntargetable() &&
-                            other->IsSameSide(enemy, 1)) {
+                            other->IsSameSide(chara, 1)) {
                             unsigned int color = 0xAFFFFFFF;
                             if (highest == other) {
                                 color = 0xAFFFAFAF;
                             }
-                            swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mValues[k]);
+                            swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", help.mValues[k]);
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1,
                                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
                             sprintf(buffer, "[%d: %s]", other->mScriptID, other->GetCharaIdTable()->mDebugName);
@@ -2912,7 +2912,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
     float limit = cos(0.5f * theta);
     float nearest = 1e16f;
     CharaTask* result = 0;
-    bool isNear = chara->HasBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS);
+    bool isRangeHalved = chara->HasBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
     atn::Vector3 position = chara->mPosition;
@@ -2946,7 +2946,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
         }
         float range = length;
         target = mTargets[i];
-        if (isNear && target->mBoss != 1) {
+        if (isRangeHalved && target->mBoss != 1) {
             range *= 0.5f;
         }
         for (unsigned int j = 0; j < target->mDamageSpheres.size(); j++) {
@@ -3975,8 +3975,8 @@ void BattleTask::UpdateHate() {
         mUnk363B4--;
     }
     for (int i = 0; i < mCharaNum; i++) {
-        CharaTask* attracted = 0;
-        CharaTask* attracted2 = 0;
+        CharaTask* attractor = 0;
+        CharaTask* provoker = 0;
         HateStruct& hate = mHate[i];
         HateLine& line = mHateLine[i];
         if (!hate.mChara->IsLiving() || hate.mChara->IsUntargetable()) {
@@ -4059,10 +4059,10 @@ void BattleTask::UpdateHate() {
                                 (hate.mChara->mPointFlags & gs::NpcSetPoint::FLAG_ATTRACT_FAR) ==
                                 gs::NpcSetPoint::FLAG_ATTRACT_FAR ||
                                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
-                                attracted = target;
+                                attractor = target;
                             }
                         } else {
-                            attracted = target;
+                            attractor = target;
                         }
                         if (time == 1.0f) {
                             hate.mHateRand = 70.0f * (rand() / 32767.0f);
@@ -4075,7 +4075,7 @@ void BattleTask::UpdateHate() {
                 }
                 if (target->mProvoking && hate.mDistance[j] < 1.5f * mHateAttRange &&
                     hate.mAttractHateTime < target->GetProvokeStartTime()) {
-                    attracted2 = target;
+                    provoker = target;
                 }
                 const CharaTask* leader = hate.mChara->mAIData.GetLeader();
                 if (leader != 0 && leader->IsLiving() && leader->mAttractHate &&
@@ -4152,9 +4152,9 @@ void BattleTask::UpdateHate() {
                         hate.mBonusHate[j] += (aiTarget2->mUnk2C + 1) * 200;
                     } else if (player != 0 && (player->mLookTarget == target || player == target->mComboAttacker)) {
                         if (player->mAttractHate) {
-                            int kind = hate.mChara->mParam != 0 ? hate.mChara->mParam->mJob : -1;
-                            if (kind != 3) {
-                                if (kind == 2) {
+                            int job = hate.mChara->mParam != 0 ? hate.mChara->mParam->mJob : -1;
+                            if (job != 3) {
+                                if (job == 2) {
                                     hate.mBonusHate[j] += 70;
                                 } else {
                                     hate.mBonusHate[j] += 35;
@@ -4167,36 +4167,36 @@ void BattleTask::UpdateHate() {
                         }
                     }
                 }
-                if (attracted2 != 0 && attracted2 == target) {
+                if (provoker != 0 && provoker == target) {
                     hate.mBonusHate[j] += 3000;
                 }
             }
-            if (attracted != 0 && hate.mChara->mType == CharaTask::TYPE_ENEMY &&
+            if (attractor != 0 && hate.mChara->mType == CharaTask::TYPE_ENEMY &&
                 (hate.mChara->mPointFlags & 0x2000) == 0x2000 && GameTask::instance_ != 0 &&
                 GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
                 if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_HARBOR) {
                     PlayerTask* player = PlayerManager::instance_->FindByKey(db::PLAYER_TYPE_TASHA);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
-                        float distance = (hate.mChara->mPosition - attracted->mPosition).GetSquareLength();
+                        float distance = (hate.mChara->mPosition - attractor->mPosition).GetSquareLength();
                         float distance2 = (hate.mChara->mPosition - player->mPosition).GetSquareLength();
                         if (distance > 0.8f * distance2) {
-                            hate.mAttractHate[GetCharaIndex(attracted)] = 0;
-                            attracted = 0;
+                            hate.mAttractHate[GetCharaIndex(attractor)] = 0;
+                            attractor = 0;
                         }
                     }
                 }
             }
-            if (attracted != 0 && attracted2 != 0 && hate.mChara->mType == CharaTask::TYPE_ENEMY) {
-                if (attracted->GetAttractHateStartTime() < attracted2->GetProvokeStartTime()) {
-                    hate.mAttractHate[GetCharaIndex(attracted)] = 0;
-                    attracted = 0;
+            if (attractor != 0 && provoker != 0 && hate.mChara->mType == CharaTask::TYPE_ENEMY) {
+                if (attractor->GetAttractHateStartTime() < provoker->GetProvokeStartTime()) {
+                    hate.mAttractHate[GetCharaIndex(attractor)] = 0;
+                    attractor = 0;
                 } else {
-                    hate.mBonusHate[GetCharaIndex(attracted2)] = 0;
+                    hate.mBonusHate[GetCharaIndex(provoker)] = 0;
                 }
             }
             if ((hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
-                if (attracted == 0) {
+                if (attractor == 0) {
                     hate.mChara->SetAttractState(0);
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
@@ -4204,22 +4204,22 @@ void BattleTask::UpdateHate() {
                     }
                     hate.mAttractHateTime = 0;
                 }
-            } else if (attracted != 0 &&
+            } else if (attractor != 0 &&
                        (hate.mChara->mCharaFlags & CharaTask::CHARA_FLAG_INVINCIBLE) !=
                        CharaTask::CHARA_FLAG_INVINCIBLE) {
                 if (hate.mChara->mType == CharaTask::TYPE_ENEMY) {
-                    hate.mChara->ReactToAttractHate(attracted);
+                    hate.mChara->ReactToAttractHate(attractor);
                 }
                 hate.mChara->SetAttractState(1);
                 if ((hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
-                    attracted->mStatus.AddExplosion(Config::instance_->mAttractHate.mExplsnAddHateAtt);
+                    attractor->mStatus.AddExplosion(Config::instance_->mAttractHate.mExplsnAddHateAtt);
                 }
                 if (hate.mKyoroTime > 0 && hate.mChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                     hate.mChara->mCtrlModeSub == CharaTask::CTRL_SUB_LOOK_AROUND) {
                     hate.mKyoroTime = 0;
                     hate.mChara->SetControlMode(hate.mChara->mPrevCtrlMode);
                 }
-                hate.mAttractHateTime = attracted->mAttractHateParam.mStartTime;
+                hate.mAttractHateTime = attractor->mAttractHateParam.mStartTime;
             }
         }
         if (hate.mChara->mType != CharaTask::TYPE_ENEMY && hate.mChara->GetHide() && !hate.mChara->IsHidingAtSide()) {
@@ -4379,6 +4379,7 @@ void BattleTask::PlayAttractHateStartEfp(const CharaTask* chara, const atn::Mode
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateStartEfp2, model, 1.0f);
     } else {
+        // BUG: the upper limit is one too high; both callers pass 1.
         atn::EffectManager::instance_->PlayEfp(
             mAttractHateStartEfp[MIN(MAX(no, 0), sizeof(mAttractHateStartEfp) / sizeof(mAttractHateStartEfp[0]))],
             model, 1.0f);
@@ -5048,21 +5049,21 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         type = 1;
         amount = -amount;
     }
-    int g = 1;
+    int sizeType = 1;
     if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER && type != 1) {
-        g = 0;
+        sizeType = 0;
     }
     if ((flags & AttackInfo::FLAG_GUARD_BREAK) == AttackInfo::FLAG_GUARD_BREAK) {
         flags &= ~AttackInfo::FLAG_GUARDED;
         if (target != 0 && target->mType == CharaTask::TYPE_PLAYER) {
-            g = 0;
+            sizeType = 0;
         }
     }
     wchar_t text[32];
     memset(text, 0, sizeof(text));
     swprintf(text, sizeof(text) / sizeof(text[0]), L"%d\0", amount);
     gPopupTask->AddPopup(type, text, position, 0, flags, result.mComboCount, result.mLevelChange != 0, attacker, target,
-                         g, result.mElement, result.mAbsorbAttribute);
+                         sizeType, result.mElement, result.mAbsorbAttribute);
 }
 
 // 0x80108F38
@@ -5421,7 +5422,6 @@ void BattleTask::UpdateEnemyNotice() {
             param == 0 || chara->mAIData.mPick.HasState()) {
             continue;
         }
-        // Only the ids 2, 23, 69, 72 and those that are not positive.
         switch (chara->GetSpecialType()) {
             case SpecialEnemyBase::TYPE_EM002:
             case SpecialEnemyBase::TYPE_EM205:
@@ -5476,7 +5476,7 @@ void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, 
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) && entry.mAttribute != 0 &&
         entry.mAttribute->mId == 27) {
-        enum { SMALL, LARGE, WATER } type;
+        enum { SMALL, LARGE, TOWN } type;
         if (radius < 6.0f) {
             type = SMALL;
         } else {
@@ -5484,7 +5484,7 @@ void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, 
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
             GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN) {
-            type = WATER;
+            type = TOWN;
         }
         float scale = 1.0f;
         if (radius > 8.0f) {
@@ -5618,7 +5618,7 @@ void BattleTask::UpdateBattlePower() {
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!player->IsFreezeTask() && player->mStatus.mLife > 0 && !player->IsUntargetable() && player->mAiNo != 0) {
             float rate = (float)player->mStatus.mLife / player->mStatus.mBaseParam.mMaxLife;
-            mBattlePower.mPlayerHp += (int)(rate * player->mStatus.mBaseParam.mLv);
+            mBattlePower.mPlayerPower += (int)(rate * player->mStatus.mBaseParam.mLv);
             mBattlePower.mPlayerNum++;
         }
     }
@@ -5626,7 +5626,7 @@ void BattleTask::UpdateBattlePower() {
         if ((enemy->IsLiving() ||
              (enemy->mCharaFlags & CharaTask::CHARA_FLAG_REINFORCE) == CharaTask::CHARA_FLAG_REINFORCE) &&
              !enemy->IsUntargetable() && enemy->mAiNo != 0) {
-            mBattlePower.mEnemyHp += enemy->mStatus.mBaseParam.mLv;
+            mBattlePower.mEnemyPower += enemy->mStatus.mBaseParam.mLv;
             if (enemy->mBoss == 1) {
                 mBattlePower.mHasBoss = true;
             }
@@ -5640,13 +5640,14 @@ void BattleTask::UpdateSituation() {
     mPrevSituation = mSituation;
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
         if (mBattlePower.IsBattle() && mBaseBattlePower.IsBattle() && !mBattlePower.mHasBoss) {
-            if ((mBaseBattlePower.mEnemyNum >= 3 && mBaseBattlePower.mEnemyHp / 2 >= mBattlePower.mEnemyHp) ||
-                (mBaseBattlePower.mPlayerNum >= 2 && mBaseBattlePower.mPlayerHp * 2 <= mBattlePower.mPlayerHp)) {
+            if ((mBaseBattlePower.mEnemyNum >= 3 && mBaseBattlePower.mEnemyPower / 2 >= mBattlePower.mEnemyPower) ||
+                (mBaseBattlePower.mPlayerNum >= 2 && mBaseBattlePower.mPlayerPower * 2 <= mBattlePower.mPlayerPower)) {
                 mSituation = SITUATION_ADVANTAGE;
                 mBaseBattlePower = mBattlePower;
             } else if ((mBaseBattlePower.mPlayerNum >= 3 &&
-                        mBaseBattlePower.mPlayerHp / 2 >= mBattlePower.mPlayerHp) ||
-                       (mBaseBattlePower.mEnemyNum >= 2 && mBaseBattlePower.mEnemyHp * 2 <= mBattlePower.mEnemyHp)) {
+                        mBaseBattlePower.mPlayerPower / 2 >= mBattlePower.mPlayerPower) ||
+                       (mBaseBattlePower.mEnemyNum >= 2 &&
+                        mBaseBattlePower.mEnemyPower * 2 <= mBattlePower.mEnemyPower)) {
                 mSituation = SITUATION_DISADVANTAGE;
                 mBaseBattlePower = mBattlePower;
             }
@@ -6048,12 +6049,12 @@ CharaTask* BattleTask::GetHelpTarget(const CharaTask* chara) {
     if (index < 0) {
         return 0;
     }
-    const HelpData& hates = mHelpData[index];
+    const HelpData& help = mHelpData[index];
     int highest = 0;
     int highestIndex = -1;
     for (int i = 0; i < mCharaNum; i++) {
-        if (highest < hates.mValues[i]) {
-            highest = hates.mValues[i];
+        if (highest < help.mValues[i]) {
+            highest = help.mValues[i];
             highestIndex = i;
         }
     }
@@ -6149,8 +6150,8 @@ bool BattleTask::CheckAutoSkill(int skillGrowth, const CharaTask* chara, const C
         break;
     case db::SKILL_GROWTH_STEAL:
         if (chara != 0 && target != 0 && chara->mStatus.IsLearnedSkill(db::SKILL_GROWTH_STEAL, 0)) {
-            int rate = target->mParam != 0 ? target->mParam->mTreasureId : 0;
-            if (rate > 0 && rand() % 100 < 5) {
+            int treasureId = target->mParam != 0 ? target->mParam->mTreasureId : 0;
+            if (treasureId > 0 && rand() % 100 < 5) {
                 return true;
             }
         }
@@ -6176,8 +6177,8 @@ bool BattleTask::CheckAutoSkill(int skillGrowth, const CharaTask* chara, const C
 }
 
 // 0x8010CF28
-void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* target) {
-    switch (condition) {
+void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* target) {
+    switch (skillGrowth) {
     case 4:
         if (chara != 0 && target != 0) {
             int treasureId = target->mParam != 0 ? target->mParam->mTreasureId : 0;
@@ -6217,7 +6218,7 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
     case 46:
     case 47:
         if (chara != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
-            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, condition, 0);
+            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, skillGrowth, 0);
         }
         break;
     case 5:
@@ -6227,7 +6228,7 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
             PlayApplyEfp(9009, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                          atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             PlayExplodeSe(9009, chara->GetPosition(), 1.0f);
-            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, condition, 0);
+            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, skillGrowth, 0);
         }
         break;
     }

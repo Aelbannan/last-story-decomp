@@ -177,11 +177,11 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
             result.mKind = Battle::ApplyResult::KIND_HIT;
             BattleTask::instance_->PopupDamage(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
-                int condition = 0x2F;
+                int skillGrowth = 0x2F;
                 if (chara->IsPlayer()) {
-                    condition = 0x2E;
+                    skillGrowth = 0x2E;
                 }
-                BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
+                BattleTask::instance_->StartAutoSkill(skillGrowth, chara, mOwner);
                 chara->SetProgramControl(
                     new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
@@ -239,11 +239,11 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                     End(1, 0);
                 }
             } else {
-                int condition = 8;
+                int skillGrowth = 8;
                 if (chara->IsPlayer()) {
-                    condition = 7;
+                    skillGrowth = 7;
                 }
-                BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
+                BattleTask::instance_->StartAutoSkill(skillGrowth, chara, mOwner);
                 atn::Vector3 back = mVelocity;
                 back.Normalize();
                 back.x *= -1.0f;

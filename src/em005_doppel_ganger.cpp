@@ -433,7 +433,7 @@ void Em005DoppelGanger::Execute() {
                 mActionMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
-            ExecNextAction();
+            ExecActionModeNpc();
         }
     } else {
         if (mCtrlMode == CONTROL_MODE_AI) {

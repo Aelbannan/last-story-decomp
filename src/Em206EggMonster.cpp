@@ -950,12 +950,12 @@ void Em206EggMonster::InitDamageSphere() {
     sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     sphere.mPosition.y += 3.0f;
     sphere.mRadius = mCollisionRadius;
-    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
+    sphere.mFlags = DamageSphere::FLAG_NO_SLASH;
     sphere.mFlags |= DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mColliOffset;
     sphere.mRadius = mCollisionRadius;
-    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
+    sphere.mFlags = DamageSphere::FLAG_NO_SLASH;
     sphere.mFlags |= DamageSphere::FLAG_NO_MAGIC | DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     mHasBodyDamageSphere = 0;

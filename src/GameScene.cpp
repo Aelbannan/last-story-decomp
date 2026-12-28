@@ -2494,9 +2494,9 @@ int GameScene::CountSeekTargets() const {
     return result;
 }
 
-bool GameScene::IsCameraOnHiddenSphere(const CharaTask* chara) {
+bool GameScene::IsCameraOnHostileSphere(const CharaTask* chara) {
     if (mEventScript != 0) {
-        return mEventScript->IsCameraOnHiddenSphere();
+        return mEventScript->IsCameraOnHostileSphere();
     }
     return false;
 }

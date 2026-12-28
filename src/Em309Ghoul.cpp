@@ -458,7 +458,7 @@ void Em309Ghoul::InitDamageSphere() {
     sphere.mRadius = 10.0f;
     sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
-    sphere.mFlags = DamageSphere::FLAG_NO_SKILL_203;
+    sphere.mFlags = DamageSphere::FLAG_NO_SLASH;
     mDamageSpheres.push_back(sphere);
 
     sphere.mRadius = mHeadSpeareRadius;
@@ -472,7 +472,7 @@ void Em309Ghoul::InitDamageSphere() {
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     sphere.mPosition.y += 0.7f * mHeadSpeareOfs;
     sphere.mFlags = DamageSphere::FLAG_NO_ATTACK;
-    sphere.mFlags |= DamageSphere::FLAG_NO_SKILL_203 | DamageSphere::FLAG_NO_TARGET;
+    sphere.mFlags |= DamageSphere::FLAG_NO_SLASH | DamageSphere::FLAG_NO_TARGET;
     mDamageSpheres.push_back(sphere);
     mHasBodyDamageSphere = 0;
 }

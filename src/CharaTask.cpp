@@ -189,7 +189,7 @@ static int HasUsableArrow() {
     return 0;
 }
 
-// 0x801354B4, the names of this and the next two functions are descriptive.
+// The names of the next four functions are descriptive.
 static bool IsMpTeamMode() {
     return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == MP::GAME_MODE_TEAM;
 }
@@ -217,6 +217,7 @@ static int GetMotionNum(atn::Task* parent, int charaId) {
     return IsTown() ? 319 : 570;
 }
 
+// 0x801354B4
 CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0),
       mAITable(0), mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName),
@@ -1736,9 +1737,8 @@ void CharaTask::ControlActionSub(float speed, const atn::Vector3& targetRotation
     }
 }
 
-// 0x8013CB68
-// Does the character collide with what only holds up the player?
-static bool HitsPlayerWall(const CharaTask* chara) {
+// Is a movement that hits something tried again in small steps?
+static bool RetriesHitInSteps(const CharaTask* chara) {
     if (chara->IsPlayer()) {
         return true;
     }
@@ -1759,6 +1759,7 @@ static bool IsFallingPerson(const CharaTask* chara) {
     return false;
 }
 
+// 0x8013CB68
 void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DIVE) {
         mCharaFlags &= ~(CHARA_FLAG_STEEP | CHARA_FLAG_EDGE);
@@ -1898,7 +1899,7 @@ void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, fl
         }
         unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
         mask |= GetColliMask();
-        if (HitsPlayerWall(this)) {
+        if (RetriesHitInSteps(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
         int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
@@ -2231,7 +2232,7 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& targetRotation, floa
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
         unsigned int mask = GetColliMask();
-        if (HitsPlayerWall(this)) {
+        if (RetriesHitInSteps(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
         int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
@@ -2603,7 +2604,7 @@ void CharaTask::MoveWithoutTurn(float speed, const atn::Vector3& targetRotation,
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
         unsigned int mask = GetColliMask();
-        if (HitsPlayerWall(this)) {
+        if (RetriesHitInSteps(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
         int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
@@ -3668,7 +3669,6 @@ void CharaTask::SetBrightness(int brightness) {
     }
 }
 
-// 0x80147B04
 // Is the current map one of a town?
 static bool IsTownMap() {
     if (GameTask::instance_ != 0) {
@@ -3700,6 +3700,7 @@ static bool IsMpRaidMode() {
     return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == MP::GAME_MODE_RAID;
 }
 
+// 0x80147B04
 void CharaTask::UpdateCollision() {
     mColliSphere.mRadius = mCollisionRadius;
     if (mVaryCollisionRadius) {
@@ -4033,7 +4034,6 @@ void CharaTask::CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeC
     }
 }
 
-// 0x80149A30
 // Is the shadow of a character left out if it is far above or below the player? Descriptive name.
 static bool IsShadowLimited(const CharaTask* chara) {
     if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_NO_SHADOW) == gs::NpcSetPoint::FLAG_NO_SHADOW) {
@@ -4095,15 +4095,16 @@ inline bool CharaTask::IsShieldShown() {
         shield = motion - 108 > 4;
     }
     if (shield) {
-        bool shieldArms = HasMainArms();
-        if (shieldArms) {
-            shieldArms = GetMainArms()->GetCategory() == ArmsParam::CATEGORY_CROSSBOW;
+        bool hasCrossbow = HasMainArms();
+        if (hasCrossbow) {
+            hasCrossbow = GetMainArms()->GetCategory() == ArmsParam::CATEGORY_CROSSBOW;
         }
-        shield = !shieldArms;
+        shield = !hasCrossbow;
     }
     return shield;
 }
 
+// 0x80149A30
 void CharaTask::DrawRegister() {
     if (!Config::instance_->GetDrawChara()) {
         return;
@@ -4191,24 +4192,24 @@ void CharaTask::DrawRegister() {
     }
 
     if (GameTask::instance_ != 0 && TownTask::instance_ == 0) {
-        bool shown = true;
+        bool isReflected = true;
         if (GameTask::instance_ != 0) {
             switch (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_WATER_REFLECTION)) {
                 case 1:
-                    shown = true;
+                    isReflected = true;
                     if (!IsPlayerOrBoss() && mCtrlMode != CONTROL_MODE_EVENT) {
-                        shown = false;
+                        isReflected = false;
                     }
                     break;
                 case 2:
-                    shown = mCtrlMode == CONTROL_MODE_EVENT;
+                    isReflected = mCtrlMode == CONTROL_MODE_EVENT;
                     break;
                 case 3:
-                    shown = mType == TYPE_ENEMY;
+                    isReflected = mType == TYPE_ENEMY;
                     break;
             }
         }
-        if (shown) {
+        if (isReflected) {
             mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_REFLECT;
             if (IsArmsShown()) {
                 mMainArms->mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_REFLECT;
@@ -4525,18 +4526,18 @@ void CharaTask::DrawRegister() {
         }
         atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
-        const wchar_t* text60 = gGameTextList->GetText(ID_POPUP_PICK_WARN);
-        const wchar_t* text61 = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
+        const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
+        const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
         const wchar_t* text = gGameTextList->GetText(ID_ENEMY_ALONE);
         unsigned int color = 0xA0FFC040;
         if ((!mAIData.mPick.IsNotSearching() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
             size *= 0.6f;
         } else if (mAIData.mPick.mFirstState == PickData::STATE_FOUND) {
-            text = text61;
+            text = detectText;
             color = 0xA0FF4040;
         } else {
-            text = text60;
+            text = warnText;
         }
         if (mAIData.mPick.mState == PickData::STATE_FOUND &&
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) != PickData::FLAG_FOUND_SAFE &&
@@ -4560,9 +4561,9 @@ void CharaTask::DrawRegister() {
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
         if (mAIData.mPick.mFirstState != PickData::STATE_NONE) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
-            const wchar_t* text60 = gGameTextList->GetText(ID_POPUP_PICK_WARN);
-            const wchar_t* text61 = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
-            const wchar_t* text = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? text61 : text60;
+            const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
+            const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
+            const wchar_t* text = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? detectText : warnText;
             unsigned int color = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? 0xA0FF4040 : 0xA0FFC040;
             float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -5516,7 +5517,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         return;
     }
     float power = direction.GetSquareLength();
-    bool alleyWay = IsChanting();
+    bool wasChanting = IsChanting();
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
             case CTRL_SUB_APPEAR:
@@ -5707,7 +5708,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
     if (release) {
         ReleaseCannonball();
     }
-    if (alleyWay && !IsChanting()) {
+    if (wasChanting && !IsChanting()) {
         if (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.IsJobHealSecond()) {
             if (mStatus.IsHateGathered()) {
                 BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_MOTION);
@@ -6573,7 +6574,6 @@ void CharaTask::ClearAiAction(int clearGimmick, int endHide, int endGuard, int e
     }
 }
 
-// 0x80154C08
 bool CharaTask::HasAiTarget() const {
     if (mType != TYPE_FRIEND || mAITables[1] == 0) {
         return false;
@@ -6581,6 +6581,7 @@ bool CharaTask::HasAiTarget() const {
     return (gAIManager != 0 ? gAIManager->FindTarget(this, 0) : 0) != 0;
 }
 
+// 0x80154C08
 void CharaTask::UpdateAITable() {
     const db::AITable* previous = mAITable;
     mAITable = mAITables[0];
@@ -8619,6 +8620,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
         if (chara->mModel.GetMotion(mBaseMotions[4]) == 0) {
             return false;
         }
+        // BUG: y of the velocity stands in the place of z.
         atn::Vector3 move(chara->mVelocity.x, 0.0f, chara->mVelocity.y);
         if (move.GetLength() > 0.5f * length && forward.Dot(move.GetNormalize()) > 0.7f) {
             return false;
@@ -9287,6 +9289,7 @@ void CharaTask::UpdateSurrounded() {
         }
         float nextRange = rangeScale * (1.2f * next->mAITable->mBattleMoveRange);
         float nextWidth = angleScale * next->GetSurroundZocAngle();
+        // BUG: this tests chara instead of next.
         if (chara->mType != TYPE_ENEMY) {
             nextRange *= 1.75f;
             nextWidth *= 1.2f;
@@ -9444,10 +9447,11 @@ bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* so
 // 0x80178864
 bool CharaTask::RemoveBufferedSkill(const db::Skill* skill, const CharaTask* chara) {
     bool removed = false;
-    const db::Skill* base = skill->mEffect.mSubSkillId > 0 ? db::GetSkill(skill->mEffect.mSubSkillId) : 0;
+    const db::Skill* subSkill = skill->mEffect.mSubSkillId > 0 ? db::GetSkill(skill->mEffect.mSubSkillId) : 0;
     BufferedSkill* buffered = mBufferedSkills.begin();
     while (buffered != mBufferedSkills.end()) {
-        if ((buffered->mSkill == skill || (base != 0 && buffered->mSkill == base)) && buffered->mChara == chara) {
+        if ((buffered->mSkill == skill || (subSkill != 0 && buffered->mSkill == subSkill)) &&
+            buffered->mChara == chara) {
             for (BufferedSkill* other = mBufferedSkills.begin(); other != mBufferedSkills.end(); other++) {
                 if (other->mSourceSkill == buffered->mSkill) {
                     other->mSourceSkill = 0;
@@ -9525,35 +9529,35 @@ void CharaTask::UpdateBufferedSkills() {
             }
         }
     }
-    int elements = 0;
+    int conditions = 0;
     unsigned int groups = 0;
-    bool a = false;
-    bool b = false;
+    bool hasHaste = false;
+    bool isCircleImmune = false;
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
         groups |= skill->mFlags;
         if (skill->mSkill->mEffect.mSubSkillId == 2 || skill->mSkill->mEffect.mSubSkillId == 5) {
-            b = true;
+            isCircleImmune = true;
         }
         if ((skill->mSkill->mFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
-            a = true;
+            hasHaste = true;
         }
     }
     if (SkillEffectManager::instance_ != 0 && !SkillEffectManager::instance_->IsPausedTask() &&
-        !SkillEffectManager::instance_->IsFreezeTask() && !a) {
+        !SkillEffectManager::instance_->IsFreezeTask() && !hasHaste) {
         mStatus.mTensionTime = 0.0f;
     }
     if ((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_NO_MAGIC_DAMAGE) == CharaParamBase::FLAG_NO_MAGIC_DAMAGE) {
-        b = true;
+        isCircleImmune = true;
     }
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
         if (!skill->mIsNotTarget && skill->mSourceSkill == 0 &&
-            !((b || mCtrlMode == CONTROL_MODE_LOCK) &&
+            !((isCircleImmune || mCtrlMode == CONTROL_MODE_LOCK) &&
               (skill->mFlags & SKILL_EFFECT_ENEMY_CIRCLE) == SKILL_EFFECT_ENEMY_CIRCLE) &&
             !((skill->mFlags & SKILL_EFFECT_AURA) == SKILL_EFFECT_AURA &&
               (skill->mChara == 0 || skill->mChara == this))) {
             mStatus.ApplyBufferedSkill(skill->mSkill);
             if (skill->mSkill->mType != db::Skill::TYPE_MAGIC && skill->mSkill->mType != db::Skill::TYPE_MAGIC_CIRCLE) {
-                elements |= skill->mSkill->mCondition.mFlags;
+                conditions |= skill->mSkill->mCondition.mFlags;
             }
         }
         if ((skill->mFlags & SKILL_EFFECT_AURA) == SKILL_EFFECT_AURA && skill->mChara == this) {
@@ -9653,7 +9657,7 @@ void CharaTask::UpdateBufferedSkills() {
         SkillEffectManager::instance_->StopGroup20(this);
     }
     mSkillEffectFlags = groups;
-    mStatus.mSkillImmuneCondition = elements;
+    mStatus.mSkillImmuneCondition = conditions;
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end();) {
         if (--skill->mCount <= 0) {
             for (BufferedSkill* other = mBufferedSkills.begin(); other != mBufferedSkills.end(); other++) {
@@ -9825,7 +9829,6 @@ void CharaTask::SetModelAttributes(unsigned int attributes, int visible) {
     }
 }
 
-// Is it the mode without rule items?
 // 0x80179D44
 unsigned int CharaTask::GetColliMask() const {
     unsigned int mask = 0;
@@ -10072,8 +10075,8 @@ bool CharaTask::UsesAttractAi() const {
         if (change && player != 0) {
             bool same = mAIData.mAreaID == player->mAIData.mAreaID;
             if (kind == StrategyAi::AI_KIND_ARCHER_SWORD) {
-                bool gun = mArms.size() > 1 && mArms[1]->mParam->mCategory == ArmsParam::CATEGORY_SWORD;
-                if (same && gun) {
+                bool hasSword = mArms.size() > 1 && mArms[1]->mParam->mCategory == ArmsParam::CATEGORY_SWORD;
+                if (same && hasSword) {
                     return true;
                 }
                 return false;

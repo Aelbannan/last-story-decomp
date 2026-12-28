@@ -181,8 +181,8 @@ struct Com002 : gs::Command {  // フェード
 };
 struct Com003 : gs::Command {  // ワープ
     int mPointId;  // +0x08
-    int mType;  // +0x0C
-    int mId2;  // +0x10
+    int mCharaType;  // +0x0C
+    int mCharaId;  // +0x10
 };
 struct Com004 : gs::Command {  // マップチェンジ
     int mMapType;  // +0x08
@@ -764,7 +764,7 @@ struct Com109 : gs::Command {  // セーブ画面開く
     int mUnk08;  // +0x08, never used
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
-    int mUnk14;  // +0x14, value of the global flag 0x391: > 0 a black screen behind the menu
+    int mSaveType;  // +0x14, value of GLOBAL_FLAG_SAVE_TYPE: > 0 a black screen behind the menu
 };
 }  // namespace
 
@@ -1054,7 +1054,7 @@ static inline float NormalizeIfNotZero(atn::Vector3& v) {
     return length;
 }
 
-// The sphere that starts the pages of the areas. On a ladder it is on the ground below.
+// The sphere that starts the pages of the areas. During a ControlWallSlash it is on the ground below.
 static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
     atn::Sphere sphere;
     sphere = player->mColliSphere;
@@ -1106,7 +1106,7 @@ static inline bool CanLook(const GameCamera* camera) {
     return false;
 }
 
-// With the setting +0x0B0 the key must be pressed, without it the view must have been the same for some time.
+// With Config::mUseLookKey the key must be pressed, without it the view must have been the same for some time.
 static inline int IsLookKey(int checkTime) {
     if (Config::instance_->mUseLookKey != 0) {
         return Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK);
@@ -2720,26 +2720,26 @@ void GameEventScript::ExecComFade(ExecResult& result, const gs::Command* command
 void GameEventScript::ExecComWarp(ExecResult& result, const gs::Command* command) {
     const Com003* com = static_cast<const Com003*>(command);
     const gs::WarpPoint* point = mScene->FindPoint(com->mPointId);
-    if (com->mType == CHARA_PLAYER) {
+    if (com->mCharaType == CHARA_PLAYER) {
         Warp(PlayerManager::instance_->GetCharaTop(), point);
         GameTask::instance_->mCamera.StartRollBack(1, 1, -1.0f);
-    } else if (com->mType == CHARA_NPC) {
+    } else if (com->mCharaType == CHARA_NPC) {
         for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-            if (com->mId2 == npc->mScriptID) {
+            if (com->mCharaId == npc->mScriptID) {
                 Warp(npc, point);
                 break;
             }
         }
-    } else if (com->mType == CHARA_ENEMY) {
+    } else if (com->mCharaType == CHARA_ENEMY) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (com->mId2 == enemy->mScriptID) {
+            if (com->mCharaId == enemy->mScriptID) {
                 Warp(enemy, point);
                 break;
             }
         }
-    } else if (com->mType == CHARA_FRIEND) {
+    } else if (com->mCharaType == CHARA_FRIEND) {
         for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
-            if (com->mId2 == player->mScriptID) {
+            if (com->mCharaId == player->mScriptID) {
                 Warp(player, point);
                 break;
             }
@@ -2955,7 +2955,7 @@ void GameEventScript::ExecComBranchGate(ExecResult& result, const gs::Command* c
     if (Config::instance_->mBranchGateAsMessage == 0 || !GameUI::instance_->mMessageWindow->IsOpen()) {
         PlayerManager::instance_->GetCharaTop()->SetControlMode(CharaTask::CONTROL_MODE_LOCK);
     }
-    mUnkB8 = 0;
+    mComStep = 0;
     mComFrame = 20;
     result.mNext = GetNextCommand(com);
     result.mWait = 1;
@@ -2966,18 +2966,18 @@ void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::Command* c
     const Com015* com = static_cast<const Com015*>(command);
     GameMessageWindow* window = GameUI::instance_->mMessageWindow;
     bool end = false;
-    if (mUnkB8 == 0) {
+    if (mComStep == 0) {
         mComFrame--;
         if (mComFrame <= 0 && window->GetChoice()->IsAnswered()) {
             if (window->GetChoice()->GetAnswer() == 0) {
-                mUnkB8 = 1;
-                mUnkC0 = com->mJumpType0;
-                mUnkC4 = com->mLabel0;
+                mComStep = 1;
+                mComWork0 = com->mJumpType0;
+                mComWork1 = com->mLabel0;
                 window->CloseChoice();
             } else {
-                mUnkB8 = 1;
-                mUnkC0 = com->mJumpType1;
-                mUnkC4 = com->mLabel1;
+                mComStep = 1;
+                mComWork0 = com->mJumpType1;
+                mComWork1 = com->mLabel1;
                 window->CloseChoice();
             }
             PlayEventSe(0, 1.0f);
@@ -2986,12 +2986,12 @@ void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::Command* c
         end = true;
     }
     if (end) {
-        if (mUnkC0 == JUMP_NEXT) {
+        if (mComWork0 == JUMP_NEXT) {
             result.mNext = GetNextCommand(com);
-        } else if (mUnkC0 == JUMP_END) {
+        } else if (mComWork0 == JUMP_END) {
             result.mNext = 0;
         } else {
-            result.mNext = FindLabel(mCurrentPage, mUnkC4);
+            result.mNext = FindLabel(mCurrentPage, mComWork1);
         }
         if (Config::instance_->mBranchGateAsMessage != 0) {
             CloseMessage(result.mNext);
@@ -3363,40 +3363,40 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::Command* c
     if (com->mCharaType != CHARA_FRIEND || com->mCharaId > 0) {
         chara = GetChara(com->mCharaType, com->mCharaId);
     } else if (PlayerManager::instance_ != 0) {
-        CharaTask* chara4 = 0;
-        CharaTask* chara6 = 0;
-        CharaTask* chara9 = 0;
-        CharaTask* other = 0;
+        CharaTask* yuris = 0;
+        CharaTask* jackal = 0;
+        CharaTask* kanan = 0;
+        CharaTask* mage = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsPlayer() && !player->IsFreezeTask() && !player->IsUntargetable()) {
                 switch (db::GetPlayerTypeFromCharaId(player->mCharaId)) {
                 case db::PLAYER_TYPE_YURIS:
-                    chara4 = player;
+                    yuris = player;
                     break;
                 case db::PLAYER_TYPE_JACKAL:
-                    chara6 = player;
+                    jackal = player;
                     break;
                 case db::PLAYER_TYPE_KANAN:
                 case db::PLAYER_TYPE_AL:
                 case db::PLAYER_TYPE_KANAN_TORN_DRESS:
-                    chara9 = player;
+                    kanan = player;
                     break;
                 default:
                     if (player->mParam->mJob == CharaParam::JOB_MAGIC) {
-                        other = player;
+                        mage = player;
                     }
                     break;
                 }
             }
         }
-        if (chara4 != 0) {
-            chara = chara4;
-        } else if (chara6 != 0) {
-            chara = chara6;
-        } else if (chara9 != 0) {
-            chara = chara9;
+        if (yuris != 0) {
+            chara = yuris;
+        } else if (jackal != 0) {
+            chara = jackal;
+        } else if (kanan != 0) {
+            chara = kanan;
         } else {
-            chara = other;
+            chara = mage;
         }
     }
     if (chara != 0) {
@@ -3568,7 +3568,6 @@ void GameEventScript::ExecComSetTeamInfo(ExecResult& result, const gs::Command* 
     result.mWait = 0;
 }
 
-// 0x803A11D8
 // Inlined in 0x803A11D8; the name is descriptive.
 static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, float time) {
     camera->mGameCamera = from;
@@ -3691,12 +3690,12 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
             (com->mFlags & Com037::FLAG_STOP) != Com037::FLAG_STOP &&
             Event::Manager::s_Instance->IsMain(com->mEventId)) {
             mWaitFrames = -1;
-            GameTask::instance_->mFadeCaptureType = 18;
+            GameTask::instance_->mFadeCaptureLayer = 18;
             GameTask::instance_->DelayFade();
             wait = true;
             if ((info->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
                 db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
-                mUnkC4 = player->GetControlLock();
+                mComWork1 = player->GetControlLock();
                 player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
             }
         }
@@ -3709,14 +3708,14 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
                 wait = StartEventAtPoint(com->mEventId, com->mNotifyFlag, com->mPointId, info);
                 if ((info->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
                     db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
-                    mUnkC4 = player->GetControlLock();
+                    mComWork1 = player->GetControlLock();
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 }
-                mUnkC0 = 0;
+                mComWork0 = 0;
                 Event::Sequence* sequence = Event::Manager::s_Instance->mSequence;
                 if (wait && sequence != 0 && sequence->mCEvent == 1 && player != 0) {
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
-                    mUnkC0 = 1;
+                    mComWork0 = 1;
                 }
             } else {
                 char text[0x100];
@@ -3755,11 +3754,11 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
         if (info->mStartType == 1) {
             GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
-        mUnkC0 = 0;
+        mComWork0 = 0;
         Event::Sequence* sequence = Event::Manager::s_Instance->mSequence;
         if (sequence != 0 && sequence->mCEvent == 1 && player != 0) {
             player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
-            mUnkC0 = 1;
+            mComWork0 = 1;
         }
         GameTask::instance_->DelayFade();
         mWaitFrames++;
@@ -3774,7 +3773,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
             ready = true;
         }
         if (ready) {
-            GameTask::instance_->mFadeCaptureType = 18;
+            GameTask::instance_->mFadeCaptureLayer = 18;
         }
     }
     if (Event::Manager::s_Instance->IsFinished(com->mEventId)) {
@@ -3797,14 +3796,14 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
             }
             if ((endInfo->mFlags & db::Event::Table::Entry::FLAG_PLAYER_STOP) ==
                 db::Event::Table::Entry::FLAG_PLAYER_STOP && player != 0) {
-                if (mUnkC4 != 0) {
+                if (mComWork1 != 0) {
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 } else {
                     player->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 }
             }
         }
-        StopEventById(com->mEventId, mUnkC0 == 1, Config::instance_->mProcessSuccessiveEvent);
+        StopEventById(com->mEventId, mComWork0 == 1, Config::instance_->mProcessSuccessiveEvent);
         if (Config::instance_->mProcessSuccessiveEvent != 0) {
             mEventId = com->mEventId;
         }
@@ -3874,7 +3873,7 @@ void GameEventScript::ExecComGameClear(ExecResult& result, const gs::Command* co
             GameUI::instance_->StartArenaClear();
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
-                mUnkC0 = player->GetControlLock();
+                mComWork0 = player->GetControlLock();
                 player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
             }
         }
@@ -3903,7 +3902,7 @@ void GameEventScript::WaitComGameClear(ExecResult& result, const gs::Command* co
             wait = 0;
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
-                if (mUnkC0 != 0) {
+                if (mComWork0 != 0) {
                     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
                 } else {
                     player->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
@@ -3928,7 +3927,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
         wait = 1;
         int noWait = com->mFlags & 1;
         int warp = (com->mFlags >> 1) & 1;
-        int push = (com->mFlags >> 2) & 1;
+        int passWalls = (com->mFlags >> 2) & 1;
         if (warp && chara->GetCharaId() == db::CHARA_ID_TIMID_MAN &&
             chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             chara->ResetControl(0, 0, 0);
@@ -4054,8 +4053,8 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
         if (noWait || warp) {
             wait = 0;
         }
-        if (wait != 0 && push) {
-            mUnkB8 = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
+        if (wait != 0 && passWalls) {
+            mComStep = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
             chara->SetFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
         }
     }
@@ -4083,7 +4082,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
                 (chara->mPrevPositions[1] - chara->mPrevPositions[0]).GetSquareLength() < 1.0f) {
                 mComFrame++;
                 if (mComFrame > 45 && !chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS)) {
-                    mUnkB8 = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
+                    mComStep = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
                     chara->mCharaFlags |= CharaTask::CHARA_FLAG_PASS_WALLS;
                 }
                 if (mComFrame > 90) {
@@ -4131,7 +4130,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
             }
             if (chara->mPointMove.mIsStopped != 0) {
                 wait = 0;
-                if (mUnkB8 == 0) {
+                if (mComStep == 0) {
                     chara->mCharaFlags &= ~CharaTask::CHARA_FLAG_PASS_WALLS;
                 }
             }
@@ -5142,17 +5141,17 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
         MapPartsInfo* info = 0;
         unsigned int crc = atn::crc32(name);
         for (int i = 0; i < 64; i++) {
-            if (crc == mMapPartsInfos[i].mName) {
+            if (crc == mMapPartsInfos[i].mNameCrc) {
                 info = &mMapPartsInfos[i];
                 break;
             }
-            if (mMapPartsInfos[i].mName == 0 && free == -1) {
+            if (mMapPartsInfos[i].mNameCrc == 0 && free == -1) {
                 free = i;
             }
         }
         if (info == 0 && free >= 0) {
             info = &mMapPartsInfos[free];
-            info->mName = crc;
+            info->mNameCrc = crc;
         }
         const atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->GetMaps();
         for (unsigned int i = 0; i < maps.size(); i++) {
@@ -5162,11 +5161,11 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
                 map->SetPartsVisible(name, value);
                 if (info != 0) {
                     if (value != 0) {
-                        info->mFlags |= MapPartsInfo::FLAG_VALUE0;
+                        info->mFlags |= MapPartsInfo::FLAG_VISIBLE;
                     } else {
-                        info->mFlags &= ~MapPartsInfo::FLAG_VALUE0;
+                        info->mFlags &= ~MapPartsInfo::FLAG_VISIBLE;
                     }
-                    info->mFlags |= MapPartsInfo::FLAG_SET0;
+                    info->mFlags |= MapPartsInfo::FLAG_VISIBLE_SET;
                 }
                 break;
             case 1: {
@@ -5178,11 +5177,11 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* 
                 }
                 if (info != 0) {
                     if (value != 0) {
-                        info->mFlags |= MapPartsInfo::FLAG_VALUE1;
+                        info->mFlags |= MapPartsInfo::FLAG_REFLECT;
                     } else {
-                        info->mFlags &= ~MapPartsInfo::FLAG_VALUE1;
+                        info->mFlags &= ~MapPartsInfo::FLAG_REFLECT;
                     }
-                    info->mFlags |= MapPartsInfo::FLAG_SET1;
+                    info->mFlags |= MapPartsInfo::FLAG_REFLECT_SET;
                 }
                 break;
             }
@@ -5539,7 +5538,7 @@ void GameEventScript::ExecComReplay(ExecResult& result, const gs::Command* comma
 
 // 0x803A8464: command 92, 扉アクション
 void GameEventScript::ExecComDoorAction(ExecResult& result, const gs::Command* command) {
-    mUnkB8 = 0;
+    mComStep = 0;
     WaitComDoorAction(result, command);
 }
 
@@ -5550,7 +5549,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
     GimmickCommon* gimmick =
         GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(com->mGimmickId, com->mNo) : 0;
     int wait = 1;
-    switch (mUnkB8) {
+    switch (mComStep) {
     case 0:
         if (((com->mFlags & Com092::FLAG_MOVE) == Com092::FLAG_MOVE ||
              (com->mFlags & Com092::FLAG_TURN) == Com092::FLAG_TURN) && chara != 0 && gimmick != 0) {
@@ -5610,7 +5609,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
         if ((com->mFlags & (Com092::FLAG_WAIT | Com092::FLAG_LOCK)) == (Com092::FLAG_WAIT | Com092::FLAG_LOCK)) {
             LockPlayer();
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 1:
         if (((com->mFlags & Com092::FLAG_MOVE) == Com092::FLAG_MOVE ||
@@ -5627,7 +5626,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
             }
             chara->StopPointMove();
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 2:
         if (chara != 0) {
@@ -5663,7 +5662,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
             }
             }
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 3: {
         int trigger = 0;
@@ -5718,7 +5717,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
             }
             gimmick->ScriptTrigger(&param);
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     }
     case 4:
@@ -5727,7 +5726,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
             chara->mModel.GetMotionFrame(0) < chara->mModel.GetMotionEndFrame(0)) {
             break;
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 5:
         if ((com->mFlags & Com092::FLAG_WAIT) == Com092::FLAG_WAIT && com->mTrigger != Com092::TRIGGER_NONE) {
@@ -5761,8 +5760,8 @@ void GameEventScript::ExecComReturnToTitle(ExecResult& result, const gs::Command
 
 // 0x803A9138: command 94, エレベーター開始
 void GameEventScript::ExecComStartElevator(ExecResult& result, const gs::Command* command) {
-    mUnkB8 = 0;
-    mUnkC0 = 60;
+    mComStep = 0;
+    mComWork0 = 60;
     WaitComStartElevator(result, command);
 }
 
@@ -5771,7 +5770,7 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
     const Com094* com = static_cast<const Com094*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
-    switch (mUnkB8) {
+    switch (mComStep) {
     case 0:
         if ((com->mFlags & ELEVATOR_LOCK_PLAYER) == ELEVATOR_LOCK_PLAYER) {
             LockPlayer();
@@ -5779,7 +5778,7 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
         if ((com->mFlags & ELEVATOR_NO_MOVE) != ELEVATOR_NO_MOVE && player != 0) {
             player->MoveToWarpPoint(com->mPointId, 0);
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 1:
         if ((com->mFlags & ELEVATOR_NO_MOVE) != ELEVATOR_NO_MOVE && player != 0 && player->mPointMove.mIsStopped == 0) {
@@ -5789,17 +5788,17 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
             GameTask::Order()->mCamera.IsModeChanged()) {
             break;
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 2:
         if (GameTask::Order() != 0 && (com->mFlags & ELEVATOR_NO_FADE) != ELEVATOR_NO_FADE) {
-            GameTask::Order()->StartFadeColor(0xFF000000, mUnkC0 - 5, 5, -9.0f);
+            GameTask::Order()->StartFadeColor(0xFF000000, mComWork0 - 5, 5, -9.0f);
         }
         if ((com->mFlags & ELEVATOR_NO_SOUND) != ELEVATOR_NO_SOUND) {
             PlayEventSe(sDoorOpenSeNames[com->mDoorType][com->mSide], 1.0f);
         }
         mComFrame = 0;
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 3:
         if (GameTask::Order() != 0 &&
@@ -5809,7 +5808,7 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
                 (com->mFlags & ELEVATOR_NO_CAMERA_MOVE_2) != ELEVATOR_NO_CAMERA_MOVE_2) {
                 GameTask* game = GameTask::Order();
                 GameCamera::ProgramOffset offset;
-                float rate = (1.0f - cosf((float)M_PI * ((float)mComFrame / mUnkC0) / 2.0f)) / 2.0f;
+                float rate = (1.0f - cosf((float)M_PI * ((float)mComFrame / mComWork0) / 2.0f)) / 2.0f;
                 float move = game->mCamera.mCamera.GetLength() / 3.0f;
                 // Always true, tested above.
                 if ((com->mFlags & ELEVATOR_NO_CAMERA_MOVE_2) != ELEVATOR_NO_CAMERA_MOVE_2) {
@@ -5827,11 +5826,11 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
                 game->mCamera.SetProgramOffset(offset);
             }
             mComFrame++;
-            if (mComFrame < mUnkC0) {
+            if (mComFrame < mComWork0) {
                 break;
             }
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 4:
         if (GameTask::Order() != 0) {
@@ -5849,8 +5848,8 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command
 
 // 0x803A9558: command 95, エレベーター終了
 void GameEventScript::ExecComEndElevator(ExecResult& result, const gs::Command* command) {
-    mUnkB8 = 0;
-    mUnkC0 = 60;
+    mComStep = 0;
+    mComWork0 = 60;
     WaitComEndElevator(result, command);
 }
 
@@ -5858,23 +5857,23 @@ void GameEventScript::ExecComEndElevator(ExecResult& result, const gs::Command* 
 void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::Command* command) {
     const Com095* com = static_cast<const Com095*>(command);
     int wait = 1;
-    switch (mUnkB8) {
+    switch (mComStep) {
     case 0:
         if ((com->mFlags & ELEVATOR_LOCK_PLAYER) == ELEVATOR_LOCK_PLAYER) {
             LockPlayer();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->mFadeState == GameTask::FADE_COLOR) {
-            GameTask::instance_->StartFadeIn(mUnkC0, 0, 0.00001f);
+            GameTask::instance_->StartFadeIn(mComWork0, 0, 0.00001f);
         }
         mComFrame = 0;
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 1: {
         GameTask* game = GameTask::instance_;
         if (game != 0 && (com->mFlags & ELEVATOR_NO_CAMERA_MOVE) != ELEVATOR_NO_CAMERA_MOVE &&
             (com->mFlags & ELEVATOR_NO_CAMERA_MOVE_2) != ELEVATOR_NO_CAMERA_MOVE_2) {
             GameCamera::ProgramOffset offset;
-            float rate = 1.0f - sinf((float)M_PI * ((float)mComFrame / mUnkC0) / 2.0f);
+            float rate = 1.0f - sinf((float)M_PI * ((float)mComFrame / mComWork0) / 2.0f);
             float move = game->mCamera.mCamera.GetLength() / 3.0f;
             // Always true, tested above.
             if ((com->mFlags & ELEVATOR_NO_CAMERA_MOVE_2) != ELEVATOR_NO_CAMERA_MOVE_2) {
@@ -5891,11 +5890,11 @@ void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::Command* 
             }
             game->mCamera.SetProgramOffset(offset);
             mComFrame++;
-            if (mComFrame < mUnkC0) {
+            if (mComFrame < mComWork0) {
                 break;
             }
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     }
     case 2:
@@ -5920,8 +5919,8 @@ void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::Command* 
 // 0x803A98C4: command 96, マップチェンジ準備
 void GameEventScript::ExecComPrepareMapChange(ExecResult& result, const gs::Command* command) {
     const Com096* com = static_cast<const Com096*>(command);
-    mUnkB8 = 0;
-    mUnkC0 = (com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK ? 45 : 25;
+    mComStep = 0;
+    mComWork0 = (com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK ? 45 : 25;
     WaitComPrepareMapChange(result, command);
 }
 
@@ -5930,16 +5929,16 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
     const Com096* com = static_cast<const Com096*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
-    switch (mUnkB8) {
+    switch (mComStep) {
     case 0:
         if ((com->mFlags & Com096::FLAG_NO_MOVE) != Com096::FLAG_NO_MOVE && player != 0) {
             player->MoveToWarpPoint(com->mPointId, 0);
         }
         if ((com->mFlags & Com096::FLAG_NO_FADE) != Com096::FLAG_NO_FADE && GameTask::instance_ != 0) {
-            GameTask::instance_->StartFadeColor(0xFF000000, mUnkC0 - 5, 5, -9.0f);
+            GameTask::instance_->StartFadeColor(0xFF000000, mComWork0 - 5, 5, -9.0f);
         }
         if ((com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK) {
-            mUnkC4 = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED);
+            mComWork1 = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED);
             GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, 1, 0);
         }
         if ((com->mFlags & Com096::FLAG_KEEP_CAMERA) != Com096::FLAG_KEEP_CAMERA && GameTask::instance_ != 0) {
@@ -5951,7 +5950,7 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
             player->mAutoClimb = 1;
         }
         mComFrame = 0;
-        mUnkB8++;
+        mComStep++;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
             (com->mFlags & Com096::FLAG_NO_MOVE) != Com096::FLAG_NO_MOVE) {
             int stopSound = 0;
@@ -5977,18 +5976,18 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
             (com->mFlags & Com096::FLAG_NO_FADE) != Com096::FLAG_NO_FADE) {
             if ((com->mFlags & Com096::FLAG_NO_FADE) != Com096::FLAG_NO_FADE) {
                 mComFrame++;
-                if (mComFrame < mUnkC0) {
+                if (mComFrame < mComWork0) {
                     break;
                 }
             } else if (player->mPointMove.mIsStopped == 0) {
                 break;
             }
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 2:
         if ((com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK && GameTask::instance_ != 0) {
-            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mUnkC4, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mComWork1, 0);
         }
         if ((com->mFlags & Com096::FLAG_KEEP_CAMERA) != Com096::FLAG_KEEP_CAMERA && GameTask::instance_ != 0) {
             GameTask::instance_->mUpdateCamera = 1;
@@ -6010,11 +6009,11 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
 void GameEventScript::ExecComTreasureAction(ExecResult& result, const gs::Command* command) {
     const Com097* com = static_cast<const Com097*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
-    mUnkB8 = 0;
-    mUnkC0 = 0;
+    mComStep = 0;
+    mComWork0 = 0;
     if (chara != 0) {
-        mUnkC0 = (chara->mCharaFlags & CharaTask::CHARA_FLAG_INVINCIBLE) != 0;
-        mUnkC4 = (chara->mStatus.mCondition & CharaStatus::COND_INVINCIBLE) != 0;
+        mComWork0 = (chara->mCharaFlags & CharaTask::CHARA_FLAG_INVINCIBLE) != 0;
+        mComWork1 = (chara->mStatus.mCondition & CharaStatus::COND_INVINCIBLE) != 0;
         chara->mStatus.ClearCondition(0xFFFFFFFF);
         chara->ClearConditionEffect();
         chara->mCharaFlags |= CharaTask::CHARA_FLAG_INVINCIBLE;
@@ -6051,7 +6050,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
     GimmickCommon* gimmick =
         GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(gimmickId, no) : 0;
     int wait = 1;
-    switch (mUnkB8) {
+    switch (mComStep) {
     case 0:
         if (((com->mFlags & Com097::FLAG_MOVE) == Com097::FLAG_MOVE ||
              (com->mFlags & Com097::FLAG_TURN) == Com097::FLAG_TURN) && chara != 0 && gimmick != 0) {
@@ -6077,7 +6076,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
         if ((com->mFlags & Com097::FLAG_LOCK) == Com097::FLAG_LOCK) {
             LockPlayer();
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 1:
         if (((com->mFlags & Com097::FLAG_MOVE) == Com097::FLAG_MOVE ||
@@ -6088,7 +6087,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
             }
             chara->StopPointMove();
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 2:
         if (gimmick != 0 && com->mTrigger != Com097::TRIGGER_NONE) {
@@ -6101,7 +6100,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
         if (chara != 0 && com->mType == 1) {
             chara->StartOneMotion(0x65, 0, 0, -1.0f, -1.0f);
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 3:
         if (chara != 0 && chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
@@ -6109,7 +6108,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
             chara->mModel.GetMotionFrame(0) < chara->mModel.GetMotionEndFrame(0)) {
             break;
         }
-        mUnkB8++;
+        mComStep++;
         // fall through
     case 4:
         if (gimmick != 0) {
@@ -6145,12 +6144,12 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
             UnlockPlayer();
         }
         if (chara != 0) {
-            if (mUnkC0 != 0) {
+            if (mComWork0 != 0) {
                 chara->mCharaFlags |= CharaTask::CHARA_FLAG_INVINCIBLE;
             } else {
                 chara->mCharaFlags &= ~CharaTask::CHARA_FLAG_INVINCIBLE;
             }
-            if (mUnkC4 != 0) {
+            if (mComWork1 != 0) {
                 chara->mStatus.SetCondition(CharaStatus::COND_INVINCIBLE, 0);
             } else {
                 chara->mStatus.ClearCondition(CharaStatus::COND_INVINCIBLE);
@@ -6357,7 +6356,7 @@ void GameEventScript::WaitComSelectChara(ExecResult& result, const gs::Command* 
 // 0x803AB1F4: command 109, セーブ画面開く
 void GameEventScript::ExecComOpenSave(ExecResult& result, const gs::Command* command) {
     const Com109* com = static_cast<const Com109*>(command);
-    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE, com->mUnk14, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE, com->mSaveType, 0);
     GameTask::instance_->OpenSaveLoadMenu(1);
     result.mWait = 1;
     result.mNext = GetNextCommand(com);
@@ -6382,7 +6381,7 @@ void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::Command* com
 
 // 0x803AB328: command 110, 街に戻る
 void GameEventScript::ExecComReturnToTown(ExecResult& result, const gs::Command* command) {
-    GameTask::instance_->ChangeMapAfterArena();
+    GameTask::instance_->ReturnToTown();
     result.mWait = 1;
     result.mNext = 0;
 }
@@ -6532,7 +6531,7 @@ bool GameEventScript::IsLookedAt(const CharaTask* chara, atn::Segment* result, i
 }
 
 // 0x803AC708
-bool GameEventScript::IsCameraOnHiddenSphere() {
+bool GameEventScript::IsCameraOnHostileSphere() {
     const atn::Camera& camera = atn::RenderManager::instance_->mCamera;
     atn::Segment line;
     atn::Vector3 position = camera.GetPosition();

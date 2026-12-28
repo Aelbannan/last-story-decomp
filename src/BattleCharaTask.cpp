@@ -318,7 +318,7 @@ void BattleCharaTask::ExecuteChara() {
                 ControlDeadNpc();
             }
         } else if (mMainArms != 0) {
-            ExecNextAction();
+            ExecActionModeNpc();
         } else if (mActionMode == ACTION_MODE_DEAD) {
             ControlDeadNpc();
         } else {
@@ -347,8 +347,9 @@ void BattleCharaTask::ExecuteChara() {
     }
 }
 
-// Did an attack hit with flag 8? Inlined in 0x800E589C and 0x800E9ED8, the name is descriptive.
-static inline bool HasHit(const AttackResult* results, int num) {
+// Was one of the hits guarded (AttackInfo::FLAG_GUARDED)?
+// Inlined in 0x800E589C and 0x800E9ED8, the name is descriptive.
+static inline bool HasGuardedHit(const AttackResult* results, int num) {
     bool hit = false;
     for (int i = 0; i < num; i++) {
         if ((results[i].mFlags & 8) == 8) {
@@ -399,7 +400,7 @@ void BattleCharaTask::UpdateAimTarget() {
             }
         }
         if (!hit && scene != 0) {
-            gimmick = scene->IsCameraOnHiddenSphere(this);
+            gimmick = scene->IsCameraOnHostileSphere(this);
         }
         colli = entry.mOwner;
     }
@@ -422,19 +423,19 @@ void BattleCharaTask::DrawReticle() {
 
 // 0x800E4278
 void BattleCharaTask::ControlButtons(GameTask* task) {
-    int show = 1;
+    int isReset = 1;
     if (mCtrlMode == CONTROL_MODE_PLAYER) {
-        show = 0;
+        isReset = 0;
     }
     if (mCtrlMode == CONTROL_MODE_PROGRAM &&
         ((mCtrlModeSub >= 60 && mCtrlModeSub <= CTRL_SUB_SITTING) || mCtrlModeSub == CTRL_SUB_SHOOT)) {
-        show = 0;
+        isReset = 0;
     }
     if (mCtrlMode == CONTROL_MODE_LOCK && mCrouch &&
         Config::instance_->mKeyInput.On(CharaPadData::ACTION_HIDE_SIDE) != 0) {
-        show = 0;
+        isReset = 0;
     }
-    Config::instance_->mKeyInput.Update(show);
+    Config::instance_->mKeyInput.Update(isReset);
 
     Config* config = Config::instance_;
     GameCamera* camera = &task->mCamera;
@@ -785,7 +786,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                 if (mMainArms->mCategory == ArmsParam::CATEGORY_SWORD) {
                     ControlSwordButtons(task, helpAction, helpHasPriority);
                 } else if (mMainArms->mCategory == ArmsParam::CATEGORY_CROSSBOW) {
-                    ControlNormalButtons(task, helpAction, helpHasPriority);
+                    ControlCrossbowButtons(task, helpAction, helpHasPriority);
                 }
             } else if (GetCrouch()) {
                 if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_CROUCH) == 0) {
@@ -826,14 +827,14 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
 // 0x800E589C
 void BattleCharaTask::ExecActionMode() {
     Config* config = Config::instance_;
-    int wasC = IsReviving();
+    int wasReviving = IsReviving();
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
         if (GetCtrlMode() == CONTROL_MODE_PLAYER && mModel.GetMotion(200) != 0) {
             mFaceControl.SetMotion(200, false, false, false, 1.0f, 0.0f);
         }
         ControlAction();
-        if (wasC && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
+        if (wasReviving && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
             GameTask::instance_ != 0 &&
             GameTask::instance_->mCamera.mMode == GameCamera::MODE_BIRD_VIEW) {
             GameTask::instance_->EndBirdView(1);
@@ -935,7 +936,7 @@ void BattleCharaTask::ExecActionMode() {
                     if (mRestHitNum > 0) {
                         mRestHitNum -= num;
                     }
-                    if (HasHit(results, num) &&
+                    if (HasGuardedHit(results, num) &&
                         (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
                         mAttackGuarded = 1;
                     }
@@ -1324,7 +1325,7 @@ bool BattleCharaTask::ControlAttackButtons(GameTask* task, int helpAction, int h
 }
 
 // 0x800E7650
-void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
+void BattleCharaTask::ControlCrossbowButtons(GameTask* task, int, int) {
     Config* config = Config::instance_;
     GameCamera* camera = &task->mCamera;
     mGuard = 0;
@@ -1957,7 +1958,7 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
 }
 
 // 0x800E9ED8
-void BattleCharaTask::ExecNextAction() {
+void BattleCharaTask::ExecActionModeNpc() {
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
         if (mCtrlMode == CONTROL_MODE_PROGRAM &&
@@ -2027,9 +2028,9 @@ void BattleCharaTask::ExecNextAction() {
                 ControlAction();
             } else if (mType == TYPE_FRIEND && PlayerManager::instance_ != 0 &&
                        PlayerManager::instance_->GetCharaTop() == this) {
-                int wasC = IsReviving();
+                int wasReviving = IsReviving();
                 ControlAction();
-                if (wasC && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
+                if (wasReviving && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
                     GameTask::instance_ != 0 &&
                     GameTask::instance_->mCamera.mMode == GameCamera::MODE_BIRD_VIEW) {
                     GameTask::instance_->EndBirdView(1);
@@ -2095,7 +2096,7 @@ void BattleCharaTask::ExecNextAction() {
                     if (mRestHitNum > 0) {
                         mRestHitNum -= num;
                     }
-                    if (HasHit(results, num) &&
+                    if (HasGuardedHit(results, num) &&
                         (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
                         mAttackGuarded = 1;
                     }
@@ -2466,9 +2467,9 @@ void BattleCharaTask::ResetState() {
 }
 
 // 0x800EBD00
-void BattleCharaTask::LoadSceneMotions(int kind, int oldKind) {
-    if (kind != oldKind) {
-        if (kind == 1) {
+void BattleCharaTask::LoadSceneMotions(int mapType, int oldMapType) {
+    if (mapType != oldMapType) {
+        if (mapType == 1) {
             PlayerManager::instance_->GetCharaTop()->RemoveArms(0);
             mModel.SetActiveSetNum(1);
             mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
@@ -2485,7 +2486,7 @@ void BattleCharaTask::LoadSceneMotions(int kind, int oldKind) {
         }
         ParseModelLod();
         mLoadState = 2;
-    } else if (kind != 1) {
+    } else if (mapType != 1) {
         const unsigned char* used = GetUsedMotions();
         for (int i = 0; i < 570; i++) {
             if (!used[i]) {

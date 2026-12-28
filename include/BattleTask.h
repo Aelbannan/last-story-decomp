@@ -156,7 +156,7 @@ public:
         int mNoTargetTime;             // +0x808
         int mBonusHate[CHARA_MAX];     // +0x80C
         unsigned char mKyoroDone;      // +0x92C, set once the look around was tried,
-                                       // cleared while bit 0x80 of the player is 0
+                                       // cleared while the player does not hide
         bool mUnk92D;                  // +0x92D, only cleared
         bool mIsStolen;                // +0x92E
         bool mNeedReset;               // +0x92F
@@ -226,16 +226,16 @@ public:
         BattlePower() { Clear(); }
 
         void Clear() {
-            mPlayerHp = 0;
-            mEnemyHp = 0;
+            mPlayerPower = 0;
+            mEnemyPower = 0;
             mPlayerNum = 0;
             mEnemyNum = 0;
             mHasBoss = false;
         }
-        bool IsBattle() const { return mPlayerHp > 0 && mEnemyHp > 0; }
+        bool IsBattle() const { return mPlayerPower > 0 && mEnemyPower > 0; }
 
-        int mPlayerHp;   // +0x00
-        int mEnemyHp;    // +0x04
+        int mPlayerPower;  // +0x00, levels of the players, each times the part of its lives that is left
+        int mEnemyPower;   // +0x04, levels of the enemies
         int mPlayerNum;  // +0x08
         int mEnemyNum;   // +0x0C
         bool mHasBoss;   // +0x10, a boss is among the enemies
@@ -275,7 +275,8 @@ public:
     // Character with the sign of an encirclement over its head (0x8010A4A8), sizeof 0xC. The name is in
     // LastWorld_tools.rso: the element of its only static_vector<, 4>.
     struct SurroundInfo {
-        // Is it on the other side, or confused on the own side? Inlined in 0x8010A4A8 and 0x8010A868; descriptive name.
+        // Is it on the other side, or charmed or a shade on the own side?
+        // Inlined in 0x8010A4A8 and 0x8010A868; descriptive name.
         bool IsEnemy() const;
 
         CharaTask* mChara;  // +0x00
@@ -313,8 +314,8 @@ public:
         return Attack(0, 0, attacker, skill, hitId, angle, time, hitMax);
     }
 
-    // Hits the target with the skill 10000 (0x800FDF14). The name is from LastWorld_tools.rso, whose parameters (two
-    // characters and a vector by value) no other function of the class has.
+    // Hits the target with db::SKILL_ID_DEBUG_KILL (0x800FDE60). The name is from LastWorld_tools.rso, whose
+    // parameters (two characters and a vector by value) no other function of the class has.
     int ExecDeadDamage(CharaTask* attacker, CharaTask* target, const atn::Vector3 direction);
     int ApplyHit(AttackInfo& info);  // 0x800FDF14, name descriptive: carries out one hit
     void UpdateTarget(BattleCharaTask* chara);  // 0x80103600, name descriptive
@@ -541,12 +542,12 @@ public:
     float CalcMoveSpeed(const CharaTask* chara, float speed);  // 0x8010CA3C, name descriptive
     float CalcChantSpeed(const CharaTask* chara, float speed);  // 0x8010CB2C, name descriptive
     // 0x8010CD3C, name descriptive
-    bool CheckAutoSkill(int condition, const CharaTask* chara, const CharaTask* target);
-    void StartAutoSkill(int condition, CharaTask* chara, CharaTask* target);  // 0x8010CF28, name descriptive
+    bool CheckAutoSkill(int skillGrowth, const CharaTask* chara, const CharaTask* target);
+    void StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* target);  // 0x8010CF28, name descriptive
     void ShowArrow(atn::Vector3 position);  // 0x8010D320, name descriptive
 
-    // Character by index, inlined at every use (0x80108424). The name is descriptive.
     int GetCharaNum() const { return mCharaNum; }
+    // Character by index, inlined at every use (0x80108424). The name is descriptive.
     BattleCharaTask* GetChara(int index) {
         if (index < 0 || mCharaNum <= index) {
             return 0;

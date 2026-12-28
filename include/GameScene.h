@@ -239,7 +239,7 @@ public:
     void CancelPointMove(const CharaTask* chara);  // 0x803CC774, name descriptive
     int CountLookTargets() const;  // 0x803CC77C, name descriptive, adds the values of the living enemies
     int CountSeekTargets() const;          // 0x803CC900, name descriptive
-    bool IsCameraOnHiddenSphere(const CharaTask* chara);  // 0x803CCA34, name descriptive
+    bool IsCameraOnHostileSphere(const CharaTask* chara);  // 0x803CCA34, name descriptive
     bool HasCameraPage(const CharaTask* chara);  // 0x803CCA4C, name descriptive
     bool IsCameraOnChara(const CharaTask* chara, int checkTime, float length);  // 0x803CCA64, name descriptive
     // 0x803CCA84, name descriptive: position and rotation of the NpcSetPoint of a character, 0 if there is none

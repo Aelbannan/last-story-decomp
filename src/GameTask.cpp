@@ -353,8 +353,8 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
       mReplayReady(0), mReplayFrame(0), mUnk55B0(0), mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0),
       mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
       mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(BATTLE_END),
-      mFadeCaptureType(-1), mStrategyAiType(0), mStrategyAiNo(0), mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0),
-      mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1), mIsArenaReturn(0),
+      mFadeCaptureLayer(-1), mStrategyAiType(0), mStrategyAiNo(0), mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0),
+      mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1), mIsTownReturn(0),
       mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY), mOpenMenuRequest(0),
       mMenuPage(-1), mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0),
       mMotionBlurTime(0), mSpecialAttackCameraWait(0), mActionCameraChara(0), mActionCameraRequest(0), mWarpFrame(0),
@@ -1302,7 +1302,7 @@ void GameTask::Execute() {
             mBattleState = BATTLE_END;
             SetGlobalFlag(12, mUnk5670, 0);
             mIsUnsaved = 1;
-            if (mIsArenaReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mSceneNo >= 600000) {
+            if (mIsTownReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mSceneNo >= 600000) {
                 PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                 if (friendTask != 0) {
                     const gs::WarpPoint* point = mScene->FindPoint(9020);
@@ -1313,7 +1313,7 @@ void GameTask::Execute() {
                     }
                 }
             }
-            mIsArenaReturn = 0;
+            mIsTownReturn = 0;
             if (IsRevisitedDungeon() && mGlobalFlag[TUTORIAL_REVISIT] == 0) {
                 SetGlobalFlag(TUTORIAL_REVISIT, 1, 0);
             }
@@ -1879,10 +1879,10 @@ void GameTask::Draw() {
         mFadeColor->MeltTask();
         return;
     }
-    if (mFadeCaptureType >= 0) {
-        mFadeCapture->mLayer = mFadeCaptureType;
+    if (mFadeCaptureLayer >= 0) {
+        mFadeCapture->mLayer = mFadeCaptureLayer;
         mFadeCapture->CaptureScreen();
-        mFadeCaptureType = -1;
+        mFadeCaptureLayer = -1;
     }
     if (gCrossbowMenuTask->IsFreezeTask()) {
         gCrossbowMenuTask->Open();
@@ -2151,7 +2151,6 @@ void GameTask::UpdateCeiling() {
     mScene->GetMap()->SetHidingPartsVisible(!visible, PlayerManager::instance_->GetCharaTop()->GetPosition());
 }
 
-// 0x8036D2D0
 inline void GameTask::StartActionCamera(CharaTask* chara) {
     if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && chara->mCtrlModeSub == CharaTask::CTRL_SUB_OVERDRIVE &&
         mActionCamera.mIsRunning == 0 && chara->mSkill != 0) {
@@ -2201,6 +2200,7 @@ inline void GameTask::StartKagenuiCamera(CharaTask* chara) {
     }
 }
 
+// 0x8036D2D0
 void GameTask::UpdateSpecialAttackCamera() {
     if (mActionCameraChara != 0) {
         if (mActionCamera.mIsRunning != 0 && (mActionCamera.mType == 2 || mActionCamera.mType == 3)) {
@@ -2396,12 +2396,12 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
         return 0;
     }
     float length = direction.GetSquareLength();
-    // Friends open doors only once in four frames.
-    bool open = false;
+    // Friends slip on the fruit already at a slow movement in one of four frames.
+    bool slipsEasily = false;
     if (chara->IsNpc() && (mPlayTime + chara->mUnique) % 4 == 0) {
-        open = true;
+        slipsEasily = true;
     }
-    if (length > (open ? 0.1f : 0.7f) && !chara->mInWater) {
+    if (length > (slipsEasily ? 0.1f : 0.7f) && !chara->mInWater) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
             if ((gimmick->mKind == GimmickCommon::KIND_LEMON || gimmick->mKind == GimmickCommon::KIND_BANANA) &&
                 !gimmick->IsFreezeTask() && gimmick->IsActive()) {
@@ -2914,7 +2914,7 @@ inline void GameTask::ShowLearnedSkill(PlayerTask* player, int no) {
 
 // 0x8036F268
 void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData,
-                         int fadeType, int unused) {
+                         int fadeLayer, int unused) {
     if (saveData == 0) {
         mPlayerStatusSave->Save();
     }
@@ -2959,11 +2959,11 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     mFadeCapture->mHold = 9999999;
     mFadeCapture->mColorStart = 0xFFFFFFFF;
     mFadeCapture->mColorEnd = 0xFF000000;
-    mFadeCapture->mLayer = fadeType;
+    mFadeCapture->mLayer = fadeLayer;
     mFadeCapture->mDuration = 30;
-    if (mFadeCaptureType >= 0) {
+    if (mFadeCaptureLayer >= 0) {
         mFadeCapture->mActive = 1;
-        mFadeCaptureType = -1;
+        mFadeCaptureLayer = -1;
     }
     if (saveData == 0) {
         mUnk5670 = 0;
@@ -3099,9 +3099,9 @@ void GameTask::StartWarp(int pointId) {
     mFadeCapture->mColorEnd = 0xFF000000;
     mFadeCapture->mLayer = 18;
     mFadeCapture->mDuration = 30;
-    if (mFadeCaptureType >= 0) {
+    if (mFadeCaptureLayer >= 0) {
         mFadeCapture->mActive = 1;
-        mFadeCaptureType = -1;
+        mFadeCaptureLayer = -1;
     }
     GameUI::instance_->HidePlaceName();
     mWarpPointId = pointId;
@@ -3123,9 +3123,9 @@ void GameTask::EndWarp() {
     mFadeCapture->mColorEnd = 0;
     mFadeCapture->mLayer = 18;
     mFadeCapture->mDuration = 30;
-    if (mFadeCaptureType >= 0) {
+    if (mFadeCaptureLayer >= 0) {
         mFadeCapture->mActive = 1;
-        mFadeCaptureType = -1;
+        mFadeCaptureLayer = -1;
     }
     mCamera.StopEffects();
     HomeButtonMenu::instance_->mIsEnabled = 1;
@@ -3213,6 +3213,7 @@ void GameTask::SetSceneNo(int no) {
             sprintf(text, "[WARNING] rollback chapter %d -> %d\n", mSceneNo, no);
             atn::ErrorMessage::instance_->AddError(text);
         }
+        // BUG: this tests the old number, the message shows the new one.
         if (mSceneNo < 0 || 999999 < mSceneNo) {
             memset(text, 0, sizeof(text));
             sprintf(text, "[WARNING] chapter is out of range %d\n", no);
@@ -3476,11 +3477,11 @@ void GameTask::StartGameOver() {
     }
     mTutorialTaskQueue.clear();
     mTutorialPopupQueue.clear();
-    int arg = 0;
+    int menuKind = 0;
     if (mGlobalFlag[211] != 0) {
-        arg = 1;
+        menuKind = 1;
     }
-    GameOverTask::SetTask(this, arg);
+    GameOverTask::SetTask(this, menuKind);
 
     mFadeCapture->mTime = 0;
     mFadeCapture->mColorStart = 0xFFFFFFFF;
@@ -3530,7 +3531,7 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) 
 }
 
 // 0x80371164
-void GameTask::ChangeMapAfterArena() {
+void GameTask::ReturnToTown() {
     int id;
     if (201000 <= mSceneNo && mSceneNo < 205000) {
         id = db::PLACE_GURG_SHIP;
@@ -3539,20 +3540,20 @@ void GameTask::ChangeMapAfterArena() {
     } else {
         id = db::PLACE_ARIEL_TAVERN;
     }
-    bool arena = false;
+    bool isTrials = false;
     if (GetCurrentMap() != 0) {
         int mapType = GetCurrentMap()->mType;
         int mapId = GetCurrentMap()->mId;
         if (mapType == MapTask::MAP_TYPE_DUNGEON &&
             (mapId == db::DUNGEON_TRIALS || mapId == db::DUNGEON_DARK_CORRIDOR)) {
             id = db::PLACE_LIVING_AREA;
-            arena = true;
+            isTrials = true;
         }
     }
     const db::MapLinkJump* entry = GetMapLinkJump(id, mSceneNo, instance_->mGlobalFlag[GLOBAL_FLAG_MAP_LINK_STATE]);
     if (entry != 0) {
-        mIsArenaReturn = 1;
-        ChangeMap(entry->mMapType, entry->mMapNo, entry->mSubNo, arena ? 200 : entry->mPoint, 1, 0, 18, 0);
+        mIsTownReturn = 1;
+        ChangeMap(entry->mMapType, entry->mMapNo, entry->mSubNo, isTrials ? 200 : entry->mPoint, 1, 0, 18, 0);
     }
 }
 
@@ -3731,6 +3732,7 @@ void GameTask::StartLevelUpView() {
                     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
                     int num = 0;
                     const PlayerSkillParam* param =
+                        // BUG: this should be member; levelUps has no element for GetLearnResult().
                         GetPlayerSkillParam(playerType, chara->mStatus.mNakedParam.mLv - levelUps[i].mLevelUpNum);
                     if (param != 0) {
                         for (int k = 0; k < 128; k++) {
@@ -4156,7 +4158,7 @@ void GameTask::UpdateReplay() {
                     mFadeCapture->mHold = 0;
                     mFadeCapture->mColorStart = 0xFFFFFFFF;
                     mFadeCapture->mColorEnd = 0x00FFFFFF;
-                    mFadeCaptureType = 14;
+                    mFadeCaptureLayer = 14;
                     mReplayEnded = 0;
                     mRewindSe.Stop(30, 0);
                     if (mReplaySkill != 0 && IsRecoverCircle(mReplaySkill)) {

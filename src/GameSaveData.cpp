@@ -219,19 +219,19 @@ void GameSceneSaveData::LoadMap() {
         if (mMapParts[i].mName == 0) {
             break;
         }
-        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_SET0) ==
-            GameEventScript::MapPartsInfo::FLAG_SET0) {
+        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VISIBLE_SET) ==
+            GameEventScript::MapPartsInfo::FLAG_VISIBLE_SET) {
             scene->mMap->SetPartsVisible(mMapParts[i].mName,
-                                         mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VALUE0);
+                                         mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VISIBLE);
         }
-        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_SET1) ==
-            GameEventScript::MapPartsInfo::FLAG_SET1) {
+        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_REFLECT_SET) ==
+            GameEventScript::MapPartsInfo::FLAG_REFLECT_SET) {
             MapPartsLocatorSet* parts =
                 static_cast<MapPartsLocatorSet*>(scene->mMap->FindParts(4, mMapParts[i].mName));
             if (parts != 0) {
                 int flags = parts->GetModelFlags();
-                if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VALUE1) ==
-                    GameEventScript::MapPartsInfo::FLAG_VALUE1) {
+                if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_REFLECT) ==
+                    GameEventScript::MapPartsInfo::FLAG_REFLECT) {
                     flags |= atn::ModelBase::ATTRIBUTE_REFLECT;
                 } else {
                     flags &= ~atn::ModelBase::ATTRIBUTE_REFLECT;

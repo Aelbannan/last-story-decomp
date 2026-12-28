@@ -324,7 +324,7 @@ public:
     void ClearBuffSPs() { mBuffSPs.clear(); }                                       // 0x8052C678
     void SetTensionRate(float tensionRate) { mTensionRate = tensionRate; }          // 0x80265804
 
-    // The condition is a bit number tested in mCondition; the time is in frames.
+    // The conditions are bits of mCondition.
     void SetCondition(unsigned int condition, int permanent);  // 0x8013310C
     int GetSlowStage() const;  // inlined in 0x8012DB04, the name is descriptive
     void ClearCondition(unsigned int condition);          // 0x8013322C
@@ -424,7 +424,7 @@ public:
         }
     }
     void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mGrowth.mLearned
-    // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
+    // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned
     bool IsLearnedSkill(int no, int unused) const;
     void AddHateAttLv(int add);  // 0x80134724, name descriptive
     void SetHiddenArmor(int no, int on);  // 0x80134774, name descriptive: stores a bit of mHiddenArmor

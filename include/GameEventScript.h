@@ -87,14 +87,14 @@ public:
     // assigned by elimination; the others are descriptive.
     struct MapPartsInfo {
         enum {
-            FLAG_VALUE0 = 1,  // last value for the action 0
-            FLAG_SET0 = 2,
-            FLAG_VALUE1 = 4,  // last value for the action 1
-            FLAG_SET1 = 8
+            FLAG_VISIBLE = 1,  // last value of MapTask::SetPartsVisible, valid with the next bit
+            FLAG_VISIBLE_SET = 2,
+            FLAG_REFLECT = 4,  // last value of ATTRIBUTE_REFLECT, valid with the next bit
+            FLAG_REFLECT_SET = 8
         };
 
-        unsigned int mName;   // +0x00, checksum of the name, 0 if the entry is free
-        unsigned int mFlags;  // +0x04
+        unsigned int mNameCrc;  // +0x00, checksum of the name, 0 if the entry is free
+        unsigned int mFlags;    // +0x04
     };
 
     // Where a command stores how the script goes on. The type name is descriptive.
@@ -293,8 +293,8 @@ public:
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive
     bool IsLookedAt(const CharaTask* chara, atn::Segment* line, int checkTime, float length);
-    // 0x803AC708, name descriptive: does the camera point at a sphere with a hidden page
-    bool IsCameraOnHiddenSphere();
+    // 0x803AC708, name descriptive: does the camera point at a sphere that a shot treats as hostile
+    bool IsCameraOnHostileSphere();
     // 0x803AC978, name descriptive: has the character a page that the camera can start
     bool HasLookPage(const CharaTask* chara);
     void EndStoppedEvent();              // 0x803ACD08, name descriptive: ends the event that is stopped
@@ -340,10 +340,10 @@ public:
 
     // The names of the inline functions are descriptive.
     // The key of the action does not start a page now.
-    static bool IsEventFlagSet() {
+    static bool AreLookTargetsOff() {
         return GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NO_LOOK_TARGETS) != 0;
     }
-    bool IsKeyDisabled() const { return mKeyDisableFrames > 0 || IsEventFlagSet(); }
+    bool IsKeyDisabled() const { return mKeyDisableFrames > 0 || AreLookTargetsOff(); }
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
@@ -460,11 +460,11 @@ public:
     const gs::Command* mAnswerCommand;                 // +0xAC, command after an answer
     int mFrame;                                        // +0xB0, frame counter
     int mWaitFrames;                                   // +0xB4, frames that the command has waited
-    int mUnkB8;                                        // +0xB8, work value of the command, mostly its step
+    int mComStep;                                        // +0xB8, work value of the command, mostly its step
     int mComFrame;                                     // +0xBC, frames of the current command
-    int mUnkC0;                                        // +0xC0, work value of the command: a duration, a kind of jump
+    int mComWork0;                                        // +0xC0, work value of the command: a duration, a kind of jump
                                                        // or a saved flag
-    int mUnkC4;                                        // +0xC4, work value of the command: a label or a saved flag
+    int mComWork1;                                        // +0xC4, work value of the command: a label or a saved flag
     int mUnkC8;                                        // +0xC8, never used
     int mUnkCC;                                        // +0xCC, never used
     int mIsAIChanged;                                  // +0xD0

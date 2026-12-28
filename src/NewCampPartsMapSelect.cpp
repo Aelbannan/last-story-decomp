@@ -961,7 +961,7 @@ void NewCampPartsMapSelect::GoToMap() {
     Place* place = FindPlace(mSelectedPlaceId);
     mCampTask->ResetPage();
     mCampTask->Close();
-    GameTask::instance_->mFadeCaptureType = 18;
+    GameTask::instance_->mFadeCaptureLayer = 18;
     if (GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_TOWN &&
         place->mMapType == MapTask::MAP_TYPE_TOWN) {
         GameTask::instance_->StartWarp(place->mPointNo);

@@ -320,9 +320,9 @@ void TutorialTask::Execute() {
                 if (close != 0) {
                     atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
                     if (mFadeCaptureReceiver != 0) {
-                        mFadeCaptureReceiver->SetFadeCaptureType(0x12);
+                        mFadeCaptureReceiver->SetFadeCaptureLayer(0x12);
                     } else {
-                        GameTask::Order()->SetFadeCaptureType(0x12);
+                        GameTask::Order()->SetFadeCaptureLayer(0x12);
                     }
                     if (page.mVideo != 0 && page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();
