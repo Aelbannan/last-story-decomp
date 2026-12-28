@@ -1771,7 +1771,7 @@ void Model::CreateMotionBuffers() {
             mNodeLastFrames.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
             mMotionBuffers.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
         }
-        CreateMotionDBHandles();
+        CreateMotionBufferMaps();
     }
 }
 
@@ -1812,7 +1812,7 @@ int Model::IsLoadingMotion() {
     return loading;
 }
 
-void Model::CreateMotionDBHandles() {
+void Model::CreateMotionBufferMaps() {
     if (IsNotUnk1()) {
         mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
         for (unsigned int i = 0; i < mMotions.size(); i++) {

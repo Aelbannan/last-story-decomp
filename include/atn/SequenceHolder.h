@@ -69,7 +69,8 @@ public:
 
     SequenceUnitBase* Find(const char* name);  // 0x800C3D74
     SequenceUnitBase* Find(int id);            // 0x800C3E84
-    SequenceUnitBase* GetAt(int index) const;        // 0x800C3FB0
+    // 0x800C3FB0, name in LastWorld_tools.rso, assigned by its use: the sequence with this number, not with this id
+    SequenceUnitBase* FindSequenceIndex(int index);
 
 private:
     // Inlined in both functions Find(), the name is descriptive.

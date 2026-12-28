@@ -426,7 +426,7 @@ void AIManager::Draw() {
             textY += 5.0f;
 
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Task", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "Q:%d P:%d F:%d\0", chara->IsQueriedTask() ? 1 : 0, chara->IsDeletedTask() ? 1 : 0,
+            sprintf(text, "Q:%d P:%d F:%d\0", chara->IsQueriedTask() ? 1 : 0, chara->IsPausedTask() ? 1 : 0,
                     chara->IsFreezeTask() ? 1 : 0);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
@@ -1086,20 +1086,20 @@ int AIManager::HasNoSkillEffect(const CharaTask* chara) {
 }
 
 int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength,
-                                        int minWeight, int d) {
+                                        int minWeight, int flag) {
     if (chara != 0) {
         int baseAreaId = 0;
         if ((chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_BASE_AREA) == CharaAIData::ACTION_FLAG_BASE_AREA) {
             baseAreaId = chara->mAIData.mBaseAreaID;
         }
         return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength,
-                                        maxLength, baseAreaId, minWeight, d, chara->GetColliMask(), 1);
+                                        maxLength, baseAreaId, minWeight, flag, chara->GetColliMask(), 1);
     }
     return 0;
 }
 
 int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
-                                        float minLength, float maxLength, int baseAreaId, int minWeight, int d,
+                                        float minLength, float maxLength, int baseAreaId, int minWeight, int flag,
                                         unsigned int colliMask, int checkWay) {
     GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
@@ -1143,7 +1143,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             if (point.mPopular < minWeight) {
                 continue;
             }
-            if (d >= 0 && point.mFlag != d) {
+            if (flag >= 0 && point.mFlag != flag) {
                 continue;
             }
             if (areaId > 0 && point.mAreaID != areaId) {

@@ -109,7 +109,7 @@ void Em205Ogre::Execute() {
         FindHealCircle();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     UpdateColliShapes();

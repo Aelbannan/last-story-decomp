@@ -217,20 +217,20 @@ public:
     int SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent,
                            int show);
     float GetTensionTime() const { return mTensionTime; }
-    void SetLevelGuardCount(int count) { mFreeDeathNum = count; }  // inlined, name in LastWorld_tools.rso
-    int GetFreeDeathNum() const { return mFreeDeathNum; }  // inlined in 0x805AC75C, the name is descriptive
+    void SetLevelGuardCount(int count) { mLevelGuardCount = count; }  // inlined, name in LastWorld_tools.rso
+    int GetLevelGuardCount() const { return mLevelGuardCount; }  // inlined in 0x805AC75C, the name is descriptive
 
-    // Inlined in 0x803E0E10, the name is descriptive: mFreeDeathNum without the frame that is running after the death.
-    int GetRestTime() const {
-        int time = mFreeDeathNum;
+    // Inlined in 0x803E0E10, the name is descriptive: mLevelGuardCount without the one that a death uses up right now.
+    int GetRestLevelGuardCount() const {
+        int count = mLevelGuardCount;
         if (mHP == 0.0f) {
-            time--;
-            if (time > 0) {
-                return time;
+            count--;
+            if (count > 0) {
+                return count;
             }
             return 0;
         }
-        return time;
+        return count;
     }
     float GetTensionTimeMax() const { return mTensionTimeMax; }  // inlined in 0x803E0E10
     bool HasTensionTime() const { return GetTensionTime() > 0.0f; }  // inlined at 0x801A5D3C
@@ -288,7 +288,7 @@ public:
     int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
     // Tests of CharaParam::mJob and mJobType of the owner.
     bool IsJobFighter() const;  // 0x80134208, name descriptive: 0 or 1
-    bool fn_80134234() const;  // mJobType is JOB_TYPE_DOUBLE_SWORD
+    bool IsJobDoubleSword() const;  // 0x80134234, name descriptive: mJobType is JOB_TYPE_DOUBLE_SWORD
     bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
@@ -331,7 +331,7 @@ public:
     float mTensionTime;                              // +0x2F4, tested by HasTensionTime at 0x801A5D3C
     float mTensionTimeMax;                           // +0x2F8
     float mTensionRate;                              // +0x2FC
-    int mFreeDeathNum;                               // +0x300, deaths left that cost no life
+    int mLevelGuardCount;                            // +0x300, deaths left that cost no life
     atn::static_vector<db::wp::SP, 6> mSPs;          // +0x304
     atn::static_vector<db::wp::BuffSP, 8> mBuffSPs;  // +0x380
     int mLevelAdd;                                   // +0x424

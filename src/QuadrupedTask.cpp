@@ -116,7 +116,7 @@ void QuadrupedTask::Execute() {
     } else {
         mSightEnabled = 1;
     }
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     } else {
         float distance = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength();

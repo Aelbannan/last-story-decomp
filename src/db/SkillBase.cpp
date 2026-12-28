@@ -177,6 +177,6 @@ int IsAreaMagic(const db::SkillBase* skill) {
     return IsMagicCircle(skill) || IsRecoverCircle(skill) || IsSupportCircle(skill);
 }
 
-int fn_8021AA48(const db::SkillBase* skill) {
+int IsForcedHealMagic(const db::SkillBase* skill) {
     return IsHealMagic(skill) && skill != 0 && (skill->mFlags & 0x20) == 0x20;
 }

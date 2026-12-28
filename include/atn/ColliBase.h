@@ -179,11 +179,11 @@ public:
     }
     void SetAttributeId(unsigned int id) { mData.mId = id; }       // inlined at 0x80395C70, name descriptive
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
-    void SetEnable(int enable) {  // 0x80338CDC, the name is descriptive
-        if (enable) {
-            mFlags |= 0x80000000;
+    void SetUpright(int upright) {  // 0x80338CDC, the name is descriptive
+        if (upright) {
+            mFlags |= FLAG_UPRIGHT;
         } else {
-            mFlags &= ~0x80000000;
+            mFlags &= ~FLAG_UPRIGHT;
         }
     }
 

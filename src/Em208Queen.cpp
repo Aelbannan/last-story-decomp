@@ -389,7 +389,7 @@ void Em208Queen::UpdateCollision() {
     start = (left->GetTranslation() + right->GetTranslation()) * 0.5f;
     end = mModel.GetNodeMatrix("neck")->GetTranslation();
     mColliCapsule.Set(start, end, 2.0f * mColliSphere.mRadius);
-    mColliCapsule.SetEnable(0);
+    mColliCapsule.SetUpright(0);
 }
 
 void Em208Queen::ControlMotion() {

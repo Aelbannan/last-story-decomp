@@ -421,7 +421,8 @@ public:
     void WaitEquipAnswers();  // 0x804D90E4, name descriptive: waits for the answers to the equipment
     void SendSync();  // 0x804D97F4, name descriptive: sends the sync message
     void WaitSync();  // 0x804D9970, name descriptive: waits for the sync message of all players
-    int fn_804D9BF8(int totalExp, int b, int c);
+    // 0x804D9BF8, name descriptive: starts the screen of a new rank
+    int StartRankUp(int totalExp, int rankItemId, int rankItemNum);
     unsigned int UpdateLobbyAnswers(PlayerInfo* player, int);  // 0x804D9C18, name descriptive
     bool UpdateCountdown(int updateAtEnd);  // 0x804DA2D4, name descriptive: counts mCountdown down
     void PlayStartSe();  // 0x804DA350, name descriptive: plays sStartSe
@@ -762,9 +763,9 @@ public:
     }
 
     PendingMessage mPending[PENDING_MAX];     // +0x0048
-    int mUnk348;                              // +0x0348, never read
-    int mUnk34C;                              // +0x034C, never read
-    int mUnk350;                              // +0x0350, never read
+    int mRankUpTotalExp;                      // +0x0348, never read, like the next two; see StartRankUp
+    int mRankUpItemId;                        // +0x034C
+    int mRankUpItemNum;                       // +0x0350
     atn::static_vector<atn::net::Manager::Player, PLAYER_MAX> mResultConsoles;  // +0x0354
     int mUnk4F8;                              // +0x04F8, only cleared
     StateMachine mState;                      // +0x04FC, passed by value with 8 bytes in 0x804F2454

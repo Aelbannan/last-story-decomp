@@ -185,7 +185,7 @@ struct CameraBox : public BaseLocation {
     int mNumber;                      // +0x10, number in the file
     float mRotationY;                 // +0x14
     atn::Vector3 mSize;               // +0x18, half of the size
-    int mCameraId;  // +0x24, column 「CameraID」, first argument of MapTask 0x804A04AC, with the next two
+    int mCameraId;  // +0x24, column 「CameraID」, first argument of MapTask::SetCameraId, with the next two
     int mCameraFadeFrame;             // +0x28, length of the change of the camera, or -1
     int mCameraKind;                  // +0x2C, 1: fixed camera, 2: fixed camera that turns around y
     int mViewDistance;                // +0x30, distance from which the angle of view gets smaller

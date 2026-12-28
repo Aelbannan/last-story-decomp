@@ -242,8 +242,6 @@ struct InventorySaveData {
     // 0x803BD6C0, name descriptive: type 2: takes the items away that a new game does not have
     void InitNewGame(int type);
 
-    enum { UNK94B4_NUM = 19 };
-
     int mMoney;                                  // +0x0000
     Inventory::ColorSet mSavedColors[16];         // +0x0004
     Inventory::ItemStruct16_old mOldItems2[OLD_ITEM2_MAX];  // +0x0404, items 0x400 to 0x4FF before version 10
@@ -255,7 +253,8 @@ struct InventorySaveData {
     };
     PlayerEquipInfo mEquipInfos[7];         // +0x90F4
     unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
-    signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
+    signed char mPlayerOrder[Inventory::PLAYER_ORDER_MAX];  // +0x94B4, Inventory::mPlayerOrder
+    signed char mPlayerOrderNum;            // +0x94C6, Inventory::mPlayerOrderNum
     int mPlayTime;                          // +0x94C8, GameTask::mPlayTime
     unsigned char mUnk94CC[0x7C];           // +0x94CC, never used
 };

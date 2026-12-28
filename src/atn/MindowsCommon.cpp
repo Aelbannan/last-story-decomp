@@ -669,7 +669,7 @@ bool MindowsFolder::RemoveChild(MindowsCommon* child) {
 }
 
 Mindows::Mindows(Task* task)
-    : mTask(task), mField04(0), mField08(0), mField0C(0),
+    : mTask(task), mIsOpen(0), mField08(0), mField0C(0),
       mRoot(0, "Mindows Root"), mTemp(0, "Mindows Temp"),
       mFieldD8(340.0f), mFieldDC(40.0f), mFieldE0(260.0f),
       mFieldE4(160.0f), mFieldE8(0), mFieldEC(0), mFieldF0(0) {

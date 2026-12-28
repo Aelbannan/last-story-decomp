@@ -87,7 +87,7 @@ public:
             : mSlideFrame(0), mVisible(0), mHpmp(0), mTpShine(0), mLv(0), mIconHelpLoop(0), mLast(0), mHeal(0),
               mIconHateLoop(0), mWindShine(0), mLastHP(0), mLastMaxHP(0), mShownHP(0), mHPRate(0.0f), mLastLife(0),
               mTpRate(0.0f), mHPFrame(0), mLifeFrame(0), mIsHPFalling(0), mLastLevel(0), mLastMaxLevel(0),
-              mLastRestTime(0) {}
+              mLastLevelGuardCount(0) {}
 
         // Inlined in 0x803E0D4C; the name is descriptive.
         void Clear() {
@@ -101,7 +101,7 @@ public:
             mLifeFrame = 0;
             mLastLevel = 0;
             mLastMaxLevel = 0;
-            mLastRestTime = 0;
+            mLastLevelGuardCount = 0;
         }
 
         int mSlideFrame;                       // +0x00, frames of the scrolling, 0 to 20
@@ -127,7 +127,7 @@ public:
         int mIsHPFalling;                      // +0x50, 1 while the shown HP fall
         int mLastLevel;                        // +0x54, level of the last frame
         int mLastMaxLevel;                     // +0x58, maximum level of the last frame
-        int mLastRestTime;                     // +0x5C, CharaStatus::GetRestTime of the last frame
+        int mLastLevelGuardCount;              // +0x5C, CharaStatus::GetRestLevelGuardCount of the last frame
     };
 
     // RSO, sizeof 0x08.

@@ -565,7 +565,7 @@ void Actor::SaveState() {
         mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         mCharaPuppeteer->GetObject()->StopMove();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
-        mCharaPuppeteer->GetObject()->GetFaceControl().EndMotion(0);
+        mCharaPuppeteer->GetObject()->GetFaceControl().ClearMotion(false);
         if (mCharaPuppeteer->GetObject()->GetInWater()) {
             mCharaPuppeteer->GetObject()->mInWater = 0;
         }
@@ -602,7 +602,7 @@ void Actor::SaveState() {
     }
     case STATE_GIMMICK:
         mSavedFreeze = mGimmick->IsFreezeTask();
-        mSavedPause = mGimmick->IsDeletedTask();
+        mSavedPause = mGimmick->IsPausedTask();
         mSavedVisible = mGimmick->mVisible != 0;
         break;
     }
@@ -667,7 +667,7 @@ void Actor::RestoreState() {
         }
         model->ClearMotion(4, 0.0f);
         model->ClearMotion(3, 0.0f);
-        mCharaPuppeteer->GetObject()->GetFaceControl().EndMotion(1);
+        mCharaPuppeteer->GetObject()->GetFaceControl().ClearMotion(true);
         model->SetNodeVariations(mSavedState.mNodeVars);
         mCharaPuppeteer->GetObject()->SetMotionMoveFlags(0, 0, 0);
         for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {

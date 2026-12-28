@@ -103,13 +103,14 @@ public:
     // Is there no SkillEffect that acts on the character (0x80018BAC, name descriptive)?
     int HasNoSkillEffect(const CharaTask* chara);
 
-    // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none.
+    // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none. A flag that is not
+    // negative allows only the points with this MovePoint::mFlag.
     // 0x80018C80, name descriptive
     int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight,
-                                 int d);
+                                 int flag);
     // 0x80018D5C, name descriptive
     int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
-                                 float minLength, float maxLength, int baseAreaId, int minWeight, int d,
+                                 float minLength, float maxLength, int baseAreaId, int minWeight, int flag,
                                  unsigned int colliMask, int checkWay);
     // 0x80019254, name descriptive
     int FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle,

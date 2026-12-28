@@ -314,9 +314,9 @@ void LastCocoonQuadruped::Execute() {
             switch (mActionMode) {
                 case ACTION_MODE_DEATH:
                     if (mModel.GetMotionNo(0) == 0x14A) {
-                        if (map->GetCameraLevel() != 0) {
-                            map->SetCameraLevel(0, 15, -1, 0);
-                            map->SetDefaultCameraLevel(0);
+                        if (map->GetCameraId() != 0) {
+                            map->SetCameraId(0, 15, -1, 0);
+                            map->SetDefaultCameraId(0);
                         }
                     } else {
                         atn::Vector3 target = mModel.GetNodeMatrix("spine1")->GetTranslation();
@@ -328,35 +328,35 @@ void LastCocoonQuadruped::Execute() {
                             camera.SetTargetChara(this);
                             camera.GetAttention().mPosition = target;
                         }
-                        if (map->GetCameraLevel() != 2) {
-                            map->SetCameraLevel(2, 150, -1, 0);
-                            map->SetDefaultCameraLevel(2);
+                        if (map->GetCameraId() != 2) {
+                            map->SetCameraId(2, 150, -1, 0);
+                            map->SetDefaultCameraId(2);
                         }
                     }
                     break;
                 case ACTION_MODE_JUMP_ON_GIMMICK:
                 case ACTION_MODE_SHOOT_FROM_GIMMICK:
-                    if (map->GetCameraLevel() != 2) {
-                        map->SetCameraLevel(2, 30, -1, 0);
-                        map->SetDefaultCameraLevel(2);
+                    if (map->GetCameraId() != 2) {
+                        map->SetCameraId(2, 30, -1, 0);
+                        map->SetDefaultCameraId(2);
                     }
                     break;
                 case ACTION_MODE_DIVE_ATTACK:
-                    if (map->GetCameraLevel() != 0) {
-                        map->SetCameraLevel(0, 30, -1, 0);
-                        map->SetDefaultCameraLevel(0);
+                    if (map->GetCameraId() != 0) {
+                        map->SetCameraId(0, 30, -1, 0);
+                        map->SetDefaultCameraId(0);
                     }
                     break;
                 case ACTION_MODE_FALL:
-                    if (map->GetCameraLevel() != 0) {
-                        map->SetCameraLevel(0, 60, -1, 0);
-                        map->SetDefaultCameraLevel(0);
+                    if (map->GetCameraId() != 0) {
+                        map->SetCameraId(0, 60, -1, 0);
+                        map->SetDefaultCameraId(0);
                     }
                     break;
                 default:
-                    if (map->GetCameraLevel() != 0) {
-                        map->SetCameraLevel(0, 15, -1, 0);
-                        map->SetDefaultCameraLevel(0);
+                    if (map->GetCameraId() != 0) {
+                        map->SetCameraId(0, 15, -1, 0);
+                        map->SetDefaultCameraId(0);
                     }
                     break;
             }

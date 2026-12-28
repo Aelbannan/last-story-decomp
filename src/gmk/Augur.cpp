@@ -63,7 +63,7 @@ void Augur::Start() {
 void Augur::FindAugurChara() {
     mAugurChara = NpcManager::instance_->FindByScriptId(mPoint->mIntParams[0]);
     if (mAugurChara != 0) {
-        if (mAugurChara->IsDeleteRequestedTask() || !mAugurChara->IsQueriedTask() || mAugurChara->IsDeletedTask()) {
+        if (mAugurChara->IsDeleteRequestedTask() || !mAugurChara->IsQueriedTask() || mAugurChara->IsPausedTask()) {
             mAugurChara = 0;
         }
     }

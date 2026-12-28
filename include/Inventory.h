@@ -33,7 +33,7 @@ struct PlayerEquipInfo {
 // LastWorld_tools.rso; member names are descriptive.
 class Inventory {
 public:
-    enum { ITEM_MAX = 0x600, PARTY_MAX = 7 };
+    enum { ITEM_MAX = 0x600, PARTY_MAX = 7, PLAYER_ORDER_MAX = 18 };
 
     // One owned item, sizeof 0x10. The names of the types with a comment "RSO" are in LastWorld_tools.rso.
     struct ItemStruct {
@@ -106,7 +106,8 @@ public:
     // Weak functions, the names are descriptive.
     // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
     atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }
-    int GetPlayerOrder(int index) const { return mPlayerTypes[index]; }  // inlined, name in LastWorld_tools.rso
+    int GetPlayerOrder(int index) const { return mPlayerOrder[index]; }  // inlined, name in LastWorld_tools.rso
+    int GetPlayerOrderNum() const { return mPlayerOrderNum; }            // the same
     // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     static Inventory* Order() { return instance_; }
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
@@ -232,7 +233,9 @@ public:
     int mBaseExp;                                 // +0x6014, experience that is not given yet
     int mBonusExp;                                // +0x6018, the same for the part that depends on the enemy
     atn::static_vector<CharaExpData, 8> mMemberExps;  // +0x601C
-    int mPlayerTypes[19];                         // +0x64A0, 0 to 18 at the start
+    // The name of the order and of its getter is in LastWorld_tools.rso, PLAYER_ORDER_MAX is descriptive.
+    int mPlayerOrder[PLAYER_ORDER_MAX];           // +0x64A0, player types, 0 to 17 at the start
+    int mPlayerOrderNum;                          // +0x64E8, number of the entries of mPlayerOrder
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
     PlayerEquipInfo mEquipInfos[PARTY_MAX];       // +0x8290
     CostumeEditParamSet mCostumeEditParams[28];   // +0x8450

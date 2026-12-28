@@ -340,10 +340,10 @@ void Em301LShade::Execute() {
     if (mBigShade != 0 && mTarget != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map != 0) {
-            int level = mBattleState == 3 ? 0 : 1;
-            if (level != map->GetCameraLevel()) {
-                map->SetCameraLevel(level, 20, -1, 0);
-                map->mDefaultCameraLevel = level;
+            int cameraId = mBattleState == 3 ? 0 : 1;
+            if (cameraId != map->GetCameraId()) {
+                map->SetCameraId(cameraId, 20, -1, 0);
+                map->mDefaultCameraId = cameraId;
             }
         }
     }

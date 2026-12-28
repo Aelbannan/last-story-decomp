@@ -311,7 +311,8 @@ public:
     bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0
     bool fn_803761BC() const;        // flag 5 is 0
     bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: flag 11 is 0
-    int fn_803761DC() const;         // flag 2
+    // 0x803761DC, name descriptive: flag 2, made from the points in flag 1: a tenth of them, or -1 from -10 on
+    int GetFavorabilityLevel() const;
     void SetTimerActive(int value);  // 0x803761E4, name descriptive: flag 13
     int GetTimerTime() const;        // 0x803761EC, name descriptive: flag 14
     void SetTimerTime(int value);    // 0x803761F4, name descriptive: flag 14

@@ -110,6 +110,7 @@ public:
         CHARA_FLAG_HIDDEN = 0x8,
         CHARA_FLAG_CONTROL_LOCK = 0x10,          // see SetControlLock
         CHARA_FLAG_NEAR = 0x20,                  // near enough for exact movement
+        CHARA_FLAG_DOUBLE_SPEED = 0x40,          // the player runs twice as fast
         CHARA_FLAG_STEEP = 0x80,                 // the ground is steep, the character is slower
         CHARA_FLAG_EDGE = 0x100,                 // at an edge, StartOttotto or StartFallDead follows
         CHARA_FLAG_PASS_WALLS = 0x200,           // moves without a test for walls
@@ -1063,7 +1064,8 @@ public:
     bool HasDragTarget() const { return mDragTarget != 0; }                    // 0x80139EBC
     int GetGuard() const { return mGuard; }                  // 0x80139ED0
     int GetGuardStance() const { return mGuardStance; }                // 0x80139EDC
-    int HasCharaFlag40() const { return (mCharaFlags >> 6) & 1; }      // 0x80139EE8
+    // 0x80139EE8, name descriptive: CHARA_FLAG_DOUBLE_SPEED
+    int HasDoubleSpeed() const { return (mCharaFlags >> 6) & 1; }
     bool HasPath() const { return mPathPoints.size() >= 2; }  // 0x80139F04, name descriptive
     int GetAiNo() const { return mAiNo; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
@@ -1212,8 +1214,8 @@ public:
     void SetChantTime(float time) { mChantTime = time; }  // inlined in 0x804CF640
     float GetChantTime() const { return mChantTime; }     // 0x803D7074
     int GetShowStatus() const { return mShowStatus; }                                        // 0x803D6EAC
-    // 0x803D719C
-    int GetSkillEffectFlag80() const { return (mSkillEffectFlags >> 7) & 1; }
+    // 0x803D719C, name descriptive: SKILL_EFFECT_OWN_AURA
+    int HasOwnAura() const { return (mSkillEffectFlags >> 7) & 1; }
 
     // Inlined checks, names descriptive. The same code is at 0x801AE6D4 and 0x80441F50.
     // inlined at 0x80251A30, see SetVisible
@@ -1226,7 +1228,7 @@ public:
         return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
                             push.z * MIN(1.0f, (1.0f - 0.8f) * step));
     }
-    bool IsRunning() const { return !IsFreezeTask() && !IsDeletedTask(); }  // name descriptive
+    bool IsRunning() const { return !IsFreezeTask() && !IsPausedTask(); }  // name descriptive
     // condition 5
     bool IsDead() const {  // name descriptive: COND_DEAD
         return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
@@ -1238,7 +1240,7 @@ public:
     }
     bool IsRunningAlive() const { return IsRunning() && !IsDead(); }  // name descriptive: runs and is not dead
     // inlined in 0x8056B3D8, name descriptive
-    int IsFrozenOrDeleted() const { return IsFreezeTask() || IsDeletedTask(); }
+    int IsFrozenOrPaused() const { return IsFreezeTask() || IsPausedTask(); }
     // name descriptive: set when the HP is used up (0x803112F8)
     bool IsUntargetable() const {
         return (mCharaFlags & CHARA_FLAG_UNTARGETABLE) == CHARA_FLAG_UNTARGETABLE;
@@ -1267,11 +1269,11 @@ public:
     bool IsOnPath() const { return mPathIndex >= 0 && mPathEnabled; }  // 0x8011CE40 and 0x805A4534, name descriptive
     // 0x8013C480 where it is not inlined, name descriptive
     bool IsLiving() const { return IsRunningAlive() && !IsReviving(); }
-    // The same check through IsFrozenOrDeleted, inlined in 0x8041BAC0, 0x80417F40,
+    // The same check through IsFrozenOrPaused, inlined in 0x8041BAC0, 0x80417F40,
     // 0x805AE5EC and 0x80258CE4: the code differs from IsLiving.
     // The name is descriptive.
     bool IsAlive() const {
-        return !IsFrozenOrDeleted() && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
+        return !IsFrozenOrPaused() && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
                !IsReviving();
     }
 

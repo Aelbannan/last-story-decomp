@@ -72,10 +72,10 @@ Inventory::Inventory()
     mMemberExps.clear();
     mBaseExp = 0;
     mBonusExp = 0;
-    for (int i = 0; i < 18; i++) {
-        mPlayerTypes[i] = i;
+    for (int i = 0; i < PLAYER_ORDER_MAX; i++) {
+        mPlayerOrder[i] = i;
     }
-    mPlayerTypes[18] = 18;
+    mPlayerOrderNum = PLAYER_ORDER_MAX;
     for (int i = 0; i < ITEM_MAX; i++) {
         const db::Item* item = db::GetItemByIndex(i);
         if (item != 0) {

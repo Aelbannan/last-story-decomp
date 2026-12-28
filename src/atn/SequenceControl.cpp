@@ -32,7 +32,7 @@ void SequenceControl::Execute() {
             mNextId = 0;
             unit = found;
         } else {
-            unit = mHolder->GetAt(0);
+            unit = mHolder->FindSequenceIndex(0);
         }
     } else {
         mNext = 0;

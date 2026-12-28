@@ -139,13 +139,13 @@ void PlayersFrameBuffer::Save() {
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
             continue;
         }
         AddChara(chara, inverse);
     }
     for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
             continue;
         }
         if (chara->IsMainChara()) {
@@ -234,14 +234,14 @@ void ReplayBuffer::RecordFrame() {
             frame->AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
             }
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
@@ -653,13 +653,13 @@ void ReplayBuffer::RecordCurrent(int charaOnly) {
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
     mCurrent.AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);

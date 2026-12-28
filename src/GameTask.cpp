@@ -1711,7 +1711,7 @@ void GameTask::Execute() {
         mStateFrame++;
     }
     if (mTutorialPopup != 0) {
-        if (mTutorialPopup->IsDeletedTask()) {
+        if (mTutorialPopup->IsPausedTask()) {
             if (Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
                 mTutorialPopup->SetTaskPause(0);
             }
@@ -2065,7 +2065,7 @@ void GameTask::StartScene(int pointId) {
 void GameTask::UpdateCamera() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     mCamera.CheckModeChange(player);
-    if (mCamera.mMode != GameCamera::MODE_BIRD_VIEW && !player->IsFreezeTask() && !player->IsDeletedTask() &&
+    if (mCamera.mMode != GameCamera::MODE_BIRD_VIEW && !player->IsFreezeTask() && !player->IsPausedTask() &&
         mActionCameraChara == 0) {
         player->ControlButtons(this);
     }
@@ -4680,7 +4680,7 @@ bool GameTask::IsBattleVoiceEnabled() const {
 }
 
 // 0x803761DC
-int GameTask::fn_803761DC() const {
+int GameTask::GetFavorabilityLevel() const {
     return GetGlobalFlag(2);
 }
 

@@ -1903,7 +1903,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
     bool hit = false;
     float radius = skill->mEffect.mDistance;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsIgnoreHit(hitId, skill) && !fn_8021AA48(skill)) {
+        if (player->IsIgnoreHit(hitId, skill) && !IsForcedHealMagic(skill)) {
             continue;
         }
         if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(player, 1)) {
@@ -1931,7 +1931,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsIgnoreHit(hitId, skill) && !fn_8021AA48(skill)) {
+        if (enemy->IsIgnoreHit(hitId, skill) && !IsForcedHealMagic(skill)) {
             continue;
         }
         if (skill->mEffect.mTargetType == 4 && attacker->IsSameSide(enemy, 1)) {
@@ -2185,7 +2185,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
             power++;
         }
     }
-    if (attacker->mStatus.fn_80134234()) {
+    if (attacker->mStatus.IsJobDoubleSword()) {
         chr::ControlBase* control = attacker->mControl.get();
         int num = 1;
         if (control != 0) {
@@ -3747,7 +3747,7 @@ int BattleTask::GetHateValue(const CharaTask* chara, const CharaTask* target) {
     }
     if (index >= 0) {
         HateStruct* hate = &mHate[index];
-        if (hate->mChara->IsDeletedTask()) {
+        if (hate->mChara->IsPausedTask()) {
             return -1;
         }
         return hate->CalcHate(targetIndex);
@@ -3756,7 +3756,7 @@ int BattleTask::GetHateValue(const CharaTask* chara, const CharaTask* target) {
     int num = 0;
     for (int i = 0; i < mCharaNum; i++) {
         HateStruct* hate = &mHate[i];
-        if (!hate->mChara->IsDeletedTask()) {
+        if (!hate->mChara->IsPausedTask()) {
             sum += hate->CalcHate(targetIndex);
             num++;
         }

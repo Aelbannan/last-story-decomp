@@ -484,7 +484,7 @@ void Protector::StartEffect() {
         if (atn::EffectManager::instance_ == 0) {
             return;
         }
-        if (atn::EffectManager::instance_->IsDeletedTask() || atn::EffectManager::instance_->IsFreezeTask()) {
+        if (atn::EffectManager::instance_->IsPausedTask() || atn::EffectManager::instance_->IsFreezeTask()) {
             return;
         }
     }

@@ -54,7 +54,9 @@ public:
     virtual int IsLoadingMotion();  // slot 6, 0x80097B74
     virtual void CreateMotionBuffers();  // slot 7, 0x800977F0
     static void CreateSharedBuffers();  // inlined in the constructor, descriptive
-    void CreateMotionDBHandles();  // inlined in 0x800977F0, descriptive
+    // Inlined in 0x800977F0. Name in LastWorld_tools.rso, where the motion viewer calls it for loaded motions; assigned
+    // by that use.
+    void CreateMotionBufferMaps();
 
     // Calculates the node matrices from the current motions: ModelBase::CalcMatrixStack with mMotionBuffers.
     int UpdateMotion(int step);  // 0x80097E80: calculates the motion buffers; 0 does not move the motions on

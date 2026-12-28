@@ -47,9 +47,9 @@ SequenceHolder::SequenceUnitBase* SequenceHolder::Find(int id) {
     return FindIf(boost::lambda::bind(&SequenceUnitBase::GetId, boost::lambda::_1) == id);
 }
 
-SequenceHolder::SequenceUnitBase* SequenceHolder::GetAt(int index) const {
+SequenceHolder::SequenceUnitBase* SequenceHolder::FindSequenceIndex(int index) {
     int i = 0;
-    for (std::vector<SequenceUnitBase*>::const_iterator it = mUnits.begin(); it != mUnits.end(); ++it, ++i) {
+    for (std::vector<SequenceUnitBase*>::iterator it = mUnits.begin(); it != mUnits.end(); ++it, ++i) {
         if (i == index) {
             return *it;
         }

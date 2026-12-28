@@ -30,7 +30,7 @@ public:
         int mFrame;                          // +0x00, 0x804788E8: frames since the message was added
         atn::static_string<64, wchar_t> mText;   // +0x04, text
         unsigned int mColor;                 // +0x84, 0x8047897C: color of the text
-        unsigned int mFlags;                 // +0x88, 0x80478988: 1: flash and sound, 2: not twice in a row
+        unsigned int mFlags;                 // +0x88, 0x80478988: bit flags, see above
         int mUnk8C;                          // +0x8C, 0x80478990, only set by the constructor
     };
 

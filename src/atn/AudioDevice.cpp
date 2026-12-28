@@ -796,6 +796,6 @@ void AudioDevice::ReadSoundTable(const char* path) {
 }
 
 // 0x8004A660
-void AudioDevice::fn_8004A660() {}
+void AudioDevice::CreateDebugSoundNameTable() {}
 
 }  // namespace atn

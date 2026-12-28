@@ -111,12 +111,12 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
             ChaserNpc::GetInstance()->GetState() == ChaserNpc::STATE_STOP) {
             CharaTask* speaker = GameVoice::instance_->GetSpeaker();
             if (speaker == 0 || (speaker != mOwner && speaker->mVoiceTable != mOwner->mVoiceTable)) {
-                int count = GameTask::instance_ != 0 ? GameTask::instance_->fn_803761DC() : 0;
-                if (count == 1) {
+                int level = GameTask::instance_ != 0 ? GameTask::instance_->GetFavorabilityLevel() : 0;
+                if (level == 1) {
                     GameVoice::instance_->OpenVoiceMessage(mOwner, 1, 10.0f);
-                } else if (count == 2) {
+                } else if (level == 2) {
                     GameVoice::instance_->OpenVoiceMessage(mOwner, 3, 10.0f);
-                } else if (count >= 3) {
+                } else if (level >= 3) {
                     GameVoice::instance_->OpenVoiceMessage(mOwner, 5, 10.0f);
                 } else {
                     GameVoice::instance_->OpenVoiceMessage(mOwner, 0, 10.0f);
@@ -140,28 +140,28 @@ int ControlPushedDown::Execute() {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) ||
             (mEndFallEarly != 0 && model.GetMotionFrame(0) >= 30.0f)) {
-            int count = GameTask::instance_ != 0 ? GameTask::instance_->fn_803761DC() : 0;
+            int level = GameTask::instance_ != 0 ? GameTask::instance_->GetFavorabilityLevel() : 0;
             if (!CanGetAngry(mOwner)) {
-                count = 0;
+                level = 0;
             }
             if (PlayerManager::instance_ != 0) {
                 PlayerTask* player = PlayerManager::instance_->GetLeader();
                 if (player != 0 && (player->mPosition - mOwner->mPosition).GetSquareLength() >= 10000.0f) {
-                    count = 0;
+                    level = 0;
                 }
             }
             if (mPlayVoice != 0 && GameVoice::instance_ != 0) {
                 if (GameVoice::instance_->GetSpeaker() == mOwner) {
-                    if (count == 1) {
+                    if (level == 1) {
                         GameVoice::instance_->OpenVoiceMessage(mOwner, 2, 10.0f);
-                    } else if (count == 2) {
+                    } else if (level == 2) {
                         GameVoice::instance_->OpenVoiceMessage(mOwner, 4, 10.0f);
-                    } else if (count >= 3) {
+                    } else if (level >= 3) {
                         GameVoice::instance_->OpenVoiceMessage(mOwner, 6, 10.0f);
                     }
                 }
             }
-            if (count > 1) {
+            if (level > 1) {
                 mStep = 1;
             } else if (mReturnToStart == 0) {
                 result = 1;

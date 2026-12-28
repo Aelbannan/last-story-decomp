@@ -386,11 +386,11 @@ int FindHidePointAway(const CharaTask* chara) {
 }
 
 int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight,
-                           float maxLength, int d) {
+                           float maxLength, int flag) {
     if (angle < 0.0f) {
         angle = 360.0f;
     }
-    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, minWeight, d);
+    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, minWeight, flag);
 }
 
 int CheckScriptFlag(const CharaTask* chara, int bit) {

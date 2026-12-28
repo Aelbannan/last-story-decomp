@@ -1412,7 +1412,7 @@ void GameUI::UpdateScreen() {
             param.mZoom = -0.2f;
             param.mScale = 0.0f;
             atn::RenderConfig::Order()->SetDamage(param);
-        } else if (!GameTask::Order()->IsDeletedTask()) {
+        } else if (!GameTask::Order()->IsPausedTask()) {
             float rate = player->GetStatus()->mHP / (float)player->GetStatus()->mBaseParam.mMaxHP;
             if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                 player->GetCtrlModeSub() == CharaTask::CTRL_SUB_REVIVAL) {
@@ -2132,7 +2132,7 @@ void GameUI::UpdateScreen() {
                 }
             }
             const wchar_t* name = GetMapLinkName(mMapNameId);
-            int type = fn_80216908(mMapNameId);
+            int type = GetMapLinkFrameType(mMapNameId);
             if (name != 0) {
                 float width = atn::Font::Order()->GetFontSizeUnicode(20.0f, name, 1, 1, 0.0f);
                 mMapName->SetVariableString("mapName", name);
@@ -2327,7 +2327,7 @@ void GameUI::UpdateScreen() {
                             mHp[i]->SetVariableFloat("hpColR", 200.0f);
                             mHp[i]->SetVariableFloat("hpColG", 50.0f);
                             mHp[i]->SetVariableFloat("hpColB", 50.0f);
-                            if (charas[i]->GetSkillEffectFlag80()) {
+                            if (charas[i]->HasOwnAura()) {
                                 mHp[i]->SetVariableFloat("leaderOn", 1.0f);
                             }
                         }
@@ -2339,7 +2339,7 @@ void GameUI::UpdateScreen() {
                             mHp[i]->ResetTimer();
                             mHp[i]->SetVariableFloat("heal", 0.0f);
                         }
-                        if (charas[i]->GetSkillEffectFlag80()) {
+                        if (charas[i]->HasOwnAura()) {
                             mHpShine[i]->MeltTask();
                             mHpShine[i]->SetVariablePos("base_point", screenPosition.x, 0);
                             mHpShine[i]->SetVariablePos("base_point", screenPosition.y, 1);
@@ -4124,7 +4124,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     isShown = isShown && (game->GetCamera().GetMode() != GameCamera::MODE_BIRD_VIEW || MP::Manager2::Instance() != 0);
     isShown = isShown && Config::Order()->mUI.mShowPlayerUI != 0;
 
-    int time = chara->mStatus.GetRestTime();
+    int guardCount = chara->mStatus.GetRestLevelGuardCount();
 
     int hp = chara->mStatus.mHP;
     if (info->mLastMaxHP != chara->mStatus.mBaseParam.mMaxHP) {
@@ -4151,7 +4151,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
 
     if (info->mLv != 0) {
         int frames = 15;
-        if (time <= 0) {
+        if (guardCount <= 0) {
             frames = 20;
         }
         int afterLife = chara->mStatus.mLife;
@@ -4162,13 +4162,13 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             } else {
                 info->mLifeFrame = frames;
             }
-        } else if (info->mLastRestTime > time) {
+        } else if (info->mLastLevelGuardCount > guardCount) {
             info->mLifeFrame = frames;
         } else if (info->mLifeFrame <= 0) {
             info->mLifeFrame = 0;
         }
         info->mLastLife = chara->mStatus.mLife;
-        info->mLastRestTime = time;
+        info->mLastLevelGuardCount = guardCount;
     }
 
     const db::Skill* skill;
@@ -4299,20 +4299,20 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
         if (info->mLifeFrame > 0) {
             info->mLifeFrame--;
             info->mLv->SetStep(1.0f);
-            info->mLv->SetVariableNumber("beforeLife", time + 1, 0);
-            info->mLv->SetVariableNumber("afterLife", time, 0);
+            info->mLv->SetVariableNumber("beforeLife", guardCount + 1, 0);
+            info->mLv->SetVariableNumber("afterLife", guardCount, 0);
         } else {
             info->mLv->SetStep(0.0f);
-            if (time <= 0) {
+            if (guardCount <= 0) {
                 info->mLv->SetTimer(20.0f * (5 - chara->mStatus.mLife) + 30.0f);
             } else {
-                float timer = MAX(0.0f, 15.0f * (2 - time));
+                float timer = MAX(0.0f, 15.0f * (2 - guardCount));
                 info->mLv->SetTimer(timer);
             }
-            info->mLv->SetVariableNumber("beforeLife", time, 0);
-            info->mLv->SetVariableNumber("afterLife", time, 0);
+            info->mLv->SetVariableNumber("beforeLife", guardCount, 0);
+            info->mLv->SetVariableNumber("afterLife", guardCount, 0);
         }
-        if (time <= 0) {
+        if (guardCount <= 0) {
             info->mLv->SetVariableFloat("colOn", 1.0f);
         } else {
             info->mLv->SetVariableFloat("colOn", 0.0f);

@@ -123,7 +123,7 @@ void Em315Coffin::Execute() {
         mRayAttack.Update();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     if (mActionMode != ACTION_MODE_WIDE_ATTACK) {

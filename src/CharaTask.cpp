@@ -879,7 +879,7 @@ void CharaTask::ControlAction() {
             } else {
                 if (!GetGuard() && !GetGuardStance()) {
                     speed = 1.3f;
-                    if (HasCharaFlag40()) {
+                    if (HasDoubleSpeed()) {
                         speed *= 2.0f;
                     }
                 } else {
@@ -2014,8 +2014,8 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                 if (push && GetType() == TYPE_PLAYER && IsFallingPerson(other) &&
                     !(mCtrlMode == CONTROL_MODE_POINT_MOVE &&
                       (mPointMove.mFlags & CharaPointMove::FLAG_NO_PUSH) == CharaPointMove::FLAG_NO_PUSH) &&
-                    !(GameTask::instance_ != 0 && GameTask::instance_->fn_803761DC() >= 2)) {
-                    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761DC() == 1) {
+                    !(GameTask::instance_ != 0 && GameTask::instance_->GetFavorabilityLevel() >= 2)) {
+                    if (GameTask::instance_ != 0 && GameTask::instance_->GetFavorabilityLevel() == 1) {
                         atn::Vector3 way = (other->mPosition - start).GetNormalize();
                         if (mCtrlMode == CONTROL_MODE_PLAYER) {
                             StartPushedDown((-way + GetDirection()).GetNormalize(), 1, 0, 0);
@@ -4459,7 +4459,7 @@ void CharaTask::DrawRegister() {
         Event::Manager::s_Instance->IsBlackMaskActive()) {
         hide = true;
     }
-    if (IsDeletedTask()) {
+    if (IsPausedTask()) {
         return;
     }
     if (hide) {
@@ -5771,7 +5771,7 @@ static int CanSlip(const CharaTask* chara) {
 
 // 0x801513D0
 void CharaTask::Damaged(AttackInfo& info, int unused) {
-    if (!IsDeletedTask() || fn_8021AA48(info.mSkill)) {
+    if (!IsPausedTask() || IsForcedHealMagic(info.mSkill)) {
         ApplyDamage(info);
         DamagedSub(info);
     }
@@ -9009,12 +9009,12 @@ void CharaTask::UpdateLookTarget(float distance) {
         if (playerDistance < 4900.0f && playerDistance > 0.1f) {
             direction.Normalize();
             if (direction.Dot(GetDirection()) > -0.5f) {
-                int kind = GameTask::instance_->fn_803761DC();
+                int level = GameTask::instance_->GetFavorabilityLevel();
                 if (IsPlayerType(db::GetPlayerTypeFromCharaId(mCharaId))) {
-                    kind = 2;
+                    level = 2;
                 }
-                if (kind != 1) {
-                    if (kind >= 2) {
+                if (level != 1) {
+                    if (level >= 2) {
                         mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
                         priority = 1;
                     } else {
@@ -9521,7 +9521,7 @@ void CharaTask::UpdateBufferedSkills() {
             a = true;
         }
     }
-    if (SkillEffectManager::instance_ != 0 && !SkillEffectManager::instance_->IsDeletedTask() &&
+    if (SkillEffectManager::instance_ != 0 && !SkillEffectManager::instance_->IsPausedTask() &&
         !SkillEffectManager::instance_->IsFreezeTask() && !a) {
         mStatus.mTensionTime = 0.0f;
     }

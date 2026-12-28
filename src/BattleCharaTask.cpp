@@ -324,10 +324,10 @@ void BattleCharaTask::ExecuteChara() {
         }
     }
     if (mType != TYPE_ENEMY) {
-        if (!IsDeletedTask()) {
+        if (!IsPausedTask()) {
             Update();
         }
-    } else if (!IsDeletedTask() && !mInactive) {
+    } else if (!IsPausedTask() && !mInactive) {
         Update();
     } else {
         float length = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();

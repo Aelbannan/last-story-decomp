@@ -292,7 +292,7 @@ const wchar_t* GetMapLinkName(int id) {
     return 0;
 }
 
-int fn_80216908(int id) {
+int GetMapLinkFrameType(int id) {
     for (int i = 0; i < sNameNum; i++) {
         if (id == sNames[i].mId) {
             return sNames[i].mFrameType;

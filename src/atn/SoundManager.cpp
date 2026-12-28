@@ -204,7 +204,7 @@ void SoundManager::Update() {
     }
 
     if (mDebugLevel > 0 && mDebugLevel != 7) {
-        AudioDevice::Order()->fn_8004A660();
+        AudioDevice::Order()->CreateDebugSoundNameTable();
     }
 }
 

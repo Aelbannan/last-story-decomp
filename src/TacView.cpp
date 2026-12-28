@@ -1405,7 +1405,7 @@ void TacView::UpdateLayouts() {
             int hp = chara->mStatus.mHP;
             float rate = chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP;
             int life = chara->mStatus.mLife;
-            int count = chara->mStatus.GetFreeDeathNum();
+            int count = chara->mStatus.GetLevelGuardCount();
             mLayout.mSelect->SetVInt("nowHP", hp, 0);
             mLayout.mSelect->GetVars().SetVariableFloat("hpRate", rate);
             if (rate < 0.3f) {

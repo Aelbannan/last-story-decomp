@@ -870,7 +870,7 @@ void Manager2::Execute() {
         for (int i = 0; i < GetPlayerNum(); i++) {
             PlayerInfo* player = GetPlayer(i);
             if (player != 0 && player->mValid == 1 && player->mChara != 0) {
-                if (player->mChara->IsDeletedTask() == 1) {
+                if (player->mChara->IsPausedTask() == 1) {
                     player->mChara->SetTaskPause(0);
                 }
                 if (player->mChara->IsFreezeTask() == 1) {
@@ -1891,7 +1891,7 @@ void Manager2::Execute() {
                             MatchResult* result = GetResult();
                             if (result->mIsRankUp != 0) {
                                 SetPlayStep(6);
-                                fn_804D9BF8(result->mTotalExp, result->mRankItemId, result->mRankItemNum);
+                                StartRankUp(result->mTotalExp, result->mRankItemId, result->mRankItemNum);
                                 D2AMpMenuResult::GetInstance()->SetState(D2AMpMenuResult::STATE_RANKUP);
                                 D2AMpMenuResult::GetInstance()->SetNewTitle(result->mTotalExp, -1, 0);
                             } else {
@@ -2296,10 +2296,10 @@ void Manager2::WaitSync() {
     }
 }
 
-int Manager2::fn_804D9BF8(int totalExp, int b, int c) {
-    mUnk348 = totalExp;
-    mUnk34C = b;
-    mUnk350 = c;
+int Manager2::StartRankUp(int totalExp, int rankItemId, int rankItemNum) {
+    mRankUpTotalExp = totalExp;
+    mRankUpItemId = rankItemId;
+    mRankUpItemNum = rankItemNum;
     mCountdown = 90;
     return 1;
 }
@@ -7798,7 +7798,7 @@ void Manager2::DrawDebugInfo() {
             if (player.mChara == 0) {
                 text += L"NULL ";
             } else {
-                if (player.mChara->IsDeletedTask()) {
+                if (player.mChara->IsPausedTask()) {
                     text += L"P";
                 } else {
                     text += L" ";

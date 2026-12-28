@@ -84,7 +84,7 @@ int FindHidePointBeside(const CharaTask* chara);  // 0x8001B714, name descriptiv
 int FindHidePointAway(const CharaTask* chara);  // 0x8001B984, name descriptive
 // 0x8001BA88, name descriptive
 int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight,
-                           float maxLength, int d);
+                           float maxLength, int flag);
 
 int CheckScriptFlag(const CharaTask* chara, int bit);  // 0x8001BAA4, name descriptive: bit of CharaAIData::mActionFlag
 void SetScriptFlag(CharaTask* chara, int bit);  // 0x8001BADC, name descriptive

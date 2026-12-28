@@ -159,6 +159,8 @@ int IsMagicCircle(const db::SkillBase* skill);  // 0x8021A960, name descriptive:
 int IsRecoverCircle(const db::SkillBase* skill);  // 0x8021A984, name descriptive: 5
 int IsSupportCircle(const db::SkillBase* skill);  // 0x8021A9A8, name descriptive: 6
 int IsAreaMagic(const db::SkillBase* skill);  // 0x8021A9CC, name descriptive: 4 to 6
-int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mFlags
+// 0x8021AA48, name descriptive: 2 or 5 with the flag 0x20 of mFlags. It also works on a character that is paused or
+// that ignores hits.
+int IsForcedHealMagic(const db::SkillBase* skill);
 
 #endif  // DB_SKILL_H

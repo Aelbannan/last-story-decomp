@@ -115,7 +115,8 @@ public:
     void SetPauseSoundFx(int isOff, unsigned int mask, int frame);
     void SetCompressor(int isOn);                   // 0x8004A388, name descriptive: compressor
     void ReadSoundTable(const char* path);          // 0x8004A3FC, name descriptive: reads the table of the sounds
-    void fn_8004A660();                             // 0x8004A660: empty
+    // 0x8004A660, name in LastWorld_tools.rso, assigned by its use, empty in the game
+    void CreateDebugSoundNameTable();
 
     // Inlined in 0x80488E00; the name is descriptive.
     bool HasSound(const char* name) { return GetSoundId(name) - 1 != -1; }

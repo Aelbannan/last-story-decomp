@@ -61,7 +61,7 @@ int CharaStatus::GetRestExp() {
 // 0x8012B0B0
 CharaStatus::CharaStatus()
     : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f),
-      mFreeDeathNum(0), mDefenseDownRate(0.0f), mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f),
+      mLevelGuardCount(0), mDefenseDownRate(0.0f), mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f),
       mHateAttRest(0.0f) {
     memset(mConditionTimes, 0, sizeof(mConditionTimes));
 }
@@ -480,7 +480,7 @@ void CharaStatus::ResetHpMp() {
     if (mOwner != 0) {
         mOwner->ClearConditionEffect();
     }
-    mFreeDeathNum = CalcBuffSPTotal(57, -1);
+    mLevelGuardCount = CalcBuffSPTotal(57, -1);
     mDefenseDownRate = 0.0f;
     mShownHP = mHP;
     mSkillFlags = 0;
@@ -537,7 +537,7 @@ void CharaStatus::SetDead() {
     }
     ClearCondition(0xFFFFFFFF);
     mCondition |= COND_DEAD;
-    if (mFreeDeathNum <= 0 && mLife > 0) {
+    if (mLevelGuardCount <= 0 && mLife > 0) {
         mLife--;
     }
     mDefenseDownRate = 0.0f;
@@ -768,7 +768,7 @@ void CharaStatus::Update() {
             }
         }
     }
-    if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsDeletedTask() &&
+    if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsPausedTask() &&
         !SkillEffectManager::GetInstance()->IsFreezeTask() && HasTensionTime() &&
         !(mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
           mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_OVERDRIVE)) {
@@ -897,8 +897,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         } else {
             mOwner->StartRevival(15);
         }
-        if (mFreeDeathNum > 0) {
-            mFreeDeathNum--;
+        if (mLevelGuardCount > 0) {
+            mLevelGuardCount--;
         }
     }
     if ((before & COND_DEAD) != COND_DEAD && (mCondition & COND_DEAD) == COND_DEAD) {
@@ -1512,7 +1512,7 @@ bool CharaStatus::IsJobFighter() const {
 }
 
 // 0x80134234
-bool CharaStatus::fn_80134234() const {
+bool CharaStatus::IsJobDoubleSword() const {
     return mOwner->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD;
 }
 

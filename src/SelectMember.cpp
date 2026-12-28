@@ -228,10 +228,10 @@ void SelectMember::UpdateConfirm() {
                     }
                 }
                 if (selected) {
-                    Inventory::instance_->mPlayerTypes[front] = i;
+                    Inventory::instance_->mPlayerOrder[front] = i;
                     front++;
                 } else {
-                    Inventory::instance_->mPlayerTypes[back] = i;
+                    Inventory::instance_->mPlayerOrder[back] = i;
                     back--;
                 }
             }

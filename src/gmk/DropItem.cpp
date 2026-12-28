@@ -299,7 +299,7 @@ void DropItem::Draw() {
     if (!IsActive() || mItem == 0 || GameTask::instance_ == 0) {
         return;
     }
-    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() &&
+    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsPausedTask() &&
         mItemSlot.GetShowRareWaiting()) {
         mItemSlot.mShowRareWaiting = 0;
         mItemSlot.SetLayouts();

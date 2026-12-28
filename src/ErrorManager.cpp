@@ -618,7 +618,7 @@ void ErrorManager::Update() {
         }
         if (canPause && !mPauseFlags) {
             if (atn::SequenceControl::m_pSequenceControl != 0 &&
-                !atn::SequenceControl::m_pSequenceControl->IsDeletedTask()) {
+                !atn::SequenceControl::m_pSequenceControl->IsPausedTask()) {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(1);
                 mPauseFlags |= PAUSE_GAME;
             }

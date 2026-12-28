@@ -15,14 +15,14 @@ public:
     explicit Mindows(Task* task);  // inlined in Create
 
     static void Create(Task* task);            // 0x80089620, does nothing if there is one; the name is descriptive
-    int IsOpen() const { return mField04; }  // inlined, name in LastWorld_tools.rso
+    int IsOpen() const { return mIsOpen; }  // inlined, name in LastWorld_tools.rso
     static void SetDebugMenu();                // removed by the linker, the name is descriptive
     void DeleteParam(MindowsCommon* param);    // 0x800897D8
 
     static Mindows* instance_;  // 0x8087EF10
 
     Task* mTask;          // +0x00
-    int mField04;         // +0x04
+    int mIsOpen;          // +0x04, only set by the constructor
     int mField08;         // +0x08, only set by the constructor
     int mField0C;         // +0x0C, only set by the constructor
     MindowsFolder mRoot;  // +0x10

@@ -702,11 +702,11 @@ void GameScene::UpdateCameraBox() {
     }
     const gs::CameraBox* box = FindCameraBox(mCameraBoxList, player);
     if (box != 0) {
-        if (box->mCameraId != mMap->mCameraLevel) {
-            mMap->SetCameraLevel(box->mCameraId, box->mCameraFadeFrame, box->mCameraKind, box);
+        if (box->mCameraId != mMap->mCameraId) {
+            mMap->SetCameraId(box->mCameraId, box->mCameraFadeFrame, box->mCameraKind, box);
         }
-    } else if (mMap->IsCameraLevelChanged()) {
-        mMap->SetCameraLevel(mMap->mDefaultCameraLevel, -1, -1, 0);
+    } else if (mMap->IsCameraIdChanged()) {
+        mMap->SetCameraId(mMap->mDefaultCameraId, -1, -1, 0);
     }
 }
 

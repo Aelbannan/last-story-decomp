@@ -183,7 +183,7 @@ void Em309GhoulSimple::Execute() {
             mRotation.x = mMoveRotation.x;
         }
     }
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     if (mActionMode == ACTION_MODE_ATTACK_ROLLING) {

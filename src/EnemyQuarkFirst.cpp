@@ -253,7 +253,7 @@ void EnemyQuarkFirst::Execute() {
         EndCamera(&GameTask::instance_->mCamera);
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
 }

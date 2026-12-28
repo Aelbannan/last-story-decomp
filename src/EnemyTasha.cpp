@@ -261,7 +261,7 @@ void EnemyTasha::Execute() {
     }
     UpdateActionMode();
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     if (IsNextEventHP()) {

@@ -370,10 +370,10 @@ void Em203GreaterDaemonRedMp::Execute() {
     UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0 && mHasOwnerDaemon == 0) {
-        int level = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
-        if (level != map->mCameraLevel) {
-            map->SetCameraLevel(level, 15, -1, 0);
-            map->mDefaultCameraLevel = level;
+        int cameraId = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
+        if (cameraId != map->mCameraId) {
+            map->SetCameraId(cameraId, 15, -1, 0);
+            map->mDefaultCameraId = cameraId;
         }
     }
 }

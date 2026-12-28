@@ -73,7 +73,7 @@ void Em006DarkMaster::Execute() {
         CountServants();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
 }

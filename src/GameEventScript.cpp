@@ -376,7 +376,7 @@ struct Com046 : gs::Command {  // バードビュー
     int mPointId;  // +0x0C
 };
 struct Com047 : gs::Command {  // カメラ変更
-    int mLevel;  // +0x08
+    int mCameraId;  // +0x08
     int mFade;  // +0x0C
 };
 struct Com049 : gs::Command {  // キャラ行動取得
@@ -1239,7 +1239,7 @@ CharaTask* GameEventScript::FindCharaOfType(int type, int id) const {
         break;
     case TRIGGER_NPC:
         chara = NpcManager::instance_->FindByScriptId(id);
-        if (TownTask::instance_ != 0 && chara != 0 && chara->IsDeletedTask()) {
+        if (TownTask::instance_ != 0 && chara != 0 && chara->IsPausedTask()) {
             chara = 0;
         }
         break;
@@ -1327,7 +1327,7 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
       mFlagChanged(0),
       mKeyPageInfo(0),
       mLookedPageId(0),
-      mWriteLog(0),
+      mRecordLog(0),
       mLastRunning(0) {
     memset(mFileData, 0, sizeof(mFileData));
     mFiles[0].LoadRequest(name);
@@ -1354,15 +1354,15 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
     memset(mMapPartsInfos, 0, sizeof(mMapPartsInfos));
 }
 
-// Always inlined, in the destructor (0x80394320). Its strings are in the string pool of the file, so it is
-// static. The name is descriptive.
-static inline void SetLog(GameEventScript* script, int log) {
-    if (script->mWriteLog != log) {
-        script->mWriteLog = log;
+// Inlined in the destructor (0x80394320) and removed by the linker. Name in LastWorld_tools.rso, assigned by its use:
+// the event debug menu there passes the opposite of mRecordLog.
+void GameEventScript::SetRecordLog(int record) {
+    if (mRecordLog != record) {
+        mRecordLog = record;
         if (atn::ErrorMessage::instance_ != 0) {
-            if (script->mWriteLog != 0) {
+            if (mRecordLog != 0) {
                 atn::ErrorMessage::instance_->AddMessage("EventScript Log START");
-                script->CreateLogStates();
+                CreateLogStates();
             } else {
                 atn::ErrorMessage::instance_->AddMessage("EventScript Log END");
             }
@@ -1372,7 +1372,7 @@ static inline void SetLog(GameEventScript* script, int log) {
 
 // 0x80394320
 GameEventScript::~GameEventScript() {
-    SetLog(this, 0);
+    SetRecordLog(0);
 }
 
 // 0x80394BA4
@@ -1520,7 +1520,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
             gs::EventScript* page = no >= 0 ? FindPage(point.mPages[no]) : 0;
             if ((infos[i].mFlags & EventPageInfo::FLAG_UNK2) != EventPageInfo::FLAG_UNK2) {
                 if (no >= 0) {
-                    if (chara != 0 && !chara->IsDeletedTask()) {
+                    if (chara != 0 && !chara->IsPausedTask()) {
                         const gs::WarpPoint* start = mScene->FindPoint(page->mWarpPointId);
                         if (start != 0) {
                             chara->SetPosition(start->mPosition);
@@ -1594,7 +1594,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                 infos[i].mFlags &= ~EventPageInfo::FLAG_ENTERED;
                 infos[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
             }
-            if (mWriteLog != 0) {
+            if (mRecordLog != 0) {
                 states[i].mTrigger = type;
                 states[i].mId = point.mId;
                 states[i].mOldPage = infos[i].mPage;
@@ -1645,7 +1645,7 @@ void GameEventScript::UpdateAllPages(int init) {
                         mColliBoxes[i].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                     }
                 }
-                if (mWriteLog != 0) {
+                if (mRecordLog != 0) {
                     mBoxStates[i].mTrigger = TRIGGER_EVENT_BOX;
                     mBoxStates[i].mId = box.mId;
                     // BUG: mPage is the new page already.
@@ -1670,7 +1670,7 @@ void GameEventScript::UpdateAllPages(int init) {
                     mSpheres[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
                     mSpheres[i].mPage = no;
                 }
-                if (mWriteLog != 0) {
+                if (mRecordLog != 0) {
                     mSphereStates[i].mTrigger = TRIGGER_EVENT_SPHERE;
                     mSphereStates[i].mId = sphere.mId;
                     // BUG: mPage is the new page already.
@@ -1745,7 +1745,7 @@ void GameEventScript::Execute() {
             mIsAIChanged = 0;
         }
     }
-    if (mWriteLog != 0 && (mIsRunning == 0 || mLastRunning == 0)) {
+    if (mRecordLog != 0 && (mIsRunning == 0 || mLastRunning == 0)) {
         mLastRunning = mIsRunning;
         WritePageLog(mNpcStates);
         WritePageLog(mEnemyStates);
@@ -2364,7 +2364,7 @@ bool GameEventScript::ChangeFlag(int type, int index, int op, int valueType, int
         break;
     }
     bool result = SetFlag(type, index, newValue);
-    if (mWriteLog != 0) {
+    if (mRecordLog != 0) {
         char text[0x100];
         sprintf(text, "%d,%s,%d,コマンド,Page%d,%s,%s%d %s %s%d,%s%d: %d -> %d,\0", mFrame, sTriggerNames[mTriggerType],
                 mId, mPage + 1, sCommandNames[mCommand->mId], sFlagTypeNames[type], index,
@@ -4298,8 +4298,8 @@ void GameEventScript::ExecComChangeCamera(ExecResult& result, const gs::Command*
     const Com047* com = static_cast<const Com047*>(command);
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
-        map->SetCameraLevel(com->mLevel, com->mFade != 0 ? 10 : 0, -1, 0);
-        map->mDefaultCameraLevel = com->mLevel;
+        map->SetCameraId(com->mCameraId, com->mFade != 0 ? 10 : 0, -1, 0);
+        map->mDefaultCameraId = com->mCameraId;
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -6417,7 +6417,7 @@ GameEventScript::EventScriptState::EventScriptState()
 
 // 0x803AB96C
 void GameEventScript::WriteFlagLog(int isGlobal, int index, int oldValue, int newValue) {
-    if (mWriteLog != 0) {
+    if (mRecordLog != 0) {
         char text[0x100];
         sprintf(text, "%d,None,0,外部からフラグ変更,None,None,%s%d = %d,%s%d: %d -> %d,\0", mFrame,
                 sFlagTypeNames[isGlobal], index, newValue, sFlagTypeNames[isGlobal], index, oldValue, newValue);
@@ -6676,7 +6676,7 @@ CharaTask* GameEventScript::GetChara(int type, int id) {
         break;
     case CHARA_NPC:
         chara = NpcManager::instance_->FindByScriptId(id);
-        if (TownTask::instance_ != 0 && chara != 0 && chara->IsDeletedTask()) {
+        if (TownTask::instance_ != 0 && chara != 0 && chara->IsPausedTask()) {
             chara = 0;
         }
         break;

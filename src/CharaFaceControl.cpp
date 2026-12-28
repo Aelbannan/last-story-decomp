@@ -257,7 +257,7 @@ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts,
     mNodeVariationList[mActiveSet].clear();
 }
 
-void CharaFaceControl::EndMotion(int fade) {
+void CharaFaceControl::ClearMotion(bool fade) {
     if (fade) {
         if (mMotionSets[mActiveSet].IsPlaying()) {
             mMotionSets[mActiveSet].mBlendStep = -0.1f;

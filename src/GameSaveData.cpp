@@ -620,9 +620,10 @@ void InventorySaveData::Save() {
     for (int i = 0; i < 0x100; i++) {
         mOverflowItems[i] = inventory->GetOverflowItemId(i) - 100000;
     }
-    for (int i = 0; i < UNK94B4_NUM; i++) {
-        mPlayerTypes[i] = inventory->GetPlayerOrder(i);
+    for (int i = 0; i < Inventory::PLAYER_ORDER_MAX; i++) {
+        mPlayerOrder[i] = inventory->GetPlayerOrder(i);
     }
+    mPlayerOrderNum = inventory->GetPlayerOrderNum();
     if (GameTask::instance_ != 0) {
         mPlayTime = GameTask::instance_->GetPlayTime();
     }
@@ -731,9 +732,10 @@ void InventorySaveData::Load() {
     for (int i = 0; i < 0x100; i++) {
         inventory->AddLostWeapon(mOverflowItems[i] + 100000);
     }
-    for (int i = 0; i < UNK94B4_NUM; i++) {
-        inventory->mPlayerTypes[i] = mPlayerTypes[i];
+    for (int i = 0; i < Inventory::PLAYER_ORDER_MAX; i++) {
+        inventory->mPlayerOrder[i] = mPlayerOrder[i];
     }
+    inventory->mPlayerOrderNum = mPlayerOrderNum;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mPlayTime = mPlayTime;
     }

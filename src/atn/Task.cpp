@@ -101,7 +101,7 @@ void Task::LoopExecute() {
     if (IsDeleteRequestedTask()) {
         return;
     }
-    if (!IsDeletedTask()) {
+    if (!IsPausedTask()) {
         ExecuteChildren();
     } else {
         QueryChildren();
@@ -153,7 +153,7 @@ void Task::ExecuteChildren() {
                 task->mFlags |= TASK_FLAG_EXECUTED;
             }
             if (!(task->mFlags & (TASK_FLAG_DELETE | TASK_FLAG_FREEZE))) {
-                if (!task->IsDeletedTask()) {
+                if (!task->IsPausedTask()) {
                     task->ExecuteChildren();
                 } else {
                     task->QueryChildren();

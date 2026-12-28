@@ -161,8 +161,8 @@ MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, const char* fileName)
     : atn::Task(parent), mType(MAP_TYPE_WORLD), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0),
-      mDefaultCameraLevel(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
+      mDefaultCameraId(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
       mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
@@ -188,8 +188,8 @@ static int GetMapFileName(char* fileName, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     : atn::Task(parent), mType(type), mId(id), mSubId(subId), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0),
-      mDefaultCameraLevel(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
+      mDefaultCameraId(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
       mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
@@ -272,7 +272,7 @@ bool MapTask::Query() {
             mType != MAP_TYPE_5 &&
             mType != MAP_TYPE_6) {
             GameTask::instance_->GetCamera().InitParams();
-            SetCameraLevel(0, 0, -1, 0);
+            SetCameraId(0, 0, -1, 0);
             float rate = mMapIdTable != 0 ? mMapIdTable->mAmbientCameraRate : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
@@ -633,8 +633,8 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
     } while (csv.NextLine());
 }
 
-void MapTask::SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box) {
-    mCameraLevel = level;
+void MapTask::SetCameraId(int cameraId, int frames, int cameraKind, const gs::CameraBox* box) {
+    mCameraId = cameraId;
     if (frames >= 0) {
         mCameraFadeFrame = frames;
     } else {
@@ -642,7 +642,7 @@ void MapTask::SetCameraLevel(int level, int frames, int cameraKind, const gs::Ca
     }
     GameCamera& camera = GameTask::instance_->mCamera;
     if (mCameraFile.GetBuffer() != 0) {
-        camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, frames);
+        camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), cameraId, frames);
     }
     camera.mCameraBox = box;
     if (cameraKind == 1) {

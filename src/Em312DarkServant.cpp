@@ -143,7 +143,7 @@ void Em312DarkServant::Execute() {
         UpdateActionMode();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
 }

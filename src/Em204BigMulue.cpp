@@ -184,7 +184,7 @@ void Em204BigMulue::Execute() {
         UpdateDamageColliPosition();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !IsInactive()) {
+    if (!IsPausedTask() && !IsInactive()) {
         Update();
     }
     if (mActionMode == ACTION_MODE_STAGGER && mAction.mState == 4) {

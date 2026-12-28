@@ -104,6 +104,7 @@ public:
     typedef void (GameEventScript::*ExecFunc)(ExecResult& result, const gs::Command* command);
 
     GameEventScript(GameScene* scene, const char* name, int mapType, int mapSubId);
+    void SetRecordLog(int record);  // not in the game, see the source
     virtual ~GameEventScript();  // slot 0, 0x80394320
     virtual bool Query();        // slot 1, 0x80394BA4
     virtual void Execute();  // slot 2, 0x80398704
@@ -384,15 +385,15 @@ public:
         if (game == 0) {
             return false;
         }
-        int log = mWriteLog;
-        mWriteLog = 0;
+        int log = mRecordLog;
+        mRecordLog = 0;
         if (type == FLAG_GLOBAL) {
             game->SetGlobalFlag(index, value, 0);
         } else {
             game->SetLocalFlag(index, value);
         }
         mFlagChanged = 1;
-        mWriteLog = log;
+        mRecordLog = log;
         return true;
     }
     const gs::Command* GetEnd(gs::EventScript* page) const {
@@ -492,7 +493,7 @@ public:
     atn::SimpleArray<EventScriptState> mNpcStates;     // +0x364, for mNpcs
     atn::SimpleArray<EventScriptState> mEnemyStates;   // +0x36C, for mEnemies
     atn::SimpleArray<EventScriptState> mFriendStates;  // +0x374, for mFriends
-    int mWriteLog;                                     // +0x37C, write the log
+    int mRecordLog;                                    // +0x37C, write the log
     int mLastRunning;                                  // +0x380
     std::vector<std::string> mLog;                     // +0x384
 };

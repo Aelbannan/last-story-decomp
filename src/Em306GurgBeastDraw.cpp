@@ -180,7 +180,7 @@ void Em306GurgBeast::Execute() {
         }
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     UpdateColliCapsule();

@@ -98,7 +98,7 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     mUiDirectionR->SetTaskPause(1);
     GameTask::Order()->SetGlobalFlag(101, 1, 0);
     GameTask::Order()->SetGlobalFlag(104, 1, 0);
-    mColliCapsule.SetEnable(false);
+    mColliCapsule.SetUpright(false);
     mCenterPosition.Set(0.0f, 0.0f, 0.0f);
     mUnk12AA_08 = 1;
     mSightEnabled = 0;
@@ -356,10 +356,10 @@ void EnemyQuarkStand::Execute() {
         }
         SetTargetMode(mActionMode < ACTION_MODE_LASER || mActionMode > ACTION_MODE_PAIR_MOTION);
         MapTask* map = GameTask::Order()->GetCurrentMap();
-        int level = mPosition.y - PlayerManager::Order()->GetLeader()->GetPosition().y > 20.0f ? 3 : 1;
-        if (level != map->GetCameraLevel()) {
-            map->SetCameraLevel(level, 15, -1, 0);
-            map->SetDefaultCameraLevel(level);
+        int cameraId = mPosition.y - PlayerManager::Order()->GetLeader()->GetPosition().y > 20.0f ? 3 : 1;
+        if (cameraId != map->GetCameraId()) {
+            map->SetCameraId(cameraId, 15, -1, 0);
+            map->SetDefaultCameraId(cameraId);
         }
     }
     UpdateStatus();

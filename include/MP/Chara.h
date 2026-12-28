@@ -31,7 +31,7 @@ public:
             Activate();
             mIsActivated = 1;
         }
-        if (IsDeletedTask()) {
+        if (IsPausedTask()) {
             return;
         }
         if (IsDead() && mActionMode != ACTION_MODE_DEAD) {

@@ -192,7 +192,7 @@ void Em314Ivy::Execute() {
     FindTargetWhileHidden();
     UpdateActionMode();
     UpdateStatus();
-    if (!IsDeletedTask() && !mInactive) {
+    if (!IsPausedTask() && !mInactive) {
         Update();
     }
     UpdateColliCapsule("reference");

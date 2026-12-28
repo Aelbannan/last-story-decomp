@@ -90,9 +90,10 @@ public:
 
     void SetPartsScenes();  // 0x8049E480, name descriptive: gives the parts the scenes of the current area
     void ReadMapFile();  // 0x8049ED90, name descriptive: sets the render settings back and reads the map file
-    // Loads the camera settings of a level; a negative second argument keeps the last one.
+    // Loads the camera settings with this number (「CameraID」 of the camera boxes); a negative second argument keeps the
+    // last one.
     // 0x804A04AC, name descriptive
-    void SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box);
+    void SetCameraId(int cameraId, int frames, int cameraKind, const gs::CameraBox* box);
     // Freezes the parts that hide the view from the position, or melts all of them.
     void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
     MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none
@@ -118,9 +119,9 @@ public:
 
     // Weak functions in the game, the names are descriptive.
     // inlined in 0x803C1CAC; the name is descriptive
-    bool IsCameraLevelChanged() const { return mCameraLevel != mDefaultCameraLevel; }
-    int GetCameraLevel() const { return mCameraLevel; }             // 0x80339F7C
-    void SetDefaultCameraLevel(int level) { mDefaultCameraLevel = level; }  // 0x80339F84
+    bool IsCameraIdChanged() const { return mCameraId != mDefaultCameraId; }
+    int GetCameraId() const { return mCameraId; }                   // 0x80339F7C
+    void SetDefaultCameraId(int cameraId) { mDefaultCameraId = cameraId; }  // 0x80339F84
     int IsRenderLocked() const { return mIsRenderLocked; }          // inlined in 0x8049DEE4; the name is descriptive
 
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
@@ -139,9 +140,9 @@ public:
     atn::MindowsScopePtr mMindows;                   // +0x0C8
     atn::MindowsFolder* mFolder;                     // +0x0CC: result of mMindows.CreateFolder
     atn::AABBTree mTree;                             // +0x0D0
-    int mCameraLevel;                                // +0x0E0: second argument of 0x804A04AC
-    int mCameraFadeFrame;                            // +0x0E4: third argument of 0x804A04AC
-    int mDefaultCameraLevel;                         // +0x0E8, level outside of all camera boxes
+    int mCameraId;                                   // +0x0E0, see SetCameraId
+    int mCameraFadeFrame;                            // +0x0E4, second argument of SetCameraId
+    int mDefaultCameraId;                            // +0x0E8, number outside of all camera boxes
     int mHasCeiling;                                 // +0x0EC: set if HasCeiling of a part returns non-zero
     float mNearEnd;                                  // +0x0F0: RenderConfig::mDof.mNearEnd
     int mIsRenderLocked;                             // +0x0F4: if set, the file does not change the render settings
