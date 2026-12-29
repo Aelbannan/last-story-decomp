@@ -136,8 +136,7 @@ Dialog::Dialog(atn::Task* parent)
     mButton = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_c_event_button.d2a", 0);
     mButton->SetTaskPause(1);
     mFilter.LoadRequest("/data/texture/ui_c_event_under_filter.texture");
-    mFilter.mWrapS = 0;
-    mFilter.mWrapT = 0;
+    mFilter.SetWrap(0, 0);
     mLipSyncParams.Create(8, MEMORY_TAG_4);
     for (unsigned int i = 0; i < mLipSyncParams.size(); i++) {
         mLipSyncParams[i].mVowel = 5;

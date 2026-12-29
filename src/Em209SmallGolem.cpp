@@ -447,11 +447,9 @@ void Em209SmallGolem::UpdateGetUp() {
         ClearAiAction(0, 1, 1, 1);
         mAIData.mTarget = 0;
         if (enemy) {
-            mPrevTeam = mTeam;
-            mTeam = 1;
+            SetTeam(1);
         } else {
-            mPrevTeam = mTeam;
-            mTeam = 0;
+            SetTeam(0);
             if (mFriendsParam != 0) {
                 SetParam(mFriendsParam);
             }

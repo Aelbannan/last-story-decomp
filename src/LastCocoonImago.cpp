@@ -479,12 +479,12 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         return;
     }
     if (mActionMode == ACTION_MODE_DOWN) {
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (IsDead()) {
             StartEnd();
         }
         return;
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartEnd();
         return;
     }
@@ -979,7 +979,7 @@ void LastCocoonImago::UpdateThrustDamage() {
     } else {
         atn::RenderConfig::instance_->SetMotionBlurEnabled(0);
     }
-    if (mModel.GetMotionFrame(0) >= 200.0f && !mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (mModel.GetMotionFrame(0) >= 200.0f && !IsDead()) {
         GameTask::instance_->GetCamera().StartInterpolation(camera, 1.0f / 30.0f);
         StartDown();
         mModel.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 1, 0, 0.025f, 1);

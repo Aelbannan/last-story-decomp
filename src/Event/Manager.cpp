@@ -486,10 +486,7 @@ void Manager::StartPreloadVoice() {
 }
 
 void Manager::EndPreloadVoice() {
-    mVoiceIndex = -1;
-    if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->CancelVoices(0, 1);
-    }
+    CancelPreloadedVoice();
     mPreloadsVoice = 0;
 }
 
@@ -636,8 +633,7 @@ int Manager::Stop(int id, int keepActors) {
                         ResumeSounds(sequence, 15);
                     }
                 }
-                mMultiAudio.Stop(60);
-                mMultiAudio.mHandle.Release();
+                StopMultiAudio(60);
             }
             EndPreloadVoice();
             ClearVoiceList();
@@ -720,8 +716,7 @@ int Manager::EndStoppedSequence() {
                     ResumeSounds(sequence, 15);
                 }
             }
-            mMultiAudio.Stop(60);
-            mMultiAudio.mHandle.Release();
+            StopMultiAudio(60);
             sequence->RestoreKeptActors();
             sequence->RequestActorRelease();
             if (sequence == mSequence) {
@@ -862,8 +857,7 @@ void Manager::StartSkip() {
     SetSpeed(mFastForwardSpeed);
     mSkip = 1;
     if (strlen(mMultiAudioName.c_str()) != 0) {
-        mMultiAudio.Stop(30);
-        mMultiAudio.mHandle.Release();
+        StopMultiAudio(30);
         mMultiAudioPrepared = 0;
     }
     atn::SoundManager::instance_->ForEachPlayerSound(boost::bind(StopSoundHandle, _1, 10),
@@ -1174,14 +1168,14 @@ void Manager::UpdateBlackMask() {
                 mBlackMask->SetTimerStep(1.0f);
                 mBlackMask->MeltTask();
             }
-        } else if (cut->mCinematic == 0 && !mBlackMask->IsFreezeTask()) {
+        } else if (cut->mCinematic == 0 && IsBlackMaskActive()) {
             if (mBlackMaskEnds == 0) {
                 mBlackMaskEnds = 1;
                 mBlackMaskDelay = 5;
             }
         }
     }
-    if (!mBlackMask->IsFreezeTask() && mBlackMask->GetTimerStep() < 0.0f && mBlackMask->GetTimer() <= 1.0f) {
+    if (IsBlackMaskActive() && mBlackMask->GetTimerStep() < 0.0f && mBlackMask->GetTimer() <= 1.0f) {
         mBlackMask->FreezeTask();
     }
     if (mBlackMaskEnds != 0) {
@@ -1199,7 +1193,7 @@ int Manager::IsBlackMaskActive() {
 }
 
 int Manager::IsBlackMaskShown() {
-    return !mBlackMask->IsFreezeTask() && mBlackMask->GetTimerStep() >= 0.0f;
+    return IsBlackMaskActive() && mBlackMask->GetTimerStep() >= 0.0f;
 }
 
 void Manager::EndBlackMask(int now) {
@@ -1458,10 +1452,7 @@ void Manager::RestoreBackup(int changeBgm, int keep) {
         mBackup.mMainScene.Set(manager->GetMainScene());
         AreaRestore restore(&mBackup);
         MapManager::instance_->ForEachArea(RestoreAreaBackup, &restore);
-        MapTask* map = GetCurrentMap();
-        if (map != 0) {
-            map->mBrightness = mBackup.mBrightness;
-        }
+        RestoreBrightness();
         if (mSkip != 0) {
             SetSpeed(1.0f);
             mSkip = 0;
@@ -2093,8 +2084,7 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
         name = data->GetName().c_str();
     }
     if (mMultiAudio.mHandle.GetCore() != 0) {
-        mMultiAudio.Stop(frame);
-        mMultiAudio.mHandle.Release();
+        StopMultiAudio(frame);
     }
     CanPlaySound(name, atn::SoundManager::CATEGORY_EVENT_MULTI, 0);
     atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_EVENT_MULTI;

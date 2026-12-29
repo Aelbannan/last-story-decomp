@@ -23,13 +23,7 @@ LoadCore::LoadCore(const char* name) : mState(LoadHandle::STATE_LOADING), mReadS
 }
 
 LoadCore::~LoadCore() {
-    if (mBuffer != 0) {
-        if (mPack == 0) {
-            atn::Loader::sInstance->FreeFile(mBuffer);
-        }
-    }
-    mBuffer = 0;
-    mBufferSize = 0;
+    Clear();
 }
 
 void LoadCore::AddRef() {

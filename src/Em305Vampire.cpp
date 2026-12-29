@@ -229,7 +229,7 @@ void Em305Vampire::Execute() {
         mSoundEm305001.Stop(5, 0);
         mSoundEm305002.Stop(5, 0);
     } else {
-        if (!mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (!IsDead()) {
             if (mActionMode == ACTION_MODE_TACKLE && mActionState == 1) {
                 mSoundEm305001.Stop(5, 0);
                 if (!mSoundEm305002.IsAttachedSound()) {
@@ -342,7 +342,7 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
         mXxxState = XXX_STATE_WAIT;
         mXxxTime = 0;
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
     }
 }

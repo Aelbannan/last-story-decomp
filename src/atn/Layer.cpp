@@ -39,9 +39,7 @@ void Layer3D::Begin() {
     device->SetDefaultState();
     device->SetProjectionMatrixPerspective(RenderManager::instance_->GetCamera().GetProjectionMtx());
     device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
-    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
-    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
-    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 1);
+    device->SetZMode(1, 2, 1);
     device->ApplyRenderStates();
     RenderManager::instance_->mQueueEnabled = mFlags & 1;
     mDeferred.clear();
@@ -66,9 +64,7 @@ void Layer2D::Begin() {
     projection = OrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, farClip);
     device->SetProjectionMatrixOrtho(projection);
     device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
-    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 0);
-    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 7);
-    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 0);
+    device->SetZMode(0, 7, 0);
     device->SetRenderState(STATE_TYPE_BLEND_SRC, 4);
     device->SetRenderState(STATE_TYPE_BLEND_DST, 5);
 }
@@ -91,9 +87,7 @@ void LayerZPrePass::Begin() {
     GraphicsDevice* device = GraphicsDevice::instance_;
     gIsDepthOnly = 1;
     device->SetRenderState(STATE_TYPE_UPDATE, 0);
-    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
-    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
-    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 1);
+    device->SetZMode(1, 2, 1);
     device->ApplyRenderStates();
 }
 

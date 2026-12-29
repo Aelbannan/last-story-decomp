@@ -447,7 +447,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em206EggMonster::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
         return;
     }
@@ -520,8 +520,7 @@ void Em206EggMonster::UpdateMove() {
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mCtrlModeSub == CTRL_SUB_ATTACK) {
-            mTurnTwist = 0.0f;
-            mLeanTwist = 0.0f;
+            ClearTwist();
         } else {
             UpdateProgramControl();
             return;
@@ -858,8 +857,8 @@ void Em206EggMonster::ControlDead() {
             Deactivate();
             GameTask::instance_->SetLocalFlag(0xF9, 1);
             game->GetCamera().SetTargetChara(0);
-            game->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-            game->GetCamera().GetAttention().mEnable = false;
+            game->GetCamera().GetActionParamChange()->End();
+            game->GetCamera().StopAttention(0);
         }
     } else {
         atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();

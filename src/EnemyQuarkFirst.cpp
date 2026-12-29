@@ -42,8 +42,7 @@ inline bool EnemyQuarkFirst::FindWarpPosition() {
         start.y += 3.0f;
         atn::Vector3 end = mMoveEnd;
         end.y += 3.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!IsWall(start, end)) {
             return true;
         }
     }
@@ -65,8 +64,8 @@ inline void EnemyQuarkFirst::EndWarpEffect() {
 
 inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
     camera->SetTargetChara(0);
-    camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-    camera->GetAttention().mEnable = false;
+    camera->GetActionParamChange()->End();
+    camera->StopAttention(0);
     mCameraActive = 0;
 }
 
@@ -221,8 +220,7 @@ void EnemyQuarkFirst::Execute() {
                 mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUARD_COUNTER_ENEMY);
-                mPrevSkill = mSkill;
-                mSkill = skill;
+                SetSkill(skill);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                 mActionMode = ACTION_MODE_ATTACK;
             }
@@ -260,7 +258,7 @@ void EnemyQuarkFirst::Execute() {
 
 int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_DEAD || mActionMode == ACTION_MODE_WARP ||
-        mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        IsDead()) {
         return false;
     }
     int isForceKept = 0;
@@ -289,7 +287,7 @@ int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
 }
 
 void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
         atn::Vector3 force = info.mDirection * 5.0f;
         force.y = 0.0f;

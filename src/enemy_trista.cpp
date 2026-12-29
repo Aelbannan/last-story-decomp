@@ -178,8 +178,8 @@ inline void EnemyTrista::SetAction(int mode, int timer) {
 inline void EnemyTrista::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
         camera->SetTargetChara(0);
-        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-        camera->GetAttention().mEnable = false;
+        camera->GetActionParamChange()->End();
+        camera->StopAttention(0);
         mCameraActive = 0;
     }
 }
@@ -303,8 +303,7 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
         atn::Vector3 end = mAIData.mTarget->GetPosition();
         start.y += 9.5f;
         end.y += 9.5f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!IsWall(start, end)) {
             result = true;
         }
     }
@@ -348,17 +347,12 @@ void EnemyTrista::UpdateWait() {
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
-                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                   GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
-                                                                   0)) {
+                if (!IsWall(start, end)) {
                     StartDive(side);
                 } else {
                     side = GetDirection().Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
-                    if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
-                                                                       0,
-                                                                       0)) {
+                    if (!IsWall(start, end)) {
                         StartDive(side);
                     }
                 }

@@ -268,7 +268,7 @@ void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();

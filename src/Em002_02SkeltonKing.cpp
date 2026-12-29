@@ -41,7 +41,7 @@ bool Em002_02SkeltonKing::Query() {
 
 void Em002_02SkeltonKing::Execute() {
     mKingColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-    if (!mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (!IsDead()) {
         mKingColliSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     switch (mActionMode) {
@@ -188,7 +188,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_KNOCKDOWN) {
             StartKnockdown(knockBack, -1, 0);
         }

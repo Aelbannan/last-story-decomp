@@ -178,7 +178,7 @@ int Em312DarkServant::PreDamaged(AttackInfo& info) {
 }
 
 void Em312DarkServant::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -284,7 +284,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             }
             break;
         case ACTION_MODE_DEAD:
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
+            if (IsDead() &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }

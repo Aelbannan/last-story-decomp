@@ -121,7 +121,7 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
 }
 
 void Em006DarkMaster::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != ACTION_MODE_DOWN ||
                (info.mAttacker != 0 &&
@@ -198,7 +198,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_DEAD:
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD) && prevMode != ACTION_MODE_DEAD) {
+        if (IsDead() && prevMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         mAction.mEnableControlMotion = 0;

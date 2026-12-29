@@ -3041,7 +3041,7 @@ void GameUI::UpdateBattleLayouts() {
             }
             mIsNewSkillListed = 1;
         }
-        if (mNewSkills.size() != 0 && mNewSkillIndex < (int)mNewSkills.size() && mResultLvUp->IsFinished()) {
+        if (HasNewSkill() && mNewSkillIndex < (int)mNewSkills.size() && mResultLvUp->IsFinished()) {
             mNewSkillFrame++;
             if (mNewSkillFrame >= 30) {
                 if (mNewSkillFrame == 30) {
@@ -4298,7 +4298,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
         }
         if (hasMagic) {
             float mpRate =
-                chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
+                chara->mStatus.GetMPRate();
             info->mHpmp->SetVariableFloat("mpBarOn", 1.0f);
             info->mHpmp->SetVariableFloat("mpRate", mpRate);
             info->mHpmp->SetVariableFloat("mpMax01", mpRate < 0.25f ? 0.0f : 1.0f);
@@ -4401,7 +4401,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     if (info->mWindShine != 0 && hasMagic) {
         info->mWindShine->SetVariableRect("base_pos", rect);
         float mpRate =
-            chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
+            chara->mStatus.GetMPRate();
         if (mpRate >= 1.0f) {
             info->mWindShine->MeltTask();
         }

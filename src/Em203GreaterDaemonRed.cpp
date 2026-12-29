@@ -337,8 +337,9 @@ bool Em203GreaterDaemonRed::Query() {
 void Em203GreaterDaemonRed::Execute() {
     if (GameTask::instance_->GetLocalFlag(230) == 1) {
         GameTask::instance_->SetLocalFlag(230, 2);
-        GameTask* game = GameTask::instance_;
-        game->GetCamera().EndAttention();
+        GameCamera& camera = GameTask::instance_->GetCamera();
+        camera.SetTargetChara(0);
+        camera.StopAttention(0);
         mCameraActive = 0;
         mLvDown = 1;
         mPosition = mCenterPoint;
@@ -379,7 +380,7 @@ void Em203GreaterDaemonRed::Execute() {
     if (PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
         if (player != 0) {
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+            if (IsDead()) {
                 player->GetStatus()->SetTensionRate(1.0f);
             } else {
                 player->GetStatus()->AddTension(0.0002f);
@@ -571,7 +572,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em203GreaterDaemonRed::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (mActionMode != ACTION_MODE_DEATH_END && mActionMode != ACTION_MODE_DEAD) {
             StartDeath();
         }
@@ -1116,18 +1117,20 @@ void Em203GreaterDaemonRed::UpdateTakeOff() {
 
 void Em203GreaterDaemonRed::UpdateStun() {
     if (mActionState == 0) {
-        GameTask* game = GameTask::instance_;
+        GameCamera& camera = GameTask::instance_->GetCamera();
         if (mModel.GetMotionFrame(0) < 24.0f) {
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
             if (mCameraActive == 0) {
-                game->GetCamera().StartAttention(this, position);
+                camera.SetTargetChara(this);
+                camera.StartAttention(position);
                 mCameraActive = 1;
             } else {
-                game->GetCamera().SetTarget(this);
-                game->GetCamera().GetAttention().mPosition = position;
+                camera.SetTargetChara(this);
+                camera.GetAttention().mPosition = position;
             }
         } else if (mCameraActive != 0) {
-            game->GetCamera().EndAttention();
+            camera.SetTargetChara(0);
+            camera.StopAttention(0);
             mCameraActive = 0;
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1150,18 +1153,20 @@ void Em203GreaterDaemonRed::UpdateStun() {
 }
 
 void Em203GreaterDaemonRed::UpdateSilenced() {
-    GameTask* game = GameTask::instance_;
+    GameCamera& camera = GameTask::instance_->GetCamera();
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
         if (mCameraActive == 0) {
-            game->GetCamera().StartAttention(this, position);
+            camera.SetTargetChara(this);
+            camera.StartAttention(position);
             mCameraActive = 1;
         } else {
-            game->GetCamera().SetTarget(this);
-            game->GetCamera().GetAttention().mPosition = position;
+            camera.SetTargetChara(this);
+            camera.GetAttention().mPosition = position;
         }
     } else if (mCameraActive != 0) {
-        game->GetCamera().EndAttention();
+        camera.SetTargetChara(0);
+        camera.StopAttention(0);
         mCameraActive = 0;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1170,18 +1175,20 @@ void Em203GreaterDaemonRed::UpdateSilenced() {
 }
 
 void Em203GreaterDaemonRed::UpdateAirDamage() {
-    GameTask* game = GameTask::instance_;
+    GameCamera& camera = GameTask::instance_->GetCamera();
     if (mModel.GetMotionFrame(0) < 30.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
         if (mCameraActive == 0) {
-            game->GetCamera().StartAttention(this, position);
+            camera.SetTargetChara(this);
+            camera.StartAttention(position);
             mCameraActive = 1;
         } else {
-            game->GetCamera().SetTarget(this);
-            game->GetCamera().GetAttention().mPosition = position;
+            camera.SetTargetChara(this);
+            camera.GetAttention().mPosition = position;
         }
     } else if (mCameraActive != 0) {
-        game->GetCamera().EndAttention();
+        camera.SetTargetChara(0);
+        camera.StopAttention(0);
         mCameraActive = 0;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1248,21 +1255,23 @@ void Em203GreaterDaemonRed::UpdateSpecialAttacked() {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 0.5f);
             mModel.SetMotion(0, MOTION_ID::CH_DMA09A, 0.0f, 0, 0, 0.01f, 1);
-            GameTask* game = GameTask::instance_;
+            GameCamera& camera = GameTask::instance_->GetCamera();
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-            game->GetCamera().StartAttention(this, position);
+            camera.SetTargetChara(this);
+            camera.StartAttention(position);
             mActionState = 1;
         } else if (mActionTimer < 40) {
             step = 0.1f;
         }
     } else {
-        GameTask* game = GameTask::instance_;
+        GameCamera& camera = GameTask::instance_->GetCamera();
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-        game->GetCamera().SetTarget(this);
-        game->GetCamera().GetAttention().mPosition = position;
+        camera.SetTargetChara(this);
+        camera.GetAttention().mPosition = position;
         float frame = mModel.GetMotionFrame(0);
         if (frame > 30.0f) {
-            game->GetCamera().EndAttention();
+            camera.SetTargetChara(0);
+            camera.StopAttention(0);
             param = atn::RenderConfig::instance_->GetMotionBlur();
             param.mEnabled = 0;
             atn::RenderConfig::instance_->mMotionBlur = param;

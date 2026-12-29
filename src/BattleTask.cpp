@@ -4793,12 +4793,7 @@ BattleTask::HateStruct::HateStruct() : mDamageHate(0), mDamageHateIndex(0), mDam
     mDamageHateNum = gManager2 == 0 ? 5 : 10;
     mDamageHate = new (MEMORY_TAG_3, "", "", 0) short[mDamageHateNum];
     mDamageHateIndex = new (MEMORY_TAG_3, "", "", 0) short[mDamageHateNum];
-    mChara = 0;
-    mUnk92D = false;
-    mHatedRate = 1.0f;
-    mIsStolen = false;
-    mNeedReset = false;
-    Reset();
+    Clear();
 }
 
 // 0x80108150

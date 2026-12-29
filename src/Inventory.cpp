@@ -115,11 +115,9 @@ Inventory::Inventory()
             mEquipInfos[i].mArmor[j].mNumber = equipment[i][j % 2];
             mEquipInfos[i].mArmor[j].mColorNo = i * 4 + j;
             if (j < 2) {
-                mEquipInfos[i].mWeapon[j].mNumber = equipment[i][j + 2];
-                mEquipInfos[i].mWeapon[j].mColorNo = -1;
+                EquipWeaponByPlayerType(j, equipment[i][j + 2], -1, i);
             } else {
-                mEquipInfos[i].mWeapon[j].mNumber = -1;
-                mEquipInfos[i].mWeapon[j].mColorNo = -1;
+                EquipWeaponByPlayerType(j, -1, -1, i);
             }
         }
     }
@@ -1285,8 +1283,7 @@ CostumeEditParam* Inventory::GetProtectorEditParam(int index) {
 void Inventory::EquipProtector(int slot, int number, int colorNo, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
-        mEquipInfos[no].mArmor[slot].mNumber = number;
-        mEquipInfos[no].mArmor[slot].mColorNo = no * 4 + slot;
+        EquipProtectorByPlayerType(slot, number, colorNo, no);
     }
 }
 
@@ -1298,8 +1295,7 @@ void Inventory::EquipProtectorByPlayerType(int slot, int number, int colorNo, in
 void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
-        mEquipInfos[no].mWeapon[slot].mNumber = number;
-        mEquipInfos[no].mWeapon[slot].mColorNo = color;
+        EquipWeaponByPlayerType(slot, number, color, no);
     }
 }
 

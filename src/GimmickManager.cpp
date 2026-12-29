@@ -45,34 +45,10 @@ bool GimmickManager::Query() {
         mState = 1;
         mSavePoint = gmk::SavePoint::SetTask(this, 63000, -1);
         mSavePoint->SetTaskPause(1);
-        GimmickCommon* savePoint = mSavePoint;
-        if (mHead != 0) {
-            if (mHead == savePoint) {
-                GimmickCommon* next = mHead->GetNext();
-                if (next != 0) {
-                    mHead = next;
-                } else {
-                    mHead = 0;
-                }
-            } else {
-                mHead->RemoveFromList(savePoint);
-            }
-        }
+        RemoveGimmick(mSavePoint);
         mDropItem = gmk::DropItem::SetTask(this, 18000, -1);
         mDropItem->SetTaskPause(1);
-        GimmickCommon* dropItem = mDropItem;
-        if (mHead != 0) {
-            if (mHead == dropItem) {
-                GimmickCommon* next = mHead->GetNext();
-                if (next != 0) {
-                    mHead = next;
-                } else {
-                    mHead = 0;
-                }
-            } else {
-                mHead->RemoveFromList(dropItem);
-            }
-        }
+        RemoveGimmick(mDropItem);
     } else if (IsChildTaskAllQueried() != 0) {
         mSavePoint->FreezeTask();
         mDropItem->FreezeTask();

@@ -1198,8 +1198,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
         static Texture sPetrify;
         if (!sPetrify.IsValid()) {
             sPetrify.LoadRequestWait("sys_petrify.texture");
-            sPetrify.mWrapS = GX_REPEAT;
-            sPetrify.mWrapT = GX_CLAMP;
+            sPetrify.SetWrap(GX_REPEAT, GX_CLAMP);
         }
         texture = &sPetrify;
     }

@@ -203,8 +203,7 @@ void BattleCharaTask::ExecuteChara() {
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_CHARGE_ATTACK: {
                 const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_AI_ATTACK_1);
-                mPrevSkill = mSkill;
-                mSkill = skill;
+                SetSkill(skill);
                 SetProgramControl(
                     new (MEMORY_TAG_0, "", "", 0) chr::ControlChargeAttack(this, mNextAction.mPosition, 1));
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
@@ -241,8 +240,7 @@ void BattleCharaTask::ExecuteChara() {
             case BattleCharaTask::NextActionCommand::COMMAND_SEIREN_ATTACK:
                 if (GameTask::instance_->RequestActionCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX);
-                    mPrevSkill = mSkill;
-                    mSkill = skill;
+                    SetSkill(skill);
                     SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
                                           chr::ControlQuarkSeirenAttack(this, mNextAction.mPosition, 1, 150.0f));
                     mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
@@ -251,8 +249,7 @@ void BattleCharaTask::ExecuteChara() {
             case BattleCharaTask::NextActionCommand::COMMAND_FINISH_MAGIC:
                 if (GameTask::instance_->RequestActionCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX);
-                    mPrevSkill = mSkill;
-                    mSkill = skill;
+                    SetSkill(skill);
                     mPosition.y += 18.0f;
                     mSkillTarget = this;
                     mProgramAction.mTarget = mNextAction.mPosition;
@@ -296,7 +293,7 @@ void BattleCharaTask::ExecuteChara() {
         mReviveTime = 0;
     }
     if (mType == TYPE_PLAYER && !mStatus.CheckCondition(CharaStatus::COND_SHADE)) {
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD) && mActionMode != ACTION_MODE_DEAD) {
+        if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         if (mMainArms != 0) {
@@ -311,7 +308,7 @@ void BattleCharaTask::ExecuteChara() {
         CalcShotPosition(position, direction, 0);
         mAimDirection = direction;
     } else {
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD) && mActionMode != ACTION_MODE_DEAD) {
+        if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         if (mRemote) {
@@ -1496,8 +1493,7 @@ void BattleCharaTask::CheckAutoTensionSkill() {
         default:
             if (!mStatus.IsSilence()) {
                 const db::Skill* skill = db::GetSkill(skillId);
-                mPrevSkill = mSkill;
-                mSkill = skill;
+                SetSkill(skill);
                 mSkillTarget = this;
                 mProgramAction.mTarget = mPosition;
                 if (mType != TYPE_PLAYER) {
@@ -1606,7 +1602,7 @@ void BattleCharaTask::CheckAttractHateButton() {
 // 0x800E854C
 void BattleCharaTask::DamagedSub(AttackInfo& info) {
     if (mType == TYPE_PLAYER) {
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (IsDead()) {
             EndAttractHate(1);
             if (mCtrlMode != CONTROL_MODE_PROGRAM ||
                 (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mCtrlModeSub != CTRL_SUB_FALL_DEAD &&
@@ -1772,8 +1768,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         if (mMainArms != 0) {
             mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
         }
-        mPrevSkill = mSkill;
-        mSkill = skill;
+        SetSkill(skill);
     } else if (mHasNextAttack) {
         mRestHitNum = config->GetPlayerConfig().mAttackNextHitNum;
         StartAttackNext(skill, goal, radius);
@@ -2331,8 +2326,7 @@ void BattleCharaTask::AttackAITarget(int skillId) {
             mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
         }
         const db::Skill* skill = db::GetSkill(skillId);
-        mPrevSkill = mSkill;
-        mSkill = skill;
+        SetSkill(skill);
     } else if (mAIData.mTargetGimmick != 0) {
         position = mAIData.mTargetGimmick->GetCenterPosition();
         StartAttackTo(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);

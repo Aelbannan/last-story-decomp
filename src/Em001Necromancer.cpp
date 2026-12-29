@@ -326,7 +326,7 @@ void Em001Necromancer::Draw() {
         mUiPointSlash->SetTimer(0.0f);
     }
     mUiPointSlash->FreezeTask();
-    if (!mStatus.CheckCondition(CharaStatus::COND_DEAD) && mIsDefeated != 0 &&
+    if (!IsDead() && mIsDefeated != 0 &&
         mActionMode != ACTION_MODE_PUSHED_DEAD) {
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
@@ -387,7 +387,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
                 chara->StartDead();
             }
         }
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (IsDead()) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mIsDefeated = 1;
@@ -509,10 +509,7 @@ void Em001Necromancer::StartSkillAction(int skillNo) {
     mMagicSkillIndex = skillNo;
     mSkill = mMagicSkill[mMagicSkillIndex];
     mRiseStartPosition = mPosition;
-    mModel.SetActiveSetNum(1);
-    mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
+    StartMotion(MOTION_ID::CH_SKM00A, 1, 0.1f);
     mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     if (mMagicSkillIndex == 2) {

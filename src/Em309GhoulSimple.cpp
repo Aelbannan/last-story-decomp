@@ -223,7 +223,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
 }
 
 void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -316,7 +316,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_DEAD:
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
+            if (IsDead() &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }

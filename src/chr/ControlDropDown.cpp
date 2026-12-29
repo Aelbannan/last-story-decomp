@@ -82,18 +82,13 @@ int ControlDropDown::Execute() {
                 atn::Vector3 end;
                 end = start = mOwner->GetPosition();
                 end.y -= 500.0f;
-                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                   mOwner->GetColliMask() |
-                                                                   atn::ColliList::QUERY_NO_CHARA,
-                                                                   0, 0)) {
+                if (!mOwner->IsWall(start, end)) {
                     fell = true;
                     for (int i = 0; i < 4; i++) {
                         atn::Matrix3x4 mtx = atn::RotMatrixY(((float)M_PI / 2.0f) * i);
                         end = start = mOwner->GetPosition() + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
                         end.y -= 500.0f;
-                        if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                          mOwner->GetColliMask() |
-                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+                        if (mOwner->IsWall(start, end)) {
                             fell = false;
                             break;
                         }

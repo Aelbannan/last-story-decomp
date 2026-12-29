@@ -20,8 +20,7 @@ PlayerTask* PlayerTask::SetTask(atn::Task* parent, int type, int charaId) {
 PlayerTask::PlayerTask(atn::Task* parent, int type, int charaId) : BattleCharaTask(parent, type, charaId), mNext(0) {
     mUnique = PlayerManager::instance_->GetNewId();
     PlayerManager::instance_->AddChara(this);
-    mPrevTeam = mTeam;
-    mTeam = 0;
+    SetTeam(0);
 }
 
 PlayerTask::~PlayerTask() {

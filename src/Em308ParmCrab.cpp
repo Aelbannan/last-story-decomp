@@ -796,8 +796,7 @@ bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
     mTurnProgress = 0;
     mAfterTurnAction = nextMode;
     mTurnTarget = target;
-    ResetAction();
-    mActionMode = ACTION_MODE_TURN;
+    ChangeActionMode(ACTION_MODE_TURN);
     mModel.ClearMotion(0, 0.0f);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);

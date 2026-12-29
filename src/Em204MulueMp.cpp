@@ -355,7 +355,7 @@ void Em204MulueMp::DamagedSub(AttackInfo& info) {
             mAttackCount = 0;
         }
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDead();
     }
 }

@@ -1756,8 +1756,8 @@ void EnemyQuarkStand::ReleaseCamera() {
     if (mHasCamera) {
         GameTask* task = GameTask::Order();
         task->GetCamera().SetTargetChara(0);
-        task->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-        task->GetCamera().GetAttention().mEnable = false;
+        task->GetCamera().GetActionParamChange()->End();
+        task->GetCamera().StopAttention(0);
         mHasCamera = false;
     }
 }

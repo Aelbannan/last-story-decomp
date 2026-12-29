@@ -364,11 +364,11 @@ void Em310Gargoyle::FlyOnRoute() {
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
-    route[2] = GameTask::instance_->GetCurrentScene()->mPointConnectList[route[1] - 1].GetNextNo(last - 1);
+    route[2] = GameTask::instance_->GetCurrentScene()->GetNextPoint(route[1], last);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = GameTask::instance_->GetCurrentScene()->mPointConnectList[route[2] - 1].GetNextNo(last - 1);
+    route[3] = GameTask::instance_->GetCurrentScene()->GetNextPoint(route[2], last);
     if (route[3] == 0) {
         route[3] = first;
     }

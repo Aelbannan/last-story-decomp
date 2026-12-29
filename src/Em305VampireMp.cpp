@@ -325,7 +325,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
     } else if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
         if (mWeakenTimer > 0) {

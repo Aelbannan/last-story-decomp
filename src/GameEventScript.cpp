@@ -5316,7 +5316,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
         GameCamera& camera = game->GetCamera();
         if ((com->mFlags & Com082::FLAG_STOP) == Com082::FLAG_STOP) {
             camera.StopAttention((com->mFlags & Com082::FLAG_IMMEDIATE) == Com082::FLAG_IMMEDIATE);
-            camera.SetTarget(0);
+            camera.SetTargetChara(0);
             mAttentionChara = 0;
         } else {
             GameScene* scene = game->GetCurrentScene();
@@ -5335,7 +5335,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
             case Com082::TARGET_NPC: {
                 chara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByScriptId(com->mTargetId) : 0;
                 if (chara != 0) {
-                    camera.SetTarget(chara);
+                    camera.SetTargetChara(chara);
                     camera.StartAttention(GetAttentionPosition(chara),
                                           (com->mFlags & Com082::FLAG_IMMEDIATE) == Com082::FLAG_IMMEDIATE,
                                           atn::math::DegreeToRadian(com->mAngle));
@@ -5346,7 +5346,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
             case Com082::TARGET_ENEMY: {
                 chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->FindByScriptId(com->mTargetId) : 0;
                 if (chara != 0) {
-                    camera.SetTarget(chara);
+                    camera.SetTargetChara(chara);
                     camera.StartAttention(GetAttentionPosition(chara),
                                           (com->mFlags & Com082::FLAG_IMMEDIATE) == Com082::FLAG_IMMEDIATE,
                                           atn::math::DegreeToRadian(com->mAngle));
@@ -5357,7 +5357,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command*
             case Com082::TARGET_FRIEND: {
                 chara = FriendManager::instance_ != 0 ? FindCharaById(FriendManager::instance_, com->mTargetId) : 0;
                 if (chara != 0) {
-                    camera.SetTarget(chara);
+                    camera.SetTargetChara(chara);
                     camera.StartAttention(GetAttentionPosition(chara),
                                           (com->mFlags & Com082::FLAG_IMMEDIATE) == Com082::FLAG_IMMEDIATE,
                                           atn::math::DegreeToRadian(com->mAngle));

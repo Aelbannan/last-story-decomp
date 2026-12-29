@@ -123,7 +123,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_AI) {
-        if (mPathPoints.size() >= 2 && CanMovePath()) {
+        if (HasPath() && CanMovePath()) {
             StartPathMove();
         }
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
@@ -138,7 +138,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         if ((mAIData.mPick.mFlags & PickData::FLAG_SLOW_WALK) == PickData::FLAG_SLOW_WALK) {
             speed *= 0.3f;
         }
-        if (mPathPoints.size() >= 2 && IsOnPath()) {
+        if (HasPath() && IsOnPath()) {
             if (mPointMove.IsStopped() != 0) {
                 StartPathMove();
             } else if (!CanMovePath()) {
@@ -295,7 +295,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 
 void SpecialEnemyBase::DamagedSubRemote(AttackInfo& info) {
     EventHookList::GetInstance()->Call(EventHookList::EVENT_SPECIAL_ENEMY_DAMAGED, this, &info);
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetDead();
     }
 }

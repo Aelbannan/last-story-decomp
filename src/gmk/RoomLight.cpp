@@ -112,8 +112,7 @@ void RoomLight::ParseFile() {
                 mLightParam.mLight.LoadTexture(csv.GetNextCell());
                 if (strcmp(csv.GetNextCell(), "WRAP_RELEAT") == 0) {
                     atn::Texture& tex = mLightParam.mLight.mTextures[0];
-                    tex.mWrapS = 1;
-                    tex.mWrapT = 1;
+                    tex.SetWrap(1, 1);
                 }
             } else if (strcmp(token, "PARAM") == 0) {
                 mChangeTime = atn::atof(csv.GetNextCell());

@@ -51,9 +51,7 @@ boost::function<void()> ControlAppear::GetNextFunc() const {
     atn::Vector3 end(start);
     start.y += 3.0f;
     end.y -= 9.0f;
-    if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                      mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
-                                                      0) == 0) {
+    if (mOwner->IsWall(start, end) == 0) {
         return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     } else {
         return boost::bind(&CharaTask::StartAppearEnd, mOwner, 0x2C, 0.0f);

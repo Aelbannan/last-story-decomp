@@ -583,7 +583,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     if (hpRate < 0.2f) {
         mStatus.mHP = 0.2f * mStatus.GetMaxHP();
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
         StartDamageReaction(info.mDirection * 2.0f, -1);
     }

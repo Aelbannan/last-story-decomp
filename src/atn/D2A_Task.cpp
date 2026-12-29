@@ -144,11 +144,7 @@ void D2A_Task::Draw() {
         if (D2A_Manager::instance_ != 0) {
             D2A_Manager::instance_->mDrawTask = this;
         }
-        if (mLoaded != 0) {
-            mData.mFrame = mTimer;
-            mData.mVars.Update(mTimer);
-            mData.Update();
-        }
+        UpdateParts();
         mData.Draw();
         if (D2A_Manager::instance_ != 0) {
             D2A_Manager::instance_->mDrawTask = 0;
@@ -202,9 +198,7 @@ void D2A_Task::SetVariableUv(const char* name, Vector4 uv) {
 
 void D2A_Task::SetVColor(const char* name, unsigned int argb) {
     mData.mVars.SetVariableColor(name, argb >> 24, 0);
-    mData.mVars.SetVariableColor(name, (argb >> 16) & 0xFF, 1);
-    mData.mVars.SetVariableColor(name, (argb >> 8) & 0xFF, 2);
-    mData.mVars.SetVariableColor(name, argb & 0xFF, 3);
+    SetVColorRGB(name, (argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
 }
 
 void D2A_Task::SetVColorRGB(const char* name, float r, float g, float b) {

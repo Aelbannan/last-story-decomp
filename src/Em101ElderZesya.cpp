@@ -44,8 +44,8 @@ inline void Em101ElderZesya::ResetAction() {
 
 inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
     camera->SetTargetChara(0);
-    camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-    camera->GetAttention().mEnable = false;
+    camera->GetActionParamChange()->End();
+    camera->StopAttention(0);
     mCameraActive = 0;
 }
 
@@ -503,9 +503,9 @@ void Em101ElderZesya::Execute() {
         }
     } else if (mCameraActive != 0) {
         camera->SetTargetChara(0);
-        camera->GetAttention().mEnable = false;
+        camera->StopAttention(0);
         mCameraActive = 0;
-        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
+        camera->GetActionParamChange()->End();
     }
     mCameraRequest = 0;
 }

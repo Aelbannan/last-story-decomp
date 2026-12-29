@@ -280,8 +280,7 @@ void Em201ZanGurg::UpdateMove() {
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mCtrlModeSub == CTRL_SUB_ATTACK) {
-            mTurnTwist = 0.0f;
-            mLeanTwist = 0.0f;
+            ClearTwist();
         } else {
             UpdateProgramControl();
             return;

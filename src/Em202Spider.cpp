@@ -444,7 +444,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
         return;
     }

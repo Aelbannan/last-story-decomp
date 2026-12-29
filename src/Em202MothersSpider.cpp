@@ -342,7 +342,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_STOP) {
         info.mForce *= 0.0f;
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDead();
         mSoundHandle.Stop(0, 0);
     }

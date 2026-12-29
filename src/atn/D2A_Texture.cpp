@@ -622,8 +622,7 @@ int D2A_Texture::LoadTexture(const char* file, int load) {
     } else {
         mTexture.LoadRequest(name);
     }
-    mTexture.mWrapS = 1;
-    mTexture.mWrapT = 1;
+    mTexture.SetWrap(1, 1);
     return 1;
 }
 
@@ -660,8 +659,7 @@ int D2A_Texture::LoadMask(const char* file, int load) {
     }
     mMask.Release();
     mMask.LoadRequest(name);
-    mMask.mWrapS = 1;
-    mMask.mWrapT = 1;
+    mMask.SetWrap(1, 1);
     return 1;
 }
 

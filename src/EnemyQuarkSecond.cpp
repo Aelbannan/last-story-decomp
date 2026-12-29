@@ -1005,8 +1005,7 @@ void EnemyQuarkSecond::UpdateBulletRain() {
             atn::EffectManager::GetInstance()->PlayEx(&mBs051bEff, -1, 5, &mLaserMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_CHANT;
-            mPrevSkill = mSkill;
-            mSkill = mSwordSkill;
+            SetSkill(mSwordSkill);
             mChantFrame = mActionTimer;
             mChantTime = mRainSkill[0]->mCastTime;
         }
@@ -1278,8 +1277,8 @@ void EnemyQuarkSecond::UpdateEnd() {
         }
     } else if (camera->mTarget != 0) {
         camera->SetTargetChara(0);
-        camera->GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-        camera->GetAttention().mEnable = false;
+        camera->GetActionParamChange()->End();
+        camera->StopAttention(0);
     }
 }
 
@@ -1555,8 +1554,8 @@ void EnemyQuarkSecond::ReleaseCamera() {
     GameTask* task = GameTask::Order();
     if (task->GetCamera().mTarget != 0) {
         task->GetCamera().SetTargetChara(0);
-        task->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-        task->GetCamera().GetAttention().mEnable = false;
+        task->GetCamera().GetActionParamChange()->End();
+        task->GetCamera().StopAttention(0);
     }
 }
 

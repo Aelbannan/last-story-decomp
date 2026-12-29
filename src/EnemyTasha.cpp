@@ -190,11 +190,7 @@ inline void EnemyTasha::StartEvent() {
 }
 
 void EnemyTasha::Execute() {
-    if (mAIData.mBattleMode == 0) {
-        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
-    } else {
-        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
-    }
+    SetUntargetable(mAIData.mBattleMode == 0);
     if (mAIData.mBattleMode == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && player->GetCtrlMode() == CONTROL_MODE_LOCK) {
@@ -806,10 +802,7 @@ void EnemyTasha::UpdateAction() {
             case 0:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 10.0f) {
                     mAction.mState++;
-                    mModel.SetActiveSetNum(1);
-                    mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
+                    StartMotion(MOTION_ID::CH_ATS00, 0, 1.0f);
                 } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f &&
                            mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
@@ -818,10 +811,7 @@ void EnemyTasha::UpdateAction() {
             case 1:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) {
                     mAction.mState++;
-                    mModel.SetActiveSetNum(1);
-                    mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, MOTION_ID::CH_ATS00BL, 0.0f, 0, 0, 0.1f, 1);
+                    StartMotion(MOTION_ID::CH_ATS00BL, 0, 1.0f);
                 } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f &&
                            mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
@@ -855,10 +845,7 @@ void EnemyTasha::UpdateAction() {
                     if (mHitCount != 0) {
                         SetEventFlag(mProvokeNotifyFlag, 1);
                         mAttackChanceTimer = mAttackChanceFrame;
-                        mModel.SetActiveSetNum(1);
-                        mModel.SetMotionWeight(0, 1.0f);
-                        mModel.SetMotionSpeed(0, 1.0f);
-                        mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
+                        StartMotion(MOTION_ID::CH_SK03A, 0, 1.0f);
                     }
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, 40.0f / mModel.GetMotionEndFrame(0));
@@ -884,10 +871,7 @@ void EnemyTasha::UpdateAction() {
             break;
         case ACTION_MODE_CHANGE_STANCE:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.SetActiveSetNum(1);
-                mModel.SetMotionWeight(0, 1.0f);
-                mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, MOTION_ID::CH_SKS01B, 0.0f, 1, 0, 0.1f, 1);
+                StartMotion(MOTION_ID::CH_SKS01B, 1, 1.0f);
             }
             if (mAction.mTimer > mCounterWaitFrame) {
                 mAction.mIsEnd = 1;
@@ -923,10 +907,7 @@ void EnemyTasha::UpdateAction() {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     mPosition = mWarpPosition;
                     mModel.ClearMotion(0, 0.0f);
-                    mModel.SetActiveSetNum(1);
-                    mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotionSpeed(0, 2.0f);
-                    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
+                    StartMotion(MOTION_ID::CH_AVA02, 0, 2.0f);
                     mAction.mState++;
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, -30.0f / mModel.GetMotionEndFrame(0));
@@ -942,10 +923,7 @@ void EnemyTasha::UpdateAction() {
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.SetActiveSetNum(1);
-                    mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotionSpeed(0, 2.0f);
-                    mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 0, 0, 0.1f, 1);
+                    StartMotion(MOTION_ID::CH_SK04B, 0, 2.0f);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
                     mPosition = mMoveEnd;
                 } else if (mModel.GetMotionFrame(0) >= 20.0f) {

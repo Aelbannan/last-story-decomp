@@ -1683,11 +1683,7 @@ void GameTask::Execute() {
     }
 
     if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_CAMP_MENU) != 0 && CanOpenMenu()) {
-        mFadeCapture->mLayer = atn::RenderManager::LAYER_2D_OBJECT;
-        mFadeCapture->CaptureScreen();
-        mOpenMenuRequest = 1;
-        mMenuPage = -1;
-        mMenuPageParam = -1;
+        OpenFieldMenu(-1, -1);
     }
     if (atn::SoundManager::instance_ != 0 && mState == STATE_PLAY) {
         atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->GetPosition();
@@ -3497,15 +3493,7 @@ void GameTask::StartGameOver() {
     }
     GameOverTask::SetTask(this, menuKind);
 
-    mFadeCapture->mTime = 0;
-    mFadeCapture->mColorStart = 0xFFFFFFFF;
-    mFadeCapture->mColorEnd = 0x00FFFFFF;
-    mFadeCapture->mStart = 2;
-    mFadeCapture->SetHold(0);
-    mFadeCapture->mDuration = 30;
-    mFadeCapture->mStep = 1;
-    mFadeCapture->mDepth = -100.0f;
-    mFadeCapture->mActive = 1;
+    StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 2, 0, 30);
     mFadeCapture->mDepth = -5.0f;
     mState = STATE_GAME_OVER;
 }
@@ -3826,9 +3814,7 @@ void GameTask::EndLevelUpView() {
     if (Config::instance_->mLevelUpViewType != 1) {
         mPlayersFrameBuffer->Restore();
     }
-    atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
-    param.mEnabled = 0;
-    atn::RenderConfig::instance_->SetMotionBlur(param);
+    StopMotionBlur();
     if (Config::instance_->mLevelUpViewType == 1) {
         PlayerManager::instance_->SetTaskPause(0);
     } else {

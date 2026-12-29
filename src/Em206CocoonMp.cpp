@@ -332,7 +332,7 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em206CocoonMp::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (mDeathStarted == 0) {
             StartDead();
         }

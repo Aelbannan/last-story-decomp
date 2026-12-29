@@ -209,7 +209,7 @@ void CharaPointMove::Update() {
                 GoToDestination();
             } else {
                 mNow = mNext;
-                mNext = scene->mPointConnectList[mNext - 1].GetNextNo(mDest - 1);
+                mNext = scene->GetNextPoint(mNext, mDest);
                 if (mNext > 0) {
                     mNextPosition = GetPointPosition(mNext);
                 } else {
@@ -436,7 +436,7 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
             mFlags = flags;
             mDest = no;
             mNow = start;
-            mNext = scene->mPointConnectList[start - 1].GetNextNo(no - 1);
+            mNext = scene->GetNextPoint(start, no);
             gs::MovePoint* point = &scene->mMovePointList[mNow - 1];
             if (mNext > 0) {
                 if ((point->mPosition - position).GetSquareLength() >= point->mRadius * point->mRadius) {

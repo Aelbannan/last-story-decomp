@@ -131,7 +131,7 @@ int Em205Ogre::PreDamaged(AttackInfo& info) {
 }
 
 void Em205Ogre::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -221,7 +221,7 @@ void Em205Ogre::SetActionMode(int mode) {
             SetControlMode(CONTROL_MODE_AI);
             break;
         case ACTION_MODE_DEAD:
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
+            if (IsDead() &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }

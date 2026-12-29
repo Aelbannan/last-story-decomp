@@ -179,11 +179,9 @@ D2A_Manager* D2A_Manager::SetTask(Task* parent) {
 
 D2A_Manager::D2A_Manager(Task* parent) : Task(parent), mDrawTask(0), mDrawInstance(0) {
     mWindowTextures[0][0].LoadRequest("wd_01_02.texture");
-    mWindowTextures[0][0].mWrapS = 0;
-    mWindowTextures[0][0].mWrapT = 0;
+    mWindowTextures[0][0].SetWrap(0, 0);
     mWindowTextures[0][1].LoadRequest("wd_01_01.texture");
-    mWindowTextures[0][1].mWrapS = 0;
-    mWindowTextures[0][1].mWrapT = 0;
+    mWindowTextures[0][1].SetWrap(0, 0);
     mTexts.LoadRequest("/data/d2anime/d2a_text_xx.u16", 0);
     for (int i = 0; i < 10; i++) {
         mLayouts[i] = D2A_Task::SetTask(this, sLayoutFiles[i], 0);

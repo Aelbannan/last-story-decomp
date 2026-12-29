@@ -3192,7 +3192,7 @@ void Manager2::ShuffleTeams() {
 }
 
 void Manager2::SendEnterSetting() {
-    if (gNetManager->IsHost(gNetManager->GetMyId())) {
+    if (IsHost()) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_ENTER_SETTING, 0, 1);
         ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
     }
@@ -3265,7 +3265,7 @@ int Manager2::StartGame(int menuMode) {
 
 // Whether all other players have answered, and how many.
 int Manager2::AreAllAnswered(int* num, unsigned char* found) {
-    if (!gNetManager->IsHost(gNetManager->GetMyId())) {
+    if (!IsHost()) {
         return 0;
     }
     PlayerInfo* own = GetMyPlayerInfo();
@@ -3913,7 +3913,7 @@ void Manager2::UpdatePlay() {
     if (own == 0) {
         return;
     }
-    if (mState.GetState() == STATE_PLAY && mPlayStep == 0 && mRule.mScoreLimit != -1) {
+    if (IsPlayState() && mPlayStep == 0 && mRule.mScoreLimit != -1) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             PlayerInfo* player = GetPlayer(i);
             if (player->mValid == 1 && player->mScore.GetScore() >= mRule.mScoreLimit) {
@@ -3923,7 +3923,7 @@ void Manager2::UpdatePlay() {
         }
     }
     int time = -1;
-    if (mState.GetState() == STATE_PLAY && mPlayStep == 0) {
+    if (IsPlayState() && mPlayStep == 0) {
         if (mRule.mTimeLimit != -1) {
             time = GetRestTime();
             if (time <= 0) {
@@ -4023,7 +4023,7 @@ void Manager2::UpdatePlay() {
         GameVoice::instance_->HasFreeVoice() && !mCommentVoice.IsAttachedSound() && rand() % 90 == 0) {
         PlayRandomVoice();
     }
-    if (mState.GetState() == STATE_PLAY && mPlayStep == 0) {
+    if (IsPlayState() && mPlayStep == 0) {
         StoreResult();
     }
     if (mGameMode == GAME_MODE_RAID && mPlayStep == 0 && mRaidHelpPending != 0) {
@@ -4435,7 +4435,7 @@ int Manager2::SayMessage(int no) {
         data->mStartOffset = 0;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_PLAY_MESSAGE, data, 0);
     }
-    ShowMessage(FindPlayerById(gNetManager->GetMyId()), chara, textNo);
+    ShowMessage(GetMyPlayerInfo(), chara, textNo);
     atn::net::Packet<VoiceNoData> packet(MESSAGE_CHAT);
     VoiceNoData* data = packet.GetData();
     data->mChara = chara;
@@ -4556,7 +4556,7 @@ void Manager2::RemoveLeftPlayers() {
             player->mValid = 1;
         }
     }
-    if (mState.GetState() == STATE_PLAY && mPlayStep == 0) {
+    if (IsPlayState() && mPlayStep == 0) {
         unsigned char host = gNetManager->GetHostId();
         if (host != mHostId) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
@@ -4609,7 +4609,7 @@ void Manager2::RemoveLeftPlayers() {
                 }
             }
         }
-        if (mState.GetState() == STATE_PLAY && mPlayStep == 0) {
+        if (IsPlayState() && mPlayStep == 0) {
             AssignEnemies();
         }
     }
@@ -7523,8 +7523,8 @@ void Manager2::Draw() {
         atn::DrawHelper::instance_->DrawFontU(450.0f, 30.0f, 0.0f, 16.0f, 16.0f, L"DEBUG CONNECTION", 0x88FFFFFF, true,
                                               1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
     }
-    if (mState.GetState() == STATE_PLAY) {
-        FindPlayerById(gNetManager->GetMyId());
+    if (IsPlayState()) {
+        GetMyPlayerInfo();
     }
     if (gNetManager->GetConnectionState() >= atn::net::Manager::STATE_JOINED) {
         DrawDebugInfo();
@@ -8247,7 +8247,7 @@ int Manager2::IsStartLocked() {
 
 // Written by the host only.
 void Manager2::SetStartLocked(int locked) {
-    if (gNetManager->IsHost(gNetManager->GetMyId())) {
+    if (IsHost()) {
         PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
         if (host != 0) {
             host->mIsStartLocked = locked;

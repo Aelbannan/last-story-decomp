@@ -31,8 +31,8 @@ inline void Em101LittleZesyaSecond::ResetAction() {
 
 inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
     game->GetCamera().SetTargetChara(0);
-    game->GetCamera().GetActionParamChange()->mState = GameCamera::ParamChangeSet::STATE_OFF;
-    game->GetCamera().GetAttention().mEnable = false;
+    game->GetCamera().GetActionParamChange()->End();
+    game->GetCamera().StopAttention(0);
     mCameraActive = 0;
 }
 
@@ -322,7 +322,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
         }
     }
     mDamagedCount++;
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDefeat();
     }
 }
@@ -412,8 +412,7 @@ void Em101LittleZesyaSecond::UpdateWait() {
                 mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUARD_COUNTER_ENEMY);
-                mPrevSkill = mSkill;
-                mSkill = skill;
+                SetSkill(skill);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                 mActionMode = ACTION_MODE_ATTACK;
                 GameTask* game = GameTask::instance_;

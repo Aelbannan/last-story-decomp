@@ -153,8 +153,7 @@ void GameActionCamera::SaveCameraMode() {
 // 0x80378CCC
 void GameActionCamera::Stop() {
     mIsRunning = 0;
-    mXsca = 0;
-    mNextXsca = 0;
+    SetAnimations(0, 0);
     mDistanceOffset = 0.0f;
     mMinFrame = 0.0f;
     if (mIsBirdView) {

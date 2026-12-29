@@ -224,7 +224,7 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
 
 void Em314Ivy::DamagedSub(AttackInfo& info) {
     if (mStrong == 0 || (mCaughtChara != 0 && !mCaughtChara->IsPlayer()) || info.mResult.mDefeated ||
-        mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        IsDead()) {
         if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_RELEASE) {
             mIsHit = 1;
         } else {
@@ -232,7 +232,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
             mIsHit = 1;
         }
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         mStatus.ResetHpMp();
         mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     }

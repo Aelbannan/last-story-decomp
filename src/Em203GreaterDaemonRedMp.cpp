@@ -331,37 +331,41 @@ void Em203GreaterDaemonRedMp::Execute() {
         }
     }
     if (mActionMode == ACTION_MODE_DEAD) {
-        GameTask* game = GameTask::instance_;
+        GameCamera& camera = GameTask::instance_->GetCamera();
         mDeathCameraTimer++;
         if (mDeathCameraTimer < 60) {
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
             if (mCameraActive == 0) {
-                game->GetCamera().StartAttention(this, position);
+                camera.SetTargetChara(this);
+                camera.StartAttention(position);
                 mCameraActive = 1;
             } else {
-                game->GetCamera().SetTargetChara(this);
-                game->GetCamera().GetAttention().mPosition = position;
+                camera.SetTargetChara(this);
+                camera.GetAttention().mPosition = position;
             }
         } else if (mCameraActive != 0) {
-            game->GetCamera().EndAttention();
+            camera.SetTargetChara(0);
+            camera.StopAttention(0);
             mCameraActive = 0;
         }
     }
     if (mHasOwnerDaemon == 0 && mSecondHalf != 0 && mSubDaemonCameraDone == 0 && mSubDaemon != 0) {
-        GameTask* game = GameTask::instance_;
+        GameCamera& camera = GameTask::instance_->GetCamera();
         if (mSubDaemonCameraTimer > 0) {
             atn::Vector3 position(mSubDaemon->GetModel()->GetNodeMatrix("head")->GetTranslation());
             if (mCameraActive == 0) {
-                game->GetCamera().StartAttention(this, position);
+                camera.SetTargetChara(this);
+                camera.StartAttention(position);
                 mCameraActive = 1;
             } else {
-                game->GetCamera().SetTargetChara(this);
-                game->GetCamera().GetAttention().mPosition = position;
+                camera.SetTargetChara(this);
+                camera.GetAttention().mPosition = position;
             }
         } else {
             mSubDaemonCameraDone = 1;
             if (mCameraActive != 0) {
-                game->GetCamera().EndAttention();
+                camera.SetTargetChara(0);
+                camera.StopAttention(0);
                 mCameraActive = 0;
             }
         }
@@ -420,7 +424,7 @@ int Em203GreaterDaemonRedMp::PreDamaged(AttackInfo& info) {
 
 void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
     if (!mRemote) {
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (IsDead()) {
             if (mDeathStarted == 0) {
                 StartDeath();
             }
@@ -1008,9 +1012,10 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
             mDeadDone = 1;
             SetTaskPause(1);
             Deactivate();
-            GameTask* game = GameTask::instance_;
+            GameCamera& camera = GameTask::instance_->GetCamera();
             if (mCameraActive != 0) {
-                game->GetCamera().EndAttention();
+                camera.SetTargetChara(0);
+                camera.StopAttention(0);
                 mCameraActive = 0;
             }
         }

@@ -204,8 +204,7 @@ void Em306GurgBeast::Execute() {
                 BattleTask::instance_->SetHate(0, this, 0);
                 ClearAiAction(0, 1, 1, 1);
                 mAIData.mTarget = 0;
-                mPrevTeam = mTeam;
-                mTeam = 0;
+                SetTeam(0);
                 SetActionMode(ACTION_MODE_NO_RIDER);
                 mNoRiderTime = 300;
             }
@@ -439,8 +438,7 @@ void Em306GurgBeast::UpdateActionMode() {
                     mNoRiderTime--;
                 }
                 if (mNoRiderTime == 0) {
-                    mPrevTeam = mTeam;
-                    mTeam = 1;
+                    SetTeam(1);
                     SetActionMode(ACTION_MODE_IDLE);
                     mHitsRider = 0;
                 }
@@ -516,8 +514,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRidingPlayer->StartKnockdown(move, -1, 0);
                 mRidingPlayer = 0;
                 if (mNoTargetTime == 0) {
-                    mPrevTeam = mTeam;
-                    mTeam = 1;
+                    SetTeam(1);
                     SetActionMode(ACTION_MODE_IDLE);
                     mHitsRider = 0;
                 } else {
@@ -537,8 +534,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 BattleTask::instance_->SetHate(0, this, 0);
                 ClearAiAction(0, 1, 1, 1);
                 mAIData.mTarget = 0;
-                mPrevTeam = mTeam;
-                mTeam = 0;
+                SetTeam(0);
                 SetActionMode(ACTION_MODE_NO_RIDER);
                 mNoRiderTime = 300;
             }

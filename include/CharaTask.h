@@ -908,6 +908,11 @@ public:
     // 0x80179AB4, name descriptive: kind of the id name of mIdTable (0x80208748)
     int GetIdNameType() const;
     unsigned int GetColliMask() const;                   // 0x80179D44, name descriptive: collision mask for mType
+    // Is there a wall between two points? Always inlined; inferred from 14 places with this call, name descriptive.
+    int IsWall(const atn::Vector3& start, const atn::Vector3& end) const {
+        return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                             GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0);
+    }
     // 0x80288E30, name descriptive, its callers do not inline it
     void SetTurnRate(float turnRate) { mTurnRate = turnRate; }
     // 0x8017A300, name descriptive: stores mParam and initialises mStatus again

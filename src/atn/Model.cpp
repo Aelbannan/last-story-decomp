@@ -653,7 +653,7 @@ void ModelBase::DrawRegister() {
         }
     }
     if (RenderConfig::instance_->mDebugParam.mDrawModelBone != 0) {
-        for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+        for (int i = 0; i < GetNodeNum(); i++) {
             const Matrix3x4* matrix = GetNodeMatrix(i);
             const NodeChunk* node = mLod[0].mChunk->mNodes[i];
             DrawHelper::instance_->DrawLineSphere(GetTranslation(*matrix), 0.5f, mPriority, -1);
@@ -1064,7 +1064,7 @@ void ModelBase::UpdateDrawMatrices(const Matrix3x4& view) {
 // (0x80091C00) although 0x80091A90 does not use it: a function here read the matrices of a const model. The model is
 // the next function; the name and body are not proven.
 void ModelBase::CopyNodeMatrices(const ModelBase& model) {
-    for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+    for (int i = 0; i < GetNodeNum(); i++) {
         mPose.mNodeMtx[i] = model.mPose.mNodeMtx[i];
     }
 }
@@ -1224,7 +1224,7 @@ void ModelBase::CreateNodeRemap(Lod* lod) {
         const NodeChunk* node = lod->mChunk->mNodes[i];
         if (lod != first) {
             lod->mNodeRemap[i] = -1;
-            for (int j = 0; j < mLod[0].mChunk->mNodeCount; j++) {
+            for (int j = 0; j < GetNodeNum(); j++) {
                 if (node->mNameCrc == mLod[0].mChunk->mNodes[j]->mNameCrc) {
                     lod->mNodeRemap[i] = j;
                     break;
@@ -1332,7 +1332,7 @@ void ModelBase::AddNodeVariation(const ModelNodeVariation& variation) {
         }
     }
     mNodeVariations.push_back(variation);
-    for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+    for (int i = 0; i < GetNodeNum(); i++) {
         if (variation.mNameCrc == mLod[0].mChunk->mNodes[i]->mNameCrc) {
             mNodeVariationNo[i] = mNodeVariations.size() - 1;
             return;
@@ -1342,7 +1342,7 @@ void ModelBase::AddNodeVariation(const ModelNodeVariation& variation) {
 
 void ModelBase::ClearNodeVariationAll() {
     mNodeVariations.clear();
-    for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+    for (int i = 0; i < GetNodeNum(); i++) {
         mNodeVariationNo[i] = -1;
     }
 }
@@ -1351,7 +1351,7 @@ void ModelBase::SetNodeVariations(const SimpleVector<ModelNodeVariation>& variat
     ClearNodeVariationAll();
     mNodeVariations = variations;
     for (unsigned int i = 0; i < mNodeVariations.size(); i++) {
-        for (int j = 0; j < mLod[0].mChunk->mNodeCount; j++) {
+        for (int j = 0; j < GetNodeNum(); j++) {
             if (mLod[0].mChunk->mNodes[j]->mNameCrc == mNodeVariations[i].mNameCrc) {
                 mNodeVariationNo[j] = i;
                 break;
@@ -1371,7 +1371,7 @@ void ModelBase::ClearNodeVariation(const char* name) {
     }
     if (index >= 0) {
         mNodeVariations.erase(mNodeVariations.GetData() + index);
-        for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+        for (int i = 0; i < GetNodeNum(); i++) {
             if (index == mNodeVariationNo[i]) {
                 mNodeVariationNo[i] = -1;
             } else if (mNodeVariationNo[i] > index) {
@@ -1874,7 +1874,7 @@ float Model::GetMotionEndFrame(int set) const {
 }
 
 void Model::CopyMotionBuffers(const Model* model) {
-    for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+    for (int i = 0; i < GetNodeNum(); i++) {
         int nodeNo = model->GetNodeNoByCrc(mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
         if (nodeNo >= 0) {
             mMotionBuffers[i] = model->mMotionBuffers[nodeNo];
@@ -1996,7 +1996,7 @@ int Model::UpdateMotion(int step) {
     UpdateUpperBodyMotion(step);
     UpdateNodeMotions(step);
     if (mMotionCallback) {
-        mMotionCallback(mMotionBuffers.GetData(), mLod[0].mChunk->mNodeCount);
+        mMotionCallback(mMotionBuffers.GetData(), GetNodeNum());
     }
     return 1;
 }
@@ -2290,7 +2290,7 @@ void Model::UpdateNodeMotions(int step) {
             }
         }
         if (i == 4 && mMotionBufferCallback) {
-            mMotionBufferCallback(mMotionBuffers.GetData(), mLod[0].mChunk->mNodeCount);
+            mMotionBufferCallback(mMotionBuffers.GetData(), GetNodeNum());
         }
     }
 }

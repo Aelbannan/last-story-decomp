@@ -399,14 +399,16 @@ void Em302Kraken::Execute() {
                 atn::Vector3 position = mBrokenPillar->GetPosition();
                 position.y += 20.0f;
                 if (mCameraActive == 0) {
-                    camera.StartAttention(this, position);
+                    camera.SetTargetChara(this);
+                    camera.StartAttention(position);
                     mCameraActive = 1;
                 } else {
-                    camera.SetTarget(this);
+                    camera.SetTargetChara(this);
                     camera.GetAttention().mPosition = position;
                 }
             } else if (mCameraActive != 0) {
-                camera.EndAttention();
+                camera.SetTargetChara(0);
+                camera.StopAttention(0);
                 mCameraActive = 0;
             }
         }

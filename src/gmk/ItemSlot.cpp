@@ -257,7 +257,7 @@ int ItemSlot::IsFinished() const {
     if (mState == STATE_WAIT) {
         return 1;
     }
-    bool isStopped = mState == STATE_STOP || mState == STATE_SHOW_ITEM;
+    bool isStopped = IsStopped();
     if (isStopped) {
         atn::D2A_TaskInstance* ok = GetSlotOk();
         atn::D2A_TaskInstance* pop = GetItemPop();

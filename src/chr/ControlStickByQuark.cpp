@@ -207,14 +207,14 @@ int ControlThrust::Execute() {
                 param.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(param);
                 atn::RenderConfig::Order()->SetFrameStep(0.4f);
-                camera.SetTarget(mOwner);
+                camera.SetTargetChara(mOwner);
                 camera.mThrustLengthRate = 0.3f * ((model.GetMotionFrame(0) - 42.0f) / 35.0f) + 1.0f;
             } else {
                 atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
                 param.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(param);
                 atn::RenderConfig::instance_->SetFrameStep(1.0f);
-                camera.SetTarget(0);
+                camera.SetTargetChara(0);
                 camera.mThrustLengthRate = 1.0f;
             }
         }

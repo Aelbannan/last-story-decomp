@@ -32,8 +32,7 @@ EnemyTask::EnemyTask(atn::Task* parent, int charaId) : BattleCharaTask(parent, T
     mUnique = EnemyManager::instance_->GetNewId();
     EnemyManager::instance_->AddChara(this);
     mIsRevivable = 0;
-    mPrevTeam = mTeam;
-    mTeam = 1;
+    SetTeam(1);
     if (mParam->mTreasureId > 0) {
         mGimmick = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnique);
         mGimmick->Slot24(mParam->mTreasureId, 1);

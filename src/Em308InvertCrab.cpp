@@ -881,8 +881,7 @@ bool Em308InvertCrab::StartTurn(CharaTask* target, int nextMode) {
             }
         }
     }
-    ResetAction();
-    mActionMode = ACTION_MODE_TURN;
+    ChangeActionMode(ACTION_MODE_TURN);
     mModel.ClearMotion(0, 0.0f);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);

@@ -244,7 +244,7 @@ int Em204BigMulue::PreDamaged(AttackInfo& info) {
 }
 
 void Em204BigMulue::DamagedSub(AttackInfo& info) {
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -437,7 +437,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             }
             break;
         case ACTION_MODE_DEAD:
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
+            if (IsDead() &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }

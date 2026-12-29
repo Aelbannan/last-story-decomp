@@ -356,7 +356,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             StartDamageReaction(info.mDirection * 2.0f, -1);
         }
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
             ClearConditionEffect();
             ClearBufferedSkills();

@@ -445,9 +445,7 @@ void RenderManager::DrawQuad(float x, float y, Color topLeft, Color topRight, Co
     static float z = 1.0f;
     GraphicsDevice* device = GraphicsDevice::instance_;
     StateBlock state = device->mState;
-    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
-    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, GX_ALWAYS);
-    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 0);
+    device->SetZMode(1, GX_ALWAYS, 0);
     GraphicsDevice::instance_->ApplyRenderStates();
 
     GXClearVtxDesc();

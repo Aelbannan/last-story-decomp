@@ -113,9 +113,7 @@ void SortByDepth(DrawItem** buckets, T* items, int num, int bucketNum, float max
 // Test and writing of the depth. The name is descriptive.
 static inline void SetDepthState(unsigned int flags) {
     GraphicsDevice* device = GraphicsDevice::instance_;
-    device->SetRenderState(STATE_TYPE_DEPTH_TEST, (flags & DRAW_NO_DEPTH_TEST) == 0);
-    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
-    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, (flags & DRAW_NO_DEPTH_WRITE) == 0);
+    device->SetZMode((flags & DRAW_NO_DEPTH_TEST) == 0, 2, (flags & DRAW_NO_DEPTH_WRITE) == 0);
 }
 
 // Blending and textures of a strip. The name is descriptive.

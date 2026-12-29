@@ -286,10 +286,7 @@ int ControlKnockdown::Execute() {
             atn::Vector3 end(mOwner->GetPosition());
             start.y += 3.0f;
             end.y -= 3.0f;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                              mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
-                                                              0,
-                                                              0)) {
+            if (mOwner->IsWall(start, end)) {
                 model->SetMotion(0, MOTION_ID::CH_DMA04A, 0.0f, 1, 0, 0.1f, 1);
                 mStepFrame = 0;
                 mStep = STEP_LANDED;

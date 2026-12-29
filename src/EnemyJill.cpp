@@ -379,8 +379,7 @@ bool EnemyJill::IsTargetFar() {
         atn::Vector3 end = mAIData.mTarget->GetPosition();
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!IsWall(start, end)) {
             result = true;
         }
     }

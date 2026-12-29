@@ -586,7 +586,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
             mCatchDamage = 0;
         }
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         StartDeath();
     }
 }
@@ -1125,19 +1125,20 @@ void Em204Mulue::ControlDead() {
                 move.Transform(atn::RotMatrix('y', mRotation.y));
                 mPosition += move;
             }
-            GameTask* game = GameTask::instance_;
+            GameCamera& camera = GameTask::instance_->GetCamera();
             if (mModel.GetMotionFrame(0) < 60.0f) {
                 atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                 if (mCameraActive == 0) {
-                    game->GetCamera().StartAttention(this, position);
+                    camera.SetTargetChara(this);
+                    camera.StartAttention(position);
                     mCameraActive = 1;
                 } else {
-                    game->GetCamera().SetTargetChara(this);
-                    game->GetCamera().GetAttention().mPosition = position;
+                    camera.SetTargetChara(this);
+                    camera.GetAttention().mPosition = position;
                 }
             } else if (mCameraActive != 0) {
-                game->GetCamera().SetTargetChara(0);
-                game->GetCamera().GetAttention().mEnable = false;
+                camera.SetTargetChara(0);
+                camera.StopAttention(0);
                 mCameraActive = 0;
             }
         }

@@ -417,11 +417,7 @@ void Em302KrakenMp::Execute() {
         ControlDead();
     }
     mAIData.mBattleMode = mBattleState != BATTLE_STATE_HIDDEN;
-    if (mBattleState == BATTLE_STATE_HIDDEN) {
-        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
-    } else {
-        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
-    }
+    SetUntargetable(mBattleState == BATTLE_STATE_HIDDEN);
     mBattleTimer++;
     UpdateStatus();
     Update();

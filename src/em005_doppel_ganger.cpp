@@ -430,7 +430,7 @@ void Em005DoppelGanger::Execute() {
                 ClearAiAction(0, 1, 1, 1);
                 ResetControl(0, 0, 0);
             }
-            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
+            if (IsDead() &&
                 mActionMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -563,7 +563,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (mMirrorState == MIRROR_STATE_INSIDE) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);

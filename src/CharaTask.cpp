@@ -278,8 +278,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
         }
         char path[256];
         if (GetCharaFilePath(path, mIdTable->mFileName)) {
-            mLoadState = LOAD_STATE_MODEL;
-            mModelFile.LoadRequest(path);
+            LoadRequest(path);
         }
         mParam = db::GetCharaParam(mIdTable->mParamName);
     } else {
@@ -2458,8 +2457,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& targetRotatio
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         }
     }
-    mTurnTwist = 0.0f;
-    mLeanTwist = 0.0f;
+    ClearTwist();
     rotation.y = atn::NormalizeAngle(atn::GetRotationFromDirection(side).y);
     atn::Vector3 velocity;
     velocity = move;
@@ -3039,8 +3037,7 @@ void CharaTask::StopMove() {
     mVelocity.y = 0.0f;
     mVelocity.z = 0.0f;
     mInertia = 0.0f;
-    mTurnTwist = 0.0f;
-    mLeanTwist = 0.0f;
+    ClearTwist();
 }
 
 // Record for the speed of a motion of the model, 0 without one.
@@ -4493,7 +4490,7 @@ void CharaTask::DrawRegister() {
     }
     if (gManager2 == 0 || gManager2->IsPlayRunning()) {
         if ((mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
-            atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+            atn::Vector3 position = GetOverheadPosition();
             const wchar_t* text;
             if (mType == TYPE_ENEMY && !mStatus.CheckCondition(CharaStatus::COND_SHADE) &&
                 !mStatus.CheckCondition(CharaStatus::COND_CHARM) && !MP::IsVersusBattle()) {
@@ -4509,7 +4506,7 @@ void CharaTask::DrawRegister() {
                                                       0xA000FFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_POISON)) {
-            atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+            atn::Vector3 position = GetOverheadPosition();
             const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -4519,7 +4516,7 @@ void CharaTask::DrawRegister() {
                                                       0xD0AA88AA, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
-            atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+            atn::Vector3 position = GetOverheadPosition();
             const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON_MILD);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -4539,7 +4536,7 @@ void CharaTask::DrawRegister() {
         if (mAIData.mPick.mShownState == PickData::STATE_WATCH) {
             return;
         }
-        atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+        atn::Vector3 position = GetOverheadPosition();
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
         const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
         const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
@@ -4575,7 +4572,7 @@ void CharaTask::DrawRegister() {
         }
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
         if (mAIData.mPick.mShownState != PickData::STATE_NONE) {
-            atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+            atn::Vector3 position = GetOverheadPosition();
             const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
             const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
             const wchar_t* text = mAIData.mPick.mShownState == PickData::STATE_FOUND ? detectText : warnText;
@@ -4590,7 +4587,7 @@ void CharaTask::DrawRegister() {
             }
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND && !mStatus.IsJobHeal()) {
-        atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
+        atn::Vector3 position = GetOverheadPosition();
         const wchar_t* text = gGameTextList->GetText(ID_POPUP_PICK_WARN);
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
         float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -4806,7 +4803,7 @@ void CharaTask::UpdateStatus() {
         !mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_WATER_EFFECT)) {
         water = true;
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         water = false;
     }
     if (mWaterEffectPlaying) {
@@ -4871,7 +4868,7 @@ void CharaTask::UpdateStatus() {
         }
     }
     if (mType == TYPE_PLAYER &&
-        FindBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS) != 0) {
+        HasBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS)) {
         const db::Skill* skill = FindBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS);
         if (skill != 0 && BattleTask::instance_ != 0) {
             // Hits everybody near the character. The game clears the end of an entry here that nothing uses.
@@ -6460,9 +6457,7 @@ bool CharaTask::SetHideSide(int side) {
                 } else {
                     end -= mHideDirection * 8.0f;
                 }
-                if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                                  GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
-                                                                  0)) {
+                if (IsWall(start, end)) {
                     mHideForward = !mHideForward;
                 }
             }
@@ -7239,8 +7234,7 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
         end = newPosition;
         start.y += 5.0f;
         end.y += 5.0f;
-        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
-                                                           GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!IsWall(start, end)) {
             mPosition = newPosition;
         }
         EndHide();
@@ -8085,8 +8079,7 @@ void CharaTask::StartTurnQuadruped(float angle) {
 // 0x8016D74C
 void CharaTask::StartCharge(const db::Skill* skill, int startsCharged, const atn::Vector3* position) {
     if (skill != 0) {
-        mPrevSkill = mSkill;
-        mSkill = skill;
+        SetSkill(skill);
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCharge(this, startsCharged, position, 0));
     }
 }
@@ -8218,23 +8211,7 @@ void CharaTask::SetVisible(int visible) {
         mCharaFlags |= CHARA_FLAG_HIDDEN;
         StopModelEfp(0);
     }
-    if (visible) {
-        if (mMainArms != 0 && mMainArms->IsEffectActive(this)) {
-            mMainArms->PlayEfp();
-        }
-    } else {
-        if (mMainArms != 0) {
-            mMainArms->StopEfp(1);
-        }
-        if (mSubArms != 0) {
-            mSubArms->StopEfp(1);
-        }
-        StopProtectorEffects(0);
-        if (mCurseEffectPlaying) {
-            mCurseEffectPlaying = 0;
-            BattleTask::instance_->StopCurseEffect(this, 0);
-        }
-    }
+    SetArmsEffects(visible, 1);
 }
 
 // 0x8016E5F0
@@ -9002,8 +8979,7 @@ void CharaTask::UpdateLookTarget(float squareDistance) {
         return;
     }
     if (GetType() == TYPE_PLAYER && GameTask::instance_->GetCamera().GetMode() == GameCamera::MODE_CHASE_REAR) {
-        mTurnTwist = (float)M_PI / 3.0f;
-        mLeanTwist = 0.0f;
+        SetTwist((float)M_PI / 3.0f, 0.0f);
         mSightControl.ClearTarget(1.0f);
         return;
     }
@@ -9553,7 +9529,7 @@ void CharaTask::ClearBufferedSkills() {
 
 // 0x80178BFC
 void CharaTask::UpdateBufferedSkills() {
-    if (!mStatus.CheckCondition(CharaStatus::COND_DEAD) && !IsUntargetable() && SkillEffectManager::instance_ != 0) {
+    if (!IsDead() && !IsUntargetable() && SkillEffectManager::instance_ != 0) {
         SkillEffectManager::instance_->BufferSkills(this);
     }
     int keep = 0;
@@ -9926,7 +9902,7 @@ bool CharaTask::CanPlayVoice(int voice) const {
     if (mVoiceTable == 0) {
         return false;
     }
-    if (voice != db::VoiceTable::VOICE_DEATH_1 && mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (voice != db::VoiceTable::VOICE_DEATH_1 && IsDead()) {
         return false;
     }
     if (mVoiceWait > 0 &&
@@ -10163,8 +10139,7 @@ void CharaTask::LeaveSeat(int clear) {
     if (mSeatChara != 0) {
         mVelocity.Set(0.0f, 0.0f, 0.0f);
         mInertia = 0.0f;
-        mTurnTwist = 0.0f;
-        mLeanTwist = 0.0f;
+        ClearTwist();
         mAttachMatrix = 0;
         atn::Vector3 direction = GetDirection();
         atn::Matrix3x4 matrix = atn::RotMatrix('y', -1.5707964f);

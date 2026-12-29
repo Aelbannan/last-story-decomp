@@ -363,7 +363,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
         }
         ApplyDamage(info);
         DamagedSub(info);
-        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (IsDead()) {
             return;
         }
         if (mActionMode != ACTION_MODE_DAMAGE_ROLLING && mActionMode != ACTION_MODE_ATTACK_ROLLING &&
@@ -416,7 +416,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
         mActionState = 0;
         mActionTimer = 0;
     }
-    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (IsDead()) {
         if (mActionMode == ACTION_MODE_FIT) {
             SetDead();
             mActionState = 0;

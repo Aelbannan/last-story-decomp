@@ -280,8 +280,7 @@ void ChaserGuard::UpdateCaught() {
                     atn::Vector3 direction = mGatherPosition - mPosition;
                     if (direction.GetSquareLength() <= 9.0f) {
                         mModel.PlayMotion(MOTION_ID::CH_CHASE_00, 1, 1.5f);
-                        mTurnTwist = 0.0f;
-                        mLeanTwist = 0.0f;
+                        ClearTwist();
                         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
                             atn::Vector3 rotation = GetTargetDirection(GetPosition());
                             atn::DirectionToRotation(rotation);
@@ -424,8 +423,7 @@ void ChaserGuard::SetState(State state) {
         ChaserGuard* found = ChaseManager::sInstance->GetFoundGuard();
         if (found == this) {
             mModel.PlayMotion(MOTION_ID::CH_PMN_12A_01, 0, 1.0f);
-            mTurnTwist = 0.0f;
-            mLeanTwist = 0.0f;
+            ClearTwist();
             GameUI* ui = GameUI::instance_;
             ui->OpenMessage(GameTask::instance_->GetCurrentScene()->GetMessage(10007), 0, 10.0f);
         } else {

@@ -267,12 +267,6 @@ public:
         float mAngleOfView;      // +0x18
     };
 
-    // Inlined at 0x80257934; the name is descriptive.
-    void StartAttention(const atn::Vector3& position) {
-        Attention& attention = mAttention;
-        attention.Start(position);
-    }
-
     const Param& GetDefaultParam() const { return mDefaultParam; }  // 0x80122558, name descriptive, weak
     // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
     void StartParamChange(const Param& param, float step) {
@@ -294,8 +288,8 @@ public:
         }
     }
     ParamChangeSet* GetActionParamChange() { return &mActionParamChange; }  // 0x8032ECA0, name descriptive
-    // 0x8026610C, name descriptive: starts the attention
-    void StartAttention(const atn::Vector3& position, bool immediate, float angleOfView) {
+    // 0x8026610C, name descriptive: starts the attention. The default values are inferred from the open places.
+    void StartAttention(const atn::Vector3& position, bool immediate = false, float angleOfView = 0.0f) {
         mAttention.Start(position, immediate, angleOfView);
     }
     Attention& GetAttention() { return mAttention; }  // 0x80266164, name descriptive
@@ -435,17 +429,6 @@ public:
         mProgramOffset.mAngleOfView = 0.0f;
     }
 
-    // Turns the camera to a point near a character. Always inlined; the names of the two are descriptive.
-    void StartAttention(CharaTask* chara, const atn::Vector3& position, bool immediate = false) {
-        mTarget = chara;
-        mAttention.Start(position, immediate);
-    }
-
-    void EndAttention() {
-        mTarget = 0;
-        mAttention.mEnable = false;
-    }
-
     const atn::Vector3& GetBirdViewTarget() const { return mBirdViewTarget; }  // inlined in SetBirdViewTarget
     float GetBirdViewRotationY() const { return mBirdViewRotationY; }  // inlined in GameCamera::UpdateAlwaysBirdView
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
@@ -457,9 +440,6 @@ public:
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
     // Inlined in chr::ControlThrust::ControlThrust (stack layout), the name is descriptive.
     void KeepView() { mThrustOffset = mCamera.GetPosition() - mCamera.GetTarget(); }
-
-    // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the name is descriptive.
-    void SetTarget(CharaTask* target) { mTarget = target; }
 
     atn::Camera mCamera;               // +0x000, the camera that is drawn
     atn::Camera mDrawCamera;           // +0x1F4
