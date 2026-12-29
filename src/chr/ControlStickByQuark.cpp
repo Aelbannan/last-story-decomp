@@ -338,7 +338,7 @@ atn::Vector3 ControlThrustForKraken::GetPosition() const {
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 ControlThrustForQuarkStand::ControlThrustForQuarkStand(CharaTask* owner, CharaTask* target, int kind)
-    : ControlBase(owner), mUnk08(target), mKind(kind), mHitDone(0) {
+    : ControlBase(owner), mTarget(target), mKind(kind), mHitDone(0) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THRUST_FOR_QUARK_STAND);
     atn::Model& model = *mOwner->GetModel();
     int motion = mKind == 2 ? MOTION_ID::CH_IOS04_09 : MOTION_ID::CH_IOS04_05;
@@ -899,7 +899,7 @@ int ControlThrown::Execute() {
                     param.mState = gmk::Cannonball::STATE_SHOT;
                     param.mPosition = mTargetPosition;
                     param.mChara = 0;
-                    param.mUnk04 = 1;
+                    param.mValue0 = 1;
                     ball->ScriptTrigger(&param);
                 }
                 return 1;
@@ -1130,7 +1130,7 @@ boost::function<void()> ControlThrownBreakSkelton::GetNextFunc() const {
 }
 
 ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int playSound)
-    : ControlBase(owner), mStep(0), mUnk0C(catcher), mHoldStrength(90), mPlaySound(playSound) {
+    : ControlBase(owner), mStep(0), mCatcher(catcher), mHoldStrength(90), mPlaySound(playSound) {
     if (mOwner->GetActionMode() != CharaTask::ACTION_MODE_DEAD) {
         mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     }
@@ -1197,7 +1197,7 @@ boost::function<void()> ControlThreadCatch::GetNextFunc() const {
                        new (MEMORY_TAG_0, "", "", 0) ControlThreadRelease(mOwner));
 }
 
-ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : ControlBase(owner), mUnk08(enemy) {
+ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : ControlBase(owner), mEnemy(enemy) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THREAD_DEAD);
     mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = *mOwner->GetModel();
@@ -1313,7 +1313,7 @@ int ControlThrownSimple::Execute() {
     float step = atn::RenderConfig::instance_->GetFrameStep();
     float gravity = 0.5f * (-98.1f / (float)(rate * rate));
     mVelocity.y += step * gravity;
-    mUnk20--;
+    mTimer--;
     return 0;
 }
 
@@ -1571,7 +1571,7 @@ boost::function<void()> ControlStickZanGurgStand::GetNextFunc() const {
 
 ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position,
                                                    const atn::Vector3 direction)
-    : ControlBase(owner), mUnk08(position), mDirection(direction) {
+    : ControlBase(owner), mPosition(position), mDirection(direction) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_STICK_ZAN_GURG_CLIFF);
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);

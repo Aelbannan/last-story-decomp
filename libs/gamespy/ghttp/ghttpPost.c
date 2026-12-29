@@ -1130,7 +1130,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           writePos += sizeof(GHIDimeHeader);
 
           // id
-          copied = fn_806D9590(&buffer[writePos], GHI_DIME_SOAPID,
+          copied = gsiSafeStrcpyA(&buffer[writePos], GHI_DIME_SOAPID,
                                (int)sizeof(buffer) - writePos);
           writePos += copied;
           padBytes = (int)(4 - copied % 4);
@@ -1140,7 +1140,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           }
 
           // type
-          copied = fn_806D9590(&buffer[writePos], GHI_DIME_SOAPTYPE,
+          copied = gsiSafeStrcpyA(&buffer[writePos], GHI_DIME_SOAPTYPE,
                                (int)sizeof(buffer) - writePos);
           writePos += copied;
           padBytes = (int)(4 - copied % 4);
@@ -1191,7 +1191,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           writePos += sizeof(GHIDimeHeader);
 
           // id
-          copied = fn_806D9590(&buffer[writePos], state->data->name,
+          copied = gsiSafeStrcpyA(&buffer[writePos], state->data->name,
                                (int)sizeof(buffer) - writePos);
           writePos += copied;
           padBytes = (int)(4 - copied % 4);
@@ -1201,7 +1201,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           }
 
           // type
-          copied = fn_806D9590(&buffer[writePos], contentType,
+          copied = gsiSafeStrcpyA(&buffer[writePos], contentType,
                                (int)sizeof(buffer) - writePos);
           writePos += copied;
           padBytes = (int)(4 - copied % 4);

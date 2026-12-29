@@ -87,7 +87,7 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8018C084
 
 private:
-    atn::Vector3 mUnk1C;          // +0x1C, target position, only set by the constructor
+    atn::Vector3 mTargetPosition;  // +0x1C, only set by the constructor
     atn::Vector3 mStartPosition;  // +0x28
     atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
@@ -100,7 +100,7 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8018C650
 
 private:
-    atn::Vector3 mUnk1C;          // +0x1C, target position, only set by the constructor
+    atn::Vector3 mTargetPosition;  // +0x1C, only set by the constructor
     atn::Vector3 mStartPosition;  // +0x28
     atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
@@ -167,7 +167,7 @@ public:
     virtual void Cancel();  // slot 5, 0x8018EB70
 
 private:
-    int mUnk1C;                   // +0x1C, hit id, never read
+    int mHitId;                   // +0x1C, never read
     int mHitNo;                   // +0x20, number of the current hit
     bool mBgmLowered;             // +0x24
     bool mBgmRestored;            // +0x25

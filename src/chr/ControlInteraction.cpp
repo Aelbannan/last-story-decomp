@@ -42,7 +42,7 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
     dir.Normalize();
     mPrevPosition = mOwner->GetPosition();
     mStartPosition = start;
-    mUnk30 = end;
+    mEndPosition = end;
     mDirection = dir;
     mSpeed = speed;
     mBlendTimer = 3;

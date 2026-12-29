@@ -46,7 +46,7 @@ NewCampPartsBase::NewCampPartsBase(NewCampTask* parent)
       mRowNum(0),
       mUnk90(0),
       mCanClose(true),
-      mUnk95(false),
+      mIsFirstFrame(false),
       mNeedsSetup(false),
       mOffsetPos(0.0f, 0.0f, 0.0f),
       mOffsetScl(1.0f, 1.0f, 1.0f),

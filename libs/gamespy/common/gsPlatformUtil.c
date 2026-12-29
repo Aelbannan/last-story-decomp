@@ -386,7 +386,8 @@ void B64Encode(const char* input, char* output, int inlen, int encodingType) {
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
-int fn_806D9590(char* dest, const char* src, int size) {
+// Copies a string with a limit. The name is that of the public decompilation of the European version, not proven.
+int gsiSafeStrcpyA(char* dest, const char* src, int size) {
   gsi_u32 len = strlen(src);
 
   if (len > size - 1)

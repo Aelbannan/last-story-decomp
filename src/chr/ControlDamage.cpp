@@ -86,7 +86,7 @@ int ControlDamage::Execute() {
 }
 
 ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float speed)
-    : ControlBase(owner), mUnk14(attacker) {
+    : ControlBase(owner), mAttacker(attacker) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GUARD);
     atn::Model* model = mOwner->GetModel();
     atn::Vector3 velocity = direction * speed;
@@ -445,7 +445,7 @@ void ControlRevival::UpdateMotionCallback() {
     mOwner->GetModel()->mMotionBuffers[mOwner->GetReferenceNodeNo()].mTranslation.Set(0.0f, 0.0f, 0.0f);
 }
 
-ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : ControlBase(owner), mTime(time) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_REVIVAL);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);

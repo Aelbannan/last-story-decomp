@@ -15,7 +15,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B3098
 
 protected:
-    float mUnk08;                  // +0x08, never read
+    float mStartInertia;           // +0x08, inertia of the owner at the start, never read
     atn::Vector3 mAcceleration;    // +0x0C
     int mFallTime;                 // +0x18
     atn::Vector3 mReturnPosition;  // +0x1C

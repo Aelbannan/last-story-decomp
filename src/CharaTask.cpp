@@ -221,7 +221,7 @@ static int GetMotionNum(atn::Task* parent, int charaId) {
 
 // 0x801354B4
 CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
-    : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0),
+    : atn::Task(parent), mType(type), mPrevType(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0),
       mAITable(0), mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName),
       mMotionSetEx(db::GetMotionIdFromMotionName), mLoadState(LOAD_STATE_NONE),
       mModel(0x800504, GetMotionNum(parent, charaId)),
@@ -248,12 +248,12 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
       mNoMagicCircle(0),
       mScreenColored(0), mSavedColorMatrixEnabled(0), mModelEfpPlaying(0), mPlayerEfpPlaying(1), mIsRevivable(1),
       mDeadDone(0), mMovedAfterHideSide(1), mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0),
-      mUnk12A6_02(0), mTimedDissolve(0), mSkipBlend(0), mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0), mRemote(0),
-      mNetMoved(0), mAutoClimb(0), mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0),
-      mHairBackControl(0), mNoBackHairControl(0), mUseMapBrightness(0), mAiming(0), mUnk12A9_80(0), mReleaseTextures(0),
-      mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mHasCrossbow(0), mProvoking(0),
-      mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mIsHomingTarget(0),
-      mIsFirstMagic(1),
+      mGuardHeldLong(0), mTimedDissolve(0), mSkipBlend(0), mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0),
+      mRemote(0), mNetMoved(0), mAutoClimb(0), mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0),
+      mWaterEffectPlaying(0), mHairBackControl(0), mNoBackHairControl(0), mUseMapBrightness(0), mAiming(0),
+      mUnk12A9_80(0), mReleaseTextures(0), mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0),
+      mHasCrossbow(0), mProvoking(0), mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0),
+      mIsHomingTarget(0), mIsFirstMagic(1),
       mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mNoSubArmsTurn(0), mNoDetect(0),
       mNoCull(0), mForceCrouch(0), mTransparent(0), mIgnoreCharaColli(0), mRandomMotionType(2), mRandomMotionCount(0),
       mRandomMotionInterval(100), mUpperRandomMotionInterval(100), mUpperRandomMotion(-1), mWaitOffset(0), mUnk12C4(0),
@@ -5819,7 +5819,7 @@ bool CharaTask::ChangesArmsInHide() const {
 void CharaTask::ApplyDamage(AttackInfo& info) {
     unsigned int flags = info.mFlags;
     unsigned int ignore = info.mIgnoreFlags;
-    mUnk12A6_02 = 0;
+    mGuardHeldLong = 0;
     if ((ignore & AttackInfo::FLAG_SURROUNDED) != AttackInfo::FLAG_SURROUNDED && mSurrounded) {
         flags |= AttackInfo::FLAG_SURROUNDED;
     }
@@ -5931,7 +5931,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                     flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_GUARD_COUNTER;
                     info.mAttacker->StartGuarded(1);
                 } else {
-                    mUnk12A6_02 = mGuard && mGuardFrame >= 15;
+                    mGuardHeldLong = mGuard && mGuardFrame >= 15;
                 }
             }
         }
@@ -8196,7 +8196,7 @@ void CharaTask::SetType(int type) {
             }
             ClearAiAction(0, 1, 1, 1);
         }
-        mUnk4C = mType;
+        mPrevType = mType;
         mType = type;
     }
 }

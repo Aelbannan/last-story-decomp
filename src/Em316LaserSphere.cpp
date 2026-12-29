@@ -41,12 +41,12 @@ static const char* const sSoundName[4] = {
 };
 
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTargetChara(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mUnk14C8(0),
-      mUnk14CC(1), mTarget(-1), mTargetPlayer(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f),
+    : EnemyTask(parent, point->mCharaId), mTargetChara(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mOwnerSphereNo(0),
+      mOwnerSphereNum(1), mTarget(-1), mTargetPlayer(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f),
       mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mMoveLengthBase(25.0f), mMoveTimer(0), mTurnTarget(0),
-      mUnk153C(0), mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f),
-      mAttackWaitTimer(60), mUnk1578(0), mLaserTarget(0), mLaserWait(60), mMoveWait(15), mDebugDisp(0), mDebugLog(0),
-      mUnk1C98(4), mUnk1C9C(8) {
+      mUnk153C(0), mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f),
+      mLaserStartPosition(0.0f, 0.0f, 0.0f), mAttackWaitTimer(60), mUnk1578(0), mLaserTarget(0), mLaserWait(60),
+      mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4), mUnk1C9C(8) {
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -292,13 +292,13 @@ void Em316LaserSphere::CountPlayerSpheres() {
         if (charaId != sphere->GetOwnerPlayer()->GetCharaId()) {
             sphere->mUnk14C4 = 0;
             count = 0;
-            sphere->mUnk14C8 = 0;
+            sphere->mOwnerSphereNo = 0;
             counts.push_back(1);
         } else {
             count++;
             counts[counts.size() - 1]++;
             sphere->mUnk14C4 = 1;
-            sphere->mUnk14C8 = count;
+            sphere->mOwnerSphereNo = count;
         }
         charaId = sphere->GetOwnerPlayer()->GetCharaId();
     }
@@ -308,9 +308,9 @@ void Em316LaserSphere::CountPlayerSpheres() {
         Em316LaserSphere* sphere = spheres[i];
         if (charaId != sphere->GetOwnerPlayer()->GetCharaId()) {
             index++;
-            sphere->mUnk14CC = counts[index];
+            sphere->mOwnerSphereNum = counts[index];
         } else {
-            sphere->mUnk14CC = counts[index];
+            sphere->mOwnerSphereNum = counts[index];
         }
         charaId = sphere->GetOwnerPlayer()->GetCharaId();
     }
@@ -660,7 +660,7 @@ void Em316LaserSphere::StartLaser() {
     ClearCounter();
     mActionMode = ACTION_MODE_LASER;
     SetControlMode(CONTROL_MODE_ACTION);
-    mUnk1568 = mPosition;
+    mLaserStartPosition = mPosition;
     atn::Vector3 position = GetSpinePosition(mTargetChara);
     mLaserDirection = position - mPosition;
     mLaserDirection.Normalize();

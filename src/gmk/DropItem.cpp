@@ -399,8 +399,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
                 mItemNum = 0;
             }
         } else {
-            mItemId = param->mUnk04;
-            mItemNum = param->mUnk08;
+            mItemId = param->mValue0;
+            mItemNum = param->mValue1;
             mTreasureTable = 0;
         }
         int itemId = mItemId;
@@ -496,8 +496,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         mState = param->mState;
         break;
     }
-    param->mUnk04 = mItemId;
-    param->mUnk08 = mItemNum;
+    param->mValue0 = mItemId;
+    param->mValue1 = mItemNum;
     param->mPosition = mPosition;
     EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;

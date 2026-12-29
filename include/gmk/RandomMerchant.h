@@ -83,7 +83,7 @@ protected:
     int mTimeLimit;            // +0x3058
     float mAppearLengthMax;    // +0x305C, csv APPEAR_LENGTH
     float mAppearLengthMin;    // +0x3060, csv APPEAR_LENGTH
-    int mUnk3064;              // +0x3064, never read
+    int mIsInTime;             // +0x3064, 1: spoken to before the time was over; never read
     GameMessage mMessage;      // +0x3068
     atn::SoundHandle mSound;   // +0x30A0
 };

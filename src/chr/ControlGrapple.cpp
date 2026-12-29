@@ -164,7 +164,7 @@ int ControlGrappleThrown::Execute() {
     return 0;
 }
 
-ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mUnk08(holder) {
+ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mHolder(holder) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED_THROW);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);

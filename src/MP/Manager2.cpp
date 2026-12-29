@@ -4524,7 +4524,7 @@ void Manager2::RemoveLeftPlayers() {
                                 gmk::ScriptParam param;
                                 param.mState = 3;
                                 param.mChara = player->mChara;
-                                param.mUnk08 = 0;
+                                param.mValue1 = 0;
                                 param.mPosition = ball->GetPosition();
                                 param.mPosition.y += 2.0f;
                                 param.mIsRemote = 1;
@@ -4568,7 +4568,7 @@ void Manager2::RemoveLeftPlayers() {
                         gmk::ScriptParam param;
                         param.mState = 3;
                         param.mChara = 0;
-                        param.mUnk08 = 0;
+                        param.mValue1 = 0;
                         param.mPosition = ball->GetPosition();
                         param.mPosition.y += 2.0f;
                         param.mIsRemote = 1;
@@ -5225,8 +5225,8 @@ struct HitData : atn::net::FuncMessagePayload {
 // Message 0x1027: a gimmick changes its state.
 struct GimmickData : atn::net::FuncMessagePayload {
     unsigned int mGimmick;             // +0x00
-    int mUnk04;               // +0x04, ScriptParam::mUnk04
-    int mUnk08;               // +0x08, ScriptParam::mUnk08
+    int mValue0;              // +0x04, ScriptParam::mValue0
+    int mValue1;              // +0x08, ScriptParam::mValue1
     unsigned short mNo;       // +0x0C
     unsigned short mState;    // +0x0E
     atn::Vector3 mPosition;   // +0x10
@@ -5474,8 +5474,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mGimmick = gimmick->GetId();
         data->mNo = gimmick->GetNo();
         data->mState = scriptParam->mState;
-        data->mUnk04 = scriptParam->mUnk04;
-        data->mUnk08 = scriptParam->mUnk08;
+        data->mValue0 = scriptParam->mValue0;
+        data->mValue1 = scriptParam->mValue1;
         data->mPosition = scriptParam->mPosition;
         data->mChara = gManager2->GetTargetId(scriptParam->mChara);
         if (gimmick->GetKind() == GimmickCommon::KIND_DROP_ITEM && scriptParam->mState == 5) {
@@ -5495,7 +5495,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
             if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 ball->SetPendingMessage(-2);
-                if (scriptParam->mState == 3 && scriptParam->mUnk08 == -1 &&
+                if (scriptParam->mState == 3 && scriptParam->mValue1 == -1 &&
                     ball->GetUserPlayerId() == gNetManager->GetMyId()) {
                     ball->SetUserPlayerId(PLAYER_ID_NONE);
                 }
@@ -6102,8 +6102,8 @@ void OnGimmick(unsigned int id) {
         gimmick->MeltTask();
         EventHookList::GetInstance()->SetEnabled(0);
         gmk::ScriptParam param(data->mState);
-        param.mUnk04 = data->mUnk04;
-        param.mUnk08 = data->mUnk08;
+        param.mValue0 = data->mValue0;
+        param.mValue1 = data->mValue1;
         param.mIsRemote = 1;
         param.mPosition = data->mPosition;
         param.mChara = MP::Manager2::Instance()->GetTarget(data->mChara);
@@ -6111,16 +6111,16 @@ void OnGimmick(unsigned int id) {
         bool request = 0;
         if (gimmick->GetKind() == GimmickCommon::KIND_CANNONBALL) {
             int start = 1;
-            if (param.mUnk08 <= 0) {
+            if (param.mValue1 <= 0) {
                 gmk::Cannonball* ball = dynamic_cast<gmk::Cannonball*>(gimmick);
                 if (data->mState == 2) {
                     request = 1;
-                    start = param.mUnk08 != -1;
+                    start = param.mValue1 != -1;
                     if (id == gNetManager->GetHostId() && ball != 0) {
                         ball->SetUserPlayerId(id);
                     }
                 } else if (data->mState == 3) {
-                    if (param.mUnk08 == -1) {
+                    if (param.mValue1 == -1) {
                         start = 0;
                         if (gNetManager->IsHost(gNetManager->GetMyId())) {
                             CharaTask* chara = param.mChara;
@@ -6129,11 +6129,11 @@ void OnGimmick(unsigned int id) {
                             }
                             if (ball != 0 && id == ball->GetUserPlayerId()) {
                                 ball->SetUserPlayerId(0xFF);
-                                param.mUnk08 = 0;
+                                param.mValue1 = 0;
                                 EventHookList::GetInstance()->SetEnabled(1);
                                 gimmick->ScriptTrigger(&param);
                                 EventHookList::GetInstance()->SetEnabled(0);
-                                param.mUnk08 = -1;
+                                param.mValue1 = -1;
                             }
                         }
                     } else {

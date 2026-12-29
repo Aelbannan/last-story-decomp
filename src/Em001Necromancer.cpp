@@ -536,7 +536,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
     atn::Vector3 speed = direction;
     speed.y *= 0.3f;
     mPushVelocity = speed;
-    mUnk15B0 = atn::GetRotationFromDirection(atn::Vector3(-normal.x, -normal.y, -normal.z));
+    mDamageRotation = atn::GetRotationFromDirection(atn::Vector3(-normal.x, -normal.y, -normal.z));
     AddDefeatExp();
 }
 

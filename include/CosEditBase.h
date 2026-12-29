@@ -155,7 +155,7 @@ public:
     int mIsDefaultSet;
     short mColor;                         // +0x21C, number of the color
     atn::Camera mUnk220;                  // +0x220, constructed at 0x801CCF44, never used
-    float mUnk414;                        // +0x414, 0x801CCFA8, width / height of the picture;
+    float mAspect;                        // +0x414, 0x801CCFA8, width / height of the picture;
                                           // only set by the constructor
     float mUnk418;                        // +0x418, 0x801CCFB0, only set by the constructor
     int mUnk41C;                          // +0x41C, 0x801CCFB4, only set by the constructor

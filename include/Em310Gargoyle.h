@@ -69,7 +69,7 @@ public:
     void StartDiveAttack();                                    // 0x8030D0D8, name descriptive: starts action 8
 
     int mDiveState;                    // +0x14B0, 0x8030A190
-    int mUnk14B4;                      // +0x14B4, 0x8030A194, never read
+    int mFrame;                        // +0x14B4, 0x8030A194, frames since the start, never read
     int mUnk14B8;                      // +0x14B8, 0x8030A198, never read
     unsigned char mUnk14BC[0x4];       // +0x14BC, never used
     int mBattleIndex;                  // +0x14C0, index in the table of BattleParam, 0x8030A244

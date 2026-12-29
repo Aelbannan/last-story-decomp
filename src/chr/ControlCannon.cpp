@@ -43,7 +43,7 @@ int ControlCannonLift::Execute() {
                     gmk::ScriptParam param;
                     param.mState = gmk::Cannonball::STATE_CARRIED;
                     param.mChara = mOwner;
-                    param.mUnk08 = -1;
+                    param.mValue1 = -1;
                     EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, mBall, &param);
                     mBall->SetUserPlayerId(gNetManager->GetMyId());
                 } else {
@@ -134,7 +134,7 @@ void ControlCannonLift::Cancel() {
         gmk::ScriptParam param;
         param.mState = gmk::Cannonball::STATE_DROPPED;
         param.mChara = mOwner;
-        param.mUnk08 = -1;
+        param.mValue1 = -1;
         param.mPosition = mBall->GetPosition();
         param.mPosition.y += 2.0f;
         int enabled = EventHookList::GetInstance()->GetEnabled();
@@ -170,7 +170,7 @@ int ControlCannonThrow::Execute() {
                     param.mState = gmk::Cannonball::STATE_SHOT;
                     param.mPosition = pos;
                     param.mChara = mOwner;
-                    param.mUnk04 = 50;
+                    param.mValue0 = 50;
                     mOwner->GetCannonball()->ScriptTrigger(&param);
                     mOwner->mCannonball = 0;
                     return 0;

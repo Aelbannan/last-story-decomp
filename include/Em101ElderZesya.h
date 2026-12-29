@@ -143,7 +143,7 @@ public:
     float mWarpRotationY;                                  // +0x1690, rotation after the warp
     atn::Vector3 mHighJumpAttackGoal;                      // +0x1694, destination of the high jump attack
     Em101LittleZesya* mLittle;                             // +0x16A0, "LittleID"
-    int mUnk16A4;                                          // +0x16A4, frames since the start, never read
+    int mFrame;                                            // +0x16A4, frames since the start, never read
     int mStopTimer;                                        // +0x16A8, frames until the actions are stopped
     int mAtFirstChantPoint;                                // +0x16AC, 1 until it goes to another point for the chant
     int mWaitFrame;                                        // +0x16B0, debug label "WaitFrame"

@@ -10,7 +10,7 @@ void AiTarget::Clear() {
     mChara = 0;
     mOffset.Set(0.0f, 0.0f, 0.0f);
     mSkill = 0;
-    mUnk2C = 0;
+    mBonusHateLevel = 0;
     mTime = -1;
 }
 

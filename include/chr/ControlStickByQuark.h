@@ -93,7 +93,7 @@ private:
     void Hit(const db::Skill* skill, const atn::Vector3& position,
              const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
-    CharaTask* mUnk08;            // +0x08, target, only set by the constructor
+    CharaTask* mTarget;           // +0x08, only set by the constructor
     int mKind;                    // +0x0C, 2 selects the slow motion variant
     atn::Vector3 mGoalPosition;   // +0x10, position at the end of the approach
     atn::Vector3 mStartPosition;  // +0x1C, position at its start
@@ -309,7 +309,7 @@ public:
 
 private:
     int mStep;                    // +0x08, state
-    CharaTask* mUnk0C;            // +0x0C, who has caught the owner, only set by the constructor
+    CharaTask* mCatcher;          // +0x0C, who has caught the owner, only set by the constructor
     atn::Vector3 mPushVelocity;   // +0x10, away from the catcher
     int mHoldStrength;            // +0x1C, how much is left until the owner gets free
     atn::SoundHandle mHoldSound;  // +0x20
@@ -324,7 +324,7 @@ public:
     virtual void Cancel();  // slot 5, 0x8019BE88
 
 private:
-    CharaTask* mUnk08;  // +0x08, only set by the constructor
+    CharaTask* mEnemy;  // +0x08, only set by the constructor
 };
 
 // Vtable 0x8077E240.
@@ -361,7 +361,7 @@ public:
 private:
     atn::Vector3 mPosition;  // +0x08
     atn::Vector3 mVelocity;  // +0x14
-    int mUnk20;              // +0x20, timer, never read
+    int mTimer;              // +0x20, counted down, never read
 };
 
 // Vtable 0x8077E0D8.
@@ -443,7 +443,7 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019FBE0
 
 private:
-    atn::Vector3 mUnk08;      // +0x08, only set by the constructor
+    atn::Vector3 mPosition;   // +0x08, only set by the constructor
     atn::Vector3 mDirection;  // +0x14
 };
 

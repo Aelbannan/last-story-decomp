@@ -24,7 +24,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, MOTION_ID::CH_IOA01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mUnk14 = mOwner->GetRotation();
+    mStartRotation = mOwner->GetRotation();
     if (mOwner->IsPlayer() && mOwner->mInertia < 1.2f) {
         mOwner->mInertia = 1.2f;
     }

@@ -201,13 +201,13 @@ void ShopColor::ParseFile(const char* text, unsigned int size) {
         } else {
             entry.mIsOwned = 0;
         }
-        entry.mUnk20 = 0;
+        entry.mHasAnyItem = 0;
         if (entry.mIsOwned != 0) {
-            entry.mUnk20 = 1;
+            entry.mHasAnyItem = 1;
         }
         for (int i = 0; i < NEED_MAX; i++) {
             if (Inventory::instance_->GetItemNum(entry.mNeedItem[i]) > 0) {
-                entry.mUnk20 = 1;
+                entry.mHasAnyItem = 1;
                 break;
             }
         }

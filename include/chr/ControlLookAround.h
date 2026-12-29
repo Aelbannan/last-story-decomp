@@ -25,7 +25,7 @@ public:
     virtual int Execute();  // slot 1, 0x801BC4F4
 
 private:
-    int mUnk08;  // +0x08, only set by the constructor
+    int mTime;   // +0x08, only set by the constructor
 };
 
 }  // namespace chr

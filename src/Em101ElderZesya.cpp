@@ -107,7 +107,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
       mHighJumpAttack(0), mBarrierTimer(0), mBarrierAppearing(0), mBarrierBreaking(0), mCameraActive(0),
       mCameraRequest(0), mCameraTarget(0.0f, 0.0f, 0.0f), mUnk1660(0), mRiseStartPosition(0.0f, 0.0f, 0.0f),
       mThunderPosition(0.0f, 0.0f, 0.0f), mChantPointIndex(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f),
-      mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mUnk16A4(0), mStopTimer(0), mAtFirstChantPoint(1), mWaitFrame(120),
+      mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mFrame(0), mStopTimer(0), mAtFirstChantPoint(1), mWaitFrame(120),
       mAttackChanceFrame(9.0f), mDebugDisp(0) {
     mBarrierColor[db::SkillBase::ELEMENT_FIRE] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
     mBarrierColor[db::SkillBase::ELEMENT_ICE] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
@@ -264,7 +264,7 @@ void Em101ElderZesya::ReadParameter() {
 }
 
 void Em101ElderZesya::Execute() {
-    mUnk16A4++;
+    mFrame++;
     if (GameTask::instance_->GetLocalFlag(101) == 1) {
         return;
     }

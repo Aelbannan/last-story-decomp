@@ -351,7 +351,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
         mDirection = (direction - side).GetNormalize();
     }
     mStartPosition = mOwner->GetPosition();
-    mUnk20 = mOwner->GetRotation();
+    mStartRotation = mOwner->GetRotation();
     mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mStep = STEP_STEPS_ASIDE;
 }

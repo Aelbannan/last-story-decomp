@@ -201,7 +201,7 @@ public:
     void FindCommands();         // 0x805ABE78, name descriptive: finds the four commands of the selected character
     void UpdateLayouts();        // 0x805AC75C, name descriptive: updates the layouts
 
-    // The same code twice: both clear mUnk1594 and mActiveCommands. GameTask calls them where a battle starts and
+    // The same code twice: both clear mCommandCount and mActiveCommands. GameTask calls them where a battle starts and
     // where it ends; the names are descriptive.
     void StartBattle();  // 0x805ADC04
     void EndBattle();    // 0x805ADC14
@@ -288,7 +288,7 @@ public:
     atn::static_vector<TargetNode, 64> mTargets;            // +0xA88
     int mCharaIndex;                                        // +0x158C, index of the character in mTargets
     int mLineMode;                                          // +0x1590, 0 or 1, changed by a button
-    int mUnk1594;                                           // +0x1594, 0x805A724C, never read
+    int mCommandCount;                                      // +0x1594, 0x805A724C, commands in the battle, never read
     int mIsMoved;                                           // +0x1598, 0x805A7250: the camera has been moved
     atn::Vector3 mLastCameraPosition;                       // +0x159C, 0x805A7A48: goal of the
                                                             // camera before an area was chosen
@@ -297,7 +297,7 @@ public:
     BattleCharaTask* mAreaChara;                            // +0x15AC, 0x805A7258: character
                                                             // around which the area was chosen
     CommandLayout mLayout;                                  // +0x15B0
-    bool mUnk15D4;                                          // +0x15D4, 0x805A7278, never read
+    bool mSkillInfoShown;                                   // +0x15D4, 0x805A7278, never read
     Area mArea;                                             // +0x15D8, area that the command needs
     atn::static_vector<ActiveCommand, 16> mActiveCommands;  // +0x15FC, commands that are running
     atn::SoundHandle mMoveSe;                               // +0x16C0, constructed at 0x805A73A8: sound while the

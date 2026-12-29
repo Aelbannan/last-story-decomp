@@ -738,7 +738,7 @@ void NewCampPartsOption::Close() {
     mCursor = 0;
     mPageCursor = 0;
     mPageTimer = -1.0f;
-    mUnk95 = false;
+    mIsFirstFrame = false;
     for (int i = 0; i < mPartNum; i++) {
         if (strcmp(sPartNames[i].mFilename, "\0") == 0) {
             mParts[i].mAnime = 0;
@@ -757,7 +757,7 @@ void NewCampPartsOption::EnterPage() {
     mItemNum = 0;
     mOptionState = STATE_PAGE;
     mLastOptionState = STATE_PAGE;
-    mUnk95 = true;
+    mIsFirstFrame = true;
     LoadSettings();
 }
 
@@ -784,7 +784,7 @@ inline void NewCampPartsOption::CheckDefault() {
 
 void NewCampPartsOption::ExecutePage() {
     mPageTimer = 1.0f;
-    mUnk95 = false;
+    mIsFirstFrame = false;
     switch (mOptionState) {
         case STATE_PAGE:
             UpdatePage();

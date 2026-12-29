@@ -258,7 +258,7 @@ void NewCampPartsStatus::Open() {
 void NewCampPartsStatus::Close() {
     mState = STATE_MEMBER;
     mPageTimer = -1.0f;
-    mUnk95 = false;
+    mIsFirstFrame = false;
     for (int i = 0; i < mPartNum; i++) {
         if (strcmp(sPartNames[i].mFilename, "\0") == 0) {
             mParts[i].mAnime = 0;
@@ -273,7 +273,7 @@ void NewCampPartsStatus::Close() {
 }
 
 void NewCampPartsStatus::ExecutePage() {
-    mUnk95 = false;
+    mIsFirstFrame = false;
     mPageTimer = 1.0f;
     switch (mState) {
         case STATE_MEMBER:
@@ -303,7 +303,7 @@ void NewCampPartsStatus::ExecutePage() {
 }
 
 void NewCampPartsStatus::EnterPage() {
-    mUnk95 = true;
+    mIsFirstFrame = true;
     mMemberIndex = 0;
     mSkillIndex = 0;
     mState = STATE_MEMBER;

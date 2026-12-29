@@ -53,7 +53,7 @@ public:
 
 inline void Em005DoppelGanger::ResetAction(int action) {
     mUnk14B4 = 0;
-    mUnk14B8 = 0;
+    mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
@@ -106,7 +106,7 @@ inline void Em005DoppelGanger::ControlMove() {
 }
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(MIRROR_STATE_INSIDE),
+    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mActionTimer(0), mMirrorState(MIRROR_STATE_INSIDE),
       mNextActionTimer(240),
       mActionChosen(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
       mAfterCounterRequest(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0),
@@ -419,7 +419,7 @@ void Em005DoppelGanger::Execute() {
         }
     }
 
-    mUnk14B8++;
+    mActionTimer++;
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else if (GetMirrorState() == MIRROR_STATE_OUTSIDE || GetMirrorState() == MIRROR_STATE_DEAD) {
@@ -560,7 +560,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mActionMode = ACTION_MODE_DAMAGED;
         mUnk14B4 = 0;
-        mUnk14B8 = 0;
+        mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
     }
     if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {

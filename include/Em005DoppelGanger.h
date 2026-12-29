@@ -65,7 +65,7 @@ public:
 
     int mUnk14B0;                   // +0x14B0, 0x80250A5C, only set by the constructor
     int mUnk14B4;                   // +0x14B4, 0x80250A60, only cleared
-    int mUnk14B8;                   // +0x14B8, 0x80250A64, never read
+    int mActionTimer;               // +0x14B8, 0x80250A64, frames since the start of the action, never read
     int mMirrorState;               // +0x14BC, MIRROR_STATE_ (0x80251B30)
     int mNextActionTimer;           // +0x14C0, frames until the next action (0x80252E98)
     int mActionChosen;              // +0x14C4, 0x80250A70

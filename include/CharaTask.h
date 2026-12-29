@@ -1341,7 +1341,7 @@ public:
     // The comment of a member names the text (debug label, word of the character file) that proves its name.
     // The names of the other members are descriptive, unless their comment says something else.
     int mType;                              // +0x48, constructor argument 2
-    int mUnk4C;                             // +0x4C, constructor argument 2 again, never read
+    int mPrevType;                          // +0x4C, mType before the last SetType, never read
     int mCharaId;                           // +0x50, constructor argument 3;
                                             // files are "ch%04d_%02d" of id / 100, id % 100
     atn::MindowsScopePtr mMindowsFolder;    // +0x54, debug folder, removed by the destructor (0x80136508)
@@ -1505,7 +1505,7 @@ public:
     unsigned int mNoCollision : 1;  // fourth value of the word "COLLISION"
     unsigned int mCarried : 1;
     unsigned int mSurrounded : 1;
-    unsigned int mUnk12A6_02 : 1;  // never read
+    unsigned int mGuardHeldLong : 1;  // never read
     unsigned int mTimedDissolve : 1;  // mDissolveTime counts
     unsigned int mSkipBlend : 1;   // +0x12A7
     unsigned int mCrouch : 1;      // "Crouch:%d" of the debug text, stored by SetCrouch, getter 0x801479D8

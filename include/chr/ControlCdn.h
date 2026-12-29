@@ -117,7 +117,7 @@ public:
 private:
     int mStep;     // +0x08, step: 0, 1
     float mTimer;  // +0x0C, timer, starts at 210
-    int mUnk10;    // +0x10, only set by the constructor
+    int mIsLong;   // +0x10, only set by the constructor
 };
 
 // Vtable 0x8077D6B8.

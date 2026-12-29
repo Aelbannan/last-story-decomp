@@ -56,7 +56,7 @@ private:
 class ControlGrappleThrown : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlGrappleThrown(CharaTask* owner, CharaTask* thrownChara) : ControlBase(owner), mUnk08(thrownChara) {
+    ControlGrappleThrown(CharaTask* owner, CharaTask* thrower) : ControlBase(owner), mThrower(thrower) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE_THROWN);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -67,7 +67,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B6E70
 
 private:
-    CharaTask* mUnk08;  // +0x08, who throws it off, only set by the constructor
+    CharaTask* mThrower;  // +0x08, who throws it off, only set by the constructor
 };
 
 // Vtable 0x80780C08.
@@ -77,7 +77,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B7218
 
 private:
-    CharaTask* mUnk08;  // +0x08, whom it throws off, only set by the constructor
+    CharaTask* mHolder;  // +0x08, whom it throws off, only set by the constructor
 };
 
 }  // namespace chr

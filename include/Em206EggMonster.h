@@ -106,7 +106,7 @@ public:
     int mActionTimer;                 // +0x1590, 0x802C0CA8
     int mPhase;                       // +0x1594, 0x802C0CAC: PHASE_
     unsigned char mUnk1598[0xC];      // +0x1598, never used
-    float mUnk15A4;                   // +0x15A4, 0x802C35FC, never read
+    float mGoalDistance;              // +0x15A4, 0x802C35FC, never read
     float mGoalAngle;                 // +0x15A8, 0x802C37E8
     unsigned char mUnk15AC[0x4];      // +0x15AC, never used
     int mWeakPointBroken;             // +0x15B0, 0x802C0EBC
@@ -129,7 +129,7 @@ public:
     atn::ColliCapsule mTailCapsule;   // +0x164C, constructed at 0x802C0CE4
     atn::EfpFile mUc015Efp;           // +0x16A4, constructed at 0x802C0CF8
     atn::EfpFile mSk016aEfp;          // +0x16B0, constructed at 0x802C0D00
-    int mUnk16BC;                     // +0x16BC, 0x802C0E24, never read
+    int mRunEffectActive;             // +0x16BC, 0x802C0E24, 1 while the effect of PHASE_RUN plays; never read
     float mUnk16C0;                   // +0x16C0, 0x802C0E28, never read
     atn::Matrix3x4 mEffectMatrix;     // +0x16C4, identity, matrix of the effect mUi010bEff (0x802C27D0)
     atn::EffFile mUi010bEff;          // +0x16F4, constructed at 0x802C0D08

@@ -91,7 +91,7 @@ private:
 class ControlChaseReleased : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlChaseReleased(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mUnk08(caughtChara) {
+    ControlChaseReleased(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mCaughtChara(caughtChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -103,7 +103,7 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AA94C
 
 private:
-    CharaTask* mUnk08;  // +0x08, only set by the constructor
+    CharaTask* mCaughtChara;  // +0x08, only set by the constructor
 };
 
 // Vtable 0x8077F778.

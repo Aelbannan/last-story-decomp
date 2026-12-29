@@ -34,12 +34,12 @@
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(MOVE_STATE_STAY),
       mDamageSum(0.0f),
-      mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
+      mSameBaseCount(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
       mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackCount(1),
       mRollGoal(ROLL_GOAL_BASE_POINT),
-      mBaseIndex(1), mNoMove(false), mUnk1669(false), mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f),
-      mWaitTime(15), mStayTime(30), mChargeTime(60), mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3),
-      mUnk16B4(30.0f), mAttackLenge(40.0f), mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f),
+      mBaseIndex(1), mNoMove(false), mWallPointMissing(false), mHideDebugCircle(false), mDebugDisp(0),
+      mBaseRadius(80.0f), mWaitTime(15), mStayTime(30), mChargeTime(60), mShakeRot(30.0f), mShakeLength(300.0f),
+      mAllDirCharaNum(3), mUnk16B4(30.0f), mAttackLenge(40.0f), mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f),
       mAttackRollingSpeed(7.0f), mAttackRollingRot(18.0f), mAttackKey(0), mRollTime(1800), mAttackTime(3),
       mRollWait(50), mFitTime(10), mColliRadius(18.0f), mNoHitFrame(30), mHitLag(10), mHeadSpeareRadius(25.0f),
       mHeadSpeareOfs(15.0f), mJumpTgtOfsetY(12.0f), mWallCountMax(15) {
@@ -103,13 +103,13 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
                 mWallEnds[i][j].x = position.x;
                 mWallEnds[i][j].y = position.z;
             } else {
-                mUnk1669 = true;
+                mWallPointMissing = true;
             }
         }
     }
     id = 1101;
     for (int i = 0; i < 6; i++) {
-        mUnk14D4[i] = id++;
+        mPointIds[i] = id++;
     }
     mPoint1104 = scene->FindPoint(1104);
     mNoMagicCircle = 1;
@@ -670,19 +670,19 @@ void Em309Ghoul::SelectAction() {
         if (distance1 < distance2) {
             if (mCurrentBasePoint->mId == mBasePoints[1]->mId && pointDistance < 70.0f) {
                 isSame = 1;
-                mUnk151C++;
+                mSameBaseCount++;
                 mCurrentBasePoint = mBasePoints[1];
             } else {
-                mUnk151C = 0;
+                mSameBaseCount = 0;
                 mCurrentBasePoint = mBasePoints[1];
             }
         } else {
             if (mCurrentBasePoint->mId == mBasePoints[2]->mId && pointDistance < 70.0f) {
                 isSame = 1;
-                mUnk151C++;
+                mSameBaseCount++;
                 mCurrentBasePoint = mBasePoints[2];
             } else {
-                mUnk151C = 0;
+                mSameBaseCount = 0;
                 mCurrentBasePoint = mBasePoints[2];
             }
         }
@@ -1466,7 +1466,7 @@ bool Em309Ghoul::IsWallBeforePlayer() {
                     (mWallEnds[i][1] - mWallEnds[i][0]).Cross(own - mWallEnds[i][0]) <
                 0.0f &&
             (target - own).Cross(mWallEnds[i][0] - own) * (target - own).Cross(mWallEnds[i][1] - own) < 0.0f) {
-            mUnk1658 = player;
+            mPlayerBehindWall = player;
             return true;
         }
         if (mDebugDisp != 0) {

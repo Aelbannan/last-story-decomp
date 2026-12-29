@@ -49,7 +49,7 @@ CosEditBase::CosEditBase(NewCampTask* parent)
       mRotation(0.0f), mCloseMotion(0), mOpenMotion(0), mIsShowWait(0), mMoveDirection(0), mArrow(0.0f),
       mIsMemberLocked(0),
       mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0), mLastBoardKind(0), mIsBoardMove(0),
-      mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()), mUnk418(0.69813168f), mUnk41C(1),
+      mUnk1F4(0), mAspect(atn::GraphicsDevice::instance_->GetAspect()), mUnk418(0.69813168f), mUnk41C(1),
       mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f), mUnk43C(-90.0f, 210.0f, 400.0f),
       mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f), mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1),
       mShowState(SHOW_ON), mShowWaitFrame(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(sCharaUpperOfs),

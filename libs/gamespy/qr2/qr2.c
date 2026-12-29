@@ -172,8 +172,8 @@ qr2_error_t qr2_init_socketA(/*[out]*/ qr2_t* qrec, SOCKET s, int boundport,
     cr = *qrec;
   }
   srand((unsigned int)current_time());
-  fn_806D9590(cr->gamename, gamename, sizeof(cr->gamename));
-  fn_806D9590(cr->secret_key, secret_key, sizeof(cr->secret_key));
+  gsiSafeStrcpyA(cr->gamename, gamename, sizeof(cr->gamename));
+  gsiSafeStrcpyA(cr->secret_key, secret_key, sizeof(cr->secret_key));
   cr->qport = boundport;
   cr->lastheartbeat = 0;
   cr->lastka = 0;
@@ -748,7 +748,7 @@ static void compute_challenge_response(qr2_t qrec, qr2_buffer_t buf,
   if (challenge[challengelen - 1] != 0)
     return; // invalid - must be NTS
 
-  fn_806D9590(encrypted_val, challenge, sizeof(encrypted_val));
+  gsiSafeStrcpyA(encrypted_val, challenge, sizeof(encrypted_val));
   gs_encrypt((uchar*)qrec->secret_key, (int)strlen(qrec->secret_key),
              (uchar*)encrypted_val, challengelen - 1);
   gs_encode((uchar*)encrypted_val, challengelen - 1,
@@ -1200,7 +1200,7 @@ static void qr_process_client_message(qr2_t qrec, char* buf, int len) {
     if (qrec->cc_callback) {
       if (__GSIACResult != GSIACAvailable) {
         __GSIACResult = GSIACAvailable;
-        fn_806D9590(__GSIACGamename, qrec->gamename, sizeof(__GSIACGamename));
+        gsiSafeStrcpyA(__GSIACGamename, qrec->gamename, sizeof(__GSIACGamename));
       }
       NNBeginNegotiationWithSocket(qrec->hbsock, cookie, 1, qr2_natneg_progress,
                                    qr2_natneg_completed, qrec);

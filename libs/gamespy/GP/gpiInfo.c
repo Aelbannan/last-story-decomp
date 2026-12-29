@@ -847,7 +847,7 @@ GPResult gpiSetInfos(GPConnection* connection, GPEnum info, const char* value) {
     break;
 
   case GP_ICQUIN:
-    fn_806D9590(buffer, value, sizeof(buffer));
+    gsiSafeStrcpyA(buffer, value, sizeof(buffer));
     CHECK_RESULT(gpiSendLocalInfo(connection, "\\icquin\\", buffer));
     break;
 

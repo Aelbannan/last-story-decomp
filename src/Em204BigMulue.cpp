@@ -150,7 +150,7 @@ void Em204BigMulue::ReadParameter(const char* text, unsigned int size) {
             DamageColli colli;
             colli.mNode = csv.GetNextCell();
             colli.mRadius = atn::atof(csv.GetNextCell());
-            colli.mUnk10 = atn::atof(csv.GetNextCell());
+            colli.mDamageSpeed = atn::atof(csv.GetNextCell());
             mDamageColli.push_back(colli);
         }
     } while (csv.NextLine());
@@ -384,7 +384,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             StartMotion(MOTION_ID::CH_WTN00, 1, mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_TURN:
-            mUnk14EC = mAIData.mTarget;
+            mTurnTarget = mAIData.mTarget;
             StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_WALK:
@@ -818,7 +818,7 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
             }
         }
     }
-    mUnk1AA8 = entry.mPosition;
+    mWallHitPosition = entry.mPosition;
     return result;
 }
 

@@ -57,7 +57,7 @@ public:
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x8026296C
     CharaTask* mTarget;                 // +0x14B8, 0x8026298C
     int mUnk14BC;                       // +0x14BC, 0x80262990, only set by the constructor
-    int mUnk14C0;                       // +0x14C0, 0x80262994, never read
+    int mFrame;                         // +0x14C0, 0x80262994, frames since the start, never read
     int mUnk14C4;                       // +0x14C4, 1 would stop the attacks; nothing sets it
     int mUnk14C8;                       // +0x14C8, 0x8026299C, only set by the constructor
     unsigned char mUnk14CC[0x200];      // +0x14CC, never used

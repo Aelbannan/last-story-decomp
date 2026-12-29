@@ -43,7 +43,7 @@ public:
     atn::Vector3 mPosition;    // +0x10, not cleared
     atn::Vector3 mOffset;      // +0x1C
     const db::Skill* mSkill;   // +0x28, compared in AIManager::FindTarget
-    int mUnk2C;                // +0x2C, BattleTask adds (this + 1) * 200 to the hate; only cleared
+    int mBonusHateLevel;       // +0x2C, BattleTask adds (this + 1) * 200 to the hate; only cleared
     int mTime;                 // +0x30, frames until it is dropped, or -1 (0x80018900)
 };
 

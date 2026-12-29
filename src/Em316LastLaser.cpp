@@ -22,9 +22,9 @@
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0),
-      mUnk14D4(0.0f, 0.0f, 0.0f), mUnk14E0(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f), mLaserDirection(0.0f, 0.0f, 0.0f),
-      mLaserTargetPosition(0.0f, 0.0f, 0.0f), mUnk1518(0.0f, 0.0f, 0.0f), mAttackWaitTimer(90), mDebugDisp(1),
-      mDebugLog(0), mUnk15C8(4), mUnk15CC(8) {
+      mAppearStartPosition(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f),
+      mLaserDirection(0.0f, 0.0f, 0.0f), mLaserTargetPosition(0.0f, 0.0f, 0.0f), mUnk1518(0.0f, 0.0f, 0.0f),
+      mAttackWaitTimer(90), mDebugDisp(1), mDebugLog(0), mUnk15C8(4), mUnk15CC(8) {
     GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
@@ -254,8 +254,8 @@ inline void Em316LastLaser::Appear(const atn::Vector3& position, const atn::Vect
     ClearCounter();
     mActionMode = ACTION_MODE_APPEAR;
     SetControlMode(CONTROL_MODE_ACTION);
-    mUnk14D4 = position;
-    mUnk14E0 = position + offset;
+    mAppearStartPosition = position;
+    mAppearPosition = position + offset;
     mPosition = position;
     atn::EffectManager::instance_->PlayEfp(mUc066Efp, &mModel, 1.0f);
 }

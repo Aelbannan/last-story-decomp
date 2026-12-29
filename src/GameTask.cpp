@@ -378,7 +378,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         mOption.mMapType = mOption.mSaveData->mMap.mMapInfo.mType;
         mOption.mMapId = mOption.mSaveData->mMap.mMapInfo.mId;
         mOption.mMapSubId = mOption.mSaveData->mMap.mMapInfo.mSubId;
-        mOption.mUnk14 = 1;
+        mOption.mIsLoaded = 1;
         mIsUnsaved = 0;
         mSaveWait = 5;
     } else {

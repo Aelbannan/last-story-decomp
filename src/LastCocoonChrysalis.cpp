@@ -22,7 +22,7 @@
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mFrame(0), mUnk14C4(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
@@ -66,7 +66,7 @@ bool LastCocoonChrysalis::Query() {
 }
 
 void LastCocoonChrysalis::Execute() {
-    mUnk14C0++;
+    mFrame++;
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     }

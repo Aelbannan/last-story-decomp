@@ -41,7 +41,7 @@ RandomMerchant::RandomMerchant(atn::Task* parent, int id, int no)
       mCharaIndex(0),
       mCharaNum(0), mItem(0), mItemNum(0), mPrice(0), mAppearPosNum(0), mAppearTimer(0), mAppearBrank(0),
       mFirstAppearTime(0), mTimeLimitTimer(0), mTimeLimit(0), mAppearLengthMax(0.0f), mAppearLengthMin(0.0f),
-      mUnk3064(0), mMessage(), mSound() {
+      mIsInTime(0), mMessage(), mSound() {
     mHelpAction = GameUI::IconInfo::ICON_TALK;
     mHelpGimmickAction = GameUI::IconInfo::ICON_SUB_TALK;
 }
@@ -409,7 +409,7 @@ void RandomMerchant::Operate(CharaTask* chara) {
                 if (mSound.GetCore() != 0) {
                     mSound.Stop(15, 0);
                 }
-                mUnk3064 = 1;
+                mIsInTime = 1;
                 mMerchantState = MERCHANT_TALK;
             } else {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
@@ -422,7 +422,7 @@ void RandomMerchant::Operate(CharaTask* chara) {
                 if (mSound.GetCore() != 0) {
                     mSound.Stop(15, 0);
                 }
-                mUnk3064 = 0;
+                mIsInTime = 0;
                 mMerchantState = MERCHANT_TIME_OVER;
             }
         } else if (mMerchantState == MERCHANT_TALK) {

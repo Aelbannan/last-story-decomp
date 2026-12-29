@@ -90,19 +90,19 @@ public:
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
     struct Option {
         Option()
-            : mMapType(0), mMapId(0), mMapSubId(0), mChapterNo(0), mPointId(-1), mUnk14(0), mNoStartEquipment(0),
+            : mMapType(0), mMapId(0), mMapSubId(0), mChapterNo(0), mPointId(-1), mIsLoaded(0), mNoStartEquipment(0),
               mSaveData(0), mCallBack(0) {}
         Option(int mapType, int mapId, int mapSubId, int chapterNo = 0, int pointId = -1, int loaded = 0,
                void (*callBack)(GameTask*) = 0)  // 0x80572F48
             : mMapType(mapType), mMapId(mapId), mMapSubId(mapSubId), mChapterNo(chapterNo), mPointId(pointId),
-              mUnk14(loaded), mNoStartEquipment(0), mSaveData(0), mCallBack(callBack) {}
+              mIsLoaded(loaded), mNoStartEquipment(0), mSaveData(0), mCallBack(callBack) {}
 
         int mMapType;                  // +0x00
         int mMapId;                    // +0x04
         int mMapSubId;                 // +0x08
         int mChapterNo;                // +0x0C
         int mPointId;                  // +0x10, start point in the scene
-        int mUnk14;                    // +0x14, set to 1 when a save is loaded, never read
+        int mIsLoaded;                 // +0x14, set to 1 when a save is loaded, never read
         int mNoStartEquipment;         // +0x18, Query does not give the characters weapons for the level of the chapter
         GameSaveData* mSaveData;            // +0x1C
         void (*mCallBack)(GameTask*);  // +0x20, called at the end of the constructor

@@ -202,7 +202,7 @@ public:
     int mRowNum;                     // +0x8C, 0x8050F9E4: number of visible lines
     int mUnk90;                      // +0x90, 0x8050F9E8, only set by the constructor
     bool mCanClose;                  // +0x94, returned by slot 12
-    bool mUnk95;                     // +0x95, 0x8050F9F0, never read
+    bool mIsFirstFrame;              // +0x95, 0x8050F9F0, from EnterPage to the first ExecutePage; never read
     bool mNeedsSetup;                // +0x96, 0x8050F9F4: the page has to be set up
     std::basic_string<char> mFolderName;  // +0x98, name of the debug folder
     atn::Vector3 mOffsetPos;         // +0xA4, debug label "OffsetPos"

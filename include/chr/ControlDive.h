@@ -17,7 +17,7 @@ public:
 
 private:
     atn::Vector3 mDirection;  // +0x08
-    atn::Vector3 mUnk14;      // +0x14, never read
+    atn::Vector3 mStartRotation;  // +0x14, rotation of the owner at the start, never read
 };
 
 // Vtable 0x80780590.

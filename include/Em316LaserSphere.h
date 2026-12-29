@@ -87,8 +87,8 @@ public:
     int mUnk14BC;                         // +0x14BC, 0x80316258, only cleared
     int mActionTimer;                     // +0x14C0, 0x8031625C
     int mUnk14C4;                         // +0x14C4, 0x80316260, never read
-    int mUnk14C8;                         // +0x14C8, 0x80316264, never read
-    int mUnk14CC;                         // +0x14CC, 0x80316268, never read
+    int mOwnerSphereNo;                   // +0x14C8, 0x80316264, number among the spheres of its player, never read
+    int mOwnerSphereNum;                  // +0x14CC, 0x80316268, how many spheres that player has; never read
     int mTarget;                          // +0x14D0, 0x8031626C
     PlayerTask* mTargetPlayer;            // +0x14D4, 0x80316270
     atn::Vector3 mUnk14D8;                // +0x14D8, constructed at 0x80316274, never read
@@ -109,7 +109,7 @@ public:
     float mFallAcceleration;              // +0x154C, 0x8031A61C
     atn::EfpFile mUc066Efp;               // +0x1550, constructed at 0x803162EC
     atn::Vector3 mLaserDirection;         // +0x155C, constructed at 0x80316300
-    atn::Vector3 mUnk1568;                // +0x1568, constructed at 0x80316314, never read
+    atn::Vector3 mLaserStartPosition;     // +0x1568, 0x80316314, own position at the start of the laser; never read
     int mAttackWaitTimer;                 // +0x1574, 0x8031631C
     int mUnk1578;                         // +0x1578, 0x80316324, only cleared
     const db::Skill* mLaser;              // +0x157C, 0x803168B0

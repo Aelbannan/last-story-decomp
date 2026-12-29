@@ -157,7 +157,7 @@ public:
     int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence,
                                     // the ACTION_MODE_DEFEATED follows
     unsigned char mUnk1548[0x10];   // +0x1548, never used
-    atn::Vector3 mUnk1558;          // +0x1558, 0x8026CB1C, never read
+    atn::Vector3 mDamageRotation;   // +0x1558, 0x8026CB1C, against the push of the last hit; never read
     atn::EfpFile mBs007aEfp;        // +0x1564, constructed at 0x80264E84
     atn::EfpFile mBs065aEfp;        // +0x1570, constructed at 0x80264E8C
     atn::EfpFile mBs065cEfp;        // +0x157C, constructed at 0x80264E94

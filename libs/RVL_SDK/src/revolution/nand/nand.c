@@ -8,7 +8,7 @@ static void nandSplitPerm(u8 perm, u32* ownerPerm, u32* groupPerm,
                           u32* otherPerm);
 static void nandGetStatusCallback(s32 result, void* arg);
 void nandGetFileStatusAsyncCallback(s32 result, void* arg);
-static BOOL fn_8061F480(const char* path);
+static BOOL nandIsValidPath(const char* path);
 
 static inline BOOL nandInspectPermission(u8 perm) {
     return perm & NAND_PERM_RUSR;
@@ -25,7 +25,7 @@ static s32 nandCreate(const char* path, u8 perm, u8 attr,
     groupPerm = 0;
     otherPerm = 0;
 
-    if (!fn_8061F480(path)) {
+    if (!nandIsValidPath(path)) {
         return IPC_RESULT_INVALID;
     }
 
@@ -232,7 +232,7 @@ static s32 nandCreateDir(const char* path, u8 perm, u8 attr,
 
     MEMCLR(&absPath);
 
-    if (!fn_8061F480(path)) {
+    if (!nandIsValidPath(path)) {
         return IPC_RESULT_INVALID;
     }
 
@@ -601,7 +601,8 @@ static inline BOOL nandIsValidChar(const char c) {
 
 // Tests the characters of a relative path, or those of the last name of an
 // absolute path
-static BOOL fn_8061F480(const char* path) {
+// The name is descriptive.
+static BOOL nandIsValidPath(const char* path) {
     u32 length = strlen(path);
     u32 i;
 

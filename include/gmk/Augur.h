@@ -52,7 +52,7 @@ private:
 
     const gs::GimmickPoint* mPoint;  // +0xF4
     int mActionState;                // +0xF8
-    int mUnkFC;                      // +0xFC, never read
+    int mResultTimer;                // +0xFC, counted down in STATE_RESULT_A and _B, never read
     int mMovePoint;                  // +0x100
     atn::Vector3 mWaitPosition;      // +0x104
     atn::Vector3 mWaitRotation;      // +0x110

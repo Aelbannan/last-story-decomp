@@ -334,11 +334,11 @@ void SBServerListInit(SBServerList* slist, const char* queryForGamename,
   slist->state = sl_disconnected;
   SBAllocateServerList(slist);
   SBRefStrHash(slist); // make sure it's initialized
-  fn_806D9590(slist->queryforgamename, queryForGamename,
+  gsiSafeStrcpyA(slist->queryforgamename, queryForGamename,
           sizeof(slist->queryforgamename));
-  fn_806D9590(slist->queryfromgamename, queryFromGamename,
+  gsiSafeStrcpyA(slist->queryfromgamename, queryFromGamename,
           sizeof(slist->queryfromgamename));
-  fn_806D9590(slist->queryfromkey, queryFromKey, sizeof(slist->queryfromkey));
+  gsiSafeStrcpyA(slist->queryfromkey, queryFromKey, sizeof(slist->queryfromkey));
   slist->ListCallback = callback;
   slist->MaploopCallback = NULL; // populate when requested
   assert(callback != NULL);
@@ -397,7 +397,7 @@ static SBError ServerListConnect(SBServerList* slist) {
 
   masterIndex = StringHash(slist->queryforgamename, NUM_MASTER_SERVERS);
   if (SBOverrideMasterServer != NULL)
-    fn_806D9590(masterHostname, SBOverrideMasterServer, sizeof(masterHostname));
+    gsiSafeStrcpyA(masterHostname, SBOverrideMasterServer, sizeof(masterHostname));
   else // use the default format...
     sprintf(masterHostname, "%s.ms%d." GSI_DOMAIN_NAME, slist->queryforgamename,
             masterIndex);

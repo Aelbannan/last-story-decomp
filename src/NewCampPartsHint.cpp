@@ -301,7 +301,7 @@ void NewCampPartsHint::Close() {
     mCursor = 0;
     mUnkD8 = 0;
     mPageTimer = -1.0f;
-    mUnk95 = false;
+    mIsFirstFrame = false;
     mOpenRate = 1.0f;
     if (mTutorialTask != 0) {
         mTutorialTask->DeleteTask();
@@ -322,7 +322,7 @@ void NewCampPartsHint::EnterPage() {
     mItemNum = 0;
     mHintState = STATE_CATEGORY;
     mOpenRate = 1.0f;
-    mUnk95 = true;
+    mIsFirstFrame = true;
     mListCursor = 0;
     mListTop = 0;
     mCategory = 0;
@@ -336,7 +336,7 @@ void NewCampPartsHint::EnterPage() {
 
 void NewCampPartsHint::ExecutePage() {
     mPageTimer = 1.0f;
-    mUnk95 = false;
+    mIsFirstFrame = false;
     switch (mHintState) {
         case STATE_CATEGORY:
             UpdateCategory();

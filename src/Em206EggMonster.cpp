@@ -76,7 +76,7 @@ inline void Em206EggMonster::StartWeakPoint() {
         GameTask::instance_->SetLocalFlag(0xFC, 3);
     }
     mPhase = PHASE_RUN;
-    mUnk16BC = 1;
+    mRunEffectActive = 1;
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager* manager = atn::EffectManager::instance_;
     manager->PlayEx(&mUi010bEff, -1, 5, &mEffectMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
@@ -101,7 +101,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     mSk023aEfp.LoadRequest("/effect/ef_sk023a.efp");
     mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
     mSk016aEfp.LoadRequest("/effect/ef_sk016a.efp");
-    mUnk16BC = 0;
+    mRunEffectActive = 0;
     mUnk16C0 = -1.0f;
     mEffectMatrix.SetIdentity();
     mUi010bEff.LoadRequest("/effect/ef_ui010b.eff");
@@ -288,7 +288,7 @@ void Em206EggMonster::Execute() {
     UpdateParts();
     UpdateSword();
     if (IsBetweenLines() && mPhase != PHASE_GO_AWAY) {
-        mUnk16BC = 0;
+        mRunEffectActive = 0;
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
         mPhase = PHASE_GO_AWAY;
         GameTask::instance_->SetLocalFlag(0xFA, 1);
@@ -577,7 +577,7 @@ void Em206EggMonster::SetGoal() {
     atn::Vector3 position = mGoalPosition;
     mUnk158C = -1;
     atn::Vector3 direction = position - mPosition;
-    mUnk15A4 = direction.GetLength();
+    mGoalDistance = direction.GetLength();
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
     mGoalAngle = rotation.y - mRotation.y;
     mGoalAngle = atn::NormalizeDegree(180.0f / (float)M_PI * mGoalAngle);
@@ -902,7 +902,7 @@ void Em206EggMonster::StartDeath() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 1;
-    mUnk16BC = 0;
+    mRunEffectActive = 0;
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, 1.0f);

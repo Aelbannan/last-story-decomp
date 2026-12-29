@@ -81,7 +81,7 @@ public:
 
     unsigned char mUnk14B0[0x14];   // +0x14B0, never used
     int mWallPointIds[2][2];        // +0x14C4, 0x802FCD8C, numbers of the points of mWallEnds
-    int mUnk14D4[6];                // +0x14D4, 0x802FCE3C, numbers 1101 to 1106; never read
+    int mPointIds[6];               // +0x14D4, 0x802FCE3C, numbers 1101 to 1106; never read
     CharaTask* mTarget;             // +0x14EC, 0x802FC880
     int mActionState;               // +0x14F0, 0x802FC890
     int mActionTimer;               // +0x14F4, 0x802FC894
@@ -90,7 +90,7 @@ public:
     int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
     const gs::WarpPoint* mBasePoints[3];     // +0x150C, their points (0x802FCC84)
     const gs::WarpPoint* mCurrentBasePoint;  // +0x1518, one of mBasePoints (0x802FD298)
-    int mUnk151C;                       // +0x151C, 0x802FC8A0, never read
+    int mSameBaseCount;                 // +0x151C, 0x802FC8A0, how often the base point stayed the same; never read
     int mStayTimer;                     // +0x1520, 0x802FC8A4
     int mWallCount;                     // +0x1524, 0x802FF708: frames that a wall is before the player
     atn::EfpFile mUc027aEfp;            // +0x1528, constructed at 0x802FC8A8
@@ -128,10 +128,10 @@ public:
     int mBaseIndex;                     // +0x1628, 0x802FC94C
     unsigned char mUnk162C[0xC];        // +0x162C, never used
     atn::Vector2 mWallEnds[2][2];       // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
-    CharaTask* mUnk1658;                // +0x1658, 0x80304CC4, never read
+    CharaTask* mPlayerBehindWall;       // +0x1658, 0x80304CC4, set by IsWallBeforePlayer, never read
     unsigned char mUnk165C[0xC];        // +0x165C, never used
     bool mNoMove;                       // +0x1668, 0x802FC950: a base point is missing, it stays
-    bool mUnk1669;                      // +0x1669, 0x802FC954, never read
+    bool mWallPointMissing;             // +0x1669, 0x802FC954, the scene lacks a point of mWallPointIds; never read
     bool mHideDebugCircle;              // +0x166A, 0x802FC958: the center point 901 is missing
     CharaParam* mNormalParam;           // +0x166C, "em_dg010Boss" (0x802FCECC)
     CharaParam* mWeakParam;             // +0x1670, "em_dg010Boss_B" (0x802FCEE0)

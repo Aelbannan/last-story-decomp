@@ -655,7 +655,7 @@ int ActionActorEyes::Notify(Action* action, int mode) {
             position += actor->GetDirection() * 10.0f;
             actor->mEyesPosition = position;
             actor->mResetEyes = 0;
-            actor->mEyesBlur.mUnk28 = position;
+            actor->mEyesBlur.mResetPosition = position;
         }
         actor->mEyesBlur.mFrame = 0;
         break;

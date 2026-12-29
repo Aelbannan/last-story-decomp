@@ -54,7 +54,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode)
       mNextState(STATE_NONE),
       mSkipExecute(0),
       mUnkD9C(0),
-      mUnkDA0(0),
+      mQueryDone(0),
       mMapDecided(0),
       mNoVotes(0),
       mNoticeShown(0),
@@ -112,15 +112,15 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode)
 
     if (clearChara != 0) {
         mChara = 0;
-        mUnkE70 = 0;
+        mFirstChara = 0;
     } else {
         PlayerInfo* player = gManager2->GetMyPlayerInfo();
         if (player != 0) {
             mChara = player->mSetting.mChara;
-            mUnkE70 = player->mSetting.mChara;
+            mFirstChara = player->mSetting.mChara;
         } else {
             mChara = 0;
-            mUnkE70 = 0;
+            mFirstChara = 0;
         }
     }
     for (int i = 0; i < ARROW_COUNT; i++) {
@@ -141,7 +141,7 @@ D2AMpMenuLobby::~D2AMpMenuLobby() {
 bool D2AMpMenuLobby::Query() {
     if (IsChildTaskAllQueried() && AreAllPlayersKnown()) {
         mLayouts.SetTaskPause(0);
-        mUnkDA0 = 1;
+        mQueryDone = 1;
         mMapBase->GetVars().SetVariableFloat("zoomFrame", 0.0f);
         SetState(STATE_OPEN);
         return true;

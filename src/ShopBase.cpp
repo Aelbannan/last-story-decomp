@@ -994,7 +994,7 @@ void ShopBase::BuyItem(ShopItem* item, int num) {
     if (item->mNewMarkNo != 0) {
         BoughtItem entry;
         entry.mItemId = item->mItemId;
-        entry.mUnk04 = item->mNewMarkNo;
+        entry.mNewMarkNo = item->mNewMarkNo;
         mBoughtItems.push_back(entry);
     }
     Inventory::instance_->SubMoney(price);

@@ -56,7 +56,7 @@ void GSIStartAvailableCheckA(const char* gamename) {
   int len;
 
   // store the gamename
-  fn_806D9590(__GSIACGamename, gamename, sizeof(__GSIACGamename));
+  gsiSafeStrcpyA(__GSIACGamename, gamename, sizeof(__GSIACGamename));
 
   // clear the sock
   AC.sock = INVALID_SOCKET;

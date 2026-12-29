@@ -29,7 +29,7 @@ public:
         int mNeedItem[NEED_MAX];  // +0x04, required material item ids
         int mNeedNum[NEED_MAX];   // +0x10, required material counts
         int mIsOwned;             // +0x1C, 1 if the player already owns mItemId
-        int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned; never read
+        int mHasAnyItem;          // +0x20, 1 if mIsOwned or any required material is owned; never read
     };
 
     // 0x80586DB4, name descriptive, creates gShopColor

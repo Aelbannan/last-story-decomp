@@ -33,7 +33,7 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotion(0, MOTION_ID::CH_SKM00C, 0.0f, 0, 0, 0.1f, 1);
 
-    mUnk08 = mOwner->GetInertia();
+    mStartInertia = mOwner->GetInertia();
     mAcceleration.y = 0.0f;
     mReturnPosition = owner->GetPosition() - velocity * 5.0f - mOwner->mVelocity * 3.0f;
 

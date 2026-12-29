@@ -110,7 +110,7 @@ public:
         atn::Vector3 mGoal;     // +0x04, random direction of the eyes
         atn::Vector3 mCurrent;  // +0x10, present value of it
         atn::Vector3 mStart;    // +0x1C, angle that the last action left, given to UpdateEyes as the start
-        atn::Vector3 mUnk28;    // +0x28, position that the eyes look at when they are reset, never read
+        atn::Vector3 mResetPosition;  // +0x28, position that the eyes look at when they are reset, never read
     };
 
     Actor(Sequence* owner, const char* name, int id);  // 0x8000D528

@@ -631,7 +631,7 @@ void Em208Queen::UpdateCatch() {
             param.mState = 6;
             param.mPosition = position;
             param.mChara = PlayerManager::instance_->GetCharaTop();
-            param.mUnk04 = 118;
+            param.mValue0 = 118;
             mMouthGimmick->ScriptTrigger(&param);
         } else if (mMouthChara != 0) {
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);

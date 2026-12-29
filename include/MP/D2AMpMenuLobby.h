@@ -161,7 +161,7 @@ private:
     int mUnkD94;                                      // +0xD94, never used
     int mSkipExecute;                                 // +0xD98, skips one Execute
     int mUnkD9C;                                      // +0xD9C, only set by the constructor
-    int mUnkDA0;                                      // +0xDA0, never read
+    int mQueryDone;                                   // +0xDA0, never read
     int mMapDecided;                                  // +0xDA4
     int mNoVotes;                                     // +0xDA8, nobody wants a map; never read
     int mNoticeShown;                                 // +0xDAC, ShowTeamNotice took the place of mInfoStart
@@ -180,7 +180,7 @@ private:
     int mTeamRequest;                                 // +0xE64, number of the request to change the team, -1 for none
     int mCharaRequest;                                // +0xE68, character asked for, -1 for none
     int mChara;                                       // +0xE6C
-    int mUnkE70;                                      // +0xE70, first value of mChara, never read
+    int mFirstChara;                                  // +0xE70, first value of mChara, never read
     int mMode;                                        // +0xE74, copy of Manager2::mGameMode
     int mLastTime;                                    // +0xE78, last value of Manager2::mLobbyTimer
     int mTimer;                                       // +0xE7C, frames since the lobby opened

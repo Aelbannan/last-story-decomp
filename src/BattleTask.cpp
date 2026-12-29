@@ -4153,7 +4153,7 @@ void BattleTask::UpdateHate() {
                     if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara == target) {
                         hate.mBonusHate[j] += 2000;
                     } else if (aiTarget2 != 0) {
-                        hate.mBonusHate[j] += (aiTarget2->mUnk2C + 1) * 200;
+                        hate.mBonusHate[j] += (aiTarget2->mBonusHateLevel + 1) * 200;
                     } else if (player != 0 && (player->GetLookTarget() == target || player == target->mComboAttacker)) {
                         if (player->GetAttractHate()) {
                             int job = hate.mChara->mParam != 0 ? hate.mChara->mParam->mJob : -1;

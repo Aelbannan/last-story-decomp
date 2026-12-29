@@ -359,7 +359,7 @@ GPResult gpiProcessRecvBuddyMessage(GPConnection* connection,
 
       arg->profile = (GPProfile)profileid;
       arg->productID = productID;
-      fn_806D9590(arg->location, strTemp, sizeof(arg->location));
+      gsiSafeStrcpyA(arg->location, strTemp, sizeof(arg->location));
 
       CHECK_RESULT(gpiAddCallback(connection, callback, arg, NULL, 0));
     }

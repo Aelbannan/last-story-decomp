@@ -82,7 +82,7 @@ public:
     virtual void Cancel();  // slot 5, 0x801A6F54
 
 private:
-    float mUnk2C;  // +0x2C, last constructor argument, only set by the constructor
+    float mHeight;  // +0x2C, last constructor argument, only set by the constructor
 };
 
 // Vtable 0x8077F310.
@@ -94,7 +94,7 @@ public:
 
 private:
     int mHitId;    // +0x08
-    float mUnk0C;  // +0x0C, mTurnRate of the owner, never read
+    float mOwnerTurnRate;  // +0x0C, mTurnRate of the owner, never read
 };
 
 // Moves the goal of an attack to a place that the owner can reach from the start (0x801A4E08).

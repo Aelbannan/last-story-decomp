@@ -30,7 +30,7 @@ int ControlLookAround::Execute() {
     return 0;
 }
 
-ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : ControlBase(owner), mTime(time) {
     atn::Model* model = owner->GetModel();
     owner->StoreActionMode(CharaTask::ACTION_MODE_ATTACK_SETUP);
     model->SetActiveSetNum(1);

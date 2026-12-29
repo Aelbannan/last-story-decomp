@@ -140,11 +140,11 @@ TacView::TacView(atn::Task* parent)
       mStepWaitFrame(0),
       mCharaIndex(0),
       mLineMode(0),
-      mUnk1594(0),
+      mCommandCount(0),
       mIsMoved(0),
       mCameraMoveRest(0),
       mAreaChara(0),
-      mUnk15D4(false) {
+      mSkillInfoShown(false) {
     mLayout.mSelect = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_command_select.d2a", 0);
     mLayout.mSelect->SetTaskPause(1);
     mLayout.mHpFlash = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_command_hp_flash.d2a", 0);
@@ -425,7 +425,7 @@ void TacView::Execute() {
                 player->SetNextAction(command);
                 Close();
                 PlayTacViewSe(5, 1.0f);
-                mUnk1594++;
+                mCommandCount++;
             } else {
                 const db::Skill* skill = mCommand.GetSkill();
                 switch (db::GetPlayerTypeFromCharaId(mTarget.mChara->GetCharaId())) {
@@ -477,7 +477,7 @@ void TacView::Execute() {
         if (atn::Pad::IsPress(atn::Pad::KEY_A)) {
             mCloseFrame = 20;
             PlayTacViewSe(3, 1.0f);
-            mUnk1594++;
+            mCommandCount++;
             UpdateActiveCommands(0);
             int hasCommand = 0;
             for (unsigned int i = 0; i < mCommands.size(); i++) {
@@ -1020,7 +1020,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                         helpSkill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
                     }
                     GameUI::instance_->ShowSkillInfo(skill, helpSkill);
-                    mUnk15D4 = true;
+                    mSkillInfoShown = true;
                 }
             }
         }
@@ -1519,12 +1519,12 @@ void TacView::UpdateLayouts() {
 }
 
 void TacView::StartBattle() {
-    mUnk1594 = 0;
+    mCommandCount = 0;
     mActiveCommands.clear();
 }
 
 void TacView::EndBattle() {
-    mUnk1594 = 0;
+    mCommandCount = 0;
     mActiveCommands.clear();
 }
 

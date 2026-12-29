@@ -398,7 +398,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     }
     case STATE_SHOT: {
         mCarrier = 0;
-        mTimer = param->mUnk04;
+        mTimer = param->mValue0;
         mThrowTarget = param->mPosition;
         float time = (float)mTimer;
         mVelocity = (mThrowTarget - mPosition) / time;

@@ -42,7 +42,7 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
     mOwner->StopMove();
     mOwner->SetMotionMoveFlags(1, 0, 0);
-    mUnk48 = mDirection.y > 0.0f;
+    mIsUp = mDirection.y > 0.0f;
 }
 
 int ControlLadder::Execute() {
@@ -112,11 +112,11 @@ int ControlLadder::Execute() {
                         move = -0.3f;
                     }
                     move *= (fabsf(stick) - 0.4f) / 0.6f;
-                    mUnk48 = stick > 0.0f;
+                    mIsUp = stick > 0.0f;
                 }
             } else {
                 move = isUp ? 0.3f : -0.3f;
-                mUnk48 = isUp;
+                mIsUp = isUp;
             }
             model->SetMotionSpeed(0, move / 0.3f);
             atn::Vector3 position(mOwner->GetPosition());
@@ -265,7 +265,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
     float length = direction.GetLength();
     direction.Normalize();
     mDirection = direction;
-    mUnk2C = 3.0f + length / 0.3f;
+    mMoveTime = 3.0f + length / 0.3f;
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     mOwner->StopMove();
 }
@@ -322,7 +322,7 @@ int ControlAlleyWay::Execute() {
     return result;
 }
 
-ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation) : ControlBase(owner), mUnk08(0) {
+ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation) : ControlBase(owner), mFrame(0) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIMB_DECK);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -356,7 +356,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotatio
 }
 
 int ControlClimbDeck::Execute() {
-    mUnk08++;
+    mFrame++;
     float frame = mOwner->mModel.GetMotionFrame(0);
     int result = 0;
     if (frame >= mOwner->mModel.GetMotionEndFrame(0)) {
@@ -366,7 +366,7 @@ int ControlClimbDeck::Execute() {
 }
 
 ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlBase(owner), mUnk08(start), mGoalPosition(end), mStep(STEP_START) {
+    : ControlBase(owner), mStartPosition(start), mGoalPosition(end), mStep(STEP_START) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CRAWLING);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -378,7 +378,7 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
     float length = direction.GetLength();
     direction.Normalize();
     mDirection = direction;
-    mUnk2C = 3.0f + length / 0.6f;
+    mMoveTime = 3.0f + length / 0.6f;
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     mOwner->StopMove();
 }

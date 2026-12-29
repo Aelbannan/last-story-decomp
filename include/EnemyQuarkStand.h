@@ -250,7 +250,7 @@ public:
                                                               // action was the jump to the target
     bool mHasCamera;                                          // +0x180B, 0x8034550C
     atn::LH_Binary mParamFile;                                // +0x180C, constructed at 0x80345510
-    int mUnk1814;                                             // +0x1814, 0x80345518, never read
+    int mDamagedCount;                                        // +0x1814, 0x80345518, hits before its defeat, never read
     int mGatheringBurstCount;                                 // +0x1818, debug label "GatheringBurstCount"
     atn::static_vector<LaserExplosion, 32> mLaserExplosions;  // +0x181C, count and items, constructed at 0x80345514
     int mLaserExplodeHitId;                                   // +0x1A20, 0x80349190

@@ -24,7 +24,7 @@ Augur* Augur::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
 Augur::Augur(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mPoint(point),
-      mUnkFC(0),
+      mResultTimer(0),
       mAugurChara(0),
       mCustomer(0),
       mLastCustomer(0),
@@ -153,7 +153,7 @@ void Augur::Execute() {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             SetState(STATE_END);
         } else {
-            mUnkFC--;
+            mResultTimer--;
         }
         break;
     }
@@ -286,7 +286,7 @@ void Augur::SetState(int state) {
         mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mRotationStep.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
         mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
-        mUnkFC = 45;
+        mResultTimer = 45;
         break;
     }
     case STATE_RESULT_B: {
@@ -298,7 +298,7 @@ void Augur::SetState(int state) {
         mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mRotationStep.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
         mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
-        mUnkFC = 120;
+        mResultTimer = 120;
         break;
     }
     case STATE_END:

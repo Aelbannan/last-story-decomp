@@ -88,7 +88,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mTarget(0),
       mUnk14BC(0),
-      mUnk14C0(0),
+      mFrame(0),
       mUnk14C4(0),
       mUnk14C8(0),
       mAIType(0),
@@ -164,7 +164,7 @@ void Em201ZanGurg::ReadParameter(const char* data, unsigned int size) {
 void Em201ZanGurg::Execute() {
     mTarget = PlayerManager::instance_->GetCharaTop();
     mSightControl.SetTargetNode(mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
-    mUnk14C0++;
+    mFrame++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         mWaitEnd = 0;

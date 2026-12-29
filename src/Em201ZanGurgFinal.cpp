@@ -65,7 +65,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk153C(0.0f),
       mMoveDistance(0.0f),
       mIsDefeated(0),
-      mUnk1558(0.0f, 0.0f, 0.0f),
+      mDamageRotation(0.0f, 0.0f, 0.0f),
       mOwnSwordTaken(0),
       mSwordOut(0),
       mShieldBroken(0),
@@ -1406,7 +1406,7 @@ void Em201ZanGurgFinal::StartDeath(atn::Vector3 direction) {
     atn::Vector3 move = direction;
     move.y *= 0.3f;
     mPushVelocity = move;
-    mUnk1558 = atn::GetRotationFromDirection(-normal);
+    mDamageRotation = atn::GetRotationFromDirection(-normal);
 }
 
 void Em201ZanGurgFinal::StartDropSword() {

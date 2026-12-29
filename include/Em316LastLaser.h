@@ -93,8 +93,8 @@ public:
     int mActionTimer;                   // +0x14C0, 0x8031B0F4
     int mUnk14C4;                       // +0x14C4, 0x8031B0F8, only set by the constructor
     atn::Vector3 mHomePosition;         // +0x14C8, constructed at 0x8031B0FC
-    atn::Vector3 mUnk14D4;              // +0x14D4, constructed at 0x8031B110, never read
-    atn::Vector3 mUnk14E0;              // +0x14E0, constructed at 0x8031B124, never read
+    atn::Vector3 mAppearStartPosition;  // +0x14D4, constructed at 0x8031B110, never read
+    atn::Vector3 mAppearPosition;       // +0x14E0, constructed at 0x8031B124, as in Em316LaserSphere; never read
     float mAppearMoveRate;              // +0x14EC, debug label "AppearMoveRate"
     atn::Vector3 mFallMove;             // +0x14F0, constructed at 0x8031B134
     float mFallAcceleration;            // +0x14FC, 0x8031C6AC

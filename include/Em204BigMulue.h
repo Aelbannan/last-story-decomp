@@ -45,7 +45,7 @@ public:
     struct DamageColli {
         Event::String mNode;     // +0x00
         float mRadius;           // +0x0C, multiplied with the collision radius
-        float mUnk10;            // +0x10, second number, never read
+        float mDamageSpeed;      // +0x10, column 「ダメージをくらう速度」 of db_em204_01_00.csv, never read
         atn::Vector3 mPosition;  // +0x14, position of the node (0x802ADC0C)
     };
 
@@ -102,7 +102,7 @@ public:
     int mAfterWalkAction;            // +0x14E0, 0x802AC3E0, action that follows the walk
     int mExtraWaitFrame;             // +0x14E4, 0x802AC3E4, added to mWaitFrame
     bool mExecuted;              // +0x14E8, 0x802AC3E8, Execute ran once
-    CharaTask* mUnk14EC;             // +0x14EC, 0x802AEC8C, target at the start of mode 8; never read
+    CharaTask* mTurnTarget;          // +0x14EC, 0x802AEC8C, target at the start of ACTION_MODE_TURN; never read
     unsigned char mUnk14F0[0xC];     // +0x14F0, never used
     float mAttackDistance;           // +0x14FC, debug label "AttackDistance"
     atn::Vector3 mWalkGoal;          // +0x1500, 0x802AEB84, position to walk to
@@ -142,7 +142,7 @@ public:
     atn::MindowsFolder* mDebugFolder;  // +0x1A9C, 0x802AC49C
     int mDebugDisp;                    // +0x1AA0, debug label "DebugDisp"
     int mDebugLog;                     // +0x1AA4, debug label "DebugLog"
-    atn::Vector3 mUnk1AA8;             // +0x1AA8, 0x802B07CC, never read
+    atn::Vector3 mWallHitPosition;     // +0x1AA8, 0x802B07CC, result of the test in CheckAttackDistance; never read
     atn::Vector3 mWallSlashPos;        // +0x1AB4, debug label "WallSlashPos"
     unsigned char mUnk1AC0[0x4];       // +0x1AC0, never used
     atn::Vector3 mCenterPos;           // +0x1AC4, debug label "CenterPos"

@@ -424,7 +424,7 @@ boost::function<void()> ControlCdnRestorePiyo::GetNextFunc() const {
 }
 
 ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int isLong)
-    : ControlBase(owner), mStep(0), mTimer(210.0f), mUnk10(isLong) {
+    : ControlBase(owner), mStep(0), mTimer(210.0f), mIsLong(isLong) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_PSYCHO);
     mOwner->GetStatus()->SetCondition(CharaStatus::COND_PSYCHO, 0);
     mOwner->SetGuard(0);

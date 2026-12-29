@@ -474,7 +474,7 @@ int ControlDashAttack::Execute() {
 }
 
 ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
-    : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
+    : ControlAttackBase(owner, owner->GetDirection()), mTargetPosition(target), mJumpMove(move) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_ATTACK);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -526,7 +526,7 @@ atn::Vector3 ControlJumpAttack::GetPosition() const {
 }
 
 ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
-    : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
+    : ControlAttackBase(owner, owner->GetDirection()), mTargetPosition(target), mJumpMove(move) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_ATTACK);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -840,7 +840,7 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
     }
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
-    mUnk1C = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mHitNo = 0;
     mOwner->SetSkill(db::GetSkill(db::SKILL_ID_FINISHING_LAUNCH));
 }
@@ -881,7 +881,7 @@ int ControlAttackLastOne::Execute() {
     }
     if (IsHitFrame() != 0) {
         if (mHitNo < GetHitIndex()) {
-            mUnk1C = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mHitNo = GetHitIndex();
         }
         if (mHitStarted == 0) {

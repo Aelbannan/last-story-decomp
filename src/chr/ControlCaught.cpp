@@ -41,7 +41,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, mMotionNo, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mUnk08 = node;
+    mHolderNode = node;
     mOwner->mAttachMatrix = node;
 }
 

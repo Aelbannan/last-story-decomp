@@ -53,7 +53,7 @@ public:
 private:
     atn::Vector3 mDirection;      // +0x08
     atn::Vector3 mStartPosition;  // +0x14, position at the start
-    atn::Vector3 mUnk20;          // +0x20, rotation at the start, never read
+    atn::Vector3 mStartRotation;  // +0x20, rotation at the start, never read
     int mStep;                    // +0x2C, STEP_
     float mTime;                  // +0x30
     CharaTask* mPassingChara;     // +0x34, the character that comes past

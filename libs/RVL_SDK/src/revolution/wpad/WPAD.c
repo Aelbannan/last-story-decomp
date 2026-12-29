@@ -1386,7 +1386,8 @@ static void __wpadAbortConnectionCallback(s32 chan, s32 status) {
 }
 
 // Checks the data that the setup reads at 0xA600F0
-static void fn_8065F7A0(s32 chan, s32 status) {
+// The name is descriptive.
+static void __wpadMotionPlusCallback(s32 chan, s32 status) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
     if (status == WPAD_ERR_OK && p->wmReadDataBuf[15] == 5) {
@@ -1432,7 +1433,7 @@ static void __wpadInitConnectionCallback(s32 chan, s32 status) {
                       WM_ADDR_MEM_GAME_INFO_1, __wpadAbortConnectionCallback);
     WPADiSendWriteDataCmd(&p->stdCmdQueue, 0xAA, WM_REG_EXTENSION_F0, NULL);
     WPADiSendReadData(&p->stdCmdQueue, p->wmReadDataBuf, 16,
-                      WM_REG_MOTION_PLUS_F0, fn_8065F7A0);
+                      WM_REG_MOTION_PLUS_F0, __wpadMotionPlusCallback);
     WPADiSendReadData(&p->stdCmdQueue, p->wmReadDataBuf, size, address,
                       __wpadSetupConnectionCallback);
     WPADiSendGetContStat(&p->stdCmdQueue, NULL, NULL);

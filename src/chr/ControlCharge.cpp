@@ -554,7 +554,7 @@ void ControlHighJumpAttack::Cancel() {
 
 ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal,
                                                    float height)
-    : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
+    : ControlChargeAttackBase(owner, position, 77.0f, 0), mHeight(height) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
@@ -664,7 +664,7 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mUnk0C = mOwner->mTurnRate;
+    mOwnerTurnRate = mOwner->mTurnRate;
     mHitId = BattleTask::instance_->GetHitId();
 }
 

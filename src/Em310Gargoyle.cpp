@@ -28,7 +28,7 @@ static Em310Gargoyle::BattleParam sBattles[3] = {
 Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mDiveState(0),
-      mUnk14B4(0),
+      mFrame(0),
       mUnk14B8(0),
       mFlySpeed(1.0f),
       mUnk14C8(0),
@@ -133,7 +133,7 @@ void Em310Gargoyle::Execute() {
     mMotionSpeeds.x = 1.0f;
     mMotionSpeeds.y = 1.0f;
     mMotionSpeeds.z = 1.0f;
-    mUnk14B4++;
+    mFrame++;
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     if (mRemoveRiders) {
         if (mRiders[0] != 0) {

@@ -22,7 +22,7 @@ protected:
     atn::Vector3 mStartPosition;  // +0x0C
     atn::Vector3 mPrevPosition;   // +0x18
     atn::Vector3 mDirection;      // +0x24
-    atn::Vector3 mUnk30;          // +0x30, never read
+    atn::Vector3 mEndPosition;    // +0x30, never read
     float mSpeed;                 // +0x3C
 };
 

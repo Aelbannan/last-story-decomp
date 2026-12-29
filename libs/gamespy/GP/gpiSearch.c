@@ -979,7 +979,7 @@ static GPResult gpiProcessSearch(GPConnection* connection,
             if (arg == NULL)
               Error(connection, GP_MEMORY_ERROR, "Out of memory.");
             arg->result = GP_NO_ERROR;
-            fn_806D9590(arg->email, data->email, GP_EMAIL_LEN);
+            gsiSafeStrcpyA(arg->email, data->email, GP_EMAIL_LEN);
             arg->numNicks = 0;
             arg->nicks = NULL;
             arg->uniquenicks = NULL;
