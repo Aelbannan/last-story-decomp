@@ -23,21 +23,6 @@ private:
     OSMutex* mMutex;  // +0x00
 };
 
-// An address of the arenas as a number. Inferred: the registers of MemoryManager::Init need objects of one word here, plain
-// pointers and numbers give others. Nothing else in the game proves the class, all names are descriptive.
-class MemoryAddress {
-public:
-    explicit MemoryAddress(unsigned char* pointer) : mValue((unsigned int)pointer) {}
-    explicit MemoryAddress(unsigned int value) : mValue(value) {}
-    MemoryAddress operator+(unsigned int bytes) const { return MemoryAddress(mValue + bytes); }
-    friend MemoryAddress operator-(MemoryAddress a, const MemoryAddress& b) { return MemoryAddress(a.mValue - b.mValue); }
-    unsigned char* GetPointer() const { return (unsigned char*)mValue; }
-    unsigned int GetValue() const { return mValue; }
-
-private:
-    unsigned int mValue;
-};
-
 // Block sizes in MEM1, 0x80732048.
 static const SmallAllocator<8>::BlockSize sBlockSizes1[] = {
     {0x04, 0x100}, {0x08, 0x80}, {0x10, 0x200}, {0x20, 0x400}, {0x30, 0x100}, {0x40, 0x80}, {0x50, 0x40}, {0x60, 0x80},
@@ -88,27 +73,53 @@ MemoryManager::MemoryManager()
 
 MemoryManager::~MemoryManager() {}
 
-void MemoryManager::Init() {
-    MemoryAddress mem1End((unsigned char*)OSGetMEM1ArenaHi());
-    MemoryAddress mem1Begin((unsigned char*)OSGetMEM1ArenaLo());
-    unsigned int mem1Size = (mem1End - mem1Begin).GetValue();
-    mMatrixBuffers.Init(mem1Begin.GetPointer(), 0x100000, "MatrixBuffers");
-    MemoryAddress heapBegin = mem1Begin + 0x100000;
-    mMem1.Init(heapBegin.GetPointer(), mem1Size - 0x100000, "MEM1");
+// The two areas of memory of the console, for GetArena.
+enum { ARENA_MEM1, ARENA_MEM2 };
 
-    MemoryAddress mem2End((unsigned char*)OSGetMEM2ArenaHi());
-    MemoryAddress mem2Begin((unsigned char*)OSGetMEM2ArenaLo());
-    unsigned int mem2Size = (mem2End - mem2Begin).GetValue();
-    // More than 64 MB: a console for development.
-    if (mem2Size > 0x4000000) {
-        unsigned int heapSize = mem2Size - 0x4100000;
-        mMem2.Init(mem2Begin.GetPointer(), heapSize, "MEM2");
-        MemoryAddress next(mem2Begin.GetValue() + heapSize);
-        MemoryAddress overflow = next + 0x200000;
-        mOverflow.Init(overflow.GetPointer(), mem2Size - heapSize - 0x200000, "Overflow");
-        mMindows.Init(next.GetPointer(), 0x200000, "Mindows");
+// GetArena, Skip and InitMem1 are inferred: they are inlined in Init, where only the registers show them.
+// Returns the start of an arena, also gives its end and its size.
+static inline unsigned char* GetArena(int arena, u32* end, u32* size) {
+    unsigned char* begin;
+    if (arena == ARENA_MEM1) {
+        *end = (u32)OSGetMEM1ArenaHi();
+        begin = (unsigned char*)OSGetMEM1ArenaLo();
     } else {
-        mMem2.Init(mem2Begin.GetPointer(), mem2Size, "MEM2");
+        *end = (u32)OSGetMEM2ArenaHi();
+        begin = (unsigned char*)OSGetMEM2ArenaLo();
+    }
+    *size = *end - (u32)begin;
+    return begin;
+}
+
+// Moves an address on by a number of bytes.
+static inline const unsigned char* Skip(const unsigned char* address, unsigned int size) {
+    address = (const unsigned char*)(size + (u32)address);
+    return address;
+}
+
+// Divides MEM1.
+static inline void InitMem1(DLAllocator& matrixBuffers, DLAllocator& mem1, unsigned char* begin, unsigned int size) {
+    matrixBuffers.Init(begin, 0x100000, "MatrixBuffers");
+    mem1.Init((unsigned char*)Skip(begin, 0x100000), size - 0x100000, "MEM1");
+}
+
+void MemoryManager::Init() {
+    unsigned char* begin;
+    unsigned int end;
+    unsigned int size;
+    begin = GetArena(ARENA_MEM1, (u32*)&end, (u32*)&size);
+    InitMem1(mMatrixBuffers, mMem1, begin, size);
+
+    begin = GetArena(ARENA_MEM2, (u32*)&end, (u32*)&size);
+    // More than 64 MB: a console for development.
+    if (size > 0x4000000) {
+        unsigned int mem2Size = size - 0x4100000;
+        mMem2.Init(begin, mem2Size, "MEM2");
+        unsigned char* mindows = (unsigned char*)Skip(begin, mem2Size);
+        mOverflow.Init((unsigned char*)Skip(mindows, 0x200000), size - mem2Size - 0x200000, "Overflow");
+        mMindows.Init(mindows, 0x200000, "Mindows");
+    } else {
+        mMem2.Init(begin, size, "MEM2");
     }
 
     mMem1Allocator.pFunc = &sMem1Funcs;
