@@ -3097,7 +3097,7 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::Command* command)
     int value = 0;
     switch (com->mInfo) {
     case CHARA_INFO_HP_RATE:
-        value = (int)chara->GetStatus()->mHP * 100 / chara->GetStatus()->mBaseParam.mMaxHP;
+        value = (int)chara->GetStatus()->mHP * 100 / chara->GetStatus()->GetMaxHP();
         if (value == 0 && chara->GetStatus()->mHP > 0.0f) {
             value = 1;
         }
@@ -3193,7 +3193,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
     int value = GetValue(com->mValueType, com->mValue);
     switch (com->mInfo) {
     case CHARA_INFO_HP_RATE:
-        chara->GetStatus()->mHP = value * chara->GetStatus()->mBaseParam.mMaxHP / 100.0f;
+        chara->GetStatus()->mHP = value * chara->GetStatus()->GetMaxHP() / 100.0f;
         chara->GetStatus()->ClampHpMp();
         if (value <= 0.0f && BattleTask::instance_ != 0) {
             BattleTask::instance_->ExecDeadDamage(0, chara, atn::Vector3(0.0f, 1.0f, 0.0f));

@@ -469,7 +469,7 @@ void Em308ParmCrab::UpdateMove() {
 
 void Em308ParmCrab::SelectAction() {
     mNeedleTimer--;
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.GetMaxHP() < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
         StartEscape(mTarget);
     }
@@ -612,7 +612,7 @@ void Em308ParmCrab::UpdateApproach() {
     if (mTackleSkill != 0) {
         range = mTackleSkill->mEffect.mRange;
     }
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.GetMaxHP() < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
         StartEscape(mTarget);
     }
@@ -642,7 +642,7 @@ void Em308ParmCrab::UpdateKeepDistance() {
     atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.GetMaxHP() < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
         StartEscape(mTarget);
     }

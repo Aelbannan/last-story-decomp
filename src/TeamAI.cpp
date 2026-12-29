@@ -115,7 +115,7 @@ float TeamAI::GetHpRate() {
     for (int i = 0; i < mMemberNum; i++) {
         const CharaStatus* status = mMembers[i]->GetStatus();
         hp += status->mHP;
-        maximum += status->mBaseParam.mMaxHP;
+        maximum += status->GetMaxHP();
     }
     if (maximum == 0) {
         return 0.0f;
@@ -156,7 +156,7 @@ float TeamAI::GetLeaderHpRate() {
         return 0.0f;
     }
     const CharaStatus& status = leader->mStatus;
-    return 100.0f * status.mHP / status.mBaseParam.mMaxHP;
+    return 100.0f * status.mHP / status.GetMaxHP();
 }
 
 // 0x805AE7B8
@@ -175,7 +175,7 @@ int TeamAI::GetActiveMemberNum() const {
 void TeamAI::SetHpRate(int value) {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        chara->GetStatus()->mHP = value * chara->GetStatus()->mBaseParam.mMaxHP / 100.0f;
+        chara->GetStatus()->mHP = value * chara->GetStatus()->GetMaxHP() / 100.0f;
         chara->GetStatus()->ClampHpMp();
         if (value <= 0 && BattleTask::instance_ != 0) {
             BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetDirection());

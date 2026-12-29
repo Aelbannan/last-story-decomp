@@ -194,7 +194,7 @@ void EnemyQuarkFirst::ReadParameter(const char* text, unsigned int size) {
 }
 
 void EnemyQuarkFirst::Execute() {
-    float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float hpRate = mStatus.mHP / mStatus.GetMaxHP();
     if (hpRate <= 0.4f) {
         mPhase = 2;
     } else if (hpRate <= 0.6f) {

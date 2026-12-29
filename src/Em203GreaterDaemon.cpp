@@ -274,7 +274,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();  // the result is not used
     if (!mStatus.IsSilence()) {
-        if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
+        if (mStatus.mHP / mStatus.GetMaxHP() < 0.4f) {
             mNextAirAction = AIR_ACTION_SPECIAL_BREATH;
         } else {
             mNextAirAction = AIR_ACTION_FLY;
@@ -409,7 +409,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
-    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f && mLowHp == 0) {
+    if (mStatus.mHP / mStatus.GetMaxHP() < 0.1f && mLowHp == 0) {
         mLowHp = 1;
         if (mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
             mStatus.ClearCondition(CharaStatus::COND_SILENCE);
@@ -755,7 +755,7 @@ void Em203GreaterDaemon::SelectGroundAction(int force) {
                 StartClaw();
             }
         } else if (!mStatus.IsSilence()) {
-            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
+            if (mStatus.mHP / mStatus.GetMaxHP() < 0.4f) {
                 mNextAirAction = AIR_ACTION_SPECIAL_BREATH;
             } else {
                 mNextAirAction = AIR_ACTION_FLY;

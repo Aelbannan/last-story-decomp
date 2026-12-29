@@ -565,7 +565,7 @@ inline bool EnemyTrista::IsInvalidSkill(const db::Skill* skill) {
 inline void EnemyTrista::KeepEventHp() {
     int next = mLastEventIndex + 1;
     if (next < (int)mEvent.size()) {
-        float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mHpRate - 0.01f);
+        float hp = mStatus.GetMaxHP() * (mEvent[next].mHpRate - 0.01f);
         if (mStatus.mHP < hp) {
             mStatus.mHP = hp;
         }
@@ -632,7 +632,7 @@ bool EnemyTrista::IsEventAttack() {
     if (distance > 8.0f + range) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float rate = mStatus.mHP / mStatus.GetMaxHP();
     for (unsigned int i = 0; i < mEvent.size(); i++) {
         const EventParam& event = mEvent[i];
         if (GameTask::instance_->GetLocalFlag(event.mStartFlag) == 0 && rate <= event.mHpRate) {

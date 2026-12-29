@@ -59,7 +59,7 @@ bool Np131LivingArmor::Query() {
     if (BattleCharaTask::Query()) {
         mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_STONE | CharaStatus::COND_CHARM;
-        mRestoreHP = 0.8f * mStatus.mBaseParam.mMaxHP;
+        mRestoreHP = 0.8f * mStatus.GetMaxHP();
         return true;
     }
     return false;

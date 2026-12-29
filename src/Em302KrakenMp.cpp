@@ -85,7 +85,7 @@ inline void Em302KrakenMp::SetState(int state) {
 // Chooses the enemies to call.
 inline void Em302KrakenMp::SelectReinforce() {
     mReinforceType = mNextReinforceType;
-    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
+    if (mStatus.mHP / mStatus.GetMaxHP() < 0.4f) {
         mNextReinforceType = 4;
     } else {
         int next = 1;
@@ -671,7 +671,7 @@ void Em302KrakenMp::UpdatePhase() {
             StartLaserCharge();
         }
         if (mBattleStateTimer == 2) {
-            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
+            if (mStatus.mHP / mStatus.GetMaxHP() < 0.4f) {
                 mReinforceType = mNextReinforceType;
                 mNextReinforceType = 3;
             }

@@ -566,7 +566,7 @@ void Em305Vampire::UpdateWeaken() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (2.0f <= frame && frame <= 2.5f) {
-        float hpRate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+        float hpRate = (float)mStatus.mHP / mStatus.GetMaxHP();
         if (hpRate < mWeaken2to3) {
             mWeakenType = WEAKEN_3RD;
         } else if (hpRate < mWeaken1to2) {

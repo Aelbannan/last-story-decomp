@@ -2984,9 +2984,9 @@ void GameUI::UpdateBattleLayouts() {
     if (result != 0) {
         mResultParamOpen->SetVInt("oldLevel", mResultChara->GetStatus()->mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
         mResultParamOpen->SetVInt("nextLevel", mResultChara->GetStatus()->mBaseParam.mLv, 0);
-        mResultParamOpen->SetVInt("oldHP", mResultChara->GetStatus()->mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP,
+        mResultParamOpen->SetVInt("oldHP", mResultChara->GetStatus()->GetMaxHP() - (int)result->mGrowth.mMaxHP,
                                   0);
-        mResultParamOpen->SetVInt("nextHP", mResultChara->GetStatus()->mBaseParam.mMaxHP, 0);
+        mResultParamOpen->SetVInt("nextHP", mResultChara->GetStatus()->GetMaxHP(), 0);
         mResultParamOpen->SetVInt("oldAtk", mResultChara->GetStatus()->mBaseParam.mAtk - result->mGrowth.mAtk, 0);
         mResultParamOpen->SetVInt("nextAtk", mResultChara->GetStatus()->mBaseParam.mAtk, 0);
         mResultParamOpen->SetVInt("oldMAtk", mResultChara->GetStatus()->mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);
@@ -2999,9 +2999,9 @@ void GameUI::UpdateBattleLayouts() {
         mResultParamOpen->SetVInt("nextAgi", mResultChara->GetStatus()->mBaseParam.mAgi, 0);
         mResultParamLoop->SetVInt("oldLevel", mResultChara->GetStatus()->mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
         mResultParamLoop->SetVInt("nextLevel", mResultChara->GetStatus()->mBaseParam.mLv, 0);
-        mResultParamLoop->SetVInt("oldHP", mResultChara->GetStatus()->mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP,
+        mResultParamLoop->SetVInt("oldHP", mResultChara->GetStatus()->GetMaxHP() - (int)result->mGrowth.mMaxHP,
                                   0);
-        mResultParamLoop->SetVInt("nextHP", mResultChara->GetStatus()->mBaseParam.mMaxHP, 0);
+        mResultParamLoop->SetVInt("nextHP", mResultChara->GetStatus()->GetMaxHP(), 0);
         mResultParamLoop->SetVInt("oldAtk", mResultChara->GetStatus()->mBaseParam.mAtk - result->mGrowth.mAtk, 0);
         mResultParamLoop->SetVInt("nextAtk", mResultChara->GetStatus()->mBaseParam.mAtk, 0);
         mResultParamLoop->SetVInt("oldMAtk", mResultChara->GetStatus()->mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);

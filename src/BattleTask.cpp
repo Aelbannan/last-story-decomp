@@ -5445,7 +5445,7 @@ void BattleTask::UpdateEnemyNotice() {
             param->mBattleModeRange * param->mBattleModeRange) {
             found = 1;
         }
-        if (chara->GetStatus()->mBaseParam.mMaxHP - chara->GetStatus()->mHP > 0.01f) {
+        if (chara->GetStatus()->GetMaxHP() - chara->GetStatus()->mHP > 0.01f) {
             found = 1;
         }
         if (found <= 0) {
@@ -5463,7 +5463,7 @@ void BattleTask::UpdateEnemyNotice() {
                         found = 1;
                         break;
                     }
-                    if (chara->IsSameSide(other, 1) && other->mStatus.mBaseParam.mMaxHP - other->mStatus.mHP > 0.01f) {
+                    if (chara->IsSameSide(other, 1) && other->mStatus.GetMaxHP() - other->mStatus.mHP > 0.01f) {
                         found = other->mAIData.mBattleMode;
                         break;
                     }

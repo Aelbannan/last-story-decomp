@@ -350,7 +350,7 @@ void Em204MulueMp::Damaged(AttackInfo& info, int unused) {
 void Em204MulueMp::DamagedSub(AttackInfo& info) {
     if (info.mResult.mAmount != 0) {
         mDamageSum += info.mResult.mAmount;
-        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mHalfHPState == 1) {
+        if (mDamageSum >= mStatus.GetMaxHP() / 2 && mHalfHPState == 1) {
             mHalfHPState = 3;
             mAttackCount = 0;
         }
@@ -375,8 +375,8 @@ void Em204MulueMp::UpdateActionMode() {
         mTarget = mAIData.mTarget;
     }
     float rate;
-    if (mStatus.mBaseParam.mMaxHP > 0) {
-        rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    if (mStatus.GetMaxHP() > 0) {
+        rate = mStatus.mHP / mStatus.GetMaxHP();
     } else {
         rate = 0.0f;
     }

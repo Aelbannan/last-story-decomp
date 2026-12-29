@@ -402,7 +402,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
         if (GameTask::instance_->GetLocalFlag(0xFC) == 0 && mFastGlow == 0) {
             info.mFlags |= AttackInfo::FLAG_GUARD_BREAK;
             mWeakPointHitCount++;
-            if (((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f || mWeakPointHitCount >= 3) &&
+            if (((float)mStatus.mHP / mStatus.GetMaxHP() < 0.85f || mWeakPointHitCount >= 3) &&
                 GameTask::instance_->mIsDungeonFinished == 0) {
                 mActionTimer = 0;
                 mHitId = BattleTask::instance_->GetHitId();
@@ -452,7 +452,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
         return;
     }
     if (GameTask::instance_->GetLocalFlag(0xFC) == 0) {
-        float rate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+        float rate = (float)mStatus.mHP / mStatus.GetMaxHP();
         if (rate < 0.5f && GameTask::instance_->mIsDungeonFinished == 0) {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();

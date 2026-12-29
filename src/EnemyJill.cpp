@@ -543,7 +543,7 @@ bool EnemyJill::IsEventAttack() {
     if (mAIData.mTarget->GetSkill() == 0) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float rate = mStatus.mHP / mStatus.GetMaxHP();
     for (int i = mEvent.size() - 1; i >= 0; i--) {
         if (GameTask::instance_->GetLocalFlag(mEvent[i].mStartFlag) == 0 && rate <= mEvent[i].mHpRate) {
             return true;

@@ -331,7 +331,7 @@ void Em309GhoulSimple::UpdateActionMode() {
         if (!CanFight()) {
             SetActionMode(ACTION_MODE_IDLE);
         } else if (mCanSummon != 0 &&
-                   (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f) <= mSummonHp) {
+                   (mStatus.GetMaxHP() > 0 ? mStatus.mHP / mStatus.GetMaxHP() : 0.0f) <= mSummonHp) {
             SetActionMode(ACTION_MODE_SUMMON);
         }
     }

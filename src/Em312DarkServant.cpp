@@ -339,8 +339,8 @@ void Em312DarkServant::UpdateActionMode() {
                 if (mDamageCount >= mDamageCountMax) {
                     SetActionMode(ACTION_MODE_DOWN);
                 } else if (mMaster != 0 &&
-                           (mMaster->GetStatus()->mBaseParam.mMaxHP > 0
-                                ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->mBaseParam.mMaxHP
+                           (mMaster->GetStatus()->GetMaxHP() > 0
+                                ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->GetMaxHP()
                                 : 0.0f) < 0.5f) {
                     SetActionMode(ACTION_MODE_MOVE_AROUND);
                 } else {
@@ -388,8 +388,8 @@ void Em312DarkServant::UpdateActionMode() {
                     SetActionMode(ACTION_MODE_ATTACK_VERT);
                 }
             } else if (mMaster != 0 &&
-                       (mMaster->GetStatus()->mBaseParam.mMaxHP > 0
-                            ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->mBaseParam.mMaxHP
+                       (mMaster->GetStatus()->GetMaxHP() > 0
+                            ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->GetMaxHP()
                             : 0.0f) < 0.5f) {
                 atn::Vector3 toMaster = mMaster->GetPosition() - mPosition;
                 if (toMaster.GetSquareLength() > mMoveRadius * mMoveRadius) {

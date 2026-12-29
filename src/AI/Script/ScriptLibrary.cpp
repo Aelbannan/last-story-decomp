@@ -54,7 +54,7 @@ inline int GetRate(int kind, const CharaTask* chara) {
     int rate = -1;
     switch (kind) {
         case 0:
-            rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP);
+            rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.GetMaxHP());
             break;
         case 1:
             rate = 100.0f * (chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP);
@@ -172,7 +172,7 @@ int GetTotalHpRate(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         if (list[i] != 0) {
             hp += list[i]->GetStatus()->mHP;
-            max += list[i]->GetStatus()->mBaseParam.mMaxHP;
+            max += list[i]->GetStatus()->GetMaxHP();
         }
     }
     if (fabsf(max) < FLT_EPSILON) {
@@ -516,8 +516,8 @@ int IsCharaHiding(const CharaTask* chara) {
 
 int GetCharaHpRate(const CharaTask* chara) {
     int result = 0;
-    if (chara != 0 && chara->mStatus.mBaseParam.mMaxHP > 0) {
-        result = 100.0f * (chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP);
+    if (chara != 0 && chara->mStatus.GetMaxHP() > 0) {
+        result = 100.0f * (chara->mStatus.mHP / chara->mStatus.GetMaxHP());
     }
     return result;
 }

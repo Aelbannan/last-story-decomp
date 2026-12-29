@@ -703,8 +703,8 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     float hp = 0.0f;
     float mp = 0.0f;
     if (!chara->IsDead()) {
-        if (chara->GetStatus()->mBaseParam.mMaxHP > 0) {
-            hp = 100.0f * chara->GetStatus()->mHP / chara->GetStatus()->mBaseParam.mMaxHP;
+        if (chara->GetStatus()->GetMaxHP() > 0) {
+            hp = 100.0f * chara->GetStatus()->mHP / chara->GetStatus()->GetMaxHP();
         }
         if (chara->GetStatus()->mBaseParam.mMaxMP > 0) {
             mp = 100.0f * chara->GetStatus()->mMP / chara->GetStatus()->mBaseParam.mMaxMP;

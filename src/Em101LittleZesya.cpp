@@ -427,7 +427,7 @@ void Em101LittleZesya::UpdateAppear() {
 
 void Em101LittleZesya::UpdateRecover() {
     mStatus.mBaseParam.mHPRecovery += mRecoverRate;
-    if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP >= 0.99f) {
+    if ((float)mStatus.mHP / mStatus.GetMaxHP() >= 0.99f) {
         EndAction();
     }
 }
@@ -565,7 +565,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
             mActionState = 0;
         }
     }
-    float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float hpRate = mStatus.mHP / mStatus.GetMaxHP();
     if (hpRate < 0.5f) {
         if (info.mAttacker != 0 && info.mAttacker->IsPlayer() &&
             GameTask::instance_->GetLocalFlag(107) == 0) {
@@ -581,7 +581,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
         }
     }
     if (hpRate < 0.2f) {
-        mStatus.mHP = 0.2f * mStatus.mBaseParam.mMaxHP;
+        mStatus.mHP = 0.2f * mStatus.GetMaxHP();
     }
     if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         mStatus.ClearCondition(CharaStatus::COND_DEAD);

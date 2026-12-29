@@ -172,7 +172,7 @@ void SkillEffectManager::Execute() {
         effects[i].Update(mIsPaused);
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (player != 0 && player->GetStatus()->mHP < 0.3f * player->GetStatus()->mBaseParam.mMaxHP) {
+    if (player != 0 && player->GetStatus()->mHP < 0.3f * player->GetStatus()->GetMaxHP()) {
         PlayHealCircleEff();
     } else if (gManager2 != 0) {
         for (i = 0; i < 32; i++) {

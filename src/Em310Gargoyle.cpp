@@ -318,7 +318,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
                 atn::EffectManager::instance_->PlayEfp(mUc037Efp, &mModel, 1.0f);
             }
         }
-    } else if (info.mResult.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
+    } else if (info.mResult.mAmount > mStatus.GetMaxHP() * 0.05f) {
         mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.1f, 1);
     }
 }

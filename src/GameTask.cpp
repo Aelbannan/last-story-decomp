@@ -2440,7 +2440,7 @@ PlayerTask* GameTask::FindFrontFriend() {
             continue;
         }
         if (friendTask->GetStatus()->mCondition == 0 &&
-            !(friendTask->GetStatus()->mHP / friendTask->GetStatus()->mBaseParam.mMaxHP < 1.0f) &&
+            !(friendTask->GetStatus()->mHP / friendTask->GetStatus()->GetMaxHP() < 1.0f) &&
             friendTask->GetStatus()->mLevelOffset >= 0) {
             if (friendTask->IsLookTarget() == 0) {
                 continue;

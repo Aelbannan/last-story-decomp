@@ -251,6 +251,9 @@ public:
     // Weak function in the game, name descriptive: copies the whole object with memcpy.
     void Copy(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
 
+    // Inlined in Em208Queen::UpdateBite: the stack slots of the conversions show a function around the value there. The
+    // name is descriptive.
+    int GetMaxHP() const { return mBaseParam.mMaxHP; }
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
     float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
     // Weak function in the game, name descriptive: is COND_SILENCE set.

@@ -174,7 +174,7 @@ void Em204BigMulue::Execute() {
         }
         UpdateActionMode();
     }
-    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP <= 0.4f) {
+    if (mStatus.mHP / mStatus.GetMaxHP() <= 0.4f) {
         mIsHPLow = 1;
     } else {
         mIsHPLow = 0;
@@ -257,7 +257,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
             SetActionMode(ACTION_MODE_STAGGER);
         }
     } else if (mAction.mState == 2 || mAction.mState == 0) {
-        float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+        float rate = mStatus.mHP / mStatus.GetMaxHP();
         mStaggerGauge += rate * rate;
         if (mStaggerGauge > 5.0f) {
             mNextActionState = 3;

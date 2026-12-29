@@ -575,7 +575,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
                 ResetAction();
             }
         }
-        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mHalfHPState == 1) {
+        if (mDamageSum >= mStatus.GetMaxHP() / 2 && mHalfHPState == 1) {
             mHalfHPState = 3;
             mAttackCount = 0;
         }

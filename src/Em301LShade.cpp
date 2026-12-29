@@ -978,7 +978,7 @@ void Em301LShade::UpdateCallEnemies() {
     }
     if (mActionTimer > 120) {
         if (mIsFirstCall == 0) {
-            ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
+            ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.GetMaxHP()));
             if (mCallKind == CALL_KIND_REINFORCE && mReinforceNotifyFlag.mType >= 0) {
                 SetEventFlag(mReinforceNotifyFlag, 1);
             }

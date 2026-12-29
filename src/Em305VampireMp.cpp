@@ -137,7 +137,7 @@ void Em305VampireMp::Execute() {
         if (mSlowTimer > 0) {
             mSlowTimer--;
         }
-        float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+        float hpRate = mStatus.mHP / mStatus.GetMaxHP();
         if (hpRate < 0.5f) {
             mTackleSkill = mTackleSkills[2];
             mRollingSkill = mRollingSkills[2];
@@ -286,7 +286,7 @@ void Em305VampireMp::Draw() {
     } else {
         mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         mModel.SetNodeVisible("op_02_cloud", 1);
-        if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
+        if (mStatus.mHP / mStatus.GetMaxHP() < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
             if (mModel.FindMaterial("em305_body") != 0) {
                 mModel.FindMaterial("em305_body")->SetMatColor(atn::ToGXColor(color));
@@ -337,7 +337,7 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
                 mSilverArrowHitCount = 0;
             }
         }
-    } else if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f && mXxxState == XXX_STATE_NONE) {
+    } else if (mStatus.mHP / mStatus.GetMaxHP() < 0.85f && mXxxState == XXX_STATE_NONE) {
         mXxxState = XXX_STATE_WAIT;
         mXxxTime = 0;
     }

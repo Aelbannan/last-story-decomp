@@ -424,7 +424,7 @@ void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
             if (mDeathStarted == 0) {
                 StartDeath();
             }
-        } else if (mStatus.mHP < mStatus.mBaseParam.mMaxHP * mStunHPRate[mStunPhase]) {
+        } else if (mStatus.mHP < mStatus.GetMaxHP() * mStunHPRate[mStunPhase]) {
             mStunPhase = mStunPhase + 1 < (int)mStunHPRate.size() - 1 ? mStunPhase + 1 : (int)mStunHPRate.size() - 1;
         }
     }

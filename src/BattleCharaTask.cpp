@@ -2285,8 +2285,8 @@ void BattleCharaTask::DamageReaction(AttackInfo& info) {
         return;
     }
     if (mType == TYPE_FRIEND && info.mResult.mAmount > 0) {
-        float before = (mStatus.mHP + info.mResult.mAmount) / mStatus.mBaseParam.mMaxHP;
-        float after = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+        float before = (mStatus.mHP + info.mResult.mAmount) / mStatus.GetMaxHP();
+        float after = mStatus.mHP / mStatus.GetMaxHP();
         if (before > 0.3f && after < 0.3f) {
             GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_HELP, this);
         }

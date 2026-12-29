@@ -807,11 +807,11 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
     CharaTask::Damaged(info, unused);
     mActionTimer += 30;
     mPhaseDamage += info.mResult.mAmount;
-    if ((float)mPhaseDamage / mStatus.mBaseParam.mMaxHP > 0.1f) {
+    if ((float)mPhaseDamage / mStatus.GetMaxHP() > 0.1f) {
         mStartPhase2 = 1;
         mPhaseDamage = 0;
     }
-    if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f) {
+    if ((float)mStatus.mHP / mStatus.GetMaxHP() < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
         for (unsigned int i = 0; i < 4; i++) {
             SetBarrierState(i, Barrier::STATE_GONE);

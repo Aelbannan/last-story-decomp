@@ -333,7 +333,7 @@ void Em101LittleZesyaSecond::SelectAction() {
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange - 8.0f;
     mAttackWaitTime = mStatus.IsSlow() ? 40 : 20;
     mWarpWaitTime = 90;
-    float hpRate = mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f;
+    float hpRate = mStatus.GetMaxHP() > 0 ? mStatus.mHP / mStatus.GetMaxHP() : 0.0f;
     if (hpRate < 0.5f) {
         mAttackWaitTime /= 2;
         mWarpWaitTime /= 4;

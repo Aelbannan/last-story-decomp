@@ -846,7 +846,7 @@ void Em302Kraken::UpdateCallEnemies() {
         }
     }
     if (mActionTimer > 60) {
-        ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
+        ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.GetMaxHP()));
         int count = 1;
         switch (mCallKind) {
         case 2:
@@ -1119,7 +1119,7 @@ const KrakenFootOrder* Em302Kraken::GetNextFootOrder() {
         }
     }
     int max;
-    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float rate = mStatus.mHP / mStatus.GetMaxHP();
     if (rate < 0.5f) {
         max = 8;
     } else if (rate < 0.8f) {

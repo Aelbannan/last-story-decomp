@@ -1428,7 +1428,7 @@ void TacView::UpdateLayouts() {
             }
 
             int hp = chara->GetStatus()->mHP;
-            float rate = chara->GetStatus()->mHP / chara->GetStatus()->mBaseParam.mMaxHP;
+            float rate = chara->GetStatus()->mHP / chara->GetStatus()->GetMaxHP();
             int life = chara->GetStatus()->mLife;
             int count = chara->GetStatus()->GetLevelGuardCount();
             mLayout.mSelect->SetVInt("nowHP", hp, 0);

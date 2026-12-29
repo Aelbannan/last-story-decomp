@@ -40,16 +40,6 @@ static inline bool IsDropSkill(const db::Skill* skill) {
     return skill->mId == db::SKILL_ID_CANNONBALL || skill->mId == db::SKILL_ID_CANNONBALL_UNDERGROUND_QUEEN;
 }
 
-// Part of the HP that a bite takes. A function of its own: 0x802CB43C keeps its float results as statements.
-static inline float GetBiteHP(int maxHp) {
-    return maxHp * 0.1f;
-}
-
-// Damage of a bite: a tenth of the HP, but the last point stays.
-static inline int GetBiteDamage(int hp, int maxHp) {
-    return MIN((int)GetBiteHP(maxHp), hp - 1);
-}
-
 inline void Em208Queen::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
@@ -332,8 +322,8 @@ void Em208Queen::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em208Queen::DamagedSub(AttackInfo& info) {
-    float oldRate = (mStatus.mHP + info.mResult.mAmount) / mStatus.mBaseParam.mMaxHP;
-    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float oldRate = (mStatus.mHP + info.mResult.mAmount) / mStatus.GetMaxHP();
+    float rate = mStatus.mHP / mStatus.GetMaxHP();
     float limit = 0.0f;
     switch (mHpLimitCount) {
     case 0:
@@ -487,7 +477,7 @@ void Em208Queen::SelectAttack() {
                 mJumpCount++;
                 mNowHungryRate -= mHungryJump;
             } else {
-                float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+                float rate = mStatus.mHP / mStatus.GetMaxHP();
                 if (rate < 0.4f) {
                     mTackleCount = 2;
                 } else if (rate < 0.7f) {
@@ -728,7 +718,9 @@ void Em208Queen::UpdateBite() {
             mNowHungryRate += 0.5f;
             CharaStatus* status = mMouthChara->GetStatus();
             int hp = status->mHP;
-            int damage = MAX(0, GetBiteDamage(hp, status->mBaseParam.mMaxHP));
+            // A tenth of the HP, but the last point stays. Follows the public decompilation of the European version
+            // (TheSoraHD/TheLastStoryDecomp, CC0).
+            int damage = MAX(0, MIN((int)(status->GetMaxHP() * 0.1f), hp - 1));
             status->ApplyDamage(damage, 0, 0);
             atn::Vector3 position = mMouthChara->GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mMouthChara->GetRotation().y);

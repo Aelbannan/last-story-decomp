@@ -234,7 +234,7 @@ void Em205Ogre::SetActionMode(int mode) {
 
 // Remaining hit points in percent, at least 1 while there are any. Inlined, the name is descriptive.
 inline int Em205Ogre::GetHpPercent() const {
-    int percent = 100.0f * (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f);
+    int percent = 100.0f * (mStatus.GetMaxHP() > 0 ? mStatus.mHP / mStatus.GetMaxHP() : 0.0f);
     if (percent <= 0 && mStatus.mHP > 0.0f) {
         percent = 1;
     }

@@ -222,9 +222,9 @@ void EnemyTasha::Execute() {
             if (GetEventFlag(event.mResultFlag) == 1) {
                 mLastEventIndex = mCurrentEventIndex;
                 mPhase++;
-                mStatus.mHP -= 0.01f * mStatus.mBaseParam.mMaxHP;
+                mStatus.mHP -= 0.01f * mStatus.GetMaxHP();
             } else {
-                mStatus.mHP += 0.05f * mStatus.mBaseParam.mMaxHP;
+                mStatus.mHP += 0.05f * mStatus.GetMaxHP();
                 if (mEventDamageSkill != 0) {
                     atn::Vector3 position = mAIData.mTarget->GetPosition() +
                                             atn::GetFront(mAIData.mTarget->GetRotation());
@@ -345,7 +345,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
         if (mPhase < 2) {
             int next = mLastEventIndex + 1;
             if (next < (int)mEvent.size()) {
-                float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mHpRate - 0.01f);
+                float hp = mStatus.GetMaxHP() * (mEvent[next].mHpRate - 0.01f);
                 if (mStatus.mHP < hp) {
                     mStatus.mHP = hp;
                 }
@@ -390,7 +390,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
     }
     int next = mLastEventIndex + 1;
     if (next < (int)mEvent.size()) {
-        float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mHpRate - 0.01f);
+        float hp = mStatus.GetMaxHP() * (mEvent[next].mHpRate - 0.01f);
         if (mStatus.mHP < hp) {
             mStatus.mHP = hp;
         }
@@ -1002,7 +1002,7 @@ bool EnemyTasha::IsNextEventHP() {
     if (mAIData.mTarget->GetSkill() == 0) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
+    float rate = mStatus.mHP / mStatus.GetMaxHP();
     for (int i = mEvent.size() - 1; i >= 0; i--) {
         const EventParam& event = mEvent[i];
         if (GetEventFlag(event.mStartFlag) == 0 && rate <= event.mHpRate) {
