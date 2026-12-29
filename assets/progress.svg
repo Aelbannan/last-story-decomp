@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="568" viewBox="0 0 880 568" role="img" aria-label="The Last Story (SLSEXJ) Decompilation Progress: 100.00% code matched, 99.93% code linked, 99.90% data linked">
+  <defs>
+    <!-- Background & Surface Gradients -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+
+    <radialGradient id="ambient-cyan" cx="18%" cy="14%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="ambient-gold" cx="85%" cy="18%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="card-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.72"/>
+    </linearGradient>
+
+    <linearGradient id="border-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Title & Metric Gradients -->
+    <linearGradient id="title-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+
+    <linearGradient id="ring-code" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <linearGradient id="ring-linked" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+
+    <linearGradient id="ring-data" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+
+    <linearGradient id="pill-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <linearGradient id="divider-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="80%" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="glow-gold" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Subtle Dot Grid Pattern -->
+    <pattern id="grid-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#94a3b8" fill-opacity="0.12"/>
+    </pattern>
+
+    <!-- Clip Path for Stacked Composition Bar -->
+    <clipPath id="comp-bar-clip">
+      <rect x="36" y="274" width="808" height="14" rx="7" ry="7"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+  </style>
+
+  <!-- Outer Card Shell -->
+  <rect x="1" y="1" width="878" height="566" rx="18" ry="18" fill="url(#bg-grad)" stroke="url(#border-grad)" stroke-width="1.5"/>
+  <rect x="2" y="2" width="876" height="564" rx="17" ry="17" fill="url(#grid-dots)"/>
+  <rect x="2" y="2" width="876" height="564" rx="17" ry="17" fill="url(#ambient-cyan)"/>
+  <rect x="2" y="2" width="876" height="564" rx="17" ry="17" fill="url(#ambient-gold)"/>
+
+  <!-- Top Accent Line -->
+  <rect x="36" y="1" width="808" height="2" rx="1" fill="url(#divider-grad)"/>
+
+  <!-- Header -->
+  <g>
+    <!-- Gathering Emblem Icon -->
+    <g transform="translate(36, 26)">
+      <polygon points="18,2 34,18 18,34 2,18" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.85"/>
+      <polygon points="18,7 29,18 18,29 7,18" fill="#38bdf8" fill-opacity="0.14" stroke="#fbbf24" stroke-width="1.2" stroke-opacity="0.9"/>
+      <circle cx="18" cy="18" r="3.2" fill="#e0f2fe" filter="url(#glow-cyan)"/>
+    </g>
+
+    <text x="84" y="44" class="sans" font-size="21" font-weight="700" letter-spacing="1.8" fill="url(#title-grad)">THE LAST STORY</text>
+    <text x="84" y="63" class="mono" font-size="11.5" fill="#94a3b8">SLSEXJ (NTSC-U) · Nintendo Wii Decompilation · main.dol</text>
+
+    <!-- Status Pill -->
+    <rect x="658" y="28" width="186" height="32" rx="16" fill="url(#pill-grad)" stroke="#34d399" stroke-opacity="0.5" stroke-width="1"/>
+    <circle cx="675" cy="44" r="4" fill="#34d399" filter="url(#glow-cyan)"/>
+    <text x="687" y="48.5" class="mono" font-size="11.5" font-weight="600" fill="#a7f3d0">100.00% CODE MATCHED</text>
+  </g>
+
+  <line x1="36" y1="80" x2="844" y2="80" stroke="url(#divider-grad)" stroke-width="1"/>
+
+  <!-- Hero Gauges Row (3 Metric Cards) -->
+  <!-- Card 1: Code Matched -->
+  <g transform="translate(36, 96)">
+    <rect width="258" height="142" rx="13" fill="url(#card-grad)" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+    <!-- Circular Gauge -->
+    <g transform="translate(64, 71)">
+      <circle r="44" fill="none" stroke="#1e293b" stroke-width="8"/>
+      <circle r="44" fill="none" stroke="url(#ring-code)" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="276.46 276.46" stroke-dashoffset="0" transform="rotate(-90)" filter="url(#glow-cyan)"/>
+      <text y="5" text-anchor="middle" class="mono" font-size="17" font-weight="700" fill="#f8fafc">100%</text>
+      <text y="20" text-anchor="middle" class="sans" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#34d399">EXACT</text>
+    </g>
+    <!-- Stats -->
+    <text x="122" y="40" class="sans" font-size="12" font-weight="600" letter-spacing="0.6" fill="#94a3b8">CODE MATCHED</text>
+    <text x="122" y="65" class="mono" font-size="18" font-weight="700" fill="#f8fafc">18,104</text>
+    <text x="122" y="81" class="mono" font-size="10.5" fill="#64748b">of 18,104 functions</text>
+    <line x1="122" y1="93" x2="242" y2="93" stroke="#334155" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="122" y="110" class="mono" font-size="11" fill="#38bdf8">7,477,212 B</text>
+    <text x="122" y="125" class="sans" font-size="10" fill="#64748b">7.13 MiB of PPC code</text>
+  </g>
+
+  <!-- Card 2: Units Linked -->
+  <g transform="translate(311, 96)">
+    <rect width="258" height="142" rx="13" fill="url(#card-grad)" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+    <g transform="translate(64, 71)">
+      <circle r="44" fill="none" stroke="#1e293b" stroke-width="8"/>
+      <circle r="44" fill="none" stroke="url(#ring-linked)" stroke-width="8" stroke-linecap="butt"
+              stroke-dasharray="274.5 276.46" stroke-dashoffset="0" transform="rotate(-90)" filter="url(#glow-cyan)"/>
+      <text y="5" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#f8fafc">99.93%</text>
+      <text y="20" text-anchor="middle" class="sans" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#818cf8">LINKED</text>
+    </g>
+    <text x="122" y="40" class="sans" font-size="12" font-weight="600" letter-spacing="0.6" fill="#94a3b8">UNITS LINKED</text>
+    <text x="122" y="65" class="mono" font-size="18" font-weight="700" fill="#f8fafc">1,109</text>
+    <text x="122" y="81" class="mono" font-size="10.5" fill="#64748b">of 1,110 TUs</text>
+    <line x1="122" y1="93" x2="242" y2="93" stroke="#334155" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="122" y="110" class="mono" font-size="11" fill="#a5b4fc">1 TU remaining</text>
+    <text x="122" y="125" class="mono" font-size="9.5" fill="#64748b">ControlAppear.cpp</text>
+  </g>
+
+  <!-- Card 3: Data Linked -->
+  <g transform="translate(586, 96)">
+    <rect width="258" height="142" rx="13" fill="url(#card-grad)" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+    <g transform="translate(64, 71)">
+      <circle r="44" fill="none" stroke="#1e293b" stroke-width="8"/>
+      <circle r="44" fill="none" stroke="url(#ring-data)" stroke-width="8" stroke-linecap="butt"
+              stroke-dasharray="274.2 276.46" stroke-dashoffset="0" transform="rotate(-90)" filter="url(#glow-gold)"/>
+      <text y="5" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#f8fafc">99.90%</text>
+      <text y="20" text-anchor="middle" class="sans" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#fbbf24">LINKED</text>
+    </g>
+    <text x="122" y="40" class="sans" font-size="12" font-weight="600" letter-spacing="0.6" fill="#94a3b8">DATA LINKED</text>
+    <text x="122" y="65" class="mono" font-size="16.5" font-weight="700" fill="#f8fafc">1,425,087 B</text>
+    <text x="122" y="81" class="mono" font-size="10.5" fill="#64748b">of 1,426,471 B</text>
+    <line x1="122" y1="93" x2="242" y2="93" stroke="#334155" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="122" y="110" class="mono" font-size="10.5" fill="#34d399">SDK: 100.00%</text>
+    <text x="122" y="125" class="mono" font-size="10.5" fill="#fbbf24">Game: 99.68%</text>
+  </g>
+
+  <!-- Binary Composition Stacked Bar -->
+  <g>
+    <text x="36" y="264" class="sans" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#cbd5e1">BINARY CODE COMPOSITION</text>
+    <text x="844" y="264" text-anchor="end" class="mono" font-size="11" fill="#64748b">7,477,212 bytes across 6 subsystems (100% matched)</text>
+
+    <!-- Track -->
+    <rect x="36" y="274" width="808" height="14" rx="7" ry="7" fill="#1e293b"/>
+    <!-- Segments -->
+    <g clip-path="url(#comp-bar-clip)">
+      <rect x="36"    y="274" width="543.2" height="14" fill="#38bdf8"/>
+      <rect x="579.2" y="274" width="102.5" height="14" fill="#22d3ee"/>
+      <rect x="681.7" y="274" width="81.2"  height="14" fill="#34d399"/>
+      <rect x="762.9" y="274" width="44.8"  height="14" fill="#818cf8"/>
+      <rect x="807.7" y="274" width="19.8"  height="14" fill="#fbbf24"/>
+      <rect x="827.5" y="274" width="16.5"  height="14" fill="#f472b6"/>
+      <!-- Subtle dividers -->
+      <line x1="579.2" y1="274" x2="579.2" y2="288" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="681.7" y1="274" x2="681.7" y2="288" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="762.9" y1="274" x2="762.9" y2="288" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="807.7" y1="274" x2="807.7" y2="288" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="827.5" y1="274" x2="827.5" y2="288" stroke="#0f172a" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- Subsystem Breakdown Table Card -->
+  <g transform="translate(36, 304)">
+    <rect width="808" height="214" rx="13" fill="url(#card-grad)" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+
+    <!-- Column Headers -->
+    <text x="18"  y="24" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">SUBSYSTEM</text>
+    <text x="275" y="24" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">CODE MATCH</text>
+    <text x="530" y="24" text-anchor="end" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">FUNCTIONS</text>
+    <text x="642" y="24" text-anchor="end" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">CODE SIZE</text>
+    <text x="726" y="24" text-anchor="end" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">LINKED</text>
+    <text x="790" y="24" text-anchor="end" class="sans" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#64748b">DATA</text>
+
+    <line x1="16" y1="34" x2="792" y2="34" stroke="#334155" stroke-opacity="0.7" stroke-width="1"/>
+
+    <!-- Row 1: Game Logic -->
+    <g transform="translate(0, 56)">
+      <circle cx="23" cy="-4" r="4.5" fill="#38bdf8"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">Game Logic</text>
+      <text x="114" y="0" class="mono" font-size="10.5" fill="#64748b">67.2%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#38bdf8"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">10,306 / 10,306</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">5,027,132 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#fbbf24">401/402</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#fbbf24">99.6%</text>
+    </g>
+
+    <!-- Row 2: atn Engine -->
+    <g transform="translate(0, 84)">
+      <circle cx="23" cy="-4" r="4.5" fill="#22d3ee"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">atn Engine</text>
+      <text x="114" y="0" class="mono" font-size="10.5" fill="#64748b">12.7%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#22d3ee"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">2,318 / 2,318</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">948,572 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">151/151</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100%</text>
+    </g>
+
+    <!-- Row 3: RVL SDK & HOME Menu -->
+    <g transform="translate(0, 112)">
+      <circle cx="23" cy="-4" r="4.5" fill="#34d399"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">RVL SDK &amp; HOME Menu</text>
+      <text x="184" y="0" class="mono" font-size="10.5" fill="#64748b">10.1%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#34d399"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">2,836 / 2,836</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">751,152 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">272/272</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100%</text>
+    </g>
+
+    <!-- Row 4: Networking -->
+    <g transform="translate(0, 140)">
+      <circle cx="23" cy="-4" r="4.5" fill="#818cf8"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">DWC, RevoEX &amp; GameSpy</text>
+      <text x="195" y="0" class="mono" font-size="10.5" fill="#64748b">5.6%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#818cf8"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">1,151 / 1,151</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">415,348 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100/100</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100%</text>
+    </g>
+
+    <!-- Row 5: nw4r Libraries -->
+    <g transform="translate(0, 168)">
+      <circle cx="23" cy="-4" r="4.5" fill="#fbbf24"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">nw4r Libraries</text>
+      <text x="130" y="0" class="mono" font-size="10.5" fill="#64748b">2.5%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#fbbf24"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">958 / 958</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">183,216 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">79/79</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100%</text>
+    </g>
+
+    <!-- Row 6: MSL, Runtime & MetroTRK -->
+    <g transform="translate(0, 196)">
+      <circle cx="23" cy="-4" r="4.5" fill="#f472b6"/>
+      <text x="36" y="0" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9">MSL, Runtime &amp; MetroTRK</text>
+      <text x="200" y="0" class="mono" font-size="10.5" fill="#64748b">2.0%</text>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#1e293b"/>
+      <rect x="275" y="-10" width="150" height="8" rx="4" fill="#f472b6"/>
+      <text x="530" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#e2e8f0">535 / 535</text>
+      <text x="642" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#94a3b8">151,792 B</text>
+      <text x="726" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">106/106</text>
+      <text x="790" y="0" text-anchor="end" class="mono" font-size="11.5" fill="#34d399">100%</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <g>
+    <text x="36" y="546" class="mono" font-size="10.5" fill="#64748b">Byte-exact DOL verification · MWCC Wii/1.5 + GC/2.7 Linker · decomp-toolkit</text>
+    <text x="844" y="546" text-anchor="end" class="mono" font-size="10.5" fill="#64748b">objdiff report · 18,104 functions</text>
+  </g>
+</svg>
