@@ -548,7 +548,8 @@ void GameActionCamera::Update() {
                             } else {
                                 mFrame = endFrame - 6;
                                 GameUI::Order()->mIsResultKept = 1;
-                                gMenuCommonTask->AddButtonHint(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
+                                gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_RESULT,
+                                                               atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
                     } else if (mFrame < endFrame - 5) {

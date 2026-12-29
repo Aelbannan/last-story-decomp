@@ -21,6 +21,7 @@ struct CharaPadData {
         ACTION_CANCEL = 1,
         ACTION_INTERACT = 2,             // does what the button help shows, or attacks
         ACTION_ATTACK = 4,               // only without the automatic attack
+        ACTION_CHANT = 5,                // charges the magic, letting go casts it (chr::ControlMagic)
         ACTION_SHOOT = 6,
         ACTION_GUARD = 7,
         ACTION_ATTRACT_HATE = 8,
@@ -40,6 +41,7 @@ struct CharaPadData {
         ACTION_CANNONBALL_AIM = 32,
         ACTION_CANNONBALL_THROW = 33,
         ACTION_SHAKE = 34,               // the remote is shaken or a stick moved to get free
+        ACTION_HOLD_A = 35,              // A held for 8 frames, nobody asks for it
         ACTION_LOOK = 36,                // looks at a marked place, zoom while aiming
         ACTION_TUTORIAL_AUTO = 37,       // chooses the automatic attack
         ACTION_TUTORIAL_MANUAL = 38,
@@ -52,6 +54,8 @@ struct CharaPadData {
         ACTION_TACVIEW_LINE = 46,
         ACTION_WEAKPOINT = 48,
         ACTION_BATTLE_VIEW = 49,
+        ACTION_BUTTON_C = 50,            // 50 and 51: only for the hints, C and Z or L and ZL
+        ACTION_BUTTON_Z = 51,
         ACTION_MESSAGE_LIST = 52,
         ACTION_CHANGE_MODE = 53          // in the lobby of the online game
     };
@@ -81,7 +85,7 @@ struct CharaPadData {
 
     int mCrouchButtonFrame;       // +0x00, frames that ACTION_ROLL_BACK is held while crouching is allowed
     int mWindButtonFrame;         // +0x04, frames that the button of the action 8 is held
-    int mAction3Frame;            // +0x08, frames that the button of the action 3 is held
+    int mAction3Frame;            // +0x08, frames that the button of the action 3 is held, for ACTION_HOLD_A
     float mCameraRotationY;       // +0x0C, direction of the camera that the stick is relative to
     int mKeepDirectionFrame;      // +0x10, frames that the stick keeps its direction after the camera changed
     unsigned char mLocked[ACTION_NUM];  // +0x14, the action is locked until its button is let go
@@ -150,7 +154,7 @@ public:
 
     // Menu folder "Player".
     struct PlayerConfig {
-        int mShakeType;               // +0x00
+        int mShakeType;               // +0x00, SetConfig::SHAKE_TYPE_
         float mLockOnSearchLength;    // +0x04
         float mLockOnSearchAngle;     // +0x08
         int mHateAttackedNum;         // +0x0C

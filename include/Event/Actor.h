@@ -43,6 +43,9 @@ public:
         STATE_WORLD = 6,    // "!world" or no name
         STATE_PLAYER = 7    // "!player"
     };
+    // Part of the body that a motion moves, for SetMotion and EndMotion. Names descriptive, from the sets of the model
+    // that GetMotionSet takes.
+    enum { MOTION_PART_ALL = 0, MOTION_PART_LOWER = 1, MOTION_PART_UPPER = 2, MOTION_PART_NODES = 3 };
     // Arguments of one 0x8014F4FC call (nested type name from the RSO).
     struct Equipment {
         Equipment(int category, int number) : mCategory(category), mNumber(number) {}
@@ -146,7 +149,7 @@ public:
     float GetRotationY() const;          // 0x80011964, name descriptive: rotation about y
     static unsigned int GetProtectorPartNum();  // 0x800119B8, name descriptive: size of CharaTask::mProtectorParts
 
-    // Plays a motion of the character, gimmick or model. part: 0 all, 1 lower body, 2 upper body, 3 single nodes.
+    // Plays a motion of the character, gimmick or model. part is a MOTION_PART_.
     // 0x800119C0, name descriptive
     void SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int movesEyes, float speed,
                    float frame);

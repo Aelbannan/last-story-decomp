@@ -433,9 +433,9 @@ void NewCampPartsMapSelect::Execute() {
 
     if (mMapSelectState == STATE_NORMAL) {
         if (mZoom == 1) {
-            gMenuCommonTask->AddButtonHint(2, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIDE, atn::constant::VEC3_ZERO, 0);
         } else {
-            gMenuCommonTask->AddButtonHint(1, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ZOOM, atn::constant::VEC3_ZERO, 0);
         }
         mUiCursor->SetTimerStep(1.0f);
         if (mUiCursor->GetTimer() >= 5.0f) {

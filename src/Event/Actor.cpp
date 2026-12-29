@@ -894,7 +894,7 @@ unsigned int Actor::GetProtectorPartNum() {
 // The set of the model that plays the motion, set if the part does not tell it.
 static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
     switch (part) {
-    case 0: {
+    case Actor::MOTION_PART_ALL: {
         const atn::Motion* motion = model->GetMotion(motionNo);
         if (motion != 0) {
             if (motion->mHandle.GetMotionSet() == 4) {
@@ -904,11 +904,11 @@ static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
         }
         break;
     }
-    case 1:
+    case Actor::MOTION_PART_LOWER:
         return set;
-    case 2:
+    case Actor::MOTION_PART_UPPER:
         return 3;
-    case 3:
+    case Actor::MOTION_PART_NODES:
         return 4;
     }
     return set;
@@ -1037,7 +1037,7 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
         break;
     }
     case STATE_MODEL: {
-        if (part != 0) {
+        if (part != MOTION_PART_ALL) {
             break;
         }
         atn::Model* model = GetModel();

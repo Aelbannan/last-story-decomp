@@ -141,7 +141,7 @@ int ControlChant::Execute() {
             mRadius = 1.0f;
             mTarget = 0;
         }
-        if (Config::instance_->GetKeyInput().On(5) != 0) {
+        if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHANT) != 0) {
             mChantFrame += rate * atn::RenderConfig::instance_->GetFrameStep() *
                            mOwner->GetModel()->GetModelMotionSpeed();
             MoveCursor(0, baseSkill->mEffect.mRadius, 1000.0f, 2.0f * (float)M_PI);

@@ -1582,7 +1582,8 @@ void GameTask::Execute() {
             case Event::Cut::SKIP_ALL:
                 if (mEventSkipTime > 0) {
                     mEventSkipTime--;
-                    gMenuCommonTask->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
+                    gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_DECIDE,
+                                                   atn::Vector3(atn::constant::VEC3_ZERO), 0);
                     if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_EVENT_SKIP_DECIDE) != 0) {
                         Event::Manager::s_Instance->AddCommand(Event::Manager::COMMAND_SKIP, 0);
                     }

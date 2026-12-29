@@ -1189,7 +1189,7 @@ void Em403WarLion::UpdateLeap() {
     }
     mModel.SetMotionSpeed(0, 1.0f);
     if (mHoldChara != 0 && mHoldChara->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
-        if (mHoldChara->GetCtrlModeSub() == 0x6D) {
+        if (mHoldChara->GetCtrlModeSub() == CTRL_SUB_MAT_HOLD_GUARD) {
             if (mModel.GetMotionFrame(0) < 50.0f) {
                 mModel.SetMotionSpeed(0, 0.02f);
             }

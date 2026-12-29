@@ -910,7 +910,8 @@ void Manager::ExecCommands() {
                 Sequence* sequence = GetCurrentSequence();
                 if (strlen(mMultiAudioName.c_str()) != 0) {
                     if (sequence == 0 || sequence->GetId() != db::EVENT_EMBRACE || sequence->GetCurrentCut() == 0 ||
-                        (sequence->GetCurrentCut()->GetId() != 7 && sequence->GetCurrentCut()->GetId() != 8)) {
+                        (sequence->GetCurrentCut()->GetId() != Cut::CUT_EMBRACE_08 &&
+                         sequence->GetCurrentCut()->GetId() != Cut::CUT_EMBRACE_09)) {
                         PrepareResumeMultiAudio(60);
                     }
                 }

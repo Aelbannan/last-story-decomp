@@ -103,7 +103,7 @@ void D2AMpMenuMessageList::OnClose() {
 }
 
 void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
-    if (SetConfig::instance_->GetController().mInTacviewType == 0) {
+    if (SetConfig::instance_->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_UP) {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bu" : L"");
     } else {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bd" : L"");

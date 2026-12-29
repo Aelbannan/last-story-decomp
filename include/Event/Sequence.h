@@ -49,6 +49,15 @@ public:
     enum { SKIP_NONE = 0, SKIP_NEXT = 1, SKIP_ALL = 2, SKIP_FAST = 3 };
     // Values of mInEffect and mOutEffect. Names descriptive, from Sequence::UpdateFade.
     enum { EFFECT_NONE = 0, EFFECT_BLACK = 1, EFFECT_WHITE = 2, EFFECT_CAPTURE = 3 };
+    // Values of mId that the code asks for. The numbers in the names are those of the names in the event files, like
+    // "Cut08" for 7.
+    enum {
+        CUT_EMBRACE_08 = 7,       // db::EVENT_EMBRACE, the last two cuts
+        CUT_EMBRACE_09 = 8,
+        CUT_LAST_COMBO_15 = 14,   // db::EVENT_LAST_COMBO
+        CUT_LEAD_FRIENDS_01 = 0,  // db::EVENT_LEAD_FRIENDS
+        CUT_STAFF_ROLL_04 = 3     // db::EVENT_STAFF_ROLL
+    };
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
     Label* AddLabel(int id);               // 0x8053B034: adds a label, -1 takes the next free number

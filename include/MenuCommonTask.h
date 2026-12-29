@@ -34,6 +34,27 @@ public:
     typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
 
     enum { CURSOR_MAX = 4, BUTTON_MAX = 2, HELP_LINE_MAX = 3, DIALOG_MAX = 11 };
+    // Hints of AddButtonHint, indexes of sButtonHints. Names descriptive, after the texts that they show.
+    enum {
+        BUTTON_HINT_CHANGE = 0,         // never shown
+        BUTTON_HINT_ZOOM = 1,
+        BUTTON_HINT_WIDE = 2,
+        BUTTON_HINT_DEFAULT = 3,        // C, on the left
+        BUTTON_HINT_SETTING = 4,
+        BUTTON_HINT_BACK = 5,
+        BUTTON_HINT_SKIP = 6,           // A; 6 and 7 are drawn over everything else
+        BUTTON_HINT_SKIP_DECIDE = 7,    // +, second press
+        BUTTON_HINT_TUTORIAL = 8,
+        BUTTON_HINT_WIND = 9,
+        BUTTON_HINT_SKIP_TACVIEW = 10,  // A
+        BUTTON_HINT_BACK_LEFT = 11,
+        BUTTON_HINT_ATTACK = 12,
+        BUTTON_HINT_MOVE = 13,
+        BUTTON_HINT_SKIP_RESULT = 14,
+        BUTTON_HINT_SKILL = 15,
+        BUTTON_HINT_TURN = 16,
+        BUTTON_HINT_NUM = 17
+    };
 
     // Text of a layout that a cursor stands on, sizeof 0x48. It is drawn in the colors of GameUI.
     struct Target {
@@ -101,7 +122,7 @@ public:
         mTargets.push_back(target);
     }
 
-    // 0x804A5E40, name descriptive: button hint for this frame
+    // 0x804A5E40, name descriptive: button hint for this frame, a BUTTON_HINT_
     void AddButtonHint(int no, atn::Vector3 offset, int isPressed);
 
     // Color of the marked texts, called by ColorMarkedText while a layout is drawn.

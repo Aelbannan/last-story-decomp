@@ -181,7 +181,7 @@ int CharaPadData::GetKey(int id) const {
             return atn::Pad::KEY_A;
         case ACTION_ATTACK:
             return SetConfig::GetInstance()->IsAutoAttack() ? atn::Pad::KEY_NONE : atn::Pad::KEY_A;
-        case 5:
+        case ACTION_CHANT:
             return atn::Pad::KEY_A;
         case ACTION_SHOOT:
             return atn::Pad::KEY_A;
@@ -189,15 +189,16 @@ int CharaPadData::GetKey(int id) const {
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
                        ? atn::Pad::KEY_CL_ZR : atn::Pad::KEY_B;
         case ACTION_ATTRACT_HATE:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_C : atn::Pad::KEY_Z;
+            return SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C
+                       ? atn::Pad::KEY_C : atn::Pad::KEY_Z;
         case ACTION_CHARGE:
             switch (SetConfig::GetInstance()->GetWindKey()) {
-                case 0:
+                case SetConfig::WIND_KEY_A_RELEASE:
                     return atn::Pad::KEY_A;
-                case 1:
+                case SetConfig::WIND_KEY_A_PRESS:
                     return atn::Pad::KEY_A;
-                case 2:
-                    return 6;
+                case SetConfig::WIND_KEY_C:
+                    return atn::Pad::KEY_C;
             }
             break;
         case 10:
@@ -213,9 +214,11 @@ int CharaPadData::GetKey(int id) const {
         case ACTION_CAMP_MENU:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 14 : 15;
         case ACTION_ROLL_BACK:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
+            return SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C
+                       ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_CROUCH:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
+            return SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C
+                       ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_HIDE:
             if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return atn::Pad::KEY_A;
@@ -224,7 +227,7 @@ int CharaPadData::GetKey(int id) const {
         case 20:
             return GetKey(ACTION_INTERACT);
         case ACTION_HIDE_SIDE:
-            if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
+            if (SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return IsCrouchEnabled() ? atn::Pad::KEY_Z : atn::Pad::KEY_NONE;
             }
             return IsCrouchEnabled() ? atn::Pad::KEY_C : atn::Pad::KEY_NONE;
@@ -248,12 +251,13 @@ int CharaPadData::GetKey(int id) const {
         case 29:
             return SetConfig::GetInstance()->GetController().mAttackType ? atn::Pad::KEY_LEFT : atn::Pad::KEY_DOWN;
         case ACTION_CHANGE_TARGET:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
+            return SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C
+                       ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_CANNONBALL_AIM:
             return player.mCannonballByButton ? atn::Pad::KEY_A : atn::Pad::KEY_NONE;
         case ACTION_CANNONBALL_RELEASE:
             return player.mCannonballByButton ? 5 : 4;
-        case 35:
+        case ACTION_HOLD_A:
             return atn::Pad::KEY_A;
         case ACTION_LOOK:
             return GetKey(ACTION_GUARD);
@@ -281,11 +285,11 @@ int CharaPadData::GetKey(int id) const {
             if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
                 return atn::Pad::KEY_UP;
             }
-            return SetConfig::GetInstance()->GetController().mInTacviewType != 0;
-        case 50:
+            return SetConfig::GetInstance()->GetController().mInTacviewType != SetConfig::IN_TACVIEW_TYPE_UP;
+        case ACTION_BUTTON_C:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
                        ? atn::Pad::KEY_C : atn::Pad::KEY_CL_L;
-        case 51:
+        case ACTION_BUTTON_Z:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
                        ? atn::Pad::KEY_Z : atn::Pad::KEY_CL_ZL;
         case ACTION_MESSAGE_LIST:
@@ -311,13 +315,13 @@ int CharaPadData::Press(int id) const {
             }
             return PressKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
+            if (SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return OnKey(atn::Pad::KEY_Z, 1) && mCrouchButtonFrame == 10;
             }
             return OnKey(atn::Pad::KEY_C, 1) && mCrouchButtonFrame == 10;
         case ACTION_DIVE:
             switch (SetConfig::GetInstance()->GetController().mDiveType) {
-                case 0:
+                case SetConfig::DIVE_TYPE_ALWAYS:
                     if (PressKey(GetActionKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
@@ -325,7 +329,7 @@ int CharaPadData::Press(int id) const {
                         return 1;
                     }
                     break;
-                case 1:
+                case SetConfig::DIVE_TYPE_GUARD:
                     if (PressKey(GetActionKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
@@ -373,10 +377,10 @@ int CharaPadData::Press(int id) const {
                 return !OnKey(GetActionKey(), 1) && !OnKey(atn::Pad::KEY_A, 1);
             }
             return atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_ACC_Z, 0) > 2.0f;
-        case 0x23:
+        case ACTION_HOLD_A:
             return OnKey(atn::Pad::KEY_A, 1) && mAction3Frame == 8;
         case ACTION_ATTRACT_HATE:
-            if (SetConfig::GetInstance()->GetWindKey() == 2) {
+            if (SetConfig::GetInstance()->GetWindKey() == SetConfig::WIND_KEY_C) {
                 return ReleaseKey(GetKey(id), 1) && mWindButtonFrame < 7;
             }
             return PressKey(GetKey(id), 1);
@@ -413,11 +417,11 @@ int CharaPadData::Repeat(int id) const {
         case ACTION_ATTACK:
             return RepeatKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->GetController().mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return OnKey(atn::Pad::KEY_Z, 1) && mCrouchButtonFrame == 10;
             }
             return OnKey(atn::Pad::KEY_C, 1) && mCrouchButtonFrame == 10;
-        case 0x23:
+        case ACTION_HOLD_A:
             return OnKey(atn::Pad::KEY_A, 1) && mAction3Frame == 8;
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
@@ -440,11 +444,11 @@ int CharaPadData::Release(int id) const {
         case ACTION_ATTACK:
             return ReleaseKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->GetController().mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return ReleaseKey(atn::Pad::KEY_Z, 1);
             }
             return ReleaseKey(atn::Pad::KEY_C, 1);
-        case 0x23:
+        case ACTION_HOLD_A:
             return ReleaseKey(atn::Pad::KEY_A, 1);
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
@@ -474,11 +478,11 @@ int CharaPadData::On(int id) const {
             }
             return OnKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->GetController().mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return OnKey(atn::Pad::KEY_Z, 1) && mCrouchButtonFrame >= 10;
             }
             return OnKey(atn::Pad::KEY_C, 1) && mCrouchButtonFrame >= 10;
-        case 0x23:
+        case ACTION_HOLD_A:
             return OnKey(atn::Pad::KEY_A, 1) && mAction3Frame >= 8;
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
@@ -498,7 +502,7 @@ int CharaPadData::On(int id) const {
 // 0x8012476C
 int CharaPadData::IsShaken(int id) const {
     if (id == ACTION_SHAKE) {
-        if (SetConfig::instance_->GetShakeType() == 0) {
+        if (SetConfig::instance_->GetShakeType() == SetConfig::SHAKE_TYPE_REMOTE) {
             return IsAnalog(atn::Pad::ANALOG_STICK_ACC_X, 2.0f, 1);
         }
         return IsAnalog(atn::Pad::ANALOG_STICK_LEFT_X, 2.0f, 1);
@@ -613,7 +617,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case ACTION_ATTACK:
-            if (SetConfig::instance_->GetController().mAttackType == 0) {
+            if (SetConfig::instance_->GetController().mAttackType == SetConfig::ATTACK_TYPE_NORMAL) {
                 return sButtonTextures[BUTTON_NONE].mUV;
             }
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
@@ -628,7 +632,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_B].mUV
                        : sButtonTextures[BUTTON_CLASSIC_R].mUV;
         case ACTION_ATTRACT_HATE:
-            if (SetConfig::instance_->GetController().mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C) {
                 return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;
@@ -652,11 +656,11 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_PLUS].mUV
                        : sButtonTextures[BUTTON_CLASSIC_Y].mUV;
-        case 0x32:
+        case ACTION_BUTTON_C:
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;
-        case 0x33:
+        case ACTION_BUTTON_Z:
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_Z].mUV
                        : sButtonTextures[BUTTON_CLASSIC_ZL].mUV;

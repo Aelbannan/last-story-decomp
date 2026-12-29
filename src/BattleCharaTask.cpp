@@ -915,7 +915,8 @@ void BattleCharaTask::ExecActionMode() {
                         frame = mModel.GetMotionEndFrame(0) - 2.0f;
                     }
                 }
-                if (SetConfig::instance_->GetController().mAttackType != 0 && gManager2 != 0) {
+                if (SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL &&
+                    gManager2 != 0) {
                     if (mModel.GetMotionNo(0) == MOTION_ID::CH_ATS08_00) {
                         frame = 18.0f;
                     } else if (mModel.GetMotionNo(0) == MOTION_ID::CH_ATS08_01) {
@@ -1260,7 +1261,7 @@ int BattleCharaTask::FindLockOnTarget(BattleTask::LockOnPoint& point, int forNex
     if (mHide || mProvoking) {
         return 0;
     }
-    if (SetConfig::instance_->GetController().mAttackType == 0) {
+    if (SetConfig::instance_->GetController().mAttackType == SetConfig::ATTACK_TYPE_NORMAL) {
         if (GetStickLength() < 0.4f || mNextAttackTime > 0) {
             return 0;
         }
@@ -1280,7 +1281,7 @@ int BattleCharaTask::FindLockOnTarget(BattleTask::LockOnPoint& point, int forNex
         if (BattleTask::instance_->FindLockOnPoint(point, this, rotation, length,
                                                    config->GetPlayerConfig().mLockOnSearchAngle)) {
             if (forNextAttack == 0 || mLastTarget != point.mChara ||
-                SetConfig::instance_->GetController().mAttackType != 0) {
+                SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL) {
                 mLastTarget = point.mChara;
                 return 1;
             }
@@ -1791,7 +1792,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
     mHitCount = 0;
     if (config->GetPlayerConfig().mUseManualPower != 0) {
         bool manual = false;
-        if (IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0) {
+        if (IsPlayer() && SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL) {
             manual = true;
         }
         if (manual && skillId == db::SKILL_ID_MELEE) {

@@ -691,7 +691,7 @@ void Camera::Update(int active) {
         y *= sign;
     }
     float zoom = 0.0f;
-    if (Config::Order()->GetKeyInput().On(7)) {
+    if (Config::Order()->GetKeyInput().On(CharaPadData::ACTION_GUARD)) {
         zoom = 1.0f;
     }
     mLookAround.x += 0.075f * (x - mLookAround.x);

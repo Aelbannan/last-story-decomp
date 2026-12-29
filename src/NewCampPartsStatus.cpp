@@ -280,7 +280,7 @@ void NewCampPartsStatus::ExecutePage() {
             UpdateMember();
             if (IsActivePage() && mCampTask->IsCameraMove() != 1 && mMemberIndex >= 0 &&
                 mMemberIndex < mMembers.size() && !mMembers[mMemberIndex].mSkills.empty()) {
-                gMenuCommonTask->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
+                gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKILL, atn::constant::VEC3_ZERO, 0);
             }
             break;
         case STATE_SKILL:
@@ -605,7 +605,7 @@ void NewCampPartsStatus::UpdateSkill() {
     mSkillIndex = mCursor;
     const db::TutorialInfo* info = db::GetTutorialInfo(mMembers[mMemberIndex].mSkills[mSkillIndex].mTutorial);
     if (info != 0) {
-        gMenuCommonTask->AddButtonHint(8, atn::constant::VEC3_ZERO, 0);
+        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_TUTORIAL, atn::constant::VEC3_ZERO, 0);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (info != 0) {

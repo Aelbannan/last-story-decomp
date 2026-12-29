@@ -1022,7 +1022,7 @@ void CosEditProtector::DrawContents() {
     }
     if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mChara != 0) {
         float offset = 60.0f * gMenuCommonTask->GetOpenRate();
-        gMenuCommonTask->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
+        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_TURN, atn::Vector3(0.0f, -offset, 0.0f), 0);
     }
 }
 

@@ -444,7 +444,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             Sequence* sequence = action->GetSequence();
             if (sequence == 0 || (sequence->GetId() != db::EVENT_GURG_CASTLE &&
                                   (sequence->GetId() != db::EVENT_LAST_COMBO || sequence->GetCurrentCut() == 0 ||
-                                   sequence->GetCurrentCut()->GetId() != 14))) {
+                                   sequence->GetCurrentCut()->GetId() != Cut::CUT_LAST_COMBO_15))) {
                 Manager::s_Instance->SetFadeColorDepth(-100.0f);
             }
             if (action->GetSequence()->mId == db::EVENT_STAFF_ROLL && action->mFadeIn > 0 &&

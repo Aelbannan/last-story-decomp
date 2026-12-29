@@ -299,7 +299,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
             Actor* actor = sequence->GetActors().Find(section->GetId());
             action->SetParamRotation(14, actor->GetRotation());
             if (action->GetParamInt(12) != 0) {
-                actor->SetMotion(0, action->GetParamInt(13), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
+                actor->SetMotion(Actor::MOTION_PART_ALL, action->GetParamInt(13), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
             }
             if (action->GetFadeIn() > 0) {
                 actor->mPositionTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(17));
@@ -317,14 +317,14 @@ int ActionActorPosition::Notify(Action* action, int mode) {
                 }
             }
             if (action->GetParamInt(3) != 0) {
-                actor->SetMotion(0, action->GetParamInt(4), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
+                actor->SetMotion(Actor::MOTION_PART_ALL, action->GetParamInt(4), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
             }
         } else if (type == TYPE_POINT_POSITION) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
             if (action->GetParamInt(8) != 0) {
-                actor->SetMotion(0, action->GetParamInt(9), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
+                actor->SetMotion(Actor::MOTION_PART_ALL, action->GetParamInt(9), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
             }
             if (action->GetFadeIn() > 0) {
                 actor->mPositionTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(10));
@@ -404,11 +404,14 @@ int ActionActorMotion::Notify(Action* action, int mode) {
         int slot = actor->AddMotion(action);
         if (slot != -1) {
             if (partMot) {
-                actor->SetMotion(1, motion, loop, transition, sequence, slot, eyeMotion, speed, start);
-                actor->SetMotion(2, upMot, upLoop, transition, sequence, slot, eyeMotion, upSpeed, upStart);
+                actor->SetMotion(Actor::MOTION_PART_LOWER, motion, loop, transition, sequence, slot, eyeMotion, speed,
+                                 start);
+                actor->SetMotion(Actor::MOTION_PART_UPPER, upMot, upLoop, transition, sequence, slot, eyeMotion,
+                                 upSpeed, upStart);
             } else {
-                actor->SetMotion(0, motion, loop, transition, sequence, slot, eyeMotion, speed, start);
-                actor->EndMotion(2, 0, 0);
+                actor->SetMotion(Actor::MOTION_PART_ALL, motion, loop, transition, sequence, slot, eyeMotion, speed,
+                                 start);
+                actor->EndMotion(Actor::MOTION_PART_UPPER, 0, 0);
             }
         }
         break;

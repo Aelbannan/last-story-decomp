@@ -44,24 +44,26 @@ public:
         void SetDefault();
 
         int mUnk00;  // +0x00, only cleared
-        // +0x04, "AttackType": no protection from damage in mode 6, 5 (CharaTask::IsIgnoreHit); 1 for the
-        // pointer in the tutorials
+        // +0x04, "AttackType": ATTACK_TYPE_; with the normal one no protection from damage in mode 6, 5
+        // (CharaTask::IsIgnoreHit)
         int mAttackType;
-        int mDiveType;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
-        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page
+        int mDiveType;  // +0x08, "DiveType", DIVE_TYPE_: first setting of the page "option_controller_b" (0x80521E84)
+        // +0x0C, "InTacviewType", IN_TACVIEW_TYPE_: swaps the commands 8 and 9 of the controller page
         // (NewCampPartsOption::ExchangeCommandNames), selects the texture of a button
         // (MP::D2AMpMenuSetMessage::DrawSlots, GameUI::SetButtonHelp)
         int mInTacviewType;
-        int mGatheringType;       // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
+        int mGatheringType;       // +0x10, GATHERING_TYPE_: swaps the commands 6 and 7, or L and ZL (0x803E3468)
         unsigned char mUnk14[8];  // +0x14, cleared (SetConfig::SetDefault), never read
     };
 
     // Settings of the first half of the screen page, folder "BattleUI",
     // copied as a whole in ConfigSaveData::Load like the next one, folder "EventUI".
     struct BattleUIConfig {
+        // Values of mDrawHateLine. Names from the texts of the options menu: OFF, MIN, NORMAL, MAX.
+        enum { HATE_LINE_OFF = 0, HATE_LINE_MIN = 1, HATE_LINE_NORMAL = 2, HATE_LINE_MAX = 3 };
         void SetDefault();
 
-        int mDrawHateLine;           // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
+        int mDrawHateLine;           // +0x00, "DrawHateLine", HATE_LINE_: which lines are shown (0x801055A8)
         int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (GameUI::UpdateScreen)
         int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side
                                      // (0x80108C10)
@@ -86,7 +88,7 @@ public:
     };
 
     ControllerConfig& GetController() { return mController; }  // 0x80122280, name descriptive
-    bool IsAutoAttack() const { return mController.mAttackType == 0; }  // 0x801231B8, name descriptive
+    bool IsAutoAttack() const { return mController.mAttackType == ATTACK_TYPE_NORMAL; }  // 0x801231B8, name descriptive
 
     int GetShakeType() const { return mShakeType; }          // 0x803D6FE4, weak, name descriptive
     int GetSwingReplay() const { return mSwingReplay; }  // 0x801237E0, name descriptive, weak
@@ -104,6 +106,22 @@ public:
         FLAG_REVERSE_X = 0x8,
         FLAG_AMBIENT_CAMERA = 0x10
     };
+    // Values of the settings of ControllerConfig. Names from the texts of the options menu where it has one, the others
+    // are descriptive.
+    enum { ATTACK_TYPE_NORMAL = 0, ATTACK_TYPE_MANUAL = 1 };  // the first attacks by itself
+    enum { DIVE_TYPE_ALWAYS = 0, DIVE_TYPE_GUARD = 1 };       // 「いつでも」, 「ガード時のみ」
+    // Button that opens the commands; the actions of a manual attacker are on the other one.
+    enum { IN_TACVIEW_TYPE_UP = 0, IN_TACVIEW_TYPE_DOWN = 1 };
+    // Button of the gathering (L, ZL); crouching and turning the camera are on the other one.
+    enum { GATHERING_TYPE_C = 0, GATHERING_TYPE_Z = 1 };
+    // Values of mWindKey, buttons of a charge. Names descriptive, from CharaPadData::GetKey and TacView.
+    enum {
+        WIND_KEY_A_RELEASE = 0,  // the place is chosen when A is released or pressed
+        WIND_KEY_A_PRESS = 1,    // the place is chosen by A on an area
+        WIND_KEY_C = 2           // charges with the button of the gathering, A ends it
+    };
+    // Values of mShakeType, how the player gets free. Names descriptive, from CharaPadData::IsShaken.
+    enum { SHAKE_TYPE_REMOTE = 0, SHAKE_TYPE_STICK = 1 };
 
     // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
     struct SoundConfig {
@@ -143,7 +161,7 @@ public:
     int GetCampVariation() const { return 0; }
 
     atn::MindowsScopePtr mFolder;  // +0x00
-    int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (GameUI::UpdateScreen)
+    int mShakeType;  // +0x04, "shakeType", SHAKE_TYPE_: the picture of the lever (GameUI::UpdateScreen)
     int mSwingReplay;  // +0x08, "SwingReplay": selects the button shown for the view of the battlefield (0x8036C010)
     int mPlayerHpBarShow;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (GameUI::UpdateScreen)
     int mAutoSave;  // +0x10, "autoSave": the script asks for a save (GameEventScript::ExecComCheckPoint)
@@ -151,7 +169,7 @@ public:
     int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (BattleTask::UpdateHateLines)
     // +0x1C, "CampVariation": set to 1 when the controller is shaken in the camp menu (NewCampTask::Execute), never read
     int mCampVariation;
-    int mWindKey;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
+    int mWindKey;  // +0x20, "WindKey", WIND_KEY_: button that ends a charge (0x801A37DC)
     ControllerConfig mController;  // +0x24
     CameraConfig mCamera;        // +0x40
     BattleUIConfig mBattleUI;    // +0x58

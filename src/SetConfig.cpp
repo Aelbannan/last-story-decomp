@@ -12,10 +12,10 @@ SetConfig* SetConfig::instance_;
 
 inline void SetConfig::ControllerConfig::SetDefault() {
     mUnk00 = 0;
-    mAttackType = 0;
-    mDiveType = 0;
-    mInTacviewType = 0;
-    mGatheringType = 0;
+    mAttackType = ATTACK_TYPE_NORMAL;
+    mDiveType = DIVE_TYPE_ALWAYS;
+    mInTacviewType = IN_TACVIEW_TYPE_UP;
+    mGatheringType = GATHERING_TYPE_C;
     memset(mUnk14, 0, sizeof(mUnk14));
 }
 
@@ -29,7 +29,7 @@ inline void SetConfig::CameraConfig::SetDefault() {
 }
 
 inline void SetConfig::BattleUIConfig::SetDefault() {
-    mDrawHateLine = 2;
+    mDrawHateLine = HATE_LINE_NORMAL;
     mDrawEnemyHP = 1;
     mDrawEnemyPopup = 1;
     mDrawFriendPopup = 1;
@@ -46,7 +46,7 @@ inline void SetConfig::EventUIConfig::SetDefault() {
 
 SetConfig::SetConfig()
     : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
-      mWindKey(1), mBrightness(0) {
+      mWindKey(WIND_KEY_A_PRESS), mBrightness(0) {
     mShakeType = Config::instance_->GetPlayerConfig().mShakeType;
     SetDefault();
 }

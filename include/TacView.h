@@ -100,7 +100,7 @@ public:
         const db::Skill* mSkills[4];  // +0x54, skills of the directions
         int mKinds[4];                // +0x64, kind of the command: PlayerSkillParam::SKILL_ or KIND_
         int mSkillPackNos[4];         // +0x74, index in CharaStatus::mSkillPacks
-        int mIconOn[4];               // +0x84, number of the icon, layout variable "iconOn"
+        int mIconOn[4];               // +0x84, GameUI::COMMAND_ICON_ or -1, layout variable "iconOn"
         int mCanStart;                // +0x94
     };
 

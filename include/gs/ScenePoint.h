@@ -145,9 +145,10 @@ struct EventBox : public BaseLocation {
     int mAttribute;                 // +0x38, attribute of the collision box
     int mAttributeId;               // +0x3C, attribute id of the collision box
     int mIsFrontOnly;               // +0x40, the front of the box is a door (0x803CA604); the player must look at it
-    // +0x44, 0 or the cases in which the pages count:
-    // bit 1 while GameTask::mIsDungeonFinished is not 0, bit 0 else (0x80396298)
-    int mPageMode;
+    // Bits of mPageMode here, in NpcSetPoint and in the groups of characters, by GameTask::mIsDungeonFinished. Names
+    // descriptive.
+    enum { PAGE_MODE_BEFORE_FINISH = 1, PAGE_MODE_AFTER_FINISH = 2 };
+    int mPageMode;  // +0x44, 0 or the cases in which the pages count (0x80396298)
 };
 
 // Sphere that starts scripts, section "EventSphere". sizeof 0x28.

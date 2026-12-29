@@ -244,7 +244,7 @@ void DrawModelsAndStrips() {
         state.mDepthTest = 1;
         state.mDepthFunc = 2;
         state.mDepthWrite = 1;
-        state.mUpdate = 3;
+        state.mUpdate = StateBlock::UPDATE_COLOR | StateBlock::UPDATE_ALPHA;
         GraphicsDevice::instance_->SetRenderStates(state);
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetBlend(4, 5);

@@ -433,6 +433,7 @@ public:
         CTRL_SUB_SLEEP = 106,                   // ControlCdnSleep
         CTRL_SUB_RESTORE_SLEEP = 107,           // ControlCdnRestoreSleep
         CTRL_SUB_CLIMB_DECK = 108,              // ControlClimbDeck
+        CTRL_SUB_MAT_HOLD_GUARD = 109,          // ControlMatHoldGuard, inferred: its constructor is removed
         CTRL_SUB_MAT_HOLD = 110,                // ControlMatHold, ControlMatHoldPre
         CTRL_SUB_MAT_HOLD_DAMAGE = 111,         // ControlMatHoldDamage
         CTRL_SUB_MAT_HOLD_RELEASE = 112,        // ControlMatHoldRelease
@@ -1115,7 +1116,7 @@ public:
     int GetGuard() const { return mGuard; }                  // 0x80139ED0
     int GetGuardStance() const { return mGuardStance; }                // 0x80139EDC
     // 0x80139EE8, name descriptive: CHARA_FLAG_DOUBLE_SPEED
-    int HasDoubleSpeed() const { return (mCharaFlags >> 6) & 1; }
+    int HasDoubleSpeed() const { return (mCharaFlags & CHARA_FLAG_DOUBLE_SPEED) != 0; }
     bool HasPath() const { return mPathPoints.size() >= 2; }  // 0x80139F04, name descriptive
     int GetAiNo() const { return mAiNo; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
@@ -1266,7 +1267,7 @@ public:
     float GetChantTime() const { return mChantTime; }     // 0x803D7074
     int GetShowStatus() const { return mShowStatus; }                                        // 0x803D6EAC
     // 0x803D719C, name descriptive: SKILL_EFFECT_OWN_AURA
-    int HasOwnAura() const { return (mSkillEffectFlags >> 7) & 1; }
+    int HasOwnAura() const { return (mSkillEffectFlags & SKILL_EFFECT_OWN_AURA) != 0; }
 
     // Inlined checks, names descriptive. The same code is at 0x801AE6D4 and 0x80441F50.
     // inlined at 0x80251A30, see SetVisible

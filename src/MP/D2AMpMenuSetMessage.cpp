@@ -691,7 +691,7 @@ void D2AMpMenuSetMessage::DrawSlots() {
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
     mBase->SetVInt("page", gMessagePage + 1, 0);
-    if (SetConfig::instance_->GetController().mInTacviewType == 0) {
+    if (SetConfig::instance_->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_UP) {
         mBase->GetVars().SetVariableString("controllerType", L"$Bu");
     } else {
         mBase->GetVars().SetVariableString("controllerType", L"$Bd");

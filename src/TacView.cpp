@@ -343,8 +343,9 @@ void TacView::Execute() {
             if (GameUI::instance_ != 0) {
                 offset = 60.0f * GameUI::instance_->GetInfoBarRate();
             }
-            gMenuCommonTask->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
-            gMenuCommonTask->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_TACVIEW, atn::Vector3(0.0f, -offset, 0.0f),
+                                           0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK_LEFT, atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
     } else if (mMode == MODE_TARGET) {
         camera.ControlBirdView();
@@ -382,36 +383,40 @@ void TacView::Execute() {
             offset = 60.0f * GameUI::instance_->GetInfoBarRate();
         }
         if (mTarget.mChara == 0) {
-            gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND, atn::Vector3(0.0f, -offset, 0.0f), 0);
         } else {
             const db::Skill* skill = mCommand.GetSkill();
             switch (db::GetPlayerTypeFromCharaId(mTarget.mChara->GetCharaId())) {
                 case db::PLAYER_TYPE_ELZA:
-                    gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND, atn::Vector3(0.0f, -offset, 0.0f),
+                                                   0);
                     break;
                 case db::PLAYER_TYPE_QUARK:
                 case db::PLAYER_TYPE_SEIREN:
                     if (skill == 0 || IsAttackSkill(skill)) {
-                        gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
+                                                       atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
-                        gMenuCommonTask->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_MOVE,
+                                                       atn::Vector3(0.0f, -offset, 0.0f), 0);
                     }
                     break;
                 case db::PLAYER_TYPE_YURIS:
                 case db::PLAYER_TYPE_JACKAL:
-                    gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
+                                                   atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
             }
         }
         int isDecided = 0;
         switch (SetConfig::instance_->GetWindKey()) {
-            case 0:
+            case SetConfig::WIND_KEY_A_RELEASE:
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
-            case 1:
+            case SetConfig::WIND_KEY_A_PRESS:
                 isDecided = IsAreaSelected() && Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE);
                 break;
-            case 2:
+            case SetConfig::WIND_KEY_C:
                 isDecided = Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE);
                 break;
         }
@@ -1224,9 +1229,9 @@ void TacView::FindCommands() {
             mCommand.mKinds[1] = Command::KIND_POWER_HIT;
             mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_ATTACK_1;
             mCommand.mCanSelect[2] = CanUseMagic(chara);
-            mCommand.mIconOn[0] = 8;
-            mCommand.mIconOn[1] = 0;
-            mCommand.mIconOn[2] = 8;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_WIND;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_SOLDIER;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_WIND;
             break;
         case db::PLAYER_TYPE_KANAN:
         case db::PLAYER_TYPE_AL:
@@ -1238,9 +1243,9 @@ void TacView::FindCommands() {
             }
             mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
             mCommand.mCanSelect[2] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
-            mCommand.mIconOn[0] = 2;
-            mCommand.mIconOn[1] = 9;
-            mCommand.mIconOn[2] = 3;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_GUARD;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_HOLY;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_HEALER;
             break;
         case db::PLAYER_TYPE_QUARK:
         case db::PLAYER_TYPE_SEIREN:
@@ -1250,9 +1255,9 @@ void TacView::FindCommands() {
                 mCommand.mKinds[1] = Command::KIND_POWER_CHAIN;
             }
             mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_BUFFER;
-            mCommand.mIconOn[0] = 0;
-            mCommand.mIconOn[1] = 0;
-            mCommand.mIconOn[2] = 2;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_SOLDIER;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_SOLDIER;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_GUARD;
             break;
         case db::PLAYER_TYPE_YURIS:
             mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
@@ -1262,9 +1267,9 @@ void TacView::FindCommands() {
             }
             mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
             mCommand.mCanSelect[2] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
-            mCommand.mIconOn[0] = 5;
-            mCommand.mIconOn[1] = 5;
-            mCommand.mIconOn[2] = 4;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_FIRE;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_FIRE;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_REVERSER;
             break;
         case db::PLAYER_TYPE_MANAMIA:
             mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_RECOVER;
@@ -1274,9 +1279,9 @@ void TacView::FindCommands() {
             }
             mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
             mCommand.mCanSelect[2] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
-            mCommand.mIconOn[0] = 3;
-            mCommand.mIconOn[1] = 3;
-            mCommand.mIconOn[2] = 7;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_HEALER;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_HEALER;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_FOREST;
             break;
         case db::PLAYER_TYPE_JACKAL:
             mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
@@ -1285,20 +1290,20 @@ void TacView::FindCommands() {
                 mCommand.mCanSelect[0] = CanUseMagic(chara);
             }
             mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
-            mCommand.mIconOn[0] = 6;
-            mCommand.mIconOn[1] = 6;
-            mCommand.mIconOn[2] = 0;
+            mCommand.mIconOn[0] = GameUI::COMMAND_ICON_ICE;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_ICE;
+            mCommand.mIconOn[2] = GameUI::COMMAND_ICON_SOLDIER;
             break;
         case db::PLAYER_TYPE_LOTTA:
             mCommand.mKinds[1] = Command::KIND_POWER_CHAIN;
-            mCommand.mIconOn[1] = 0;
+            mCommand.mIconOn[1] = GameUI::COMMAND_ICON_SOLDIER;
             mCommand.mCanSelect[2] = false;
             break;
         default:
             switch (chara->GetParam()->mJob) {
                 case CharaParam::JOB_FIGHTER:
                     mCommand.mKinds[1] = Command::KIND_POWER_HIT;
-                    mCommand.mIconOn[1] = 0;
+                    mCommand.mIconOn[1] = GameUI::COMMAND_ICON_SOLDIER;
                     mCommand.mCanSelect[2] = false;
                     break;
                 case CharaParam::JOB_MAGIC: {
@@ -1307,9 +1312,9 @@ void TacView::FindCommands() {
                     mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
                     const db::Skill* skill = db::GetSkill(chara->GetStatus()->mSkillPacks[0].mSkillIds[0]);
                     if (skill != 0 && skill->mAttributes[db::SkillBase::ELEMENT_ICE] > 0.0f) {
-                        mCommand.mIconOn[1] = 6;
+                        mCommand.mIconOn[1] = GameUI::COMMAND_ICON_ICE;
                     } else {
-                        mCommand.mIconOn[1] = 5;
+                        mCommand.mIconOn[1] = GameUI::COMMAND_ICON_FIRE;
                     }
                     mCommand.mCanSelect[2] = false;
                     break;
@@ -1318,14 +1323,14 @@ void TacView::FindCommands() {
                     mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_RECOVER;
                     mCommand.mSkillPackNos[1] = 0;
                     mCommand.mCanSelect[1] = !chara->GetStatus()->CheckCondition(CharaStatus::COND_SILENCE);
-                    mCommand.mIconOn[1] = 3;
+                    mCommand.mIconOn[1] = GameUI::COMMAND_ICON_HEALER;
                     mCommand.mCanSelect[2] = false;
                     break;
                 case CharaParam::JOB_ARCHER:
                     mCommand.mKinds[1] = Command::KIND_ARCHER;
                     mCommand.mKinds[2] = Command::KIND_FIGHTER;
-                    mCommand.mIconOn[1] = 1;
-                    mCommand.mIconOn[2] = 0;
+                    mCommand.mIconOn[1] = GameUI::COMMAND_ICON_ARCHER;
+                    mCommand.mIconOn[2] = GameUI::COMMAND_ICON_SOLDIER;
                     break;
             }
             break;

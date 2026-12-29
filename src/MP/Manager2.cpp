@@ -4058,11 +4058,11 @@ void Manager2::UpdateSync() {
         if (chara != 0 && !chara->GetCrouch() && (!chara->GetHide() || !chara->IsHidingAtSide())) {
             int key = -1;
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
-                if (SetConfig::instance_->GetController().mInTacviewType == 0) {
+                if (SetConfig::instance_->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_UP) {
                     key = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
-                if (SetConfig::instance_->GetController().mInTacviewType == 1) {
+                if (SetConfig::instance_->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_DOWN) {
                     key = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {

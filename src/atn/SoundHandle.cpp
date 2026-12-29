@@ -39,7 +39,7 @@ void SoundHandle::Release() {
 }
 
 int SoundHandle::IsStreamSound() const {
-    return mCore != 0 ? (mCore->mFlags >> 3) & 1 : 0;
+    return mCore != 0 ? (mCore->mFlags & SoundCore::FLAG_STREAM) != 0 : 0;
 }
 
 bool SoundHandle::IsPaused() const {

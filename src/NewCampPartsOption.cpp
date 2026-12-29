@@ -473,7 +473,7 @@ void NewCampPartsOption::Draw() {
 
     SetConfig* config = SetConfig::GetInstance();
     page = mPages[PAGE_CONTROLLER].mAnime->GetModel();
-    if (config->GetController().mAttackType == 1) {
+    if (config->GetController().mAttackType == SetConfig::ATTACK_TYPE_MANUAL) {
         page->GetVars().SetVariableFloat("aDive", 0.0f);
         for (int i = 0; i < LAYOUT_NUM; i++) {
             if (mControllerDives[i]->GetModel() != 0) {
@@ -491,7 +491,7 @@ void NewCampPartsOption::Draw() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         page->GetVars().SetVariableString("dive_desc", GetMenuText(0, 1000102));
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000106));
-    } else if (config->GetController().mInTacviewType == 1) {
+    } else if (config->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_DOWN) {
         page->GetVars().SetVariableString("dive_desc", GetMenuText(0, 1000100));
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000104));
     } else {
@@ -499,7 +499,7 @@ void NewCampPartsOption::Draw() {
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000105));
     }
 
-    int isManual = SetConfig::GetInstance()->GetController().mAttackType == 1;
+    int isManual = SetConfig::GetInstance()->GetController().mAttackType == SetConfig::ATTACK_TYPE_MANUAL;
     int isClassic = atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0);
     mPages[PAGE_CONTROLLER].mItems[0].mIsShown = !isManual;
     mPages[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
@@ -618,10 +618,10 @@ void NewCampPartsOption::Draw() {
 
     if (isActive) {
         if (mOptionState == STATE_PAGE) {
-            gMenuCommonTask->AddButtonHint(4, atn::constant::VEC3_ZERO, 0);
-            gMenuCommonTask->AddButtonHint(3, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SETTING, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_DEFAULT, atn::constant::VEC3_ZERO, 0);
         } else if (mOptionState != STATE_BRIGHTNESS && mOptionState != STATE_DEFAULT) {
-            gMenuCommonTask->AddButtonHint(5, atn::constant::VEC3_ZERO, 0);
+            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK, atn::constant::VEC3_ZERO, 0);
         }
     }
 }
@@ -793,7 +793,7 @@ void NewCampPartsOption::ExecutePage() {
             UpdateCommand();
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->GetController().mAttackType == 1) {
+            if (SetConfig::instance_->GetController().mAttackType == SetConfig::ATTACK_TYPE_MANUAL) {
                 mItemIndex = 1;
                 UpdateItems(1, 1);
             } else {
@@ -922,7 +922,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->GetController().mAttackType == 1) {
+            if (SetConfig::instance_->GetController().mAttackType == SetConfig::ATTACK_TYPE_MANUAL) {
                 mItemNum = 1;
                 mItemIndex = 1;
             } else {

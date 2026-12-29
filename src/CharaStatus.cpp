@@ -643,7 +643,7 @@ void CharaStatus::ApplyBufferedSkill(const db::SkillBase* skill) {
 
 // 0x8012E534
 bool CharaStatus::IsInvincible() const {
-    return (mCondition >> 12) & 1;
+    return (mCondition & COND_INVINCIBLE) != 0;
 }
 
 // CTRL_SUB_CHARGE and CTRL_SUB_CHARGE_ATTACK keep the MP from rising. Inlined in CharaStatus::Update,

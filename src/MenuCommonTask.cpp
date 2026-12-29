@@ -733,32 +733,32 @@ struct ButtonHint {
     float mZ;            // +0x10
     float mIsCross;      // +0x14
     wchar_t mButton[4];  // +0x18, letter of the button in the font
-    int mKey;            // +0x20, for CharaPadData::GetButtonUv
+    int mKey;            // +0x20, CharaPadData::ACTION_, for GetButtonUv
     int mText;           // +0x24, for GetMenuText
 };
 
-static const ButtonHint sButtonHints[17] = {
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", 50, 10070},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", 50, 10071},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", 50, 10072},
-    {70.0f, 407.0f, 80.0f, 395.0f, 0.0f, 0.0f, L"c", 50, 10073},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 10076},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"b", 1, 10074},
-    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"a", 0, 107},
-    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"+", 40, 107},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 10036},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 10075},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 107},
-    {70.0f, 407.0f, 80.0f, 395.0f, 0.0f, 0.0f, L"b", 1, 10074},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 10077},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 10078},
-    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"a", 0, 107},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 23},
-    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 51, 10079},
+static const ButtonHint sButtonHints[MenuCommonTask::BUTTON_HINT_NUM] = {
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", CharaPadData::ACTION_BUTTON_C, 10070},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", CharaPadData::ACTION_BUTTON_C, 10071},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"c", CharaPadData::ACTION_BUTTON_C, 10072},
+    {70.0f, 407.0f, 80.0f, 395.0f, 0.0f, 0.0f, L"c", CharaPadData::ACTION_BUTTON_C, 10073},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 10076},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"b", CharaPadData::ACTION_CANCEL, 10074},
+    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 107},
+    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"+", CharaPadData::ACTION_EVENT_SKIP_DECIDE, 107},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 10036},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 10075},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 107},
+    {70.0f, 407.0f, 80.0f, 395.0f, 0.0f, 0.0f, L"b", CharaPadData::ACTION_CANCEL, 10074},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 10077},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 10078},
+    {570.0f, 407.0f, 560.0f, 395.0f, -1000.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 107},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_DECIDE, 23},
+    {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", CharaPadData::ACTION_BUTTON_Z, 10079},
 };
 
 void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
-    if (no < 0 || 17 <= no) {
+    if (no < 0 || BUTTON_HINT_NUM <= no) {
         return;
     }
     if (mButtonHintNum < BUTTON_MAX) {
@@ -788,7 +788,7 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("buttonStr", hint.mButton);
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
-        if (no == 6 || no == 7) {
+        if (no == BUTTON_HINT_SKIP || no == BUTTON_HINT_SKIP_DECIDE) {
             mReactionOpcl[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_DEBUG);
             mReactionLoop[mButtonHintNum]->SetLayer(atn::RenderManager::LAYER_DEBUG);
         } else {

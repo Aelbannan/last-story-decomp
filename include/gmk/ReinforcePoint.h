@@ -15,6 +15,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class ReinforcePoint : public GimmickCommon {
 public:
+    // Bits of gs::GimmickPoint::mIntParams[2]: how the point starts. Names descriptive.
+    enum { START_ACTIVE = 1, START_REQUEST = 2 };
+
     ReinforcePoint(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo),
           mPoint(point),

@@ -484,10 +484,10 @@ void GraphicsDevice::SetDefaultState() {
     default:
         SetTextureCache(0);
         break;
-    case 1:
+    case RenderConfig::CACHE_MODE_8X32:
         SetTextureCache(&sTextureCache8x32);
         break;
-    case 2:
+    case RenderConfig::CACHE_MODE_4X128:
         SetTextureCache(&sTextureCache4x128);
         break;
     }
@@ -552,7 +552,7 @@ void GraphicsDevice::SetDefaultState() {
     mState.mDepthTest = 1;
     mState.mDepthFunc = 2;
     mState.mDepthWrite = 1;
-    mState.mUpdate = 3;
+    mState.mUpdate = StateBlock::UPDATE_COLOR | StateBlock::UPDATE_ALPHA;
     mChanged.mBits = (1 << STATE_TYPE_NUM) - 1;
     ApplyRenderStates();
 }
@@ -1536,8 +1536,8 @@ void GraphicsDevice::ApplyRenderStates() {
             mChanged.mBits &= ~(1 << STATE_TYPE_DEPTH_WRITE);
             break;
         case STATE_TYPE_UPDATE:
-            GXSetAlphaUpdate(mState.mUpdate & 1);
-            GXSetColorUpdate((mState.mUpdate >> 1) & 1);
+            GXSetAlphaUpdate(mState.mUpdate & StateBlock::UPDATE_ALPHA);
+            GXSetColorUpdate((mState.mUpdate & StateBlock::UPDATE_COLOR) != 0);
             break;
         }
     }

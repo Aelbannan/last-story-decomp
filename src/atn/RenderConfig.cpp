@@ -34,7 +34,8 @@ RenderConfig::RenderConfig()
       mTexAnisotropy(1), mTexEdgeFilter(1), mTexMipBias(0.0f), mForceNoMips(0), mShowMips(0), mBloomDepth(0.0f),
       mDofDepth(0.0f), mCloudsEnabled(1), mCloudSize(256.0f), mCloudSpeedX(0.5f), mCloudSpeedY(0.5f),
       mViewReflection(0), mUnk30C(0), mUnk310(0), mUnk314(320), mUnk318(224), mViewMask(0), mViewMaskFull(0),
-      mDeferred(1), mDeferredSort(1), mMaterialDelta(1), mFrameSpeed(1.0f), mCacheMode(2), mUnk3D0(0), mUnk3D4(0),
+      mDeferred(1), mDeferredSort(1), mMaterialDelta(1), mFrameSpeed(1.0f), mCacheMode(CACHE_MODE_4X128), mUnk3D0(0),
+      mUnk3D4(0),
       mUnk3D8(0.0f), mShadowLod(1), mFps15(0), m2DBlurWidth(0.5f), m2DBlurHeight(0.5f), m2DBlurAngle(0.0f) {
     mLodDistance[0] = 40.0f;
     mLodDistance[1] = 120.0f;

@@ -31,6 +31,9 @@ struct MotionCommandData {
     // Values of Command::mPlace, the index in the table 0x80737118.
     enum Place { PLACE_ALL = 0, PLACE_TOWN = 1, PLACE_DUNGEON = 2 };
 
+    // Bits of Command::mArgument for an effect. Names descriptive, from CharaMotionCommand; only 2 is in the files.
+    enum { ARGUMENT_FADE_NEAR = 1, ARGUMENT_FADE_NEAR_FAR = 2 };
+
     // Row of the file, sizeof 0x34, constructor 0x801206E8.
     struct Command {
         int mByMotion;           // +0x00, what mNameCrc is: 0 the file of the motion, else the name of the motion
@@ -43,7 +46,7 @@ struct MotionCommandData {
         int mUseNode;            // +0x24, 0: at the position of the character
         unsigned int mNodeCrc;   // +0x28, CRC of the node name
         int mIndex;              // +0x2C, index in the list of the type
-        unsigned int mArgument;  // +0x30, flags of an effect, distance of a sound
+        unsigned int mArgument;  // +0x30, ARGUMENT_ bits of an effect, distance of a sound
     };
 
     int IsLoading();  // 0x800A091C, name descriptive: 1 while one of the effects is loading

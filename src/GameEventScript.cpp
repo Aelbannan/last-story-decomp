@@ -343,6 +343,8 @@ struct Com041 : gs::Command {  // キャラコントロール
         CONTROL_MOVE_TO_SET_POINT = 4, CONTROL_MOVE_TO_WARP_POINT = 5, CONTROL_FACE_WARP_POINT = 6,
         CONTROL_FACE_ATTENTION_POINT = 7
     };
+    // Bits of mFlags. Names descriptive, from what the command does.
+    enum { FLAG_NO_WAIT = 1, FLAG_WARP = 2, FLAG_PASS_WALLS = 4 };
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mType;  // +0x10
@@ -1490,7 +1492,9 @@ template <typename T>
 int GameEventScript::GetPageNo(const T& place) {
     if (place.mPageMode != 0 && GameTask::instance_ != 0) {
         bool isOn =
-            GameTask::instance_->mIsDungeonFinished != 0 ? (place.mPageMode & 2) != 0 : (place.mPageMode & 1) != 0;
+            GameTask::instance_->mIsDungeonFinished != 0
+                ? (place.mPageMode & gs::EventBox::PAGE_MODE_AFTER_FINISH) != 0
+                : (place.mPageMode & gs::EventBox::PAGE_MODE_BEFORE_FINISH) != 0;
         if (!isOn) {
             return -1;
         }
@@ -3169,7 +3173,7 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::Command* command)
         if (chara->GetAIData()->mPick.mState == PickData::STATE_NONE) {
             value = -1;
         } else if (chara->GetAIData()->mPick.mState == PickData::STATE_FOUND) {
-            value = ((chara->GetAIData()->mPick.mFlags >> 2) & 1) + 1;
+            value = ((chara->GetAIData()->mPick.mFlags & PickData::FLAG_FOUND_SAFE) != 0) + 1;
         } else {
             value = 0;
         }
@@ -3951,9 +3955,9 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
     if (chara != 0) {
         mComFrame = 0;
         wait = 1;
-        int noWait = com->mFlags & 1;
-        int warp = (com->mFlags >> 1) & 1;
-        int passWalls = (com->mFlags >> 2) & 1;
+        bool noWait = (com->mFlags & Com041::FLAG_NO_WAIT) == Com041::FLAG_NO_WAIT;
+        bool warp = (com->mFlags & Com041::FLAG_WARP) == Com041::FLAG_WARP;
+        bool passWalls = (com->mFlags & Com041::FLAG_PASS_WALLS) == Com041::FLAG_PASS_WALLS;
         if (warp && chara->GetCharaId() == db::CHARA_ID_TIMID_MAN &&
             chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             chara->ResetControl(0, 0, 0);

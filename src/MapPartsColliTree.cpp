@@ -29,5 +29,5 @@ bool MapPartsColliTree::Query() {
 }
 
 int MapPartsColliTree::HasCeiling() {
-    return (mTree.GetFlags() >> 5) & 1;
+    return (mTree.GetFlags() & atn::ColliBase::FLAG_BIRD_VIEW) != 0;
 }

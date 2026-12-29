@@ -3654,49 +3654,49 @@ void GameUI::SetJobAttrIcons(atn::D2A_Task* task, const CharaParam* param) {
     task->SetVariableFloat("job02", 0.0f);
     SetJobIcon(task, param->mJob);
     int attr = param->mAttribute;
-    if (attr == 2) {
+    if (attr == CharaParam::ATTRIBUTE_FIRE) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVColorRGB("attrCol01a", sAttrFire);
         task->SetVColorRGB("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (attr == 1) {
+    } else if (attr == CharaParam::ATTRIBUTE_ICE) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVColorRGB("attrCol01a", sAttrIce);
         task->SetVColorRGB("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (attr == 4) {
+    } else if (attr == CharaParam::ATTRIBUTE_FOREST) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVColorRGB("attrCol01a", sAttrForest);
         task->SetVColorRGB("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (attr == 3) {
+    } else if (attr == CharaParam::ATTRIBUTE_WIND) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVColorRGB("attrCol01a", sAttrWind);
         task->SetVColorRGB("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (attr == 5) {
+    } else if (attr == CharaParam::ATTRIBUTE_HOLY) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVColorRGB("attrCol01a", sAttrHoly);
         task->SetVColorRGB("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (attr == 6) {
+    } else if (attr == CharaParam::ATTRIBUTE_DARK) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->SetVColorRGB("attrCol01a", sAttrDark);
         task->SetVColorRGB("attrCol01b", sAttrBack2);
         task->SetVariableInt("attrBlend", 3);
-    } else if (attr == 7) {
+    } else if (attr == CharaParam::ATTRIBUTE_STAR) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
@@ -3709,22 +3709,22 @@ void GameUI::SetJobAttrIcons(atn::D2A_Task* task, const CharaParam* param) {
 }
 
 void GameUI::SetJobIcon(atn::D2A_Task* task, int job) {
-    if (job == 4) {
+    if (job == CharaParam::JOB_ARCHER) {
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetVColorRGB("jobCol01a", sJobArcher);
         task->SetVColorRGB("jobGradation", sJobArcher);
-    } else if (job == 2) {
+    } else if (job == CharaParam::JOB_MAGIC) {
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
         task->SetVColorRGB("jobCol01a", sJobMagic);
         task->SetVColorRGB("jobGradation", sJobMagic);
-    } else if (job == 3) {
+    } else if (job == CharaParam::JOB_HEAL) {
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVColorRGB("jobCol01a", sJobHealer);
         task->SetVColorRGB("jobGradation", sJobHealer);
-    } else if (job == 1) {
+    } else if (job == CharaParam::JOB_FIGHTER) {
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->SetVColorRGB("jobCol01a", sJobSoldier);
@@ -3739,61 +3739,61 @@ void GameUI::SetJobIcon(atn::D2A_Task* task, int job) {
 
 void GameUI::SetIcon(atn::D2A_TaskInstance* task, int icon) {
     switch (icon) {
-    case 0:
+    case COMMAND_ICON_SOLDIER:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->SetVariableColor("jobCol01a", sJobSoldier);
         task->SetVariableColor("jobGradation", sJobSoldier);
         break;
-    case 1:
+    case COMMAND_ICON_ARCHER:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetVariableColor("jobCol01a", sJobArcher);
         task->SetVariableColor("jobGradation", sJobArcher);
         break;
-    case 2:
+    case COMMAND_ICON_GUARD:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.5f, 0.5f, 0.75f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.5f, 0.5f, 0.75f));
         task->SetVariableColor("jobCol01a", sJobGuard);
         task->SetVariableColor("jobGradation", sJobGuard);
         break;
-    case 3:
+    case COMMAND_ICON_HEALER:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVariableColor("jobCol01a", sJobHealer);
         task->SetVariableColor("jobGradation", sJobHealer);
         break;
-    case 4:
+    case COMMAND_ICON_REVERSER:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->SetVariableColor("jobCol01a", sJobReverser);
         task->SetVariableColor("jobGradation", sJobReverser);
         break;
-    case 5:
+    case COMMAND_ICON_FIRE:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableColor("jobCol01a", sAttrFire);
         task->SetVariableColor("jobGradation", sAttrFire);
         break;
-    case 6:
+    case COMMAND_ICON_ICE:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableColor("jobCol01a", sAttrIce);
         task->SetVariableColor("jobGradation", sAttrIce);
         break;
-    case 7:
+    case COMMAND_ICON_FOREST:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableColor("jobCol01a", sAttrForest);
         task->SetVariableColor("jobGradation", sAttrForest);
         break;
-    case 8:
+    case COMMAND_ICON_WIND:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableColor("jobCol01a", sAttrWind);
         task->SetVariableColor("jobGradation", sAttrWind);
         break;
-    case 9:
+    case COMMAND_ICON_HOLY:
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableColor("jobCol01a", sAttrHoly);
@@ -4738,61 +4738,75 @@ static ButtonIcon sButtonIcons[] = {
     {L"ZR", atn::Vector4(0.25f, 0.5f, 0.5f, 0.75f)},
 };
 
+// Values of ActionIcon::mButton: which button does the action, GameUI::SetButtonHelp has the picture for each
+// controller and setting. Names descriptive, after the first actions of the two tables that have them.
+enum {
+    HELP_BUTTON_DIVE = 0,
+    HELP_BUTTON_HIDE = 1,
+    HELP_BUTTON_HATE = 2,
+    HELP_BUTTON_SEEK = 3,
+    HELP_BUTTON_ATTACK = 4,
+    HELP_BUTTON_LIFT = 5,
+    HELP_BUTTON_TALK = 6,
+    HELP_BUTTON_LOOK = 7,
+    HELP_BUTTON_EQUIP = 8
+};
+
 // Button, name and picture of an action. The names of the type and members are descriptive.
 struct ActionIcon {
     int mHasItem;       // +0x00, the name of an item is shown
-    int mButton;        // +0x04, 0 to 8, see GameUI::SetButtonHelp
+    int mButton;        // +0x04, HELP_BUTTON_
     int mText;          // +0x08, number of the name
     atn::Vector4 mUv;  // +0x0C
 };
 
 // Index is IconInfo::mAction.
 static ActionIcon sActionIcons[] = {
-    {0, 1, ID_ICON_COVER, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
-    {0, 1, ID_ICON_COVER_CANCEL, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
-    {0, 0, ID_ICON_DIVE, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
-    {0, 0, ID_ICON_SWAT, atn::Vector4(0.25f, 0.0f, 0.5f, 0.125f)},
-    {0, 0, ID_ICON_MOUNTLE, atn::Vector4(0.75f, 0.0f, 1.0f, 0.125f)},
-    {0, 0, ID_ICON_COVERSLIP, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
-    {0, 6, ID_ICON_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 0, ID_ICON_HELP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 7, ID_ICON_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 0, ID_ICON_REVIVE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 4, ID_ICON_SLASH, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
-    {0, 4, ID_ICON_BOWGUN, atn::Vector4(0.5f, 0.25f, 0.75f, 0.375f)},
-    {1, 5, ID_ICON_RESTORE_STONE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 3, ID_ICON_SEEK, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
-    {0, 4, ID_ICON_SLASH_LEVER, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
-    {0, 2, ID_ICON_SUMMON_ENEMY, atn::Vector4(0.5f, 0.5f, 0.75f, 0.625f)},
-    {0, 6, ID_ICON_DASH, atn::Vector4(0.75f, 0.5f, 1.0f, 0.625f)},
-    {0, 3, ID_ICON_OBJ_CHANCE, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
+    {0, HELP_BUTTON_HIDE, ID_ICON_COVER, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
+    {0, HELP_BUTTON_HIDE, ID_ICON_COVER_CANCEL, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_DIVE, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_SWAT, atn::Vector4(0.25f, 0.0f, 0.5f, 0.125f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_MOUNTLE, atn::Vector4(0.75f, 0.0f, 1.0f, 0.125f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_COVERSLIP, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_HELP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_LOOK, ID_ICON_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_REVIVE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, HELP_BUTTON_ATTACK, ID_ICON_SLASH, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
+    {0, HELP_BUTTON_ATTACK, ID_ICON_BOWGUN, atn::Vector4(0.5f, 0.25f, 0.75f, 0.375f)},
+    {1, HELP_BUTTON_LIFT, ID_ICON_RESTORE_STONE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, HELP_BUTTON_SEEK, ID_ICON_SEEK, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
+    {0, HELP_BUTTON_ATTACK, ID_ICON_SLASH_LEVER, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
+    {0, HELP_BUTTON_HATE, ID_ICON_SUMMON_ENEMY, atn::Vector4(0.5f, 0.5f, 0.75f, 0.625f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_DASH, atn::Vector4(0.75f, 0.5f, 1.0f, 0.625f)},
+    {0, HELP_BUTTON_SEEK, ID_ICON_OBJ_CHANCE, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
 };
 
-// Index is IconInfo::mGimmickAction, used when IconInfo::mAction is 6.
+// Index is IconInfo::mGimmickAction, used when IconInfo::mAction is ICON_TALK.
 static ActionIcon sGimmickActionIcons[] = {
-    {0, 0, ID_ICON_SUB_NONE, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 6, ID_ICON_SUB_OPEN, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
-    {0, 6, ID_ICON_SUB_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 5, ID_ICON_SUB_LIFT, atn::Vector4(0.75f, 0.375f, 1.0f, 0.5f)},
-    {0, 6, ID_ICON_SUB_HEAL, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 7, ID_ICON_SUB_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_UP, atn::Vector4(0.0f, 0.5f, 0.25f, 0.625f)},
-    {0, 6, ID_ICON_SUB_DOWN, atn::Vector4(0.25f, 0.5f, 0.5f, 0.625f)},
-    {0, 6, ID_ICON_SUB_CHECK, atn::Vector4(0.0f, 0.25f, 0.25f, 0.375f)},
-    {0, 6, ID_ICON_SUB_OPERATE, atn::Vector4(0.0f, 0.375f, 0.25f, 0.5f)},
-    {0, 6, ID_ICON_SUB_SHOP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_MAP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_BATTLE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_RESUME, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 8, ID_ICON_SUB_EQUIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_SAVE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_ATTACK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_RIDE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_WATCH, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 5, ID_ICON_SUB_BUG, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 5, ID_ICON_SUB_REBOOT, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_SUB_UPGRADE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, ID_ICON_COVERSLIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_DIVE, ID_ICON_SUB_NONE, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_OPEN, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, HELP_BUTTON_LIFT, ID_ICON_SUB_LIFT, atn::Vector4(0.75f, 0.375f, 1.0f, 0.5f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_HEAL, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, HELP_BUTTON_LOOK, ID_ICON_SUB_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_UP, atn::Vector4(0.0f, 0.5f, 0.25f, 0.625f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_DOWN, atn::Vector4(0.25f, 0.5f, 0.5f, 0.625f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_CHECK, atn::Vector4(0.0f, 0.25f, 0.25f, 0.375f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_OPERATE, atn::Vector4(0.0f, 0.375f, 0.25f, 0.5f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_SHOP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_MAP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_BATTLE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_RESUME, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_EQUIP, ID_ICON_SUB_EQUIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_SAVE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_ATTACK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_RIDE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_WATCH, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_LIFT, ID_ICON_SUB_BUG, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_LIFT, ID_ICON_SUB_REBOOT, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_SUB_UPGRADE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, HELP_BUTTON_TALK, ID_ICON_COVERSLIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
 void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* help, int isReaction) {
@@ -4824,87 +4838,87 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
                  ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
-    bool isInTacviewType0 = SetConfig::GetInstance()->GetController().mInTacviewType == 0;
-    bool isGatheringType0 = SetConfig::GetInstance()->GetController().mGatheringType == 0;
+    bool isInTacviewType0 = SetConfig::GetInstance()->GetController().mInTacviewType == SetConfig::IN_TACVIEW_TYPE_UP;
+    bool isGatheringType0 = SetConfig::GetInstance()->GetController().mGatheringType == SetConfig::GATHERING_TYPE_C;
     if (controller == 0) {
         if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
-            case 0:
+            case HELP_BUTTON_DIVE:
                 icon = BUTTON_ICON_A;
                 break;
-            case 1:
+            case HELP_BUTTON_HIDE:
                 icon = BUTTON_ICON_A;
                 break;
-            case 2:
+            case HELP_BUTTON_HATE:
                 icon = BUTTON_ICON_Z;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_C;
                 }
                 break;
-            case 3:
+            case HELP_BUTTON_SEEK:
                 icon = BUTTON_ICON_C;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_Z;
                 }
                 break;
-            case 4:
+            case HELP_BUTTON_ATTACK:
                 icon = BUTTON_ICON_A;
                 break;
-            case 5:
+            case HELP_BUTTON_LIFT:
                 icon = BUTTON_ICON_A;
                 break;
-            case 6:
+            case HELP_BUTTON_TALK:
                 icon = BUTTON_ICON_A;
                 break;
-            case 7:
+            case HELP_BUTTON_LOOK:
                 icon = BUTTON_ICON_B;
                 break;
-            case 8:
+            case HELP_BUTTON_EQUIP:
                 icon = BUTTON_ICON_A;
                 break;
             }
         } else {
             switch (button) {
-            case 0:
+            case HELP_BUTTON_DIVE:
                 icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
                     icon = BUTTON_ICON_DOWN;
                 }
                 break;
-            case 1:
+            case HELP_BUTTON_HIDE:
                 icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
                     icon = BUTTON_ICON_DOWN;
                 }
                 break;
-            case 2:
+            case HELP_BUTTON_HATE:
                 icon = BUTTON_ICON_Z;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_C;
                 }
                 break;
-            case 3:
+            case HELP_BUTTON_SEEK:
                 icon = BUTTON_ICON_C;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_Z;
                 }
                 break;
-            case 4:
+            case HELP_BUTTON_ATTACK:
                 icon = BUTTON_ICON_A;
                 break;
-            case 5:
+            case HELP_BUTTON_LIFT:
                 icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
                     icon = BUTTON_ICON_DOWN;
                 }
                 break;
-            case 6:
+            case HELP_BUTTON_TALK:
                 icon = BUTTON_ICON_A;
                 break;
-            case 7:
+            case HELP_BUTTON_LOOK:
                 icon = BUTTON_ICON_B;
                 break;
-            case 8:
+            case HELP_BUTTON_EQUIP:
                 icon = BUTTON_ICON_UP;
                 if (isInTacviewType0) {
                     icon = BUTTON_ICON_DOWN;
@@ -4915,73 +4929,73 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
     } else {
         if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
-            case 0:
+            case HELP_BUTTON_DIVE:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 1:
+            case HELP_BUTTON_HIDE:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 2:
+            case HELP_BUTTON_HATE:
                 icon = BUTTON_ICON_CLASSIC_ZL;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_CLASSIC_L;
                 }
                 break;
-            case 3:
+            case HELP_BUTTON_SEEK:
                 icon = BUTTON_ICON_CLASSIC_L;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_CLASSIC_ZL;
                 }
                 break;
-            case 4:
+            case HELP_BUTTON_ATTACK:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 5:
+            case HELP_BUTTON_LIFT:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 6:
+            case HELP_BUTTON_TALK:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 7:
+            case HELP_BUTTON_LOOK:
                 icon = BUTTON_ICON_CLASSIC_R;
                 break;
-            case 8:
+            case HELP_BUTTON_EQUIP:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
             }
         } else {
             switch (button) {
-            case 0:
+            case HELP_BUTTON_DIVE:
                 icon = BUTTON_ICON_CLASSIC_Y;
                 break;
-            case 1:
+            case HELP_BUTTON_HIDE:
                 icon = BUTTON_ICON_CLASSIC_Y;
                 break;
-            case 2:
+            case HELP_BUTTON_HATE:
                 icon = BUTTON_ICON_CLASSIC_ZL;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_CLASSIC_L;
                 }
                 break;
-            case 3:
+            case HELP_BUTTON_SEEK:
                 icon = BUTTON_ICON_CLASSIC_L;
                 if (isGatheringType0) {
                     icon = BUTTON_ICON_CLASSIC_ZL;
                 }
                 break;
-            case 4:
+            case HELP_BUTTON_ATTACK:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 5:
+            case HELP_BUTTON_LIFT:
                 icon = BUTTON_ICON_CLASSIC_Y;
                 break;
-            case 6:
+            case HELP_BUTTON_TALK:
                 icon = BUTTON_ICON_CLASSIC_A;
                 break;
-            case 7:
+            case HELP_BUTTON_LOOK:
                 icon = BUTTON_ICON_CLASSIC_R;
                 break;
-            case 8:
+            case HELP_BUTTON_EQUIP:
                 icon = BUTTON_ICON_CLASSIC_Y;
                 break;
             }

@@ -443,7 +443,10 @@ public:
     int mDeferredSort;             // +0x39C "DeferredSort", sorts the elements of a layer by material (0x800BE8B4)
     int mMaterialDelta;            // +0x3A0
     float mFrameSpeed;             // +0x3A4 "FrameSpeed", 1 at normal speed
-    int mCacheMode;                // +0x3A8
+    // Values of mCacheMode: the texture cache that GraphicsDevice::SetDefaultState sets. Names descriptive, after the
+    // classes TextureCacheManager8x32 and TextureCacheManager4x128.
+    enum { CACHE_MODE_GX = 0, CACHE_MODE_8X32 = 1, CACHE_MODE_4X128 = 2 };
+    int mCacheMode;                // +0x3A8, "CacheMode", CACHE_MODE_
     int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored
                                    // around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive

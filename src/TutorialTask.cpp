@@ -268,10 +268,10 @@ void TutorialTask::Execute() {
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
                     if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_AUTO)) {
-                        SetConfig::GetInstance()->GetController().mAttackType = 0;
+                        SetConfig::GetInstance()->GetController().mAttackType = SetConfig::ATTACK_TYPE_NORMAL;
                     }
                     if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_MANUAL)) {
-                        SetConfig::GetInstance()->GetController().mAttackType = 1;
+                        SetConfig::GetInstance()->GetController().mAttackType = SetConfig::ATTACK_TYPE_MANUAL;
                     }
                     mIsManualAttack = !SetConfig::GetInstance()->IsAutoAttack();
                 }
@@ -310,9 +310,11 @@ void TutorialTask::Execute() {
                 }
                 if (mShowHelp != 0 && MenuCommonTask::GetInstance() != 0) {
                     if (page.mVideo != 0) {
-                        MenuCommonTask::GetInstance()->AddButtonHint(7, atn::constant::VEC3_ZERO, 0);
+                        MenuCommonTask::GetInstance()->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_DECIDE,
+                                                                     atn::constant::VEC3_ZERO, 0);
                     } else {
-                        MenuCommonTask::GetInstance()->AddButtonHint(6, atn::constant::VEC3_ZERO, 0);
+                        MenuCommonTask::GetInstance()->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP,
+                                                                     atn::constant::VEC3_ZERO, 0);
                     }
                 }
                 if (close != 0) {
@@ -562,7 +564,7 @@ bool TutorialPopup::Query() {
         }
         mPage = 0;
         if (mPages[mPage].mType == PageInfo::TYPE_MANUAL_ATTACK &&
-            SetConfig::instance_->GetController().mAttackType != 0) {
+            SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL) {
             mPage = 1;
         }
         mPages[mPage].mLayout->MeltTask();

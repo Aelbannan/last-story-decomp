@@ -417,7 +417,7 @@ Material::Material(Shader* shader)
     mState.mCullBack = 1;
     mState.mFog = 0;
     SetDepth(1, 2, 1);
-    mState.mUpdate = 3;
+    mState.mUpdate = StateBlock::UPDATE_COLOR | StateBlock::UPDATE_ALPHA;
     UpdatePass();
 }
 

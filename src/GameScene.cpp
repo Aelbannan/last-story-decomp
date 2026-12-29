@@ -392,9 +392,9 @@ inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& poin
 inline int CheckBits(int bits) {
     if (bits != 0 && GameTask::instance_ != 0) {
         if (GameTask::instance_->mIsDungeonFinished == 0) {
-            return bits & 1;
+            return bits & gs::EventBox::PAGE_MODE_BEFORE_FINISH;
         }
-        return (bits >> 1) & 1;
+        return (bits & gs::EventBox::PAGE_MODE_AFTER_FINISH) != 0;
     }
     return 1;
 }

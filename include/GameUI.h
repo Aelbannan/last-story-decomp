@@ -413,7 +413,20 @@ public:
     static void SetJobAttrIcons(atn::D2A_Task* task, const CharaParam* param);
     // 0x803DD90C, name descriptive, icon of the job
     static void SetJobIcon(atn::D2A_Task* task, int job);
-    // 0x803DDD54, name descriptive, icon of a job or an attribute
+    // Icons of SetIcon. Names from the labels of their colors in the debug menu, "Job_Soldier" to "Attr_Holy".
+    enum {
+        COMMAND_ICON_SOLDIER = 0,
+        COMMAND_ICON_ARCHER = 1,
+        COMMAND_ICON_GUARD = 2,
+        COMMAND_ICON_HEALER = 3,
+        COMMAND_ICON_REVERSER = 4,
+        COMMAND_ICON_FIRE = 5,
+        COMMAND_ICON_ICE = 6,
+        COMMAND_ICON_FOREST = 7,
+        COMMAND_ICON_WIND = 8,
+        COMMAND_ICON_HOLY = 9
+    };
+    // 0x803DDD54, name descriptive, icon of a job or an attribute, a COMMAND_ICON_
     static void SetIcon(atn::D2A_TaskInstance* task, int icon);
     // 0x803DE648, name descriptive, names of the areas of the skills
     void UpdateSkillAreaNames();

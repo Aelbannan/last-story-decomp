@@ -24,7 +24,7 @@ ReinforcePoint* ReinforcePoint::SetTask(atn::Task* parent, const gs::GimmickPoin
 bool ReinforcePoint::Query() {
     if (CheckCommonState() == 0) {
         int state = 1;
-        if ((mPoint->mIntParams[2] & 1) == 1) {
+        if ((mPoint->mIntParams[2] & START_ACTIVE) == START_ACTIVE) {
             state = 2;
         }
         ScriptParam param(state);
@@ -48,7 +48,7 @@ void ReinforcePoint::Start() {
     if (mChara != 0) {
         mChara->SetFlag(CharaTask::CHARA_FLAG_REINFORCE);
     }
-    mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
+    mReinforceRequest = (mPoint->mIntParams[2] & START_REQUEST) != 0;
 }
 
 void ReinforcePoint::Execute() {

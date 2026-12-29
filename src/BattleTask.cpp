@@ -4267,7 +4267,7 @@ void BattleTask::UpdateHateLines(int isWide) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDrawHateArrow > 0 && SetConfig::instance_->mDrawHateLine != 0) {
         int mode = SetConfig::instance_->GetBattleUI().mDrawHateLine;
-        if (mode == 1) {
+        if (mode == SetConfig::BattleUIConfig::HATE_LINE_MIN) {
             if (player->GetAttractHate()) {
                 if (player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
                     DrawHateLine(player, 0);
@@ -4282,7 +4282,7 @@ void BattleTask::UpdateHateLines(int isWide) {
                     DrawHateLine(chara, 0);
                 }
             }
-        } else if (mode == 2) {
+        } else if (mode == SetConfig::BattleUIConfig::HATE_LINE_NORMAL) {
             if (player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
                 DrawHateLine(player, 0);
             }
@@ -4294,7 +4294,7 @@ void BattleTask::UpdateHateLines(int isWide) {
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 DrawHateLine(chara, 0);
             }
-        } else if (mode == 3) {
+        } else if (mode == SetConfig::BattleUIConfig::HATE_LINE_MAX) {
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 DrawHateLine(chara, 0);
             }

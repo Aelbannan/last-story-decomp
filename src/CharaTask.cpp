@@ -6276,7 +6276,7 @@ bool CharaTask::IsIgnoreHit(int id, const db::Skill* skill) const {
                 }
                 break;
             case CTRL_SUB_ATTACK_NEXT:
-                if (SetConfig::instance_->GetController().mAttackType == 0) {
+                if (SetConfig::instance_->GetController().mAttackType == SetConfig::ATTACK_TYPE_NORMAL) {
                     return mModel.GetMotionFrame(0) < 8.0f;
                 }
                 break;
@@ -10397,12 +10397,12 @@ bool CharaTask::IsControlLocked() const {
     if (GameTask::Order() != 0 && GameTask::Order()->mControlLockTime > 0) {
         return true;
     }
-    return (mCharaFlags >> 4) & 1;
+    return (mCharaFlags & CHARA_FLAG_CONTROL_LOCK) != 0;
 }
 
 // 0x8017C9A0
 bool CharaTask::GetControlLock() const {
-    return (mCharaFlags >> 4) & 1;
+    return (mCharaFlags & CHARA_FLAG_CONTROL_LOCK) != 0;
 }
 
 // 0x8017C9AC

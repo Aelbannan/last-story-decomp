@@ -97,7 +97,9 @@ public:
 
     // Inlined at 0x80176070, the names are descriptive.
     bool IsStateIndex(int state) const { return 0 <= state && state < 7; }
-    int IsAttention() const { return IsStateIndex(mState) ? (mStateParam[mState].mFlags >> 6) & 1 : 0; }
+    int IsAttention() const {
+        return IsStateIndex(mState) ? (mStateParam[mState].mFlags & State::FLAG_ATTENTION) != 0 : 0;
+    }
 
 private:
     // Weak, one instance for each of the three managers: 0x8041B28C, 0x8041B4D8 and 0x8041B724. Is a character in front

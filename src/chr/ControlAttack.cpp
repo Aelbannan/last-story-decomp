@@ -169,7 +169,7 @@ float ControlAttackBase::GetMotionSpeed() const {
     if ((mOwner->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
-    if (SetConfig::instance_->GetController().mAttackType != 0 && gManager2 != 0) {
+    if (SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL && gManager2 != 0) {
         speed *= 0.85f;
     }
     return speed;
@@ -199,7 +199,8 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     index = CharaTask::BASE_MOTION_ATTACK;
                 }
                 bool isManual = false;
-                if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0) {
+                if (mOwner->IsPlayer() &&
+                    SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL) {
                     isManual = true;
                 }
                 int charaId = mOwner->GetCharaId();
@@ -267,7 +268,7 @@ int ControlAttack::Execute() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL &&
         (model.GetMotionNo(0) == MOTION_ID::CH_ATS08_00 || model.GetMotionNo(0) == MOTION_ID::CH_ATS08_01)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -382,7 +383,7 @@ int ControlAttackNext::Execute() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL &&
         (model.GetMotionNo(0) == MOTION_ID::CH_ATS08_00 || model.GetMotionNo(0) == MOTION_ID::CH_ATS08_01)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;

@@ -474,7 +474,7 @@ void LastCocoonEgg::UpdateLightColor() {
 void LastCocoonEgg::UpdateDrain() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         PlayerState& state = mPlayerStates[i];
-        int isPsycho = (state.mChara->GetStatus()->mCondition >> 17) & 1;
+        int isPsycho = (state.mChara->GetStatus()->mCondition & CharaStatus::COND_PSYCHO) != 0;
         if (state.mWasPsycho == 0 && isPsycho != 0) {
             GameTask::instance_->SetLocalFlag(state.mFlagId, 1);
         }

@@ -133,13 +133,13 @@ int ControlCharge::Execute() {
             isReleased = !atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_UP);
         } else {
             switch (SetConfig::instance_->GetWindKey()) {
-                case 0:
+                case SetConfig::WIND_KEY_A_RELEASE:
                     isReleased = !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
                     break;
-                case 1:
+                case SetConfig::WIND_KEY_A_PRESS:
                     isReleased = !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
                     break;
-                case 2:
+                case SetConfig::WIND_KEY_C:
                     isReleased = Config::instance_->GetKeyInput().On(CharaPadData::ACTION_DECIDE);
                     break;
             }

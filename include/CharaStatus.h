@@ -264,8 +264,8 @@ public:
     // Inlined in MP::Manager2::IsCheating, the name is descriptive.
     bool HasImmuneCondition(unsigned int flags) const { return (mImmuneCondition & flags) == flags; }
 
-    int IsDead() const { return (mCondition >> 5) & 1; }    // 0x80139F4C, name descriptive
-    int IsHateGathered() const { return (mCondition >> 11) & 1; }  // 0x80151188, name descriptive
+    int IsDead() const { return (mCondition & COND_DEAD) != 0; }    // 0x80139F4C, name descriptive
+    int IsHateGathered() const { return (mCondition & COND_HATE) != 0; }  // 0x80151188, name descriptive
 
     // Inlined four times in BattleCharaTask::ControlSwordButtons. The name is descriptive.
     float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }

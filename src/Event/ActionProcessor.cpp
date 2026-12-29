@@ -327,8 +327,10 @@ void Sequence::ExecTransition(int stopActions) {
                 }
             }
             if (mId == db::EVENT_ELZA_WAKES_UP || mId == db::EVENT_ELZA_ROOM_2 ||
-                (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 0) ||
-                (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 3)) {
+                (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 &&
+                 GetCurrentCut()->GetId() == Cut::CUT_LEAD_FRIENDS_01) ||
+                (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 &&
+                 GetCurrentCut()->GetId() == Cut::CUT_STAFF_ROLL_04)) {
                 mFlag.mIsCameraFree = 0;
             }
         } else {

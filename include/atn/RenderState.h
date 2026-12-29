@@ -7,6 +7,8 @@ namespace atn {
 // Settings of the pixel engine, one member for every StateType (0x80076760). The name is in LastWorld_tools.rso,
 // assigned by elimination.
 struct StateBlock {
+    // Bits of mUpdate. Names descriptive.
+    enum { UPDATE_ALPHA = 1, UPDATE_COLOR = 2 };
     unsigned int mAlphaTest : 1;   // 0
     unsigned int mAlphaFunc : 3;   // 1: index of a table of GXCompare values
     unsigned int mAlphaRef : 8;    // 2
@@ -18,7 +20,7 @@ struct StateBlock {
     unsigned int mDepthTest : 1;   // 8
     unsigned int mDepthFunc : 3;   // 9
     unsigned int mDepthWrite : 1;  // 10
-    unsigned int mUpdate : 2;      // 11: writes color (2) and alpha (1)
+    unsigned int mUpdate : 2;      // 11: UPDATE_, what is written
     unsigned int mUnused : 4;
 };
 

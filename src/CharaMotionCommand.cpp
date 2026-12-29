@@ -312,9 +312,11 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
                     atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
                 }
-                if ((command.mArgument & 1) == 1) {
+                if ((command.mArgument & atn::MotionCommandData::ARGUMENT_FADE_NEAR) ==
+                    atn::MotionCommandData::ARGUMENT_FADE_NEAR) {
                     atn::EffectManager::instance_->SetFadeNear(1);
-                } else if ((command.mArgument & 2) == 2) {
+                } else if ((command.mArgument & atn::MotionCommandData::ARGUMENT_FADE_NEAR_FAR) ==
+                           atn::MotionCommandData::ARGUMENT_FADE_NEAR_FAR) {
                     atn::EffectManager::instance_->SetFadeNear(1);
                     atn::EffectManager::instance_->mDirector.mFadeFar = 1;
                 }
@@ -338,9 +340,11 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation,
                                                            command.mScale);
                 }
-                if ((command.mArgument & 1) == 1) {
+                if ((command.mArgument & atn::MotionCommandData::ARGUMENT_FADE_NEAR) ==
+                    atn::MotionCommandData::ARGUMENT_FADE_NEAR) {
                     atn::EffectManager::instance_->SetFadeNear(0);
-                } else if ((command.mArgument & 2) == 2) {
+                } else if ((command.mArgument & atn::MotionCommandData::ARGUMENT_FADE_NEAR_FAR) ==
+                           atn::MotionCommandData::ARGUMENT_FADE_NEAR_FAR) {
                     atn::EffectManager::instance_->SetFadeNear(0);
                     atn::EffectManager::instance_->mDirector.mFadeFar = 0;
                 }
