@@ -61,7 +61,7 @@ public:
     // Descriptive name, always inlined.
     size_t get() {
         if (mIndex == 0) {
-            mIndex = ++sLast;
+            mIndex = ++id_count_s;
         }
         return mIndex;
     }
@@ -69,7 +69,7 @@ public:
 private:
     size_t mIndex;  // +0x0
 
-    static size_t sLast;  // 0x80880390
+    static size_t id_count_s;  // 0x80880390
 };
 
 class ctype_base {

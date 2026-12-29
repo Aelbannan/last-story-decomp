@@ -45,7 +45,8 @@ u8 _wpadIsUsedChannel[WPAD_MAX_CONTROLLERS];
 s8 _wpadInfoResult[WPAD_MAX_CONTROLLERS]; // results of WPADGetInfo
 BOOL _wpadInitialized;
 BOOL _wpadUsedCallback;
-BOOL lbl_80880254;
+// _enabledWBC and _wpadWBCInit are named after WPADIsEnabledWBC and the variables beside them.
+BOOL _enabledWBC;
 BOOL _enabledBLK;
 BOOL _enabledTBL;
 BOOL _enabledTKO;
@@ -53,7 +54,7 @@ BOOL _enabledDRM;
 BOOL _enabledGTR;
 BOOL _enabledTRN;
 BOOL _enabledVSM;
-void (*lbl_80880234)(void);
+void (*_wpadWBCInit)(void);
 void (*_wpadBLKInit)(void);
 void (*_wpadTBLInit)(void);
 void (*_wpadTKOInit)(void);
@@ -136,7 +137,7 @@ BOOL WPADIsEnabledBLK(void) {
 }
 
 BOOL WPADIsEnabledWBC(void) {
-    return lbl_80880254;
+    return _enabledWBC;
 }
 
 // The library of the Balance Checker replaces these functions
@@ -1259,8 +1260,8 @@ static void __wpadInitSub(void) {
         _wpadBLKInit();
     }
 
-    if (lbl_80880234 != NULL) {
-        lbl_80880234();
+    if (_wpadWBCInit != NULL) {
+        _wpadWBCInit();
     }
 
     OSCreateAlarm(&_wpadManageAlarm);

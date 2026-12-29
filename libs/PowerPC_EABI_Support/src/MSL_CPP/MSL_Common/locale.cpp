@@ -14,7 +14,7 @@
 // Names in detail and of the static functions are descriptive.
 namespace std {
 
-size_t locale::id::sLast;
+size_t locale::id::id_count_s;
 
 // The mutex of the locales. It is made at the first use and destroyed by atexit.
 static union {
@@ -298,15 +298,13 @@ codecvt_base::result codecvt<wchar_t, char, int>::do_in(int&, const char* from, 
     return ok;
 }
 
+// 0x80695270 sets a guard for each of the four.
+locale::id ctype<char>::id;
+locale::id ctype<wchar_t>::id;
+locale::id codecvt<char, char, int>::id;
+locale::id codecvt<wchar_t, char, int>::id;
+
 namespace detail {
-
-template <class Facet>
-locale::id facet_id<Facet>::id;
-
-template struct facet_id<ctype<char> >;
-template struct facet_id<ctype<wchar_t> >;
-template struct facet_id<codecvt<char, char, int> >;
-template struct facet_id<codecvt<wchar_t, char, int> >;
 
 decimal_digits::decimal_digits(double x) : mExponent(0), mKind(finite) {
     if (isinf(x)) {

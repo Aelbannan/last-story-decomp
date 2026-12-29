@@ -293,7 +293,7 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent,
         Vector3 angles = node->GetRotation();
         Quaternion rotation;
         if (angles.IsZero()) {
-            rotation = QUAT_IDENTITY;
+            rotation = constant::QUAT_IDENTITY;
         } else {
             rotation = RotQuaternion(angles);
         }
@@ -372,7 +372,7 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
             } else {
                 Vector3 angles = node->GetRotation();
                 if (angles.IsZero()) {
-                    rotation = QUAT_IDENTITY;
+                    rotation = constant::QUAT_IDENTITY;
                 } else {
                     rotation = RotQuaternion(angles);
                 }
@@ -385,7 +385,7 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
         } else {
             Vector3 angles = node->GetRotation();
             if (angles.IsZero()) {
-                rotation = QUAT_IDENTITY;
+                rotation = constant::QUAT_IDENTITY;
             } else {
                 rotation = RotQuaternion(angles);
             }

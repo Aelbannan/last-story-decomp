@@ -9,18 +9,15 @@
 #include "std/vector.h"
 
 // The facets of <locale> that the streams use, and the object behind std::locale. The mangled names, RTTI and vtables
-// prove the facet classes and the slots of the virtual functions; the names of the private members, of facet_id and of
-// range_map are descriptive.
+// prove the facet classes and the slots of the virtual functions; the names of the private members, of facet_tag and of
+// range_map are descriptive. The names of the ids and that they are members of the facets are in LastWorld_tools.rso.
 namespace std {
 
 namespace detail {
 
-// Holds the id of a facet. The ids are static members of a template: 0x80695270 sets a guard for each of the four.
-// locale.cpp defines them (0x808803C0).
+// Selects the facet that add_facet makes.
 template <class Facet>
-struct facet_id {
-    static locale::id id;
-};
+struct facet_tag {};
 
 // Maps ranges of characters to values, value = slope * c + offset. Used for the classes and the case of wide
 // characters.
@@ -134,8 +131,8 @@ public:
 namespace detail {
 
 template <class Facet>
-inline void add_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>) {
-    imp->insert_new(new Facet(0), facet_id<Facet>::id);
+inline void add_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_tag<Facet>) {
+    imp->insert_new(new Facet(0), Facet::id);
 }
 
 }  // namespace detail
@@ -143,8 +140,8 @@ inline void add_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>)
 // The tag is made before the lookup (0x8068E270) and is a copy of an empty object.
 template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
-    detail::facet_id<Facet> facet = detail::facet_id<Facet>();
-    size_t index = detail::facet_id<Facet>::id.get();
+    detail::facet_tag<Facet> facet = detail::facet_tag<Facet>();
+    size_t index = Facet::id.get();
     locale::facet* f;
     if (index >= loc.mImp->mFacets.size() || (f = loc.mImp->mFacets[index]) == 0) {
         detail::add_facet(loc.mImp, facet);
@@ -157,6 +154,8 @@ inline const Facet& use_facet(const locale& loc) {
 template <>
 class ctype<char> : public locale::facet, public ctype_base {
 public:
+    static locale::id id;  // 0x808803C0
+
     explicit ctype(const mask* table = 0, bool del = false, size_t refs = 0);  // 0x8069293C
 
     const char* toupper(char* lo, const char* hi) const { return do_toupper(lo, hi); }
@@ -185,6 +184,8 @@ private:
 template <>
 class ctype<wchar_t> : public locale::facet, public ctype_base {
 public:
+    static locale::id id;  // 0x808803C4
+
     explicit ctype(size_t refs = 0);  // 0x80692C3C
 
     wchar_t widen(char c) const { return do_widen(c); }
@@ -221,6 +222,8 @@ public:
 template <>
 class codecvt<char, char, int> : public locale::facet, public codecvt_base {
 public:
+    static locale::id id;  // 0x808803C8
+
     explicit codecvt(size_t refs = 0);  // 0x80693744
 
     result out(int& state, const char* from, const char* from_end, const char*& from_next, char* to, char* to_limit,
@@ -275,6 +278,8 @@ protected:
 template <>
 class codecvt<wchar_t, char, int> : public locale::facet, public codecvt_base {
 public:
+    static locale::id id;  // 0x808803CC
+
     explicit codecvt(size_t refs = 0);  // 0x80693798
 
     result out(int& state, const wchar_t* from, const wchar_t* from_end, const wchar_t*& from_next, char* to,

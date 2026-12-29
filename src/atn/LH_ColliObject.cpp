@@ -23,7 +23,7 @@ void LoadColliObject::Setup() {
     if (mState == LoadHandle::STATE_READ) {
         HcColliObjectReader reader(mBuffer);
         mObjectData = reader.mObjectData;
-        ExtendBound(mObjectData->mNodes, MTX34_IDENTITY, Vector3(1.0f, 1.0f, 1.0f));
+        ExtendBound(mObjectData->mNodes, constant::MTX34_IDENTITY, Vector3(1.0f, 1.0f, 1.0f));
         SetState(LoadHandle::STATE_READY);
     }
 }

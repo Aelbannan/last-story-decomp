@@ -21,16 +21,6 @@ class num_put;
 
 namespace detail {
 
-// These two facets have their ids in the file that uses them, see the end of the header.
-template <class charT, class OutputIterator>
-struct facet_id<num_put<charT, OutputIterator> > {
-    static locale::id id;
-};
-template <class charT>
-struct facet_id<numpunct<charT> > {
-    static locale::id id;
-};
-
 // 0x80243514, name descriptive: text of the library in the character type of the caller; the second argument only
 // selects the type.
 template <class charT>
@@ -67,6 +57,8 @@ class numpunct : public locale::facet {
 public:
     typedef charT char_type;
     typedef basic_string<charT> string_type;
+
+    static locale::id id;  // 0x8087F3C8 for char
 
     explicit numpunct(size_t refs = 0) : locale::facet(refs), mDecimalPoint('.'), mThousandsSep(',') {
         mTrueName.assign(detail::make_literal("true", (charT*)0));
@@ -530,6 +522,8 @@ public:
     typedef charT char_type;
     typedef OutputIterator iter_type;
 
+    static locale::id id;  // 0x8087F3C4 for char
+
     explicit num_put(size_t refs = 0) : locale::facet(refs) {}
 
     iter_type put(iter_type out, ios_base& str, char_type fill, long value) const {
@@ -667,9 +661,9 @@ OutputIterator num_put<charT, OutputIterator>::do_put(iter_type out, ios_base& s
 
 // The ids of the facets of the narrow and the wide type are in every file that uses them (guards in 0x80243700).
 template <class charT, class OutputIterator>
-locale::id detail::facet_id<num_put<charT, OutputIterator> >::id;
+locale::id num_put<charT, OutputIterator>::id;
 template <class charT>
-locale::id detail::facet_id<numpunct<charT> >::id;
+locale::id numpunct<charT>::id;
 
 }  // namespace std
 

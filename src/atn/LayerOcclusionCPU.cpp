@@ -251,7 +251,7 @@ void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* c
     for (int i = 0; i < chunk->mPartCount; i++) {
         const OccluderChunk::Part* part = chunk->mParts[i];
         Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->GetPose().mNodeMtx[part->mNodeNo]);
-        bool isIdentity = matrix == MTX34_IDENTITY;
+        bool isIdentity = matrix == constant::MTX34_IDENTITY;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
         const StreamChunk* stream = model->mLod[0].mChunk->mStreams[part->mMeshNo];

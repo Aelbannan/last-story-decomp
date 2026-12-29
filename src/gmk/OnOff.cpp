@@ -169,7 +169,7 @@ void OnOff::Execute() {
     }
 
     if (mIsOn != 0) {
-        mMatrix = MTX34_IDENTITY;
+        mMatrix = atn::constant::MTX34_IDENTITY;
         atn::Matrix3x4 rot = atn::EulerMatrix(mRotation);
         mMatrix.PreMultiply(atn::ScaleMatrix(mScale));
         mMatrix.PreMultiply(rot);

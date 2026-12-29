@@ -53,8 +53,8 @@ public:
         // Values of mState. Names descriptive.
         enum { STATE_FREE = 0, STATE_WAIT = 1, STATE_FLY = 2, STATE_SHOW_ITEM = 3, STATE_END = 4 };
         FlyingItem()
-            : mState(STATE_FREE), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0),
-              mWindBox(0) {}
+            : mState(STATE_FREE), mMatrix(atn::constant::MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f),
+              mWaitTimer(0), mWindBox(0) {}
 
         int mState;                    // +0x00, STATE_
         atn::Matrix3x4 mMatrix;        // +0x04

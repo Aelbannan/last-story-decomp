@@ -1581,7 +1581,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("mainIconUv", uv);
         } else {
             task->GetVars().SetVariableString("main", L"――――");
-            uv = VEC4_ZERO;
+            uv = atn::constant::VEC4_ZERO;
             task->SetVariableUv("mainIconUv", uv);
         }
 
@@ -1594,7 +1594,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("subIconUv", uv);
         } else {
             task->GetVars().SetVariableString("sub", L"――――");
-            uv = VEC4_ZERO;
+            uv = atn::constant::VEC4_ZERO;
             task->SetVariableUv("subIconUv", uv);
         }
 
@@ -1609,7 +1609,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("upIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector01", L"――――");
-            uv = VEC4_ZERO;
+            uv = atn::constant::VEC4_ZERO;
             task->SetVariableUv("upIconUv", uv);
         }
 
@@ -1627,7 +1627,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("lowIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector02", L"――――");
-            uv = VEC4_ZERO;
+            uv = atn::constant::VEC4_ZERO;
             task->SetVariableUv("lowIconUv", uv);
         }
     }

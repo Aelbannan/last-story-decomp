@@ -138,7 +138,8 @@ s32 kp_ex_trigger_max = 0x100;
 s32 kp_ex_analog_max = 0x400;
 f32 kp_wbc_ave_count = 400.0f;
 u8 kp_wbc_wait_count = 200;
-u8 lbl_8087EB9C[] = {2, 2, 3, 5, 5, 5};
+// 0.2 kg each, for every 34 kg of weight; the name is descriptive
+u8 kp_wbc_tolerances[] = {2, 2, 3, 5, 5, 5};
 f32 kp_fs_revise_deg = 24.0f;
 
 f32 kp_err_dist_min;
@@ -155,7 +156,7 @@ u16 kp_wbc_ave_sample_count;
 f64 kp_wbc_tgc_weight;
 f64 kp_wbc_min_weight;
 f64 kp_wbc_max_weight;
-f32 lbl_808801B0;
+f32 kp_wbc_tolerance;  // largest difference of two samples, the name is descriptive
 Vec2 Vec2_0;
 u8 kp_initialized;
 s32 kp_ex_analog_min;
@@ -1341,7 +1342,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
             if (total > 150.0) {
                 ex->wbc.err = -5;
             } else if (kp_wbc_tgc_weight_done != 0) {
-                lbl_808801B0 = 0.2f * lbl_8087EB9C[(u8)(total / 34.0)];
+                kp_wbc_tolerance = 0.2f * kp_wbc_tolerances[(u8)(total / 34.0)];
                 kp_wbc_tgc_weight_wait++;
 
                 if (kp_wbc_tgc_weight_wait > 2000) {
@@ -1368,7 +1369,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
                         kp_wbc_max_weight *= -1.0;
                     }
 
-                    if (kp_wbc_max_weight < lbl_808801B0) {
+                    if (kp_wbc_max_weight < kp_wbc_tolerance) {
                         kp_wbc_ave_sample_count++;
                     } else {
                         kp_wbc_min_weight += 0.5 * (total - kp_wbc_min_weight);
@@ -1395,7 +1396,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
                         diff *= -1.0;
                     }
 
-                    if (diff <= lbl_808801B0) {
+                    if (diff <= kp_wbc_tolerance) {
                         kp_wbc_ave_sample_count++;
 
                         for (i = 0; i < 4; i++) {

@@ -432,8 +432,8 @@ Manager::Manager(atn::Task* parent)
     mAcceptAnime.mSpeed = 2.0f;
     mSeek = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_seek.d2a", 0);
     mSeek->SetTaskPause(1);
-    mSeekOffset = VEC2_ZERO;
-    mSeekOffsetGoal = VEC2_ZERO;
+    mSeekOffset = atn::constant::VEC2_ZERO;
+    mSeekOffsetGoal = atn::constant::VEC2_ZERO;
     mArrowAlpha = 0.0f;
     mSeekArrow = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_seek_arow.d2a", 0);
     mSeekArrow->SetTaskPause(1);
@@ -1767,7 +1767,7 @@ void Manager::Execute() {
         mSeek->MeltTask();
         mSeekArrow->MeltTask();
         mSeekFrames++;
-        atn::Vector2 stick = VEC2_ZERO;
+        atn::Vector2 stick = atn::constant::VEC2_ZERO;
         if (atn::Pad::GetInstance() != 0) {
             stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
             stick.y = atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
@@ -1777,7 +1777,7 @@ void Manager::Execute() {
             mSeek->SetVariableFloat("colorG", 65.0f);
             mSeek->SetVariableFloat("colorB", 80.0f);
             mSeek->SetTimerStep(1.0f);
-            mSeekOffsetGoal = VEC2_ZERO;
+            mSeekOffsetGoal = atn::constant::VEC2_ZERO;
         } else {
             mSeek->SetVariableFloat("colorR", 104.0f);
             mSeek->SetVariableFloat("colorG", 121.0f);
@@ -1834,8 +1834,8 @@ void Manager::Execute() {
         mSeek->ResetTimer();
         mSeek->FreezeTask();
         mSeekFrames = 0;
-        mSeekOffset = VEC2_ZERO;
-        mSeekOffsetGoal = VEC2_ZERO;
+        mSeekOffset = atn::constant::VEC2_ZERO;
+        mSeekOffsetGoal = atn::constant::VEC2_ZERO;
         mSeekArrow->FreezeTask();
         mArrowAlpha = 0.0f;
         mArrowDirection = atn::Vector3(0.0f, 0.0f, 1.0f);

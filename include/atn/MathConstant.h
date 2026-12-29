@@ -8,17 +8,17 @@
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
 
-// Constants of the mathematics (src/atn/MathConstant.cpp). The original name of a constant is known only for
-// VEC3_ZERO__Q23atn8constant (LastWorld_tools.rso).
-extern const atn::Vector2 VEC2_ZERO;        // (0, 0)
-extern const atn::Vector4 VEC4_ZERO;        // (0, 0, 0, 0)
-extern const atn::Quaternion QUAT_IDENTITY;  // no rotation
-extern const atn::Matrix3x4 MTX34_IDENTITY;  // identity
+// Constants of the mathematics (src/atn/MathConstant.cpp). VEC3_ZERO__Q23atn8constant is in LastWorld_tools.rso; the
+// names of the others are descriptive, their namespace is that of VEC3_ZERO, which stands between them.
 
 namespace atn {
 namespace constant {
 
-extern const Vector3 VEC3_ZERO;  // 0x807C7030, (0, 0, 0)
+extern const Vector2 VEC2_ZERO;          // 0x807C7028, (0, 0)
+extern const Vector3 VEC3_ZERO;          // 0x807C7030, (0, 0, 0)
+extern const Vector4 VEC4_ZERO;          // 0x807C7040, (0, 0, 0, 0)
+extern const Quaternion QUAT_IDENTITY;   // 0x807C7050, no rotation
+extern const Matrix3x4 MTX34_IDENTITY;   // 0x807C7060, identity
 
 }  // namespace constant
 }  // namespace atn

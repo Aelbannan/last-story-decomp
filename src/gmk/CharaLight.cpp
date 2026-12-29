@@ -97,7 +97,7 @@ void CharaLight::Execute() {
     mFlickerAngle += atn::math::DegreeToRadian(5.0f);
     mFlickerAngle = atn::NormalizeAngle(mFlickerAngle);
     if (mState == 1) {
-        mLight.mSize = VEC2_ZERO;
+        mLight.mSize = atn::constant::VEC2_ZERO;
     } else if (mState >= 2) {
         int index = mState - 2;
         if (0 <= index && index < 5) {

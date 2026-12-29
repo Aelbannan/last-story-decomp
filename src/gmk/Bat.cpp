@@ -75,7 +75,7 @@ void Bat::Execute() {
         mUnits[j].mModel.UpdateLod();
         if (mUnits[j].mState != Unit::STATE_WAIT) {
             atn::Matrix3x4 matrix;
-            matrix = MTX34_IDENTITY;
+            matrix = atn::constant::MTX34_IDENTITY;
             matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[j].mRotation));
             matrix.SetTranslation(mPosition + mUnits[j].mOffset);
             mUnits[j].mModel.SetMatrix(matrix);
@@ -96,7 +96,7 @@ void Bat::Draw() {
 
 inline void Bat::UpdateModel(int index) {
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[index].mRotation));
     matrix.SetTranslation(mPosition + mUnits[index].mOffset);
     mUnits[index].mModel.SetMatrix(matrix);

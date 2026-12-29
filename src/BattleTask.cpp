@@ -3599,7 +3599,7 @@ void BattleTask::DrawReticle(int unused) {
     mReticlePrevStick = mReticleStick;
     mReticleStick = stick;
     if (mReticleChara != 0 || mReticleGimmick != 0) {
-        mReticleCenterGoal = VEC2_ZERO;
+        mReticleCenterGoal = atn::constant::VEC2_ZERO;
     } else {
         mReticleCenterGoal = stick * -mReticleCenterOfs;
     }

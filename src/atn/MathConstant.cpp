@@ -7,10 +7,10 @@
 #include "atn/Vector4.h"
 #include "atn/MathConstant.h"
 
-const atn::Vector2 VEC2_ZERO(0.0f, 0.0f);
+const atn::Vector2 atn::constant::VEC2_ZERO(0.0f, 0.0f);
 const atn::Vector3 atn::constant::VEC3_ZERO(0.0f, 0.0f, 0.0f);
-const atn::Vector4 VEC4_ZERO(0.0f, 0.0f, 0.0f, 0.0f);
-const atn::Quaternion QUAT_IDENTITY(0.0f, 0.0f, 0.0f, 1.0f);
-const atn::Matrix3x4 MTX34_IDENTITY(1.0f, 0.0f, 0.0f, 0.0f,
-                                         0.0f, 1.0f, 0.0f, 0.0f,
-                                         0.0f, 0.0f, 1.0f, 0.0f);
+const atn::Vector4 atn::constant::VEC4_ZERO(0.0f, 0.0f, 0.0f, 0.0f);
+const atn::Quaternion atn::constant::QUAT_IDENTITY(0.0f, 0.0f, 0.0f, 1.0f);
+const atn::Matrix3x4 atn::constant::MTX34_IDENTITY(1.0f, 0.0f, 0.0f, 0.0f,
+                                                   0.0f, 1.0f, 0.0f, 0.0f,
+                                                   0.0f, 0.0f, 1.0f, 0.0f);

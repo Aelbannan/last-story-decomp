@@ -533,7 +533,7 @@ void GimmickCommon::ParseFileAfterLoad() {
 void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
     model.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
@@ -548,7 +548,7 @@ void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
 void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
     model.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);

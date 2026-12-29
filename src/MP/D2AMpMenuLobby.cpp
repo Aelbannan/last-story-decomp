@@ -24,6 +24,8 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 
+MP::D2AMpMenuLobby* gD2AMpMenuLobby;
+
 namespace MP {
 
 // Whether there is a player for every connected console.
@@ -501,8 +503,9 @@ void D2AMpMenuLobby::Execute() {
         break;
     }
     case STATE_CHOOSE_MAP:
-        gMapChoiceFrame++;
-        if (gMapChoiceFrame % 5 == 0 && gD2AMpMenuMessageList != 0 &&
+        static unsigned int sFrame;  // 0x8087F5C8, inferred: only this function uses it
+        sFrame++;
+        if (sFrame % 5 == 0 && gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->GetState() != D2AMpMenuMessageList::STATE_END) {
             // BUG: 8 is STATE_END of D2AMpMenuSetMessage; that of this list is 4.
             gD2AMpMenuMessageList->SetState(8);
@@ -1561,6 +1564,3 @@ int D2AMpMenuLobby::IsStartDecided() {
 }
 
 }  // namespace MP
-
-MP::D2AMpMenuLobby* gD2AMpMenuLobby;
-unsigned int gMapChoiceFrame;

@@ -48,7 +48,7 @@ void FlyObjManager::Unit::Update() {
 
     mModel.UpdateLod();
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     matrix.PreMultiply(atn::EulerMatrix(mRotation));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.SetMatrix(matrix);

@@ -604,7 +604,7 @@ atn/TextureComposite.cpp:
 	.text       start:0x800D6BE0 end:0x800D81CC
 	.rodata     start:0x807346A0 end:0x80734758
 	.data       start:0x80779758 end:0x80779810
-	.sdata2     start:0x80881208 end:0x80881218
+	.sdata2     start:0x80881208 end:0x80881214
 
 atn/CompositedTexture.cpp:
 	.text       start:0x800D81CC end:0x800D87A4
@@ -3214,9 +3214,9 @@ atn/net/UserData.cpp:
 
 NewCampPartsBase.cpp:
 	.text       start:0x8050F940 end:0x805128C4
-	.rodata     start:0x8075B2A8 end:0x8075B320
-	.data       start:0x807932B8 end:0x80793320
-	.sdata2     start:0x808877C8 end:0x808877E0
+	.rodata     start:0x8075B2A8 end:0x8075B31B
+	.data       start:0x807932B8 end:0x8079331C
+	.sdata2     start:0x808877C8 end:0x808877DC
 
 NewCampPartsGmk.cpp:
 	.text       start:0x805128C4 end:0x80514724
@@ -5225,11 +5225,11 @@ MSL_CPP/MSL_Common/iostream.cpp:
 	extab       start:0x800067F4 end:0x80007684
 	extabindex  start:0x80007C90 end:0x80007F9C
 	.text       start:0x8068B730 end:0x80691E50
-	.rodata     start:0x80766208 end:0x80766538
-	.data       start:0x807BBB30 end:0x807BBDE0
+	.rodata     start:0x80766208 end:0x80766531
+	.data       start:0x807BBB30 end:0x807BBDDC
 	.bss        start:0x808327C0 end:0x80832C38
 	.sdata      start:0x8087EC20 end:0x8087EC80
-	.sbss       start:0x80880378 end:0x80880390
+	.sbss       start:0x80880378 end:0x8088038C
 
 MSL_CPP/MSL_Common/locale.cpp:
 	extab       start:0x80007684 end:0x80007B8C
@@ -5237,10 +5237,10 @@ MSL_CPP/MSL_Common/locale.cpp:
 	.text       start:0x80691E50 end:0x806952C4
 	.ctors      start:0x8072D400 end:0x8072D404
 	.rodata     start:0x80766538 end:0x80766768
-	.data       start:0x807BBDE0 end:0x807BBF58
+	.data       start:0x807BBDE0 end:0x807BBF54
 	.bss        start:0x80832C38 end:0x80832C50
 	.sdata      start:0x8087EC80 end:0x8087ED20
-	.sbss       start:0x80880390 end:0x808803D8
+	.sbss       start:0x80880390 end:0x808803D4
 
 MSL_CPP/MSL_Common/shared_ptr.cpp:
 	extab       start:0x80007B8C end:0x80007B94

@@ -10,6 +10,7 @@ class D2AMpMenuMessageList;
 }
 
 extern MP::D2AMpMenuMessageList* gD2AMpMenuMessageList;
+extern int gMessagePage;  // shown page of the message slots
 
 namespace MP {
 

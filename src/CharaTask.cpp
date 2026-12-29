@@ -5158,11 +5158,11 @@ void CharaTask::RemoveArms(int keepMotion) {
 void CharaTask::AttachArms() {
     if (mMainArms != 0) {
         mMainArms->SetParentMtx(mModel.GetNodeMatrix("rightwepoint"));
-        mMainArms->SetMtx(MTX34_IDENTITY);
+        mMainArms->SetMtx(atn::constant::MTX34_IDENTITY);
         if (mSubArms != 0) {
             if (mNoSubArmsTurn) {
                 mSubArms->SetParentMtx(mModel.GetNodeMatrix("leftwepoint"));
-                mSubArms->SetMtx(MTX34_IDENTITY);
+                mSubArms->SetMtx(atn::constant::MTX34_IDENTITY);
             } else {
                 mSubArms->SetParentMtx(mModel.GetNodeMatrix("leftwepoint"));
                 atn::Matrix3x4 matrix = atn::EulerMatrix((float)M_PI, (float)M_PI, 0.0f);

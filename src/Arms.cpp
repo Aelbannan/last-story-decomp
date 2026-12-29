@@ -124,7 +124,7 @@ void Arms::UpdateMatrix() {
         IsLoading();
         return;
     }
-    atn::Matrix3x4 matrix = mParentMtx != 0 ? *mParentMtx : MTX34_IDENTITY;
+    atn::Matrix3x4 matrix = mParentMtx != 0 ? *mParentMtx : atn::constant::MTX34_IDENTITY;
     matrix = matrix * mMtx;
     matrix.RotateYXZ(mRotation);
     matrix.Scale(mScale);

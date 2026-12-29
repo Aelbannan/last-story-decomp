@@ -7,6 +7,7 @@
 #include "Config.h"
 #include "GameTextList.h"
 #include "MP/D2ACommonDialog.h"
+#include "MP/D2AMpMenuMessageList.h"
 #include "MP/Manager2.h"
 #include "MP/ManagerMP.h"
 #include "MP/ProfileData.h"

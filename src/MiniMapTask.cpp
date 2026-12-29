@@ -77,7 +77,7 @@ void MiniMapTask::Execute() {
             mIcons[iconNo].mVisible = 0;
         }
     }
-    mModel.SetMatrix(MTX34_IDENTITY);
+    mModel.SetMatrix(atn::constant::MTX34_IDENTITY);
     mModel.CalcMatrixStack(0);
 }
 

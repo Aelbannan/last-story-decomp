@@ -192,6 +192,4 @@ private:
 
 }  // namespace MP
 
-extern unsigned int gMapChoiceFrame;  // counts the frames of the map choice
-
 #endif  // MP_D2AMPMENULOBBY_H

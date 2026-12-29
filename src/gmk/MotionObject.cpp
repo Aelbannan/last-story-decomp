@@ -183,7 +183,8 @@ void MotionObject::UpdateCollision() {
     }
     ColliParam::TargetColli* target = colli.mColli;
     if (target != 0) {
-        atn::Vector3 pos = model != 0 ? model->GetMatrix().GetTranslation() : MTX34_IDENTITY.GetTranslation();
+        atn::Vector3 pos =
+            model != 0 ? model->GetMatrix().GetTranslation() : atn::constant::MTX34_IDENTITY.GetTranslation();
         atn::Sphere sphere;
         sphere.mCenter = pos + target->mBase.mCenter.GetTransformed(atn::RotMatrixY(mRotation.y));
         sphere.mRadius = target->mBase.mRadius;

@@ -66,7 +66,7 @@ void Lemon::Execute() {
     }
     mPosition.y += 0.5f;
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
@@ -114,7 +114,7 @@ void Lemon::ParseFile() {
 void Lemon::Start() {
     mState = STATE_ON_GROUND;
     atn::Matrix3x4 matrix;
-    matrix = MTX34_IDENTITY;
+    matrix = atn::constant::MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);

@@ -62,7 +62,10 @@ extern void btsnd_hcic_enable_test_mode(void *p);
 extern UINT8 BTM_SetConnectability(UINT16 page_mode, UINT16 window, UINT16 interval);
 extern UINT8 BTM_SetDiscoverability(UINT16 inq_mode, UINT16 window, UINT16 interval);
 
-UINT8 lbl_80665928[DEV_CLASS_LEN] = {0x00, 0x1F, 0x00};
+/* The default class of device. */
+#ifndef BTM_INIT_CLASS_OF_DEVICE
+#define BTM_INIT_CLASS_OF_DEVICE    "\x00\x1F\x00"
+#endif
 
 /* BTU control block (Wii layout: hcit_acl_data_size at 0x7C) */
 typedef struct
@@ -298,7 +301,7 @@ typedef struct
 void btm_dev_init(void)
 {
     /* set default device class */
-    memcpy(btm_cb.dev_class, lbl_80665928, DEV_CLASS_LEN);
+    memcpy(btm_cb.dev_class, BTM_INIT_CLASS_OF_DEVICE, DEV_CLASS_LEN);
 
     btm_cb.page_timeout = 0x1400;
     btm_cb.reserved_584 = 1;

@@ -933,7 +933,6 @@ public:
 }  // namespace MP
 
 extern MP::Manager2* gManager2;
-extern int gMessagePage;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
 
 // Both are defined in unk/unk_805010C4.cpp.
 // 0x805010C4, name descriptive: kills the character of a slot without the event hooks
