@@ -134,8 +134,10 @@ public:
     void ParseCampFontConf();  // 0x805305D4, name descriptive: reads mCampFontConfFile
     void StartFadeOut(int frame);  // 0x80530CD4, name descriptive: starts the fade mFadeColor
     void StartFadeIn(int frame);  // 0x80530D34, name descriptive: the other way
-    void ResetModelMaterialSet(int no, atn::ModelBase* model);  // 0x80530D8C, name descriptive
-    // 0x80530DB8, name descriptive: starts back 0 again, resets the materials and the frames of all pages and the fog
+    // 0x80530D8C, name descriptive: takes the materials of the variation, which are always those of the model itself
+    void ResetModelMaterialSet(int variation, atn::ModelBase* model);
+    // 0x80530DB8, name descriptive: starts back 0 again, resets the materials and the frames of all pages and the fog;
+    // called when the menu opens and after a change of SetConfig::GetCampVariation
     void RefreshPages();
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
@@ -194,7 +196,7 @@ public:
     atn::Vector3 mCameraPosOfs;       // +0x12EC, 0x80530228: added to mCameraPos
     atn::Vector3 mCameraTargetOfs;    // +0x12F8, 0x80530238: added to mCameraTarget
     int mIsLastPartsHidden;           // +0x1304, 0x8052AA24
-    int mStickWaitFrame;              // +0x1308, frames until the right stick is read again
+    int mShakeWaitFrame;              // +0x1308, frames until the next shake of the controller counts
     unsigned char mUnk130C[0x4];      // +0x130C, never used
     atn::RenderConfig::DamageEffect mDamageEff;  // +0x1310, from mCampConfigFile
     atn::LH_Binary mCampConfigFile;   // +0x1334, database/camp/camp_config.csv

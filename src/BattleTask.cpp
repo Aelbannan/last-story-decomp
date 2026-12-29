@@ -329,7 +329,7 @@ BattleTask* BattleTask::SetTask(atn::Task* parent) {
 // 0x800F1430
 BattleTask::BattleTask(atn::Task* parent)
     : atn::Task(parent), mHitId(0), mReticleShown(0), mCharaNum(0), mUnk363B4(0), mUnk363B8(0), mHateAttRange(40),
-      mDrawHateArrow(2), mDrawHateNumber(0), mUnk389C0(1), mDrawAllFriendHateLines(0), mMorale(0.0f),
+      mDrawHateArrow(2), mDrawHateNumber(0), mIsHateLineWide(1), mDrawAllFriendHateLines(0), mMorale(0.0f),
       mMoraleDebugMode(0), mMoraleMax(120.0f), mMoraleDownSpeed(0.333f), mMoraleSwordAttack(80.0f),
       mMoraleCrossbowAttack(0.0f), mMoraleMagicAttack(80.0f), mMoraleDefeat(20.0f), mMoraleDamage(10.0f),
       mMoraleReplay(0.0f), mMoraleAttractHate(0.0f), mMoraleWaitMin(0.0f), mMoraleWaitMax(0.0f),
@@ -1323,7 +1323,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     bool changed = false;
     int type = 0;
     line.mFlags |= HateLine::FLAG_SHOWN;
-    if (mUnk389C0 != 0 || (target->IsPlayer() && target->GetAttractHate()) || MP::Manager2::Instance() != 0) {
+    if (mIsHateLineWide != 0 || (target->IsPlayer() && target->GetAttractHate()) || MP::Manager2::Instance() != 0) {
         type = 1;
     } else if (PlayerManager::Order()->GetLeader()->GetAttractHate()) {
         type = 3;
@@ -1410,7 +1410,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     }
 
     line.mGrowTime--;
-    if (mUnk389C0 == 0 && line.mGrowTime >= 0) {
+    if (mIsHateLineWide == 0 && line.mGrowTime >= 0) {
         float rate = MAX(0.0f, (line.mGrowTime - 6) / 6.0f);
         end = atn::Lerp(end, line.mLastEnd, rate);
         direction = end - start;
@@ -1470,7 +1470,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
                      : 0.001f;
         line.mLineMatrix = atn::TransMatrix(clipped.mStart);
         line.mLineMatrix.Rotate(rotation);
-        if (mUnk389C0 != 0) {
+        if (mIsHateLineWide != 0) {
             line.mLineMatrix.Scale(3.0f, 3.0f, length);
         } else {
             line.mLineMatrix.Scale(scale, scale, length);
@@ -4259,8 +4259,8 @@ void BattleTask::SetHateAttRange(int range) {
 }
 
 // 0x801055A8
-void BattleTask::UpdateHateLines(int a) {
-    mUnk389C0 = a;
+void BattleTask::UpdateHateLines(int isWide) {
+    mIsHateLineWide = isWide;
     for (unsigned int i = 0; i < CHARA_MAX; i++) {
         mHateLine[i].Clear();
     }

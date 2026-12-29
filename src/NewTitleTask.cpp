@@ -179,7 +179,7 @@ bool NewTitleTask::Query() {
             mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
             mLoadTask->mShowList = 0;
             GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
-            info->fn_803CE448();
+            info->Swap();
             if (!info->IsBroken() && Config::instance_ != 0) {
                 Config::instance_->mSaveTutorialShown = info->mFlags & GameSystemSaveData::FLAG_TUTORIAL_SHOWN;
                 Config::instance_->mSaveSlot = info->mSaveSlot;

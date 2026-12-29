@@ -138,7 +138,8 @@ public:
         }
     }
 
-    // 0x8052C0EC, name descriptive, always 0 in this version; NewCampTask refreshes its pages after a change
+    // 0x8052C0EC, name descriptive. The second look of the camp menu, with dark boards and bright texts, is switched off:
+    // always 0 in this version instead of mCampVariation. NewCampTask refreshes its pages after a change.
     int GetCampVariation() const { return 0; }
 
     atn::MindowsScopePtr mFolder;  // +0x00
@@ -148,7 +149,8 @@ public:
     int mAutoSave;  // +0x10, "autoSave": the script asks for a save (GameEventScript::ExecComCheckPoint)
     int mTacviewHint;  // +0x14, "TacviewHint": shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
     int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (BattleTask::UpdateHateLines)
-    int mCampVariation;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
+    // +0x1C, "CampVariation": set to 1 when the controller is shaken in the camp menu (NewCampTask::Execute), never read
+    int mCampVariation;
     int mWindKey;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
     ControllerConfig mController;  // +0x24
     CameraConfig mCamera;        // +0x40

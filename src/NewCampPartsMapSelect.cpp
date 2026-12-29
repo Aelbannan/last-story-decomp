@@ -14,6 +14,7 @@
 #include "NewCampTask.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "SetConfig.h"
 #include "TacView.h"
 #include "TownTask.h"
 #include "atn/Csv.h"
@@ -1394,7 +1395,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
 void NewCampPartsMapSelect::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
-            mCampTask->ResetModelMaterialSet(0, mParts[i].GetModel());
+            mCampTask->ResetModelMaterialSet(SetConfig::instance_->GetCampVariation(), mParts[i].GetModel());
         }
     }
 }

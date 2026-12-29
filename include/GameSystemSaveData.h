@@ -12,7 +12,9 @@ struct GameSystemSaveData {
     };
     GameSystemSaveData();  // 0x803CE3B8
     void Save();           // 0x803CE408, name descriptive: copies the values of GameTask and Config
-    void fn_803CE448();    // 0x803CE448, empty; called after Save and after the data is loaded
+    // 0x803CE448, empty. Called after Save and before the loaded data is used, exactly as GameSaveData::Swap, so the name
+    // is taken from there.
+    void Swap();
     int IsBroken();        // 0x803CE44C, name descriptive: 1 if a value is not valid
 
     int mChapterNo;              // +0x00, GameTask +0x10D0, valid from 0 to 999999

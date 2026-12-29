@@ -78,7 +78,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mCameraPosOfs(atn::constant::VEC3_ZERO),
       mCameraTargetOfs(atn::constant::VEC3_ZERO),
       mIsLastPartsHidden(1),
-      mStickWaitFrame(0),
+      mShakeWaitFrame(0),
       mIsClosing(0),
       mUnlockMapAll(0),
       mBackType(0),
@@ -218,12 +218,12 @@ void NewCampTask::Execute() {
     }
 
     if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_ACC_X, 0)) > 2.0f &&
-        mStickWaitFrame == 0) {
+        mShakeWaitFrame == 0) {
         SetConfig::instance_->mCampVariation = 1;
-        mStickWaitFrame = 15;
+        mShakeWaitFrame = 15;
     }
-    if (mStickWaitFrame > 0) {
-        mStickWaitFrame--;
+    if (mShakeWaitFrame > 0) {
+        mShakeWaitFrame--;
     }
     if (mLastVariation != SetConfig::instance_->GetCampVariation()) {
         RefreshPages();
@@ -381,7 +381,7 @@ void NewCampTask::Open(const OpenOption& option) {
     mCosEditProtector->Open();
     mPartsGmk->Open();
     mPartsHint->Open();
-    mStickWaitFrame = 0;
+    mShakeWaitFrame = 0;
     mGameBackup.Save();
     mMenuBackup.Apply();
 
@@ -742,11 +742,14 @@ void NewCampTask::StartFadeIn(int frame) {
     mIsFadeOut = 0;
 }
 
-void NewCampTask::ResetModelMaterialSet(int no, atn::ModelBase* model) {
+// The variation had materials of its own: the disc has material/camp_variation01.material, which the code never names.
+// It has the materials of the boards of the menu (ui_board_mat01 and others) in black instead of gray. Where the sets
+// were kept is unknown.
+void NewCampTask::ResetModelMaterialSet(int variation, atn::ModelBase* model) {
     if (model == 0) {
         return;
     }
-    if (no < 0 || 3 <= no) {
+    if (variation < 0 || 3 <= variation) {
         return;
     }
     model->SetCurrentMaterialSet(0);
@@ -772,6 +775,7 @@ void NewCampTask::RefreshPages() {
     mPartsHint->ResetFrameOn();
     atn::Scene& scene = mMap->GetCurrentArea()->mAreas[0]->mScene;
     atn::FogSettings& fog = scene.GetFog();
+    // The fog of ui_campmenu.map. Setting it again makes sense only if a variation had another color.
     fog.mColor = atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);
     scene.GetFog() = fog;
 }

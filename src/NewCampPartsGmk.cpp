@@ -36,7 +36,8 @@ static const PartBuilding sPartBuildings[NewCampPartsGmk::PART_NUM] = {
     {"", 0},
 };
 
-// 0x807C8FF0, name descriptive: clear color by the background
+// 0x807C8FF0, name descriptive: clear color by the background. The first one is never read, because StartBack
+// takes the color of the map for background 0.
 static const atn::Color sClearColors[8] = {
     atn::Color(1.0f, 1.0f, 1.0f, 1.0f),
     atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
@@ -48,8 +49,9 @@ static const atn::Color sClearColors[8] = {
     atn::Color(179.0f / 255.0f, 209.0f / 255.0f, 172.0f / 255.0f, 1.0f),
 };
 
-// 0x807C9070, a second table of the size of sClearColors, is never read; so its use is unknown
-static const atn::Color sUnk807C9070[8] = {
+// 0x807C9070, name descriptive: the same for the switched-off camp variation. Only the first color
+// differs, dark instead of white, as camp_font_conf.csv has bright colors for the dark texts.
+static const atn::Color sVariationClearColors[8] = {
     atn::Color(0.0f, 0.0f, 0.3137f, 1.0f),
     atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
     atn::Color(1.0f, 171.0f / 255.0f, 97.0f / 255.0f, 1.0f),
@@ -130,6 +132,8 @@ void NewCampPartsGmk::StartPageEffects(int pageNo) {
     atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
 }
 
+// NewCampTask::RefreshPages calls this after a change of the camp variation. The one that was switched off probably took
+// the colors of sVariationClearColors here, which nothing reads now; how is unknown.
 void NewCampPartsGmk::StartBack(int backType, int pageNo) {
     if (backType == 0) {
         GmkPart* parts = mBackParts.get();

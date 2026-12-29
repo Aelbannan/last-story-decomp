@@ -70,7 +70,7 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     mWriteInfo = true;
     mSlot = slot;
     mSystemSaveData.Save();
-    mSystemSaveData.fn_803CE448();
+    mSystemSaveData.Swap();
     Start(name, (const signed char*)&buffer, sizeof(buffer), offset, hideLoading);
 }
 

@@ -6,9 +6,11 @@
 #include "CharaTask.h"
 #include "atn/Vector3.h"
 
-// The way of a character, sizeof 0x90 (0x80135FF4). It is written but never read. The name is in LastWorld_tools.rso:
-// its debug symbols have the type behind CharaTask::BufferedSkill and before the type of CharaTask::mPathPoints, and
-// mSteerVehicle is the only member there that points to a class of its own. The names of the members are descriptive.
+// The way of a character, sizeof 0x90 (0x80135FF4). It is written but never read: the steering is switched off, both
+// functions that would use it are empty, and only mEnabled of Config::SteeringConfig is read. The name is in
+// LastWorld_tools.rso: its debug symbols have the type behind CharaTask::BufferedSkill and before the type of
+// CharaTask::mPathPoints, and mSteerVehicle is the only member there that points to a class of its own. The names of the
+// members are descriptive.
 class SteerVehicle {
 public:
     explicit SteerVehicle(CharaTask* owner);  // 0x80135284

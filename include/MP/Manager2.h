@@ -489,7 +489,9 @@ public:
     int GetFriendPlayerNum(int no);  // 0x804DC7C4, name descriptive
     int GetFriendPlayerMax(int no);  // 0x804DC810, name descriptive
     void UpdateFriendNames();  // 0x804DC85C, name descriptive: refreshes the names of the friends
-    int IsFriendInMode(int friendNo, int mode);  // 0x804DCA50, name descriptive: mode is a GAME_MODE_; always 0
+    // 0x804DCA50, name descriptive: mode is a GAME_MODE_; always 0. The signs "friend_online" of the menus depend on it, so
+    // they are switched off, although the friends still send their mode (GetFriendStatus).
+    int IsFriendInMode(int friendNo, int mode);
     void AddComPlayers();  // 0x804DCA58, name descriptive
     int GetSlotTeam(int id);  // 0x804DD1AC, name descriptive: team of a computer player
     int GetHealerChara(int mode);  // 0x804DD284, name descriptive: character of the healer

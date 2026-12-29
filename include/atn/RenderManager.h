@@ -154,7 +154,9 @@ public:
     // Queues an object for the given layer; the float is its sort depth.
     void AddRender(IRender* render, int layer, float depth);  // 0x800BDB58
     void Render();                                            // 0x800BDBC8, name descriptive: draws one frame
-    void fn_800BFAC4();                                       // 0x800BFAC4, empty; called once per frame by main
+    // 0x800BFAC4, empty; called once per frame by main behind ErrorMessage::Update. RenderConfig has the switches
+    // "Show GPU Info" and "ScreenShot", which nothing reads; whether one of them belonged here is unknown.
+    void fn_800BFAC4();
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
     // Rectangles in pixels with the texture and the TEV stages that are set.

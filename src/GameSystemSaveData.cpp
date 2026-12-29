@@ -19,7 +19,7 @@ void GameSystemSaveData::Save() {
     }
 }
 
-void GameSystemSaveData::fn_803CE448() {}
+void GameSystemSaveData::Swap() {}
 
 int GameSystemSaveData::IsBroken() {
     if (0 > mChapterNo || 999999 < mChapterNo) {

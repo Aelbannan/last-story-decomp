@@ -533,14 +533,18 @@ void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* 
     ChangeCampFontColor(2, color, shadowColor);
 }
 
+// The game has the constant 0 here. Reconstructed: NewCampTask::ResetModelMaterialSet tests its number for 0 to 2, and
+// the number is the camp variation, see there; not proven.
 void NewCampPartsBase::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
-            mCampTask->ResetModelMaterialSet(0, mParts[i].GetModel());
+            mCampTask->ResetModelMaterialSet(SetConfig::instance_->GetCampVariation(), mParts[i].GetModel());
         }
     }
 }
 
+// NewCampTask::RefreshPages calls this after a change of the camp variation, and nothing in the menu gives "frameOn"
+// another value: the variation that was switched off probably had one, which is unknown.
 void NewCampPartsBase::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {

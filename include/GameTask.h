@@ -296,7 +296,10 @@ public:
     // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
     int GetDungeonLevel(bool addMapLevel);
     int GetAdditionalLevel();        // 0x80375D0C, name descriptive: level that the difficulty and the map add
-    int IsSlashEnabled() const;      // 0x803761A4, name descriptive: always 1; asked for the slash out of cover
+    // 0x803761A4, name descriptive: always 1; asked for the slash out of cover. It stands among the functions that test the
+    // flags 4, 5 and 6. The event scripts set the flags 5, 6, 8 and 9 for 「飛び出しぎり封印」 (the slash out of cover is
+    // sealed), but no code tests 8 or 9: it probably tested one of them before the seal was switched off.
+    int IsSlashEnabled() const;
     void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
     void EndTutorial();              // 0x80376568, name descriptive
     void StartAutoSave();            // 0x80376730, name descriptive: starts the automatic save

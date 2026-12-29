@@ -522,7 +522,7 @@ public:
     void RemoveDamageHate(const CharaTask* chara, const CharaTask* target, int hate);  // 0x801031D0, name descriptive
     // 0x80103B58, name descriptive
     bool IsEnableTarget(const CharaTask* chara, const CharaTask* target, bool checkRate);
-    void UpdateHateLines(int a);  // 0x801055A8, name descriptive
+    void UpdateHateLines(int isWide);  // 0x801055A8, name descriptive
     void PlayAttackMotionEfp(CharaTask* chara);  // 0x80106878, name descriptive
     void UpdateAimEff();  // 0x80107584, name descriptive
     void UpdateLookTarget(CharaTask* chara);  // 0x80108A54, name descriptive
@@ -620,8 +620,8 @@ public:
     HateLineEff mHateLineEff;                            // +0x38978, 01a and 01b
     HateLineEff mHateLineAttackEff;                      // +0x38990, 03a and 03b
     HateLineEff mAttractHateLineEff;                     // +0x389A8, 07a and 07b
-    int mUnk389C0;                                       // +0x389C0, argument of UpdateHateLines, always 0; else the
-                                                         // lines are drawn thicker and do not grow
+    int mIsHateLineWide;                                 // +0x389C0, argument of UpdateHateLines, always 0; else all
+                                                         // lines are drawn thicker, as type 1, and do not grow
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
     atn::EffFile mAimEff;                                // +0x389F4, ef_ui001; also the key of its effect (PlayAimEff)
     int mDrawAllFriendHateLines;                         // +0x38A00, also the lines to

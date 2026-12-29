@@ -253,7 +253,7 @@ public:
         float mExplsnAddTime;     // +0x48
     };
 
-    // The only constructor name left for 0x80184A64; not in the menu.
+    // The only constructor name left for 0x80184A64; not in the menu. Values for SteerVehicle, whose functions are empty.
     struct SteeringConfig {
         SteeringConfig();  // 0x80184A64
 
