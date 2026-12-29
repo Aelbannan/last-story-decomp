@@ -58,27 +58,27 @@ public:
     void UpdateMove();                     // 0x802A711C, name descriptive: moves the character
     void SelectAction();                   // 0x802A74A4, name descriptive: chooses the next kind of attack
     void UpdatePartsColli();               // 0x802A7970, name descriptive: moves the capsules to their nodes
-    void UpdateTackle();                   // 0x802A820C, name descriptive: action mode 7, tackle
-    void UpdateBackTackle();               // 0x802A8718, name descriptive: action mode 8, tackle backwards
-    void UpdateCatch();                    // 0x802A8BBC, name descriptive: action mode 10, catches a player
-    void UpdateDrain();                    // 0x802A91D0, name descriptive: action mode 12, drains the caught player
-    void UpdateThrow();                    // 0x802A94C8, name descriptive: action mode 13, throws the caught player
-    void UpdatePress();                    // 0x802A97C8, name descriptive: action mode 14, press
+    void UpdateTackle();                   // 0x802A820C, name descriptive: ACTION_MODE_TACKLE
+    void UpdateBackTackle();               // 0x802A8718, name descriptive: ACTION_MODE_BACK_TACKLE, tackle backwards
+    void UpdateCatch();                    // 0x802A8BBC, name descriptive: ACTION_MODE_CATCH, catches a player
+    void UpdateDrain();                    // 0x802A91D0, name descriptive: ACTION_MODE_DRAIN, drains the caught player
+    void UpdateThrow();                    // 0x802A94C8, name descriptive: ACTION_MODE_THROW, throws the caught player
+    void UpdatePress();                    // 0x802A97C8, name descriptive: ACTION_MODE_PRESS
     // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
     void ShootStings(int aimed, int skipFriends);
-    void UpdateSpinTackle();               // 0x802AA1B8, name descriptive: action mode 18, spin tackle
-    void UpdateSpinBack();                 // 0x802AA534, name descriptive: action mode 16, spins back to mHomePosition
-    void StartTackle();                    // 0x802AABD8, name descriptive: starts action mode 7
-    void StartBackTackle();                // 0x802AAF2C, name descriptive: starts action mode 8
-    void StartBite();                      // 0x802AB280, name descriptive: starts action mode 9, bite
-    void StartCatch();                     // 0x802AB354, name descriptive: starts action mode 10
-    void StartPress();                     // 0x802AB42C, name descriptive: starts action mode 14
-    void StartBeforeSpin(int next);        // 0x802AB510, name descriptive: starts action mode 15, before a spin
-    void StartSpin();                      // 0x802AB5E8, name descriptive: starts action mode 17, spin on the spot
-    void StartSpinBack(int unused);        // 0x802AB794, name descriptive: starts action mode 16
-    void StartStagger();                   // 0x802AB97C, name descriptive: starts action mode 21, stagger
-    void StartTurn(int unused);            // 0x802ABC50, name descriptive: starts action mode 26, turn
-    void StartDeath();                     // 0x802ABF6C, name descriptive: starts action mode 27, dead
+    void UpdateSpinTackle();               // 0x802AA1B8, name descriptive: ACTION_MODE_SPIN_TACKLE
+    void UpdateSpinBack();  // 0x802AA534, name descriptive: ACTION_MODE_SPIN_BACK, spins back to mHomePosition
+    void StartTackle();                    // 0x802AABD8, name descriptive: starts ACTION_MODE_TACKLE
+    void StartBackTackle();                // 0x802AAF2C, name descriptive: starts ACTION_MODE_BACK_TACKLE
+    void StartBite();                      // 0x802AB280, name descriptive: starts ACTION_MODE_BITE
+    void StartCatch();                     // 0x802AB354, name descriptive: starts ACTION_MODE_CATCH
+    void StartPress();                     // 0x802AB42C, name descriptive: starts ACTION_MODE_PRESS
+    void StartBeforeSpin(int next);        // 0x802AB510, name descriptive: starts ACTION_MODE_BEFORE_SPIN
+    void StartSpin();                      // 0x802AB5E8, name descriptive: starts ACTION_MODE_SPIN, spin on the spot
+    void StartSpinBack(int unused);        // 0x802AB794, name descriptive: starts ACTION_MODE_SPIN_BACK
+    void StartStagger();                   // 0x802AB97C, name descriptive: starts ACTION_MODE_STAGGER
+    void StartTurn(int unused);            // 0x802ABC50, name descriptive: starts ACTION_MODE_TURN
+    void StartDeath();                     // 0x802ABF6C, name descriptive: starts ACTION_MODE_DEATH
     void StartSelectedAction();            // 0x802AC0E0, name descriptive: starts the attack of mAttackType
 
     // Inlined, names descriptive.
@@ -102,7 +102,7 @@ public:
     const atn::Vector3& GetHomePosition() const { return mHomePosition; }
 
     CharaTask* mTarget;                      // +0x14B0
-    CharaTask* mThrustPlayer;                // +0x14B4, the player of action mode 24
+    CharaTask* mThrustPlayer;                // +0x14B4, the player of ACTION_MODE_THRUST
     int mActionState;                        // +0x14B8, step of the action
     int mMoveTime;                           // +0x14BC, "MoveTime"
     int mActionTimer;                        // +0x14C0, frames since the start of the action
@@ -119,7 +119,7 @@ public:
     int mSpinTackleInterval;                 // +0x14EC, "SpinTackleInterval"
     int mSpinTackleRound;                    // +0x14F0
     int mAttackType;                         // +0x14F4, kind of attack, 1 to 7
-    int mAfterSpinAction;                    // +0x14F8, what follows action mode 15
+    int mAfterSpinAction;                    // +0x14F8, what follows ACTION_MODE_BEFORE_SPIN
     atn::EfpFile mSk015aEfp;                 // +0x14FC, ef_sk015a
     atn::EffFile mSk002bEff;                 // +0x1508, ef_sk002b
     atn::EfpFile mSk008dEfp;                 // +0x1514, ef_sk008d

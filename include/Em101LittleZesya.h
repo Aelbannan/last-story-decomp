@@ -53,18 +53,19 @@ public:
     void UpdateAction();  // 0x8025D7B0, name descriptive: runs the current action
     void SelectAction();  // 0x8025D90C, name descriptive: selects the next action
     void UpdateWait();   // 0x8025DE54, name descriptive
-    void UpdateAttack();  // 0x8025DE7C, name descriptive: action mode 1: attack
+    void UpdateAttack();  // 0x8025DE7C, name descriptive: ACTION_MODE_ATTACK
     void StartWarpToPoint();  // 0x8025E008, name descriptive: starts the warp to mWaitPoint
-    void UpdateWarp();   // 0x8025E100, name descriptive: action mode 11: warp, appears for the next action
-    void UpdateWarpSlash();  // 0x8025E748, name descriptive: action mode 9: slash after the warp
-    void UpdateAppear();  // 0x8025E834, name descriptive: action mode 12: appears at mWaitPoint
-    void UpdateRecover();  // 0x8025E930, name descriptive: action mode 13: recovers
-    void UpdateLightSword();  // 0x8025E9E4, name descriptive: action mode 14: light swords
+    void UpdateWarp();   // 0x8025E100, name descriptive: ACTION_MODE_WARP: warp, appears for the next action
+    void UpdateWarpSlash();  // 0x8025E748, name descriptive: ACTION_MODE_WARP_SLASH: slash after the warp
+    void UpdateAppear();  // 0x8025E834, name descriptive: ACTION_MODE_APPEAR: appears at mWaitPoint
+    void UpdateRecover();  // 0x8025E930, name descriptive: ACTION_MODE_RECOVER
+    void UpdateLightSword();  // 0x8025E9E4, name descriptive: ACTION_MODE_LIGHT_SWORD
     void ShootLightSwords();  // 0x8025EAE4, name descriptive: throws a light sword for every player
-    void StartWarpToGoal();  // 0x8025F07C, name descriptive: starts action mode 8: warp to mHighJumpAttackGoal
-    void UpdateWarpToGoal();  // 0x8025F35C, name descriptive: action mode 8: warp to mHighJumpAttackGoal
-    void StartHighJump();  // 0x8025F45C, name descriptive: starts action mode 10: high jump attack
-    void UpdateHighJumpAttack();  // 0x8025F754, name descriptive: action mode 10
+    // 0x8025F07C, name descriptive: starts ACTION_MODE_WARP_TO_GOAL: warp to mHighJumpAttackGoal
+    void StartWarpToGoal();
+    void UpdateWarpToGoal();  // 0x8025F35C, name descriptive: ACTION_MODE_WARP_TO_GOAL: warp to mHighJumpAttackGoal
+    void StartHighJump();  // 0x8025F45C, name descriptive: starts ACTION_MODE_HIGH_JUMP_ATTACK
+    void UpdateHighJumpAttack();  // 0x8025F754, name descriptive: ACTION_MODE_HIGH_JUMP_ATTACK
     void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later
 
     // Inlined at 0x80256D04.
@@ -95,7 +96,7 @@ public:
     int mWarpWaitTime;                                     // +0x1534, frames to wait before a warp
     int mAttackWaitTime;                                   // +0x1538, frames to wait before an attack
     int mLightSwordWaitTime;                               // +0x153C, frames to wait before the light swords
-    float mActionMotionFrame;                              // +0x1540, motion frame of action mode 9
+    float mActionMotionFrame;                              // +0x1540, motion frame of ACTION_MODE_WARP_SLASH
     unsigned char mUnk1544[0x4];                           // +0x1544, never used
     int mAfterWarpAction;                                  // +0x1548, AFTER_WARP_, 0 for none
     atn::Vector3 mWarpPosition;                            // +0x154C, position after the warp
@@ -107,7 +108,8 @@ public:
     atn::EfpFile mBs007aEfp;                               // +0x156C, ef_bs007a
     atn::EfpFile mCm00200Efp;                              // +0x1578, cm002_00
     atn::EfpFile mSc019aEfp;                               // +0x1584, ef_sc019a
-    atn::Vector3 mHighJumpAttackGoal;                      // +0x1590, destination of action modes 8 and 10
+    // +0x1590, destination of ACTION_MODE_WARP_TO_GOAL and ACTION_MODE_HIGH_JUMP_ATTACK
+    atn::Vector3 mHighJumpAttackGoal;
     unsigned char mUnk159C[0xC];                           // +0x159C, never used
     Reservation mReservation;                              // +0x15A8, 0x8025FD58
     int mIsReserved;                                       // +0x15BC, 1 while mReservation is waiting
@@ -120,13 +122,13 @@ private:
     // Inlined at every use; the names are descriptive.
     void ResetAction(int mode);
     void EndAction();
-    void StartAttack();     // action mode 1
-    void StartSlash();      // action mode 9
-    void StartWarp();       // action mode 11
-    void StartWarpSlash();  // action mode 11, then 9
-    void StartAppear();     // action mode 12
-    void StartRecover();    // action mode 13
-    void StartShot();       // action mode 14
+    void StartAttack();     // ACTION_MODE_ATTACK
+    void StartSlash();      // ACTION_MODE_WARP_SLASH
+    void StartWarp();       // ACTION_MODE_WARP
+    void StartWarpSlash();  // ACTION_MODE_WARP, then ACTION_MODE_WARP_SLASH
+    void StartAppear();     // ACTION_MODE_APPEAR
+    void StartRecover();    // ACTION_MODE_RECOVER
+    void StartShot();       // ACTION_MODE_LIGHT_SWORD
     int GetNearestPoint(const atn::Vector3& position);
     void SetJumpPoint();  // to the reserved position or the middle of the players
     void GetWarpPosition(const CharaTask* target, atn::Vector3& position, float& angle);

@@ -90,10 +90,10 @@ public:
 
     // The object, by mState. The name is in LastWorld_tools.rso, whose debug symbols have it behind Flag.
     union Data {
-        Puppeteer<CharaTask>* mCharaPuppeteer;   // states 1 and 7
-        GimmickCommon* mGimmick;                 // state 2
-        Puppeteer<atn::Model>* mModelPuppeteer;  // state 3
-        DummyData* mDummy;                       // state 4
+        Puppeteer<CharaTask>* mCharaPuppeteer;   // STATE_CHARA and STATE_PLAYER
+        GimmickCommon* mGimmick;                 // STATE_GIMMICK
+        Puppeteer<atn::Model>* mModelPuppeteer;  // STATE_MODEL
+        DummyData* mDummy;                       // STATE_DUMMY
     };
 
     // The name is in LastWorld_tools.rso, whose debug symbols have it at the place of mSavedState.

@@ -34,9 +34,9 @@ public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_SHAKE = 6,            // charges, then three rows of explosions
-        ACTION_MODE_ATTACK_NORMAL_2 = 7,  // skill 1611, only from the keyboard
-        ACTION_MODE_ATTACK_LONG = 8,      // a line of explosions, skill 1612; never started
-        ACTION_MODE_JUMP_ATTACK = 9,      // with the right hand at the first player, skill 1614
+        ACTION_MODE_ATTACK_NORMAL_2 = 7,  // SKILL_ID_GHOUL_ALL_AROUND, only from the keyboard
+        ACTION_MODE_ATTACK_LONG = 8,      // a line of explosions, SKILL_ID_GHOUL_SHOCK_WAVE; never started
+        ACTION_MODE_JUMP_ATTACK = 9,      // with the right hand at the first player, SKILL_ID_GHOUL_BLOW_OFF
         ACTION_MODE_DAMAGE_ROLLING = 10,
         ACTION_MODE_ATTACK_ROLLING = 11,
         ACTION_MODE_FIT = 12,             // mFitTime
@@ -59,9 +59,9 @@ public:
     virtual void ControlDead();                           // slot 57 0x803012AC, the scene of the death
 
     void UpdateTarget();  // 0x802FF6C4, name descriptive: chooses the target and the hate of the players
-    void UpdateMove();   // 0x802FF800, name descriptive: moves in the control modes 3, 6 and 7
+    void UpdateMove();   // 0x802FF800, name descriptive: moves in CONTROL_MODE_ACTION, PROGRAM and POINT_MOVE
     void SelectAction();  // 0x802FFFF8, name descriptive: chooses the next move or attack
-    void StartNormalAttack();  // 0x80300654, name descriptive: starts ACTION_MODE_ATTACK, skill 1610
+    void StartNormalAttack();  // 0x80300654, name descriptive: starts ACTION_MODE_ATTACK, SKILL_ID_GHOUL_ATTACK
     void StartShake();   // 0x8030073C, name descriptive: starts ACTION_MODE_SHAKE
     void StartJumpAttack();  // 0x803009F4, name descriptive: starts ACTION_MODE_JUMP_ATTACK
     void StartDamageRolling();  // 0x80300AD8, name descriptive: starts ACTION_MODE_DAMAGE_ROLLING

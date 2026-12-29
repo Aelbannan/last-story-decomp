@@ -80,8 +80,8 @@ struct DeferredMeshIndex {
 class RenderManager {
 public:
     // Indexes of mLayers in the order in which they are drawn, also values of mKind. Names from the classes of the
-    // layers and the names that the constructor gives them (3D Object, 2D Effect and so on); layer 5 is never created,
-    // Model draws mOutlineColorMaterialSet for it, and the second layer of LayerPostFx is told apart by its place
+    // layers and the names that the constructor gives them (3D Object, 2D Effect and so on); Model draws
+    // mOutlineColorMaterialSet for LAYER_OUTLINE_COLOR, and the second layer of LayerPostFx is told apart by its place
     // behind the 2D layers.
     enum {
         LAYER_OCCLUSION_CPU = 0,
@@ -182,7 +182,7 @@ public:
 
     int IsBoxVisible(const AABB& box) const;     // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
     Texture& GetReflectTexture();                // 0x800C0A8C, name descriptive: picture of the first LayerReflect
-    Texture& GetReflectTexture2();               // 0x800C0A98, name descriptive: of layer 5, which is never made
+    Texture& GetReflectTexture2();  // 0x800C0A98, name descriptive: of LAYER_OUTLINE_COLOR, which is never made
     Scene* FindScene(Sphere sphere) const;       // 0x800C122C, name descriptive: scene of an object
     Scene* FindCameraScene() const;              // 0x800C1424, name descriptive
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
@@ -276,7 +276,7 @@ public:
     int mQueueEnabled;                         // +0x954: cleared after the 3D and the depth layer
     static_vector<DeferredMeshIndex, 4096> mMeshIndices;  // +0x00958
     static_vector<DeferredMeshCommand, 4096> mMeshCommands;  // +0x0895C
-    int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
+    int mReflectionEnabled;                        // +0x54960: enables LAYER_REFLECT
     // +0x54964: selects the point of the camera for RenderManager::FindCameraScene, set while the
     // player hides (0x8036A158)
     int mUseCameraPosition;

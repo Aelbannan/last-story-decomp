@@ -84,7 +84,7 @@ private:
     Place mPlaces[4];                                          // +0x0CC
     atn::D2A_Task* mButton;                                    // +0x10C: ui_c_event_button.d2a
     int mTextState;                                            // +0x110: TEXT_STATE_
-    int mTextWait;                                             // +0x114: -1, frames of the state 2
+    int mTextWait;                                             // +0x114: -1, frames of TEXT_STATE_COMPLETE
     int mSavedFlag;                                            // +0x118: 0
     int mLastPlace;                                            // +0x11C: -1
     atn::Texture mFilter;                                      // +0x120: ui_c_event_under_filter.texture

@@ -6,7 +6,7 @@
 #include "atn/Csv.h"
 #include "atn/LensFlare.h"
 
-// Lens flare of a map (part type 7). sizeof 0x58 (allocation in 0x80496C3C), primary vtable 0x807903F0.
+// Lens flare of a map (TYPE_FLARE). sizeof 0x58 (allocation in 0x80496C3C), primary vtable 0x807903F0.
 class MapPartsFlare : public MapPartsBase {
 public:
     static MapPartsFlare* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80496C3C

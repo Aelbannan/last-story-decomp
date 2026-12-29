@@ -88,7 +88,7 @@ public:
     int mIsFast;                    // +0x154C, 0x802EE6A4: the button for more speed is held
     int mNoRiderTime;               // +0x1550, 0x802EE6A8: frames until it is an enemy again when nobody rides it
     int mPlayerHitRest;             // +0x1554, 0x802EE6AC: hits that the riding player can take at full speed
-    int mRiderHitRest;              // +0x1558, 0x802EE6B0: hits that mRider can take; at 0 action 17 follows
+    int mRiderHitRest;  // +0x1558, 0x802EE6B0: hits that mRider can take; at 0 ACTION_MODE_THROW_OFF follows
     int mNoTargetTime;              // +0x155C, 0x802EE6B4: frames until the ride ends without a target
     float mMoveLength;              // +0x1560, 0x802EE6B8
     // +0x1564: tail padding or an unused member

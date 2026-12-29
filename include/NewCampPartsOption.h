@@ -30,13 +30,13 @@ public:
     // The enumerators are descriptive.
     enum State {
         STATE_PAGE,         // choose a page
-        STATE_COMMAND,      // page 0
-        STATE_CONTROLLER,   // page 1
-        STATE_CONTROLLER2,  // page 2
-        STATE_CAMERA,       // page 3
-        STATE_SCREEN,       // page 4
-        STATE_SOUND,        // page 5
-        STATE_BRIGHTNESS,   // opened from the last line of page 5
+        STATE_COMMAND,      // PAGE_COMMAND
+        STATE_CONTROLLER,   // PAGE_CONTROLLER
+        STATE_CONTROLLER2,  // PAGE_CONTROLLER2
+        STATE_CAMERA,       // PAGE_CAMERA
+        STATE_SCREEN,       // PAGE_SCREEN
+        STATE_SOUND,        // PAGE_SOUND
+        STATE_BRIGHTNESS,   // opened from the last line of PAGE_SOUND
         STATE_DEFAULT       // asks whether all settings are set back
     };
 

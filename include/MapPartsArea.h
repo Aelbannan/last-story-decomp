@@ -15,7 +15,7 @@ class AreaEffConfig;
 class MapPartsRain;
 struct MapArea;
 
-// Scene areas of a map (part type 6). sizeof 0x70 (allocation in 0x80491F94), primary vtable 0x80790218.
+// Scene areas of a map (TYPE_AREA). sizeof 0x70 (allocation in 0x80491F94), primary vtable 0x80790218.
 // The names of the members are descriptive, unless a comment says something else.
 class MapPartsArea : public MapPartsBase {
 public:

@@ -15,7 +15,7 @@ public:
     enum { DIRECTION_UP = 1, DIRECTION_DOWN = 2, DIRECTION_LEFT = 3, DIRECTION_RIGHT = 4 };
     // Values of mStep. Names descriptive.
     enum { STEP_START = 0, STEP_HANGS = 1, STEP_END = 2 };
-    // Bits of mFlags, those of the event command 45. Names descriptive.
+    // Bits of mFlags, those of gs::Command::COMMAND_TERRAIN_INTERACTION. Names descriptive.
     enum {
         FLAG_OTHER_MOTIONS = 2,
         FLAG_CLIMB_UP = 4,       // behind the last point

@@ -353,14 +353,14 @@ void Em301LShade::Execute() {
         mWeakStateTimer--;
         mWeakStateTimer = MIN(mWeakStateTimer, mVulnerableTimer);
         if (mVulnerableTimer <= 0) {
-            // BUG: the group is mMagicEfps for both types, so the effect of type 1 stays.
+            // BUG: the group is mMagicEfps for both types, so the effect of MAGIC_TYPE_FOREST stays.
             atn::EffectManager::instance_->GroupClear(&mMagicEfps[mMagicType], 0, 1);
             PlayModelEfp();
         }
         if (mWeakStateTimer <= 0) {
             mEndBattleState = 1;
         }
-        // The color of the body moves to that of the magic: type 0 is red, type 1 green.
+        // The color of the body moves to that of the magic: fire is red, forest green.
         atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mMagicType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);

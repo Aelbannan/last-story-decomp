@@ -24,10 +24,10 @@ public:
 
     // 0x8017D13C, name descriptive: called by Execute: runs the state and draws the debug display
     void UpdateState();
-    void UpdateChase();          // 0x8017E650, name descriptive: state 1
-    void UpdateCaught();         // 0x8017E9D8, name descriptive: state 3
-    void UpdateLost();           // 0x8017F118, name descriptive: state 4
-    void UpdateSearch();         // 0x8017F348, name descriptive: state 5
+    void UpdateChase();          // 0x8017E650, name descriptive: STATE_CHASE
+    void UpdateCaught();         // 0x8017E9D8, name descriptive: STATE_CAUGHT
+    void UpdateLost();           // 0x8017F118, name descriptive: STATE_LOST
+    void UpdateSearch();         // 0x8017F348, name descriptive: STATE_SEARCH
     void SetState(State state);  // 0x8017F4A0
     bool CheckPlayer();          // 0x8017FBEC, true while a player is seen; keeps his position
     void MoveOnPath();           // 0x8017FED0, name descriptive: moves along the path, the speed depends on the state
@@ -50,7 +50,7 @@ public:
     int mIsReturning;              // +0x14FC, 1 on the way back, 0 at the next point
     float mHeadTurnSide;           // +0x1500, 1 or -1, side to which the head turns
     int mIsSeeing;                 // +0x1504, 1 while the player is seen (ChaserGuard::UpdateChase)
-    int mChaseFrame;               // +0x1508, frames in state 1
+    int mChaseFrame;               // +0x1508, frames in STATE_CHASE
     ChaserGuard* mFoundGuard;      // +0x150C, guard that found the player before; not set by the constructor
     atn::Vector3 mGatherPosition;  // +0x1510, place beside the guard who found the player
 };

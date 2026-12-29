@@ -70,7 +70,7 @@ struct CharaPadData {
     int GetKey(int id) const;
     int Repeat(int id) const;         // 0x801237F0, name descriptive: button pressed or repeating
     int Release(int id) const;        // 0x80123C7C, name descriptive: the same with atn::Pad::Release
-    int IsShaken(int id) const;       // 0x8012476C, name descriptive: a stick is moved far, only for the action 0x22
+    int IsShaken(int id) const;       // 0x8012476C, name descriptive: a stick is moved far, only for ACTION_SHAKE
     int IsPadDisable() const;         // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
     void LockKey(int key, int lock);  // 0x80124BFC, name descriptive: locks the actions of a button
     // 0x801248DC, name descriptive: how far the stick is moved;
@@ -84,12 +84,12 @@ struct CharaPadData {
     atn::Vector4 GetButtonUv(int id) const;
 
     int mCrouchButtonFrame;       // +0x00, frames that ACTION_ROLL_BACK is held while crouching is allowed
-    int mWindButtonFrame;         // +0x04, frames that the button of the action 8 is held
+    int mWindButtonFrame;         // +0x04, frames that the button of ACTION_ATTRACT_HATE is held
     int mAction3Frame;            // +0x08, frames that the button of the action 3 is held, for ACTION_HOLD_A
     float mCameraRotationY;       // +0x0C, direction of the camera that the stick is relative to
     int mKeepDirectionFrame;      // +0x10, frames that the stick keeps its direction after the camera changed
     unsigned char mLocked[ACTION_NUM];  // +0x14, the action is locked until its button is let go
-    int mGuardButtonFrame;        // +0x4C, frames that the button of the action 7 is held
+    int mGuardButtonFrame;        // +0x4C, frames that the button of ACTION_GUARD is held
 };
 
 // Game settings and debug switches. sizeof 0x1144 (allocated by Config::CreateInstance).
@@ -456,7 +456,7 @@ public:
     int mDebugSceneFlag;              // +0x03C
     int mFloatInChant;                // +0x040, 1: a character rises in the air while it chants
     float mUnk044;                    // +0x044, only set by the constructor
-    float mHealCircleSpeedRate;       // +0x048, speed of the action 14, StartMoveToHealCircle
+    float mHealCircleSpeedRate;       // +0x048, speed of CharaAIData::ACT_MOVE_TO_CIRCLE
     int mDrawErrorMessage;            // +0x04C
     int mDetectTime;                  // +0x050, time of StartDetect when the target changes
     int mDrawCharaStatus;             // +0x054
@@ -480,7 +480,7 @@ public:
     int mUnk09C;                      // +0x09C, only set by the constructor
     float mUnk0A0;                    // +0x0A0, only set by the constructor
     int mFastSlowTime;                // +0x0A4, time of GetSlowTimeFriend and
-                                      // GetSlowTimeEnemy while skill flag 0x2000 works
+                                      // GetSlowTimeEnemy while db::Skill::FLAG_HASTE works
     float mUnk0A8;                    // +0x0A8, only set by the constructor
     float mUnk0AC;                    // +0x0AC, only set by the constructor
     int mUseLookKey;                  // +0x0B0, the button must be pressed to look at a marked place

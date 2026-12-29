@@ -72,7 +72,7 @@ enum {
     GLOBAL_FLAG_LOOK_WAIT_TYPE = 289,              // index in sWaitTimes
     GLOBAL_FLAG_DEMO = 290,                        // demo version
     GLOBAL_FLAG_FIXED_EXP = 291,                   // 「経験値固定」
-    GLOBAL_FLAG_ELZA_AWAY = 292,                   // 292 to 298: the member is not in the menu
+    GLOBAL_FLAG_ELZA_AWAY = 292,                   // this one to MANAMIA_AWAY: the member is not in the menu
     GLOBAL_FLAG_KANAN_AWAY = 293,
     GLOBAL_FLAG_QUARK_AWAY = 294,
     GLOBAL_FLAG_SEIREN_AWAY = 295,

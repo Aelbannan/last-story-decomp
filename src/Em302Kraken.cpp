@@ -42,7 +42,7 @@ static const FootActionName sFootActionNames[] = {
 
 static KrakenFootOrder sCatchOrder = {8, 0};
 
-// Offsets of the effects of action 8 from the place of the attack.
+// Offsets of the effects of ACTION_MODE_SHADES_ATTACK from the place of the attack.
 static const atn::Vector3 sEffectOffsets[] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 static const int EFFECT_OFFSET_COUNT = sizeof(sEffectOffsets) / sizeof(sEffectOffsets[0]);
 
@@ -623,7 +623,7 @@ int Em302Kraken::UpdateHidden() {
     return 1;
 }
 
-// Starts action 10.
+// Starts ACTION_MODE_CALL_ENEMIES.
 void Em302Kraken::StartReinforce() {
     ResetAction();
     mActionMode = ACTION_MODE_CALL_ENEMIES;
@@ -635,7 +635,7 @@ void Em302Kraken::StartReinforce() {
     mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
 }
 
-// Starts action 13.
+// Starts ACTION_MODE_THUNDER_CHARGE.
 void Em302Kraken::StartThunderCharge() {
     ResetAction();
     mActionMode = ACTION_MODE_THUNDER_CHARGE;
@@ -891,7 +891,7 @@ void Em302Kraken::UpdateLaser() {
     }
 }
 
-// Starts action 14.
+// Starts ACTION_MODE_THUNDER.
 void Em302Kraken::StartThunder() {
     ResetAction();
     mActionMode = ACTION_MODE_THUNDER;

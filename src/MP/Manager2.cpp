@@ -524,7 +524,8 @@ struct ByteData : atn::net::FuncMessagePayload {
     signed char mValue;  // +0x00
 };
 
-// Messages 0x1040 and 0x1048 (0x804D8250): the rules and the players in the lobby.
+// MESSAGE_SYNCALLMESSAGE_HOST and MESSAGE_SYNCALLMESSAGE_LOBBY_HOST (0x804D8250): the rules and the players in the
+// lobby.
 struct LobbyData : atn::net::FuncMessagePayload {
     int mStage;                     // +0x00
     int mTimeLimit;                 // +0x04
@@ -750,19 +751,19 @@ bool Manager2::Query() {
 
 #pragma pack(push, 1)
 
-// Message 0x1012: the item that a player has won.
+// MESSAGE_PLAYER_RESULT_ITEM_ID: the item that a player has won.
 struct ResultItemData : atn::net::FuncMessagePayload {
     int mId;    // +0x00
     int mItem;  // +0x04
 };
 
-// Message 0x1034: the computer players.
+// MESSAGE_BOT_ON_TEAM: the computer players.
 struct SlotData : atn::net::FuncMessagePayload {
     unsigned char mIds[8];     // +0x00
     unsigned char mCharas[8];  // +0x08
 };
 
-// Messages 0x103A and 0x103B: a player gets or loses the protection, dies or comes back.
+// MESSAGE_PLAYER_BEATABLE and MESSAGE_PLAYER_LIFE: a player gets or loses the protection, dies or comes back.
 struct PlayerFlagData : atn::net::FuncMessagePayload {
     unsigned char mId;  // +0x00
     unsigned char mOn;  // +0x01
@@ -773,7 +774,7 @@ struct PlayerLifeData : atn::net::FuncMessagePayload {
     unsigned char mLife;    // +0x02, CharaStatus::mLife
 };
 
-// Message 0x1004: the rules that the host has chosen.
+// MESSAGE_RULE_GAMESTART: the rules that the host has chosen.
 struct RuleData : atn::net::FuncMessagePayload {
     int mStage;           // +0x00
     int mTimeLimit;       // +0x04
@@ -783,7 +784,7 @@ struct RuleData : atn::net::FuncMessagePayload {
     int mRandom;          // +0x38
 };
 
-// Messages 0x1015 (own player) and 0x101C (computer player or enemy).
+// MESSAGE_PLAYER_SYNC (own player) and MESSAGE_ENEMY_SYNC (computer player or enemy).
 struct StatusData : atn::net::FuncMessagePayload {
     int mHP;                       // +0x00
     short mScore;                  // +0x04
@@ -797,7 +798,7 @@ struct StatusData : atn::net::FuncMessagePayload {
     unsigned char mId;             // +0x09, player or index of the enemy
 };
 
-// Messages 0x1014 (own player), 0x101A and 0x101B (computer player or enemy).
+// MESSAGE_PLAYER_STATUS (own player), MESSAGE_ENEMY_STATUS and MESSAGE_ENEMY_STATUS_SP (computer player or enemy).
 struct CharaData : atn::net::FuncMessagePayload {
     CharaPacket mChara;  // +0x00
     unsigned char mId;   // +0x14
@@ -808,7 +809,7 @@ struct EnemyData : atn::net::FuncMessagePayload {
     unsigned char mSync[16];   // +0x15, written by SpecialEnemyBase::GetSyncState
 };
 
-// Messages 0x1017 (own player) and 0x101E (computer player or enemy).
+// MESSAGE_PLAYER_UPDATE_LOC_MOT1 (own player) and MESSAGE_ENEMY_UPDATE_LOC_MOT1 (computer player or enemy).
 struct MoveData : atn::net::FuncMessagePayload {
     atn::Vector3 mPosition;            // +0x00
     atn::Vector3 mMove;                // +0x0C
@@ -826,7 +827,7 @@ struct CharaMoveData : MoveData {
     MotionPacket mMotion;    // +0x31
 };
 
-// Messages 0x1030 and 0x103E: a player speaks.
+// MESSAGE_PLAY_MESSAGE and MESSAGE_CHAT: a player speaks.
 struct VoiceData : atn::net::FuncMessagePayload {
     int mVoice;  // +0x00
     int mStartOffset;  // +0x04, start of the voice
@@ -836,19 +837,19 @@ struct VoiceNoData : atn::net::FuncMessagePayload {
     unsigned short mNo;     // +0x02
 };
 
-// Message 0x1008: the state of a player in the lobby.
+// MESSAGE_PLAYER_INFO: the state of a player in the lobby.
 struct PlayerStateData : atn::net::FuncMessagePayload {
     PlayerSetting mSetting;  // +0x00, not set by MP::Manager2::SendPlayerState
     PlayerFlags mFlags;      // +0x1C
 };
 
-// Message 0x1036: a player wants to change the team.
+// MESSAGE_QUERY_TEAM_REQUEST: a player wants to change the team.
 struct TeamData : atn::net::FuncMessagePayload {
     unsigned char mSequence;  // +0x00
     unsigned char mTeam;      // +0x01
 };
 
-// Message 0x1041 and others that only have a number.
+// MESSAGE_SYNC_DUMMY and others that only have a number.
 struct SequenceData : atn::net::FuncMessagePayload {
     unsigned char mSequence;
 };
@@ -857,7 +858,7 @@ struct SequenceData : atn::net::FuncMessagePayload {
 
 #pragma pack(push, 1)
 
-// Message 0x1043: the points of all players when the match is over.
+// MESSAGE_START_RESULT: the points of all players when the match is over.
 struct ScoreData : atn::net::FuncMessagePayload {
     short mScores[8];  // +0x00
     int mResult;       // +0x10
@@ -5154,7 +5155,7 @@ struct HomingBulletData : BulletData {
     int mTargetNode;      // +0x40
 };
 
-// Messages 0x102F and 0x1049: a skill explodes.
+// MESSAGE_EXPLODE_FX and MESSAGE_EXPLODE_FX_RELIABLE: a skill explodes.
 struct SkillEffectData : atn::net::FuncMessagePayload {
     int mSkill;                 // +0x00
     atn::Vector3 mPosition;     // +0x04
@@ -5163,7 +5164,7 @@ struct SkillEffectData : atn::net::FuncMessagePayload {
     TargetId mChara;            // +0x1D
 };
 
-// Message 0x102E: a character reacts to a hit (CharaTask::StartHitReaction).
+// MESSAGE_HIT_FORCE: a character reacts to a hit (CharaTask::StartHitReaction).
 struct DamageData : atn::net::FuncMessagePayload {
     atn::Vector3 mDirection;  // +0x00
     atn::Vector3 mPosition;   // +0x0C
@@ -5173,7 +5174,7 @@ struct DamageData : atn::net::FuncMessagePayload {
     TargetId mTarget;         // +0x24
 };
 
-// Message 0x1023: an enemy is hit.
+// MESSAGE_DAMAGED_ENEMY_SP: an enemy is hit.
 struct EnemyHitData : atn::net::FuncMessagePayload {
     int mSkill;                // +0x00
     int mResultFlags;          // +0x04
@@ -5187,9 +5188,8 @@ struct EnemyHitData : atn::net::FuncMessagePayload {
 
 #pragma pack(pop)
 
-// What the functions of EventHookList get for the events 5 to 15 besides the gimmicks; ApplySkillEvent is in
-// ApplySkill.h.
-// Descriptive names.
+// What the functions of EventHookList get for EVENT_DEFEAT to EVENT_EXPLOSION besides the gimmicks; ApplySkillEvent is
+// in ApplySkill.h. Descriptive names.
 struct SpecialArmsEvent {
     int mArmsId;  // +0x00
 };
@@ -5209,7 +5209,7 @@ struct SkillEffectEvent {
 
 #pragma pack(push, 1)
 
-// Messages 0x1021 and 0x1022: an item or a skill is applied to a character.
+// MESSAGE_APPLY_ITEM and MESSAGE_APPLY_SKILL: an item or a skill is applied to a character.
 struct HitData : atn::net::FuncMessagePayload {
     HitData() : mTarget(), mAttacker() {}
 
@@ -5222,7 +5222,7 @@ struct HitData : atn::net::FuncMessagePayload {
     TargetId mTarget;        // +0x8A
 };
 
-// Message 0x1027: a gimmick changes its state.
+// MESSAGE_GIMMICK_TRIGGER: a gimmick changes its state.
 struct GimmickData : atn::net::FuncMessagePayload {
     unsigned int mGimmick;             // +0x00
     int mValue0;              // +0x04, ScriptParam::mValue0
@@ -5245,7 +5245,7 @@ struct DamagedData : atn::net::FuncMessagePayload {
     unsigned char mTarget;    // +0x01
 };
 
-// Message 0x1031: a character gets or loses its special arms.
+// MESSAGE_PLAYER_WEAPON_TEMP: a character gets or loses its special arms.
 struct SpecialArmsData : atn::net::FuncMessagePayload {
     int mArmsId;         // +0x00, 0: loses them
     unsigned char mIsEquipped : 1;  // +0x04, never read
@@ -5941,7 +5941,7 @@ struct TimeAnswerData : atn::net::FuncMessagePayload {
 
 #pragma pack(pop)
 
-// Message 0x1038: the state of a player, the teams and characters of all.
+// MESSAGE_PLAYER_INFO_FOR_HOST: the state of a player, the teams and characters of all.
 struct LobbyStateData : PlayerStateData {
     unsigned char mTeams[8];  // +0x20
     signed char mCharas[8];   // +0x28
@@ -5985,7 +5985,7 @@ bool ApplyMoveData(CharaSlot* slot, const MoveData* data) {
     return true;
 }
 
-// Message 0x1017.
+// MESSAGE_PLAYER_UPDATE_LOC_MOT1.
 // 0x804EE838, name descriptive.
 void OnPlayerMove(PlayerInfo* player) {
     if (ApplyMoveData(player, (const PlayerMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer()) == true) {
@@ -5997,7 +5997,7 @@ void OnPlayerMove(PlayerInfo* player) {
     }
 }
 
-// Message 0x1014.
+// MESSAGE_PLAYER_STATUS.
 // 0x804EE908, name descriptive.
 void OnCharaData(PlayerInfo* player) {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6009,7 +6009,7 @@ void OnCharaData(PlayerInfo* player) {
     }
 }
 
-// Message 0x1015.
+// MESSAGE_PLAYER_SYNC.
 // 0x804EE9F4, name descriptive.
 void OnStatusData(PlayerInfo* player) {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6088,7 +6088,7 @@ void OnHomingBullet() {
     }
 }
 
-// Message 0x1027.
+// MESSAGE_GIMMICK_TRIGGER.
 // 0x804EF0F4, name descriptive.
 void OnGimmick(unsigned int id) {
     if (MP::Manager2::Instance()->mState.GetState() != STATE_PLAY) {
@@ -6268,7 +6268,7 @@ void OnExplosion() {
     EventHookList::GetInstance()->SetEnabled(1);
 }
 
-// Message 0x1030.
+// MESSAGE_PLAY_MESSAGE.
 // 0x804EFE9C, name descriptive.
 void OnVoice(PlayerInfo* player) {
     if (gNetManager != 0 && ManagerMP::Instance()->GetPacketPack() != 0 &&
@@ -6280,7 +6280,7 @@ void OnVoice(PlayerInfo* player) {
     }
 }
 
-// Messages 0x1021 and 0x1022.
+// MESSAGE_APPLY_ITEM and MESSAGE_APPLY_SKILL.
 // 0x804EFF78, name descriptive.
 void OnHit(PlayerInfo* player, unsigned char type) {
     if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_MP_RESULT) {
@@ -6454,7 +6454,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
     }
 }
 
-// Message 0x1001.
+// MESSAGE_RULE_STAGE.
 // 0x804F106C, name descriptive.
 void OnStage() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6465,7 +6465,7 @@ void OnStage() {
     gManager2->mRule.mStage = *data;
 }
 
-// Message 0x1002.
+// MESSAGE_RULE_TIME_LIMIT.
 // 0x804F1128, name descriptive.
 void OnTimeLimit() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6495,7 +6495,7 @@ void OnTimeLimit() {
     }
 }
 
-// Message 0x1003.
+// MESSAGE_RULE_SCORE_LIMIT.
 // 0x804F12A4, name descriptive.
 void OnScoreLimit() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6506,7 +6506,7 @@ void OnScoreLimit() {
     gManager2->mRule.mScoreLimit = *data;
 }
 
-// Message 0x1004.
+// MESSAGE_RULE_GAMESTART.
 // 0x804F1360, name descriptive.
 void OnRule() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6554,7 +6554,7 @@ inline void SetPlayers(const unsigned char* teams, const signed char* charas) {
     }
 }
 
-// Messages 0x1008 and 0x1038.
+// MESSAGE_PLAYER_INFO and MESSAGE_PLAYER_INFO_FOR_HOST.
 // 0x804F1568, name descriptive.
 void OnPlayerState(PlayerInfo* player, unsigned char type) {
     if (MP::Manager2::Instance()->mIsGameStarting == 1) {
@@ -6587,7 +6587,7 @@ void OnPlayerState(PlayerInfo* player, unsigned char type) {
     }
 }
 
-// Message 0x1009.
+// MESSAGE_PLAYER_INFO_PROTECTOR.
 // 0x804F1954, name descriptive.
 void OnEquip(PlayerInfo* player) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6611,7 +6611,7 @@ void OnEquip(PlayerInfo* player) {
     }
 }
 
-// Message 0x100A.
+// MESSAGE_PLAYER_INFO_WEAPON.
 // 0x804F1CA4, name descriptive.
 void OnWeapon(PlayerInfo* player) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6622,7 +6622,7 @@ void OnWeapon(PlayerInfo* player) {
     player->mEquip.mWeapon[data->mSlot] = data->mWeapon;
 }
 
-// Message 0x100B.
+// MESSAGE_PLAYER_INFO_STATUS.
 // 0x804F1D74, name descriptive.
 void OnPlayerStatus(PlayerInfo* player) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6638,7 +6638,7 @@ void OnLoaded(PlayerInfo* player) {
     player->mLoaded = 1;
 }
 
-// Message 0x1013: the match is over for a player.
+// MESSAGE_PLAYER_PLAY_END: the match is over for a player.
 // 0x804F1F38, name descriptive.
 void OnPlayEnd(PlayerInfo* player) {
     int i;
@@ -6659,7 +6659,7 @@ void OnPlayEnd(PlayerInfo* player) {
     gManager2->mLoadSequences[player->mId & 0xF] = 1;
 }
 
-// Messages 0x101A and 0x101B.
+// MESSAGE_ENEMY_STATUS and MESSAGE_ENEMY_STATUS_SP.
 // 0x804F2044, name descriptive.
 void OnEnemyStatus(unsigned char type) {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6699,7 +6699,7 @@ void OnEnemyStatus(unsigned char type) {
     }
 }
 
-// Message 0x101C.
+// MESSAGE_ENEMY_SYNC.
 // 0x804F225C, name descriptive.
 void OnEnemySync() {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6734,7 +6734,7 @@ void OnEnemySync() {
     }
 }
 
-// Messages 0x101D and 0x101E.
+// MESSAGE_ENEMY_UPDATE_LOC and MESSAGE_ENEMY_UPDATE_LOC_MOT1.
 // 0x804F2454, name descriptive.
 void OnEnemyUpdateLoc(unsigned char type) {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6826,7 +6826,7 @@ void OnEnemyHit() {
     }
 }
 
-// Message 0x1031.
+// MESSAGE_PLAYER_WEAPON_TEMP.
 // 0x804F2C48, name descriptive.
 void OnSpecialArms(PlayerInfo* player) {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -6901,7 +6901,7 @@ void OnNetOpen(unsigned int id) {
     atn::net::Manager::OnOpen(id, 0);
 }
 
-// Message 0x1033, MESSAGE_RULE_PLAYER_NUMBER.
+// MESSAGE_RULE_PLAYER_NUMBER.
 // 0x804F30B4, name descriptive.
 void OnPlayerNumber() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6912,7 +6912,7 @@ void OnPlayerNumber() {
     gManager2->mRule.mPlayerNumber = *data;
 }
 
-// Message 0x1034.
+// MESSAGE_BOT_ON_TEAM.
 // 0x804F3174, name descriptive.
 void OnSlots() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6924,7 +6924,7 @@ void OnSlots() {
     memcpy(gManager2->mSlotCharas, data->mCharas, sizeof(data->mCharas));
 }
 
-// Message 0x1035: the answer to a message.
+// MESSAGE_ACK: the answer to a message.
 // 0x804F325C, name descriptive.
 void OnAnswer() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6940,7 +6940,7 @@ void OnAnswer() {
     }
 }
 
-// Message 0x1036: a player wants to change the team.
+// MESSAGE_QUERY_TEAM_REQUEST: a player wants to change the team.
 // 0x804F34B8, name descriptive.
 void OnTeamRequest(PlayerInfo* player, unsigned int id) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6981,7 +6981,7 @@ void OnNotifyCharacter(PlayerInfo* player) {
     }
 }
 
-// Message 0x103A: a player gets or loses the protection.
+// MESSAGE_PLAYER_BEATABLE: a player gets or loses the protection.
 // 0x804F3884, name descriptive.
 void OnProtection() {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -7010,7 +7010,7 @@ void OnProtection() {
     }
 }
 
-// Message 0x103B: a player dies or comes back.
+// MESSAGE_PLAYER_LIFE: a player dies or comes back.
 // 0x804F39D8, name descriptive.
 void OnPlayerLife() {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -7032,7 +7032,7 @@ void OnPlayerLife() {
     }
 }
 
-// Message 0x103C.
+// MESSAGE_RULE_MATCH_TYPE.
 // 0x804F3AF4, name descriptive.
 void OnLifeRule() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -7043,7 +7043,7 @@ void OnLifeRule() {
     gManager2->mRule.mLifeRule = *data;
 }
 
-// Message 0x103D: the characters go back to their start positions.
+// MESSAGE_PLAYER_WARP: the characters go back to their start positions.
 // 0x804F3BB0, name descriptive.
 void OnResetPositions() {
     if (MP::Manager2::Instance()->mState.GetState() != STATE_PLAY) {
@@ -7058,7 +7058,7 @@ void OnResetPositions() {
     }
 }
 
-// Message 0x103E.
+// MESSAGE_CHAT.
 // 0x804F3D84, name descriptive.
 void OnMessage(PlayerInfo* player) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -7069,7 +7069,7 @@ void OnMessage(PlayerInfo* player) {
     gManager2->ShowMessage(player, data->mChara, data->mNo);
 }
 
-// Message 0x103F: an enemy comes back.
+// MESSAGE_ENEMY_REINFORCE: an enemy comes back.
 // 0x804F3E54, name descriptive.
 void OnEnemyRevive() {
     if (gManager2->mState.GetState() != STATE_PLAY) {
@@ -7120,7 +7120,7 @@ void OnDefeat() {
     }
 }
 
-// Message 0x1012: the item that a player has won.
+// MESSAGE_PLAYER_RESULT_ITEM_ID: the item that a player has won.
 // 0x804F472C, name descriptive.
 void OnResultItem() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -7133,7 +7133,7 @@ void OnResultItem() {
     }
 }
 
-// Messages 0x1040 and 0x1048.
+// MESSAGE_SYNCALLMESSAGE_HOST and MESSAGE_SYNCALLMESSAGE_LOBBY_HOST.
 // 0x804F4800, name descriptive.
 void OnLobbyData(PlayerInfo* player, unsigned int id) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -7192,7 +7192,7 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
     }
 }
 
-// Message 0x1041.
+// MESSAGE_SYNC_DUMMY.
 // 0x804F4CBC, name descriptive.
 void OnEquipEnd(unsigned int id) {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -7209,7 +7209,7 @@ void OnEquipEnd(unsigned int id) {
     gManager2->mFlushReliable = 1;
 }
 
-// Message 0x1042.
+// MESSAGE_SYNC_COMPLETE.
 // 0x804F4E20, name descriptive.
 void OnSync(unsigned int id) {
     if (id < PLAYER_MAX) {
@@ -7217,7 +7217,7 @@ void OnSync(unsigned int id) {
     }
 }
 
-// Message 0x1043.
+// MESSAGE_START_RESULT.
 // 0x804F4E44, name descriptive.
 void OnScores() {
     const ScoreData* data = (const ScoreData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -7232,7 +7232,7 @@ void OnScores() {
     gManager2->SetPlayStep(3);
 }
 
-// Message 0x1044.
+// MESSAGE_REQUEST_GAME_START.
 // 0x804F4F44, name descriptive.
 void OnReadyFlag(unsigned int id) {
     if (id < PLAYER_MAX) {
@@ -7240,7 +7240,7 @@ void OnReadyFlag(unsigned int id) {
     }
 }
 
-// Message 0x1045: the match starts.
+// MESSAGE_RESPONCE_GAME_START: the match starts.
 // 0x804F4F68, name descriptive.
 void OnStart() {
     gManager2->mState = 29;
@@ -7250,7 +7250,7 @@ void OnStart() {
     gD2AMpMenuCockpit->SetTime(gManager2->mRule.mTimeLimit);
 }
 
-// Message 0x1046: a player asks for the time.
+// MESSAGE_REQUEST_TIME: a player asks for the time.
 // 0x804F4FC8, name descriptive.
 void OnTimeRequest(unsigned int id) {
     if (gManager2->mState.GetState() != STATE_PLAY) {

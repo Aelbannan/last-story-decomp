@@ -44,8 +44,8 @@ public:
         void SetDefault();
 
         int mUnk00;  // +0x00, only cleared
-        // +0x04, "AttackType": ATTACK_TYPE_; with the normal one no protection from damage in mode 6, 5
-        // (CharaTask::IsIgnoreHit)
+        // +0x04, "AttackType": ATTACK_TYPE_; with the normal one no protection from damage in
+        // CTRL_SUB_ATTACK_NEXT (CharaTask::IsIgnoreHit)
         int mAttackType;
         int mDiveType;  // +0x08, "DiveType", DIVE_TYPE_: first setting of the page "option_controller_b" (0x80521E84)
         // +0x0C, "InTacviewType", IN_TACVIEW_TYPE_: swaps the commands 8 and 9 of the controller page

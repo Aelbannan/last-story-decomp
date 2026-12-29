@@ -317,21 +317,21 @@ public:
     bool IsMarkEffectEnabled() const;
     // 0x80375254, name descriptive: looks up mStrategyAiNo and mStrategyAiType, then 0 and mStrategyAiType
     const StrategyAi* GetStrategyAi() const;
-    void SetMarkEffectEnabled(int enable);  // 0x80376194, name descriptive: flag 4 = !enable
-    bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0 (wind magic)
-    bool IsGatheringEnabled() const;  // 0x803761BC, name descriptive: flag 5 is 0
-    bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: flag 11 is 0
-    // 0x803761DC, name descriptive: flag 2, made from the points in flag 1: a tenth of them, or -1 from -10 on
+    void SetMarkEffectEnabled(int enable);  // 0x80376194, name descriptive: GLOBAL_FLAG_MARK_EFFECT_OFF = !enable
+    bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: GLOBAL_FLAG_WIND_OFF is 0
+    bool IsGatheringEnabled() const;  // 0x803761BC, name descriptive: GLOBAL_FLAG_GATHERING_OFF is 0
+    bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: GLOBAL_FLAG_BATTLE_VOICE_OFF is 0
+    // 0x803761DC, name descriptive: GLOBAL_FLAG_FAVORABILITY_LEVEL, made from ..._POINTS: a tenth, or -1 from -10 on
     int GetFavorabilityLevel() const;
-    void SetTimerActive(int value);  // 0x803761E4, name descriptive: flag 13
-    int GetTimerTime() const;        // 0x803761EC, name descriptive: flag 14
-    void SetTimerTime(int value);    // 0x803761F4, name descriptive: flag 14
-    bool IsBattleBgmEnabled() const;             // 0x803761FC, name descriptive: flag 32 is not 0
-    bool IsShootAreaEnabled() const;             // 0x80376210, name descriptive: flag 38 is not 0
-    // 0x80376224, name descriptive: flag 39 is not 0, SwingObject takes its second line
+    void SetTimerActive(int value);  // 0x803761E4, name descriptive: GLOBAL_FLAG_TIMER_ACTIVE
+    int GetTimerTime() const;        // 0x803761EC, name descriptive: GLOBAL_FLAG_TIMER_TIME
+    void SetTimerTime(int value);    // 0x803761F4, name descriptive: GLOBAL_FLAG_TIMER_TIME
+    bool IsBattleBgmEnabled() const;             // 0x803761FC, name descriptive: GLOBAL_FLAG_BATTLE_BGM is not 0
+    bool IsShootAreaEnabled() const;             // 0x80376210, name descriptive: GLOBAL_FLAG_SHOOT_AREA is not 0
+    // 0x80376224, name descriptive: GLOBAL_FLAG_STRONG_WIND is not 0, SwingObject takes its second line
     bool IsStrongWind() const;
-    bool IsEnableTension() const;              // 0x80376238, name in LastWorld_tools.rso: flag 44 is not 0
-    void SetEnableTension(bool enable);          // 0x8037624C, name in LastWorld_tools.rso: flag 44
+    bool IsEnableTension() const;              // 0x80376238, name in LastWorld_tools.rso: GLOBAL_FLAG_TENSION is not 0
+    void SetEnableTension(bool enable);          // 0x8037624C, name in LastWorld_tools.rso: GLOBAL_FLAG_TENSION
     void StartTutorial(int no);      // 0x80376324, name descriptive: starts or queues a tutorial
     void ClearTutorialPopup();       // 0x803766E4, name descriptive: deletes the tutorial popup and empties its queue
 
@@ -406,8 +406,8 @@ public:
     float mSavedFrameStep;                  // +0x55C0, not set by the constructor
     atn::RenderConfig::ColorMatrix mSavedColorMatrix;  // +0x55C4, saved value of atn::RenderConfig (0x803731E8)
     int mReplayHitFrame;                      // +0x5614, not set by the constructor
-    int mHateArrowMode;                       // +0x5618, 2; written to +0x367B0 of BattleTask (0x803748E0)
-    int mBirdViewHateArrowMode;               // +0x561C, 2; written to +0x367B0 of BattleTask (0x80374710)
+    int mHateArrowMode;                       // +0x5618, 2; written to BattleTask::mDrawHateArrow (0x803748E0)
+    int mBirdViewHateArrowMode;               // +0x561C, 2; written to BattleTask::mDrawHateArrow (0x80374710)
     atn::FadeColor* mFadeColor;               // +0x5620, created by atn::FadeColor::SetTask
     atn::FadeCapture* mFadeCapture;           // +0x5624, created by atn::FadeCapture::SetTask
     PlayerStatusSaveData* mPlayerStatusSave;  // +0x5628, owned

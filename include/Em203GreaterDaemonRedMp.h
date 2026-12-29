@@ -85,22 +85,22 @@ public:
     void SelectGroundAction(int force);      // 0x8029F148, name descriptive: chooses the next action on the ground
     bool CanSelectAirAction();               // 0x8029F3F4, name descriptive: always true
     void MoveToPoint();  // inlined in Em203GreaterDaemonRedMp::UpdateFly, the name is descriptive
-    void UpdateFly();                        // 0x8029F3FC, name descriptive: mode 7 and 8: flies to mNextHoverPoint
-    void UpdateFlare();                      // 0x8029F738, name descriptive: mode 9: flare or damage circle
-    void UpdateLaser();                      // 0x8029FAC0, name descriptive: mode 10: laser
-    void UpdateThunderbolt();                // 0x8029FD34, name descriptive: mode 11: thunderbolts
-    void UpdateTackle();                     // 0x802A057C, name descriptive: mode 12: tackle
-    void UpdateClaw();                       // 0x802A0818, name descriptive: mode 15: claw
-    void UpdateGroundTurn();                 // 0x802A0B00, name descriptive: mode 16: turn on the ground
-    void UpdateBreath();                     // 0x802A118C, name descriptive: mode 17: breath
-    // 0x802A16A4, name descriptive: mode 18: roar, starts the second half of the battle
+    void UpdateFly();  // 0x8029F3FC, name descriptive: ACTION_MODE_HOVER and ACTION_MODE_FLY: flies to mNextHoverPoint
+    void UpdateFlare();                      // 0x8029F738, name descriptive: ACTION_MODE_FLARE: flare or damage circle
+    void UpdateLaser();                      // 0x8029FAC0, name descriptive: ACTION_MODE_LASER
+    void UpdateThunderbolt();                // 0x8029FD34, name descriptive: ACTION_MODE_THUNDERBOLT
+    void UpdateTackle();                     // 0x802A057C, name descriptive: ACTION_MODE_TACKLE
+    void UpdateClaw();                       // 0x802A0818, name descriptive: ACTION_MODE_CLAW
+    void UpdateGroundTurn();                 // 0x802A0B00, name descriptive: ACTION_MODE_GROUND_TURN
+    void UpdateBreath();                     // 0x802A118C, name descriptive: ACTION_MODE_BREATH
+    // 0x802A16A4, name descriptive: ACTION_MODE_ROAR: roar, starts the second half of the battle
     void UpdateRoar();
-    void UpdateArrival();                    // 0x802A17CC, name descriptive: mode 19: arrival
-    void UpdateGroundWait();                 // 0x802A19B0, name descriptive: mode 13: waits on the ground
-    void UpdateTakeOff();                    // 0x802A1BFC, name descriptive: mode 14: takes off
-    void UpdateDeath();                      // 0x802A2070, name descriptive: mode 2: death
-    void StartFly(int type);                 // 0x802A239C, name descriptive: starts mode 7 or 8
-    void StartFlare();                       // 0x802A2494, name descriptive: starts mode 9
+    void UpdateArrival();                    // 0x802A17CC, name descriptive: ACTION_MODE_ARRIVAL
+    void UpdateGroundWait();                 // 0x802A19B0, name descriptive: ACTION_MODE_GROUND_WAIT
+    void UpdateTakeOff();                    // 0x802A1BFC, name descriptive: ACTION_MODE_TAKE_OFF: takes off
+    void UpdateDeath();                      // 0x802A2070, name descriptive: ACTION_MODE_DEAD: death
+    void StartFly(int type);  // 0x802A239C, name descriptive: starts ACTION_MODE_HOVER or ACTION_MODE_FLY
+    void StartFlare();                       // 0x802A2494, name descriptive: starts ACTION_MODE_FLARE
     void StartThunderbolt();                 // 0x802A254C, name descriptive
     void StartTackle();                      // 0x802A2600, name descriptive
     void StartClaw();                        // 0x802A2790, name descriptive

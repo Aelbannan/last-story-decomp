@@ -88,7 +88,7 @@ public:
     int mLength;             // +0x2C, "length": length in frames
     std::vector<boost::shared_ptr<Label> > mLabels;      // +0x30
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
-    LightCommandInfo mLightCommandInfo;                  // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
+    LightCommandInfo mLightCommandInfo;                  // +0x48: from the actions TYPE_LIGHT_ of ActionType
 
     int GetLength() const { return mLength; }
     // Inlined twice in DebugDisplay::DrawCuts, the name is descriptive.

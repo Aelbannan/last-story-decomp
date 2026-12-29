@@ -46,8 +46,8 @@ public:
     virtual int GetShopType();                                // slot 13, 0x80588680
 
 private:
-    void UpdateTopMenu();                // 0x80587D14, name descriptive: state 4, top menu choice
-    void UpdateColorList();              // 0x80587E40, name descriptive: state 7, color list choice
+    void UpdateTopMenu();                // 0x80587D14, name descriptive: STATE_TOP_MENU
+    void UpdateColorList();              // 0x80587E40, name descriptive: STATE_COLOR_LIST
     // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
     int MakeColor(DyeEntry* entry);
     void DrawColorList();                // 0x805880F4, name descriptive

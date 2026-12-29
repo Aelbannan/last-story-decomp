@@ -29,7 +29,7 @@ struct MapIDTable;
 }
 
 // One loaded map. sizeof 0x120 (allocations in 0x8049D68C and 0x8049D704), primary vtable 0x80790740.
-// 0x8049D704 creates a TownTask instead for maps of type 1.
+// 0x8049D704 creates a TownTask instead for maps of MAP_TYPE_TOWN.
 // The names of the members are descriptive, unless a comment says something else.
 class MapTask : public atn::Task {
 public:

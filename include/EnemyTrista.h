@@ -48,8 +48,8 @@ public:
     void ReadParameter();                     // 0x8035C1B4, name descriptive: reads mParamFile
     void UpdateWait();                        // 0x8035C8CC, name descriptive: waits and chooses the next action
     void StartNormalAttack();                 // 0x8035CE58, name descriptive
-    void UpdateNormalAttack();                // 0x8035CF78, name descriptive: action 7, attack
-    void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: action 8, high jump attack
+    void UpdateNormalAttack();                // 0x8035CF78, name descriptive: ACTION_MODE_NORMAL_ATTACK
+    void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: ACTION_MODE_HIGH_JUMP_ATTACK
     // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
     bool CalcKnockBackPosition(const AttackInfo& info);
     bool IsEventAttack();  // 0x8035DA94, name descriptive: does the attack of the target start an event

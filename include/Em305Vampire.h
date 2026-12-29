@@ -63,24 +63,24 @@ public:
     void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
     void UpdateNormal();  // 0x802EABE4, name descriptive: updates the movement without an attack
     void UpdateShine();  // 0x802EAC70, name descriptive: ACTION_MODE_SHINE
-    void UpdateTackle();  // 0x802EAF68, name descriptive: mode 7, tackle
-    void UpdateDoor();  // 0x802EB1F4, name descriptive: mode 8, goes through a door
-    void UpdateWeaken();  // 0x802EB61C, name descriptive: mode 13, gets mWeakenType by the HP left
+    void UpdateTackle();  // 0x802EAF68, name descriptive: ACTION_MODE_TACKLE
+    void UpdateDoor();  // 0x802EB1F4, name descriptive: ACTION_MODE_DOOR, goes through a door
+    void UpdateWeaken();  // 0x802EB61C, name descriptive: ACTION_MODE_WEAKEN, gets mWeakenType by the HP left
     unsigned int GetNearestWeakenRoute() const;  // inlined in Em305Vampire::UpdateWeaken
     void UpdateRolling();  // 0x802EB814, name descriptive: ACTION_MODE_ROLLING
     void UpdateStun();    // 0x802EB97C, name descriptive: ACTION_MODE_STUN
-    void StartNormal();  // 0x802EBABC, name descriptive: starts mode 0
+    void StartNormal();  // 0x802EBABC, name descriptive: starts ACTION_MODE_NORMAL
     void StartShine();   // 0x802EBB14, name descriptive: starts ACTION_MODE_SHINE
-    void StartTackle();  // 0x802EBBA8, name descriptive: starts mode 7
-    void StartWeaken();  // 0x802EBF40, name descriptive: starts mode 13
+    void StartTackle();  // 0x802EBBA8, name descriptive: starts ACTION_MODE_TACKLE
+    void StartWeaken();  // 0x802EBF40, name descriptive: starts ACTION_MODE_WEAKEN
     void StartRolling();  // 0x802EC098, name descriptive: starts ACTION_MODE_ROLLING
     void StartStun();    // 0x802EC160, name descriptive: starts ACTION_MODE_STUN
-    void StartDeath();   // 0x802EC280, name descriptive: starts mode 2
+    void StartDeath();   // 0x802EC280, name descriptive: starts ACTION_MODE_DEAD
     void CreateMindows();  // 0x802EC38C, name descriptive: adds the debug folder
 
     // Inlined in Em305Vampire::UpdateMove; the names are descriptive.
     const DoorRoute* FindDoorRoute(int pointA, int pointB);
-    void StartDoor(const atn::Vector3& position, const DoorRoute* route);  // starts mode 8
+    void StartDoor(const atn::Vector3& position, const DoorRoute* route);  // starts ACTION_MODE_DOOR
 
     atn::LH_Binary mParamFile;       // +0x14D4, constructed at 0x802E85B4
     std::vector<DoorRoute> mDoorRoutes;                 // +0x14DC, destroyed at 0x802E8B38
@@ -105,7 +105,7 @@ public:
     int mSilverArrowHitCount;         // +0x1540, 0x802E8628
     atn::Vector3 mMoveStart;          // +0x1544, 0x802EA670
     atn::Vector3 mMoveEnd;            // +0x1550, 0x802EA680
-    const DoorRoute* mDoorRoute;      // +0x155C, door of mode 8 (0x802EA688)
+    const DoorRoute* mDoorRoute;      // +0x155C, door of ACTION_MODE_DOOR (0x802EA688)
     int mWeakenRouteIndex;            // +0x1560, 0x802E8648
     atn::EfpFile mUc031Efp;           // +0x1564, constructed at 0x802E864C
     atn::EfpFile mUc007Efp;           // +0x1570, constructed at 0x802E8654

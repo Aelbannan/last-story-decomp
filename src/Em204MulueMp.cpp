@@ -487,7 +487,7 @@ void Em204MulueMp::UpdateActionMode() {
     mAfterSpinTimer++;
 }
 
-// Action mode 10.
+// ACTION_MODE_SPIN.
 void Em204MulueMp::UpdateSpin() {
     atn::Vector3 difference = mHomePosition - mPosition;
     float distance = difference.GetLength();

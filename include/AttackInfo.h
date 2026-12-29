@@ -68,7 +68,7 @@ struct ApplyResult {
 // The type name is in LastWorld_tools.rso (DamagedSub__9CharaTaskFR10AttackInfo); the member names are not.
 struct AttackInfo {
     // Bits of mFlags, mIgnoreFlags and mResultFlags and of the parameter "flags" of the functions of ApplySkill.cpp.
-    // Names descriptive from the damage formula and from the places that set them; the other bits are not clear.
+    // Names descriptive from the damage formula and from the places that set them.
     enum {
         FLAG_HIDDEN = 0x1,                  // the target hides behind something
         FLAG_BARRIER_BROKEN = 0x2,          // the hit has ended the barrier of the target

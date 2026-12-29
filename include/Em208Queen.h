@@ -44,16 +44,16 @@ public:
 
     void UpdateMove();                                 // 0x802C9880, name descriptive, moves
     void SelectAttack();                               // 0x802C9BF8, name descriptive, chooses an attack
-    void UpdateJump();                                 // 0x802CA490, name descriptive, action 7, jump
-    void UpdateCatch();                                // 0x802CA8C0, name descriptive, action 9, catches
-    void UpdateSwallow();                              // 0x802CAFB8, name descriptive, action 11, swallows an enemy
-    void UpdateSpitOut();                              // 0x802CB1CC, name descriptive, action 12, spits out
-    void UpdateBite();                                 // 0x802CB43C, name descriptive, action 13, bites
-    void UpdateDown();                                 // 0x802CB74C, name descriptive, action 14, down
-    void UpdateTackle();                               // 0x802CB8A0, name descriptive, action 15, tackle
-    void StartJump(int fixed, atn::Vector3 position);  // 0x802CC19C, name descriptive, starts action 7
-    void StartDown();                                  // 0x802CC39C, name descriptive, starts action 14
-    void StartTackle(int next, CharaTask* target);     // 0x802CC4C8, name descriptive, starts action 15
+    void UpdateJump();                                 // 0x802CA490, name descriptive, ACTION_MODE_JUMP
+    void UpdateCatch();                                // 0x802CA8C0, name descriptive, ACTION_MODE_CATCH
+    void UpdateSwallow();  // 0x802CAFB8, name descriptive, ACTION_MODE_SWALLOW, swallows an enemy
+    void UpdateSpitOut();                              // 0x802CB1CC, name descriptive, ACTION_MODE_SPIT_OUT
+    void UpdateBite();                                 // 0x802CB43C, name descriptive, ACTION_MODE_BITE, bites
+    void UpdateDown();                                 // 0x802CB74C, name descriptive, ACTION_MODE_DOWN
+    void UpdateTackle();                               // 0x802CB8A0, name descriptive, ACTION_MODE_TACKLE
+    void StartJump(int fixed, atn::Vector3 position);  // 0x802CC19C, name descriptive, starts ACTION_MODE_JUMP
+    void StartDown();                                  // 0x802CC39C, name descriptive, starts ACTION_MODE_DOWN
+    void StartTackle(int next, CharaTask* target);     // 0x802CC4C8, name descriptive, starts ACTION_MODE_TACKLE
     void StartDeath();                                 // 0x802CC708, name descriptive, dies
     // 0x802CC834, name descriptive: damages the fragile objects around
     void DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle);

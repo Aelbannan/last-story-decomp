@@ -36,16 +36,16 @@ public:
     int GetState() const { return mState; }  // inlined in CharaTask::MoveWithTurn, name descriptive
 
     void SetState(int state);    // 0x8018161C
-    void Start();                // 0x8018120C, state 1
-    void Move();                 // 0x80181284, state 3
+    void Start();                // 0x8018120C, STATE_WAIT
+    void Move();                 // 0x80181284, STATE_RUN
     // Inlined in GameEventScript::ExecComGetChaseInfo, the name is descriptive: number of the next
     // point, 0 if there is none.
     int GetPoint() const { return mPointIndex >= 0 ? mPoints[mPointIndex] : 0; }
 
 private:
     void UpdateState();          // 0x80180AE0, name descriptive: one frame, and the debug text
-    void UpdateRun();            // 0x8018128C, name descriptive: state 3, runs away from the player
-    void UpdateWalk();           // 0x801814F0, name descriptive: state 2, walks
+    void UpdateRun();            // 0x8018128C, name descriptive: STATE_RUN, runs away from the player
+    void UpdateWalk();           // 0x801814F0, name descriptive: STATE_WALK
     void ChooseNextPoint();      // 0x80181A64, name descriptive: chooses the next point, away from the player
     void MoveOnPath();           // 0x80181D94, name descriptive: moves along the path
     bool CheckPlayer();          // 0x80182134, is the player in view
@@ -57,10 +57,10 @@ private:
     std::vector<int> mPoints;    // +0x14B4, numbers of the points of the route
     int mPointIndex;             // +0x14C0, index into mPoints, -1 if none
     float mSpeed;                // +0x14C4, speed; the debug text prints it after "V"
-    int mRunFrame;               // +0x14C8, frames in state 3, counted down in state 1
+    int mRunFrame;               // +0x14C8, frames in STATE_RUN, counted down in STATE_WAIT
     int mLostFrame;              // +0x14CC, frames without a clear line to the player (ChaserNpc::UpdateRun)
     int mCatchRestFrame;         // +0x14D0, frames until the next catch is possible, counts down
-    atn::Matrix3x4 mCatchMtx;    // +0x14D4, place 5 units behind the player in state 4 (ChaserNpc::SetState);
+    atn::Matrix3x4 mCatchMtx;    // +0x14D4, place 5 units behind the player in STATE_CAUGHT (ChaserNpc::SetState);
                                  //          not set by the constructor
 };
 

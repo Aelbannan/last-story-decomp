@@ -26,12 +26,12 @@ public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_APPEAR = 6,
-        ACTION_MODE_STUN = 7,             // after skill 6033, for mStunTimer frames
+        ACTION_MODE_STUN = 7,             // after SKILL_ID_SHADOW_STITCH, for mStunTimer frames
         ACTION_MODE_DAMAGE = 8,           // pushed back by a strong hit
-        ACTION_MODE_SWING = 9,            // near target, skill 0x5B8
-        ACTION_MODE_JUMP_ATTACK = 10,     // skill 0x5B6
+        ACTION_MODE_SWING = 9,            // near target, SKILL_ID_LAST_COCOON_IMAGO_SWING
+        ACTION_MODE_JUMP_ATTACK = 10,     // SKILL_ID_LAST_COCOON_IMAGO_TACKLE
         ACTION_MODE_THROW = 11,
-        ACTION_MODE_THRUST_DAMAGE = 12,   // a character thrusts its sword into it (skill 0x5BC)
+        ACTION_MODE_THRUST_DAMAGE = 12,   // a character thrusts its sword into it (SKILL_ID_THRUST_LAST_COCOON)
         ACTION_MODE_BEFORE_THROW = 13,    // never started
         ACTION_MODE_DOWN = 14,            // lies under the gimmick 28060
         ACTION_MODE_FALL_INTO_HOLE = 15
@@ -87,7 +87,7 @@ public:
     void UpdateStun();
     // 0x8045E780, name descriptive: ACTION_MODE_JUMP_ATTACK
     void UpdateJumpAttack();
-    // 0x8045EB60, name descriptive: starts action 2, the end
+    // 0x8045EB60, name descriptive: starts ACTION_MODE_DEAD, the end
     void StartEnd();
     // 0x8045ECC4, name descriptive: starts ACTION_MODE_THRUST_DAMAGE
     void StartThrustDamage();
@@ -108,7 +108,7 @@ public:
     void StartThrow();
     void StartDown();
     void StartFallIntoHole();
-    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // action 6
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // ACTION_MODE_APPEAR
     void ControlAppear();
     void ControlSwing();
     void ControlThrow();

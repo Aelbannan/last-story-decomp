@@ -41,7 +41,7 @@ public:
     // The names are descriptive.
     // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing
     void ReadTextFile(const char* str, unsigned int len);
-    // 0x802549C8, name descriptive: counts the active servants; action mode 9 without any
+    // 0x802549C8, name descriptive: counts the active servants; ACTION_MODE_DOWN without any
     void CountServants();
 
     // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
@@ -49,7 +49,7 @@ public:
 
     int mActiveServantCount;                             // +0x14D4, active servants counted by CountServants
     atn::static_vector<Em312DarkServant*, 8> mServants;  // +0x14D8, filled by Query; capacity up to the next member
-    atn::Vector3 mWarpPosition;                          // +0x14FC, position to warp to in action mode 8
+    atn::Vector3 mWarpPosition;                          // +0x14FC, position to warp to in ACTION_MODE_WARP
     atn::EfpFile mUnk1508;                               // +0x1508, constructed at 0x802545B8, never used
     // +0x1514: tail padding or an unused member
 };

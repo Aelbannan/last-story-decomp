@@ -51,9 +51,9 @@ public:
     union Flag {
         unsigned char mAll;
         struct {
-            unsigned char mInView : 1;  // layers 6 and 8. The names of the three are descriptive.
-            unsigned char mIsOccluder : 1;  // layer 0, only cleared
-            unsigned char mReflectionInView : 1;  // layer 4
+            unsigned char mInView : 1;  // LAYER_3D_OBJECT and LAYER_3D_ALPHA. The names of the three are descriptive.
+            unsigned char mIsOccluder : 1;  // LAYER_OCCLUSION_CPU, only cleared
+            unsigned char mReflectionInView : 1;  // LAYER_REFLECT
             unsigned char mRest : 5;
         };
     };

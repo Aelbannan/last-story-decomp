@@ -96,7 +96,7 @@ enum {
     ID_FRIEND_LIST_MESSAGE_05 = 287,         // stands by
     ID_FRIEND_LIST_MESSAGE_06 = 288,         // has not accepted yet
     ID_FRIEND_LIST_MESSAGE_07 = 289,         // connected
-    ID_FRIEND_LIST_MESSAGE_08 = 290,         // the name is not known yet
+    ID_FRIEND_LIST_MESSAGE_08 = 290,         // for a friend whose name is not received yet
     ID_FRIEND_LIST_MESSAGE_09 = 291,         // takes nobody more
     ID_INFO_BOSS_APPEAR = 292,
     ID_INFO_BOSS_DISAPPEAR = 293,

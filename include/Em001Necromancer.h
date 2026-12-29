@@ -98,7 +98,7 @@ public:
     atn::EfpFile mBs007aEfp;                  // +0x1590, constructed at 0x802442E4
     atn::EfpFile mReinforceEfp;               // +0x159C, named by the csv file
     int mQueryStep;                           // +0x15A8, 0x80244350
-    int mIsDefeated;                          // +0x15AC, 0x80244354: its last hit point is gone, the action 13 follows
+    int mIsDefeated;  // +0x15AC, 0x80244354: its last hit point is gone, ACTION_MODE_DEFEATED follows
     atn::Vector3 mDamageRotation;             // +0x15B0, 0x80246BFC, against the push of the last hit; never read
     atn::D2A_Task* mUiPointSlash;             // +0x15BC, 0x802445EC
     atn::MindowsScopePtr mMindows;            // +0x15C0, destroyed at 0x80244738

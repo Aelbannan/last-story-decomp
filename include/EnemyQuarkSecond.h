@@ -109,15 +109,15 @@ public:
     void UpdateBarrier();                          // 0x80341BEC, name descriptive
     void ResetAction();                            // 0x80341E14, name descriptive: clears the state of the action
     void StartWait();                              // 0x80341EE4, name descriptive: waits for the next action
-    void StartLaser();                             // 0x80342004, name descriptive: starts action 6
-    void StartShockWave();  // 0x8034228C, name descriptive: starts action 7
-    void StartHomingSword();  // 0x80342674, name descriptive: starts action 8
-    void StartSwordAttack();  // 0x80342BC8, name descriptive: starts action 9
-    void StartBurst();  // 0x80342FB4, name descriptive: starts action 14
-    void StartPierce();  // 0x8034315C, name descriptive: starts action 10
-    void StartBulletRain();  // 0x803435B8, name descriptive: starts action 15
-    void StartGatheringBurst();  // 0x80343B0C, name descriptive: starts action 16
-    void StartBarrier();  // 0x80344060, name descriptive: starts action 11
+    void StartLaser();                             // 0x80342004, name descriptive: starts ACTION_MODE_LASER
+    void StartShockWave();  // 0x8034228C, name descriptive: starts ACTION_MODE_SHOCK_WAVE
+    void StartHomingSword();  // 0x80342674, name descriptive: starts ACTION_MODE_HOMING_SWORD
+    void StartSwordAttack();  // 0x80342BC8, name descriptive: starts ACTION_MODE_SWORD_ATTACK
+    void StartBurst();  // 0x80342FB4, name descriptive: starts ACTION_MODE_BURST
+    void StartPierce();  // 0x8034315C, name descriptive: starts ACTION_MODE_PIERCE
+    void StartBulletRain();  // 0x803435B8, name descriptive: starts ACTION_MODE_BULLET_RAIN
+    void StartGatheringBurst();  // 0x80343B0C, name descriptive: starts ACTION_MODE_GATHERING_BURST
+    void StartBarrier();  // 0x80344060, name descriptive: starts ACTION_MODE_BARRIER
     void UpdateShockWaveHit();  // 0x803441AC, name descriptive: the shock wave grows
     void StartMotion(int motionNo, int loop, float speed);  // 0x8034441C, name descriptive
     // 0x80344454, name descriptive: damages the gimmicks near this character

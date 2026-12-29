@@ -35,7 +35,7 @@ extern ApplyFactor gNullFactor;  // 0x807C6B90: the values without a factor
 
 }  // namespace Battle
 
-// Parameter of the events 6 (item) and 7 (skill) of the EventHookList, which follow each use on a character.
+// Parameter of EVENT_ITEM_APPLIED and EVENT_SKILL_APPLIED of the EventHookList, which follow each use on a character.
 // sizeof 0x18. The name is descriptive.
 struct ApplySkillEvent {
     CharaTask* mAttacker;    // +0x00

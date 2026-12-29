@@ -57,13 +57,13 @@ struct PickData {
     }
     bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in PickTask::Execute, name descriptive
     bool HasState() const;     // 0x8011D1FC, name descriptive
-    bool IsNotSearching() const;  // 0x8011D21C, name descriptive: in state 1, or in none
+    bool IsNotSearching() const;  // 0x8011D21C, name descriptive: in STATE_FOUND or STATE_NONE
 
-    signed char mState;       // +0x00, 0 to 6
+    signed char mState;       // +0x00, STATE_
     signed char mShownState;  // +0x01, mState at the last check of PickTask or set by a script: the mark over the enemy
     short mSightFrame;        // +0x02, frames that it has seen the player
     short mFoundFrame;        // +0x04, frames that the player was spotted (CountUp), then since STATE_FOUND
-    short mApproachCount;     // +0x06, times that it started to walk to the player (state 4)
+    short mApproachCount;     // +0x06, times that it started to walk to the player (STATE_APPROACH)
     int mWarpPointId;         // +0x08
     int mSafeAreaId;          // +0x0C
     int mUnsafeAreaId;        // +0x10
@@ -149,44 +149,44 @@ public:
 
     // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
     void StartAction(CharaTask* chara, int action);  // 0x8011C074, name descriptive
-    void StartWait(CharaTask* chara, int time);                    // 0x8011C2D4, name descriptive: action 0
-    // 0x8011C314, name descriptive: action 1, goes to a point of GameScene::mMovePointList
+    void StartWait(CharaTask* chara, int time);                    // 0x8011C2D4, name descriptive: ACT_WAIT
+    // 0x8011C314, name descriptive: ACT_MOVE_TO_POINT, goes to a point of GameScene::mMovePointList
     void StartMoveToMovePoint(CharaTask* chara, int no);
-    // 0x8011C378, name descriptive: action 2, goes to a point of GameScene::mHidePointList
+    // 0x8011C378, name descriptive: ACT_MOVE_TO_HIDE, goes to a point of GameScene::mHidePointList
     void StartMoveToHidePoint(CharaTask* chara, int no);
-    // 0x8011C3F4, name descriptive: action 3, goes to a character
+    // 0x8011C3F4, name descriptive: ACT_MOVE_TO_CHARA, goes to a character
     void StartMoveToChara(CharaTask* chara, CharaTask* target, float distance);
-    void StartBattleMove(CharaTask* chara, int time);              // 0x8011C46C, name descriptive: action 4
-    // 0x8011C4AC, name descriptive: action 5, or 7 with skill pack 3
+    void StartBattleMove(CharaTask* chara, int time);              // 0x8011C46C, name descriptive: ACT_BATTLE_MOVE
+    // 0x8011C4AC, name descriptive: ACT_NEAR_ATTACK, or ACT_SKILL with skill pack 3
     void StartMeleeAttack(CharaTask* chara);
-    void StartRangedAttack(CharaTask* chara, int count);           // 0x8011C610, name descriptive: action 6
-    // 0x8011C650, name descriptive: action 7, uses a skill pack
+    void StartRangedAttack(CharaTask* chara, int count);           // 0x8011C610, name descriptive: ACT_FAR_ATTACK
+    // 0x8011C650, name descriptive: ACT_SKILL, uses a skill pack
     void StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target);
-    // 0x8011C6C4, name descriptive: action 8, a point of GameScene::mWarpPointList
+    // 0x8011C6C4, name descriptive: ACT_GUARD_POINT, a point of GameScene::mWarpPointList
     void StartGuardPoint(CharaTask* chara, int pointId, float distance);
-    // 0x8011C7C0, name descriptive: action 9
+    // 0x8011C7C0, name descriptive: ACT_GUARD_CHARA
     void StartGuardChara(CharaTask* chara, CharaTask* target, float distance);
-    // 0x8011C850, name descriptive: action 15, about the nearest SkillEffect
+    // 0x8011C850, name descriptive: ACT_GUARD_CIRCLE, about the nearest SkillEffect
     void StartGuardHealCircle(CharaTask* chara);
-    void StartDive(CharaTask* chara);                              // 0x8011C8E4, name descriptive: action 10
-    void StartWarp(CharaTask* chara, int warpPointId);             // 0x8011C8EC, name descriptive: action 11
-    // 0x8011C92C, name descriptive: action 12
+    void StartDive(CharaTask* chara);                              // 0x8011C8E4, name descriptive: ACT_DIVE
+    void StartWarp(CharaTask* chara, int warpPointId);             // 0x8011C8EC, name descriptive: ACT_WARP
+    // 0x8011C92C, name descriptive: ACT_MOVE_TO_WARP_POINT
     void StartMoveToWarpPoint(CharaTask* chara, int warpPointId, float distance);
-    // 0x8011C97C, name descriptive: action 13, goes to a character
+    // 0x8011C97C, name descriptive: ACT_CHASE_CHARA, goes to a character
     void StartTrackChara(CharaTask* chara, CharaTask* target, float distance);
-    void StartMoveToHealCircle(CharaTask* chara);                  // 0x8011C9F8, name descriptive: action 14
-    void StartMoveToBaseArea(CharaTask* chara);                    // 0x8011CA00, name descriptive: action 16
-    // 0x8011CA08, name descriptive: action 17
+    void StartMoveToHealCircle(CharaTask* chara);                  // 0x8011C9F8, name descriptive: ACT_MOVE_TO_CIRCLE
+    void StartMoveToBaseArea(CharaTask* chara);  // 0x8011CA00, name descriptive: ACT_MOVE_TO_BASE_AREA
+    // 0x8011CA08, name descriptive: ACT_GUARD
     void StartGuardStance(CharaTask* chara, CharaTask* target, float distance);
-    // 0x8011CA5C, name descriptive: action 18
+    // 0x8011CA5C, name descriptive: ACT_MOVE_TO_CHARA_ROT
     void StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY);
-    // 0x8011CAE4, name descriptive: action 19, back to the start point
+    // 0x8011CAE4, name descriptive: ACT_RETURN, back to the start point
     void StartReturnToSetPoint(CharaTask* chara, float distance);
-    // 0x8011CC30, name descriptive: action 20, one motion
+    // 0x8011CC30, name descriptive: ACT_MOTION_1, one motion
     void StartMotion(CharaTask* chara, int motion, int loop);
-    // 0x8011CCA0, name descriptive: action 21, two motions
+    // 0x8011CCA0, name descriptive: ACT_MOTION_2, two motions
     void StartMotion(CharaTask* chara, int motion0, int motion1, int loop);
-    // 0x8011CD1C, name descriptive: action 22, three motions
+    // 0x8011CD1C, name descriptive: ACT_MOTION_3, three motions
     void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop);
 
     // Inlined in BattleTask::UpdateTarget and BattleTask::HateStruct::CalcHate, the name is descriptive.
@@ -218,7 +218,7 @@ public:
     SkillPack* mSkillPack;       // +0xDC, element of CharaStatus::mSkillPacks
     unsigned short mIsAssigned : 1;  // +0xE0, placed by the scene or taken by a spot; the crowd uses the others
     unsigned short mActEndFlg : 1;   // the action has failed or is over
-    unsigned short mLoopMotion : 1;  // last argument of the actions 20 to 22
+    unsigned short mLoopMotion : 1;  // last argument of ACT_MOTION_1 to ACT_MOTION_3
     // a partner that waits until the player attracts the hate, has a target or the morale is high
     unsigned short mHoldBack : 1;
     unsigned short mDiveFromAttack : 1;  // dives aside when the target attacks

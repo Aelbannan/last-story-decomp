@@ -64,7 +64,7 @@ private:
     }
     void Reset();
     void UpdateModel(int index);  // inlined in Bat::Reset, the name is descriptive
-    void UpdateEnd(int index);  // 0x80403BF4, name descriptive: state 4, after the second flight; empty
+    void UpdateEnd(int index);  // 0x80403BF4, name descriptive: STATE_GONE, after the second flight; empty
     void UpdateWait(int index);
     void UpdateFirstFlight(int index);
     void StartNext(int index);  // inlined in Bat::UpdateFirstFlight, the name is descriptive

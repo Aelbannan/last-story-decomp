@@ -173,7 +173,7 @@ static const char* const SE_NAME[] = {
 static const char* const NO_HEAD_CHARA[] = {"em002_bs00_03", "em002_bs00_13", "np131_bs00_03",
                                             "np131_bs00_07", "np131_bs00_11", "np131_bs00_18"};
 
-// Parameter of event 15 of the EventHookList, an explosion. Descriptive name.
+// Parameter of EVENT_EXPLOSION of the EventHookList. Descriptive name.
 struct ExplodeParam {
     int mSkillId;            // +0x00
     atn::Vector3 mPosition;  // +0x04

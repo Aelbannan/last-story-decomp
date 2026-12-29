@@ -50,7 +50,7 @@ public:
 
 // The colours of the clothes of one member, or a saved set of them: eight numbers of the palette and eight more
 // numbers. sizeof 0x40; db 0x8020C000 has the first values. The name is in LastWorld_tools.rso, whose debug symbols
-// have it behind CostumeEditParamSet and before the type of Inventory::mOverflowItems.
+// have it behind CostumeEditParamSet and before the type of Inventory::mUnappraisedItems.
 struct CostumeEditParamEx {
     CostumeEditParamEx() {
         for (int i = 0; i < 8; i++) {

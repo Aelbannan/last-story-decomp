@@ -35,10 +35,11 @@ public:
     virtual int GetShopType();        // slot 13, 0x80586DAC
 
 private:
-    void UpdateTopMenu();              // 0x80585D0C, name descriptive: state 4, top menu
-    void UpdateBuyList();              // 0x80585E84, name descriptive: state 7, buy list
-    void UpdateBuyCount();             // 0x80585FD8, name descriptive: state 8, buy count
-    void DrawLastState();              // 0x805860F4, name descriptive: states 2 and 3, draws the page of mLastState
+    void UpdateTopMenu();              // 0x80585D0C, name descriptive: STATE_TOP_MENU
+    void UpdateBuyList();              // 0x80585E84, name descriptive: STATE_BUY_LIST
+    void UpdateBuyCount();             // 0x80585FD8, name descriptive: STATE_BUY_COUNT
+    // 0x805860F4, name descriptive: STATE_MESSAGE and STATE_QUESTION, draws the page of mLastState
+    void DrawLastState();
     void DrawBuyList();                // 0x80586220, name descriptive
     void DrawPartyStatus(int itemId);  // 0x80586624, name descriptive: draws party status comparison
     // 0x805866F8, name descriptive: draws one member's status comparison

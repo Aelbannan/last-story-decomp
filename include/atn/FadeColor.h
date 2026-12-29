@@ -18,7 +18,7 @@ public:
     static FadeColor* SetTask(Task* parent, int duration, unsigned int colorStart,
                               unsigned int colorEnd);  // 0x8006A250
 
-    int mDrawOnTop;  // +0x78, 0; if it is set, it is drawn in layer 19
+    int mDrawOnTop;  // +0x78, 0; if it is set, it is drawn in LAYER_DEBUG
     int mUnk7C;  // +0x7C, not set by FadeColor::SetTask, never used
 };
 

@@ -11,7 +11,7 @@ namespace db {
 
 class GrowthParseGlobal;
 
-// Numbers of the records of skill_growth.csv, the skills that a character learns: CharaStatusGrowth::mLearned,
+// Numbers of the records of skill_growth.csv, the skills that a character learns: CharaGrowth::mLearned,
 // PlayerSkillParam. The names translate the titles 「スキル名」.
 enum {
     SKILL_GROWTH_REVIVE = 1,              // 「リバイブ」

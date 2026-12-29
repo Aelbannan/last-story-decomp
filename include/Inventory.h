@@ -119,7 +119,8 @@ public:
     int GetTotalItemNum(int id) const;             // 0x80444564, name descriptive: the same with the equipped ones
     ItemStruct* GetItemStruct(int id);             // 0x80444744, name descriptive
     ItemStruct* GetItemStructForIndex(int index);  // 0x80444804
-    // 0x80445130: replaces the ids 10001 to 10010 by an item that is drawn from a list. Returns 0 for all other ids.
+    // 0x80445130: replaces ITEM_RANDOM_WEAPON to ITEM_RANDOM_WEAPON_RARE by an item that is drawn from a list. Returns
+    // 0 for all other ids.
     int CheckRandomDropItem(int& id, int& num, int fromTreasureBox);
     // 0x80445F44: makes that list, 0 without an item
     int GetRandomDropItemList(CandidateList& list, int id, int num, int fromTreasureBox);

@@ -27,12 +27,12 @@ public:
     enum {
         ACTION_MODE_WAIT = 6,           // moves and chooses the next attack
         ACTION_MODE_STOP = 7,           // stands for 60 frames; never started
-        ACTION_MODE_NORMAL_ATTACK = 8,  // skill 0x672
-        ACTION_MODE_ANGER_END = 9,      // dives to point 610, skill 0x673
+        ACTION_MODE_NORMAL_ATTACK = 8,  // SKILL_ID_WAR_LION_ATTACK
+        ACTION_MODE_ANGER_END = 9,      // dives to point 610, SKILL_ID_WAR_LION_LANDING
         ACTION_MODE_ROOM_LIGHT = 10,    // the same way, then changes the gimmick RoomLight
         ACTION_MODE_ESCAPE = 11,        // vanishes and goes to mEscapePosition
         ACTION_MODE_ESCAPE_END = 12,    // appears there
-        ACTION_MODE_JUMP = 13,          // jumps along a path, skill 0x674
+        ACTION_MODE_JUMP = 13,          // jumps along a path, SKILL_ID_WAR_LION_CHARGE
         ACTION_MODE_JUMP_END = 14,      // on to the next point
         ACTION_MODE_RUSH = 15,
         ACTION_MODE_LEAP = 16,
@@ -40,7 +40,7 @@ public:
         ACTION_MODE_HOLD_END = 18,      // lets it go
         ACTION_MODE_HOLD_DAMAGE = 19,   // hurts it
         ACTION_MODE_DIZZY = 20,         // CharaStatus::COND_DIZZY
-        ACTION_MODE_EXPLOSION = 21      // skill 0x675
+        ACTION_MODE_EXPLOSION = 21      // SKILL_ID_WAR_LION_PRESS
     };
 
     Em403WarLion(atn::Task* parent, int charaId);
@@ -87,8 +87,8 @@ private:
     void StartEscape();       // 0x803271A4, name descriptive: starts ACTION_MODE_ESCAPE
     void StartJump();         // 0x803272A8, name descriptive: starts ACTION_MODE_JUMP
     void StartJumpEnd();      // 0x803278B4, name descriptive: starts ACTION_MODE_JUMP_END
-    void StartRush();         // 0x803279D4, name descriptive: starts action 15
-    void StartLeap();         // 0x80327A64, name descriptive: starts action 16
+    void StartRush();         // 0x803279D4, name descriptive: starts ACTION_MODE_RUSH
+    void StartLeap();         // 0x80327A64, name descriptive: starts ACTION_MODE_LEAP
     void UpdateWait();        // 0x80327E1C, name descriptive: ACTION_MODE_WAIT
     void UpdateStop();        // 0x80327E78, name descriptive: ACTION_MODE_STOP
     void UpdateNormalAttack();  // 0x80327EF0, name descriptive: ACTION_MODE_NORMAL_ATTACK
@@ -99,8 +99,8 @@ private:
     void UpdateEscapeEnd();   // 0x80328B74, name descriptive: ACTION_MODE_ESCAPE_END
     void UpdateJump();        // 0x80328C6C, name descriptive: ACTION_MODE_JUMP
     void UpdateJumpEnd();     // 0x8032932C, name descriptive: ACTION_MODE_JUMP_END
-    void UpdateRush();        // 0x8032943C, name descriptive: action 15, rushes to mMoveGoal
-    void UpdateLeap();        // 0x80329744, name descriptive: action 16, leaps at the target and holds it
+    void UpdateRush();        // 0x8032943C, name descriptive: ACTION_MODE_RUSH, rushes to mMoveGoal
+    void UpdateLeap();        // 0x80329744, name descriptive: ACTION_MODE_LEAP, leaps at the target and holds it
     void UpdateHold();        // 0x80329A20, name descriptive: ACTION_MODE_HOLD
     void UpdateHoldDamage();  // 0x80329C7C, name descriptive: ACTION_MODE_HOLD_DAMAGE
     void UpdateHoldEnd();     // 0x80329CFC, name descriptive: ACTION_MODE_HOLD_END

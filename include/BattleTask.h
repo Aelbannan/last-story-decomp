@@ -614,7 +614,7 @@ public:
     atn::EfpFile mDefenseDownStartEfp;                   // +0x365DC, ef_cm008
     atn::EfpFile mAttackMotionEfp[7];                    // +0x365E8
     atn::EfpFile mProtectorEfp[31];                      // +0x3663C
-    int mDrawHateArrow;                                  // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
+    int mDrawHateArrow;  // +0x367B0, 2; from GameTask::mHateArrowMode or mBirdViewHateArrowMode
     int mDrawHateNumber;                                 // +0x367B4
     boost::array<HateLine, CHARA_MAX> mHateLine;          // +0x367B8
     HateLineEff mHateLineEff;                            // +0x38978, 01a and 01b

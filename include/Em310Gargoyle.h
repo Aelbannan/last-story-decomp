@@ -60,13 +60,13 @@ public:
     void FlyOnRoute();                                         // 0x8030B92C, name descriptive: flies along the route
     // 0x8030C1A4, name descriptive: lets a rider jump down
     void DropRider(CharaTask* rider, const atn::Vector3& direction);
-    // 0x8030C490, name descriptive: action 7: flies its round
+    // 0x8030C490, name descriptive: ACTION_MODE_FLY_ROUND: flies its round
     void UpdateFlyRound();
-    // 0x8030CBC0, name descriptive: action 8: dives through one of the point pairs
+    // 0x8030CBC0, name descriptive: ACTION_MODE_DIVE_ATTACK: dives through one of the point pairs
     void UpdateDiveAttack();
-    // 0x8030CF84, name descriptive: starts action 7, from the first point if start is set
+    // 0x8030CF84, name descriptive: starts ACTION_MODE_FLY_ROUND, from the first point if start is set
     void StartFlyRound(int start);
-    void StartDiveAttack();                                    // 0x8030D0D8, name descriptive: starts action 8
+    void StartDiveAttack();  // 0x8030D0D8, name descriptive: starts ACTION_MODE_DIVE_ATTACK
 
     int mDiveState;                    // +0x14B0, 0x8030A190
     int mFrame;                        // +0x14B4, 0x8030A194, frames since the start, never read

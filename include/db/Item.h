@@ -135,8 +135,8 @@ struct EquipParam;
 void LoadItemParam();                               // 0x80210ACC, name descriptive: reads item_param.csv and its texts
 void LoadItemParamText();                           // 0x80211244, name descriptive: reads the texts alone
 int CanSell(const db::Item* item);  // 0x80211648, name descriptive
-int IsUnlimitedItem(const db::Item* item);          // 0x80211734, name descriptive: the id is 101 or it is precious
-int IsArrow(const db::Item* item);                  // 0x8021175C, name descriptive: the id is 101
+int IsUnlimitedItem(const db::Item* item);          // 0x80211734, name descriptive: ITEM_ARROW or precious
+int IsArrow(const db::Item* item);                  // 0x8021175C, name descriptive: ITEM_ARROW
 // 0x80211770, name descriptive: makes the name of an upgraded item; index -1: only for a moment
 const wchar_t* MakeUpgradeItemName(int id, int index);
 namespace db {

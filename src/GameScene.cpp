@@ -1920,7 +1920,7 @@ void GameScene::CreateGimmicks() {
 }
 
 void GameScene::CreateTreasureBoxes() {
-    // The flag 0x392 has the sub ids of the last eight maps, four bits for each.
+    // GLOBAL_FLAG_VISITED_SUB_MAPS has the sub ids of the last eight maps, four bits for each.
     int isNew = 0;
     if (GameTask::instance_ != 0) {
         if (GameTask::instance_->mIsDungeonFinished != 0) {

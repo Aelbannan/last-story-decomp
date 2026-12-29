@@ -70,9 +70,9 @@ private:
     void StopDirectionEff();
 
     State mState;                                   // +0x048
-    int mLostGuardNum;                              // +0x04C, number of guards in state 4
-    int mChaseGuardNum;                             // +0x050, number of guards in states 1 to 3
-    int mCaughtGuardNum;                            // +0x054, number of guards in state 3
+    int mLostGuardNum;                              // +0x04C, number of guards in ChaserGuard::STATE_LOST
+    int mChaseGuardNum;                             // +0x050, number of guards in STATE_CHASE to STATE_CAUGHT
+    int mCaughtGuardNum;                            // +0x054, number of guards in STATE_CAUGHT
     int mFrame;                                     // +0x058, frames since Start
     int mTargetPointId;                             // +0x05C, 0 if none
     atn::Vector3 mTargetPosition;                   // +0x060

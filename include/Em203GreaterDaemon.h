@@ -103,25 +103,25 @@ public:
     void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in Damaged
     void SelectAirAction();                // 0x8028B47C, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x8028B75C, name descriptive: chooses the next action on the ground
-    void UpdateFly();                      // 0x8028BFE0, name descriptive: mode 7: flies around
-    void UpdateFlare();                    // 0x8028C834, name descriptive: mode 9: flare
-    void UpdateBreath();                   // 0x8028CB38, name descriptive: mode 10: breath
-    void UpdateLaser();                    // 0x8028CFE0, name descriptive: mode 11: laser
-    void UpdateAbsorb();                   // 0x8028D5C8, name descriptive: mode 12: absorbs the HP of Arganan
-    void UpdateTackle();                   // 0x8028DF34, name descriptive: mode 13: tackle
-    void UpdateClaw();                     // 0x8028E1A0, name descriptive: mode 15: claw
-    void UpdateGroundTurn();               // 0x8028E488, name descriptive: mode 16: turn on the ground
+    void UpdateFly();                      // 0x8028BFE0, name descriptive: ACTION_MODE_FLY: flies around
+    void UpdateFlare();                    // 0x8028C834, name descriptive: ACTION_MODE_FLARE
+    void UpdateBreath();                   // 0x8028CB38, name descriptive: ACTION_MODE_BREATH
+    void UpdateLaser();                    // 0x8028CFE0, name descriptive: ACTION_MODE_LASER
+    void UpdateAbsorb();  // 0x8028D5C8, name descriptive: ACTION_MODE_ABSORB: absorbs the HP of Arganan
+    void UpdateTackle();                   // 0x8028DF34, name descriptive: ACTION_MODE_TACKLE
+    void UpdateClaw();                     // 0x8028E1A0, name descriptive: ACTION_MODE_CLAW
+    void UpdateGroundTurn();               // 0x8028E488, name descriptive: ACTION_MODE_GROUND_TURN
     void ControlTakeOff();  // inlined, the name is descriptive
-    void UpdateStun();                     // 0x8028E800, name descriptive: mode 18: stun
-    void UpdateSilenced();                 // 0x8028EDC4, name descriptive: mode 19: was silenced; a tackle follows
-    void UpdateAirDamage();                // 0x8028EF20, name descriptive: mode 20: was hit by a skill with tension
-    void UpdateSpecialBreath();            // 0x8028F1D0, name descriptive: mode 21: special breath
+    void UpdateStun();                     // 0x8028E800, name descriptive: ACTION_MODE_STUN
+    void UpdateSilenced();  // 0x8028EDC4, name descriptive: ACTION_MODE_SILENCED: was silenced; a tackle follows
+    void UpdateAirDamage();  // 0x8028EF20, name descriptive: ACTION_MODE_AIR_DAMAGE: was hit by a skill with tension
+    void UpdateSpecialBreath();            // 0x8028F1D0, name descriptive: ACTION_MODE_SPECIAL_BREATH
     void StartAirWait();                   // 0x8028F4AC, name descriptive
-    void StartFly();                       // 0x8028F560, name descriptive: starts mode 7
+    void StartFly();                       // 0x8028F560, name descriptive: starts ACTION_MODE_FLY
     void StartFlare();                     // 0x8028F8E4, name descriptive
     void StartBreath();                    // 0x8028F998, name descriptive
     void StartLaser();                     // 0x8028FA60, name descriptive
-    void StartAbsorbArganan();             // 0x8028FB30, name descriptive: starts mode 12
+    void StartAbsorbArganan();             // 0x8028FB30, name descriptive: starts ACTION_MODE_ABSORB
     void StartTackle();                    // 0x8028FC28, name descriptive
     void StartClaw();                      // 0x8028FDB0, name descriptive
     void StartGroundTurn();                // 0x80290088, name descriptive: starts the turn on the ground
@@ -145,7 +145,7 @@ public:
     void ResetAction();
     void StartGroundWait();
     void StartTakeOff();
-    void UpdateGroundWait();  // action mode 14, inlined in Execute (0x80288E38), the name is descriptive
+    void UpdateGroundWait();  // ACTION_MODE_GROUND_WAIT, inlined in Execute (0x80288E38), the name is descriptive
     bool CanStartAirDamage(int mode) const;
     bool IsWaitEnd();
 

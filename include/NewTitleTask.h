@@ -78,7 +78,7 @@ public:
         atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x410
         atn::RenderConfig::ShadowParam mShadow;       // +0x460
         atn::RenderConfig::GammaSettings mGamma;      // +0x488
-        int mIsLayer4Enabled;                         // +0x4BC, whether layer 4 of atn::RenderManager is drawn
+        int mIsLayer4Enabled;                         // +0x4BC, whether LAYER_REFLECT of atn::RenderManager is drawn
     };
 
     // The names are descriptive.

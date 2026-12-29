@@ -182,7 +182,7 @@ struct StateMachine {
     int mPrevState;  // +0x04
 };
 
-// The part of Equip that is sent with the message 0x1009, sizeof 0x4C.
+// The part of Equip that is sent with the MESSAGE_PLAYER_INFO_PROTECTOR, sizeof 0x4C.
 struct EquipBase {
     EquipBase() : mNumber(-1), mHasColors(0), mOptions(-1) {}
 
@@ -195,13 +195,13 @@ struct EquipBase {
     CostumeEditParamEx mColors;        // +0x0C
 };
 
-// Message 0x1009 (0x804D8914): one piece of the equipment.
+// MESSAGE_PLAYER_INFO_PROTECTOR (0x804D8914): one piece of the equipment.
 struct EquipData : atn::net::FuncMessagePayload {
     int mSlot;        // +0x00
     EquipBase mBase;  // +0x04
 };
 
-// Message 0x100A (0x804D8914): one weapon.
+// MESSAGE_PLAYER_INFO_WEAPON (0x804D8914): one weapon.
 struct WeaponData : atn::net::FuncMessagePayload {
     int mSlot;    // +0x00
     int mWeapon;  // +0x04
@@ -593,8 +593,7 @@ public:
 
     // Inlined in CharaTask::DrawRegister, name descriptive.
     bool IsPlayRunning() const { return mState == STATE_PLAY && GetPlayStep() < 5; }  // 0x803D6DF4, name descriptive
-    // Inlined in BattleTask::FindLockOnPoint. Descriptive name.
-    // name descriptive; inlined in chr::AdjustGoalPosition
+    // Nothing calls it now, see MP::IsVersusBattle. The name is descriptive.
     bool IsVersusMode() const { return GetMode() == GAME_MODE_PLAYER || GetMode() == GAME_MODE_TEAM; }
     // MP::IsVersusBattle tests the same and the instance; through this one its users differ.
     PlayMessageTable& GetMessages() { return mMessages; }
@@ -882,14 +881,14 @@ public:
     int mRetryWithoutFriends;                 // +0x9760
     int mRaidHelpPending;                     // +0x9764
     int mIsLastMinuteBgm;                     // +0x9768
-    int mConnectionLost;                      // +0x976C, the error 230 follows
+    int mConnectionLost;                      // +0x976C, ID_CHECK_MESSAGE_01 follows
     atn::Task* mBackgroundMap;                                         // +0x9770
     atn::Camera mCamera;                      // +0x9774
     atn::EfpFile mMenuEfp;                    // +0x9968
     atn::Task* mUnk9974;                                               // +0x9974, deleted with the menus; never created
     unsigned char mStatusTextSent;            // +0x9978, the status text was sent after the connection was made
-    unsigned char mLobbyHostId;               // +0x9979, the host that was seen last in the lobby; error 160 if it
-                                              // changes
+    unsigned char mLobbyHostId;               // +0x9979, the host that was seen last in the lobby;
+                                              // ID_ERROR_MESSAGE_10000 if it changes
     unsigned char mHostId;                    // +0x997A
     int mMustMakeResult;                      // +0x997C
     int mResultPrepared;                      // +0x9980
@@ -918,7 +917,7 @@ public:
     int mLobbySequences[8];                   // +0x9A54, like mLoadSequences
     unsigned char mStepDone[3];               // +0x9A74, steps before the match that are done
     unsigned char mClockSynced;               // +0x9A77
-    s64 mClockRequestTime;                    // +0x9A78, OSGetTime when the message 0x1046 was sent
+    s64 mClockRequestTime;                    // +0x9A78, OSGetTime when the MESSAGE_REQUEST_TIME was sent
     unsigned char mClockSequence;             // +0x9A80, number of that message
 };
 

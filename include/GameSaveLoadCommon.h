@@ -43,8 +43,8 @@ public:
     MemberList mMembers;         // +0x38
     int mPlayTime;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
     int mChapterNo;              // +0x74, the act is this / 100000 (0x80119FD4)
-    int mIsClear;                // +0x78, global flag 283
-    int mStoryLogNo;             // +0x7C, global flag 285
+    int mIsClear;                // +0x78, GLOBAL_FLAG_SECOND_PLAYTHROUGH
+    int mStoryLogNo;             // +0x7C, GLOBAL_FLAG_STORY_LOG
     int mIsDemo;                 // +0x80, Config::mIsDemo was set
     unsigned char mUnk84[0x30];  // +0x84, never used
     unsigned int mCrc;           // +0xB4, checksum of everything before it

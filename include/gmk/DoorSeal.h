@@ -32,7 +32,7 @@ public:
     static DoorSeal* SetTask(atn::Task* parent, int id, int no);
 
 private:
-    atn::Model mModel;           // +0xF4, shown while the state is 1
+    atn::Model mModel;           // +0xF4, shown in STATE_SEALED
     atn::Model mModelAfter;      // +0x4C4
     atn::ColliObject mColli;     // +0x894
     atn::EfpFile mEfp;           // +0x91C

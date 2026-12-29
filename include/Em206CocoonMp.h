@@ -21,10 +21,10 @@ class Em206CocoonMp : public SpecialEnemyBase {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
-        ACTION_MODE_DAMAGE = 6,       // motion 0x33
+        ACTION_MODE_DAMAGE = 6,       // CH_DMA00
         ACTION_MODE_DAMAGE_2 = 7,     // the same motion, nothing updates it
-        ACTION_MODE_SWING = 8,        // near target, skill 0x5BF
-        ACTION_MODE_JUMP_ATTACK = 9,  // skill 0x5BE
+        ACTION_MODE_SWING = 8,        // near target, SKILL_ID_MP_COCOON_SWING
+        ACTION_MODE_JUMP_ATTACK = 9,  // SKILL_ID_MP_COCOON_TACKLE
         ACTION_MODE_THROW = 10,       // throws a sword
         ACTION_MODE_CALL = 11,        // calls enemies
         ACTION_MODE_ROLL = 12,        // rolls at the target
@@ -84,8 +84,8 @@ public:
     void UpdateThrow();     // 0x802BE7EC, name descriptive: ACTION_MODE_THROW
     void UpdateCall();      // 0x802BE9C8, name descriptive: ACTION_MODE_CALL
     void UpdateRoll();      // 0x802BEAEC, name descriptive: ACTION_MODE_ROLL
-    void UpdateDash();  // 0x802BEE44, name descriptive: action 13, dash
-    void UpdateTurn();  // 0x802BF5C0, name descriptive: action 14, turns to the target
+    void UpdateDash();  // 0x802BEE44, name descriptive: ACTION_MODE_DASH
+    void UpdateTurn();  // 0x802BF5C0, name descriptive: ACTION_MODE_TURN, turns to the target
     void UpdateDown();      // 0x802C0058, name descriptive: ACTION_MODE_DOWN
     void UpdateJump();      // 0x802C0458, name descriptive: ACTION_MODE_JUMP
     void UpdateRollEnd();   // 0x802C06B4, name descriptive: ACTION_MODE_ROLL_END

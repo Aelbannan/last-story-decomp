@@ -119,7 +119,8 @@
 #include "gmk/ScriptParam.h"
 #include "gmk/WaitObject.h"
 
-// Argument of the event 14, sizeof 0x24. The name is descriptive. The constructor (0x80151218) is not declared.
+// Argument of EventHookList::EVENT_HIT_FORCE, sizeof 0x24. The name is descriptive. The constructor (0x80151218) is
+// not declared.
 struct DamageEvent {
     int mHitId;               // +0x00
     atn::Vector3 mDirection;  // +0x04

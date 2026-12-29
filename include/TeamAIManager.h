@@ -30,14 +30,15 @@ public:
     // 0x805B3658, name descriptive: creates teams for the current scene
     void CreateTeams();
     bool IsRootTeam(const TeamAI* team) const;              // 0x805B38A0, name descriptive: is it in the first list
-    void AddMoveCommand(const gs::Command* command);        // 0x805B38B8, name descriptive: command 28, move
-    void AddHideCommand(const gs::Command* command);        // 0x805B3A6C, name descriptive: command 29, hide
-    void AddFlagCommand(const gs::Command* command);        // 0x805B3C20, name descriptive: command 32, flag
-    void JoinTeam(const gs::Command* command);  // 0x805B3CE0, name descriptive: command 30, join, at once
-    void ResetTeam(const gs::Command* command);             // 0x805B3E68, name descriptive: command 31, reset
-    void AddAimGimmickCommand(const gs::Command* command);  // 0x805B3F24, name descriptive: command 33, aim gimmick
-    void AddAimCharaCommand(const gs::Command* command);  // 0x805B3FD4, name descriptive: command 34, aim chara
-    void ExecSetInfoCommand(const gs::Command* command);  // 0x805B40F8, name descriptive: command 36, set info, at once
+    void AddMoveCommand(const gs::Command* command);        // 0x805B38B8, name descriptive: COMMAND_MOVE_TEAM
+    void AddHideCommand(const gs::Command* command);        // 0x805B3A6C, name descriptive: COMMAND_HIDE_TEAM
+    void AddFlagCommand(const gs::Command* command);        // 0x805B3C20, name descriptive: COMMAND_COMPLETE_TEAM
+    void JoinTeam(const gs::Command* command);  // 0x805B3CE0, name descriptive: COMMAND_JOIN_TEAM, at once
+    void ResetTeam(const gs::Command* command);             // 0x805B3E68, name descriptive: COMMAND_INIT_TEAM_ACTION
+    void AddAimGimmickCommand(const gs::Command* command);  // 0x805B3F24, name descriptive: COMMAND_AIM_GIMMICK_TEAM
+    void AddAimCharaCommand(const gs::Command* command);  // 0x805B3FD4, name descriptive: COMMAND_AIM_CHARA_TEAM
+    // 0x805B40F8, name descriptive: COMMAND_SET_TEAM_INFO, at once
+    void ExecSetInfoCommand(const gs::Command* command);
     TeamAI* FindTeam(int side, int id);                     // 0x805B4D94, name descriptive: finds a team by side and id
     const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in TeamAI::UpdateHate, descriptive
 

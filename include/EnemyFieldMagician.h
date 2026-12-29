@@ -35,7 +35,7 @@ public:
 private:
     void ReadParameter();  // 0x8032C964, name descriptive: reads the settings
     void UpdateField();  // 0x8032CF10, name descriptive: ends the weak time and moves the shapes of the field
-    void UpdateFieldStart();  // 0x8032D1F4, name descriptive: action mode 6: starts the field
+    void UpdateFieldStart();  // 0x8032D1F4, name descriptive: ACTION_MODE_FIELD_START
     void AppearAtNextPoint();  // 0x8032D48C, name descriptive
 
     // Always inlined; the names are descriptive.

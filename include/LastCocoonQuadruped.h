@@ -34,16 +34,16 @@ public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_DEATH = 6,
-        ACTION_MODE_NORMAL_ATTACK = 7,        // skill 0x5B4
+        ACTION_MODE_NORMAL_ATTACK = 7,        // SKILL_ID_LAST_COCOON_QUADRUPED_ATTACK
         ACTION_MODE_ESCAPE = 8,               // vanishes and goes to mEscapePosition
         ACTION_MODE_ESCAPE_END = 9,           // appears there
         ACTION_MODE_JUMP = 10,                // jumps along a path and hits what is there
         ACTION_MODE_JUMP_BEFORE_CATCH = 11,   // jumps to mVictim
-        ACTION_MODE_CATCH = 12,               // skill 0x5B5
+        ACTION_MODE_CATCH = 12,               // SKILL_ID_LAST_COCOON_QUADRUPED_LANDING
         ACTION_MODE_HOLD = 13,                // holds mHoldChara and drains its HP
         ACTION_MODE_HOLD_END = 14,            // lets it go
         ACTION_MODE_JUMP_ON_GIMMICK = 15,     // onto a gimmick
-        ACTION_MODE_SHOOT_FROM_GIMMICK = 16,  // homing shots, skill 0x5BA
+        ACTION_MODE_SHOOT_FROM_GIMMICK = 16,  // homing shots, SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW
         ACTION_MODE_DIVE_ATTACK = 17,         // from the gimmick at mDiveTarget
         ACTION_MODE_FALL = 18,                // falls from the gimmick
         ACTION_MODE_ROAR = 19
@@ -83,8 +83,8 @@ private:
     // 0x80462CCC, name descriptive: callback for the nodes of the model
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
     void SelectAction();            // 0x80463174, name descriptive: starts the next action
-    void UpdateNormal();            // 0x804635B4, name descriptive: action 0
-    void UpdateDeath();             // 0x80463610, name descriptive: action 6, dies
+    void UpdateNormal();            // 0x804635B4, name descriptive: ACTION_MODE_NORMAL
+    void UpdateDeath();             // 0x80463610, name descriptive: ACTION_MODE_DEATH, dies
     void ControlThrust();           // removed by the linker, the name is descriptive
     void UpdateNormalAttack();      // 0x804638A4, name descriptive: ACTION_MODE_NORMAL_ATTACK
     void UpdateEscape();            // 0x80463C58, name descriptive: ACTION_MODE_ESCAPE
@@ -99,8 +99,8 @@ private:
     void UpdateDiveAttack();        // 0x80466370, name descriptive: ACTION_MODE_DIVE_ATTACK
     void UpdateFall();              // 0x804666D8, name descriptive: ACTION_MODE_FALL
     void UpdateRoar();              // 0x80466868, name descriptive: ACTION_MODE_ROAR
-    void StartNormal();             // 0x80466974, name descriptive: starts action 0
-    void StartDeath();              // 0x80466A04, name descriptive: starts action 6
+    void StartNormal();             // 0x80466974, name descriptive: starts ACTION_MODE_NORMAL
+    void StartDeath();              // 0x80466A04, name descriptive: starts ACTION_MODE_DEATH
     void StartNormalAttack();       // 0x80466AE4, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
     void StartEscape();             // 0x80466B8C, name descriptive: starts ACTION_MODE_ESCAPE
     void StartJump();               // 0x80466CA4, name descriptive: starts ACTION_MODE_JUMP

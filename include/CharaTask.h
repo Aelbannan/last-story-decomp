@@ -166,10 +166,10 @@ public:
         CHARA_FLAG_SURVIVE_WATER = 0x400,        // a fall into water does not defeat it
         CHARA_FLAG_UNTARGETABLE = 0x2000,
         CHARA_FLAG_ONE_MOTION_SET = 0x4000,      // mMotionSetEx is not loaded
-        CHARA_FLAG_EXPLOSION_A = 0x20000,        // has touched something that explodes: skill 2014
+        CHARA_FLAG_EXPLOSION_A = 0x20000,        // has touched something that explodes: SKILL_ID_ELECTRIC_SHOCK
         CHARA_FLAG_EXPLOSION_B = 0x40000,        // the same skill
         CHARA_FLAG_REINFORCE = 0x80000,          // comes back at a ReinforcePoint
-        CHARA_FLAG_EXPLOSION_C = 0x100000,       // skill 2024
+        CHARA_FLAG_EXPLOSION_C = 0x100000,       // SKILL_ID_FLOATING_MINE
         CHARA_FLAG_SWIM = 0x200000,
         CHARA_FLAG_OTHER_SIDE = 0x400000,        // a shot treats it as one of the other side
         CHARA_FLAG_BOSS_LEVEL = 0x800000,        // a ReinforcePoint has added the level of a boss
@@ -500,7 +500,7 @@ public:
     // the RSO has one; the names of EquipArms, ChangeArms and StartCharge are inferred from their signatures and
     // bodies. Counts are callers in the game.
     void ControlAction();                                // 0x80139560, moves the character
-    // 0x80138E1C, name descriptive: starts one of the motions 113 to 116 at random
+    // 0x80138E1C, name descriptive: starts one of the motions CH_PSN_RAND00 to CH_PSN_RAND03 at random
     int StartRandomWaitMotion(int upperBody);
     // The movement that the AI wants: how far the stick would be moved, the rotation and a factor for the speed.
     int CalcAIMovement(float* length, atn::Vector3* rotation, float* speed);  // 0x8013A4E8, name descriptive
@@ -583,7 +583,7 @@ public:
     // 0x80155790, name descriptive: starts a ControlBase made by chr::ControlDive::ControlDive
     void StartDive(const atn::Vector3& direction);
     void EndHideSide();  // 0x80154344, name descriptive
-    // Each attacks in the direction of a point; without a skill it takes the skill 200.
+    // Each attacks in the direction of a point; without a skill it takes db::SKILL_ID_MELEE.
     // 0x80157444, name descriptive: ControlAttackNext; the distance is not used
     void StartAttackNext(const db::Skill* skill, const atn::Vector3& target, float distance);
     // 0x8015783C, name descriptive: ControlMultiAttack; the distance is not used
@@ -619,7 +619,7 @@ public:
     void ClearChant();  // 0x8016DA4C, name descriptive
     // 0x8016E484, name in LastWorld_tools.rso, likely this one: is the kind of mCharaId (0x80219558) 0 to 6
     bool IsMainChara() const;
-    // 0x8016E4C4, name descriptive: clears or sets bit 8 of mCharaFlags
+    // 0x8016E4C4, name descriptive: clears or sets CHARA_FLAG_HIDDEN
     void SetVisible(int visible);
     const db::MotionSpeed* GetMotionSpeed(int motionNo) const;  // inlined in CharaTask::SetBaseMotion, name descriptive
     void SetControlMode(int mode);                       // 0x8016E970
@@ -715,14 +715,14 @@ public:
     void StartAttractHate(const AttractHateParam& param);
     // 0x80165284, name descriptive: reacts to a character that draws the hate
     void ReactToAttractHate(CharaTask* chara);
-    // 0x80166544, name descriptive: ends condition 0x40, stone
+    // 0x80166544, name descriptive: ends COND_STONE
     void EndStone();
-    void EndShade();                                               // 0x80167038, name descriptive: ends condition 0x100
-    // 0x80167640, name descriptive: ends condition 0x10000
+    void EndShade();                                               // 0x80167038, name descriptive: ends COND_SHADE
+    // 0x80167640, name descriptive: ends COND_CHARM
     void EndCharm();
     void StartPoison();                                               // 0x80167F1C, name descriptive: colors the screen
     void EndPoison();                                                 // 0x80168048, name descriptive: undoes 0x80167F1C
-    void EndCliffhang();                                            // 0x801696E0, name descriptive: ends mode 6, 0x3A
+    void EndCliffhang();  // 0x801696E0, name descriptive: ends CTRL_SUB_CLIFFHANG
     // 0x8016ADF4, name descriptive: can other change places with it
     bool CanSwap(const CharaTask* other) const;
     // 0x8016AFE8, name descriptive: changes places with the character in front of it
@@ -780,7 +780,7 @@ public:
     // the one it has
     void SetCarriedChara(CharaTask* chara, int release);
     void StartSwim();                                               // 0x8017A504, name descriptive: starts to swim
-    // 0x8017A5D8, name descriptive: starts or ends condition 0x800
+    // 0x8017A5D8, name descriptive: starts or ends COND_HATE
     void SetAttractState(int enable);
     // 0x8017A9A8, name descriptive: does the enemy use the AI for the attract state
     bool UsesAttractAi() const;
@@ -860,7 +860,7 @@ public:
     void StartParalyzed();
     // 0x80166D3C, name descriptive: ControlCdnBetray
     void StartShade(int team);
-    // 0x80167344, name descriptive: the same, for condition 0x10000
+    // 0x80167344, name descriptive: the same, for COND_CHARM
     void StartCharm(int team);
     // 0x8016939C, name descriptive: ControlCliffhang
     void StartCliffhang(int pointId, float angle, int flags);
@@ -938,7 +938,7 @@ public:
     void DisablePartsShadow();                           // inlined in CharaTask::IsLoading, name descriptive
     void EnablePartsShadow();                            // inlined in CharaTask::Update, name descriptive
     const char* GetCharaIdName() const;                  // 0x8017C904, "ch%04d_%02d" in a static buffer
-    // Is mMainArms a weapon of category 0, 1 or 2 (Arms +0x04).
+    // Is mMainArms a weapon of ArmsParam::CATEGORY_SWORD, CROSSBOW or MAGIC.
     bool HasSwordArms() const;  // 0x8014FCC4, name descriptive
     bool HasCrossbow() const;  // 0x8014FCE8, name descriptive
     bool HasMagicArms() const;  // 0x8014FD0C, name descriptive: ArmsParam::CATEGORY_MAGIC
@@ -947,11 +947,11 @@ public:
     // 0x8015061C, name descriptive: would an attack of that character continue the combo
     int IsComboFromTeam(const CharaTask* chara) const;
     bool CanHitFriend(const CharaTask* other) const;  // 0x80154E38, name descriptive
-    // 0x80155D70, name descriptive: is it in the first 30 frames of mode 6, 2
+    // 0x80155D70, name descriptive: is it in the first 30 frames of CTRL_SUB_DIVE
     bool IsEarlyDive() const;
     // 0x80156120, name descriptive: is other within 45 degrees of the direction it looks in
     bool IsInFront(const CharaTask* other) const;
-    // 0x80158E1C, name descriptive: slot 4 of mControl, (0, 0, 1) without one
+    // 0x80158E1C, name descriptive: GetDirection of mControl, (0, 0, 1) without one
     atn::Vector3 GetControlDirection();
     // 0x8016034C, name descriptive: as ClearChant, then StartDropDown
     void ResetToDropDown();
@@ -974,8 +974,8 @@ public:
     // Both calculate the parameters of mStatus again.
     void StartLevelDown();  // 0x80168F5C, name descriptive
     void EndLevelDown();  // 0x80168F94, name descriptive
-    bool IsCoffinGetUpEnd() const;                            // 0x8016A7EC, name descriptive: not in mode 6, 0x5D
-    // 0x8016D3F8, name descriptive: mode 6, 0x63, or 0x27 with motion 0x8E
+    bool IsCoffinGetUpEnd() const;  // 0x8016A7EC, name descriptive: not CTRL_SUB_COFFIN_GET_UP
+    // 0x8016D3F8, name descriptive: CTRL_SUB_SLIP, or CTRL_SUB_ONE_MOTION with CH_PMN_10_03
     bool IsSlipping() const;
     bool CanAct() const;                                 // 0x8016DCD4, name descriptive
     // 0x8016DDB0, name descriptive: is it in its normal mode; ignoreCanAct leaves out CanAct
@@ -997,7 +997,7 @@ public:
     bool AddAttacker(CharaTask* chara);
     bool RemoveAttacker(const CharaTask* chara);        // 0x8016F5EC, name descriptive: takes it out of the list
     void ClearAttackers();                              // 0x8016F634, name descriptive: clears the list
-    bool IsCaughtByThread() const;                      // 0x80175AEC, name descriptive: mode 6, 0x74 to 0x77
+    bool IsCaughtByThread() const;                      // 0x80175AEC, name descriptive: CTRL_SUB_THREAD_
     // 0x8017639C, name descriptive: puts it in mAppliedEffects, false if there is no room
     bool AddSkillEffect(SkillEffect* effect);
     bool RemoveSkillEffect(const SkillEffect* effect);  // 0x801763E0, name descriptive: takes it out of mAppliedEffects
@@ -1014,9 +1014,9 @@ public:
     bool CanPlayVoice(int voice) const;                 // 0x80179EBC, name descriptive: may it say that now
     // 0x80179F98, name descriptive: stores mLastVoice and starts the timer mVoiceWait
     void SetLastVoice(int voice);
-    // 0x8017A160, name descriptive: slot 11 of mControl in mode 6, 0 without one
+    // 0x8017A160, name descriptive: that of mControl in CONTROL_MODE_PROGRAM, 0 without one
     int GetHitEffectNo();
-    // 0x8017A228, name descriptive: slot 12 of mControl in mode 6, -1 without one
+    // 0x8017A228, name descriptive: that of mControl in CONTROL_MODE_PROGRAM, -1 without one
     int GetDamageMotionNo(int isKnockdown);
     // 0x8017A450, name descriptive: slot 10 of mControl, 0 without one
     int GetHitIndex();
@@ -1028,7 +1028,7 @@ public:
     // called when a chanting character is hit; own name unknown
     bool ChangesArmsInHideSecond() const;
     void ClearPathIndex();                              // 0x8017BC4C, name descriptive: no entry of mPathPoints
-    bool GetControlLock() const;                        // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
+    bool GetControlLock() const;                        // 0x8017C9A0, name descriptive: CHARA_FLAG_CONTROL_LOCK
     // 0x8017CB2C, name descriptive: FLAG_SUMMONED of mPointFlags, or one of three characters that are summoned
     bool IsSummoned() const;
 
@@ -1373,7 +1373,7 @@ public:
     atn::Vector3 mPosition;                 // +0x528, debug label "position"
     atn::Vector3 mRotation;                 // +0x534, debug label "rotation"
     atn::Vector3 mScale;                    // +0x540, debug label "scale"
-    unsigned int mCharaFlags;               // +0x54C, bit flags; bit 2 has the debug label "invincible"
+    unsigned int mCharaFlags;               // +0x54C, bit flags; CHARA_FLAG_INVINCIBLE has the debug label "invincible"
     atn::Vector3 mSavedPosition;            // +0x550, copy of mPosition
     int mCtrlMode;                          // +0x55C, debug label "ctrlMode"
     int mCtrlModeSub;                       // +0x560, "Sub:%d" of the debug text, stored with mCtrlMode
@@ -1392,7 +1392,7 @@ public:
     unsigned char mIsAttackNext;            // +0x59C
     unsigned char mIsMultiAttack;           // +0x59D
     unsigned char mIsStrongAttack;          // +0x59E, the attack hits with one more step of power
-    unsigned char mIsGuardCounter;          // +0x59F, the attack is a guard counter: the skills 208 and 229
+    unsigned char mIsGuardCounter;          // +0x59F, SKILL_ID_GUARD_COUNTER or GUARD_COUNTER_ENEMY
                                             // "ガードカウンター"
     float mAttackPowerRate;                 // +0x5A0
     atn::Vector3 mColliOffset;              // +0x5A4, collision centre relative to mPosition
@@ -1498,7 +1498,7 @@ public:
     unsigned int mScreenColored : 1;
     unsigned int mSavedColorMatrixEnabled : 1;
     unsigned int mModelEfpPlaying : 1;
-    unsigned int mPlayerEfpPlaying : 1;  // the model effect of the player type 0 is on (0x80376150)
+    unsigned int mPlayerEfpPlaying : 1;  // the model effect of db::PLAYER_TYPE_ELZA is on (0x80376150)
     unsigned int mIsRevivable : 1;  // the death is not final
     unsigned int mDeadDone : 1;    // +0x12A6
     unsigned int mMovedAfterHideSide : 1;  // it moved since it looked out of the wall; the camera follows it then
@@ -1528,7 +1528,7 @@ public:
     unsigned int mUnk12A9_80 : 1;       // +0x12A9, never read
     unsigned int mReleaseTextures : 1;  // CharaManager::Draw releases the textures and clears it
     unsigned int mTempArmsLoading : 1;
-    unsigned int mTexturesLoaded : 1;  // set and cleared by the script commands 99 and 100
+    unsigned int mTexturesLoaded : 1;  // set and cleared by gs::Command::COMMAND_LOAD_CHARA and COMMAND_RELEASE_CHARA
     unsigned int mAimFromLeftShoulder : 1;
     unsigned int mCurseEffectPlaying : 1;
     unsigned int mHasCrossbow : 1;  // has a crossbow next to the sword; set by the constructor of BattleCharaTask
@@ -1548,7 +1548,7 @@ public:
     unsigned int mNoDetect : 1;
     unsigned int mNoCull : 1;
     unsigned int mForceCrouch : 1;
-    unsigned int mTransparent : 1;  // drawn with the pixel mode 4; takes no items and uses no skills
+    unsigned int mTransparent : 1;  // drawn with atn::Material::MODE_SEMI_Z_PRE_PASS; takes no items and uses no skills
     unsigned int mIgnoreCharaColli : 1;
     // +0x12AC, +0x12B4 and +0x12B8 are read from a "RANDOM_MOTION" line, +0x12C0 from "WAIT_OFFSET".
     int mRandomMotionType;                           // +0x12AC

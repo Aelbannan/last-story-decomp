@@ -1489,8 +1489,8 @@ void ModelBase::SetTextureTrans(float u, float v) {
 
 // Removed by the linker. Reconstructed from the texts "color" and "outline_LS" at 0x80732529, the names of two shaders,
 // and from mOutlineColorMaterialSet, mOutlineMaterialSet and ATTRIBUTE_OUTLINE, which DrawRegister and 0x8008E818 use
-// for the layers 5 and 10 and which nothing else sets; the names and bodies are not proven. Layer 10 changes the color
-// of the first material only, so the set has one material for the whole model.
+// for LAYER_OUTLINE_COLOR and LAYER_3D_OUTLINE and which nothing else sets; the names and bodies are not proven.
+// LAYER_3D_OUTLINE changes the color of the first material only, so the set has one material for the whole model.
 ModelMaterialSet* ModelBase::CreateOutlineMaterialSet(const char* shaderName) const {
     ModelMaterialSet* set = new (MEMORY_TAG_6, "", "", 0) ModelMaterialSet;
     ShaderLod* shader = gShaderManager->FindShaderLod(shaderName);

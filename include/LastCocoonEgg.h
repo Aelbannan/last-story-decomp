@@ -27,8 +27,8 @@ public:
     enum { CATCH_NONE = 0, CATCH_START = 1, CATCH_HOLD = 2, CATCH_THROW = 3 };
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
-        ACTION_MODE_EXPLOSION = 6,     // explosion at the place of the target, skill 0x5AA
-        ACTION_MODE_SHOOT_ALL = 7,     // shots at all players and around, skill 0x5AB
+        ACTION_MODE_EXPLOSION = 6,     // explosion at the place of the target, SKILL_ID_LAST_COCOON_MIND_NOISE
+        ACTION_MODE_SHOOT_ALL = 7,     // shots at all players and around, SKILL_ID_LAST_COCOON_NEEDLE
         ACTION_MODE_SHIELD_BREAK = 8   // "Shield Break!!"
     };
 

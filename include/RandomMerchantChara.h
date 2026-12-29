@@ -7,7 +7,7 @@
 #include "std/basic_string.h"
 
 // Character of gmk::RandomMerchant, which is its parent task (0x80431458). sizeof 0x1428
-// (operator new(0x1428) at 0x80431524), no members of its own. The constructor passes type 1 and
+// (operator new(0x1428) at 0x80431524), no members of its own. The constructor passes TYPE_NPC and
 // character 0. Vtable 0x8078ECA8 (55 slots, none added), base list: CharaTask.
 class RandomMerchantChara : public CharaTask {
 public:

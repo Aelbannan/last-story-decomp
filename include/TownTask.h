@@ -9,7 +9,7 @@
 class MiniMapTask;
 class TownTpcLoader;
 
-// Map of type 1. The town is divided into blocks with a map each; only the blocks around the position are loaded.
+// MAP_TYPE_TOWN. The town is divided into blocks with a map each; only the blocks around the position are loaded.
 // sizeof 0x268 (allocation in MapTask::SetTask), primary vtable 0x807978C8.
 // The names of the members are descriptive, unless a comment says something else.
 class TownTask : public MapTask {

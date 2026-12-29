@@ -39,9 +39,10 @@ public:
     void ReadParameter();  // 0x80260324, name descriptive: reads the parameter file
     void SelectAction();  // 0x80261078, name descriptive: selects the next action
     void UpdateWait();          // 0x80261948, name descriptive: waits on guard, starts the guard counter
-    void UpdateLightSword();  // 0x80261A50, name descriptive: action mode 6: light swords
-    void UpdateChargeSlash();  // 0x80261DC0, name descriptive: action mode 11: charged slash with its own camera
-    void StartDefeat();  // 0x802620A8, name descriptive: defeated: starts action mode 2
+    void UpdateLightSword();  // 0x80261A50, name descriptive: ACTION_MODE_LIGHT_SWORD
+    // 0x80261DC0, name descriptive: ACTION_MODE_CHARGE_SLASH: charged slash with its own camera
+    void UpdateChargeSlash();
+    void StartDefeat();  // 0x802620A8, name descriptive: defeated: starts ACTION_MODE_DEAD
     // 0x802621D4, name descriptive: position and direction to appear at
     void GetAppearPosition(atn::Vector3& position, float& angle);
 
@@ -60,14 +61,14 @@ public:
     atn::Vector3 mWarpPosition;         // +0x14EC, position after the warp
     float mWarpRotationY;               // +0x14F8, rotation after the warp
     atn::Vector3 mWarpCenterPoint;      // +0x14FC, "WarpCenterPoint"
-    atn::Vector3 mActionStartPosition;  // +0x1508, position at the start of action mode 11
+    atn::Vector3 mActionStartPosition;  // +0x1508, position at the start of ACTION_MODE_CHARGE_SLASH
     atn::Vector3 mDefeatPosition;       // +0x1514, position while it is defeated
     atn::EfpFile mBs007aEfp;            // +0x1520, ef_bs007a
     atn::EfpFile mSc019aEfp;            // +0x152C, ef_sc019a
     atn::EfpFile mSk030b2Efp;           // +0x1538, ef_sk030b2
-    float mActionMotionFrame;           // +0x1544, motion frame of action mode 10
+    float mActionMotionFrame;           // +0x1544, motion frame of ACTION_MODE_WARP_SLASH
     int mDamagedCount;                  // +0x1548, hits taken
-    int mCameraActive;                  // +0x154C, 1 while the camera shows action mode 11
+    int mCameraActive;                  // +0x154C, 1 while the camera shows ACTION_MODE_CHARGE_SLASH
     atn::MindowsScopePtr mMindows;      // +0x1550, destroyed at 0x80262888
     int mDebugDisp;                     // +0x1554, debug label "DebugDisp"
 
@@ -75,8 +76,8 @@ private:
     // Inlined at every use; the names are descriptive.
     void ResetAction();
     void EndCamera(GameTask* game);
-    void UpdateShockWave();  // action mode 12
-    void StartAttack();  // action mode 1
+    void UpdateShockWave();  // ACTION_MODE_SHOCK_WAVE
+    void StartAttack();  // ACTION_MODE_ATTACK
     void PlayEfp(const atn::EfpFile& efp, int group);
     void UpdateDead();
 };

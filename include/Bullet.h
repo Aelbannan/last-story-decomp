@@ -34,7 +34,7 @@ struct BulletParam {
     float mExplodeScale;              // +0x18, scale of mExplodeEfp
 };
 
-// Parameter of event 12 of the EventHookList, a shot. The names are descriptive.
+// Parameter of EVENT_SHOT of the EventHookList. The names are descriptive.
 struct BulletEvent {
     CharaTask* mOwner;           // +0x00
     int mSkill;                  // +0x04
@@ -141,7 +141,7 @@ protected:
     // What the bullet hits on its way since the frame before.
     void CheckHits();                                // 0x801100A0, name descriptive: characters, gimmicks and the map
     void HitEntry(const atn::ColliResult& entry);    // 0x80110858, name descriptive: the hit itself
-    void CheckMapHit();                              // 0x801120B0, name descriptive: only the map, for skills of type 6
+    void CheckMapHit();  // 0x801120B0, name descriptive: only the map, for db::SkillBase::LAUNCH_DIFFUSE
     void CheckMapHitEffect();                        // 0x80112174, name descriptive: only the map, for a skill effect
 
     unsigned int mFlags;         // +0x04, 0x10000: in use

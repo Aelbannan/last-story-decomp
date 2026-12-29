@@ -90,22 +90,24 @@ public:
     void SelectAirAction();                // 0x80296268, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
     void MoveToPoint();  // inlined in Em203GreaterDaemonRed::UpdateFly, the name is descriptive
-    void UpdateFly();  // 0x80296DB8, name descriptive: mode 6 and 7: flies to mNextHoverPoint
+    void UpdateFly();  // 0x80296DB8, name descriptive: ACTION_MODE_FLY and ACTION_MODE_FLY_2: flies to mNextHoverPoint
     void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in Damaged
-    void UpdateFlare();                    // 0x80297114, name descriptive: mode 8: flare
-    void UpdateLaser();                    // 0x80297474, name descriptive: mode 9: laser
-    void UpdateThunderbolt();              // 0x8029795C, name descriptive: mode 10: thunderbolts
-    void UpdateTackle();                   // 0x80298580, name descriptive: mode 11: tackle
-    void UpdateClaw();                     // 0x80298850, name descriptive: mode 14: claw
-    void UpdateGroundTurn();               // 0x80298B10, name descriptive: mode 15: turn on the ground
-    void UpdateBreath();                   // 0x80298E98, name descriptive: mode 16: breath
-    void UpdateTakeOff();                  // 0x80299134, name descriptive: mode 13: takes off
-    void UpdateStun();                    // 0x802992F8, name descriptive: mode 17
-    void UpdateSilenced();                 // 0x802995D4, name descriptive: mode 19: was silenced
-    void UpdateAirDamage();                // 0x802997B8, name descriptive: mode 20: was hit by a skill with tension
-    void UpdateThunderboltTurn();          // 0x80299A7C, name descriptive: mode 21: turn before the thunderbolts
-    void UpdateSpecialAttacked();          // 0x8029A0A8, name descriptive: mode 23: special attack of a player
-    void StartFly(int type);               // 0x8029A674, name descriptive: starts mode 6 or 7
+    void UpdateFlare();                    // 0x80297114, name descriptive: ACTION_MODE_FLARE
+    void UpdateLaser();                    // 0x80297474, name descriptive: ACTION_MODE_LASER
+    void UpdateThunderbolt();              // 0x8029795C, name descriptive: ACTION_MODE_THUNDERBOLT
+    void UpdateTackle();                   // 0x80298580, name descriptive: ACTION_MODE_TACKLE
+    void UpdateClaw();                     // 0x80298850, name descriptive: ACTION_MODE_CLAW
+    void UpdateGroundTurn();               // 0x80298B10, name descriptive: ACTION_MODE_GROUND_TURN
+    void UpdateBreath();                   // 0x80298E98, name descriptive: ACTION_MODE_BREATH
+    void UpdateTakeOff();                  // 0x80299134, name descriptive: ACTION_MODE_TAKE_OFF: takes off
+    void UpdateStun();                    // 0x802992F8, name descriptive: ACTION_MODE_STUN
+    void UpdateSilenced();                 // 0x802995D4, name descriptive: ACTION_MODE_SILENCED: was silenced
+    void UpdateAirDamage();  // 0x802997B8, name descriptive: ACTION_MODE_AIR_DAMAGE: was hit by a skill with tension
+    // 0x80299A7C, name descriptive: ACTION_MODE_THUNDERBOLT_TURN: turn before the thunderbolts
+    void UpdateThunderboltTurn();
+    // 0x8029A0A8, name descriptive: ACTION_MODE_SPECIAL_ATTACKED: special attack of a player
+    void UpdateSpecialAttacked();
+    void StartFly(int type);               // 0x8029A674, name descriptive: starts ACTION_MODE_FLY or ACTION_MODE_FLY_2
     void StartTackle();                    // 0x8029A788, name descriptive
     void StartClaw();                      // 0x8029A928, name descriptive
     void StartGroundTurn();                // 0x8029AC1C, name descriptive: starts the turn on the ground

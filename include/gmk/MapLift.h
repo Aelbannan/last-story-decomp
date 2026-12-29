@@ -32,10 +32,10 @@ public:
 
         int mType;  // +0x00, TYPE_
         union {
-            atn::Model* mModel;                       // type 0
-            MapLocatorInstance* mBuilding;  // type 1
-            GimmickCommon* mGimmick;                  // type 2
-            MapPartsGimmickLoc* mGimmickLoc;          // type 3
+            atn::Model* mModel;                       // TYPE_MODEL
+            MapLocatorInstance* mBuilding;  // TYPE_BUILDING
+            GimmickCommon* mGimmick;                  // TYPE_GIMMICK
+            MapPartsGimmickLoc* mGimmickLoc;          // TYPE_GIMMICK_LOC
         };                                            // +0x04
         atn::Vector3 mBasePos;                        // +0x08
     };

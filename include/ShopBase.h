@@ -128,8 +128,8 @@ public:
     int IsLoadingLayouts();                          // 0x8057F884, name descriptive: 1 while something loads
     void InitShop();                                 // 0x8057F8FC, name descriptive
     void StartClose();                               // 0x8057FB24, name descriptive
-    void UpdateSellList();                           // 0x8057FF3C, name descriptive: state 5
-    void UpdateSellCount();                          // 0x80580100, name descriptive: state 6
+    void UpdateSellList();                           // 0x8057FF3C, name descriptive: STATE_SELL_LIST
+    void UpdateSellCount();                          // 0x80580100, name descriptive: STATE_SELL_COUNT
     void UpdateLayouts();                            // 0x80580268, name descriptive
     void DrawTitle();                                // 0x80580370, name descriptive: title of the shop
     void DrawSellSelect();                           // 0x80580584, name descriptive

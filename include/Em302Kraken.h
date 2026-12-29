@@ -91,18 +91,19 @@ public:
     virtual void ControlDead();                           // slot 57 0x802DBE04
 
     void UpdatePhase();          // 0x802DA174, name descriptive: carries out mBattleState
-    void UpdateShadesAttack();   // 0x802DA718, name descriptive: action 8: attacks the place of the target
-    void UpdateAbsorb();         // 0x802DAA38, name descriptive: action 9: absorbs the characters of mAbsorbCharas
-    void UpdateCallEnemies();    // 0x802DB2D0, name descriptive: action 10: calls other enemies
-    void UpdateLaser();          // 0x802DB534, name descriptive: action 12: fires the laser
-    void UpdateThunderCharge();  // 0x802DB7C8, name descriptive: action 13: charges the thunder
-    void UpdateThunder();        // 0x802DBA3C, name descriptive: action 14: thunder
-    void UpdateThrustDamage();   // 0x802DBC68, name descriptive: action 15: is hit by a thrust
+    // 0x802DA718, name descriptive: ACTION_MODE_SHADES_ATTACK: attacks the place of the target
+    void UpdateShadesAttack();
+    void UpdateAbsorb();  // 0x802DAA38, name descriptive: ACTION_MODE_ABSORB: absorbs the characters of mAbsorbCharas
+    void UpdateCallEnemies();    // 0x802DB2D0, name descriptive: ACTION_MODE_CALL_ENEMIES: calls other enemies
+    void UpdateLaser();          // 0x802DB534, name descriptive: ACTION_MODE_LASER: fires the laser
+    void UpdateThunderCharge();  // 0x802DB7C8, name descriptive: ACTION_MODE_THUNDER_CHARGE: charges the thunder
+    void UpdateThunder();        // 0x802DBA3C, name descriptive: ACTION_MODE_THUNDER
+    void UpdateThrustDamage();   // 0x802DBC68, name descriptive: ACTION_MODE_THRUST_DAMAGE: is hit by a thrust
     void StartAppearAction(int type);  // 0x802DBE70, name descriptive
     void StartDisappear();       // 0x802DC014, name descriptive
-    void StartLaserCharge();     // 0x802DC1C0, name descriptive: starts action 11, which charges the laser
-    void StartLaser();           // 0x802DC3D0, name descriptive: starts action 12
-    void StartThrustDamage(Em303KrakenFoot* foot);  // 0x802DC5B4, name descriptive: starts action 15
+    void StartLaserCharge();  // 0x802DC1C0, name descriptive: starts ACTION_MODE_LASER_CHARGE, which charges the laser
+    void StartLaser();           // 0x802DC3D0, name descriptive: starts ACTION_MODE_LASER
+    void StartThrustDamage(Em303KrakenFoot* foot);  // 0x802DC5B4, name descriptive: starts ACTION_MODE_THRUST_DAMAGE
     void StartDeath();  // 0x802DC618, name descriptive
     // 0x802DC8B0, name descriptive: next order for a foot, 0 if there is none
     const KrakenFootOrder* GetNextFootOrder();
@@ -138,14 +139,14 @@ public:
     int mActionTimer;                        // +0x14C4, frames in this action
     int mUnk14C8;                            // +0x14C8, only cleared
     float mPosYOffset;                       // +0x14CC
-    int mAttackCount;                        // +0x14D0, number of times action 8 was started
+    int mAttackCount;                        // +0x14D0, number of times ACTION_MODE_SHADES_ATTACK was started
     int mSinceAttackTimer;                   // +0x14D4, frames since the last attack
     int mUnk14D8;                            // +0x14D8, 0x802D74F0, 10; only set by the constructor
-    int mCallKind;                           // +0x14DC, condition that action 10 gives, type of GivePlayersCondition
+    int mCallKind;  // +0x14DC, condition that ACTION_MODE_CALL_ENEMIES gives, type of GivePlayersCondition
     atn::EfpFile mBs033aEfp;                 // +0x14E0, ef_bs033a
     atn::EfpFile mBs033cEfp;                 // +0x14EC, ef_bs033c
     int mShadesSkillId;                      // +0x14F8
-    atn::Vector3 mAttackPosition;            // +0x14FC, place of the attack of action 8
+    atn::Vector3 mAttackPosition;            // +0x14FC, place of the attack of ACTION_MODE_SHADES_ATTACK
     atn::EfpFile mBs030cEfp;                 // +0x1508, ef_bs030c
     float mAbsorbRate;                       // +0x1514
     atn::Vector3 mAbsorbHeadPosition;        // +0x1518, position of the head when it starts to absorb

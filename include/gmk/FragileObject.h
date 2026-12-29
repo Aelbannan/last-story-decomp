@@ -115,7 +115,7 @@ private:
                                                     // EXPLODE_PARAM
     float mExplodeRadius;                           // +0xA54, 0.01, its radius, csv EXPLODE_PARAM
     int mExplodeByElza;                             // +0xA58, "ELZA": the first player causes it, csv ELZA
-    int mCrushParam;                                // +0xA5C, frames of state 3, "CRUSH_PARAM"
+    int mCrushParam;                                // +0xA5C, frames of STATE_CRACKED, "CRUSH_PARAM"
     int mCrushTimer;                                // +0xA60, counter
     float mDrawOffTimer;                            // +0xA64, frames until the broken model disappears
     unsigned int mFlags;                            // +0xA68, FLAG_ bits

@@ -59,7 +59,7 @@ public:
     static MapManager* instance_;  // 0x8087F558
 
     atn::static_vector<MapTask*, 64> mMapTasks;  // +0x048
-    int mMapType;                                // +0x14C, type of the maps to search; MAP_TYPE_WORLD: all but type 6
+    int mMapType;  // +0x14C, type of the maps to search; MAP_TYPE_WORLD: all but MAP_TYPE_6
     std::vector<MapPartsArea*> mAreas;           // +0x150
     int mUnk15C;                                 // +0x15C, not initialised, never used
 };

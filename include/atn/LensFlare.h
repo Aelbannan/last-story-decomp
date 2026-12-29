@@ -32,7 +32,7 @@ public:
     virtual void Prerender(RenderManager* render);
 
     int IsLoading();  // 0x800774D4, name descriptive
-    void Draw();      // 0x80077534, name descriptive: adds it to the layer 12
+    void Draw();      // 0x80077534, name descriptive: adds it to LAYER_2D_EFFECT
 
 private:
     // 0x8007786C, name descriptive: a quarter of the texture, mirrored to all four sides of the center

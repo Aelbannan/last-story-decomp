@@ -67,7 +67,7 @@ public:
     bool HasEffect(const db::Skill* skill, const CharaTask* owner);  // 0x8059C6E0, name descriptive
     // 0x8059CCB0, name descriptive
     void StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);
-    // 0x8059D310, name descriptive: number of effects of the skill type 5 on its side
+    // 0x8059D310, name descriptive: number of effects of TYPE_RECOVER_CIRCLE on its side
     int CountHealCircles(const CharaTask* chara) const;
     void StartGroup16(CharaTask* chara);  // 0x8059CF74, name descriptive: group 16
     void StartGroup17(CharaTask* chara);  // 0x8059CFC8, name descriptive: group 17

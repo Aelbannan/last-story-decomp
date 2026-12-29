@@ -39,7 +39,7 @@ static const FootActionName sFootActionNames[] = {
         Em303KrakenFootMp::ACTION_MODE_WAIT}, {0, -1},
 };
 
-// Offsets of the effects of action 8 from the place of the attack.
+// Offsets of the effects of ACTION_MODE_SHADES_ATTACK from the place of the attack.
 static const atn::Vector3 sEffectOffsets[] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 static const int EFFECT_OFFSET_COUNT = sizeof(sEffectOffsets) / sizeof(sEffectOffsets[0]);
 

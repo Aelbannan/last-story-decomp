@@ -63,17 +63,17 @@ public:
     void UpdateMove();                       // 0x802B43C8, name descriptive: moves the character
     void SelectAction();                     // 0x802B475C, name descriptive: chooses the next kind of attack
     void UpdatePartsColli();                 // 0x802B4B08, name descriptive: moves the capsules to their nodes
-    void UpdatePress();                      // 0x802B52D8, name descriptive: action mode 8, press
+    void UpdatePress();                      // 0x802B52D8, name descriptive: ACTION_MODE_PRESS
     void ShootStings(int fire, int unused);  // 0x802B55B0, name descriptive: stings at every player
-    void UpdateIceSpin();                    // 0x802B596C, name descriptive: action mode 12, spin with ice
-    void UpdateSpinTackle();                 // 0x802B5DA4, name descriptive: action mode 13, spin tackle
-    // 0x802B6104, name descriptive: action mode 14, spin tackle and then ice or fire
+    void UpdateIceSpin();                    // 0x802B596C, name descriptive: ACTION_MODE_ICE_SPIN, spin with ice
+    void UpdateSpinTackle();                 // 0x802B5DA4, name descriptive: ACTION_MODE_SPIN_TACKLE
+    // 0x802B6104, name descriptive: ACTION_MODE_SPIN_TACKLE_SHOOT, spin tackle and then ice or fire
     void UpdateSpinTackleShoot();
-    void StartBite();                        // 0x802B6928, name descriptive: starts action mode 7, bite
-    void StartPress();                       // 0x802B69C0, name descriptive: starts action mode 8
-    void StartBeforeSpin(int next);          // 0x802B6A5C, name descriptive: starts action mode 9, before a spin
-    void StartSpin(int arg);                 // 0x802B6AF8, name descriptive: starts action mode 10
-    void StartTurn();                        // 0x802B6C64, name descriptive: starts action mode 16, turn
+    void StartBite();                        // 0x802B6928, name descriptive: starts ACTION_MODE_BITE
+    void StartPress();                       // 0x802B69C0, name descriptive: starts ACTION_MODE_PRESS
+    void StartBeforeSpin(int next);          // 0x802B6A5C, name descriptive: starts ACTION_MODE_BEFORE_SPIN
+    void StartSpin(int arg);                 // 0x802B6AF8, name descriptive: starts ACTION_MODE_SPIN
+    void StartTurn();                        // 0x802B6C64, name descriptive: starts ACTION_MODE_TURN
     void StartSelectedAction();              // 0x802B6F80, name descriptive: starts the attack of mAttackType
 
     // Inlined, names descriptive.
@@ -108,7 +108,7 @@ public:
     int mSpinTackleInterval;                 // +0x1508, "SpinTackleInterval"
     int mSpinTackleRound;                    // +0x150C
     int mAttackType;                         // +0x1510, kind of attack, 1 to 4
-    int mAfterSpinAction;                    // +0x1514, what follows action mode 9
+    int mAfterSpinAction;                    // +0x1514, what follows ACTION_MODE_BEFORE_SPIN
     int mColorType;                          // +0x1518, COLOR_
     int mCapsuleActive;                      // +0x151C, are the capsules active
     int mMoveTime;                           // +0x1520, "MoveTime"

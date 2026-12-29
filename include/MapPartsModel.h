@@ -7,7 +7,7 @@
 #include "atn/Csv.h"
 #include "atn/Model.h"
 
-// Model of a map (part type 0 and default). sizeof 0x450 (allocation in 0x8049B9B8),
+// Model of a map (TYPE_MODEL and default). sizeof 0x450 (allocation in 0x8049B9B8),
 // primary vtable 0x80790630.
 class MapPartsModel : public MapPartsBase {
 public:

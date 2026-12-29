@@ -87,7 +87,7 @@ public:
     int mHoldDamageInterval;            // +0x14E0, "HoldDamageInterval"
     float mCatchDistance;               // +0x14E4, "CatchDistance"
     const gs::WarpPoint* mBasePoint;  // +0x14E8, "BasePoint"
-    int mStayTime;                  // +0x14EC, 0x802E21AC: frames of mode 15
+    int mStayTime;                  // +0x14EC, 0x802E21AC: frames of ACTION_MODE_WAIT
     int mCatchNotifyFlagKind;       // +0x14F0, "CatchNotifyFlag": 1 for a global flag, 0 for a local flag
     int mCatchNotifyFlag;           // +0x14F4, number of the flag
     atn::EfpFile mBd006Efp;         // +0x14F8, constructed at 0x802E21B8

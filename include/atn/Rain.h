@@ -32,7 +32,7 @@ public:
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void Prerender(RenderManager* render);  // slot 4, 0x800B2E28
-    void Draw();                                  // 0x800B1C1C, name descriptive: adds it to the layer 8
+    void Draw();                                  // 0x800B1C1C, name descriptive: adds it to LAYER_3D_ALPHA
     void DrawDrops(RenderManager* render);        // 0x800B1C44, name descriptive
     void CreateDrops();                           // 0x800B2180, name descriptive: creates the drops
     void AddMindows(MindowsFolder* folder);       // 0x800B23C8, name descriptive

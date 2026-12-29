@@ -55,7 +55,7 @@ public:
         int mDelay;           // +0x04
         int mTime;            // +0x08, initially 150
         atn::Vector3 mPosition;  // +0x0C
-        int mArgument;        // +0x18, skill id, or the state of the pick (command 12)
+        int mArgument;        // +0x18, skill id, or the state of the pick (COMMAND_PICK_STATE)
     };
 
     BattleCharaTask(atn::Task* parent, int type, int charaId);  // 0x800E2AF8
@@ -202,7 +202,7 @@ public:
     unsigned int mUnk14A8_08 : 1;  // never read
     unsigned int mShowHateLine : 1;        // read by CanDrawHateLine
     unsigned int mIsComPlayer : 1;  // multiplayer: a player that the computer controls
-    unsigned int mUseAttackedSpecial : 1;  // read by GetAttackedSpecialType; set by Query: type 2 and mSpecialType is 0
+    unsigned int mUseAttackedSpecial : 1;  // GetAttackedSpecialType; set by Query: TYPE_ENEMY without a mSpecialType
     unsigned int mUnk14A9_FF : 24;         // never used
 };
 

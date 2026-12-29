@@ -70,12 +70,12 @@ public:
     int mSlot;                         // +0x008, for Inventory::GetProtectorEditParam
     int mHidden;                       // +0x00C
     int mCovered;                      // +0x010, db::IsArmorDress: a dress replaces this kind too
-    int mDress;                        // +0x014, db::IsArmorDress for kind 0
+    int mDress;                        // +0x014, db::IsArmorDress for CATEGORY_UPPER
     int mColor;                        // +0x018
     int mEffect;                       // +0x01C, the effect plays
     int mOption;                       // +0x020
     atn::Model mModel;                 // +0x024
-    const atn::Matrix3x4* mParentMtx;  // +0x3F4, node of the owner for kind 4
+    const atn::Matrix3x4* mParentMtx;  // +0x3F4, node of the owner for CATEGORY_SHIELD
     atn::SimpleArray<int> mNodeNo;     // +0x3F8, node of the owner for every node of mModel
     atn::Vector3 mScale;               // +0x400
     CharaTask* mOwner;                 // +0x40C

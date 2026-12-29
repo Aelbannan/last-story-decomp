@@ -14,8 +14,8 @@ namespace gs {
 // GameScene::GetEnemySetPointList(): GameScene +0x88, from which GameScene::CreateEnemy makes the enemies.
 // The names of the members are descriptive, unless a comment says something else.
 struct NpcSetPoint : public BaseLocation {
-    // Bits of mFlags, also of CharaTask::mPointFlags. Names descriptive, from the uses in CharaTask and GameScene. The
-    // bits 0x40 and 0x2000 are not clear.
+    // Bits of mFlags, also of CharaTask::mPointFlags. Names descriptive, from the uses in CharaTask and GameScene. No
+    // name for 0x40 (no new arms at the start of the scene) and 0x2000 (for the hate, only in db::DUNGEON_HARBOR).
     enum {
         FLAG_NO_PUSH = 1,             // others do not push it away
         FLAG_FALL_DEAD = 2,           // a hit makes it fall to its death (CharaTask::StartFallDead)

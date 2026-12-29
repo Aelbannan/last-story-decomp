@@ -74,9 +74,9 @@ struct PlayerSaveData {
     enum { PLAYER_MAX = 16 };
     enum {
         FLAG_VALID = 1,
-        FLAG_DEAD = 2,       // condition 5
+        FLAG_DEAD = 2,       // CharaStatus::COND_DEAD
         FLAG_HIDE = 4,       // hides at a wall
-        FLAG_UNTARGETABLE = 8,       // CharaTask::mCharaFlags 0x2000
+        FLAG_UNTARGETABLE = 8,       // CharaTask::CHARA_FLAG_UNTARGETABLE
         FLAG_POINT_MOVE = 0x10
     };
     // sizeof 0x44.

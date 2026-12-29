@@ -407,7 +407,7 @@ public:
         }
         return command;
     }
-    // The end (69) of the block that a condition (68) starts. Inlined in GameEventScript::ExecComStartIf and
+    // The COMMAND_END_IF of the block that a COMMAND_START_IF starts. Inlined in GameEventScript::ExecComStartIf and
     // ExecComStartChapterIf, the name is descriptive.
     const gs::Command* FindEnd(const gs::Command* command) const {
         const gs::Command* end = GetEnd(mCurrentPage);

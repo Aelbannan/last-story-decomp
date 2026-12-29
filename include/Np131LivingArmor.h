@@ -37,7 +37,7 @@ public:
 private:
     void ControlGimmickAction();  // inlined, the name is descriptive
     void PlayStartEffect();  // inlined at 0x805468C0
-    void UpdateFlyToGimmick();  // 0x80546B88, name descriptive: action mode 6, flies to the gimmick
+    void UpdateFlyToGimmick();  // 0x80546B88, name descriptive: ACTION_MODE_FLY_TO_GIMMICK, flies to the gimmick
     void UpdateNearGimmick();  // 0x8054746C, name descriptive: lets the player use the nearest gimmick
 
     int mUnk14B0;                   // +0x14B0, only set by the constructor

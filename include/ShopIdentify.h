@@ -48,13 +48,14 @@ private:
     int GetMessage(Entry* entry);              // inlined in UpdateItemList: message why it is not possible, or 0
     // 0x805892D0, name descriptive: sells an identified item, returns the next state
     int SellIdentifiedItem(int& index, int takeItem);
-    void UpdateTopMenu();   // 0x80589450, name descriptive: state 4, top menu: identify, sell or leave
-    void UpdateItemList();  // 0x805895B8, name descriptive: state 7, choice of the item
+    void UpdateTopMenu();   // 0x80589450, name descriptive: STATE_TOP_MENU: identify, sell or leave
+    void UpdateItemList();  // 0x805895B8, name descriptive: STATE_ITEM_LIST, choice of the item
     // Removes the item from the inventory and closes the gap in the indices of the list; inlined in 0x805897D8, the
     // name is descriptive.
     void RemoveUnidentified(const Entry& entry);
-    void UpdateResult();    // 0x805897D8, name descriptive: state 8, shows the identified item
-    void DrawLastState();   // 0x8058995C, name descriptive: states 2 and 3, draws the page of mLastState
+    void UpdateResult();    // 0x805897D8, name descriptive: STATE_RESULT, shows the identified item
+    // 0x8058995C, name descriptive: STATE_MESSAGE and STATE_QUESTION, draws the page of mLastState
+    void DrawLastState();
     void DrawItemList();    // 0x80589AF8, name descriptive
     void DrawDetails(Entry* entry, int showHelp);  // 0x80589DE4, name descriptive
     void DrawResult(Entry* entry);  // 0x8058A0F4, name descriptive: draws the names before and after

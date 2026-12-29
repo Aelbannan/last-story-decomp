@@ -540,7 +540,7 @@ void Em202SpiderBase::UpdateTurn() {
                 StartTackle(mTurnTarget);
                 break;
             case ACTION_MODE_NEEDLE:
-                // BUG: 8 is ACTION_MODE_NEEDLE, the other spiders start StartNeedle here.
+                // BUG: the other spiders call StartNeedle here.
                 StartTackle(mTurnTarget);
                 break;
             case ACTION_MODE_APPROACH:

@@ -78,7 +78,7 @@ Manager* Manager::s_Instance;
 SequenceRoot* SequenceRoot::instance_;
 PostSequence* PostSequence::instance_;
 
-// The cut that is played after a cut: the target of its first "check" action (type 8) that leaves it, else the cut
+// The cut that is played after a cut: the target of its first "check" action (TYPE_CHECK) that leaves it, else the cut
 // that follows.
 static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
     Cut* next = 0;
@@ -163,7 +163,7 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
     return next;
 }
 
-// Length of a cut in frames: up to the first "check" (8) or "cut adjust" (53) action that ends it, without the frames
+// Length of a cut in frames: up to the first "check" or "cut adjust" action that ends it, without the frames
 // that the others skip.
 static int GetCutLength(const Sequence* sequence, const Cut* cut) {
     if (sequence == 0 || cut == 0) {
@@ -269,7 +269,7 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
     return end - skipped;
 }
 
-// The first "multi-audio play" action (43) whose first parameter is 0.
+// The first "multi-audio play" action (TYPE_AUDIO_MULTI) whose first parameter is 0.
 static Action* FindMultiAudioAction(Sequence* sequence) {
     for (Cut* cut = Sequence::GetFirstCut(sequence); cut != 0; cut = GetNextCut(sequence, cut)) {
         for (int i = 0; i < cut->GetSectionCount(); i++) {

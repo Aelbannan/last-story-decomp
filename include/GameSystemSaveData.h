@@ -3,7 +3,7 @@
 #define GAMESYSTEMSAVEDATA_H
 
 // First 0x20 bytes of the save file. The class name is in LastWorld_tools.rso, whose debug symbols have it at the
-// place of GameSaveLoadBackgroundCommon::mSystemSaveData.
+// place of GameSaveBackground::mSystemSaveData.
 // The names of the members are descriptive, unless a comment says something else.
 struct GameSystemSaveData {
     // Bit of mFlags. The name is descriptive.

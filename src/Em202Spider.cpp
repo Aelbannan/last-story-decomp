@@ -121,7 +121,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
     return nearest;
 }
 
-// Action 7: runs to the first needle point.
+// ACTION_MODE_RUN_TO_NEEDLE_POINT: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
     const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;
@@ -134,7 +134,7 @@ inline void Em202Spider::RunToNeedlePoint() {
     }
 }
 
-// Action 8: runs to an outer point and from there to two needle points.
+// ACTION_MODE_RUN_AWAY: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
     const gs::WarpPoint* point = GameTask::Order()->GetCurrentScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;

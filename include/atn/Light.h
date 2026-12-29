@@ -26,10 +26,10 @@ enum LightType {
 // Member names without a source in their comment are descriptive.
 class Light {
 public:
-    Light();  // 0x80079044: black, direction (0, 1, 0), type 4
+    Light();  // 0x80079044: black, direction (0, 1, 0), LIGHT_TYPE_NONE
     explicit Light(LightChunk* chunk);  // 0x80079090: takes the values at frame 0 (0x80477C94)
 
-    // Makes it a directional light (type 1); the position becomes -9999 times the direction. The name is descriptive.
+    // Makes it a LIGHT_TYPE_DIRECTIONAL; the position becomes -9999 times the direction. The name is descriptive.
     void SetDirectional(const Vector3& direction, const Color& color);  // 0x800790D0
 
     // 0x800791B4, name descriptive: point light

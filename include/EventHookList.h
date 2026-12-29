@@ -24,9 +24,9 @@ public:
         EVENT_EXPLOSION = 15
     };
 
-    // The event decides what the pointers are: a gimmick and its gmk::ScriptParam for event 11, a character and its
-    // AttackInfo for event 8 (0x805A4F84), a character and an int for event 9 (0x8014F698), a Bullet and its
-    // BulletEvent for event 12. These classes have no common base.
+    // The event decides what the pointers are: a gimmick and its gmk::ScriptParam for EVENT_GIMMICK_STATE, a
+    // character and its AttackInfo for EVENT_SPECIAL_ENEMY_DAMAGED (0x805A4F84), a character and an int for
+    // EVENT_SPECIAL_ARMS (0x8014F698), a Bullet and its BulletEvent for EVENT_SHOT. These classes have no common base.
     typedef void (*Func)(int type, void* target, void* param);
 
     struct Hook {
@@ -40,7 +40,8 @@ public:
 
     EventHookList() : mEnabled(1) {}
 
-    // The game has one copy of this function, for the events 9 and 14 alike (0x8014F860), so it is no template.
+    // The game has one copy of this function, for EVENT_SPECIAL_ARMS and EVENT_HIT_FORCE alike (0x8014F860), so it
+    // is no template.
     void Call(int type, void* target, void* param) const {
         if (mEnabled != 0) {
             for (int i = 0; i < (int)mHooks.size(); i++) {

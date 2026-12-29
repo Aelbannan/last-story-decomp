@@ -26,21 +26,25 @@ GameOverTask* gGameOverTask;
 namespace {
 
 const int sNoCheckPointTexts[4] = { 0x2762, 0x2766, 0x2765, 0x2762 };  // 0x8074DDF8, name descriptive
-// 0x8074DE08, name descriptive: entries of menu kind 2
+// 0x8074DE08, name descriptive: entries of MENU_KIND_NO_CHECK_POINT
 const int sNoCheckPointItems[2] = { GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
 const int sCheckPointTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2762 };  // 0x8074DE10, name descriptive
-// 0x8074DE20, name descriptive: entries of menu kind 0
+// 0x8074DE20, name descriptive: entries of MENU_KIND_CHECK_POINT
 const int sCheckPointItems[3] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
-const int sRetryTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2763 };  // 0x8074DE30, name descriptive: texts of menu kind 1
+// 0x8074DE30, name descriptive: texts of MENU_KIND_RETRY
+const int sRetryTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2763 };
 const int sRetryItems[4] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE,
-                           GameOverTask::ITEM_RETRY };  // 0x8074DE40, name descriptive: entries of menu kind 1
-const int sNoLoadTexts[4] = { 0x2764, 0x2762, 0x2765, 0x2762 };  // 0x8074DE50, name descriptive: texts of menu kind 3
-// 0x8074DE60, name descriptive: entries of menu kind 3
+                           GameOverTask::ITEM_RETRY };  // 0x8074DE40, name descriptive: entries of MENU_KIND_RETRY
+// 0x8074DE50, name descriptive: texts of MENU_KIND_NO_LOAD
+const int sNoLoadTexts[4] = { 0x2764, 0x2762, 0x2765, 0x2762 };
+// 0x8074DE60, name descriptive: entries of MENU_KIND_NO_LOAD
 const int sNoLoadItems[2] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_TITLE };
 const int sTitleOnlyTexts[4] = { 0x2762, 0x2762, 0x2765, 0x2762 };  // 0x8074DE68, name descriptive
-const int sTitleOnlyItems[1] = { GameOverTask::ITEM_TITLE };  // 0x808857F8, name descriptive: entries of menu kind 4
-const int sRevisitTexts[4] = { 0x2767, 0x2766, 0x2765, 0x2762 };  // 0x8074DE78, name descriptive: texts of menu kind 5
-// 0x8074DE88, name descriptive: entries of menu kind 5
+// 0x808857F8, name descriptive: entries of MENU_KIND_TITLE_ONLY
+const int sTitleOnlyItems[1] = { GameOverTask::ITEM_TITLE };
+// 0x8074DE78, name descriptive: texts of MENU_KIND_REVISIT
+const int sRevisitTexts[4] = { 0x2767, 0x2766, 0x2765, 0x2762 };
+// 0x8074DE88, name descriptive: entries of MENU_KIND_REVISIT
 const int sRevisitItems[3] = { GameOverTask::ITEM_LEAVE_DUNGEON, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
 
 }  // namespace

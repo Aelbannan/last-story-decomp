@@ -43,11 +43,11 @@ public:
     // The four are inlined in Execute (0x8025ACA0): the order of the stack slots shows them. The names are descriptive.
     atn::Color GetBarrierColor() const;
     void PlayBarrierEfp();
-    void ControlBarrier();        // action mode 9
+    void ControlBarrier();        // ACTION_MODE_BARRIER
     void UpdateMagicFlag();       // local flag 236: the magic began
-    void UpdateChant();           // 0x8025BD1C, name descriptive: action mode 7: chants a skill
-    void UpdateThunder();         // 0x8025BF58, name descriptive: action mode 8: thunder at the target
-    void StartSkillChant(int index);   // 0x8025C29C, name descriptive: starts action mode 7
+    void UpdateChant();           // 0x8025BD1C, name descriptive: ACTION_MODE_CHANT: chants a skill
+    void UpdateThunder();         // 0x8025BF58, name descriptive: ACTION_MODE_THUNDER: thunder at the target
+    void StartSkillChant(int index);   // 0x8025C29C, name descriptive: starts ACTION_MODE_CHANT
     void AppearAtOtherPoint();    // 0x8025C460, name descriptive: appears at another point
     void StartBarrierBreak();     // 0x8025C624, name descriptive
     // 0x8025C7A8, name descriptive: one of the three points farthest away
@@ -64,7 +64,7 @@ public:
     int mBarrierReady;                               // +0x14DC, 1 when the barrier may start
     int mSkillIndex;                                 // +0x14E0, index in mSkillIds
     atn::Vector3 mThunderPosition;                   // +0x14E4
-    atn::Vector3 mRiseStartPosition;                 // +0x14F0, position at the start of action mode 7
+    atn::Vector3 mRiseStartPosition;                 // +0x14F0, position at the start of ACTION_MODE_CHANT
     int mSkillIds[2];                                // +0x14FC, thunder and damage circle; the name is descriptive
     int mNearPlayerCount;                            // +0x1504, warps at mWarpCount
     atn::Vector3 mWarpPosition;                      // +0x1508, position to appear at

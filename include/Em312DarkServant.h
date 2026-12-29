@@ -71,7 +71,7 @@ public:
     // The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x8030DEB0, name descriptive: reads the settings
     bool IsDamageCountMax() const;          // 0x8030E490, name descriptive: has it taken mDamageCountMax hits
-    void StartDownMode();                   // 0x8030E4AC, name descriptive: action mode 13 (down)
+    void StartDownMode();                   // 0x8030E4AC, name descriptive: ACTION_MODE_DOWN
     void RecoverFromDown();                 // 0x8030E530, name descriptive: gets up again
     // 0x8030E5C8, name descriptive: clears the attack count of all servants of the master
     void ClearAttackCounts();

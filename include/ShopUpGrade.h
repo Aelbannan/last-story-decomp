@@ -68,12 +68,13 @@ public:
     virtual void RefreshList();       // slot 14, 0x805987C8: makes the list again
 
 private:
-    void UpdateTopMenu();    // 0x8058C750, name descriptive: state 4, choice of the category
-    void UpdateItemList();   // 0x8058CA48, name descriptive: state 7, choice of the item
-    void UpdateLoading();    // 0x8058CF64, name descriptive: state 8, loads the new equipment
-    void DrawItemPage();     // 0x8058D170, name descriptive: draws state 7
-    void DrawUpgradePage();  // 0x8058D45C, name descriptive: draws state 8, the effect of the upgrade
-    void DrawLastState();    // 0x8058D6DC, name descriptive: states 2 and 3, draws the page of mLastState
+    void UpdateTopMenu();    // 0x8058C750, name descriptive: STATE_TOP_MENU, choice of the category
+    void UpdateItemList();   // 0x8058CA48, name descriptive: STATE_ITEM_LIST, choice of the item
+    void UpdateLoading();    // 0x8058CF64, name descriptive: STATE_LOADING, loads the new equipment
+    void DrawItemPage();     // 0x8058D170, name descriptive: draws STATE_ITEM_LIST
+    void DrawUpgradePage();  // 0x8058D45C, name descriptive: draws STATE_LOADING, the effect of the upgrade
+    // 0x8058D6DC, name descriptive: STATE_MESSAGE and STATE_QUESTION, draws the page of mLastState
+    void DrawLastState();
     int CheckUpGrade(Entry* entry);  // 0x8058D7FC, name descriptive: message why it is not possible, or 0
     // Makes an extra item of the item and adds it; inlined in 0x8058D998, the name is descriptive.
     void AddExtraItem(const db::Item* item, int& newId);

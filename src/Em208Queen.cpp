@@ -52,7 +52,7 @@ inline void Em208Queen::SetAction(int mode) {
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
-// Starts action 8.
+// Starts ACTION_MODE_ROAR.
 inline void Em208Queen::StartRoar() {
     ResetAction();
     mActionMode = ACTION_MODE_ROAR;
@@ -63,7 +63,7 @@ inline void Em208Queen::StartRoar() {
     mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
 }
 
-// Starts action 9 and turns to the target.
+// Starts ACTION_MODE_CATCH and turns to the target.
 inline void Em208Queen::StartCatch() {
     ResetAction();
     mActionMode = ACTION_MODE_CATCH;
@@ -137,7 +137,7 @@ bool Em208Queen::Query() {
     return false;
 }
 
-// Action 8, roars and starts a skill.
+// ACTION_MODE_ROAR, roars and starts a skill.
 inline void Em208Queen::UpdateRoar() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ClearBufferedSkills();
@@ -154,7 +154,7 @@ inline void Em208Queen::UpdateRoar() {
     }
 }
 
-// Action 10, eats for two seconds.
+// ACTION_MODE_EAT, eats for two seconds.
 inline void Em208Queen::UpdateEat() {
     if (mActionTimer >= 120) {
         if (mMouthChara != 0 && !mMouthChara->IsEnemy()) {

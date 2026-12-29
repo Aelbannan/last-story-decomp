@@ -34,7 +34,7 @@ public:
         ACTION_MODE_HIGH_JUMP_ATTACK = 9,
         ACTION_MODE_MOVE_AWAY = 11,
         ACTION_MODE_SPECIAL_ATTACK = 12,
-        ACTION_MODE_TARGET_DEFEATED = 14,  // the target is defeated, motion 0x140
+        ACTION_MODE_TARGET_DEFEATED = 14,  // the target is defeated, CH_SK01B
         ACTION_MODE_CATCH = 15,
         ACTION_MODE_ABSORB = 16,           // absorbs the caught character
         ACTION_MODE_ABSORB_END = 17,       // lets it go
@@ -71,24 +71,24 @@ public:
     void SelectNextVoice();            // 0x8032F828, name descriptive: chooses the next voice
     bool IsEventAttack();              // 0x8032FBF4, name descriptive: does the attack of the target start an event
     void StartNextEvent();             // 0x8032FD30, name descriptive
-    void UpdateWait();                 // 0x8032FDE8, name descriptive: action 6, wait
-    void UpdateApproach();             // 0x8032FFF8, name descriptive: action 7, approach
-    void UpdateAttack();               // 0x80330218, name descriptive: action 8, attack
-    void UpdateHighJumpAttack();       // 0x80330D74, name descriptive: action 9, high jump attack
-    void UpdateMoveAway();             // 0x80331094, name descriptive: action 11, move away
-    void UpdateSpecialAttack();        // 0x8033135C, name descriptive: action 12, special attack
+    void UpdateWait();                 // 0x8032FDE8, name descriptive: ACTION_MODE_DEFAULT
+    void UpdateApproach();             // 0x8032FFF8, name descriptive: ACTION_MODE_APPROACH
+    void UpdateAttack();               // 0x80330218, name descriptive: ACTION_MODE_NORMAL_ATTACK
+    void UpdateHighJumpAttack();       // 0x80330D74, name descriptive: ACTION_MODE_HIGH_JUMP_ATTACK
+    void UpdateMoveAway();             // 0x80331094, name descriptive: ACTION_MODE_MOVE_AWAY
+    void UpdateSpecialAttack();        // 0x8033135C, name descriptive: ACTION_MODE_SPECIAL_ATTACK
     void UpdateTargetDefeated();       // 0x803317F4, name descriptive: ACTION_MODE_TARGET_DEFEATED
-    void UpdateColorChange();          // 0x80331898, name descriptive: action 18, changes the colors
-    void UpdateCatch();                // 0x80331DAC, name descriptive: action 15, catches the target
+    void UpdateColorChange();          // 0x80331898, name descriptive: ACTION_MODE_COLOR_CHANGE, changes the colors
+    void UpdateCatch();                // 0x80331DAC, name descriptive: ACTION_MODE_CATCH, catches the target
     void UpdateAbsorb();               // 0x803323A0, name descriptive: ACTION_MODE_ABSORB
     void UpdateAbsorbEnd();            // 0x8033250C, name descriptive: ACTION_MODE_ABSORB_END
-    void StartDefaultAction();         // 0x80332628, name descriptive: starts action 6
-    void StartAttackAction();          // 0x803326C0, name descriptive: starts action 8
-    void StartHighJump();              // 0x80332B44, name descriptive: starts action 9
-    void StartSpecialAttack();         // 0x80332BE0, name descriptive: starts action 12
+    void StartDefaultAction();         // 0x80332628, name descriptive: starts ACTION_MODE_DEFAULT
+    void StartAttackAction();          // 0x803326C0, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
+    void StartHighJump();              // 0x80332B44, name descriptive: starts ACTION_MODE_HIGH_JUMP_ATTACK
+    void StartSpecialAttack();         // 0x80332BE0, name descriptive: starts ACTION_MODE_SPECIAL_ATTACK
     void StartTargetDefeated();        // 0x80332F78, name descriptive: starts ACTION_MODE_TARGET_DEFEATED
-    void StartCatch();                 // 0x80333024, name descriptive: starts action 15
-    void StartColorChange();           // 0x803333BC, name descriptive: starts action 18
+    void StartCatch();                 // 0x80333024, name descriptive: starts ACTION_MODE_CATCH
+    void StartColorChange();           // 0x803333BC, name descriptive: starts ACTION_MODE_COLOR_CHANGE
 
     // Inlined; the names are descriptive.
     void SetAction(int mode);

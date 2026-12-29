@@ -31,12 +31,12 @@ public:
 
         int mType;  // +0x00, type of the part of the map, MapPartsBase::TYPE_
         union {
-            atn::Model* mModel;                      // type 0
-            MapLocatorInstance* mBuilding;  // type 4
-            GimmickCommon* mGimmick;                  // type 5
+            atn::Model* mModel;                      // TYPE_MODEL
+            MapLocatorInstance* mBuilding;  // TYPE_LOCATOR_SET
+            GimmickCommon* mGimmick;                  // TYPE_GIMMICK_LOC
         };                                            // +0x04
-        atn::Vector3 mPosition;                       // +0x08, only type 5
-        atn::Vector3 mRotation;                       // +0x14, only type 5
+        atn::Vector3 mPosition;                       // +0x08, only TYPE_GIMMICK_LOC
+        atn::Vector3 mRotation;                       // +0x14, only TYPE_GIMMICK_LOC
         atn::Matrix3x4 mMatrix;                       // +0x20, at the start of the turn
     };
 

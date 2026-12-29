@@ -50,7 +50,7 @@ public:
     atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (CrossbowMenuTask::UseSelectedArrow)
     int mCursor;                 // +0x150, index of the selected entry (CrossbowMenuTask::UseSelectedArrow)
     int mIsDirty;                // +0x154, 0x801E9420: the items are read again
-    int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from the global flag 109
+    int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from GLOBAL_FLAG_DEFAULT_ARROW
     int mAnimeKind;              // +0x15C, 0x801E9428: ANIME_, motion of the layout
     int mIsSingle;               // +0x160, 0x801E942C: there is only one kind of arrow
     unsigned char mUnk164[0x4];  // +0x164, never used

@@ -73,16 +73,16 @@ public:
     virtual void ControlDead();                           // slot 57 0x8031C894
 
     // The names are descriptive.
-    void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser moves along mLaserMoveDirection
+    void UpdateLaser();  // 0x8031CA30, name descriptive: ACTION_MODE_LASER: the laser moves along mLaserMoveDirection
     void ClearCounter();  // 0x8031D27C, name descriptive: clears the counters and gets a new hit id
-    void StartDefaultMode();  // 0x8031D2BC, name descriptive: back to mode 0
-    void StartLaser();   // 0x8031D350, name descriptive: starts mode 8
+    void StartDefaultMode();  // 0x8031D2BC, name descriptive: back to ACTION_MODE_NORMAL
+    void StartLaser();   // 0x8031D350, name descriptive: starts ACTION_MODE_LASER
     atn::Vector3 GetNodePosition(CharaTask* chara, const char* nodeName);
     float GetDistance(CharaTask* chara, const char* nodeName);
     void UpdateColliCapsule();
-    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
-    void StartFall();                                           // mode 2, after the death
-    void EndLaser();                                            // mode 9
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // ACTION_MODE_APPEAR
+    void StartFall();                                           // ACTION_MODE_DEAD, after the death
+    void EndLaser();                                            // ACTION_MODE_LASER_END
     PlayerTask* GetNearestPlayer() const;
     void TurnTo(CharaTask* chara);
     void TurnToTarget();

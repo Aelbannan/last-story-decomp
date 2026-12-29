@@ -80,7 +80,7 @@ public:
     CharaTask* mTarget;               // +0x14F4
     const db::Skill* mSwingSkill;     // +0x14F8, "SwingSkillId"
     const db::Skill* mPoundSkill;     // +0x14FC, "PoundSkillId"
-    int mStayTime;                    // +0x1500, frames of mode 10
+    int mStayTime;                    // +0x1500, frames of ACTION_MODE_WAIT
     const gs::WarpPoint* mBasePoint;  // +0x1504, "BasePoint"
     bool mDeathStarted;               // +0x1508, the death was started
     int mDeathType;                   // +0x150C, how it dies, 1 to 3 (Em303KrakenFootMp::StartDeath)

@@ -95,13 +95,14 @@ public:
 
     void UpdatePhase();          // 0x802E03F0, name descriptive: carries out mBattleState
     int UpdateHiddenWait();      // 0x802E0890, name descriptive: waits while it is hidden; 0 when the state ends
-    void UpdateShadesAttack();   // 0x802E094C, name descriptive: action 8: attacks the place of the target
-    void UpdateLaser();          // 0x802E0C60, name descriptive: action 10: fires the laser
-    void UpdateThrustDamage();   // 0x802E0EC8, name descriptive: action 11: is hit by a thrust
+    // 0x802E094C, name descriptive: ACTION_MODE_SHADES_ATTACK: attacks the place of the target
+    void UpdateShadesAttack();
+    void UpdateLaser();          // 0x802E0C60, name descriptive: ACTION_MODE_LASER: fires the laser
+    void UpdateThrustDamage();   // 0x802E0EC8, name descriptive: ACTION_MODE_THRUST_DAMAGE: is hit by a thrust
     void StartAppearAction(int type);  // 0x802E10D8, name descriptive
     void StartDisappear();       // 0x802E1290, name descriptive
-    void StartLaserCharge();     // 0x802E1414, name descriptive: starts action 9, which charges the laser
-    void StartLaser();           // 0x802E1624, name descriptive: starts action 10
+    void StartLaserCharge();  // 0x802E1414, name descriptive: starts ACTION_MODE_LASER_CHARGE, which charges the laser
+    void StartLaser();           // 0x802E1624, name descriptive: starts ACTION_MODE_LASER
     void StartDeath();           // 0x802E177C, name descriptive
     void CreateMindows();        // 0x802E1A0C, name descriptive: adds the values of this enemy to the debug menu
 
@@ -130,11 +131,11 @@ public:
     int mActionTimer;                  // +0x14E8, frames in this action
     int mUnk14EC;                      // +0x14EC, only cleared
     float mPosYOffset;                 // +0x14F0
-    int mAttackCount;                  // +0x14F4, number of times action 8 was started
+    int mAttackCount;                  // +0x14F4, number of times ACTION_MODE_SHADES_ATTACK was started
     int mSinceAttackTimer;             // +0x14F8, frames since the last attack
     int mBattleTimer;                  // +0x14FC, frames since the start
     int mShadesSkillId;                // +0x1500
-    atn::Vector3 mAttackPosition;      // +0x1504, place of the attack of action 8
+    atn::Vector3 mAttackPosition;      // +0x1504, place of the attack of ACTION_MODE_SHADES_ATTACK
     atn::EfpFile mBs030cEfp;           // +0x1510, ef_bs030c
     int mHidden;                       // +0x151C, 1 = not drawn
     atn::EfpFile mBu022Efp;            // +0x1520, ef_bu022

@@ -99,7 +99,8 @@ enum { CHARA_PLAYER = 0, CHARA_NPC = 1, CHARA_ENEMY = 2, CHARA_FRIEND = 3 };
 // Where a script goes on after a choice or a condition. Names descriptive.
 enum { JUMP_NEXT = 0, JUMP_END = 1, JUMP_LABEL = 2 };
 
-// Values of mInfo of the commands 19 and 25. Names descriptive, from the members that they read and write.
+// Values of mInfo of COMMAND_GET_CHARA_INFO and SET_CHARA_INFO. Names descriptive, from the members that they read
+// and write.
 enum {
     CHARA_INFO_HP_RATE = 0, CHARA_INFO_MOVE_SPEED = 1, CHARA_INFO_NO_GRAVITY = 2, CHARA_INFO_BATTLE_MODE = 3,
     CHARA_INFO_AREA_ID = 4, CHARA_INFO_ACTION_FLAG = 5, CHARA_INFO_HAS_ARMS = 6, CHARA_INFO_PICK_STATE = 7,
@@ -108,20 +109,22 @@ enum {
     CHARA_INFO_PICK_FLAG = 16, CHARA_INFO_PATH_ENABLED = 17, CHARA_INFO_ATTRACT_HATE = 18
 };
 
-// Values of mInfo of the commands 64 and 65. Names descriptive, from the members that they read and write.
+// Values of mInfo of COMMAND_GET_CHASE_INFO and SET_CHASE_INFO. Names descriptive, from the members that they read
+// and write.
 enum {
     CHASE_INFO_RUNNING = 0, CHASE_INFO_STATE = 1, CHASE_INFO_TARGET = 2, CHASE_INFO_PLAYER = 3, CHASE_INFO_DELAY = 4,
     CHASE_INFO_SEARCH_DISTANCE = 5, CHASE_INFO_CHASE_DISTANCE = 6, CHASE_INFO_ANGLE = 7, CHASE_INFO_NPC_MOVE = 8,
     CHASE_INFO_NPC_PLAYER_HIT = 9, CHASE_INFO_NPC_RUNNER_HIT = 10, CHASE_INFO_DIRECTION_DRAW = 11
 };
 
-// Values of mInfo of the command 87 and of mType of the command 88. Names descriptive, from what they read and write.
+// Values of mInfo of COMMAND_GET_SONG_CONTROL and of mType of COMMAND_SET_SONG_CONTROL. Names descriptive, from what
+// they read and write.
 enum {
     SONG_INFO_STATE = 0, SONG_INFO_SONG_NO = 1, SONG_INFO_POSITION = 2, SONG_INFO_DISTANCE = 3,
     SONG_INFO_MIN_VOLUME = 4, SONG_INFO_MAX_VOLUME = 5, SONG_INFO_REDUCE_ENV_SE = 6
 };
 
-// Bits of mFlags of the commands 94 and 95. Names descriptive, from what the commands do.
+// Bits of mFlags of COMMAND_START_ELEVATOR and END_ELEVATOR. Names descriptive, from what the commands do.
 enum {
     ELEVATOR_NO_MOVE = 1,              // the player does not walk to the point
     ELEVATOR_NO_FADE = 2,

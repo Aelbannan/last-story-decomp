@@ -43,14 +43,14 @@ public:
     virtual void StartAppearEnd(int motionNo, float frame);  // slot 31 0x802CEF0C
     virtual void PlayModelEfp();                          // slot 36 0x802CE638
     virtual void StopModelEfp(unsigned int stop);         // slot 37 0x802CE808
-    virtual void ControlDead();                           // slot 57 0x802CF9AC, called by action 2: dead
+    virtual void ControlDead();                           // slot 57 0x802CF9AC, called by ACTION_MODE_DEAD
 
     void UpdateMove();   // 0x802CF054, name descriptive: moves
     void SelectAttack();  // 0x802CF3AC, name descriptive: chooses the next attack
-    void UpdateGetUp();  // 0x802CF728, name descriptive: action 7: gets up again
+    void UpdateGetUp();  // 0x802CF728, name descriptive: ACTION_MODE_REVIVE: gets up again
     // 0x802CFAE4, name descriptive: clears the counters and takes a new hit id; every action starts with it
     void ResetCounter();
-    void StartNeedle();  // 0x802CFB24, name descriptive: starts action 6: needle
+    void StartNeedle();  // 0x802CFB24, name descriptive: starts ACTION_MODE_NEEDLE
 
     // Inlined everywhere; the names are descriptive.
     void StartMotion(int motionNo, int loop) {
@@ -59,9 +59,9 @@ public:
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     }
-    void StartWait();                    // action 0
-    void StartRevive(CharaTask* chara);  // action 7
-    // Action 2, inlined in Em209SmallGolem::DamagedSub and in Em209BigGolem (0x802CCC24).
+    void StartWait();                    // ACTION_MODE_NORMAL
+    void StartRevive(CharaTask* chara);  // ACTION_MODE_REVIVE
+    // ACTION_MODE_DEAD, inlined in Em209SmallGolem::DamagedSub and in Em209BigGolem (0x802CCC24).
     void StartDead() {
         ResetCounter();
         ClearConditionEffect();
@@ -75,10 +75,10 @@ public:
         mDeadTime = 30;
         StopModelEfp(1);
     }
-    void StartAttack();                  // action 8
-    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // action 9
-    void ControlNeedle();                // action 6
-    void ControlAppear();                // action 9
+    void StartAttack();                  // ACTION_MODE_NORMAL_ATTACK
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // ACTION_MODE_APPEAR
+    void ControlNeedle();                // ACTION_MODE_NEEDLE
+    void ControlAppear();                // ACTION_MODE_APPEAR
 
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x802CD014
     CharaTask* mTarget;             // +0x14B8, 0x802CD01C

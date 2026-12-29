@@ -25,7 +25,7 @@ public:
     enum { MIRROR_STATE_INSIDE = 0, MIRROR_STATE_COMES_OUT = 1, MIRROR_STATE_OUTSIDE = 2, MIRROR_STATE_DEAD = 3 };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
-        ACTION_MODE_AFTER_COUNTER = 6,  // motion 320
+        ACTION_MODE_AFTER_COUNTER = 6,  // CH_SK01B
         ACTION_MODE_SWAP_PLACE = 8,     // UpdateSwapPlace
         ACTION_MODE_THROW = 9,          // ControlThrow
         ACTION_MODE_DAMAGED = 10,

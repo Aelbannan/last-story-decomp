@@ -168,7 +168,7 @@ void SkillEffect::Update(int isPaused) {
                                                            atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
-            case db::SkillBase::LAUNCH_OWNER:  // the same as above, although Start and state 1 take the owner
+            case db::SkillBase::LAUNCH_OWNER:  // the same as above, although Start and STATE_ACTIVE take the owner
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->GetPosition(), 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);

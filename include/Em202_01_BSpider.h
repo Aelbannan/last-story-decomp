@@ -36,16 +36,16 @@ public:
     virtual void ControlDead();                     // slot 57 0x80271654
 
     void UpdateMove();                             // 0x80270B8C, name descriptive: moves the spider
-    void UpdateNeedle();                           // 0x80271104, name descriptive: mode 10, needle
+    void UpdateNeedle();                           // 0x80271104, name descriptive: ACTION_MODE_NEEDLE
     static void GetPartyCenter(atn::Vector3& position);
-    void UpdateTurn();                             // 0x802714B0, name descriptive: mode 11, turn
-    void StartCrow(CharaTask* target);             // 0x8027179C, name descriptive: starts mode 6
-    void StartTackle(CharaTask* target);           // 0x80271AA4, name descriptive: starts mode 8
-    void StartNeedle(CharaTask* target);           // 0x80271DAC, name descriptive: starts mode 10
-    void StartMoveToPoint();                       // 0x802721A0, name descriptive: starts mode 12, moves to a point
-    // 0x8027232C, name descriptive: starts mode 11 unless the target is in front; returns whether
+    void UpdateTurn();                             // 0x802714B0, name descriptive: ACTION_MODE_TURN
+    void StartCrow(CharaTask* target);             // 0x8027179C, name descriptive: starts ACTION_MODE_CROW
+    void StartTackle(CharaTask* target);           // 0x80271AA4, name descriptive: starts ACTION_MODE_TACKLE
+    void StartNeedle(CharaTask* target);           // 0x80271DAC, name descriptive: starts ACTION_MODE_NEEDLE
+    void StartMoveToPoint();  // 0x802721A0, name descriptive: starts ACTION_MODE_MOVE_TO_POINT, moves to a point
+    // 0x8027232C, name descriptive: starts ACTION_MODE_TURN unless the target is in front; returns whether
     int StartTurn(CharaTask* target, int mode);
-    void StartDeath();                             // 0x80272660, name descriptive: starts mode 2, dead
+    void StartDeath();                             // 0x80272660, name descriptive: starts ACTION_MODE_DEAD
 
     // Always inlined; the names are descriptive.
     float GetDistance(const CharaTask* target) const;

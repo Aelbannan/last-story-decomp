@@ -70,7 +70,7 @@ private:
     void UpdateChara();
     void BlowPieces(CharaTask* chara);
     void MovePieces();
-    // 0x80402764, only calls UpdateWind: the function of type 1, whose pieces fall below the floor; name descriptive
+    // 0x80402764, only calls UpdateWind: the function of TYPE_FALLING; name descriptive
     void UpdateFalling();
     unsigned int mLeafState;          // +0xF4, compared unsigned at 0x804009D8, debug label "state", which is also the
                                       // label of mState

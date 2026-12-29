@@ -24,7 +24,7 @@ class Em301LShade : public SpecialEnemyBase {
 public:
     // Values of mMagicType. Names from db::SkillBase::ELEMENT_FIRE and ELEMENT_FOREST, which select them.
     enum { MAGIC_TYPE_FIRE = 0, MAGIC_TYPE_FOREST = 1 };
-    // Values of mCallKind. Names descriptive, from ChangeFriendsToShades and ControlCallEnemies.
+    // Values of mCallKind. Names descriptive, from ChangeFriendsToShades and UpdateCallEnemies.
     enum {
         CALL_KIND_QUARK = 0,     // makes Quark a shade
         CALL_KIND_PLAYERS = 1,   // makes some players shades
@@ -66,12 +66,13 @@ public:
     void UpdatePhase();         // 0x802D3370, name descriptive: carries out mPhase and mBattleState
     int SelectAttack();         // 0x802D3C74, name descriptive: chooses the next attack; 0 when the state ends
     int UpdateHiddenWait();     // 0x802D404C, name descriptive: waits while it is hidden; 0 when the state ends
-    void UpdateDisappear();     // 0x802D4238, name descriptive: action 7: disappears
-    void UpdateShadesAttack();  // 0x802D4378, name descriptive: action 8: attacks the place of the target
-    void UpdateAbsorb();        // 0x802D4628, name descriptive: action 9: absorbs the characters of mAbsorbCharas
+    void UpdateDisappear();     // 0x802D4238, name descriptive: ACTION_MODE_DISAPPEAR
+    // 0x802D4378, name descriptive: ACTION_MODE_SHADES_ATTACK: attacks the place of the target
+    void UpdateShadesAttack();
+    void UpdateAbsorb();  // 0x802D4628, name descriptive: ACTION_MODE_ABSORB: absorbs the characters of mAbsorbCharas
     int GetActionTimer() const { return mActionTimer; }  // inlined in Em301LShade::UpdateAbsorb
-    void UpdateRoar();          // 0x802D4E9C, name descriptive: action 11: roars
-    void UpdateCallEnemies();   // 0x802D5020, name descriptive: action 12: calls other enemies
+    void UpdateRoar();          // 0x802D4E9C, name descriptive: ACTION_MODE_ROAR
+    void UpdateCallEnemies();   // 0x802D5020, name descriptive: ACTION_MODE_CALL_ENEMIES: calls other enemies
     void AppearAtPoint(int no);  // 0x802D5674, name descriptive: appears at an element of mAppearPoint
     void StartDeath();          // 0x802D57B8, name descriptive
     // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
@@ -111,11 +112,11 @@ public:
     int mCallKind;                           // +0x1510, CALL_KIND_, what ACTION_MODE_CALL_ENEMIES does
     atn::EfpFile mSk006aEfp;                 // +0x1514, ef_sk006a
     atn::EfpFile mSk006cEfp;                 // +0x1520, ef_sk006c
-    int mIsFirstCall;                        // +0x152C, 1 until action 12 ends for the first time
+    int mIsFirstCall;                        // +0x152C, 1 until ACTION_MODE_CALL_ENEMIES ends for the first time
     int mSwingSkillId;                       // +0x1530
     int mShadesSkillId;                      // +0x1534
-    int mShadesStarted;                      // +0x1538, set by the start of action 8
-    atn::Vector3 mAttackPosition;            // +0x153C, place of the attack of action 8
+    int mShadesStarted;                      // +0x1538, set by the start of ACTION_MODE_SHADES_ATTACK
+    atn::Vector3 mAttackPosition;            // +0x153C, place of the attack of ACTION_MODE_SHADES_ATTACK
     atn::EfpFile mSk012aEfp;                 // +0x1548, ef_sk012a
     atn::EfpFile mSk012cEfp;                 // +0x1554, ef_sk012c
     int mAbsorbCount;                        // +0x1560, number of times that it absorbed characters

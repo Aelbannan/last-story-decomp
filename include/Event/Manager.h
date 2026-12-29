@@ -216,10 +216,10 @@ public:
     int Play(int id, atn::Vector3 position, float rotation, int notifyFlag);  // 0x8047EA34
     int Stop(int id, int keepActors);         // 0x8047EFD8
     int IsPrepared(int id);                   // 0x8047F268
-    int IsPlaying(int id);                    // 0x8047F2EC, name descriptive: is it in state 10
+    int IsPlaying(int id);                    // 0x8047F2EC, name descriptive: is it in Sequence::STATE_PLAYING
     int IsFinished(int id);                   // 0x8047F364
-    int IsMain(int id);                       // 0x8047F420, name descriptive: has it type 1
-    int IsInGame(int id);                     // 0x8047F498, name descriptive: has it type 3
+    int IsMain(int id);                       // 0x8047F420, name descriptive: has it Sequence::TYPE_MAIN
+    int IsInGame(int id);                     // 0x8047F498, name descriptive: has it Sequence::TYPE_IN_GAME
     int IsCEvent(int id);                     // 0x8047F510, name descriptive
     int EndStoppedSequence();                 // 0x8047F580, name descriptive: ends the sequence in mStoppedId
     int AdvanceFadeCapture(int frame);        // 0x8047F6B0, name descriptive: starts or ends the fade

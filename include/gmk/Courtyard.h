@@ -8,7 +8,7 @@
 namespace gmk {
 
 // sizeof 0x5D8 (allocation in Courtyard::SetTask). Vtable 0x8078DDC0.
-// States: 1 at rest, 2 and 3 motion 0 plays, 4 motion 0 is over, 5 motion 0 plays backwards.
+// Motion 0 plays in STATE_MOVE and backwards in STATE_MOVE_BACK.
 class Courtyard : public GimmickCommon {
 public:
     // Values of mState. Names descriptive, from Execute and ScriptTrigger.

@@ -54,21 +54,23 @@ public:
     bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
     void fn_80318F98();  // 0x80318F98, empty; called before SelectAction
     void UpdateStaggerEnd();  // 0x80318F9C, name descriptive: ACTION_MODE_STAGGER_END
-    void UpdateFirstMove();  // 0x803191FC, name descriptive: mode 6: moves to its first position
-    void UpdateMoveBetween();  // 0x80319384, name descriptive: modes 7 and 12: moves from mMoveStart to mMoveEnd
+    void UpdateFirstMove();  // 0x803191FC, name descriptive: ACTION_MODE_APPEAR: moves to its first position
+    // 0x80319384, name descriptive: ACTION_MODE_MOVE and ACTION_MODE_STAGGER: moves from mMoveStart to mMoveEnd
+    void UpdateMoveBetween();
     void UpdateCharge();  // 0x80319578, name descriptive: ACTION_MODE_CHARGE
-    void UpdateLaser();  // 0x8031958C, name descriptive: mode 9: the laser
-    void UpdateTurnAround();  // 0x803199A4, name descriptive: mode 10: turns around the target; never runs
-    void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0
-    void StartLaser();   // 0x80319C90, name descriptive: starts mode 9
-    void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
-    // 0x8031A670, name descriptive: starts mode 7 to a place beside the target, away from player
+    void UpdateLaser();  // 0x8031958C, name descriptive: ACTION_MODE_LASER
+    // 0x803199A4, name descriptive: ACTION_MODE_TURN_AROUND: turns around the target; never runs
+    void UpdateTurnAround();
+    void StartDefaultMode();  // 0x80319C10, name descriptive: back to ACTION_MODE_NORMAL
+    void StartLaser();   // 0x80319C90, name descriptive: starts ACTION_MODE_LASER
+    void StartDeath();   // 0x8031A484, name descriptive: ACTION_MODE_DEAD, after the death
+    // 0x8031A670, name descriptive: starts ACTION_MODE_MOVE to a place beside the target, away from player
     void StartMoveAside(PlayerTask* player);
     void ClearCounter();
-    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
-    void StartMove();                                           // mode 7
-    void StartCharge();                                         // mode 8, before the laser
-    void StartStagger();                                        // mode 12, after some skills
+    void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // ACTION_MODE_APPEAR
+    void StartMove();                                           // ACTION_MODE_MOVE
+    void StartCharge();                                         // ACTION_MODE_CHARGE, before the laser
+    void StartStagger();                                        // ACTION_MODE_STAGGER, after some skills
     bool Move();  // inlined in Em316LaserSphere::UpdateMoveBetween
     void SetLaserWait();
     int GetTurnSide(CharaTask* chara);

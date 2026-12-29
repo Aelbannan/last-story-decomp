@@ -52,7 +52,7 @@ public:
     atn::static_vector<BgmPosition, 4> mBgmPositions;  // +0x64, 0x803CDA38
 };
 
-int IsTownLikeMap(int mapType, int mapId, int mapSubId);  // 0x803CE160, name descriptive: map type 1, 2-16 or 2-68-1
+int IsTownLikeMap(int mapType, int mapId, int mapSubId);  // 0x803CE160, name descriptive: a town, 2-16 or 2-68-1
 // 0x803CE278, name descriptive: map whose environment sound goes on, at a lower volume, while music plays
 int IsEnvSeKeptMap(int mapType, int mapId, int mapSubId);
 

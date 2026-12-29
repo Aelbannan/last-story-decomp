@@ -89,10 +89,11 @@ public:
     // Methods, by address. The names are descriptive.
     void ReadParameter();         // 0x80256384, name descriptive: reads the parameter file
     void SelectAction();          // 0x80258574, name descriptive: selects the next action
-    void UpdateLightSword();      // 0x80258A50, name descriptive: action modes 7, 8 and 15: light swords
-    void UpdateThunder();         // 0x80258F1C, name descriptive: action mode 11: thunder
-    void UpdateHighJumpAttack();  // 0x8025922C, name descriptive: action mode 9: high jump attack
-    void AppearAtNextPoint();     // 0x8025941C, name descriptive: starts action mode 13: appears at the next point
+    // 0x80258A50, name descriptive: ACTION_MODE_LIGHT_SWORD, ACTION_MODE_LIGHT_SWORD_8 and ACTION_MODE_LIGHT_SWORD_15
+    void UpdateLightSword();
+    void UpdateThunder();         // 0x80258F1C, name descriptive: ACTION_MODE_THUNDER
+    void UpdateHighJumpAttack();  // 0x8025922C, name descriptive: ACTION_MODE_HIGH_JUMP_ATTACK
+    void AppearAtNextPoint();     // 0x8025941C, name descriptive: starts ACTION_MODE_APPEAR: appears at the next point
     void FindHighJumpPosition();  // 0x802598DC, name descriptive: looks for the destination of the high jump attack
     void SetBarrierState(int index, int state);  // 0x80259AB4, name descriptive: changes the state of a barrier
 
@@ -157,10 +158,10 @@ private:
     // Inlined at every use; the names are descriptive.
     void ResetAction();
     void EndCamera(GameCamera* camera);
-    void StartWarp();     // action mode 12
-    void StartBarrier();   // action mode 14
-    void StartHighJump();  // action mode 9
-    void StartChant();    // action mode 10
+    void StartWarp();     // ACTION_MODE_WARP
+    void StartBarrier();   // ACTION_MODE_BARRIER
+    void StartHighJump();  // ACTION_MODE_HIGH_JUMP_ATTACK
+    void StartChant();    // ACTION_MODE_CHANT
     const gs::WarpPoint* GetChantPoint() const;
     void GetWarpPosition(atn::Vector3& position, float& angle) const;
 };
