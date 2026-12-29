@@ -16,7 +16,7 @@
 static const char* const sFileName = "/boot/chara_id_table_xx.u16";
 
 static db::CharaIdTable* sCharaIds;
-static unsigned int sCharaIdNum;
+static int sCharaIdNum;
 static wchar_t* sTextBuffer;
 static char* sNameBuffer;
 
@@ -190,7 +190,7 @@ const CharaIdTable* GetCharaIdTableFromCharaId(int id) {
 }
 
 const db::CharaIdTable* GetCharaIdTableFromIndex(int index) {
-    if (index < 0 || index >= (int)sCharaIdNum) {
+    if (index < 0 || index >= sCharaIdNum) {
         return 0;
     }
     return &sCharaIds[index];

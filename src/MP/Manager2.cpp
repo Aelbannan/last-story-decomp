@@ -538,7 +538,7 @@ struct LobbyData : atn::net::FuncMessagePayload {
     int mPrevCharas[8];             // +0x42
     short mUnk62;                   // +0x62, never used
     short mLobbyTimer;              // +0x64
-    unsigned char mPlayerNumber;    // +0x66, MatchRule::mPlayerNumber
+    signed char mPlayerNumber;      // +0x66, MatchRule::mPlayerNumber
     unsigned char mLifeRule;        // +0x67
     unsigned char mSequence;        // +0x68
     unsigned char mCharaRule;       // +0x69
@@ -786,7 +786,7 @@ struct RuleData : atn::net::FuncMessagePayload {
 // Messages 0x1015 (own player) and 0x101C (computer player or enemy).
 struct StatusData : atn::net::FuncMessagePayload {
     int mHP;                       // +0x00
-    unsigned short mScore;         // +0x04
+    short mScore;                  // +0x04
     unsigned char mDefeatNum;      // +0x06
     unsigned char mDeathNum;       // +0x07
     unsigned char mAlive : 1;      // +0x08
@@ -6022,7 +6022,7 @@ void OnStatusData(PlayerInfo* player) {
     if (player->mChara != 0) {
         player->mChara->GetStatus()->mHP = data->mHP;
     }
-    player->mScore.SetScore((short)data->mScore);
+    player->mScore.SetScore(data->mScore);
     player->mDefeatNum = data->mDefeatNum;
     player->mDeathNum = data->mDeathNum;
     player->mUnk0D0_00002000 = data->mUnk08_40;
@@ -6713,7 +6713,7 @@ void OnEnemySync() {
         if (player->mChara != 0) {
             player->mChara->GetStatus()->mHP = data->mHP;
         }
-        player->mScore.SetScore((short)data->mScore);
+        player->mScore.SetScore(data->mScore);
         player->mDefeatNum = data->mDefeatNum;
         player->mDeathNum = data->mDeathNum;
         player->mUnk0D0_00002000 = data->mUnk08_40;
@@ -7153,7 +7153,7 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
         gManager2->mRule.mStage = data->mStage;
     }
     gManager2->mRule.mTimeLimit = data->mTimeLimit;
-    gManager2->mRule.mPlayerNumber = (signed char)data->mPlayerNumber;
+    gManager2->mRule.mPlayerNumber = data->mPlayerNumber;
     gManager2->mRule.mLifeRule = data->mLifeRule;
     gManager2->mGameMode = data->mMode;
     gManager2->SetComPlayerMax(data->mComPlayerMax);

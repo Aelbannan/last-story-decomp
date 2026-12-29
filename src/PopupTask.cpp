@@ -418,7 +418,7 @@ void PopupTask::Draw() {
             text->mBoost->mTask->GetVars().SetVariablePos("basePoint", scale, 2);
             text->mBoost->mTask->GetVars().SetVariablePos("basePoint", scale, 3);
             text->mBoost->mTask->GetVars().SetVariablePos("basePoint", z, 4);
-            text->mBoost->mTask->GetVars().SetVariableFloat("data", (unsigned int)text->mValue);
+            text->mBoost->mTask->GetVars().SetVariableFloat("data", text->mValue);
             text->mBoost->mTask->AdvanceTimer();
             text->mBoost->mTask->DrawLayout(1);
             y -= 20.0f * scale;

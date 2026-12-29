@@ -88,7 +88,7 @@ public:
         atn::static_string<32, wchar_t> mText;   // +0x20
         atn::Vector3 mPosition;  // +0x60, 0x8054B23C: position in the scene
         atn::Vector3 mScreenOfs;  // +0x6C, 0x8054B250: offset on the screen
-        int mValue;           // +0x78, 0x8054B260: a number (8, 0x8054BDA8) or the color of the text (5, 0x8054BD10)
+        unsigned int mValue;  // +0x78, 0x8054B260: a number (8, 0x8054BDA8) or the color of the text (5, 0x8054BD10)
         int mElement;         // +0x7C, 0x8054B268: the element of AddPopup, db::SkillBase::ELEMENT_ or -1
         int mElementColor;    // +0x80, 0x8054B270: db::SkillBase::ELEMENT_, the color of mElementHit (0x8054C830)
         int mComboNum;        // +0x84, 0x8054B278: number of hits of the combo (0x8054C5EC)

@@ -243,18 +243,18 @@ void PostFxGodRay::Render(RenderManager* render) {
     unsigned char* buffer0;
     int width = screenWidth >> settings->mSizeShift;
     int height = screenHeight >> settings->mSizeShift;
-    int format = GX_TF_I8;
-    int copyFormat = GX_CTF_R8;
+    GXTexFmt format = GX_TF_I8;
+    GXTexFmt copyFormat = GX_CTF_R8;
     if (settings->mUseColor != 0) {
         format = GX_TF_RGB565;
         copyFormat = GX_TF_RGB565;
     }
     buffer0 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
-    GXInitTexObj(&mFarTexObj, buffer0, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&mFarTexObj, buffer0, width, height, format, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mFarTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     unsigned char* buffer1 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
     GXTexObj texture1;
-    GXInitTexObj(&texture1, buffer1, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&texture1, buffer1, width, height, format, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texture1, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 
     // The parts of the picture that are far away.
@@ -307,10 +307,10 @@ void PostFxGodRay::Render(RenderManager* render) {
     RenderManager::instance_->DrawFullScreen();
     if (settings->mSizeShift > 0) {
         GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
-        GXSetTexCopyDst(width, height, (GXTexFmt)copyFormat, GX_TRUE);
+        GXSetTexCopyDst(width, height, copyFormat, GX_TRUE);
     } else {
         GXSetTexCopySrc(0, 0, width, height);
-        GXSetTexCopyDst(width, height, (GXTexFmt)copyFormat, GX_FALSE);
+        GXSetTexCopyDst(width, height, copyFormat, GX_FALSE);
     }
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();

@@ -2,6 +2,7 @@
 #ifndef ATN_XSCAOBJECT_H
 #define ATN_XSCAOBJECT_H
 
+#include "atn/XSCameraAnimation.h"
 #include "std/basic_string.h"
 #include "std/map.h"
 #include "std/vector.h"
@@ -10,7 +11,6 @@
 
 namespace atn {
 
-class XSCameraAnimation;
 class XSFNode;
 
 // Contents of an xsca file, sizeof 0x20. The class, GetInstance and the vector with its element type are in
@@ -33,13 +33,15 @@ private:
     // 0x805BE380, name descriptive: the same for a file with the other byte order
     XSCameraAnimation* ReadAnimationSwapped(Instance& instance, const std::string& name);
     // 0x805BE900, name descriptive: with byte order
-    void ReadCurveSwapped(const char* data, XSCameraAnimation* animation, int element);
+    void ReadCurveSwapped(const char* data, XSCameraAnimation* animation, XSCameraAnimation::AnimElement element);
     // 0x805BEA38, name descriptive: reads one curve
-    void ReadCurve(const char* data, XSCameraAnimation* animation, int element);
+    void ReadCurve(const char* data, XSCameraAnimation* animation, XSCameraAnimation::AnimElement element);
 
     // Inlined in XSCAObject::ReadAnimation and ReadAnimationSwapped.
-    void ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);
-    void ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);
+    void ReadVector(const XSFNode& node, XSCameraAnimation* animation, XSCameraAnimation::AnimElement x,
+                    XSCameraAnimation::AnimElement y, XSCameraAnimation::AnimElement z);
+    void ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation, XSCameraAnimation::AnimElement x,
+                           XSCameraAnimation::AnimElement y, XSCameraAnimation::AnimElement z);
 
     char* mBuffer;                     // +0x00
     unsigned int mCount;               // +0x04

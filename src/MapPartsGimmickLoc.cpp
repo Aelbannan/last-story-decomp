@@ -89,7 +89,7 @@ bool MapPartsGimmickLoc::Query() {
             file.Fix(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
         }
         if (mFile.GetState() == atn::LoadHandle::STATE_READY) {
-            const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
+            const atn::LocatorFile* file = atn::GetFirstChunk<atn::LocatorFile>(mFile.GetBuffer());
             LoadTexture(mName, mFile, file, mTexture);
         }
         mQueryState = 1;
@@ -209,7 +209,8 @@ void MapPartsGimmickLoc::Draw() {
 
 void MapPartsGimmickLoc::CreateGimmicks() {
     if (mFile.GetState() == atn::LoadHandle::STATE_READY) {
-        const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
+        // Written out: with atn::GetFirstChunk a call of it would stay here (inlining limit).
+        const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + sizeof(atn::ChunkHeader));
         std::string path = atn::FileGetBranchPath(mFile.GetName());
         std::vector<const atn::LocatorNode*> effects;
         std::vector<std::pair<const atn::LocatorNode*, int> > swings;

@@ -128,7 +128,8 @@ static inline void ReadHeadSwapped(const float* data, XSCameraAnimation* animati
 }
 
 // Three curves of a vector, one block each. The name is descriptive.
-inline void XSCAObject::ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z) {
+inline void XSCAObject::ReadVector(const XSFNode& node, XSCameraAnimation* animation, XSCameraAnimation::AnimElement x,
+                                   XSCameraAnimation::AnimElement y, XSCameraAnimation::AnimElement z) {
     XSFNode child = node.GetChild();
     ReadCurve(child.GetData(), animation, x);
     child = child.GetNext();
@@ -138,7 +139,9 @@ inline void XSCAObject::ReadVector(const XSFNode& node, XSCameraAnimation* anima
 }
 
 // Three curves of a vector, one block each. The name is descriptive.
-inline void XSCAObject::ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z) {
+inline void XSCAObject::ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation,
+                                          XSCameraAnimation::AnimElement x,
+                                          XSCameraAnimation::AnimElement y, XSCameraAnimation::AnimElement z) {
     XSFNode child = node.GetChild();
     ReadCurveSwapped(child.GetData(), animation, x);
     child = child.GetNext();
@@ -206,7 +209,8 @@ XSCameraAnimation* XSCAObject::ReadAnimationSwapped(Instance& instance, const st
 }
 
 // 0x805BE900
-void XSCAObject::ReadCurveSwapped(const char* data, XSCameraAnimation* animation, int element) {
+void XSCAObject::ReadCurveSwapped(const char* data, XSCameraAnimation* animation,
+                                  XSCameraAnimation::AnimElement element) {
     unsigned int num = ((const unsigned int*)data)[0];
     unsigned int size = ((const unsigned int*)data)[1];
     const char* position = data + 8;
@@ -233,16 +237,16 @@ void XSCAObject::ReadCurveSwapped(const char* data, XSCameraAnimation* animation
             SwapEndian(data3, &b);
             SwapEndian(data4, &c);
             SwapEndian(data5, &d);
-            animation->AddKey((XSCameraAnimation::AnimElement)element, frame, value, a, b, c, d);
+            animation->AddKey(element, frame, value, a, b, c, d);
         } else {
-            animation->AddKey((XSCameraAnimation::AnimElement)element, frame, value);
+            animation->AddKey(element, frame, value);
         }
         position += AlignDown(size);
     }
 }
 
 // 0x805BEA38
-void XSCAObject::ReadCurve(const char* data, XSCameraAnimation* animation, int element) {
+void XSCAObject::ReadCurve(const char* data, XSCameraAnimation* animation, XSCameraAnimation::AnimElement element) {
     unsigned int num;
     unsigned int size;
     unsigned int step;
@@ -256,9 +260,9 @@ void XSCAObject::ReadCurve(const char* data, XSCameraAnimation* animation, int e
         float frame = key[0];
         float value = key[1];
         if (size > 8) {
-            animation->AddKey((XSCameraAnimation::AnimElement)element, frame, value, key[2], key[3], key[4], key[5]);
+            animation->AddKey(element, frame, value, key[2], key[3], key[4], key[5]);
         } else {
-            animation->AddKey((XSCameraAnimation::AnimElement)element, frame, value);
+            animation->AddKey(element, frame, value);
         }
         position += step;
     }

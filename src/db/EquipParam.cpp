@@ -23,7 +23,7 @@ static const char* const sTextFileName = "/boot/equip_param_text_xx.u16";
 
 static EquipParam* sArmors;
 static wchar_t* sArmorText;
-static unsigned int sArmorNum;
+static int sArmorNum;
 
 enum {
     // Item ids are 200000 + 1000000 * (number / 1000) + 1000 * category + number % 1000.
@@ -157,7 +157,7 @@ void LoadEquipParam() {
         }
         index++;
     }
-    for (; index < (int)sArmorNum; index++) {
+    for (; index < sArmorNum; index++) {
         sArmors[index].mNumber = -1;
     }
     atn::Loader::sInstance->FreeFile(data);
@@ -225,7 +225,7 @@ EquipParam* GetEquipParam(int category, int number) {
 int GetEquipParamNumber() { return sArmorNum; }
 
 EquipParam* GetEquipParamByIndex(int index) {
-    if (index < 0 || index >= (int)sArmorNum) {
+    if (index < 0 || index >= sArmorNum) {
         return 0;
     }
     return &sArmors[index];

@@ -267,9 +267,9 @@ void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {
 float D2A_Manager::GetInlineIconWidth(wchar_t c, const wchar_t** text, float size) {
     if (c == L'$') {
         const wchar_t* s = *text;
-        unsigned long len = wcslen(s);
+        int len = wcslen(s);
         for (int i = 0; i < 96; i++) {
-            if (sInlineIcons[i].mLen - 1 <= (int)len &&
+            if (sInlineIcons[i].mLen - 1 <= len &&
                 wcsncmp(s, &sInlineIcons[i].mName[1], sInlineIcons[i].mLen - 1) == 0) {
                 *text += sInlineIcons[i].mLen - 1;
                 return size * sInlineIcons[i].mWidthScale * sInlineIcons[i].mScaleX;
@@ -305,9 +305,9 @@ void D2A_Manager::SplitText(std::vector<TextPart>& out, const std::wstring& text
     while (pos < len) {
         if (text[pos] == L'$') {
             pos++;
-            unsigned long rem = wcslen(&text[pos]);
+            int rem = wcslen(&text[pos]);
             for (int i = 0; i < 96; i++) {
-                if (sInlineIcons[i].mLen - 1 <= (int)rem &&
+                if (sInlineIcons[i].mLen - 1 <= rem &&
                     wcsncmp(text.c_str() + pos, &sInlineIcons[i].mName[1], sInlineIcons[i].mLen - 1) == 0) {
                     if (pos - 1 - start != 0) {
                         part.mText = text.substr(start, pos - 1 - start);

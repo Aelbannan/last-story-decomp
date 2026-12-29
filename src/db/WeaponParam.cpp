@@ -27,7 +27,7 @@ static const char* const sWeaponKinds[] = {
 
 static ArmsParam* sWeapons;
 static wchar_t* sWeaponText;
-static unsigned int sWeaponNum;
+static int sWeaponNum;
 static db::WeaponEffect* sWeaponEffects;
 static unsigned int sWeaponEffectNum;
 
@@ -196,7 +196,7 @@ void LoadArmsParam() {
         weapon.mFlags = atn::atoi(csv.GetNextCell());
         index++;
     }
-    for (; index < (int)sWeaponNum; index++) {
+    for (; index < sWeaponNum; index++) {
         sWeapons[index].mNumber = -1;
     }
     atn::Loader::sInstance->FreeFile(data);
@@ -255,7 +255,7 @@ namespace db {
 int GetArmsParamNumber() { return sWeaponNum; }
 
 ArmsParam* GetArmsParamByIndex(int index) {
-    if (index < 0 || index >= (int)sWeaponNum) {
+    if (index < 0 || index >= sWeaponNum) {
         return 0;
     }
     return &sWeapons[index];
