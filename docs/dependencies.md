@@ -11,6 +11,7 @@ When running under WSL, [objdiff](https://github.com/encounter/objdiff) is unabl
   - Also available from the [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K).
 - Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`.
   - Quick install via pip: `pip install ninja`
+- The pre-commit hook and `tools/match_tu.py` start ninja as `python -m ninja`, on every system. They need the pip package, also if there is a `ninja` in `%PATH%`.
 
 macOS
 ------

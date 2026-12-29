@@ -4,9 +4,9 @@ object: sys/main.dol
 hash: ed4f97b86dcca0634e9b6ff33e8648f2a779f1c5
 symbols: config/SLSEXJ/symbols.txt
 splits: config/SLSEXJ/splits.txt
-# The Last Story's original linker based the stack/arena region on .sdata2's
-# end rather than .sbss2's end; dtk's auto-generated ldscript uses the last
-# section and lands 0x10 bytes off. See ldscript.tpl for details.
+# The original linker script sets __ArenaLo to _db_stack_addr without rounding it
+# up to 32 bytes; the script that dtk makes itself rounds and lands 0x10 bytes
+# off. See ldscript.tpl for details.
 ldscript_template: config/SLSEXJ/ldscript.tpl
 # Change this to match the linker version.
 # See config.example.yml for a list.
@@ -70,7 +70,7 @@ add_relocations:
 - source: .text:0x8009AE30
   type: l
   target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>
-# The same in fn_800991D0, with two pointers to members of the callback.
+# The same in atn::Model::UpdateNodeMotions, with two pointers to members of the callback.
 - source: .text:0x80099254
   type: ha
   target: lbl_80778870

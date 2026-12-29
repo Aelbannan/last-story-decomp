@@ -1,5 +1,11 @@
 # Getting Started
 
+> [!NOTE]
+> This page comes from the decomp-toolkit template and describes how a **new** project is set up. That is done here.
+> To build this project, see the [README](../README.md#getting-started). The page is kept because it explains where
+> `config.yml`, `symbols.txt`, `splits.txt` and the split of `__init_cpp_exceptions.cpp` come from. Here `GAMEID` is
+> `SLSEXJ`, and the addresses in the examples are those of other games.
+
 See [Dependencies](dependencies.md) first.
 
 1. [Create a new repository from this template](https://github.com/new?template_name=dtk-template&template_owner=encounter), then clone it.
@@ -12,7 +18,7 @@ See [Dependencies](dependencies.md) first.
 
    - **Extracted files:** In Dolphin, use "Extract Entire Disc" for GameCube games, or use "Data Partition" -> "Extract Entire Partition" for Wii games.
 
-4. Rename `config/GAMEID` to the game's ID and modify `config/[GAMEID]/config.yml` appropriately, using [`config.example.yml`](/config/GAMEID/config.example.yml) as a reference. If the game doesn't use RELs, the `modules` list in `config.yml` can be removed.
+4. Rename `config/GAMEID` to the game's ID and modify `config/[GAMEID]/config.yml` appropriately, using [`config.example.yml`](/config/SLSEXJ/config.example.yml) as a reference. If the game doesn't use RELs, the `modules` list in `config.yml` can be removed.
 
 5. Generate a `config/[GAMEID]/build.sha1` file for verification. This file is a list of SHA-1 hashes for each build artifact. One possible way:
 
@@ -36,7 +42,7 @@ If the game has `.map` files matching the DOL (and RELs, if applicable), they ca
 
 Add the `map` key to `config.yml`, pointing to the `.map` file from the game disc. (For example, `orig/[GAMEID]/files/main.map`.) For RELs, add a `map` key to each module in `config.yml`.
 
-If the game uses [common BSS](common_bss.md), be sure to set `common_start` as well. (See [`config.example.yml`](/config/GAMEID/config.example.yml).) Otherwise, the final link order may fail to be determined.
+If the game uses [common BSS](common_bss.md), be sure to set `common_start` as well. (See [`config.example.yml`](/config/SLSEXJ/config.example.yml).) Otherwise, the final link order may fail to be determined.
 
 Once the initial analysis is completed, `symbols.txt` and `splits.txt` will be generated from the map information. **Remove** the `map` fields from `config.yml` to avoid conflicts.
 

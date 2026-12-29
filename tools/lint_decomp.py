@@ -13,8 +13,8 @@ Modes:
   - Strict (--strict): ignores // lint:allow(...) suppressions (for cheap agents).
 
 Usage:
-  python tools/lint_decomp.py src/atn/OperatorNode.cpp include/atn/OperatorNode.h
-  python tools/lint_decomp.py --strict src/atn/OperatorNode.cpp
+  python tools/lint_decomp.py src/atn/ParseTree.cpp include/atn/ParseTree.h
+  python tools/lint_decomp.py --strict src/atn/ParseTree.cpp
   python tools/lint_decomp.py --git-diff --strict
 """
 

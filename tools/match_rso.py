@@ -2,26 +2,29 @@
 """
 Match RSO symbol names onto recovered DOL vtables.
 
-Uses LastWorld_tools.rso (same engine, same compiler, carries a symbol table):
+Uses LastWorld_tools.rso from your own disc (same engine, carries a symbol table):
 - RSO exports of the form __vt__<class> give class vtables whose slots point to
   named functions -> exact slot->name mapping for shared classes.
 - RSO imports/exports of the form <method>__<class> give the method name set per
   class (used when no exact vtable match exists).
 
-Reads:  build/SLSEXJ/rtti.json
-        docs/lastworld_tools_symbols.txt (fallback names)
+Reads:  build/SLSEXJ/rtti.json (from tools/recover_rtti.py)
 Writes: build/SLSEXJ/rtti_names.json
+
+Usage: python tools/match_rso.py <path to LastWorld_tools.rso>
 """
+import argparse
 import json
+import os
 import re
 import struct
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-RSO_PATH = Path("/Users/ahmedelbannan/Documents/ls/data/files/LastWorld_tools.rso")
 RTTI_PATH = Path("build/SLSEXJ/rtti.json")
 OUT_PATH = Path("build/SLSEXJ/rtti_names.json")
+DTK_PATH = Path("build/tools/dtk.exe" if os.name == "nt" else "build/tools/dtk")
 
 TEXT_OFF, TEXT_SIZE = 0x140, 0xBB7F4
 DATA_OFF, DATA_SIZE = 0xC3898, 0x9364
@@ -55,15 +58,19 @@ def parse_rso(path: Path):
 
 def demangle(name: str) -> str:
     """Demangle a CodeWarrior name via dtk."""
-    r = subprocess.run(["build/tools/dtk", "demangle", name],
+    r = subprocess.run([str(DTK_PATH), "demangle", name],
                        capture_output=True, text=True, timeout=30)
     out = r.stdout.strip()
     return out if out and "error" not in out.lower() else name
 
 
 def main():
+    ap = argparse.ArgumentParser(description="Match the names of LastWorld_tools.rso onto the vtables of the DOL.")
+    ap.add_argument("rso", type=Path, help="path to LastWorld_tools.rso")
+    args = ap.parse_args()
+
     rtti = json.loads(RTTI_PATH.read_text())["classes"]
-    d, exports, imports, relocs = parse_rso(RSO_PATH)
+    d, exports, imports, relocs = parse_rso(args.rso)
 
     exp_by_addr = {(si, o): n for n, si, o in exports}
     imp_names = [n for n, _, _ in imports]

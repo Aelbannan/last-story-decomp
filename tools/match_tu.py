@@ -2,13 +2,16 @@
 """Fast single-TU compile + objdiff helper for matching loops (humans & agents).
 
 Usage:
-  python tools/match_tu.py atn/OperatorNode
-  python tools/match_tu.py atn/OperatorNode --disasm
-  python tools/match_tu.py atn/OperatorNode --diff fn_800A70F4
+  python tools/match_tu.py atn/ParseTree
+  python tools/match_tu.py atn/ParseTree --disasm
+  python tools/match_tu.py atn/ParseTree --diff Eval__Q23atn12OperatorNodeFv
+
+Needs ninja as a module of Python (pip install ninja).
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -16,8 +19,9 @@ from pathlib import Path
 
 VERSION = "SLSEXJ"
 BUILD_DIR = Path("build") / VERSION
-OBJDIFF = Path("build/tools/objdiff-cli.exe")
-DTK = Path("build/tools/dtk.exe")
+EXE = ".exe" if os.name == "nt" else ""
+OBJDIFF = Path(f"build/tools/objdiff-cli{EXE}")
+DTK = Path(f"build/tools/dtk{EXE}")
 
 
 def normalize_unit(name: str) -> str:
@@ -49,7 +53,7 @@ def run_disasm(unit: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Compile one TU and report objdiff match status.")
-    ap.add_argument("unit", help="TU path, e.g. atn/OperatorNode or src/atn/OperatorNode.cpp")
+    ap.add_argument("unit", help="TU path, e.g. atn/ParseTree or src/atn/ParseTree.cpp")
     ap.add_argument("--disasm", action="store_true", help="Print target assembly via dtk and exit")
     ap.add_argument("--diff", metavar="SYMBOL", help="Print instruction diff for a specific symbol")
     ap.add_argument("--no-build", action="store_true", help="Skip ninja build step")
@@ -90,6 +94,7 @@ def main() -> int:
             return r.returncode
 
     cmd = [str(OBJDIFF), "diff", "-u", f"main/{unit}", "-o", "-", "--format", "json"]
+    cmd += ["-c", "functionRelocDiffs=none"]  # like report.json: names of data labels do not count
     if args.diff:
         cmd.append(args.diff)
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -102,7 +107,10 @@ def main() -> int:
 
     left = data.get("left") or {}
     right = data.get("right") or {}
-    funcs = [s for s in (left.get("symbols") or []) if s.get("instructions")]
+    # dtk names the padding between functions gap_*; it is no function of the file
+    funcs = [
+        s for s in (left.get("symbols") or []) if s.get("instructions") and not s.get("name", "").startswith("gap_")
+    ]
 
     if not funcs:
         print(f"[{unit}] No .text functions found ({dt_ms:.0f} ms)")
@@ -139,8 +147,8 @@ def main() -> int:
             ri = r_insns[i] if i < len(r_insns) else {}
             lt = (li.get("instruction") or {}).get("formatted", "")
             rt = (ri.get("instruction") or {}).get("formatted", "")
-            kind = li.get("kind", 0) or ri.get("kind", 0)
-            mark = " " if (lt == rt and not kind) else "!"
+            kind = li.get("diff_kind") or ri.get("diff_kind")
+            mark = "!" if kind else " "
             print(f"  {mark} {lt:38s} | {rt}")
 
     print(f"Summary: {matched}/{len(funcs)} matched" + (" [LINT FAILED]" if lint_failed else " [LINT OK]"))
