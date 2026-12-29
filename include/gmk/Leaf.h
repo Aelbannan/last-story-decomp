@@ -23,7 +23,7 @@ public:
     enum { TYPE_WIND = 0, TYPE_FALLING = 1, TYPE_CHARA = 2 };
     // sizeof 0x30. Constructor 0x80401610.
     struct Piece {
-        Piece();
+        Piece() : mInstance(0) {}
 
         atn::ModelInstance* mInstance;  // +0x00
         atn::Vector3 mOffset;           // +0x04

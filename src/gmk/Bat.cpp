@@ -156,8 +156,6 @@ void Bat::ParseFile() {
     }
 }
 
-Bat::Unit::Unit() : mModel(8, 32) {}
-
 int Bat::ScriptTrigger(ScriptParam* param) {
     for (int i = 0; i < mNum; i++) {
         CalcFlight(i);

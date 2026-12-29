@@ -915,15 +915,6 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callbac
     }
 }
 
-NodeMatrixParam::NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, const int* remap,
-                                 ModelBase::NodeCallback callback, const unsigned int* nodes, unsigned int nodeNum)
-    : mChunk(chunk), mNodeMtx(nodeMtx), mRemap(remap), mVariationNo(0), mVariations(0), mVariationNum(0),
-      mNodeCallback(callback), mNodes(nodes), mNodeNum(nodeNum), mDoneNum(0) {}
-
-void NodeMatrixParam::SetAllNodeCallback(ModelBase::NodeCallback callback) {
-    mAllNodeCallback = callback;
-}
-
 void ModelBase::MoveNodeMatrices(const Matrix3x4& matrix) {
     Pose& pose = GetPose();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;

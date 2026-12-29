@@ -25,7 +25,7 @@ public:
     };
     explicit Task(Task* parent);
     virtual ~Task();
-    virtual bool Query();
+    virtual bool Query() { return true; }  // 0x800D2860
     virtual void Execute() {}  // 0x8004312C
     virtual void Draw() {}      // 0x80043128
     virtual void DeleteCallBack(Task* task) {}  // 0x80013CAC

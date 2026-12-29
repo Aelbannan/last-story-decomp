@@ -130,10 +130,6 @@ void Task::QueryChildren() {
     }
 }
 
-bool Task::Query() {
-    return true;
-}
-
 void Task::ExecuteChildren() {
     Task* task = GetFirstChild();
     if (task != 0) {

@@ -111,7 +111,8 @@ public:
     struct FrameCallbackEntry {
         typedef boost::function<void(void*)> Function;
 
-        FrameCallbackEntry(Function function = Function(), void* arg = 0);  // 0x800BD94C
+        // 0x800BD94C
+        FrameCallbackEntry(Function function = Function(), void* arg = 0) : mFunction(function), mArg(arg) {}
 
         // Inlined in RenderManager::Render, the name is descriptive.
         bool IsSet() const { return !mFunction.empty(); }
@@ -199,8 +200,8 @@ public:
     // 0x8052C6D0; the name is descriptive
     void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }
 
-    // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
-    Light* GetKeyLight();
+    // 0x804848C4, name in LastWorld_tools.rso: first light of mScene
+    Light* GetKeyLight() { return mScene->GetLight(0); }
 
     // Inlined in eff::DrawModelsAndStrips, where both read instance_; the names are descriptive.
     int GetQueueEnabled() const { return mQueueEnabled; }

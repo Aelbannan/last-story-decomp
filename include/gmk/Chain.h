@@ -22,7 +22,12 @@ class Chain : public GimmickCommon {
 public:
     // sizeof 0x5C. Constructor 0x8043C334.
     struct Node {
-        Node();
+        Node() {
+            mNodeNo = 0;
+            mPosition.Set(0.0f, 0.0f, 0.0f);
+            mPrevPosition.Set(0.0f, 0.0f, 0.0f);
+            mVelocity.Set(0.0f, 0.0f, 0.0f);
+        }
 
         int mNodeNo;                 // +0x00
         atn::Vector3 mPosition;      // +0x04

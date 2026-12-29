@@ -173,8 +173,6 @@ void Leaf::ParseFile() {
     }
 }
 
-Leaf::Piece::Piece() : mInstance(0) {}
-
 void Leaf::UpdateWind() {
     static unsigned int sEnableWind = 1;  // 0x8087DF5C, name descriptive: switch of the wind, always 1
     if (sEnableWind != 1) {

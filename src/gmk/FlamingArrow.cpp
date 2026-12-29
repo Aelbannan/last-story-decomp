@@ -42,10 +42,6 @@ FlamingArrow* FlamingArrow::SetTask(atn::Task* parent, const gs::GimmickPoint* p
     return 0;
 }
 
-FlamingArrow::Arrow::Arrow() : mModel(0, 1), mState(STATE_FREE) {}
-
-FlamingArrow::Arrow::~Arrow() {}
-
 FlamingArrow::~FlamingArrow() {}
 
 bool FlamingArrow::Query() {

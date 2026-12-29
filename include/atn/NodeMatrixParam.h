@@ -21,13 +21,15 @@ struct ModelNodeCallbackContext {
 // Member names without a source in their comment are descriptive.
 struct NodeMatrixParam {
     NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, const int* remap, ModelBase::NodeCallback callback,
-                    const unsigned int* nodes, unsigned int nodeNum);
+                    const unsigned int* nodes, unsigned int nodeNum)
+        : mChunk(chunk), mNodeMtx(nodeMtx), mRemap(remap), mVariationNo(0), mVariations(0), mVariationNum(0),
+          mNodeCallback(callback), mNodes(nodes), mNodeNum(nodeNum), mDoneNum(0) {}
     void SetVariations(const ModelNodeVariation* variations, unsigned int num, const short* variationNo) {
         mVariations = variations;
         mVariationNum = num;
         mVariationNo = variationNo;
     }
-    void SetAllNodeCallback(ModelBase::NodeCallback callback);
+    void SetAllNodeCallback(ModelBase::NodeCallback callback) { mAllNodeCallback = callback; }
 
     // Inlined in 0x8009A5CC and 0x8009ADA4, the names are descriptive.
     int GetMatrixNo(const NodeChunk* node) const { return mRemap != 0 ? mRemap[node->mNodeNo] : node->mNodeNo; }

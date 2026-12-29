@@ -208,7 +208,9 @@ public:
         } mData;  // +0x04
     };
 
-    TeamAI();
+    TeamAI()
+        : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0),
+          mTargetMode(0), mTargetType(TARGET_TYPE_ANY), mAttackerMax(2), mState(0), mMemberNum(0) {}
 
     void SetTeam(int side, const gs::CharaTeam* team);  // 0x805AE270, name descriptive
     void FindMembers();  // 0x805AE3C8, name descriptive: finds the members again

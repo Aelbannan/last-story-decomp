@@ -272,6 +272,7 @@ public:
     void BlendColorMatrix(atn::RenderConfig::ColorMatrix& param, float rate);
     // 0x804846FC, name descriptive: sets the first light
     void SetSunLight(const atn::Vector3& direction, unsigned int argb);
+    atn::Light* GetSunLight();                // removed by the linker, name descriptive
     atn::Light GetCurrentLight();             // 0x804848D0, name descriptive: light at the target of the camera
     void SetAmbientLight(unsigned int argb);  // 0x80484A78, name descriptive: sets the ambient light of all areas
     void StartCloudMap();                     // 0x80484BF4, name descriptive: gives mCloudMap to all scenes

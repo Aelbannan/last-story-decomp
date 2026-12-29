@@ -156,10 +156,6 @@ void TeamAIManager::CreateTeams() {
     }
 }
 
-TeamAI::TeamAI()
-    : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0),
-      mTargetMode(0), mTargetType(TARGET_TYPE_ANY), mAttackerMax(2), mState(0), mMemberNum(0) {}
-
 void TeamAIManager::Execute() {
     for (TeamNode* team = mRoot.mFirstChild; team != 0; team = team->mNext) {
         static_cast<TeamAI*>(team)->ExecCommands();

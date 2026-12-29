@@ -427,12 +427,9 @@ _RECORD_VOID_POINTERS = {
     # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); SetSceneCallback stores the void* for it (+0x314).
     "include/atn/RenderManager.h": re.compile(
         r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
-        r"|FrameCallbackEntry\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
+        r"|FrameCallbackEntry\(Function function = Function\(\), void\* arg = 0\) : |void\* mArg;"
         r"|void (?:SetFrameBeginCallback|SetLayersEndCallback)\(FrameCallbackEntry::Function function, void\* arg\) \{"
         r"|void SetSceneCallback\(SceneCallback callback, void\* arg\) \{|void\* mSceneCallbackParam;)"
-    ),
-    "src/atn/RenderManager.cpp": re.compile(
-        r"^RenderManager::FrameCallbackEntry::FrameCallbackEntry\(Function function, void\* arg\) :"
     ),
     "src/main.cpp": re.compile(r"^static void (?:OnFrameStart|OnFrameEnd)\(void\*\) \{"),
     # Texture of a character of the console's font, whose type the library gives: OSGetFontTexture(const char*, void**, ...)

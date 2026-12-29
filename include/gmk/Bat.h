@@ -19,7 +19,7 @@ public:
     struct Unit {
         // Values of mState. Names descriptive, from mFunc.
         enum { STATE_WAIT = 1, STATE_FIRST_FLIGHT = 2, STATE_SECOND_FLIGHT = 3, STATE_GONE = 4 };
-        Unit();
+        Unit() : mModel(8, 32) {}
 
         void (Bat::*mFunc)(int);      // +0x00
         unsigned int mState;          // +0x0C

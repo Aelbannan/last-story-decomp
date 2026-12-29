@@ -180,8 +180,6 @@ RenderManager::RenderManager()
     }
 }
 
-RenderManager::FrameCallbackEntry::FrameCallbackEntry(Function function, void* arg) : mFunction(function), mArg(arg) {}
-
 void RenderManager::Create(int commandSize, const std::string&) {
     mCommands.Create(commandSize);
     ShaderManager::CreateInstance();

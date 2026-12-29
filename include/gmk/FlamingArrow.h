@@ -18,8 +18,7 @@ public:
     struct Arrow {
         // Values of mState. Names descriptive.
         enum { STATE_FREE = 0, STATE_FLY = 1, STATE_STUCK = 2, STATE_FADE = 3 };
-        Arrow();
-        ~Arrow();
+        Arrow() : mModel(0, 1), mState(STATE_FREE) {}
 
         atn::Model mModel;       // +0x00
         int mState;              // +0x3D0

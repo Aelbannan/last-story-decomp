@@ -43,7 +43,7 @@ static u8 BlockRaw[0xbc]; /* sizeof(NANDCommandBlock); retail .bss total 0x1F8 *
 #define Block (*(NANDCommandBlock*)BlockRaw)
 static OSAlarm PlayRecordAlarm;
 
-static void PlayRecordCallback_805F7050(s32 result, NANDCommandBlock* block);
+static void PlayRecordCallback(s32 result, NANDCommandBlock* block);
 
 static u32 RecordCheckSum(const OSPlayRecord* playRec) {
     int i;
@@ -63,10 +63,10 @@ static void PlayRecordAlarmCallback(OSAlarm* alarm, OSContext* ctx) {
 #pragma unused(alarm)
 #pragma unused(ctx)
 
-    PlayRecordCallback_805F7050(NAND_RESULT_OK, NULL);
+    PlayRecordCallback(NAND_RESULT_OK, NULL);
 }
 
-static void PlayRecordCallback_805F7050(s32 result, NANDCommandBlock* block) {
+static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
 #pragma unused(block)
 
     s32 error = NAND_RESULT_OK;
@@ -160,19 +160,19 @@ static void PlayRecordCallback_805F7050(s32 result, NANDCommandBlock* block) {
     switch (PlayRecordState) {
     case PLAY_RECORD_STATE_OPEN: {
         error = NANDOpenAsync("/title/00000001/00000002/data/play_rec.dat",
-                              &FileInfo, NAND_ACCESS_RW, PlayRecordCallback_805F7050,
+                              &FileInfo, NAND_ACCESS_RW, PlayRecordCallback,
                               &Block);
         break;
     }
 
     case PLAY_RECORD_STATE_READ: {
         error = NANDReadAsync(&FileInfo, &PlayRecord, sizeof(OSPlayRecord),
-                              PlayRecordCallback_805F7050, &Block);
+                              PlayRecordCallback, &Block);
         break;
     }
 
     case PLAY_RECORD_STATE_SEEK: {
-        error = NANDSeekAsync(&FileInfo, 0, NAND_SEEK_BEG, PlayRecordCallback_805F7050,
+        error = NANDSeekAsync(&FileInfo, 0, NAND_SEEK_BEG, PlayRecordCallback,
                               &Block);
         break;
     }
@@ -188,12 +188,12 @@ static void PlayRecordCallback_805F7050(s32 result, NANDCommandBlock* block) {
         PlayRecord.stopTime = OSGetTime();
         PlayRecord.checksum = RecordCheckSum(&PlayRecord);
         error = NANDWriteAsync(&FileInfo, &PlayRecord, sizeof(OSPlayRecord),
-                               PlayRecordCallback_805F7050, &Block);
+                               PlayRecordCallback, &Block);
         break;
     }
 
     case PLAY_RECORD_STATE_CLOSE: {
-        error = NANDCloseAsync(&FileInfo, PlayRecordCallback_805F7050, &Block);
+        error = NANDCloseAsync(&FileInfo, PlayRecordCallback, &Block);
         break;
     }
 
@@ -216,7 +216,7 @@ static void PlayRecordCallback_805F7050(s32 result, NANDCommandBlock* block) {
             case PLAY_RECORD_STATE_SEEK:
             case PLAY_RECORD_STATE_WRITE:
                 PlayRecordState = PLAY_RECORD_STATE_CLOSE;
-                error = NANDCloseAsync(&FileInfo, PlayRecordCallback_805F7050, &Block);
+                error = NANDCloseAsync(&FileInfo, PlayRecordCallback, &Block);
                 if (error == NAND_RESULT_BUSY) {
                     PlayRecordRetry = TRUE;
                     OSCreateAlarm(&PlayRecordAlarm);
@@ -243,7 +243,7 @@ void __OSStartPlayRecord(void) {
         PlayRecordRetry = FALSE;
         PlayRecordTerminated = FALSE;
         PlayRecordLastError = NAND_RESULT_OK;
-        PlayRecordCallback_805F7050(NAND_RESULT_OK, NULL);
+        PlayRecordCallback(NAND_RESULT_OK, NULL);
     }
 }
 

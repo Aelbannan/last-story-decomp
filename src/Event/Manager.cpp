@@ -1524,14 +1524,12 @@ void Manager::SetSunLight(const atn::Vector3& direction, unsigned int argb) {
     MapManager::instance_->ForEachArea(SetAreaSunLight, light);
 }
 
-}  // namespace Event
-
-// Not inline: the game has it between its neighbours in this file.
-atn::Light* atn::RenderManager::GetKeyLight() {
-    return mScene->GetLight(0);
+// Removed by the linker. Reconstructed from the place of RenderManager::GetKeyLight (0x804848C4): it is inline
+// (LastWorld_tools.rso has its own copy), so a function between SetSunLight and GetCurrentLight uses it. The name and
+// the body are not proven.
+atn::Light* Manager::GetSunLight() {
+    return atn::RenderManager::Order()->GetKeyLight();
 }
-
-namespace Event {
 
 atn::Light Manager::GetCurrentLight() {
     s_Instance->GetMap();
