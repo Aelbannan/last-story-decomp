@@ -417,9 +417,7 @@ config.progress_report_args = [
     # "--config functionRelocDiffs=data_value",
 ]
 
-# The list of objects started as output of tools/scaffold.py, which is where the two markers come from. It has been
-# written by hand since, and splits.txt names a file for all of the code. Do not run that tool: see docs/scaffold.md.
-# ==== BEGIN GENERATED: named TU objects ====
+# The list of objects, written by hand. splits.txt names a file for all of the code.
 config.libs.append({
     "lib": "game",
     "mw_version": "Wii/1.5",
@@ -1426,7 +1424,6 @@ config.libs.append({
     "cflags": cflags_nw4r_vendored,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "lyt/lyt_group.cpp"),
         Object(Matching, "snd/snd_AxManager.cpp"),
         Object(Matching, "snd/snd_AxfxImpl.cpp"),
         Object(Matching, "snd/snd_Bank.cpp"),
@@ -1503,7 +1500,6 @@ config.libs.append({
     "cflags": cflags_nw4r_ut_vendored,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "ut/ut_CharStrmReader.cpp"),
         Object(Matching, "ut/ut_CharWriter.cpp"),
         Object(Matching, "ut/ut_TextWriterBase.cpp"),
         Object(Matching, "ut/ut_list.cpp"),
@@ -1739,7 +1735,6 @@ config.libs.append({
         Object(Matching, "gt2/gt2Utility.c"),
     ],
 })
-# ==== END GENERATED: named TU objects ====
 
 if args.mode == "configure":
     # Write build.ninja and objdiff.json

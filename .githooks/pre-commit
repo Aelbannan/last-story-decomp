@@ -22,7 +22,8 @@ else
     exit 1
 fi
 
-STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+# Deleted and renamed files count too: they change the build as well
+STAGED=$(git diff --cached --name-only)
 if [ -z "$STAGED" ]; then
     exit 0
 fi
@@ -34,7 +35,7 @@ if echo "$STAGED" | grep -qE '^(src|include)/.*\.(c|cpp|h|hpp)$'; then
 fi
 
 # 2. Build + SHA1 verification + clean-tier gate when decomp inputs change
-if echo "$STAGED" | grep -qE '^(src/|include/|config/|configure\.py$)'; then
+if echo "$STAGED" | grep -qE '^(src/|include/|libs/|config/|tools/|configure\.py$)'; then
     if [ -f orig/SLSEXJ/sys/main.dol ]; then
         echo "[pre-commit] Verifying build and build.sha1..."
         "$PY" configure.py

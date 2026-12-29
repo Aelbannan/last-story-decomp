@@ -2,6 +2,9 @@
 .idea/
 .vs/
 
+# macOS
+.DS_Store
+
 # Caches
 __pycache__
 .mypy_cache

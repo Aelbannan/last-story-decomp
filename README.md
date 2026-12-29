@@ -14,7 +14,7 @@ A work-in-progress decompilation of **The Last Story** (Nintendo Wii).
 - `config/SLSEXJ/` — Project configuration: `config.yml`, `symbols.txt`, `splits.txt`, `build.sha1`
 - `src/`, `include/` — Decompiled C/C++ sources of the game, its engine, the network libraries and the nw4r sound files that the game builds itself
 - `libs/` — Decompiled sources and headers of the other libraries: RVL SDK, nw4r, nw4hbm (the copy of nw4r in the HOME Menu), the Metrowerks libraries, Boost, GameSpy
-- `tools/` — Build scripts and helpers, see [docs/scaffold.md](docs/scaffold.md) before you run one that is not named below
+- `tools/` — Build scripts and helpers, listed in [docs/scaffold.md](docs/scaffold.md)
 - `build/` — Generated artifacts (gitignored)
 
 ## Getting started
@@ -78,6 +78,7 @@ for all files with matched functions; the pre-commit hook runs both.
 - [decomp-toolkit docs](https://github.com/encounter/decomp-toolkit)
 - [Dependencies](docs/dependencies.md) · [symbols.txt](docs/symbols.md) · [splits.txt](docs/splits.md) · [Setup of a new dtk project](docs/getting_started.md)
 - [Where the names come from](docs/recovered_symbols.md) · [History of the first files, and the tools](docs/scaffold.md)
+- [Notes on the compiler and the linker](docs/compiler_notes.md)
 - GC/Wii Decompilation Discord: https://discord.gg/hKx3FJJgrV (see `#dtk`)
 - [objdiff](https://github.com/encounter/objdiff) for local diffing
 - [decomp.me](https://decomp.me) for collaborative matching
