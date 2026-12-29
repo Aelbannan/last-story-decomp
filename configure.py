@@ -526,7 +526,7 @@ config.libs.append({
         Object(Matching, "Event/Label.cpp"),
         Object(Matching, "Event/Section.cpp"),
         Object(Matching, "Event/Path.cpp"),
-        Object(NonMatching, "Event/ActionActor.cpp"),
+        Object(Matching, "Event/ActionActor.cpp"),
         Object(Matching, "Event/ActionType.cpp"),
         Object(Matching, "Event/ActionActorBehavior.cpp"),
         Object(Matching, "Event/ActionCamera.cpp"),

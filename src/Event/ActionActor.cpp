@@ -1370,8 +1370,8 @@ int ActionActorMaterial::Update(Action* action) {
     Actor* actor = sequence->GetActors().Find(section->GetId());
     int start = action->GetStartFrame();
     int fadeIn = action->GetFadeIn();
-    int length = action->GetLength();
     int fadeOut = action->GetFadeOut();
+    int length = action->GetLength();
     atn::ModelBase* model = actor->GetModel();
     atn::ModelChunk* chunk = model->GetChunk();
     int materialNo = model->GetMaterialNoByCrc(action->GetParamInt(0));
@@ -1394,7 +1394,9 @@ int ActionActorMaterial::Update(Action* action) {
                 model->GetMaterialVariation(chunk->mMaterialNames[materialNo].name)->GetSpecColor());
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
-                float rest = GetFadeInRest(action);
+                // Inferred: the second test of the fade leaves no instruction, only the registers show it. ActionCloudMap::Notify
+                // tests its fade twice in the same way (0x8056134C, 0x80561384).
+                float rest = fadeIn > 0 ? GetFadeInRest(action) : 0.0f;
                 if (rest > 0.0f) {
                     rate -= rest / fadeIn;
                 }
