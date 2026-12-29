@@ -31,13 +31,26 @@ static const Material* sMaterial;       // 0x8087EF2C: the last one that was set
 static inline const MaterialTexture* FindTexture(const Material* material, const Shader::Slot& slot, int& index) {
     int type = slot.GetType();
     int num = material->GetNumTextures();
-    while (index < num && material->GetTexture(index)->mType < type) {
+    while (index < num && material->GetTextureType(index) < type) {
         index++;
     }
-    if (index < num && type == material->GetTexture(index)->mType) {
+    if (index < num && type == material->GetTextureType(index)) {
         return material->GetTexture(index++);
     }
     return slot.mDefault;
+}
+
+// The same by the number of the slot. Inferred: the registers of LoadTextureMatrices need the slot to be read here.
+static inline const MaterialTexture* FindTexture(const Material* material, int slotNo, int& index) {
+    int num = material->GetNumTextures();
+    int type = material->GetShader()->mSlots[slotNo].GetType();
+    while (index < num && material->GetTextureType(index) < type) {
+        index++;
+    }
+    if (index < num && type == material->GetTextureType(index)) {
+        return material->GetTexture(index++);
+    }
+    return material->GetShader()->mSlots[slotNo].mDefault;
 }
 
 // Texture matrix of a texture.
@@ -148,15 +161,13 @@ void LoadMeshMatrices(const Material* material, const MeshChunk* mesh, const Sub
 // Loads the texture matrices.
 // 0x8009BB9C, name descriptive
 void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {
-    const MaterialChunk* chunk = material->GetShader()->mChunk;
+    const MaterialChunk* chunk = material->GetShader()->GetChunk();
     int postMtx = GX_PTTEXMTX0;
-    for (int i = 0; i < chunk->mTexCoordNum; i++) {
-        const MaterialTextureMatrix* texMatrix = chunk->mTexMatrices[i];
+    for (int i = 0; i < chunk->GetTexCoordNum(); i++) {
+        const MaterialTextureMatrix* texMatrix = chunk->GetTexMatrices()[i];
         const MaterialTextureCoord* gen = chunk->mTexCoords[i];
-        const Shader* shader = material->GetShader();
-        const Shader::Slot& slot = shader->mSlots.GetData()[shader->mSlotNo[i]];
         int index = 0;
-        const MaterialTexture* texture = FindTexture(material, slot, index);
+        const MaterialTexture* texture = FindTexture(material, material->GetShader()->GetSlotNo(i), index);
         Matrix3x4 matrix;
         GetTextureMatrix(matrix, texture);
         int kind = texMatrix->mMappingType;

@@ -37,6 +37,10 @@ public:
         MaterialTexture* mDefault;    // +0x08: used if the material has none
     };
 
+    // Inlined in atn::LoadTextureMatrices, where only the registers show them; the names are descriptive.
+    const MaterialChunk* GetChunk() const { return mChunk; }
+    int GetSlotNo(int texture) const { return mSlotNo[texture]; }
+
     SimpleArray<Slot> mSlots;     // +0x00: sorted by type (std::sort)
     SimpleArray<int> mSlotNo;     // +0x08: slot of each texture of the chunk
     const MaterialChunk* mChunk;  // +0x10

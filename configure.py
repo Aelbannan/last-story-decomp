@@ -689,7 +689,7 @@ config.libs.append({
         Object(Matching, "atn/MindowsCommon.cpp"),
         Object(Matching, "atn/Model.cpp"),
         Object(Matching, "atn/ModelCalcMatrix.cpp"),
-        Object(NonMatching, "atn/ModelDraw.cpp"),
+        Object(Matching, "atn/ModelDraw.cpp"),
         Object(Matching, "atn/ModelDrawSetup.cpp"),
         Object(Matching, "atn/ModelInstance.cpp"),
         Object(Matching, "atn/DrawHelper.cpp"),

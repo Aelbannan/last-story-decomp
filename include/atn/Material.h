@@ -172,6 +172,10 @@ struct MaterialIndirectStage {
 // descriptive; only the members used so far are listed.
 class MaterialChunk {
 public:
+    // Inlined in atn::LoadTextureMatrices, where only the registers show them; the names are descriptive.
+    int GetTexCoordNum() const { return mTexCoordNum; }
+    MaterialTextureMatrix* const* GetTexMatrices() const { return mTexMatrices; }
+
     ChunkHeader mHeader;                     // +0x000
     const char* mName;                       // +0x010
     GXColor mMatColor;                       // +0x014: Material::mMatColor (0x800C4B24)
@@ -503,6 +507,8 @@ public:
     bool HasTexture(int type) const { return GetTextureByType(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
+    // Inlined in atn::LoadTextureMatrices, where only the registers show it; the name is descriptive.
+    int GetTextureType(int index) const { return GetTexture(index)->mType; }
     ColorSwapParams GetColorSwap() const { return mColorSwap; }
     void SetColorSwap(ColorSwapParams colorSwap) { mColorSwap = colorSwap; }
 
