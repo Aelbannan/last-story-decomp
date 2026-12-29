@@ -32,7 +32,7 @@ public:
     // game does that in any case.
     unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                                  const char* func, int line, int allowFail);
-    void Free(void* block);            // 0x80083AD4
+    void Free(void* memory);           // 0x80083AD4
 
     // Inlined in 0x8036BC40, the names are descriptive.
     unsigned int GetMem1Size() { return mMem1.GetEnd() - mMem1.GetBegin() + 4; }

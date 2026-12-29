@@ -272,9 +272,9 @@ int TreasureBox::GetInfo(int kind) {
     return mItemIndex;
 }
 
-void TreasureBox::Slot24(int arg0, int arg1) {
-    if (arg0 == 0) {
-        mTreasure = db::GetTreasureTable(arg1);
+void TreasureBox::Slot24(int giveItem, int treasureNo) {
+    if (giveItem == 0) {
+        mTreasure = db::GetTreasureTable(treasureNo);
     } else {
         mItemSlot.GiveItem();
     }

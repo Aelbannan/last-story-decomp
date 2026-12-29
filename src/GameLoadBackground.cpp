@@ -13,13 +13,13 @@ GameLoadBackground* GameLoadBackground::SetTask(atn::Task* parent) {
 }
 
 void GameLoadBackground::Execute() {
-    int value;
+    int error;
 
     if (!mIsRunning) {
         return;
     }
 
-    if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(value)) {
+    if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {
         return;
     }
 
@@ -27,13 +27,13 @@ void GameLoadBackground::Execute() {
 }
 
 void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int offset) {
-    int value;
+    int error;
 
     mBuffer = buffer;
     mSize = size;
     strcpy(mName, name);
     StartTransfer(0);
-    atn::NandManager::instance_->LoadRequest(name, (char*)buffer, size, offset, value);
+    atn::NandManager::instance_->LoadRequest(name, (char*)buffer, size, offset, error);
 }
 
 GameLoadBackground::~GameLoadBackground() {}

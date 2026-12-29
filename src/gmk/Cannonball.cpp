@@ -96,13 +96,13 @@ void Cannonball::ParseFile() {
                 strcpy(name, csv.GetNextCell());
                 mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else if (strcmp(token, "EFP") == 0) {
-                char* efp1 = csv.GetNextCell();
-                if (efp1[0] != '\0') {
-                    mEfpExplode.LoadRequest(efp1);
+                char* explodeEfp = csv.GetNextCell();
+                if (explodeEfp[0] != '\0') {
+                    mEfpExplode.LoadRequest(explodeEfp);
                 }
-                char* efp2 = csv.GetNextCell();
-                if (efp2[0] != '\0') {
-                    mEfpCarry.LoadRequest(efp2);
+                char* carryEfp = csv.GetNextCell();
+                if (carryEfp[0] != '\0') {
+                    mEfpCarry.LoadRequest(carryEfp);
                 }
             }
         }
@@ -231,9 +231,9 @@ void Cannonball::Execute() {
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0)) {
                 if (mPoint->mIntParams[0] == 1) {
                     if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
-                        atn::Vector3 n = entry.mNormal.Dot(mVelocity) * entry.mNormal;
-                        atn::Vector3 t = mVelocity - n;
-                        mVelocity = (-n) * 0.5f + t * 0.2f;
+                        atn::Vector3 normalVelocity = entry.mNormal.Dot(mVelocity) * entry.mNormal;
+                        atn::Vector3 slideVelocity = mVelocity - normalVelocity;
+                        mVelocity = (-normalVelocity) * 0.5f + slideVelocity * 0.2f;
                         mPosition = entry.mContact + entry.mNormal;
                     } else if (mHitEnabled != 0) {
                         TriggerExplosion(entry.mContact);
@@ -383,11 +383,11 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         float speed = 5.0f;
         float time = dist / speed;
         float dy = mPosition.y - mThrowTarget.y;
-        float g = Config::instance_->GetGravity();
-        float vy = time * (-0.5f * g) - dy / time;
+        float gravity = Config::instance_->GetGravity();
+        float speedY = time * (-0.5f * gravity) - dy / time;
         dir.Normalize();
         dir.x *= speed;
-        dir.y = vy;
+        dir.y = speedY;
         dir.z *= speed;
         mVelocity = dir;
         atn::SE::Play(sSeNames[2], mPosition, 1.0f, 0, -1);

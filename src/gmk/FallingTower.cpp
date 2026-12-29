@@ -169,10 +169,10 @@ void FallingTower::UpdateWave() {
 
     float heights[2];
     for (int i = 0; i < 2; i++) {
-        float a = mWaveTo->Calc(mWaveTime);
-        float b = mWaveFrom->Calc(mWaveTime);
+        float toHeight = mWaveTo->Calc(mWaveTime);
+        float fromHeight = mWaveFrom->Calc(mWaveTime);
         float rate = atn::Clamp((mWaveTime - mBlendStart) / mBlendTime, 0.0f, 1.0f);
-        heights[i] = atn::Lerp(b, a, rate);
+        heights[i] = atn::Lerp(fromHeight, toHeight, rate);
     }
 
     for (int i = 0; i < 2; i++) {

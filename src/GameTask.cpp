@@ -611,18 +611,18 @@ bool GameTask::Query() {
                             jobType == CharaParam::JOB_TYPE_HEAL_MAGIC) {
                             kind = 1;
                         }
-                        int arms = db::GetLevelWeaponIdByLevel(level + param->mLv - 4, kind);
-                        Inventory::instance_->EquipWeaponByPlayerType(0, arms, 0, i);
+                        int weaponId = db::GetLevelWeaponIdByLevel(level + param->mLv - 4, kind);
+                        Inventory::instance_->EquipWeaponByPlayerType(0, weaponId, 0, i);
                         if (jobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                            Inventory::instance_->EquipWeaponByPlayerType(1, arms, 0, i);
+                            Inventory::instance_->EquipWeaponByPlayerType(1, weaponId, 0, i);
                         }
                         if (jobType == CharaParam::JOB_TYPE_ARCHER) {
                             Inventory::instance_->EquipWeaponByPlayerType(
                                 1, db::GetLevelCrossbowIdByLevel(level + param->mLv - 4, kind), 0, i);
                         }
-                        int armor = db::GetLevelArmorIdByLevel(level + param->mLv - 4, kind, mOption.mMapId + i);
+                        int armorId = db::GetLevelArmorIdByLevel(level + param->mLv - 4, kind, mOption.mMapId + i);
                         for (int j = 0; j < 4; j++) {
-                            Inventory::instance_->EquipProtectorByPlayerType(j, armor, -1, i);
+                            Inventory::instance_->EquipProtectorByPlayerType(j, armorId, -1, i);
                         }
                     }
                 }
@@ -1629,11 +1629,11 @@ void GameTask::Execute() {
                     Event::Manager::s_Instance->mEventTime += 1.0f;
                 }
                 if (mEventDelay >= 1.0f / 30.0f) {
-                    int num = (float)floor(30.0f * mEventDelay);
-                    UpdateTasks(num);
-                    mEventDelay -= 1.0f / 30.0f * num;
+                    int stepNum = (float)floor(30.0f * mEventDelay);
+                    UpdateTasks(stepNum);
+                    mEventDelay -= 1.0f / 30.0f * stepNum;
                     if (Event::Manager::s_Instance->mHasMultiAudio != 0) {
-                        for (int i = 0; i < num; i++) {
+                        for (int i = 0; i < stepNum; i++) {
                             Event::Manager::s_Instance->mEventTime += 1.0f;
                         }
                     }
@@ -1701,16 +1701,16 @@ void GameTask::Execute() {
         PlayerManager::instance_->GetCharaTop()->ClearFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
     }
     if (PlayerManager::instance_ != 0) {
-        int num = 0;
+        int magicianNum = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsFreezeTask() &&
                 !player->IsUntargetable() &&
                 player->GetParam()->mJob == CharaParam::JOB_MAGIC) {
-                num++;
+                magicianNum++;
             }
         }
-        if (mGlobalFlag[GLOBAL_FLAG_MAGICIAN_NUM] != num) {
-            SetGlobalFlag(GLOBAL_FLAG_MAGICIAN_NUM, num, 0);
+        if (mGlobalFlag[GLOBAL_FLAG_MAGICIAN_NUM] != magicianNum) {
+            SetGlobalFlag(GLOBAL_FLAG_MAGICIAN_NUM, magicianNum, 0);
         }
     }
     if (mLastState != mState) {
@@ -2081,18 +2081,18 @@ void GameTask::UpdateCamera() {
     }
     UpdateCeiling();
 
-    atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
+    atn::RenderConfig::Dof dof = atn::RenderConfig::instance_->GetDof();
     if (mCamera.mMode == GameCamera::MODE_SHOOT || mCamera.mMode == GameCamera::MODE_CROUCH) {
-        render.mNearEnd = 4.0f;
-        atn::RenderConfig::instance_->SetDof(render);
+        dof.mNearEnd = 4.0f;
+        atn::RenderConfig::instance_->SetDof(dof);
     } else if (GetCurrentMap() != 0) {
-        render.mNearEnd = GetCurrentMap()->mNearEnd;
+        dof.mNearEnd = GetCurrentMap()->mNearEnd;
         float length = mCamera.mCamera.GetLength();
         if (length < 25.0f) {
             float rate = length / 25.0f;
-            render.mNearEnd = atn::Lerp(1.0f, GetCurrentMap()->mNearEnd, rate);
+            dof.mNearEnd = atn::Lerp(1.0f, GetCurrentMap()->mNearEnd, rate);
         }
-        atn::RenderConfig::instance_->SetDof(render);
+        atn::RenderConfig::instance_->SetDof(dof);
     }
     if (gManager2 != 0) {
         atn::RenderConfig::instance_->mDof.mEnabled = 0;
@@ -2401,20 +2401,20 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
     if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
         return 0;
     }
-    float length = direction.GetSquareLength();
+    float squareLength = direction.GetSquareLength();
     // Friends slip on the fruit already at a slow movement in one of four frames.
     bool slipsEasily = false;
     if (chara->IsNpc() && (mPlayTime + chara->mUnique) % 4 == 0) {
         slipsEasily = true;
     }
-    if (length > (slipsEasily ? 0.1f : 0.7f) && !chara->mInWater) {
+    if (squareLength > (slipsEasily ? 0.1f : 0.7f) && !chara->mInWater) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
             if ((gimmick->mKind == GimmickCommon::KIND_LEMON || gimmick->mKind == GimmickCommon::KIND_BANANA) &&
                 !gimmick->IsFreezeTask() && gimmick->IsActive()) {
                 atn::Vector3 difference = gimmick->GetPosition() - chara->GetPosition();
-                float distance = difference.GetSquareLength();
+                float squareDistance = difference.GetSquareLength();
                 difference.Normalize();
-                if (distance < 64.0f) {
+                if (squareDistance < 64.0f) {
                     gmk::ScriptParam param;
                     param.mState = 3;
                     param.mChara = chara;
@@ -2451,13 +2451,13 @@ PlayerTask* GameTask::FindFrontFriend() {
             }
         }
         atn::Vector3 difference = friendTask->GetPosition() - player->GetPosition();
-        float distance = difference.GetSquareLength();
+        float squareDistance = difference.GetSquareLength();
         difference.Normalize();
         float length = 30.0f;
         if (Config::instance_->GetPlayerConfig().mTouchHelp != 0) {
             length *= 0.667f;
         }
-        bool inFront = distance < length * length && difference.Dot(direction) > 0.1f;
+        bool inFront = squareDistance < length * length && difference.Dot(direction) > 0.1f;
         if (inFront) {
             return friendTask;
         }
@@ -2467,12 +2467,12 @@ PlayerTask* GameTask::FindFrontFriend() {
 
 // 0x8036E098
 GimmickCommon* GameTask::FindUsableGimmick() const {
-    bool flag = mGlobalFlag[GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF] == 1;
+    bool isDisabled = mGlobalFlag[GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF] == 1;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 direction = player->GetDirection();
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
         if (gimmick->mHelpAction == GameUI::IconInfo::ICON_TALK &&
-            gimmick->CanOperate(player->GetPosition(), direction, flag)) {
+            gimmick->CanOperate(player->GetPosition(), direction, isDisabled)) {
             return gimmick;
         }
     }
@@ -3744,20 +3744,20 @@ void GameTask::StartLevelUpView() {
                         }
                     }
                     int playerType = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
-                    int num = 0;
+                    int learnedNum = 0;
                     const PlayerSkillParam* param =
                         // BUG: this should be member; levelUps has no element for GetLearnResult().
                         GetPlayerSkillParam(playerType, chara->GetStatus()->mNakedParam.mLv - levelUps[i].mLevelUpNum);
                     if (param != 0) {
                         for (int k = 0; k < 128; k++) {
                             if (param->mLearned[k] == 0 && chara->GetStatus()->IsLearnedSkill(k, 0)) {
-                                num++;
+                                learnedNum++;
                             }
                         }
                     }
                     if (Inventory::instance_->mLearnedSkill > 0) {
                         learned = true;
-                        num++;
+                        learnedNum++;
                     }
 
                     chara->ChangeArms(0, 1, 0);
@@ -3782,7 +3782,7 @@ void GameTask::StartLevelUpView() {
                     chara->GetModel()->CalcMatrixStack(0);
                     chara->UpdateEquipModels(10.0f);
                     chara->GetModel()->SetMotionFrame(0, 0.0f);
-                    mActionCamera.AddChara(chara, position, rotation, num);
+                    mActionCamera.AddChara(chara, position, rotation, learnedNum);
                 }
                 count++;
             }
@@ -4642,9 +4642,9 @@ int GameTask::GetDungeonLevel(bool addMapLevel) {
     int level = 0;
     const db::MapIDTable* table = db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     if (table != 0 && table->mMapType == MapTask::MAP_TYPE_DUNGEON) {
-        int flag = FindDungeonLevelFlag(table->mFileName);
-        if (flag > 0) {
-            level = GetGlobalFlag(flag);
+        int flagNo = FindDungeonLevelFlag(table->mFileName);
+        if (flagNo > 0) {
+            level = GetGlobalFlag(flagNo);
         } else if (mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] > 0) {
             level = mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL];
         } else if (addMapLevel) {

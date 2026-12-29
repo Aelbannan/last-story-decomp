@@ -1628,15 +1628,15 @@ void GameUI::UpdateScreen() {
                         }
                     }
                 }
-                float nearestDistance = 900.0f;
+                float nearestSquareDistance = 900.0f;
                 int index = -1;
                 for (unsigned int i = 0; i < targets.size(); i++) {
                     atn::Vector3 position = targets[i].first;
-                    float distance = (from - position).GetSquareLengthXZ();
+                    float squareDistance = (from - position).GetSquareLengthXZ();
                     float height = from.y - position.y;
-                    if (height > -40.0f && height < 80.0f && distance < nearestDistance) {
+                    if (height > -40.0f && height < 80.0f && squareDistance < nearestSquareDistance) {
                         index = i;
-                        nearestDistance = distance;
+                        nearestSquareDistance = squareDistance;
                     }
                 }
                 if (index >= 0) {
@@ -1896,12 +1896,13 @@ void GameUI::UpdateScreen() {
             mAspectEvent->MeltTask();
         }
         if (!mObjectLockHit->IsFinished()) {
-            atn::Vector3 a = mObjectLockHitPoint1;
-            a = atn::RenderManager::Order()->GetScreenPosition(a);
-            atn::Vector3 b = mObjectLockHitPoint2;
-            b = atn::RenderManager::Order()->GetScreenPosition(b);
-            atn::Vector2 center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
-            atn::Vector2 size(0.5f * atn::Fabs(a.x - b.x), 0.5f * atn::Fabs(a.y - b.y));
+            atn::Vector3 screenPoint1 = mObjectLockHitPoint1;
+            screenPoint1 = atn::RenderManager::Order()->GetScreenPosition(screenPoint1);
+            atn::Vector3 screenPoint2 = mObjectLockHitPoint2;
+            screenPoint2 = atn::RenderManager::Order()->GetScreenPosition(screenPoint2);
+            atn::Vector2 center(0.5f * (screenPoint1.x + screenPoint2.x), 0.5f * (screenPoint1.y + screenPoint2.y));
+            atn::Vector2 size(0.5f * atn::Fabs(screenPoint1.x - screenPoint2.x),
+                              0.5f * atn::Fabs(screenPoint1.y - screenPoint2.y));
             size.x += 12.0f;
             size.y += 12.0f;
             mObjectLockHit->MeltTask();
@@ -3168,11 +3169,12 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                             area.mCenter = other->GetPosition();
                             area.mRadius = other->GetRadius();
                             float radius = 6.0f + area.mRadius;
-                            float distance = (area.mCenter - position).GetSquareLength();
-                            if (other->GetRadius() > 15.0f && distance < radius * radius && distance < nearest &&
+                            float squareDistance = (area.mCenter - position).GetSquareLength();
+                            if (other->GetRadius() > 15.0f && squareDistance < radius * radius &&
+                                squareDistance < nearest &&
                                 (other->mSkill->mFlags & db::Skill::FLAG_AURA) != db::Skill::FLAG_AURA) {
                                 effect = other;
-                                nearest = distance;
+                                nearest = squareDistance;
                             }
                         }
                     }
@@ -4148,8 +4150,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             }
         }
     }
-    int type = chara->GetCharaIdTable()->mFaceNo;
-    isShown = isShown && 0 < type && type <= 26;
+    int faceNo = chara->GetCharaIdTable()->mFaceNo;
+    isShown = isShown && 0 < faceNo && faceNo <= 26;
     isShown = isShown && (game->GetCamera().GetMode() != GameCamera::MODE_BIRD_VIEW || MP::Manager2::Instance() != 0);
     isShown = isShown && Config::Order()->GetUI().mShowPlayerUI != 0;
 
@@ -4276,9 +4278,9 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
         }
 
         atn::Vector4 uv(0.0f, 0.0f, 0.125f, 0.25f);
-        if (0 < type && type <= 26) {
-            int x = type % 8;
-            int y = type / 8;
+        if (0 < faceNo && faceNo <= 26) {
+            int x = faceNo % 8;
+            int y = faceNo / 8;
             uv = atn::Vector4(0.125f * x, 0.25f * y, 0.125f * (x + 1), 0.25f * (y + 1));
         }
         info->mHpmp->SetVariableUv("faceUV", uv);
@@ -4311,8 +4313,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     if (info->mTpShine != 0) {
         info->mTpShine->SetVariableRect("base_pos", rect);
         if (skill != 0 && skill->mId > 0) {
-            info->mTpShine->SetVariableFloat("faceU", 0.125f * (type % 8));
-            info->mTpShine->SetVariableFloat("faceV", 0.25f * (type / 8));
+            info->mTpShine->SetVariableFloat("faceU", 0.125f * (faceNo % 8));
+            info->mTpShine->SetVariableFloat("faceV", 0.25f * (faceNo / 8));
             if (chara->mStatus.HasTensionTime()) {
                 info->mTpShine->SetVariableFloat("tpRate", chara->mStatus.GetTensionTime() /
                                                                (chara->mStatus.GetTensionTimeMax() + 0.00001f));
@@ -4371,9 +4373,9 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             info->mIconHelpLoop->MeltTask();
             info->mIconHelpLoop->SetStep(1.4f);
         }
-        if (0 < type && type <= 26) {
-            info->mIconHelpLoop->SetVariableFloat("faceU", 0.125f * (type % 8));
-            info->mIconHelpLoop->SetVariableFloat("faceV", 0.25f * (type / 8));
+        if (0 < faceNo && faceNo <= 26) {
+            info->mIconHelpLoop->SetVariableFloat("faceU", 0.125f * (faceNo % 8));
+            info->mIconHelpLoop->SetVariableFloat("faceV", 0.25f * (faceNo / 8));
         } else {
             info->mIconHelpLoop->SetVariableFloat("faceU", 0.0f);
             info->mIconHelpLoop->SetVariableFloat("faceV", 0.0f);
@@ -4387,9 +4389,9 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
         if (chara->GetAttractHate()) {
             info->mIconHateLoop->MeltTask();
         }
-        if (0 < type && type <= 26) {
-            info->mIconHateLoop->SetVariableFloat("faceU", 0.125f * (type % 8));
-            info->mIconHateLoop->SetVariableFloat("faceV", 0.25f * (type / 8));
+        if (0 < faceNo && faceNo <= 26) {
+            info->mIconHateLoop->SetVariableFloat("faceU", 0.125f * (faceNo % 8));
+            info->mIconHateLoop->SetVariableFloat("faceV", 0.25f * (faceNo / 8));
         } else {
             info->mIconHateLoop->SetVariableFloat("faceU", 0.0f);
             info->mIconHateLoop->SetVariableFloat("faceV", 0.0f);
@@ -4824,10 +4826,10 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
     int action = help->mGimmickAction;
     float hasItem = sActionIcons[type].mHasItem == 1 ? 1.0f : 0.0f;
     task->GetVars().SetVariableFloat("item", hasItem);
-    char num[64];
+    char numText[64];
     // This text and the two of LoadTownPictures have a second terminator in the string pool.
-    sprintf(num, "%d\0", help->mItemNum);
-    task->SetVString("item_num", num);
+    sprintf(numText, "%d\0", help->mItemNum);
+    task->SetVString("item_num", numText);
     const db::Item* item = help->mItem;
     if (item != 0) {
         task->GetVars().SetVariableString("item_name", item->mName);
@@ -5068,9 +5070,9 @@ void GameUI::AddAccessPoint(const AccessPoint& point) {
     }
 
     int index = -1;
-    float distance = (point.mPosition - player->GetPosition()).GetSquareLength();
+    float squareDistance = (point.mPosition - player->GetPosition()).GetSquareLength();
     for (unsigned int i = 0; i < mAccessPoints.size(); i++) {
-        if (distance < (mAccessPoints[i].mPosition - player->GetPosition()).GetSquareLength()) {
+        if (squareDistance < (mAccessPoints[i].mPosition - player->GetPosition()).GetSquareLength()) {
             if (mAccessPoints.full()) {
                 mAccessPoints.pop_back();
             }
@@ -5312,19 +5314,19 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
             enemy->mShowStatus != 1) {
             continue;
         }
-        float distance = (position - enemy->GetPosition()).GetSquareLength();
+        float squareDistance = (position - enemy->GetPosition()).GetSquareLength();
         int isListed = 0;
         if (filter != 0 && filter(enemy)) {
             isListed = 1;
         }
         if (isListed) {
             CharaSortParam param;
-            param.mDistance = distance;
+            param.mDistance = squareDistance;
             param.mChara = enemy;
             int isInserted = 0;
             // BUG: the size of the member is used, although another list may be given.
             for (unsigned int i = 0; i < mCharaSortParams.size(); i++) {
-                if ((*list)[i].mDistance < distance) {
+                if ((*list)[i].mDistance < squareDistance) {
                     if (list->full()) {
                         list->pop_back();
                     }
@@ -5534,49 +5536,49 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
     }
 
     wchar_t text[256];
-    int isTargetType2 = item->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS;
+    int isForAll = item->mEffect.mTargetType == db::SkillBase::Effect::TARGET_FRIENDS;
     if (item->mDoping.mKind != db::itm::DOPING_TYPE_NONE) {
         int value = item->mDoping.mValue;
         switch (item->mDoping.mKind) {
         case db::itm::DOPING_TYPE_NONE:
             break;
         case db::itm::DOPING_TYPE_PATK:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK), value);
             }
             break;
         case db::itm::DOPING_TYPE_PDEF:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF), value);
             }
             break;
         case db::itm::DOPING_TYPE_MATK:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK), value);
             }
             break;
         case db::itm::DOPING_TYPE_MDEF:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF), value);
             }
             break;
         case db::itm::DOPING_TYPE_SPD:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI), value);
             }
             break;
         case db::itm::DOPING_TYPE_HP:
-            if (isTargetType2) {
+            if (isForAll) {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP_ALL), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP), value);

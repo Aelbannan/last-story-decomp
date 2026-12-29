@@ -45,8 +45,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         float x = mOwner->mMotionSpeeds.x;
         float y = mOwner->mMotionSpeeds.y;
         float z = mOwner->mMotionSpeeds.z;
-        float v = mOwner->mInertia;
-        if (v > z) {
+        float inertia = mOwner->mInertia;
+        if (inertia > z) {
             motionNo = MOTION_ID::CH_AMA08;
             loop = 0;
         } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
@@ -55,10 +55,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
-        } else if (v > y) {
+        } else if (inertia > y) {
             motionNo = MOTION_ID::CH_ASA08;
             loop = 0;
-        } else if (v > x) {
+        } else if (inertia > x) {
             motionNo = MOTION_ID::CH_IMA11;
             loop = 1;
         }

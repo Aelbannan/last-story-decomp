@@ -335,14 +335,14 @@ void Em303KrakenFoot::UpdateDamageSphere() {
 }
 
 PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
-    float minLength = 1e16f;
+    float minSquareLength = 1e16f;
     PlayerTask* result = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsLiving() && !player->IsUntargetable()) {
-            float length = (player->GetPosition() - mPosition).GetSquareLength();
-            if (length < minLength) {
+            float squareLength = (player->GetPosition() - mPosition).GetSquareLength();
+            if (squareLength < minSquareLength) {
                 result = player;
-                minLength = length;
+                minSquareLength = squareLength;
             }
         }
     }
@@ -528,11 +528,11 @@ void Em303KrakenFoot::UpdateCatch() {
                     mCaughtChara->StartCaught(mCatchPointMatrix, 30, MOTION_ID::CH_DMA06B02, -1);
                 }
                 if (GameTask::instance_ != 0 && !mCaughtChara->IsEnemy()) {
-                    int value = mCaughtChara->IsPlayer() ? -1 : mCaughtChara->GetScriptId();
+                    int caughtId = mCaughtChara->IsPlayer() ? -1 : mCaughtChara->GetScriptId();
                     if (mCatchNotifyFlagKind == 0) {
-                        GameTask::Order()->SetLocalFlag(mCatchNotifyFlag, value);
+                        GameTask::Order()->SetLocalFlag(mCatchNotifyFlag, caughtId);
                     } else if (mCatchNotifyFlagKind == 1) {
-                        GameTask::Order()->SetGlobalFlag(mCatchNotifyFlag, value, 0);
+                        GameTask::Order()->SetGlobalFlag(mCatchNotifyFlag, caughtId, 0);
                     }
                 }
                 if (GameVoice::instance_ != 0) {

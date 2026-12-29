@@ -555,13 +555,13 @@ void LastCocoonEgg::StartShieldEffect() {
 
 void LastCocoonEgg::SelectTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    float maxLength = 0.0f;
+    float maxSquareLength = 0.0f;
     CharaTask* target = 0;
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
-        float length = (mPlayerStates[i].mChara->GetPosition() - mPosition).GetSquareLength();
-        if (length > maxLength) {
+        float squareLength = (mPlayerStates[i].mChara->GetPosition() - mPosition).GetSquareLength();
+        if (squareLength > maxSquareLength) {
             if (!mPlayerStates[i].mChara->GetStatus()->CheckCondition(CharaStatus::COND_PSYCHO)) {
-                maxLength = length;
+                maxSquareLength = squareLength;
                 target = mPlayerStates[i].mChara;
             }
         }

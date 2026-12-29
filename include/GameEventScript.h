@@ -292,7 +292,7 @@ public:
     int CountSeekTargets();  // 0x803AC230, name descriptive: sister of CountLookTargets for the button Seek
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive
-    bool IsLookedAt(const CharaTask* chara, atn::Segment* line, int checkTime, float length);
+    bool IsLookedAt(const CharaTask* chara, atn::Segment* result, int checkTime, float length);
     // 0x803AC708, name descriptive: does the camera point at a sphere that a shot treats as hostile
     bool IsCameraOnHostileSphere();
     // 0x803AC978, name descriptive: has the character a page that the camera can start

@@ -293,9 +293,9 @@ static Action* FindMultiAudioAction(Sequence* sequence) {
 }
 
 // Turns the second direction towards the first.
-static atn::Vector3 TurnDirection(const atn::Vector3& a, const atn::Vector3& b, float rate) {
-    atn::Quaternion to = atn::EulerQuaternion(atn::GetRotationFromDirection(a));
-    atn::Quaternion from = atn::EulerQuaternion(atn::GetRotationFromDirection(b));
+static atn::Vector3 TurnDirection(const atn::Vector3& toDirection, const atn::Vector3& fromDirection, float rate) {
+    atn::Quaternion to = atn::EulerQuaternion(atn::GetRotationFromDirection(toDirection));
+    atn::Quaternion from = atn::EulerQuaternion(atn::GetRotationFromDirection(fromDirection));
     from = atn::SlerpQuaternion(from, to, rate);
     atn::Vector3 result(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 matrix;

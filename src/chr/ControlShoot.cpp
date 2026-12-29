@@ -95,11 +95,11 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
     }
     CharaStatus* status = mOwner->GetStatus();
-    int value = status->mBaseParam.mAgi;
+    int agility = status->mBaseParam.mAgi;
     if (gManager2 != 0) {
-        value -= 100;
+        agility -= 100;
     }
-    float rate = MAX(0.0f, MIN(1.0f, 1.0f - 0.001f * value));
+    float rate = MAX(0.0f, MIN(1.0f, 1.0f - 0.001f * agility));
     float speed = 1.0f;
     if (scaleSpeed) {
         if (gManager2 != 0) {

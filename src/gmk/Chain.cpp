@@ -190,18 +190,18 @@ void Chain::SimulateNodes() {
         nodes[0].mPosition = mStartPosition;
         nodes[mNodeNum - 1].mPosition = mEndPosition;
         for (i = 0; i < mNodeNum - 1; i++) {
-            Node* n0 = &nodes[i];
-            Node* n1 = &nodes[i + 1];
+            Node* node = &nodes[i];
+            Node* nextNode = &nodes[i + 1];
             atn::Vector3 diff;
-            diff = n1->mPosition - n0->mPosition;
+            diff = nextNode->mPosition - node->mPosition;
             float len = diff.GetLength();
-            float delta = 0.9f * (n0->mLength * mLengthRate - len);
+            float delta = 0.9f * (node->mLength * mLengthRate - len);
             diff.Normalize();
             diff *= delta;
-            n0->mPosition -= diff;
-            n1->mPosition += diff;
-            n0->mPosition.y = MAX(n0->mPosition.y, mChara->GetPosition().y);
-            n1->mPosition.y = MAX(n1->mPosition.y, mChara->GetPosition().y);
+            node->mPosition -= diff;
+            nextNode->mPosition += diff;
+            node->mPosition.y = MAX(node->mPosition.y, mChara->GetPosition().y);
+            nextNode->mPosition.y = MAX(nextNode->mPosition.y, mChara->GetPosition().y);
         }
     }
 

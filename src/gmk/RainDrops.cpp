@@ -99,14 +99,14 @@ void RainDrops::ParseFile() {
 }
 
 int RainDrops::ScriptTrigger(ScriptParam* param) {
-    int value;
+    int state;
 
     if (param == 0) {
         return 0;
     }
-    value = param->mState;
-    mState = value;
-    return value;
+    state = param->mState;
+    mState = state;
+    return state;
 }
 
 } // namespace gmk

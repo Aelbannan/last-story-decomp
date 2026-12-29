@@ -37,8 +37,9 @@ public:
         KeyAnimData(float value)
             : mValue(value), mInTangentX(0.0f), mInTangentY(0.0f), mOutTangentX(0.0f), mOutTangentY(0.0f),
               mIsCurve(false) {}
-        KeyAnimData(float value, float a, float b, float c, float d)
-            : mValue(value), mInTangentX(a), mInTangentY(b), mOutTangentX(c), mOutTangentY(d), mIsCurve(true) {}
+        KeyAnimData(float value, float inTangentX, float inTangentY, float outTangentX, float outTangentY)
+            : mValue(value), mInTangentX(inTangentX), mInTangentY(inTangentY), mOutTangentX(outTangentX),
+              mOutTangentY(outTangentY), mIsCurve(true) {}
 
         float mValue;   // +0x00
         float mInTangentX;  // +0x04: tangent before the key
@@ -59,7 +60,8 @@ public:
 
     // Add a key with and without tangents; false if there is already one at that frame.
     // 0x805BF4B8, name descriptive
-    bool AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d);
+    bool AddKey(AnimElement element, float frame, float value, float inTangentX, float inTangentY,
+                float outTangentX, float outTangentY);
     // 0x805BF594, name descriptive
     bool AddKey(AnimElement element, float frame, float value);
     void CalcLength();  // 0x805BF664, name descriptive: calculates the length from the keys

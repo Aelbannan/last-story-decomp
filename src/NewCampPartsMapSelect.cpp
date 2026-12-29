@@ -352,10 +352,10 @@ void NewCampPartsMapSelect::Execute() {
         int level = 0;
         atn::D2A_Task* task = mMapName;
         Place* place = FindPlace(param->mId);
-        int flag = GameTask::instance_->GetGlobalFlag(param->mOpenFlag);
+        int openState = GameTask::instance_->GetGlobalFlag(param->mOpenFlag);
         if (place != 0) {
             int visited = 0;
-            if (flag >= 100) {
+            if (openState >= 100) {
                 visited = 1;
             }
             if (place->mId == db::PLACE_ARENA) {
@@ -1090,16 +1090,16 @@ void NewCampPartsMapSelect::MakePlaceList() {
     mPlaces.clear();
 
     int chapterNo = 0;
-    int flag = 0;
+    int mapLinkState = 0;
     if (GameTask::instance_ != 0) {
         chapterNo = GameTask::instance_->GetChapterNo();
-        flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
+        mapLinkState = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
     for (int i = 0; i < GetMapLinkNum(); i++) {
         int id = GetMapLinkId(i);
-        const db::MapLinkJump* jump = GetMapLinkJump(id, chapterNo, flag);
-        const db::MapLinkDisp* disp = GetMapLinkDisp(id, chapterNo, flag);
+        const db::MapLinkJump* jump = GetMapLinkJump(id, chapterNo, mapLinkState);
+        const db::MapLinkDisp* disp = GetMapLinkDisp(id, chapterNo, mapLinkState);
         if (id <= 0 || jump == 0 || disp == 0) {
             continue;
         }

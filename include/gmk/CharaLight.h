@@ -35,7 +35,7 @@ public:
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool IsActive();
-    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetMindows(atn::MindowsFolder* parent);
     virtual void SetGimmickState(int state);
 
     static CharaLight* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80422610

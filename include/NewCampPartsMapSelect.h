@@ -143,7 +143,7 @@ public:
     virtual void Close();                              // slot 8, 0x8051F13C
     virtual void ExecutePage();                        // slot 9, 0x8051F7D4
     virtual void EnterPage();                          // slot 10, 0x8051FF60
-    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x8051C3E0
+    virtual void SetMindows(atn::MindowsFolder* parent);  // slot 14, 0x8051C3E0
     virtual void ResetMaterialSet();                   // slot 15, 0x80521CA0
     virtual void ResetFrameOn();                       // slot 16, 0x80521D48
     virtual int IsLoading();                           // slot 17, 0x8051C754

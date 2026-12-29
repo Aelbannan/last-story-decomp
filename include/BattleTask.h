@@ -465,13 +465,13 @@ public:
     }
     void ClearBattle();  // 0x800F3D28, name descriptive
     // 0x800F72F4, name descriptive: draws the hate line of a character
-    void DrawHateLine(BattleCharaTask* chara, int a);
+    void DrawHateLine(BattleCharaTask* chara, int useMagicColor);
     // 0x800FB1BC, name descriptive
     void PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                        const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale);
     // 0x800FB4B0, name descriptive
     bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                           int flag, int time, int unused, int effect);
+                           int popupOnScreen, int time, int unused, int effect);
     // 0x800FBA30, name descriptive
     int ExplodeWithSPAttacker(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId,
                               const atn::Vector3& position, const atn::Vector3& rotation);
@@ -490,13 +490,14 @@ public:
                          const atn::Vector3& position, int time, float radius, float attackPowerRate,
                          AttackInfo* result);
     // 0x800FD658, name descriptive
-    int ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);
+    int ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int popupOnScreen,
+                      int time);
     int Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
                 const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int unused, int type,
                 float attackPowerRate);  // 0x800FAB80
     // 0x800FDB20, name descriptive
     int ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
-                       const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);
+                       const atn::Vector3& position, const atn::Vector3& direction, float unusedForce, int time);
     // 0x800FFE68, name descriptive
     CharaTask* FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int includeNpc,
                                      int preferAttackers, float length, float theta);
@@ -537,7 +538,7 @@ public:
     void SetSurroundEffect(CharaTask* chara);
     void UpdateSurroundEffects();  // 0x8010A868, name descriptive: updates mSurroundMarks
     float GetSurroundEffectScale(const CharaTask* chara) const;
-    bool CanShootArea(const CharaTask* a, const CharaTask* b);  // 0x8010B180, name descriptive
+    bool CanShootArea(const CharaTask* attacker, const CharaTask* target);  // 0x8010B180, name descriptive
     float CalcForce(int power, const AttackInfo* info);  // 0x8010B250, name descriptive
     bool AddHitSPs(AttackInfo& info);    // 0x8010B398, name descriptive
     void CalcWeaponPassiveSp(CharaTask* chara);  // 0x8010C00C, name in LastWorld_tools.rso, likely this one

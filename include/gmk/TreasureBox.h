@@ -44,7 +44,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual int GetInfo(int kind);
-    virtual void Slot24(int arg0, int arg1);
+    virtual void Slot24(int giveItem, int treasureNo);
     virtual void SetGimmickState(int state);
 
     static TreasureBox* SetTask(atn::Task* parent, int id, int no);  // 0x8040DC30

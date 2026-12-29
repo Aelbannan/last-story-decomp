@@ -602,9 +602,9 @@ bool Em001Necromancer::SelectWarpPoint(int* pointNo, atn::Vector3* position, flo
     for (unsigned int i = 0; i < mWarpPoint.size() - 1; i++) {
         for (unsigned int j = mWarpPoint.size() - 1; j > i; j--) {
             unsigned int previous = j - 1;
-            float distance = (mWarpPoint[j]->mPosition - mPosition).GetSquareLength();
-            float previousDistance = (mWarpPoint[previous]->mPosition - mPosition).GetSquareLength();
-            if (distance > previousDistance) {
+            float squareDistance = (mWarpPoint[j]->mPosition - mPosition).GetSquareLength();
+            float previousSquareDistance = (mWarpPoint[previous]->mPosition - mPosition).GetSquareLength();
+            if (squareDistance > previousSquareDistance) {
                 std::swap(mWarpPoint[j], mWarpPoint[previous]);
             }
         }

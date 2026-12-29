@@ -1084,8 +1084,8 @@ void ModelBase::CopyNodeMatrices(const ModelBase& model, const int* nodes, int i
     }
 }
 
-void ModelBase::AddCallbackNode(const char* name) {
-    AddCallbackNodeByCrc(crc32(name));
+void ModelBase::AddCallbackNode(const char* nodeName) {
+    AddCallbackNodeByCrc(crc32(nodeName));
 }
 
 void ModelBase::AddCallbackNodeByCrc(unsigned int crc) {

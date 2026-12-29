@@ -921,10 +921,10 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     float strength = atn::Abs(x);
     if (strength > 0.2f) {
         float sign = x > 0.0f ? 1.0f : -1.0f;
-        float value = sign * ((strength - 0.2f) / 0.8f);
-        mStickRollSpeed += -value * atn::math::DegreeToRadian(1.0f);
+        float stickRate = sign * ((strength - 0.2f) / 0.8f);
+        mStickRollSpeed += -stickRate * atn::math::DegreeToRadian(1.0f);
         mStickRollSpeed = MAX(-atn::math::DegreeToRadian(5.0f), MIN(atn::math::DegreeToRadian(5.0f), mStickRollSpeed));
-        mStickRollSpeed *= atn::Abs(value);
+        mStickRollSpeed *= atn::Abs(stickRate);
     } else {
         mStickRollSpeed *= 0.7f;
         if (atn::Abs(mStickRollSpeed) < atn::math::DegreeToRadian(0.01f)) {
@@ -941,11 +941,11 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     strength = atn::Abs(y);
     if (strength > 0.2f) {
         float sign = y > 0.0f ? 1.0f : -1.0f;
-        float value = sign * ((strength - 0.2f) / 0.8f);
-        mStickPitchSpeed += -value * atn::math::DegreeToRadian(0.8f);
+        float stickRate = sign * ((strength - 0.2f) / 0.8f);
+        mStickPitchSpeed += -stickRate * atn::math::DegreeToRadian(0.8f);
         mStickPitchSpeed = MAX(-atn::math::DegreeToRadian(4.0f),
                                MIN(atn::math::DegreeToRadian(4.0f), mStickPitchSpeed));
-        mStickPitchSpeed *= atn::Abs(value);
+        mStickPitchSpeed *= atn::Abs(stickRate);
     } else {
         mStickPitchSpeed *= 0.6f;
         if (atn::Abs(mStickPitchSpeed) < atn::math::DegreeToRadian(0.01f)) {
@@ -1250,16 +1250,16 @@ void GameCamera::UpdateControl(const CharaTask* player) {
 
         float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
         if (atn::Abs(stick) > 0.2f) {
-            float value = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
-            value *= atn::Abs(value);
-            atn::Matrix3x4 matrix = atn::RotMatrix(up, -value * mControlParam.mMoveSpeed);
+            float stickRate = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
+            stickRate *= atn::Abs(stickRate);
+            atn::Matrix3x4 matrix = atn::RotMatrix(up, -stickRate * mControlParam.mMoveSpeed);
             target = matrix * (target - position) + position;
         }
         stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
         if (atn::Abs(stick) > 0.2f) {
-            float value = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
-            value *= atn::Abs(value);
-            atn::Matrix3x4 matrix = atn::RotMatrix(side, value * mControlParam.mMoveSpeed);
+            float stickRate = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
+            stickRate *= atn::Abs(stickRate);
+            atn::Matrix3x4 matrix = atn::RotMatrix(side, stickRate * mControlParam.mMoveSpeed);
             target = matrix * (target - position) + position;
         }
 
@@ -1330,7 +1330,7 @@ void GameCamera::UpdateHide(const CharaTask* player) {
     position += target;
 
     atn::Vector3 direction = target - position;
-    float height2 = direction.y;
+    float heightDiff = direction.y;
     direction.y = 0.0f;
     float distance = direction.GetLength();
     direction.Normalize();
@@ -1340,7 +1340,7 @@ void GameCamera::UpdateHide(const CharaTask* player) {
     direction += front * 3.0f;
     direction.Normalize();
     direction *= -distance;
-    direction.y = -height2;
+    direction.y = -heightDiff;
     position = target + direction;
 
     float angle = mHideParam.mAngleOfView;
@@ -1356,12 +1356,12 @@ void GameCamera::UpdateHide(const CharaTask* player) {
 void GameCamera::TurnTarget(float& speed, atn::Vector3& target, const atn::Vector3& center, const atn::Vector3& axis,
                             const Param& param, int slow, float stick, float rate) {
     if (atn::Abs(stick) > 0.2f) {
-        float value = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
-        value *= rate;
-        value *= slow ? 0.5f : 1.0f;
-        value = value * param.mMoveSpeed * 1.2f;
-        speed += 0.15f * value;
-        speed = MIN(atn::Abs(value), MAX(-atn::Abs(value), speed));
+        float targetSpeed = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
+        targetSpeed *= rate;
+        targetSpeed *= slow ? 0.5f : 1.0f;
+        targetSpeed = targetSpeed * param.mMoveSpeed * 1.2f;
+        speed += 0.15f * targetSpeed;
+        speed = MIN(atn::Abs(targetSpeed), MAX(-atn::Abs(targetSpeed), speed));
         atn::Matrix3x4 matrix = atn::RotMatrix(axis, speed);
         target = matrix * (target - center) + center;
         if (speed > 0.0f) {
@@ -1940,11 +1940,11 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
         float strength = atn::Abs(stick);
         if (strength > 0.2f) {
             float sign = stick > 0.0f ? 1.0f : -1.0f;
-            float value = sign * ((strength - 0.2f) / 0.8f);
-            mStickRollSpeed += -value * atn::math::DegreeToRadian(1.0f);
+            float stickRate = sign * ((strength - 0.2f) / 0.8f);
+            mStickRollSpeed += -stickRate * atn::math::DegreeToRadian(1.0f);
             mStickRollSpeed = MAX(-atn::math::DegreeToRadian(5.0f),
                                   MIN(atn::math::DegreeToRadian(5.0f), mStickRollSpeed));
-            mStickRollSpeed *= atn::Abs(value);
+            mStickRollSpeed *= atn::Abs(stickRate);
         } else {
             mStickRollSpeed *= 0.7f;
             if (atn::Abs(mStickRollSpeed) < atn::math::DegreeToRadian(0.01f)) {

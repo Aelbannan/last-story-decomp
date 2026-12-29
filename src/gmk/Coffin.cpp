@@ -183,9 +183,9 @@ void Coffin::Execute() {
 
     switch (mState) {
     case STATE_OPEN_START: {
-        int flag = GameTask::instance_->GetLocalFlag(3);
+        int openNum = GameTask::instance_->GetLocalFlag(3);
         if (--mOpenTimer < 0) {
-            GameTask::instance_->SetLocalFlag(3, flag + 1);
+            GameTask::instance_->SetLocalFlag(3, openNum + 1);
             ScriptParam param(STATE_OPENING);
             ScriptTrigger(&param);
         }

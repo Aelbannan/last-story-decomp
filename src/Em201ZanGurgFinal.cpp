@@ -998,15 +998,15 @@ void Em201ZanGurgFinal::UpdateCatch() {
             if (player->IsLiving() && !player->IsEarlyDive()) {
                 atn::Vector3 direction = player->GetPosition() - mPosition;
                 if (direction.Dot(GetDirection()) >= (float)cos((float)M_PI / 4)) {
-                    float distance = direction.GetSquareLength();
-                    if (distance < 1600.0f) {
+                    float squareDistance = direction.GetSquareLength();
+                    if (squareDistance < 1600.0f) {
                         if (player == mTarget) {
                             mCaughtChara = player;
                             break;
                         }
-                        if (distance < nearest) {
+                        if (squareDistance < nearest) {
                             mCaughtChara = player;
-                            nearest = distance;
+                            nearest = squareDistance;
                         }
                     }
                 }
@@ -1636,9 +1636,9 @@ void Em201ZanGurgFinal::UpdateSword() {
                     mSwordEnd.y = mPosition.y;
                     mSwordEnd.y += 11.0f;
                 } else {
-                    float damage = BattleTask::Order()->CalcForce(skill->mEffect.mKnockBackPower, 0);
+                    float force = BattleTask::Order()->CalcForce(skill->mEffect.mKnockBackPower, 0);
                     BattleTask::Order()->ApplyBulletHit(this, chara, 0, skill, mSwordHitId, hitPosition,
-                                                        difference.GetNormalize(), damage, 0);
+                                                        difference.GetNormalize(), force, 0);
                     BattleTask::Order()->PlayHitEfp(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);
                 }

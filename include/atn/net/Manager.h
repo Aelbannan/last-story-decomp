@@ -740,7 +740,7 @@ public:
     static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in MP::D2AMpMenu::SetState
 
     // 0x8050C1DC, name descriptive: starts with the account of the player
-    int Start(const UserData* data);
+    int Start(const UserData* userData);
     // 0x8050C2F8, name descriptive: update, 0 after an error
     int Update();
     int End();                                                              // 0x8050C7F4, name descriptive

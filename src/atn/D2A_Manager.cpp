@@ -196,27 +196,27 @@ D2A_Manager::~D2A_Manager() {
 }
 
 bool D2A_Manager::Query() {
-    bool ret = true;
+    bool result = true;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 2; j++) {
             if (mWindowTextures[i][j].IsLoading()) {
-                ret = false;
+                result = false;
             }
         }
     }
     if (mTexts.IsLoading()) {
-        ret = false;
+        result = false;
     }
     if (!IsChildTaskAllQueried()) {
-        ret = false;
+        result = false;
     }
-    if (ret) {
+    if (result) {
         for (int i = 0; i < 10; i++) {
             mLayouts[i]->SetTaskPause(0);
             mLayouts[i]->Freeze();
         }
     }
-    return ret;
+    return result;
 }
 
 void D2A_Manager::Execute() {

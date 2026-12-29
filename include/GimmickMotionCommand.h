@@ -56,7 +56,7 @@ public:
     // 0x803F0764, name descriptive, runs the commands of the current frame
     void Update(GimmickCommon* gimmick);
     void Stop(int atOnce);                                  // 0x803F10AC, name descriptive
-    void SetMindows(atn::MindowsFolder* folder);            // 0x803F11F8, name descriptive, adds debug-menu entries
+    void SetMindows(atn::MindowsFolder* parent);            // 0x803F11F8, name descriptive, adds debug-menu entries
 
     atn::SimpleArray<MotcmdData> mCommands;         // +0x00
     atn::SimpleArray<atn::EffFile> mEffs;           // +0x08

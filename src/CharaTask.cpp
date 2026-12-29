@@ -1858,10 +1858,10 @@ void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, fl
         if (mNoCollision) {
             collides = false;
         }
-        float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
-        if (distance > 450.0f * 450.0f) {
+        float squareDistance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+        if (squareDistance > 450.0f * 450.0f) {
             collides = false;
-        } else if (distance > 200.0f * 200.0f && GetUpdateCount() % 2 != 0) {
+        } else if (squareDistance > 200.0f * 200.0f && GetUpdateCount() % 2 != 0) {
             collides = false;
         }
     }
@@ -3390,12 +3390,12 @@ void CharaTask::Update() {
     }
 
     int calculate = 1;
-    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+    float squareDistance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     int cull = !mNoCull && (IsNpc() || (GetType() != TYPE_PLAYER && mMainArms == 0) || IsModelResidentMap());
     if (GameTask::instance_ != 0 && GameTask::instance_->mActionCameraChara == this) {
         cull = 0;
     }
-    if (cull && (mAiNo == 0 || distance > 1600.0f) && !changed && mCtrlMode != CONTROL_MODE_EVENT) {
+    if (cull && (mAiNo == 0 || squareDistance > 1600.0f) && !changed && mCtrlMode != CONTROL_MODE_EVENT) {
         mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     } else {
         mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
@@ -3409,7 +3409,7 @@ void CharaTask::Update() {
         if (mCtrlMode == CONTROL_MODE_EVENT) {
             limit *= 15.0f;
         }
-        if (distance > limit * limit) {
+        if (squareDistance > limit * limit) {
             calculate = 0;
         } else {
             limit = atn::RenderConfig::instance_->mHalfMotion;
@@ -3419,7 +3419,7 @@ void CharaTask::Update() {
             if (mCtrlMode == CONTROL_MODE_EVENT) {
                 limit *= 15.0f;
             }
-            if (distance > limit * limit && GetUpdateCount() % atn::RenderConfig::instance_->mHalfRate != 0) {
+            if (squareDistance > limit * limit && GetUpdateCount() % atn::RenderConfig::instance_->mHalfRate != 0) {
                 calculate = 0;
             }
         }
@@ -3440,11 +3440,11 @@ void CharaTask::Update() {
     }
     int command = calculate;
     if (IsNpc()) {
-        if (distance > 10000.0f) {
+        if (squareDistance > 10000.0f) {
             command = 0;
         }
     } else if (!IsFriend() && IsEnemy() && mBoss != 1) {
-        if (distance > 90000.0f) {
+        if (squareDistance > 90000.0f) {
             command = 0;
         }
     }
@@ -3452,7 +3452,7 @@ void CharaTask::Update() {
         mMotionCommand.Update();
     }
     if (calculate) {
-        UpdateLookTarget(distance);
+        UpdateLookTarget(squareDistance);
         mSightControl.Update();
         if (mProtectorParts[EquipParam::CATEGORY_UPPER] != 0 &&
             mProtectorParts[EquipParam::CATEGORY_UPPER]->GetKind() == Protector::KIND_KANAN_DRESS) {
@@ -3543,20 +3543,20 @@ void CharaTask::Update() {
     if (mUseMapBrightness && map != 0) {
         SetBrightness(map->mBrightness);
     }
-    UpdateEquipModels(distance);
+    UpdateEquipModels(squareDistance);
     UpdateCollision();
     UpdateDamageSphere();
     if (IsNpc() || TownTask::instance_ != 0) {
         if (!(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_PUSHED_AVOID) && mIdTable != 0 &&
             mIdTable->mSpecialType != SpecialEnemyBase::TYPE_CHASER) {
-            if (distance < 62500.0f && !mNoCollision) {
+            if (squareDistance < 62500.0f && !mNoCollision) {
                 mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             } else {
                 mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             }
         }
         if (!mAIData.mIsAssigned) {
-            if (distance < 40000.0f) {
+            if (squareDistance < 40000.0f) {
                 mCharaFlags |= CHARA_FLAG_NEAR;
             } else {
                 mCharaFlags &= ~CHARA_FLAG_NEAR;
@@ -3842,7 +3842,7 @@ CharaTask::DamageSphere* CharaTask::GetDamageSphere(int index) {
 }
 
 // 0x80148B38
-void CharaTask::UpdateEquipModels(float distance) {
+void CharaTask::UpdateEquipModels(float squareDistance) {
     if (mMainArms != 0) {
         if (mMainArms->GetCategory() == ArmsParam::CATEGORY_CROSSBOW) {
             const char* node = "rightwepoint";
@@ -4128,10 +4128,11 @@ void CharaTask::DrawRegister() {
     if (mSwallowed) {
         return;
     }
-    float cameraDistance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+    float cameraSquareDistance =
+        (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     if (mCtrlMode != CONTROL_MODE_EVENT) {
         mModel.mBoundScale = 1.0f;
-        if ((IsNpc() || TownTask::instance_ != 0) && cameraDistance > 360000.0f) {
+        if ((IsNpc() || TownTask::instance_ != 0) && cameraSquareDistance > 360000.0f) {
             return;
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCamera().GetMode() != GameCamera::MODE_BIRD_VIEW) {
@@ -4144,7 +4145,7 @@ void CharaTask::DrawRegister() {
                 position = mPosition;
             }
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
-            float distance =
+            float squareDistance =
                 screen.z < 0.0f
                     ? 0.0f
                     : (atn::RenderManager::instance_->GetCamera().GetPosition() - position).GetSquareLengthXZ();
@@ -4196,7 +4197,7 @@ void CharaTask::DrawRegister() {
                         }
                     }
                 }
-            } else if (mBoss != 1 && distance < 25.0f &&
+            } else if (mBoss != 1 && squareDistance < 25.0f &&
                        atn::RenderManager::instance_->GetCamera().GetPosition().y - position.y < 20.0f) {
                 return;
             }
@@ -4363,7 +4364,7 @@ void CharaTask::DrawRegister() {
     // Debug display.
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPosition);
     float y = screen.y - 40.0f;
-    if (Config::instance_->mDrawCharaColli && cameraDistance < 62500.0f) {
+    if (Config::instance_->mDrawCharaColli && cameraSquareDistance < 62500.0f) {
         atn::DrawHelper::instance_->DrawLineSphere(mColliSphere.mCenter, mColliSphere.mRadius, 0.0f, 0xFFFFFF00);
         if (screen.z > 0.0f && screen.z < 1.0f) {
             wchar_t text[256];
@@ -4391,7 +4392,7 @@ void CharaTask::DrawRegister() {
             y += 12.0f;
         }
     }
-    if (Config::instance_->mDrawCharaArea && cameraDistance < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
+    if (Config::instance_->mDrawCharaArea && cameraSquareDistance < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
         char text[256];
         MapManager* maps = MapManager::instance_;
         const MapArea* area = maps->FindArea(mModel.GetBoundSphere());
@@ -4406,8 +4407,8 @@ void CharaTask::DrawRegister() {
                                               0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
     }
-    if (Config::instance_->mDrawCharaStatus && mType != TYPE_GIMMICK && cameraDistance < 62500.0f && screen.z > 0.0f &&
-        screen.z < 1.0f) {
+    if (Config::instance_->mDrawCharaStatus && mType != TYPE_GIMMICK && cameraSquareDistance < 62500.0f &&
+        screen.z > 0.0f && screen.z < 1.0f) {
         wchar_t wide[256];
         char text[256];
         sprintf(text, "%d: %s (%s)\0", mScriptID, mIdTable->mDebugName, GetCharaIdName());
@@ -5533,7 +5534,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         mDamageInfos.push_back(DamageInfo(hitId, time));
         return;
     }
-    float power = direction.GetSquareLength();
+    float squarePower = direction.GetSquareLength();
     bool wasChanting = IsChanting();
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
@@ -5546,14 +5547,14 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
             case CTRL_SUB_OVERDRIVE:
             case CTRL_SUB_RIDE_BEAST:
             case CTRL_SUB_DAMAGE_LAST_ONE:
-                power = 0.0f;
+                squarePower = 0.0f;
                 break;
         }
     }
     if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && mCtrlMode == CONTROL_MODE_PROGRAM &&
         mCtrlModeSub == CTRL_SUB_MAGIC && mSkill != 0 &&
         (mSkill->mType == db::Skill::TYPE_MAGIC || mSkill->mType == db::Skill::TYPE_MAGIC_CIRCLE)) {
-        power = 0.0f;
+        squarePower = 0.0f;
     }
     if (ChangesArmsInHideSecond() && mCtrlMode == CONTROL_MODE_PROGRAM &&
         (mCtrlModeSub == CTRL_SUB_CHANT || mCtrlModeSub == CTRL_SUB_MAGIC_END) &&
@@ -5623,7 +5624,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
             } else if (info != 0 && info->mSkill->mCondition.Check(CharaStatus::COND_PSYCHO) &&
                        mStatus.CheckCondition(CharaStatus::COND_PSYCHO)) {
                 StartPsycho((info->mSkill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) != 0);
-            } else if (power > limit * limit || (flags & AttackInfo::FLAG_FORCE) == AttackInfo::FLAG_FORCE) {
+            } else if (squarePower > limit * limit || (flags & AttackInfo::FLAG_FORCE) == AttackInfo::FLAG_FORCE) {
                 ClearChant();
                 if (!(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
                     StartKnockdown(direction, info != 0 ? info->mKnockdownMotion : -1, 0);
@@ -5631,7 +5632,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
                 if (mAIData.mTarget != 0) {
                     mAIData.mTarget->RemoveAttacker(this);
                 }
-            } else if (power > 0.1f * 0.1f) {
+            } else if (squarePower > 0.1f * 0.1f) {
                 bool damage = true;
                 if (mCtrlMode == CONTROL_MODE_PROGRAM) {
                     switch (mCtrlModeSub) {
@@ -5705,7 +5706,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
                             break;
                     }
                 }
-                if (mHide && IsPlayer() && power < 9.0f) {
+                if (mHide && IsPlayer() && squarePower < 9.0f) {
                     damage = false;
                 }
                 if (damage) {
@@ -6545,7 +6546,7 @@ void CharaTask::SetAITable(int aiType, int aiNo) {
 }
 
 // 0x801546F4
-void CharaTask::ResetStrategyAi(int strategyType, atn::Vector3 position, float unused) {
+void CharaTask::ResetStrategyAi(int strategyType, atn::Vector3 position, float length) {
     int kind = GetAiKind();
     if (kind != StrategyAi::AI_KIND_NUM && GameTask::instance_ != 0) {
         int idKind = GetIdNameType();
@@ -8713,10 +8714,10 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     }
     int limit = 12;
     if (GameTask::instance_ != 0) {
-        int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VERTICAL_SLICE_EASE);
-        if (flag == 1) {
+        int easeLevel = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VERTICAL_SLICE_EASE);
+        if (easeLevel == 1) {
             limit = 4;
-        } else if (flag == 2) {
+        } else if (easeLevel == 2) {
             limit = 24;
         }
     }
@@ -8953,7 +8954,7 @@ bool CharaTask::IsCaughtByThread() const {
 }
 
 // 0x80175B18
-void CharaTask::UpdateLookTarget(float distance) {
+void CharaTask::UpdateLookTarget(float squareDistance) {
     if (!mSightEnabled) {
         return;
     }
@@ -9007,21 +9008,21 @@ void CharaTask::UpdateLookTarget(float distance) {
         return;
     }
     float length = atn::RenderConfig::instance_->mHalfMotion;
-    if (distance > length * length) {
+    if (squareDistance > length * length) {
         mSightControl.ClearTarget(0.3f);
         return;
     }
     if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0 && IsNpc()) {
         CharaTask* nearest = PlayerManager::instance_->GetCharaTop();
-        float nearestDistance = (nearest->mPosition - mPosition).GetSquareLength();
+        float nearestSquareDistance = (nearest->mPosition - mPosition).GetSquareLength();
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            float enemyDistance = (enemy->mPosition - mPosition).GetSquareLength();
-            if (nearestDistance > enemyDistance) {
-                nearestDistance = enemyDistance;
+            float enemySquareDistance = (enemy->mPosition - mPosition).GetSquareLength();
+            if (nearestSquareDistance > enemySquareDistance) {
+                nearestSquareDistance = enemySquareDistance;
                 nearest = enemy;
             }
         }
-        if (nearestDistance < 900.0f) {
+        if (nearestSquareDistance < 900.0f) {
             mSightControl.SetTargetNode(&nearest->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
             return;
         }
@@ -9064,8 +9065,8 @@ void CharaTask::UpdateLookTarget(float distance) {
     if (priority == 0 && IsNpc()) {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 direction = player->mPosition - mPosition;
-        float playerDistance = direction.GetSquareLength();
-        if (playerDistance < 4900.0f && playerDistance > 0.1f) {
+        float playerSquareDistance = direction.GetSquareLength();
+        if (playerSquareDistance < 4900.0f && playerSquareDistance > 0.1f) {
             direction.Normalize();
             if (direction.Dot(GetDirection()) > -0.5f) {
                 int level = GameTask::instance_->GetFavorabilityLevel();
@@ -9319,8 +9320,8 @@ void CharaTask::UpdateSurrounded() {
         CharaTask* next = it->mChara;
         atn::Vector3 direction = chara->mPosition - mPosition;
         atn::Vector3 nextDirection = next->mPosition - mPosition;
-        float distance = direction.GetSquareLength();
-        float nextDistance = nextDirection.GetSquareLength();
+        float squareDistance = direction.GetSquareLength();
+        float nextSquareDistance = nextDirection.GetSquareLength();
         float range = rangeScale * (1.2f * chara->mAITable->mBattleMoveRange);
         float width = angleScale * chara->GetSurroundZocAngle();
         if (chara->mType != TYPE_ENEMY) {
@@ -9334,13 +9335,13 @@ void CharaTask::UpdateSurrounded() {
             nextRange *= 1.75f;
             nextWidth *= 1.2f;
         }
-        if (distance > range * range || nextDistance > nextRange * nextRange) {
+        if (squareDistance > range * range || nextSquareDistance > nextRange * nextRange) {
             continue;
         }
-        if (distance > 0.0f) {
+        if (squareDistance > 0.0f) {
             direction.Normalize();
         }
-        if (nextDistance > 0.0f) {
+        if (nextSquareDistance > 0.0f) {
             nextDirection.Normalize();
         }
         if (nextAngle - angle <= 0.5f * (width + nextWidth)) {
@@ -10240,13 +10241,13 @@ void CharaTask::StartPathMove() {
         return;
     }
     const gs::WarpPoint* nearest = 0;
-    float nearestDistance = 1.0e16f;
+    float nearestSquareDistance = 1.0e16f;
     for (unsigned int i = 0; i < mPathPoints.size(); i++) {
         const gs::WarpPoint* point = scene->FindPoint(mPathPoints[i]);
         if (point != 0) {
-            float distance = (point->mPosition - mPosition).GetSquareLength();
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
+            float squareDistance = (point->mPosition - mPosition).GetSquareLength();
+            if (squareDistance < nearestSquareDistance) {
+                nearestSquareDistance = squareDistance;
                 mPathIndex = i;
                 nearest = point;
             }
@@ -10255,9 +10256,9 @@ void CharaTask::StartPathMove() {
     if (mPathIndex < 0) {
         return;
     }
-    float distance = (nearest->mPosition - mPosition).GetSquareLength();
+    float squareDistance = (nearest->mPosition - mPosition).GetSquareLength();
     float range = GetCollisionRadius() * 1.2f;
-    if (distance < range * range) {
+    if (squareDistance < range * range) {
         mPathIndex = (mPathIndex + 1) % mPathPoints.size();
     }
     MoveToWarpPoint(mPathPoints[mPathIndex], CharaPointMove::FLAG_ANY_ROTATION);

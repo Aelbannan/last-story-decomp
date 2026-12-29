@@ -46,10 +46,10 @@ inline void Em306GurgBeast::SelectHomePoint() {
     float nearest = 1e16f;
     for (unsigned int i = 0; i < mHomePoints.size(); i++) {
         const gs::WarpPoint* point = mHomePoints[i];
-        float distance = (point->mPosition - mPosition).GetSquareLength();
-        if (distance < nearest) {
+        float squareDistance = (point->mPosition - mPosition).GetSquareLength();
+        if (squareDistance < nearest) {
             mHomePoint = point;
-            nearest = distance;
+            nearest = squareDistance;
         }
     }
 }

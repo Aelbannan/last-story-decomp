@@ -921,9 +921,9 @@ void Em202Spider::StartRunAway() {
         if (next >= count) {
             next = 0;
         }
-        float prevLength = (center - mNeedlePoint[prev]->mPosition).GetSquareLength();
-        float nextLength = (center - mNeedlePoint[next]->mPosition).GetSquareLength();
-        if (prevLength > nextLength) {
+        float prevSquareLength = (center - mNeedlePoint[prev]->mPosition).GetSquareLength();
+        float nextSquareLength = (center - mNeedlePoint[next]->mPosition).GetSquareLength();
+        if (prevSquareLength > nextSquareLength) {
             needle = prev;
         } else {
             needle = next;
@@ -946,9 +946,9 @@ void Em202Spider::StartRunAway() {
     if (next >= count) {
         next = 0;
     }
-    float prevLength = (center - mNeedlePoint[prev]->mPosition).GetSquareLength();
-    float nextLength = (center - mNeedlePoint[next]->mPosition).GetSquareLength();
-    if (prevLength > nextLength) {
+    float prevSquareLength = (center - mNeedlePoint[prev]->mPosition).GetSquareLength();
+    float nextSquareLength = (center - mNeedlePoint[next]->mPosition).GetSquareLength();
+    if (prevSquareLength > nextSquareLength) {
         mRunPoints[1] = mNeedlePoint[prev]->mId;
     } else {
         mRunPoints[1] = mNeedlePoint[next]->mId;

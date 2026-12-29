@@ -584,7 +584,7 @@ void FragileObject::SetGimmickState(int state) {
 }
 
 void MaterialGlowRow::Update(atn::Model* model) {
-    float minDistance = 1.0e16f;
+    float minSquareDistance = 1.0e16f;
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -592,9 +592,9 @@ void MaterialGlowRow::Update(atn::Model* model) {
                 continue;
             }
             if (player->GetIdNameType() == mCharaKind && player->GetIdNameNumber() / 10000 == mCharaNumber) {
-                float distance = (model->GetMatrix().GetTranslation() - player->GetPosition()).GetSquareLength();
-                if (distance < minDistance) {
-                    minDistance = distance;
+                float squareDistance = (model->GetMatrix().GetTranslation() - player->GetPosition()).GetSquareLength();
+                if (squareDistance < minSquareDistance) {
+                    minSquareDistance = squareDistance;
                     nearest = player;
                 }
             }
@@ -606,9 +606,9 @@ void MaterialGlowRow::Update(atn::Model* model) {
                 continue;
             }
             if (enemy->GetIdNameType() == mCharaKind && enemy->GetIdNameNumber() / 10000 == mCharaNumber) {
-                float distance = (model->GetMatrix().GetTranslation() - enemy->GetPosition()).GetSquareLength();
-                if (distance < minDistance) {
-                    minDistance = distance;
+                float squareDistance = (model->GetMatrix().GetTranslation() - enemy->GetPosition()).GetSquareLength();
+                if (squareDistance < minSquareDistance) {
+                    minSquareDistance = squareDistance;
                     nearest = enemy;
                 }
             }
@@ -616,7 +616,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
     }
     float rate = 0.0f;
     if (nearest != 0) {
-        float length = sqrt(minDistance);
+        float length = sqrt(minSquareDistance);
         float radius = nearest->mCollisionRadius;
         float distance = length - radius;
         if (mDistance > 0.0f) {

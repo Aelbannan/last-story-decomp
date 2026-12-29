@@ -221,15 +221,15 @@ void AutomaticDoor::UpdateProjectEffect() {
         atn::Vector3 camPos = atn::RenderManager::Order()->GetCamera().GetPosition();
         float length = dir.x * (pos.x - camPos.x) + dir.y * (pos.y - camPos.y) + dir.z * (pos.z - camPos.z);
         atn::Vector3 hitPos = camPos - camDir * (length / dot);
-        atn::Vector3 p0 = hitPos;
-        p0 = atn::RenderManager::Order()->GetScreenPosition(p0);
-        atn::Vector3 p1 = hitPos + atn::Vector3(0.0f, 1.0f, 0.0f);
-        p1 = atn::RenderManager::Order()->GetScreenPosition(p1);
-        if (p0.z < 0.0f || 1.0f < p0.z || p1.z < 0.0f || 1.0f < p1.z) {
+        atn::Vector3 screenPos = hitPos;
+        screenPos = atn::RenderManager::Order()->GetScreenPosition(screenPos);
+        atn::Vector3 upperScreenPos = hitPos + atn::Vector3(0.0f, 1.0f, 0.0f);
+        upperScreenPos = atn::RenderManager::Order()->GetScreenPosition(upperScreenPos);
+        if (screenPos.z < 0.0f || 1.0f < screenPos.z || upperScreenPos.z < 0.0f || 1.0f < upperScreenPos.z) {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
             return;
         }
-        float diff = atn::Abs(p1.y - p0.y);
+        float diff = atn::Abs(upperScreenPos.y - screenPos.y);
         float scale = 0.00001f;
         if (diff > 0.0f) {
             scale = GameUI::Order()->GetRotateRingSize() / diff;

@@ -779,25 +779,25 @@ void Em204BigMulue::UpdateAction() {
 
 int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
     int result = 0;
-    int maxDistance;
-    int minDistance;
+    int maxSquareDistance;
+    int minSquareDistance;
     switch (mode) {
         case ACTION_MODE_BITE:
-            maxDistance = 22500;
-            minDistance = 22500;
+            maxSquareDistance = 22500;
+            minSquareDistance = 22500;
             break;
         case ACTION_MODE_BODY_PRESS:
-            maxDistance = 48400;
-            minDistance = (220.0f - mBodyPressOffset) * (220.0f - mBodyPressOffset);
+            maxSquareDistance = 48400;
+            minSquareDistance = (220.0f - mBodyPressOffset) * (220.0f - mBodyPressOffset);
             break;
         default:
             return 0;
     }
-    float length = (mAIData.mTarget->GetPosition() - mPosition).GetSquareLength();
-    if (length > maxDistance) {
+    float squareLength = (mAIData.mTarget->GetPosition() - mPosition).GetSquareLength();
+    if (squareLength > maxSquareDistance) {
         result = 1;
         if (distance != 0) {
-            *distance = length - maxDistance;
+            *distance = squareLength - maxSquareDistance;
         }
     }
     atn::ColliResult entry;
@@ -810,11 +810,11 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
     end.y += 15.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                       GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-        length = (entry.mPosition - mPosition).GetSquareLength();
-        if (length < minDistance) {
+        squareLength = (entry.mPosition - mPosition).GetSquareLength();
+        if (squareLength < minSquareDistance) {
             result = -1;
             if (distance != 0) {
-                *distance = length - minDistance;
+                *distance = squareLength - minSquareDistance;
             }
         }
     }

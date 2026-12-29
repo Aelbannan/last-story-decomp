@@ -132,19 +132,19 @@ void TextureComposite::Render(RenderManager* render) {
     }
 
     // The copies go to the buffer of the depth texture if they have to be converted.
-    unsigned char* temp = render->mDepthBuffer;
-    unsigned long tempSize = GXGetTexBufferSize(GraphicsDevice::instance_->GetWidth(),
+    unsigned char* copyBuffer = render->mDepthBuffer;
+    unsigned long copyBufferSize = GXGetTexBufferSize(GraphicsDevice::instance_->GetWidth(),
                                                 GraphicsDevice::instance_->GetHeight(), GX_TF_Z16, GX_FALSE, 0);
-    memset(temp, 0, tempSize);
-    DCInvalidateRange(temp, tempSize);
+    memset(copyBuffer, 0, copyBufferSize);
+    DCInvalidateRange(copyBuffer, copyBufferSize);
 
     unsigned char* images[16];
     for (int i = 0; i < mipNum; i++) {
         if (!isSameFormat) {
             imageFormat = GX_TF_RGBA8;
             int size = GXGetTexBufferSize(width, height, imageFormat, GX_FALSE, 0);
-            images[i] = temp;
-            temp += (size + 31) / 32 * 32;
+            images[i] = copyBuffer;
+            copyBuffer += (size + 31) / 32 * 32;
             image = images[i];
             DCInvalidateRange(image, size);
         }
@@ -180,10 +180,10 @@ void TextureComposite::Render(RenderManager* render) {
         int height = mTexture->GetHeight();
         int alphaOffset = 0;
         for (int i = 0; i < mipNum; i++) {
-            temp = images[i];
+            copyBuffer = images[i];
             int pixelSize = GXGetTexBufferSize(width, height, imageFormat, GX_FALSE, 0);
             int textureSize = GXGetTexBufferSize(width, height, GXGetTexObjFmt(mTexture->GetTexObj()), GX_FALSE, 0);
-            DecodeTexture(temp, GX_TF_RGBA8, width, height);
+            DecodeTexture(copyBuffer, GX_TF_RGBA8, width, height);
             if (mAlphaTexture != 0) {
                 int alphaWidth = mAlphaTexture->GetWidth() >> i;
                 int alphaHeight = mAlphaTexture->GetHeight() >> i;
@@ -194,7 +194,7 @@ void TextureComposite::Render(RenderManager* render) {
                 alphaOffset += alphaSize;
                 DecodeTexture(alpha, GXGetTexObjFmt(mAlphaTexture->GetTexObj()), alphaWidth, alphaHeight);
                 for (int y = 0; y < height; y++) {
-                    unsigned char* row = &temp[y * (width * 4)];
+                    unsigned char* row = &copyBuffer[y * (width * 4)];
                     for (int x = 0; x < width; x++) {
                         int value = alpha[y * (alphaWidth / 2) + x / 2];
                         if ((x & 1) == 0) {
@@ -205,15 +205,15 @@ void TextureComposite::Render(RenderManager* render) {
                     }
                 }
             }
-            EncodeCMPR(temp, textureBuffer, width, height);
+            EncodeCMPR(copyBuffer, textureBuffer, width, height);
             width >>= 1;
             height >>= 1;
             textureBuffer += textureSize;
         }
     }
 
-    memset(render->mDepthBuffer, 0, tempSize);
-    DCFlushRange(render->mDepthBuffer, tempSize);
+    memset(render->mDepthBuffer, 0, copyBufferSize);
+    DCFlushRange(render->mDepthBuffer, copyBufferSize);
     GraphicsDevice::instance_->ResetViewport();
     for (unsigned int i = 0; i < mCommands.size(); i++) {
         delete mCommands[i];

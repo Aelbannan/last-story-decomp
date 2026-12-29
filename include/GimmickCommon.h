@@ -106,7 +106,7 @@ public:
     virtual bool IsActive() { return false; }                   // slot 22 0x801B7794
     virtual int GetInfo(int kind) { return 0; }                 // slot 23 0x803A04B8
     virtual void Slot24(int arg0, int arg1) {}                  // slot 24 0x800E2FDC
-    virtual void SetMindows(atn::MindowsFolder* folder);       // slot 25 0x803ED92C, add debug-menu entries
+    virtual void SetMindows(atn::MindowsFolder* parent);       // slot 25 0x803ED92C, add debug-menu entries
     virtual void SetGimmickState(int state);                    // slot 26 0x803EDAF0, set the state directly
 
     static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id

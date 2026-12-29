@@ -74,48 +74,48 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     if (IsMagicCircle(mSkill) || IsRecoverCircle(mSkill)) {
         mChangedSkill.mEffect.mDuration = mSkill->mEffect.mDuration;
         for (int i = 0; i < 4; i++) {
-            int v = mChangedSkill.mStatusChange.mRates[i];
-            if (v > 0) {
-                mChangedSkill.mStatusChange.mRates[i] = -MIN(v, 5);
+            int rate = mChangedSkill.mStatusChange.mRates[i];
+            if (rate > 0) {
+                mChangedSkill.mStatusChange.mRates[i] = -MIN(rate, 5);
             } else {
-                mChangedSkill.mStatusChange.mRates[i] = -MAX(v, -5);
+                mChangedSkill.mStatusChange.mRates[i] = -MAX(rate, -5);
             }
         }
         if (mChangedSkill.mType == db::Skill::TYPE_RECOVER_CIRCLE) {
             mChangedSkill.mType = db::Skill::TYPE_MAGIC_CIRCLE;
-            const db::Skill* s = db::GetSkill(db::SKILL_ID_DAMAGE_CIRCLE_TRIAL);
-            if (s != 0) {
-                mChangedSkill.mId = s->mId;
-                mChangedSkill.mName = s->mName;
-                mChangedSkill.mHelp = s->mHelp;
-                mChangedSkill.mEffect.mTargetType = s->mEffect.mTargetType;
-                mChangedSkill.mEffect.mSubSkillId = s->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mLinkSkillId = s->mEffect.mLinkSkillId;
-                mChangedSkill.mLaunchKind = s->mLaunchKind;
-                mChangedSkill.mCondition.mFlags = s->mCondition.mFlags;
-                mChangedSkill.mCondition.mTime = s->mCondition.mTime;
-                mChangedSkill.mFlags = s->mFlags & ~db::Skill::FLAG_POWERFUL;
-                memcpy(mChangedSkill.mAttributes, s->mAttributes, sizeof(mChangedSkill.mAttributes));
+            const db::Skill* circleSkill = db::GetSkill(db::SKILL_ID_DAMAGE_CIRCLE_TRIAL);
+            if (circleSkill != 0) {
+                mChangedSkill.mId = circleSkill->mId;
+                mChangedSkill.mName = circleSkill->mName;
+                mChangedSkill.mHelp = circleSkill->mHelp;
+                mChangedSkill.mEffect.mTargetType = circleSkill->mEffect.mTargetType;
+                mChangedSkill.mEffect.mSubSkillId = circleSkill->mEffect.mSubSkillId;
+                mChangedSkill.mEffect.mLinkSkillId = circleSkill->mEffect.mLinkSkillId;
+                mChangedSkill.mLaunchKind = circleSkill->mLaunchKind;
+                mChangedSkill.mCondition.mFlags = circleSkill->mCondition.mFlags;
+                mChangedSkill.mCondition.mTime = circleSkill->mCondition.mTime;
+                mChangedSkill.mFlags = circleSkill->mFlags & ~db::Skill::FLAG_POWERFUL;
+                memcpy(mChangedSkill.mAttributes, circleSkill->mAttributes, sizeof(mChangedSkill.mAttributes));
             }
         } else if (mChangedSkill.mType == db::Skill::TYPE_MAGIC_CIRCLE) {
             mChangedSkill.mType = db::Skill::TYPE_RECOVER_CIRCLE;
-            const db::Skill* s1 = db::GetSkill(db::SKILL_ID_HEAL_CANNONBALL);
-            const db::Skill* s2 = db::GetSkill(db::SKILL_ID_HEAL);
-            if (s1 != 0 && s2 != 0) {
-                mChangedSkill.mId = s2->mId;
-                mChangedSkill.mName = s2->mName;
-                mChangedSkill.mHelp = s2->mHelp;
-                mChangedSkill.mEffect.mTargetType = s1->mEffect.mTargetType;
-                mChangedSkill.mEffect.mSubSkillId = s1->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mLinkSkillId = s1->mEffect.mLinkSkillId;
-                mChangedSkill.mLaunchKind = s1->mLaunchKind;
-                mChangedSkill.mCondition.mFlags = s1->mCondition.mFlags;
-                mChangedSkill.mCondition.mTime = s1->mCondition.mTime;
-                mChangedSkill.mFlags = s1->mFlags;
-                memcpy(mChangedSkill.mAttributes, s1->mAttributes, sizeof(mChangedSkill.mAttributes));
+            const db::Skill* cannonballSkill = db::GetSkill(db::SKILL_ID_HEAL_CANNONBALL);
+            const db::Skill* healSkill = db::GetSkill(db::SKILL_ID_HEAL);
+            if (cannonballSkill != 0 && healSkill != 0) {
+                mChangedSkill.mId = healSkill->mId;
+                mChangedSkill.mName = healSkill->mName;
+                mChangedSkill.mHelp = healSkill->mHelp;
+                mChangedSkill.mEffect.mTargetType = cannonballSkill->mEffect.mTargetType;
+                mChangedSkill.mEffect.mSubSkillId = cannonballSkill->mEffect.mSubSkillId;
+                mChangedSkill.mEffect.mLinkSkillId = cannonballSkill->mEffect.mLinkSkillId;
+                mChangedSkill.mLaunchKind = cannonballSkill->mLaunchKind;
+                mChangedSkill.mCondition.mFlags = cannonballSkill->mCondition.mFlags;
+                mChangedSkill.mCondition.mTime = cannonballSkill->mCondition.mTime;
+                mChangedSkill.mFlags = cannonballSkill->mFlags;
+                memcpy(mChangedSkill.mAttributes, cannonballSkill->mAttributes, sizeof(mChangedSkill.mAttributes));
                 if ((skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
-                    mChangedSkill.mEffect.mRadius = s1->mEffect.mRadius;
-                    mChangedSkill.mEffect.mDuration = s1->mEffect.mDuration;
+                    mChangedSkill.mEffect.mRadius = cannonballSkill->mEffect.mRadius;
+                    mChangedSkill.mEffect.mDuration = cannonballSkill->mEffect.mDuration;
                 }
             }
         }
@@ -196,10 +196,10 @@ void SkillEffect::Update(int isPaused) {
             case db::SkillBase::LAUNCH_DIFFUSE_CIRCLES:
                 break;
         }
-        const char* se1 = GetApplySe(mSkill->mEffectId);
-        const char* se2 = GetLoopSe(mSkill->mEffectId);
-        atn::SE::Play(se1, mPosition, 1.0f, 0, -1);
-        mSound = atn::SE::Play(se2, mPosition, 1.0f, 0, -1);
+        const char* applySe = GetApplySe(mSkill->mEffectId);
+        const char* loopSe = GetLoopSe(mSkill->mEffectId);
+        atn::SE::Play(applySe, mPosition, 1.0f, 0, -1);
+        mSound = atn::SE::Play(loopSe, mPosition, 1.0f, 0, -1);
     } else if (mState == STATE_ACTIVE) {
         if (isPaused == 0) {
             int duration = mSkill->mEffect.mDuration;
@@ -413,20 +413,20 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
 
             float flatCos = (float)cos(atn::math::DegreeToRadian(5.0f));
             if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= flatCos) {
-                atn::Vector3 p3;
-                atn::Vector3 p4;
+                atn::Vector3 groundStart;
+                atn::Vector3 groundEnd;
                 atn::Vector3 offset(0.0f, 0.0f, 15.0f);
                 float minY = 10000000000000000.0f;
                 for (int i = 0; i < 4; i++) {
-                    atn::Vector3 p1 = position + atn::Vector3(0.0f, 1.0f, 0.0f);
-                    atn::Vector3 p2 = position + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
-                    if (gColliList->FindSegmentHit(&entry, p1, p2, mask, 0, 0) != 0) {
-                        p2 = entry.mPosition;
-                        p2 += entry.mNormal * 2.0f;
+                    atn::Vector3 wallStart = position + atn::Vector3(0.0f, 1.0f, 0.0f);
+                    atn::Vector3 wallEnd = position + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
+                    if (gColliList->FindSegmentHit(&entry, wallStart, wallEnd, mask, 0, 0) != 0) {
+                        wallEnd = entry.mPosition;
+                        wallEnd += entry.mNormal * 2.0f;
                     }
-                    p3 = p2;
-                    p4 = p2 + atn::Vector3(0.0f, -25.0f, 0.0f);
-                    if (gColliList->FindSegmentHit(&entry, p3, p4, mask, 0, 0) != 0) {
+                    groundStart = wallEnd;
+                    groundEnd = wallEnd + atn::Vector3(0.0f, -25.0f, 0.0f);
+                    if (gColliList->FindSegmentHit(&entry, groundStart, groundEnd, mask, 0, 0) != 0) {
                         float stepCos = (float)cos(atn::math::DegreeToRadian(5.0f));
                         if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
                             if (entry.mPosition.y < minY) {

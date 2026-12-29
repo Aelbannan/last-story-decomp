@@ -898,14 +898,14 @@ void AIManager::SetAimGimmick(CharaTask* chara, int gimmickId, int no) {
 int AIManager::FindBaseArea(const CharaTask* chara, atn::Vector3* position) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene != 0) {
-        float minDistance = 1.0e16f;
+        float minSquareDistance = 1.0e16f;
         int index = -1;
         for (unsigned int i = 0; i < scene->GetAiAreaList().size(); i++) {
             const gs::AiArea& area = scene->GetAiAreaList()[i];
             if (area.mIsBaseArea != 0 && area.mAreaID == chara->mAIData.mBaseAreaID) {
-                float distance = (area.mPosition - chara->GetPosition()).GetSquareLength();
-                if (minDistance > distance) {
-                    minDistance = distance;
+                float squareDistance = (area.mPosition - chara->GetPosition()).GetSquareLength();
+                if (minSquareDistance > squareDistance) {
+                    minSquareDistance = squareDistance;
                     index = i;
                 }
             }
@@ -947,14 +947,14 @@ int AIManager::IsOutOfAiArea(const CharaTask* chara) {
 }
 
 int AIManager::FindNearestRecoverCircle(const CharaTask* chara, atn::Vector3* position, float* radius) {
-    float minDistance = 1.0e16f;
+    float minSquareDistance = 1.0e16f;
     const SkillEffect* nearest = 0;
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() && effect->IsTarget(chara) && IsRecoverCircle(effect->mSkill)) {
-            float distance = (chara->GetPosition() - effect->GetPosition()).GetSquareLength();
-            if (distance < minDistance) {
-                minDistance = distance;
+            float squareDistance = (chara->GetPosition() - effect->GetPosition()).GetSquareLength();
+            if (squareDistance < minSquareDistance) {
+                minSquareDistance = squareDistance;
                 nearest = effect;
             }
         }
@@ -1157,12 +1157,12 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             }
             atn::Vector3 pointDirection;
             pointDirection = point.mPosition - center;
-            float length = pointDirection.GetSquareLength();
+            float squareLength = pointDirection.GetSquareLength();
             pointDirection.Normalize();
-            if (length < minLength * minLength) {
+            if (squareLength < minLength * minLength) {
                 continue;
             }
-            if (maxLength * maxLength < length) {
+            if (maxLength * maxLength < squareLength) {
                 continue;
             }
             if (pointDirection.Dot(direction) >= minDot && count < 255) {
@@ -1248,15 +1248,15 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
             }
             atn::Vector3 pointDirection;
             pointDirection = point.mPosition - center;
-            float length = pointDirection.GetSquareLength();
+            float squareLength = pointDirection.GetSquareLength();
             pointDirection.Normalize();
-            if (maxLength * maxLength < length) {
+            if (maxLength * maxLength < squareLength) {
                 continue;
             }
             if (nearCount < 255) {
                 nearPoints[nearCount++] = no;
             }
-            if (length < minLength * minLength) {
+            if (squareLength < minLength * minLength) {
                 continue;
             }
             if (pointDirection.Dot(direction) >= minDot && count < 255) {
@@ -1317,12 +1317,12 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
     int result = 0;
     int connectIndex = 0;
     GameScene* scene = GameTask::instance_->GetCurrentScene();
-    float minLength = 1.0e16f;
+    float minSquareLength = 1.0e16f;
     float minDot = cosf(atn::math::DegreeToRadian(angle));
 
     atn::Vector3 targetDirection = target - start;
-    float targetLength = targetDirection.GetSquareLength();
-    if (!(fabsf(targetLength) < 1.1920929e-07f)) {
+    float targetSquareLength = targetDirection.GetSquareLength();
+    if (!(fabsf(targetSquareLength) < 1.1920929e-07f)) {
         targetDirection.Normalize();
     }
 
@@ -1342,7 +1342,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
         points[0] = &scene->mHidePointList[connect.mFrom];
         points[1] = &scene->mHidePointList[connect.mTo];
         atn::Vector3 wall = points[1]->mPosition - points[0]->mPosition;
-        float wallLength = wall.GetSquareLength();
+        float wallSquareLength = wall.GetSquareLength();
         if (!(fabsf(wall.GetSquareLength()) < 1.1920929e-07f)) {
             wall.Normalize();
         }
@@ -1360,7 +1360,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
                 continue;
             }
         }
-        if (wallLength < chara->GetCollisionRadius() * chara->GetCollisionRadius()) {
+        if (wallSquareLength < chara->GetCollisionRadius() * chara->GetCollisionRadius()) {
             continue;
         }
         if (points[0]->mIsUsed != 0 && points[1]->mIsUsed != 0) {
@@ -1389,16 +1389,16 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
                 continue;
             }
             atn::Vector3 pointDirection = points[j]->mPosition - start;
-            float length = pointDirection.GetSquareLength();
-            if (length > 0.0f) {
+            float squareLength = pointDirection.GetSquareLength();
+            if (squareLength > 0.0f) {
                 pointDirection.Normalize();
             }
             if ((chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_NEAR_HIDE) !=
                     CharaAIData::ACTION_FLAG_NEAR_HIDE &&
-                length < 100.0f) {
+                squareLength < 100.0f) {
                 continue;
             }
-            if (length > 400.0f && pointDirection.Dot(direction) < minDot) {
+            if (squareLength > 400.0f && pointDirection.Dot(direction) < minDot) {
                 continue;
             }
             if (ignoreTarget == 0) {
@@ -1407,22 +1407,22 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
                     startDirection.Normalize();
                 }
                 atn::Vector3 view = target - points[j]->mPosition;
-                float viewLength = view.GetSquareLength();
-                if (viewLength > 0.0f) {
+                float viewSquareLength = view.GetSquareLength();
+                if (viewSquareLength > 0.0f) {
                     view.Normalize();
                 }
-                if (viewLength < 900.0f && targetLength > viewLength) {
+                if (viewSquareLength < 900.0f && targetSquareLength > viewSquareLength) {
                     continue;
                 }
-                if (targetLength > 6400.0f && 2.0f * (2.0f * targetLength) < viewLength) {
+                if (targetSquareLength > 6400.0f && 2.0f * (2.0f * targetSquareLength) < viewSquareLength) {
                     continue;
                 }
                 if (targetDirection.Dot(view) < 0.0f) {
                     continue;
                 }
             }
-            if (minLength > length) {
-                minLength = length;
+            if (minSquareLength > squareLength) {
+                minSquareLength = squareLength;
                 connectIndex = i;
                 result = points[j]->mNumber;
             }

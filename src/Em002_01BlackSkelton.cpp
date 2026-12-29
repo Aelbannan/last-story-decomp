@@ -241,14 +241,14 @@ void Em002_01BlackSkelton::UpdateSearch() {
     }
     if (target != 0) {
         GimmickCommon* nearest = 0;
-        float nearestLength = 1.0e16f;
+        float nearestSquareLength = 1.0e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
              gimmick = gimmick->GetNext()) {
             if (gimmick->IsActive() && gimmick->GetKind() == GimmickCommon::KIND_SKELTONS_MIRROR) {
-                float length = (gimmick->GetPosition() - target->GetPosition()).GetSquareLength();
-                if (length < nearestLength) {
+                float squareLength = (gimmick->GetPosition() - target->GetPosition()).GetSquareLength();
+                if (squareLength < nearestSquareLength) {
                     nearest = gimmick;
-                    nearestLength = length;
+                    nearestSquareLength = squareLength;
                 }
             }
         }

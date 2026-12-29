@@ -221,13 +221,13 @@ SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* own
 // the name is descriptive.
 static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
     if (PlayerManager::instance_ != 0) {
-        for (PlayerTask* p = PlayerManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            p->RemoveBufferedSkill(skill, chara);
+        for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
+            player->RemoveBufferedSkill(skill, chara);
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* e = EnemyManager::instance_->GetCharaTop(); e != 0; e = e->GetNext()) {
-            e->RemoveBufferedSkill(skill, chara);
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
+            enemy->RemoveBufferedSkill(skill, chara);
         }
     }
 }
@@ -521,12 +521,12 @@ void SkillEffectManager::StartArmsGroup(CharaTask* chara, int group, const atn::
     atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->GetMainArms()->GetModelBase(), &pos, 0, scale, 0, 0,
                                               -1, 1);
     if (chara->mSubArms != 0) {
-        float scale2 = chara->mSubArms->GetParam()->mKind == 1 ? 0.5f : 1.0f;
-        pos = offset * scale2;
+        float subScale = chara->mSubArms->GetParam()->mKind == 1 ? 0.5f : 1.0f;
+        pos = offset * subScale;
         if (IsSpecialWeapon(chara)) {
-            pos.y += -9.0f * scale2;
+            pos.y += -9.0f * subScale;
         }
-        atn::EffectManager::instance_->PlayEx(eff, -1, 3, chara->mSubArms->GetModelBase(), &pos, 0, scale2, 0, 0, -1,
+        atn::EffectManager::instance_->PlayEx(eff, -1, 3, chara->mSubArms->GetModelBase(), &pos, 0, subScale, 0, 0, -1,
                                               1);
     }
 }

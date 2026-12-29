@@ -166,9 +166,9 @@ bool Cylinder::IsTouching(const Sphere& sphere) const {
         Segment segment;
         segment.mStart = mPosition;
         segment.mEnd = mPosition + Vector3(0.0f, 1.0f, 0.0f) * mHeight;
-        float distance = GetSquareDistance(sphere.mCenter, segment, 0);
+        float squareDistance = GetSquareDistance(sphere.mCenter, segment, 0);
         float radius = mRadius + sphere.mRadius;
-        return distance <= radius * radius;
+        return squareDistance <= radius * radius;
     }
     return false;
 }

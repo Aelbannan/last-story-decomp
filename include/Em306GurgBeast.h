@@ -53,7 +53,7 @@ public:
     // 0x802EE9A8, name descriptive: reads the file of the enemy
     void ReadParameter(const char* data, unsigned int size);
     // Moves the beast while the player rides it: the wanted rotation and how far the stick is moved, 0 to 1.
-    void MoveRidden(const atn::Vector3& rotation, float power);  // 0x802F09D4, name descriptive
+    void MoveRidden(const atn::Vector3& targetRotation, float power);  // 0x802F09D4, name descriptive
     void SelectRiddenMotion();            // 0x802F0F60, name descriptive: chooses the motion of the ridden beast
     void PlaceRider();                    // 0x802F1120, name descriptive: places the riding player on the seat
     void GetOn(CharaTask* player);        // 0x802F1240, name descriptive: the player gets on

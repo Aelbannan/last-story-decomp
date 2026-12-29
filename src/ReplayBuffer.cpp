@@ -121,14 +121,15 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     model.SetActiveSetNum(entry.mMotionNum);
     SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(base),
                     ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
-    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
-                         .GetSquareLength();
+    float squareDistance =
+        (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
+            .GetSquareLength();
     if (entry.mArmsNo >= 0) {
         entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
     } else {
         entry.mChara->RemoveArms(1);
     }
-    entry.mChara->UpdateEquipModels(distance);
+    entry.mChara->UpdateEquipModels(squareDistance);
 }
 
 PlayersFrameBuffer::PlayersFrameBuffer() : mCharaNum(0) {}
@@ -478,7 +479,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             SetRecordedPose(&model, entry.mMotions, 4,
                             static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(current.mMatrix), ReplayBlend(),
                             HalfToFloat(entry.mAngle), &entry);
-            float distance =
+            float squareDistance =
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
@@ -486,7 +487,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             } else {
                 entry.mChara->RemoveArms(1);
             }
-            entry.mChara->UpdateEquipModels(distance);
+            entry.mChara->UpdateEquipModels(squareDistance);
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
@@ -530,7 +531,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             model.SetLodNo(entry.mLodNo);
             model.SetActiveSetNum(entry.mMotionNum);
             SetRecordedPose(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
-            float distance =
+            float squareDistance =
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
@@ -538,7 +539,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             } else {
                 entry.mChara->RemoveArms(1);
             }
-            entry.mChara->UpdateEquipModels(distance);
+            entry.mChara->UpdateEquipModels(squareDistance);
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];

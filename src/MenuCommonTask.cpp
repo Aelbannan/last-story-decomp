@@ -566,9 +566,9 @@ static void SetFaceUv(atn::D2A_Task* task, const db::CharaIdTable* chara, int co
     if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
         int x;
         int y;
-        int no = chara->mFaceNo - 1;
-        x = no % 4;
-        y = no / 4;
+        int faceIndex = chara->mFaceNo - 1;
+        x = faceIndex % 4;
+        y = faceIndex / 4;
         uv = atn::Vector4(1.0f / columnNum * x, 1.0f / rowNum * y, 1.0f / columnNum * (x + 1), 1.0f / rowNum * (y + 1));
     }
     task->SetVariableUv("faceUV", uv);
@@ -586,9 +586,9 @@ void SetFaceTexture(MenuCommonTask::Layout* task, int playerType, int columnNum,
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
     // BUG: the numbers start at 1, so the last face is left out.
     if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
-        int no = chara->mFaceNo - 1;
-        int x = no % 4;
-        int y = no / 4;
+        int faceIndex = chara->mFaceNo - 1;
+        int x = faceIndex % 4;
+        int y = faceIndex / 4;
         uv = atn::Vector4(1.0f / columnNum * x, 1.0f / rowNum * y, 1.0f / columnNum * (x + 1), 1.0f / rowNum * (y + 1));
     }
     task->SetVariableUv("faceUV", uv);

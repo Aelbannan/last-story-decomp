@@ -105,9 +105,9 @@ bool GameOverTask::Query() {
         atn::RenderConfig::Order()->SetClearColor(atn::Color(0.6f, 0.6f, 0.6f, 1.0f));
         atn::RenderConfig::Bloom bloom;
         atn::RenderConfig::Order()->SetBloom(bloom);
-        atn::RenderConfig::ColorMatrix cm;
-        cm.mEnabled = 0;
-        atn::RenderConfig::Order()->SetColorMatrix(cm);
+        atn::RenderConfig::ColorMatrix colorMatrix;
+        colorMatrix.mEnabled = 0;
+        atn::RenderConfig::Order()->SetColorMatrix(colorMatrix);
 
         MakeItems();
         return true;

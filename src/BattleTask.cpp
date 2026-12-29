@@ -1305,7 +1305,7 @@ void BattleTask::Draw() {
 
 // 0x800F72F4
 // Draws the line from a character to the target of its AI. A new line grows for 12 frames.
-void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
+void BattleTask::DrawHateLine(BattleCharaTask* chara, int useMagicColor) {
     if (!chara->CanDrawHateLine()) {
         return;
     }
@@ -1327,7 +1327,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         type = 1;
     } else if (PlayerManager::Order()->GetLeader()->GetAttractHate()) {
         type = 3;
-    } else if (a) {
+    } else if (useMagicColor) {
         type = 2;
     }
     if (line.mType != type) {
@@ -1690,8 +1690,8 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             atn::Vector3 flat;
             flat = diff;
             flat.y = 0.0f;
-            float length = flat.GetSquareLength();
-            if (length > 0.0f) {
+            float squareLength = flat.GetSquareLength();
+            if (squareLength > 0.0f) {
                 flat.Normalize();
             }
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -1702,7 +1702,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             }
             if (skill->mEffect.mWidth > 0.0f) {
                 float sine = sqrtf(1.0f - dot * dot);
-                distance = sqrtf(length);
+                distance = sqrtf(squareLength);
                 if (distance * sine > skill->mEffect.mWidth + gimmick->GetRadius()) {
                     continue;
                 }
@@ -1896,7 +1896,7 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
 
 // 0x800FB4B0
 bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                                   int flag, int time, int unused, int effect) {
+                                   int popupOnScreen, int time, int unused, int effect) {
     if (skill == 0 || attacker == 0) {
         return false;
     }
@@ -1921,8 +1921,8 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                // BUG: flag and hitId are swapped, ApplySkillHit takes hitId first.
-                hit |= ApplySkillHit(attacker, player, skill, flag, hitId, time);
+                // BUG: popupOnScreen and hitId are swapped, ApplySkillHit takes hitId first.
+                hit |= ApplySkillHit(attacker, player, skill, popupOnScreen, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = player->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
@@ -1950,8 +1950,8 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                // BUG: flag and hitId are swapped, ApplySkillHit takes hitId first.
-                hit |= ApplySkillHit(attacker, enemy, skill, flag, hitId, time);
+                // BUG: popupOnScreen and hitId are swapped, ApplySkillHit takes hitId first.
+                hit |= ApplySkillHit(attacker, enemy, skill, popupOnScreen, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = enemy->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
@@ -2102,10 +2102,10 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
             }
         } else if (sphere != 0) {
             float reach = skill->mEffect.mRadius * scale + sphere->mRadius;
-            float distance = (position - sphere->mPosition).GetSquareLength();
-            if (distance < reach * reach && distance < nearest) {
+            float squareDistance = (position - sphere->mPosition).GetSquareLength();
+            if (squareDistance < reach * reach && squareDistance < nearest) {
                 result = i;
-                nearest = distance;
+                nearest = squareDistance;
             }
         }
     }
@@ -2147,10 +2147,10 @@ int BattleTask::FindBulletHitSphere(CharaTask* attacker, CharaTask* target, cons
         if (sphere == 0 || IsGuardSphere(sphere->mFlags, skill)) {
             continue;
         }
-        float distance = (position - sphere->mPosition).GetSquareLength();
-        if (distance < nearest) {
+        float squareDistance = (position - sphere->mPosition).GetSquareLength();
+        if (squareDistance < nearest) {
             result = i;
-            nearest = distance;
+            nearest = squareDistance;
         }
     }
     return result;
@@ -2196,12 +2196,12 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     }
     if (attacker->mStatus.IsJobDoubleSword()) {
         chr::ControlBase* control = attacker->mControl.get();
-        int num = 1;
+        int hitNum = 1;
         if (control != 0) {
-            num = control->GetHitNum();
+            hitNum = control->GetHitNum();
         }
-        if (num > 0) {
-            if (attacker->mHitCount + 1 < num) {
+        if (hitNum > 0) {
+            if (attacker->mHitCount + 1 < hitNum) {
                 power = 1;
                 weak = true;
             } else if (gManager2 == 0) {
@@ -2304,14 +2304,14 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
 }
 
 // 0x800FD658
-int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag,
-                              int time) {
+int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId,
+                              int popupOnScreen, int time) {
     mAttackInfo.Clear();
     mAttackInfo.mAttacker = attacker;
     mAttackInfo.mTarget = target;
     mAttackInfo.mSkill = skill;
     mAttackInfo.mFlags = 0;
-    if (flag != 0) {
+    if (popupOnScreen != 0) {
         mAttackInfo.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
@@ -2336,7 +2336,8 @@ int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::
 
 // 0x800FDB20
 int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
-                               const atn::Vector3& position, const atn::Vector3& direction, float unused, int time) {
+                               const atn::Vector3& position, const atn::Vector3& direction, float unusedForce,
+                               int time) {
     if (target->IsIgnoreHit(hitId, skill)) {
         return 0;
     }
@@ -3838,16 +3839,16 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
                 }
                 if (chara->GetAIData()->mTeamAI != 0) {
                     BattleCharaTask* other = mHate[i].mChara;
-                    int num = other->mTargetedNum;
+                    int attackerNum = other->mTargetedNum;
                     int max = chara->GetAIData()->mTeamAI->mAttackerMax;
                     if (hasLeader) {
                         max = 1;
                     }
                     if (other->IsLimitAttackers()) {
                         if (other == chara->GetAIData()->mTarget) {
-                            num--;
+                            attackerNum--;
                         }
-                        if (num >= max) {
+                        if (attackerNum >= max) {
                             continue;
                         }
                     }
@@ -4147,13 +4148,13 @@ void BattleTask::UpdateHate() {
                 if (hate.mChara->IsFriend()) {
                     const AiTarget* aiTarget =
                         AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(hate.mChara, 0) : 0;
-                    const AiTarget* aiTarget2 =
+                    const AiTarget* aiTargetByChara =
                         AIManager::Instance() != 0 ? AIManager::Instance()->FindTargetByChara(target) : 0;
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara == target) {
                         hate.mBonusHate[j] += 2000;
-                    } else if (aiTarget2 != 0) {
-                        hate.mBonusHate[j] += (aiTarget2->mBonusHateLevel + 1) * 200;
+                    } else if (aiTargetByChara != 0) {
+                        hate.mBonusHate[j] += (aiTargetByChara->mBonusHateLevel + 1) * 200;
                     } else if (player != 0 && (player->GetLookTarget() == target || player == target->mComboAttacker)) {
                         if (player->GetAttractHate()) {
                             int job = hate.mChara->mParam != 0 ? hate.mChara->mParam->mJob : -1;
@@ -4182,9 +4183,11 @@ void BattleTask::UpdateHate() {
                 if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_HARBOR) {
                     PlayerTask* player = PlayerManager::instance_->FindByPlayerType(db::PLAYER_TYPE_TASHA);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
-                        float distance = (hate.mChara->mPosition - attractor->mPosition).GetSquareLength();
-                        float distance2 = (hate.mChara->GetPosition() - player->GetPosition()).GetSquareLength();
-                        if (distance > 0.8f * distance2) {
+                        float attractorSquareDistance =
+                            (hate.mChara->mPosition - attractor->mPosition).GetSquareLength();
+                        float playerSquareDistance =
+                            (hate.mChara->GetPosition() - player->GetPosition()).GetSquareLength();
+                        if (attractorSquareDistance > 0.8f * playerSquareDistance) {
                             hate.mAttractHate[GetCharaIndex(attractor)] = 0;
                             attractor = 0;
                         }
@@ -5315,7 +5318,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
     for (i = 0; i < list.size(); i++) {
         const CharaTask::SurroundChara& surround = list[i];
         atn::Vector3 diff = surround.mChara->GetPosition() - target->GetPosition();
-        float distance = diff.GetSquareLength();
+        float squareDistance = diff.GetSquareLength();
         CharaTask* other = surround.mChara;
         if (other->IsPlayer()) {
             angle = surround.mAngle;
@@ -5327,8 +5330,8 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
             center = other;
             break;
         }
-        if (distance < nearest) {
-            nearest = distance;
+        if (squareDistance < nearest) {
+            nearest = squareDistance;
             angle = surround.mAngle;
             center = other;
         }
@@ -5670,19 +5673,19 @@ void BattleTask::UpdateSituation() {
 }
 
 // 0x8010B180
-bool BattleTask::CanShootArea(const CharaTask* a, const CharaTask* b) {
-    if (a == 0 || b == 0 || !GameTask::instance_->IsShootAreaEnabled()) {
+bool BattleTask::CanShootArea(const CharaTask* attacker, const CharaTask* target) {
+    if (attacker == 0 || target == 0 || !GameTask::instance_->IsShootAreaEnabled()) {
         return true;
     }
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene == 0) {
         return true;
     }
-    int areaA = a->mAIData.mAreaID;
-    int areaB = b->mAIData.mAreaID;
-    if (areaA > 0 && areaB > 0 && areaA != areaB) {
-        const gs::AiArea* area = scene->FindAiArea(areaA);
-        if (area != 0 && area->mShootAreaID >= 0 && area->mShootAreaID != areaB) {
+    int attackerArea = attacker->mAIData.mAreaID;
+    int targetArea = target->mAIData.mAreaID;
+    if (attackerArea > 0 && targetArea > 0 && attackerArea != targetArea) {
+        const gs::AiArea* area = scene->FindAiArea(attackerArea);
+        if (area != 0 && area->mShootAreaID >= 0 && area->mShootAreaID != targetArea) {
             return false;
         }
     }

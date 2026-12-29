@@ -56,7 +56,7 @@ public:
     virtual void Execute();                               // slot 2  0x802AD930
     virtual void Draw();                                  // slot 3  0x802ADE54
     virtual void UpdateCollision();                       // slot 6  0x802AE674
-    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x802B1F2C
+    virtual void SetMindows(atn::MindowsFolder* parent);  // slot 10 0x802B1F2C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802ADF34
     virtual void InitDamageSphere();                      // slot 18 0x802AE0B8
     virtual void UpdateDamageSphere();                    // slot 19 0x802AE558

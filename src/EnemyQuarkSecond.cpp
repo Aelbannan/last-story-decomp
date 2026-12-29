@@ -1349,12 +1349,12 @@ void EnemyQuarkSecond::StartShockWave() {
 static inline atn::Vector3 GetFarPoint() {
     const gs::WarpPoint* point3 = GameTask::Order()->GetCurrentScene()->FindPoint(3);
     const gs::WarpPoint* point4 = GameTask::Order()->GetCurrentScene()->FindPoint(4);
-    atn::Vector3 a = point3->mPosition;
-    atn::Vector3 b = point4->mPosition;
+    atn::Vector3 position3 = point3->mPosition;
+    atn::Vector3 position4 = point4->mPosition;
     atn::Vector3 player = PlayerManager::Order()->GetLeader()->GetPosition();
-    float distanceA = (a - player).GetLengthXZ();
-    float distanceB = (b - player).GetLengthXZ();
-    return distanceA < distanceB ? b : a;
+    float distance3 = (position3 - player).GetLengthXZ();
+    float distance4 = (position4 - player).GetLengthXZ();
+    return distance3 < distance4 ? position4 : position3;
 }
 
 void EnemyQuarkSecond::StartHomingSword() {

@@ -302,13 +302,13 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
     sphere.mCenter = start;
     sphere.mRadius = radius;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    float moveLength = velocity.GetSquareLength();
-    Vector3 direction = moveLength > 0.0001f ? velocity.GetNormalize() : up;
+    float moveSquareLength = velocity.GetSquareLength();
+    Vector3 direction = moveSquareLength > 0.0001f ? velocity.GetNormalize() : up;
     ColliBase* owner = 0;
     ColliResult hits[8];
     Vector3 point(0.0f, 0.0f, 0.0f);
 
-    if (moveLength > 0.25f * (radius * radius)) {
+    if (moveSquareLength > 0.25f * (radius * radius)) {
         ColliResult entry;
         Vector3 end = velocity + start;
         if (FindSegmentHit(&entry, start, end, mask | QUERY_UPRIGHT, ignore, attribute)) {
@@ -372,14 +372,14 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                     continue;
                 }
                 if (nearestType >= entries[i].mHitType) {
-                    float distance = last.GetSquareDistance(entries[i].mContact);
+                    float squareDistance = last.GetSquareDistance(entries[i].mContact);
                     for (int j = 0; j < num; j++) {
                         if (hits[j].mTriangle == entries[i].mTriangle) {
-                            distance += 4.0f * (radius * radius);
+                            squareDistance += 4.0f * (radius * radius);
                         }
                     }
-                    if (nearestType > entries[i].mHitType || nearest > distance) {
-                        nearest = distance;
+                    if (nearestType > entries[i].mHitType || nearest > squareDistance) {
+                        nearest = squareDistance;
                         nearestType = entries[i].mHitType;
                         index = i;
                     }
@@ -399,11 +399,11 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                     entries[i].mHitType != ColliResult::HIT_TYPE_FACE) {
                     continue;
                 }
-                float distance = last.GetSquareDistance(entries[i].mContact);
-                if (secondNearest > distance && entries[i].mNormal.Dot(up) < 0.25881904f) {
+                float squareDistance = last.GetSquareDistance(entries[i].mContact);
+                if (secondNearest > squareDistance && entries[i].mNormal.Dot(up) < 0.25881904f) {
                     float dot = entries[index].mNormal.Dot(entries[i].mNormal);
                     if (dot > -0.9659258f && dot < 0.9659258f) {
-                        secondNearest = distance;
+                        secondNearest = squareDistance;
                         second = i;
                         cosine = dot;
                     }

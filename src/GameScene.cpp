@@ -604,9 +604,9 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
         if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId) && point.mType == type &&
             !(point.mRadius < minRadius)) {
             float height = point.mPosition.y - position.y;
-            float length = height * height + (point.mPosition - position).GetSquareLength();
-            if (candidates[farthest].mLength > length) {
-                candidates[farthest].mLength = length;
+            float squareLength = height * height + (point.mPosition - position).GetSquareLength();
+            if (candidates[farthest].mLength > squareLength) {
+                candidates[farthest].mLength = squareLength;
                 candidates[farthest].mHeight = height;
                 candidates[farthest].mNo = i + 1;
                 candidates[farthest].mPosition = point.mPosition;
@@ -1109,16 +1109,16 @@ void GameScene::LoadPointGroup(atn::SimpleArray<gs::PointGroup<T> >& groups, atn
             continue;
         }
         ReadLocation(groups[index], csv);
-        int num = 0;
+        int pointNum = 0;
         memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
         std::string list(csv.GetNextCell());
         Tokenizer tokens(list, boost::char_separator<char>(":"));
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
             T* point = FindById(points, atoi(it->c_str()));
             if (point != 0) {
-                groups[index].mPoints[num] = point;
-                num++;
-                if (num >= 32) {
+                groups[index].mPoints[pointNum] = point;
+                pointNum++;
+                if (pointNum >= 32) {
                     break;
                 }
             }
@@ -1147,16 +1147,16 @@ void GameScene::LoadCharaPointGroup(atn::SimpleArray<gs::CharaPointGroup<T> >& g
             continue;
         }
         ReadLocation(groups[index], csv);
-        int num = 0;
+        int pointNum = 0;
         memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
         std::string list(csv.GetNextCell());
         Tokenizer tokens(list, boost::char_separator<char>(":"));
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
             T* point = FindById(points, atoi(it->c_str()));
             if (point != 0) {
-                groups[index].mPoints[num] = point;
-                num++;
-                if (num >= 32) {
+                groups[index].mPoints[pointNum] = point;
+                pointNum++;
+                if (pointNum >= 32) {
                     break;
                 }
             }
@@ -1827,7 +1827,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
 
 
 void GameScene::CreateTeams() {
-    int no = 0;
+    int teamNo = 0;
     int count = 0;
     for (unsigned int i = 0; i < mFriendGroupList.size(); i++) {
         int mode = mFriendGroupList[i].mPageMode;
@@ -1840,7 +1840,7 @@ void GameScene::CreateTeams() {
         int mode = mFriendGroupList[i].mPageMode;
         if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mFriendGroupList[i];
-            gs::CharaTeam& team = mFriendTeamList[no];
+            gs::CharaTeam& team = mFriendTeamList[teamNo];
             team.mType = CharaTask::TYPE_FRIEND;
             team.mId = group.mId;
             memset(team.mMembers, 0, sizeof(team.mMembers));
@@ -1860,7 +1860,7 @@ void GameScene::CreateTeams() {
                 team.mLeader = 0;
             }
             team.mAIType = group.mAIType;
-            no++;
+            teamNo++;
         }
     }
     if (mFriendTeamList.size() == 0) {
@@ -1873,7 +1873,7 @@ void GameScene::CreateTeams() {
         mFriendTeamList[0].mLeader = player;
     }
 
-    no = 0;
+    teamNo = 0;
     count = 0;
     for (unsigned int i = 0; i < mEnemyGroupList.size(); i++) {
         int mode = mEnemyGroupList[i].mPageMode;
@@ -1886,7 +1886,7 @@ void GameScene::CreateTeams() {
         int mode = mEnemyGroupList[i].mPageMode;
         if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mEnemyGroupList[i];
-            gs::CharaTeam& team = mEnemyTeamList[no];
+            gs::CharaTeam& team = mEnemyTeamList[teamNo];
             team.mType = CharaTask::TYPE_ENEMY;
             team.mId = group.mId;
             memset(team.mMembers, 0, sizeof(team.mMembers));
@@ -1899,7 +1899,7 @@ void GameScene::CreateTeams() {
                 team.mLeader = 0;
             }
             team.mAIType = group.mAIType;
-            no++;
+            teamNo++;
         }
     }
 }
@@ -1925,14 +1925,14 @@ void GameScene::CreateTreasureBoxes() {
     if (GameTask::instance_ != 0) {
         if (GameTask::instance_->mIsDungeonFinished != 0) {
             isNew = 1;
-            int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VISITED_SUB_MAPS);
+            int visitedMaps = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VISITED_SUB_MAPS);
             int subId = mMap->GetMapSubId();
             for (int i = 0; i < 8; i++) {
-                if (subId == (flag & 0xF)) {
+                if (subId == (visitedMaps & 0xF)) {
                     isNew = 0;
                     break;
                 }
-                flag >>= 4;
+                visitedMaps >>= 4;
             }
             if (isNew) {
                 GameTask::instance_->SetGlobalFlag(
@@ -2054,7 +2054,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
     atn::ColliResult unused;  // not used in the game either, only its constructor is there
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.Transform(atn::RotMatrix('y', chara->GetRotation().y));
-    const gs::HidePointConnectCenter* result = 0;
+    const gs::HidePointConnectCenter* nearestWall = 0;
     float reach = 4.0f * chara->GetInertia();
     float min = 1e16f;
     pointNo--;
@@ -2088,8 +2088,8 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
         sphere.mRadius = MAX(sphere.mRadius, 16.0f);
         sphere.mRadius += dot * reach;
         atn::Vector3 nearest;
-        float length = atn::GetSquareDistance(sphere.mCenter, segment, &nearest);
-        if (length < sphere.mRadius * sphere.mRadius && length < min) {
+        float squareLength = atn::GetSquareDistance(sphere.mCenter, segment, &nearest);
+        if (squareLength < sphere.mRadius * sphere.mRadius && squareLength < min) {
             atn::Vector3 difference = nearest - chara->mColliSphere.mCenter;
             difference.y = 0.0f;
             if (!(difference.GetSquareLength() < 4.0f) && !(difference.GetNormalize().Dot(front) > 0.5f)) {
@@ -2108,13 +2108,13 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
                 }
             }
             if (!hit) {
-                min = length;
-                result = &connect;
+                min = squareLength;
+                nearestWall = &connect;
             }
         }
     }
-    if (result != 0) {
-        SetHideWall(wall, *result);
+    if (nearestWall != 0) {
+        SetHideWall(wall, *nearestWall);
         return 1;
     }
     return 0;
@@ -2286,16 +2286,16 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
             case gs::InteractionPoint::KIND_LADDER: {
                 atn::Vector3 start;
                 atn::Vector3 end;
-                float fromLength = (from.mPosition - chara->GetPosition()).GetSquareLength();
-                float toLength = (to.mPosition - chara->GetPosition()).GetSquareLength();
+                float fromSquareLength = (from.mPosition - chara->GetPosition()).GetSquareLength();
+                float toSquareLength = (to.mPosition - chara->GetPosition()).GetSquareLength();
                 int found = 0;
                 if (front.Dot(normal) > 0.0f) {
-                    if (fromLength < toLength) {
+                    if (fromSquareLength < toSquareLength) {
                         start = from.mPosition;
                         end = to.mPosition;
                         found = 1;
                     }
-                } else if (fromLength > toLength) {
+                } else if (fromSquareLength > toSquareLength) {
                     start = to.mPosition;
                     end = from.mPosition;
                     found = 1;
@@ -2327,9 +2327,9 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 break;
             }
             case gs::InteractionPoint::KIND_CRAWLING: {
-                float fromLength = (from.mPosition - chara->GetPosition()).GetSquareLength();
-                float toLength = (to.mPosition - chara->GetPosition()).GetSquareLength();
-                if (front.Dot(normal) > 0.0f && fromLength < toLength &&
+                float fromSquareLength = (from.mPosition - chara->GetPosition()).GetSquareLength();
+                float toSquareLength = (to.mPosition - chara->GetPosition()).GetSquareLength();
+                if (front.Dot(normal) > 0.0f && fromSquareLength < toSquareLength &&
                     from.mKind == gs::InteractionPoint::KIND_CRAWLING) {
                     chara->StartCrawling(from.mPosition, to.mPosition);
                 }

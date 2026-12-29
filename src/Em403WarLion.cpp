@@ -1326,7 +1326,7 @@ void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, co
     atn::Vector3 start = center;
     start.y += mColliSphere.mRadius;
     atn::Vector3 farthest;
-    float maxDistance = 0.0f;
+    float maxSquareDistance = 0.0f;
     float farthestRotation = mRotation.y;
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
@@ -1334,10 +1334,10 @@ void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, co
         gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
                                   &mColliCapsule, 0);
         end = entry.mPosition;
-        float distance = (end - start).GetSquareLength();
-        if (distance > maxDistance) {
+        float squareDistance = (end - start).GetSquareLength();
+        if (squareDistance > maxSquareDistance) {
             farthestRotation = atn::NormalizeAngle((float)M_PI + side);
-            maxDistance = distance;
+            maxSquareDistance = squareDistance;
             farthest = end;
         }
     }
@@ -1358,15 +1358,15 @@ atn::Vector3 Em403WarLion::FindFarPoint(int* id, int isSecondSide, int isFirstSi
     float rate = 1.0f / count;
     center *= rate;
     int farthestId = 0;
-    float maxDistance = 0.0f;
+    float maxSquareDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
         const JumpPoint& jump = sJumpPoints[i];
         if (jump.mSecondSide == isSecondSide && jump.mFirstSide == isFirstSide) {
             const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(jump.mId);
             if (point != 0) {
-                float distance = (point->mPosition - center).GetSquareLength();
-                if (distance > maxDistance) {
-                    maxDistance = distance;
+                float squareDistance = (point->mPosition - center).GetSquareLength();
+                if (squareDistance > maxSquareDistance) {
+                    maxSquareDistance = squareDistance;
                     result = point->mPosition;
                     farthestId = point->mId;
                 }

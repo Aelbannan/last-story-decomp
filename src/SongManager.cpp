@@ -142,11 +142,11 @@ void SongManager::Execute() {
                 } else {
                     ratio = 0.0f;
                 }
-                float v1 = 1.0f - ratio;
+                float restRatio = 1.0f - ratio;
                 ratio *= volume;
-                v1 *= volume;
+                restRatio *= volume;
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, ratio, 60);
-                mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, v1, 60);
+                mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, restRatio, 60);
             } else {
                 if (sSongs[mSongNo].mHasTrack0 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, volume, 60);

@@ -225,23 +225,23 @@ void Leaf::UpdateChara() {
         BlowPieces(PlayerManager::instance_->GetCharaTop());
     }
     if (FriendManager::instance_ != 0) {
-        for (PlayerTask* p = FriendManager::instance_->GetFriendTop(); p != 0; p = p->GetNext()) {
-            if (p->IsLiving()) {
-                BlowPieces(p);
+        for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
+            if (player->IsLiving()) {
+                BlowPieces(player);
             }
         }
     }
     if (EnemyManager::instance_ != 0) {
-        for (EnemyTask* p = EnemyManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            if (p->IsLiving()) {
-                BlowPieces(p);
+        for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
+            if (enemy->IsLiving()) {
+                BlowPieces(enemy);
             }
         }
     }
     if (NpcManager::instance_ != 0) {
-        for (NpcTask* p = NpcManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            if (p->IsLiving()) {
-                BlowPieces(p);
+        for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
+            if (npc->IsLiving()) {
+                BlowPieces(npc);
             }
         }
     }
@@ -275,9 +275,9 @@ void Leaf::BlowPieces(CharaTask* chara) {
             diff.y = (mPosition.z + mPieces[i].mOffset.z) -
                      (chara->GetPosition().z +
                       chara->GetDirection().z * (10.0f + 5.0f * RANDOM_RATE() - 2.5f));
-            float lenSq2 = diff.x * diff.x + diff.y * diff.y;
-            if (lenSq2 < 225.0f) {
-                float dist = (float)sqrt(lenSq2);
+            float lenSq = diff.x * diff.x + diff.y * diff.y;
+            if (lenSq < 225.0f) {
+                float dist = (float)sqrt(lenSq);
                 mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->GetPosition().x;
                 mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->GetPosition().z;
                 float inv = 1.0f / (float)sqrt(mPieces[i].mBlowDirX * mPieces[i].mBlowDirX +
@@ -300,8 +300,8 @@ void Leaf::MovePieces() {
             mPieces[i].mOffset.z +=
                 (mPieces[i].mBlowDirZ * mPieces[i].mBlowSpeed) * (4.0f * RANDOM_RATE() - 1.5f);
             mPieces[i].mOffset.y += mPieces[i].mBlowSpeed;
-            float v = mPieces[i].mBlowSpeed - 0.1f;
-            mPieces[i].mBlowSpeed = v < 0.0f ? 0.01f : v;
+            float blowSpeed = mPieces[i].mBlowSpeed - 0.1f;
+            mPieces[i].mBlowSpeed = blowSpeed < 0.0f ? 0.01f : blowSpeed;
             mPieces[i].mRotation.x += mPieces[i].mOffset.y;
             mPieces[i].mRotation.y += mPieces[i].mOffset.y;
             mPieces[i].mRotation.z += mPieces[i].mOffset.y;

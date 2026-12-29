@@ -164,11 +164,11 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
             if (player->IsLiving() && !player->IsUntargetable() &&
                 !player->IsSameSide(this, 1)) {
                 atn::Vector3 diff = player->GetPosition() - mPosition;
-                float length = diff.GetSquareLength();
-                if (length > 0.0f) {
+                float squareLength = diff.GetSquareLength();
+                if (squareLength > 0.0f) {
                     diff.Normalize();
                 }
-                if (length > distance * distance) {
+                if (squareLength > distance * distance) {
                     continue;
                 }
                 bool outside = direction.Dot(diff) < limit;
@@ -183,11 +183,11 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
             if (enemy->IsLiving() && !enemy->IsUntargetable() &&
                 !enemy->IsSameSide(this, 1)) {
                 atn::Vector3 diff = enemy->GetPosition() - mPosition;
-                float length = diff.GetSquareLength();
-                if (length > 0.0f) {
+                float squareLength = diff.GetSquareLength();
+                if (squareLength > 0.0f) {
                     diff.Normalize();
                 }
-                if (length > distance * distance) {
+                if (squareLength > distance * distance) {
                     continue;
                 }
                 bool outside = direction.Dot(diff) < limit;

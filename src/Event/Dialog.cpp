@@ -453,11 +453,11 @@ void Dialog::Update() {
             dof.mBlurHeight = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 
-            atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::Order()->GetColorMatrix();
-            cm.mEnabled = 1;
-            cm.mMonoEnable = 1;
-            cm.mMonoRate = atn::Lerp(0.0f, 0.3f, rate);
-            atn::RenderConfig::instance_->SetColorMatrix(cm);
+            atn::RenderConfig::ColorMatrix colorMatrix = atn::RenderConfig::Order()->GetColorMatrix();
+            colorMatrix.mEnabled = 1;
+            colorMatrix.mMonoEnable = 1;
+            colorMatrix.mMonoRate = atn::Lerp(0.0f, 0.3f, rate);
+            atn::RenderConfig::instance_->SetColorMatrix(colorMatrix);
         }
     }
 }

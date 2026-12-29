@@ -828,15 +828,15 @@ void Em204Mulue::UpdateCatch() {
             if (angle < -180.0f) {
                 angle += 360.0f;
             }
-            float distance = difference.GetSquareLength();
-            if (-50.0f < angle && angle < 50.0f && distance < 2500.0f) {
+            float squareDistance = difference.GetSquareLength();
+            if (-50.0f < angle && angle < 50.0f && squareDistance < 2500.0f) {
                 if (player == mTarget) {
                     target = mTarget;
                     break;
                 }
-                if (distance < minimum) {
+                if (squareDistance < minimum) {
                     target = player;
-                    minimum = distance;
+                    minimum = squareDistance;
                 }
             }
         }

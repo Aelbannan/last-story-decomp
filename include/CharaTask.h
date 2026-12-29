@@ -532,7 +532,7 @@ public:
     void SetDissolveEffect(float top, float bottom, int flags, const atn::Texture* texture);
     void SetBrightness(int brightness);  // 0x80147A18, name descriptive: stores mBrightness and gives it to the models
     void Update();                                       // 0x80145334, per-frame part of every Execute, 118 calls
-    void UpdateEquipModels(float distance);  // 0x80148B38, name descriptive: distance is not used
+    void UpdateEquipModels(float squareDistance);  // 0x80148B38, name descriptive: squareDistance is not used
     // 0x80148B0C, name descriptive: one of mDamageSpheres, 0 out of range
     DamageSphere* GetDamageSphere(int index);
     bool IsShieldShown();                                // inlined in DrawRegister, the name is descriptive
@@ -571,7 +571,7 @@ public:
     bool SetHideSide(int side);  // 0x80153FD8, name descriptive: stores mHideSide and starts its motion
     void UpdateAiHideSide();  // 0x80154488, name descriptive
     // 0x801546F4, name descriptive: the arguments are not used
-    void ResetStrategyAi(int strategyType, atn::Vector3 position, float unused);
+    void ResetStrategyAi(int strategyType, atn::Vector3 position, float length);
     void StartAttackFront(const db::Skill* skill);  // 0x801561E4, name descriptive
     // Attacks towards a point, with a jump if jumpKind is 1 or 2.
     // 0x801562A0, name descriptive
@@ -631,7 +631,7 @@ public:
     void MoveToChara(CharaTask* target, float distance, int flags);
     void StartRestoreSleep();  // 0x80167C34, name descriptive: starts ControlCdnRestoreSleep
     // 0x80170F20, name descriptive: walks to a position
-    void MoveToPosition(const atn::Vector3& position, int flags, float rotationY, float distance);
+    void MoveToPosition(const atn::Vector3& target, int flags, float rotationY, float distance);
     void StopPointMove();  // 0x80171DB0, name descriptive
     // 0x801656A4, name descriptive: starts ControlLookAround, or its variant for the eggs
     void StartLookAround(int time);
@@ -765,8 +765,8 @@ public:
     void ReleaseDragged();
     // 0x80176428, name descriptive: does the skill with this number act on it, or any skill
     bool IsInSkillEffect(int index) const;
-    // 0x80175B18, name descriptive: chooses what the head looks at; distance is squared
-    void UpdateLookTarget(float distance);
+    // 0x80175B18, name descriptive: chooses what the head looks at
+    void UpdateLookTarget(float squareDistance);
     // 0x80176E30, name descriptive: is the character surrounded
     void UpdateSurrounded();
     // 0x801784BC, name descriptive: buffers the skill of the effect and the one that follows it

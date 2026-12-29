@@ -118,13 +118,13 @@ inline void Em316LastLaser::UpdateColliCapsule() {
 inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     PlayerTask* nearest = 0;
-    float nearestLength = 1.0e16f;
+    float nearestSquareLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
         if (player->IsLiving()) {
-            float length = (player->GetPosition() - mPosition).GetSquareLength();
-            if (length < nearestLength) {
+            float squareLength = (player->GetPosition() - mPosition).GetSquareLength();
+            if (squareLength < nearestSquareLength) {
                 nearest = player;
-                nearestLength = length;
+                nearestSquareLength = squareLength;
             }
         }
     }

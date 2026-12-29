@@ -40,7 +40,7 @@ private:
     };
 
     void FindAugurChara();               // 0x8041EE28
-    CharaTask* FindNextChara(CharaTask*);  // 0x8041F434, name descriptive
+    CharaTask* FindNextChara(CharaTask* exclude);  // 0x8041F434, name descriptive
     void SetState(int state);            // 0x8041F6A4, name descriptive
     // Inlined in Augur::SetState, the name is descriptive.
     void SetMotion(atn::Model* model, int motionNo, int loop) {

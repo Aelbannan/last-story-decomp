@@ -960,10 +960,10 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                     continue;
                 }
                 atn::Vector3 center = effect->GetPosition();
-                float length = (position - center).GetSquareLengthXZ();
+                float squareLength = (position - center).GetSquareLengthXZ();
                 float radius = effect->GetRadius();
-                if (radius >= 15.0f && length < radius * radius && length < nearest) {
-                    nearest = length;
+                if (radius >= 15.0f && squareLength < radius * radius && squareLength < nearest) {
+                    nearest = squareLength;
                     target.mChara = 0;
                     target.mType = TacView::Target::TYPE_SKILL_EFFECT;
                     target.mSkillEffect = effect;
@@ -975,10 +975,10 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                     continue;
                 }
                 atn::Vector3 center = enemy->GetPosition();
-                float length = (position - center).GetSquareLengthXZ();
+                float squareLength = (position - center).GetSquareLengthXZ();
                 float radius = 2.2f * enemy->GetCollisionRadius();
-                if (length < radius * radius && length < nearest) {
-                    nearest = length;
+                if (squareLength < radius * radius && squareLength < nearest) {
+                    nearest = squareLength;
                     target.mSkillEffect = 0;
                     target.SetChara(enemy);
                 }
@@ -1063,14 +1063,14 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                         continue;
                     }
                     atn::Vector3 offset = target.GetPosition() - position;
-                    float length = offset.GetSquareLengthXZ();
-                    if (length > 0.0f) {
+                    float squareLength = offset.GetSquareLengthXZ();
+                    if (squareLength > 0.0f) {
                         offset.Normalize();
                     }
                     int no = GetDirectionSector(offset);
-                    if (no != 8 && length < lengths[no]) {
+                    if (no != 8 && squareLength < lengths[no]) {
                         targets[no] = &target;
-                        lengths[no] = length;
+                        lengths[no] = squareLength;
                     }
                 }
                 if (targets[sector] != 0) {
@@ -1180,13 +1180,13 @@ void TacView::ListTargets(int mode) {
                 continue;
             }
             atn::Vector3 offset = other.GetPosition() - target.GetPosition();
-            float length = offset.GetSquareLengthXZ();
-            if (length > 0.0f) {
+            float squareLength = offset.GetSquareLengthXZ();
+            if (squareLength > 0.0f) {
                 offset.Normalize();
             }
             int sector = GetDirectionSector(offset);
-            if (sector != 8 && length < lengths[sector]) {
-                lengths[sector] = length;
+            if (sector != 8 && squareLength < lengths[sector]) {
+                lengths[sector] = squareLength;
                 target.mNext[sector] = &other;
             }
         }

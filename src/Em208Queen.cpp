@@ -574,19 +574,19 @@ void Em208Queen::UpdateCatch() {
         mHasCannonball = 0;
         mMouthGimmick = 0;
         atn::Vector3 center = mPosition + atn::Vector3(0.0f, 15.0f, 40.0f) * atn::RotMatrix('y', mRotation.y);
-        float charaDistance = 1e16f;
+        float charaSquareDistance = 1e16f;
         bool isEvaded = false;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving()) {
                 if (player->IsEarlyDive()) {
                     isEvaded = true;
                 } else {
-                    float distance = (player->GetPosition() - center).GetSquareLength();
-                    if (distance < 35.0f * 35.0f) {
-                        distance *= 1.25f;
-                        if (distance < charaDistance) {
+                    float squareDistance = (player->GetPosition() - center).GetSquareLength();
+                    if (squareDistance < 35.0f * 35.0f) {
+                        squareDistance *= 1.25f;
+                        if (squareDistance < charaSquareDistance) {
                             mMouthChara = player;
-                            charaDistance = distance;
+                            charaSquareDistance = squareDistance;
                         }
                     }
                 }
@@ -594,26 +594,26 @@ void Em208Queen::UpdateCatch() {
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsLiving()) {
-                float distance = (enemy->GetPosition() - center).GetSquareLength();
-                if (distance < 35.0f * 35.0f && distance < charaDistance) {
+                float squareDistance = (enemy->GetPosition() - center).GetSquareLength();
+                if (squareDistance < 35.0f * 35.0f && squareDistance < charaSquareDistance) {
                     mMouthChara = enemy;
-                    charaDistance = distance;
+                    charaSquareDistance = squareDistance;
                 }
             }
         }
-        float gimmickDistance = 1e16f;
+        float gimmickSquareDistance = 1e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
              gimmick = gimmick->GetNext()) {
             if (gimmick->GetKind() == GimmickCommon::KIND_CANNONBALL &&
                 gimmick->GetState() == gmk::Cannonball::STATE_SET) {
-                float distance = (gimmick->GetPosition() - center).GetSquareLengthXZ();
-                if (distance < 35.0f * 35.0f && distance < gimmickDistance) {
+                float squareDistance = (gimmick->GetPosition() - center).GetSquareLengthXZ();
+                if (squareDistance < 35.0f * 35.0f && squareDistance < gimmickSquareDistance) {
                     mMouthGimmick = gimmick;
-                    gimmickDistance = distance;
+                    gimmickSquareDistance = squareDistance;
                 }
             }
         }
-        if (mMouthGimmick != 0 && (gimmickDistance < charaDistance || isEvaded)) {
+        if (mMouthGimmick != 0 && (gimmickSquareDistance < charaSquareDistance || isEvaded)) {
             mMouthChara = 0;
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);
             position.y -= 10.0f;

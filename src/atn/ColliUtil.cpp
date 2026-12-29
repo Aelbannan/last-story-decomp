@@ -23,40 +23,40 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
 float GetSquareDistance(const Vector3& point, const Line& line, Vector3* nearest) {
     Vector3 diff = point - line.mOrigin;
     diff -= line.mDirection * line.mDirection.Dot(diff);
-    float distance = diff.GetSquareLength();
+    float squareDistance = diff.GetSquareLength();
     if (nearest != 0) {
         *nearest = point - diff;
     }
-    return distance;
+    return squareDistance;
 }
 
 float GetSquareDistance(const Vector3& point, const Segment& segment, Vector3* nearest) {
     Vector3 direction = segment.mEnd - segment.mStart;
     Vector3 fromStart = point - segment.mStart;
     if (direction.Dot(fromStart) < 0.0f) {
-        float distance = fromStart.GetSquareLength();
+        float squareDistance = fromStart.GetSquareLength();
         if (nearest != 0) {
             *nearest = segment.mStart;
         }
-        return distance;
+        return squareDistance;
     }
     Vector3 back = segment.mStart - segment.mEnd;
     Vector3 fromEnd = point - segment.mEnd;
     back.Normalize();
     float length = back.Dot(fromEnd);
     if (length < 0.0f) {
-        float distance = fromEnd.GetSquareLength();
+        float squareDistance = fromEnd.GetSquareLength();
         if (nearest != 0) {
             *nearest = segment.mEnd;
         }
-        return distance;
+        return squareDistance;
     }
     Vector3 diff = fromEnd - back * length;
-    float distance = diff.GetSquareLength();
+    float squareDistance = diff.GetSquareLength();
     if (nearest != 0) {
         *nearest = point - diff;
     }
-    return distance;
+    return squareDistance;
 }
 
 float GetSquareDistance(const Line& a, const Line& b, Segment* nearest) {
@@ -76,12 +76,12 @@ float GetSquareDistance(const Line& a, const Line& b, Segment* nearest) {
     }
     Vector3 pointA = a.mOrigin + a.mDirection * lengthA;
     Vector3 pointB = b.mOrigin + b.mDirection * lengthB;
-    float distance = (pointA - pointB).GetSquareLength();
+    float squareDistance = (pointA - pointB).GetSquareLength();
     if (nearest != 0) {
         nearest->mStart = pointA;
         nearest->mEnd = pointB;
     }
-    return distance;
+    return squareDistance;
 }
 
 float GetSquareDistance(const Segment& a, const Segment& b, Segment* nearest,
@@ -132,48 +132,48 @@ float GetSquareDistance(const Segment& a, const Segment& b, Segment* nearest,
         pointB = b.mEnd;
         outside += 2;
     }
-    float distance;
+    float squareDistance;
     Vector3 diff;
     if (outside == 0) {
         diff = pointA - pointB;
-        distance = diff.GetSquareLength();
+        squareDistance = diff.GetSquareLength();
     } else if (outside == 1) {
         diff = pointA - b.mStart;
         diff -= directionB * directionB.Dot(diff);
         pointB = pointA - diff;
-        distance = diff.GetSquareLength();
+        squareDistance = diff.GetSquareLength();
     } else if (outside == 2) {
         diff = pointB - a.mStart;
         diff -= directionA * directionA.Dot(diff);
         pointA = pointB - diff;
-        distance = diff.GetSquareLength();
+        squareDistance = diff.GetSquareLength();
     } else {
         Vector3 ends = pointA - pointB;
-        float distanceEnds = ends.GetSquareLength();
+        float squareDistanceEnds = ends.GetSquareLength();
 
         Vector3 toB = pointA - b.mStart;
         toB -= directionB * directionB.Dot(toB);
-        float distanceB = toB.GetSquareLength();
+        float squareDistanceB = toB.GetSquareLength();
         Vector3 onB = pointA - toB;
         if ((onB - b.mStart).Dot(onB - b.mEnd) > 0.0f) {
-            distanceB = 1e16f;
+            squareDistanceB = 1e16f;
         }
 
         Vector3 toA = pointB - a.mStart;
         toA -= directionA * directionA.Dot(toA);
-        float distanceA = toA.GetSquareLength();
+        float squareDistanceA = toA.GetSquareLength();
         Vector3 onA = pointB - toA;
         if ((onA - a.mStart).Dot(onA - a.mEnd) > 0.0f) {
-            distanceA = 1e16f;
+            squareDistanceA = 1e16f;
         }
 
-        if (distanceEnds <= distanceB && distanceEnds <= distanceA) {
-            distance = distanceEnds;
-        } else if (distanceB <= distanceA) {
-            distance = distanceB;
+        if (squareDistanceEnds <= squareDistanceB && squareDistanceEnds <= squareDistanceA) {
+            squareDistance = squareDistanceEnds;
+        } else if (squareDistanceB <= squareDistanceA) {
+            squareDistance = squareDistanceB;
             pointB = onB;
         } else {
-            distance = distanceA;
+            squareDistance = squareDistanceA;
             pointA = onA;
         }
     }
@@ -181,7 +181,7 @@ float GetSquareDistance(const Segment& a, const Segment& b, Segment* nearest,
         nearest->mStart = pointA;
         nearest->mEnd = pointB;
     }
-    return distance;
+    return squareDistance;
 }
 
 // Inlined in 0x80054038 and 0x80055C40, the function itself was removed by the linker. It stands here and not in the
@@ -219,12 +219,12 @@ int FindSegmentContact(Segment& nearest, const Segment& a, const Line& lineA, co
     }
     Vector3 originA = lineA.mOrigin;
     Vector3 originB = lineB.mOrigin;
-    float distance = GetSquareDistance(a, b, &nearest, 0);
+    float squareDistance = GetSquareDistance(a, b, &nearest, 0);
     float square = radius * radius;
-    if (distance > square) {
+    if (squareDistance > square) {
         return -1;
     }
-    float length = (float)sqrt(square - distance);
+    float length = (float)sqrt(square - squareDistance);
     Vector3& start = nearest.mStart;
     Vector3 back = lineA.mDirection * length;
     start -= back;
@@ -271,37 +271,37 @@ int FindSegmentContact(Segment& nearest, const Segment& a, const Line& lineA, co
 }
 
 bool IsOverlap(const Sphere& a, const Sphere& b) {
-    float distance = (a.mCenter - b.mCenter).GetSquareLength();
+    float squareDistance = (a.mCenter - b.mCenter).GetSquareLength();
     float radius = a.mRadius + b.mRadius;
-    return distance <= radius * radius;
+    return squareDistance <= radius * radius;
 }
 
 bool IsOverlap(const Sphere& sphere, const Capsule& capsule) {
-    float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
+    float squareDistance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = sphere.mRadius + capsule.mRadius;
-    return distance <= radius * radius;
+    return squareDistance <= radius * radius;
 }
 
 bool IsOverlap(const Segment& segment, const Sphere& sphere) {
-    float distance = GetSquareDistance(sphere.mCenter, segment, 0);
-    return distance <= sphere.mRadius * sphere.mRadius;
+    float squareDistance = GetSquareDistance(sphere.mCenter, segment, 0);
+    return squareDistance <= sphere.mRadius * sphere.mRadius;
 }
 
 bool IsOverlap(const Segment& segment, const Capsule& capsule) {
-    float distance = GetSquareDistance(segment, capsule, 0, 0);
-    return distance <= capsule.mRadius * capsule.mRadius;
+    float squareDistance = GetSquareDistance(segment, capsule, 0, 0);
+    return squareDistance <= capsule.mRadius * capsule.mRadius;
 }
 
 bool IsOverlap(const Capsule& capsule, const Sphere& sphere) {
-    float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
+    float squareDistance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = capsule.mRadius + sphere.mRadius;
-    return !(distance > radius * radius);
+    return !(squareDistance > radius * radius);
 }
 
 bool IsOverlap(const Capsule& a, const Capsule& b) {
-    float distance = GetSquareDistance(a, b, 0, 0);
+    float squareDistance = GetSquareDistance(a, b, 0, 0);
     float radius = a.mRadius + b.mRadius;
-    return distance <= radius * radius;
+    return squareDistance <= radius * radius;
 }
 
 bool IsOverlap(const Sphere& sphere, const Box& box) {
@@ -394,16 +394,16 @@ bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& oth
         entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     Vector3 diff = sphere.mCenter - other.mCenter;
-    float distance = diff.GetSquareLength();
+    float squareDistance = diff.GetSquareLength();
     float sphereRadius = sphere.mRadius;
     float otherRadius = other.mRadius;
     float radius = sphereRadius + otherRadius;
-    if (distance > radius * radius) {
+    if (squareDistance > radius * radius) {
         return false;
     }
     if (entry != 0) {
         entry->mHitType = ColliResult::HIT_TYPE_FACE;
-        if (fabsf(distance) < FLT_EPSILON) {
+        if (fabsf(squareDistance) < FLT_EPSILON) {
             diff.y = 0.1f;
         }
         Vector3 normal = diff.GetNormalize();
@@ -422,9 +422,9 @@ bool HitSphereCapsule(ColliResult* entry, const Sphere& sphere, const Capsule& c
         entry->mHitType = ColliResult::HIT_TYPE_NONE;
     }
     Vector3 nearest;
-    float distance = GetSquareDistance(sphere.mCenter, capsule, &nearest);
+    float squareDistance = GetSquareDistance(sphere.mCenter, capsule, &nearest);
     float radius = sphere.mRadius + capsule.mRadius;
-    if (distance > radius * radius) {
+    if (squareDistance > radius * radius) {
         return false;
     }
     if (entry != 0) {
@@ -726,12 +726,12 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
     }
     float radius = capsule.mRadius;
     Vector3 nearest;
-    float distance = GetSquareDistance(segment.mStart, capsule, &nearest);
-    if (distance < radius * radius) {
+    float squareDistance = GetSquareDistance(segment.mStart, capsule, &nearest);
+    if (squareDistance < radius * radius) {
         if (entry != 0) {
             // BUG: mNormal is never set here, but ColliList::FindSegmentHit reads it.
             entry->mHitType = ColliResult::HIT_TYPE_FACE;
-            if (distance < 1e-7f) {
+            if (squareDistance < 1e-7f) {
                 entry->mContactNormal.Set(0.0f, 0.0f, 1.0f);
             } else {
                 entry->mContactNormal = (segment.mStart - nearest).GetNormalize();
@@ -1203,9 +1203,9 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
     int bestIndex = -1;
     for (int i = 0; i < 3; i++) {
         if (edgeResult[i] == 0) {
-            float d = (hits[i].mStart - start).GetSquareLength();
-            if (bestDist > d) {
-                bestDist = d;
+            float squareDistance = (hits[i].mStart - start).GetSquareLength();
+            if (bestDist > squareDistance) {
+                bestDist = squareDistance;
                 bestIndex = i;
                 bestHit = hits[i];
             }

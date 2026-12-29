@@ -1174,17 +1174,17 @@ void Em202ForestSpider::UpdateThreads() {
                 for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                      gimmick = gimmick->GetNext()) {
                     if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {
-                        atn::Vector3 a(start);
-                        a.y = 0.0f;
-                        atn::Vector3 b(end);
-                        b.y = 0.0f;
+                        atn::Vector3 flatStart(start);
+                        flatStart.y = 0.0f;
+                        atn::Vector3 flatEnd(end);
+                        flatEnd.y = 0.0f;
                         atn::Vector3 position(gimmick->GetPosition());
                         position.y = 0.0f;
-                        atn::Vector3 line = b - a;
+                        atn::Vector3 line = flatEnd - flatStart;
                         float squareLength = line.GetSquareLength();
-                        float rate = -line.Dot(a - position) / squareLength;
+                        float rate = -line.Dot(flatStart - position) / squareLength;
                         if (0.0f < rate && rate < 1.0f) {
-                            atn::Vector3 nearest = a + line * rate;
+                            atn::Vector3 nearest = flatStart + line * rate;
                             float radius = gimmick->GetRadius();
                             if ((nearest - position).GetLength() < radius && gimmick->IsDamageable()) {
                                 gmk::ScriptParam param;

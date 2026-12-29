@@ -338,17 +338,17 @@ NewCampTask::MemberParam* CosEditBase::GetNextMember(int move) {
     if (mCurrentChara == 0) {
         return 0;
     }
-    int num;
+    int memberNum;
     if (mIsColorPage == 0) {
-        num = mCampTask->mMembers.size();
+        memberNum = mCampTask->mMembers.size();
     } else {
-        num = mCampTask->mActiveMembers.size();
+        memberNum = mCampTask->mActiveMembers.size();
     }
     int index = mMemberIndex + move;
     if (index < 0) {
-        index = num - 1;
+        index = memberNum - 1;
     }
-    if (index >= num) {
+    if (index >= memberNum) {
         index = 0;
     }
     NewCampTask::MemberParam* member;

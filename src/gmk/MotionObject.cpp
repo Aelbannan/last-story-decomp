@@ -345,9 +345,9 @@ void MotionObject::ParseFileAfterLoad() {
             mCollisions[state].mNodeMatrix = mModels[state].GetNodeMatrix(csv.GetNextCell());
             mMovePlayer[state] = atoi(csv.GetNextCell());
         } else if (strcmp(token, "STATE_SETTING") == 0) {
-            int s = atoi(csv.GetNextCell());
-            mStateSetting[s].mNextState = atoi(csv.GetNextCell());
-            mStateSetting[s].mChangeFrame = atoi(csv.GetNextCell());
+            int stateNo = atoi(csv.GetNextCell());
+            mStateSetting[stateNo].mNextState = atoi(csv.GetNextCell());
+            mStateSetting[stateNo].mChangeFrame = atoi(csv.GetNextCell());
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
             mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {

@@ -229,15 +229,16 @@ void XSCAObject::ReadCurveSwapped(const char* data, XSCameraAnimation* animation
             float data3 = key[3];
             float data4 = key[4];
             float data5 = key[5];
-            float a;
-            float b;
-            float c;
-            float d;
-            SwapEndian(data2, &a);
-            SwapEndian(data3, &b);
-            SwapEndian(data4, &c);
-            SwapEndian(data5, &d);
-            animation->AddKey(element, frame, value, a, b, c, d);
+            float inTangentX;
+            float inTangentY;
+            float outTangentX;
+            float outTangentY;
+            SwapEndian(data2, &inTangentX);
+            SwapEndian(data3, &inTangentY);
+            SwapEndian(data4, &outTangentX);
+            SwapEndian(data5, &outTangentY);
+            animation->AddKey(element, frame, value, inTangentX, inTangentY,
+                              outTangentX, outTangentY);
         } else {
             animation->AddKey(element, frame, value);
         }

@@ -28,9 +28,9 @@ bool InteractionSpot::Query() {
 }
 
 inline int InteractionSpot::GetNearestPoint(const CharaTask* chara) const {
-    float dist0 = (mInteractionPoints[0]->mPosition - chara->GetPosition()).GetSquareLength();
-    float dist1 = (mInteractionPoints[1]->mPosition - chara->GetPosition()).GetSquareLength();
-    return dist0 <= dist1 ? 0 : 1;
+    float squareDistance0 = (mInteractionPoints[0]->mPosition - chara->GetPosition()).GetSquareLength();
+    float squareDistance1 = (mInteractionPoints[1]->mPosition - chara->GetPosition()).GetSquareLength();
+    return squareDistance0 <= squareDistance1 ? 0 : 1;
 }
 
 void InteractionSpot::Start() {
@@ -208,26 +208,26 @@ void InteractionSpot::Draw() {
 }
 
 int InteractionSpot::ScriptTrigger(ScriptParam* param) {
-    int value;
+    int state;
 
     if (param == 0) {
         return 0;
     }
-    value = param->mState;
-    if (value == 1 || value == 2) {
-        mState = value;
+    state = param->mState;
+    if (state == 1 || state == 2) {
+        mState = state;
     }
     return mState;
 }
 
 bool InteractionSpot::IsActive() {
-    bool ret;
+    bool isActive;
 
-    ret = false;
+    isActive = false;
     if (mState == 2 && mPoint->mEnable != 0) {
-        ret = true;
+        isActive = true;
     }
-    return ret;
+    return isActive;
 }
 
 } // namespace gmk

@@ -47,7 +47,7 @@ public:
     virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
     virtual bool IsActive();
-    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetMindows(atn::MindowsFolder* parent);
     virtual void SetGimmickState(int state);
 
     static SavePoint* SetTask(atn::Task* parent, int id, int no);  // 0x80435CE4

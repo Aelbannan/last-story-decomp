@@ -589,10 +589,10 @@ void CosEditProtector::UpdatePartsList(int index) {
             task->SetVariableString("item01", opt->mName.c_str());
             int isShown = 1;
             if (param != 0) {
-                const db::OptionName& o = options->mOptions[optionNo];
+                const db::OptionName& optionName = options->mOptions[optionNo];
                 for (unsigned int j = 0; j < 3; j++) {
-                    if (o.mNameCrcs[j] != 0) {
-                        unsigned int mask = 1 << GetOptionIndex(info, o.mNameCrcs[j]);
+                    if (optionName.mNameCrcs[j] != 0) {
+                        unsigned int mask = 1 << GetOptionIndex(info, optionName.mNameCrcs[j]);
                         if ((param->mOptions & mask) != mask) {
                             isShown = 0;
                         }

@@ -178,7 +178,7 @@ void EnvSeManager::UpdateArea() {
     }
     if (mAreaState == 1 && (IsMusicIdle() || mMusicState == MUSIC_LOADING) && mMusicStopFlags == 0) {
         EnvSeArea* nearest = 0;
-        float nearestDistance = 1.0e16f;
+        float nearestSquareDistance = 1.0e16f;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             EnvSeArea& area = mAreas[i];
             if (area.mParam.mCondition.mIsUsed != 0 && GameTask::instance_ != 0) {
@@ -199,11 +199,11 @@ void EnvSeManager::UpdateArea() {
             if (area.mActive != 0 && atn::SoundManager::instance_ != 0) {
                 atn::Vector3 position = atn::SoundManager::instance_->mListener.mPosition;
                 atn::Vector3 offset = position - area.mBox.mMatrix.GetTranslation();
-                float distance = offset.GetSquareLength();
-                if (nearestDistance > distance) {
+                float squareDistance = offset.GetSquareLength();
+                if (nearestSquareDistance > squareDistance) {
                     atn::Sphere sphere(position, 2.5f);
                     if (atn::IsOverlap(sphere, area.mBox)) {
-                        nearestDistance = distance;
+                        nearestSquareDistance = squareDistance;
                         nearest = &area;
                     }
                 }

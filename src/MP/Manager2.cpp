@@ -95,7 +95,7 @@ int CheckUserSetting(atn::net::UserSetting* data, int write);
 int EvaluateMatch(int server, void* param);
 int AcceptMember(const unsigned char* data, void* param);
 int OnReceive(unsigned int id, const unsigned char* data, unsigned int size);
-void OnRankingLoaded(int error, Ranking::Entry* entries);
+void OnRankingLoaded(int error, Ranking::Entry* rankingEntries);
 }
 
 // Callbacks of the network thread (atn::net::Manager::Callbacks).
@@ -2676,18 +2676,18 @@ int Manager2::SendStatus(int status) {
     const char* modeText = GetModeText();
     atn::net::UserData* list = gNetManager->GetUserData();
     char name[17];
-    char num[8];
+    char numText[8];
     char max[8];
     char key[32];
     char text[256];
     atn::Font::instance_->ConvertSjis(name, list->GetName(), sizeof(name));
     int memberNum = gNetManager->GetMemberNum();
-    atn::itoa(memberNum, num, 10);
+    atn::itoa(memberNum, numText, 10);
     atn::itoa(6, max, 10);
     atn::Font::instance_->ConvertSjis(key, list->GetFriendKeyText().c_str(),
                                       list->GetFriendKeyText().size() * sizeof(wchar_t));
-    sprintf(text, "%s,%s,%s,%s,%s,%s", statusText != 0 ? statusText : "", modeText != 0 ? modeText : "", name, num, max,
-            key);
+    sprintf(text, "%s,%s,%s,%s,%s,%s", statusText != 0 ? statusText : "", modeText != 0 ? modeText : "", name, numText,
+            max, key);
     return DWC_SetOwnStatusString(text);
 }
 
@@ -2792,21 +2792,21 @@ inline void CountTeams(int* counts) {
 // Adds the computer players and sends them to the others. In a team match a console moves those of the other team.
 void Manager2::AddComPlayers() {
     int consoleNum = gNetManager->GetMemberNum();
-    int num;
+    int comNum;
     switch (mGameMode) {
     case GAME_MODE_RAID:
-        num = 7;
+        comNum = 7;
         break;
     case GAME_MODE_TEAM:
-        num = 8;
+        comNum = 8;
         break;
     case GAME_MODE_PLAYER:
-        num = 6;
+        comNum = 6;
         break;
     }
-    num -= consoleNum;
-    if (num > mRule.mComPlayerMax) {
-        num = mRule.mComPlayerMax;
+    comNum -= consoleNum;
+    if (comNum > mRule.mComPlayerMax) {
+        comNum = mRule.mComPlayerMax;
     }
     memset(mSlotIds, 0, sizeof(mSlotIds));
     memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
@@ -2815,10 +2815,10 @@ void Manager2::AddComPlayers() {
     SlotData* data = packet.GetData();
     int healerNum1 = 0;
     int healerNum2 = 0;
-    if (num > 0) {
+    if (comNum > 0) {
         int teamNum[3];
         CountTeams(teamNum);
-        for (int i = 0; i < num; i++) {
+        for (int i = 0; i < comNum; i++) {
             bool first;
             if (teamNum[1] < teamNum[2]) {
                 first = true;
@@ -2947,17 +2947,17 @@ int Manager2::GetHealerChara(int mode) {
 // The next character in the order of the menu, -1 after the last one.
 void Manager2::GetNextChara(int, int* chara) {
     const int* table;
-    int num;
+    int charaNum;
     if (mGameMode == GAME_MODE_RAID) {
         table = sRaidCharas;
-        num = 7;
+        charaNum = 7;
     } else {
         table = sVersusCharas;
-        num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
+        charaNum = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
     }
     bool found = false;
     bool done = false;
-    for (int i = 0; i < num; i++) {
+    for (int i = 0; i < charaNum; i++) {
         if (found == true) {
             done = true;
             *chara = table[i];
@@ -2978,18 +2978,18 @@ void Manager2::GetNextChara(int, int* chara) {
 
 // The previous one.
 void Manager2::GetPrevChara(int, int* chara) {
-    int num;
+    int charaNum;
     const int* table;
     if (mGameMode == GAME_MODE_RAID) {
         table = sRaidCharas;
-        num = 7;
+        charaNum = 7;
     } else {
         table = sVersusCharas;
-        num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
+        charaNum = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
     }
     bool found = false;
     bool done = false;
-    for (int i = num - 1; i >= 0; i--) {
+    for (int i = charaNum - 1; i >= 0; i--) {
         if (found == true) {
             done = true;
             *chara = table[i];
@@ -3003,7 +3003,7 @@ void Manager2::GetPrevChara(int, int* chara) {
         if (found) {
             *chara = -1;
         } else {
-            *chara = *(table + num - 1);
+            *chara = *(table + charaNum - 1);
         }
     }
 }
@@ -3095,38 +3095,38 @@ int Manager2::ChooseComChara(int id, int healer) {
     }
     int chara;
     if (!healer) {
-        int num;
+        int charaNum;
         const int* table;
         if (computer != 0) {
             if (mGameMode == GAME_MODE_RAID) {
                 if (mRule.mCharaRule & MatchRule::CHARA_RULE_WARRIORS) {
                     table = sRaidWarriors;
-                    num = 3;
+                    charaNum = 3;
                 } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WIZARDS) {
                     table = sRaidWizards;
-                    num = sizeof(sRaidWizards) / sizeof(sRaidWizards[0]);
+                    charaNum = sizeof(sRaidWizards) / sizeof(sRaidWizards[0]);
                 } else {
                     table = sRaidCharas;
-                    num = 7;
+                    charaNum = 7;
                 }
             } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WARRIORS) {
                 table = sVersusWarriors;
-                num = 15;
+                charaNum = 15;
             } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WIZARDS) {
                 table = sVersusWizards;
-                num = sizeof(sVersusWizards) / sizeof(sVersusWizards[0]);
+                charaNum = sizeof(sVersusWizards) / sizeof(sVersusWizards[0]);
             } else {
                 table = sVersusCharas;
-                num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
+                charaNum = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
             }
         } else if (mGameMode == GAME_MODE_RAID) {
             table = sRaidCharas;
-            num = 7;
+            charaNum = 7;
         } else {
             table = sVersusCharas;
-            num = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
+            charaNum = sizeof(sVersusCharas) / sizeof(sVersusCharas[0]);
         }
-        chara = GetRandomChara(table, num);
+        chara = GetRandomChara(table, charaNum);
     } else if (mGameMode == GAME_MODE_RAID) {
         chara = 21;
     } else {
@@ -3387,10 +3387,10 @@ int Manager2::CreateGameTask() {
     gPopup->SetTaskPause(1);
     mMs001eEfp.LoadRequest(sMs001eEfpFile);
     mMw003fEff.LoadRequest(sMw003fEffFile);
-    int num1 = 0;
-    int num102 = 0;
-    int num2 = 0;
-    int num3 = 0;
+    int em001Num = 0;
+    int em102Num = 0;
+    int em002Num = 0;
+    int em003Num = 0;
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         PlayerInfo* player = GetPlayer(i);
         if (player->mValid == 1) {
@@ -3398,33 +3398,33 @@ int Manager2::CreateGameTask() {
             case 11:
             case 12:
             case 13:
-                num1++;
+                em001Num++;
                 break;
             case 14:
             case 15:
             case 16:
-                num102++;
+                em102Num++;
                 break;
             case 19:
             case 20:
-                num2++;
+                em002Num++;
                 break;
             case 23:
-                num3++;
+                em003Num++;
                 break;
             }
         }
     }
-    if (num1 > 0) {
+    if (em001Num > 0) {
         atn::SE::LoadBank("GROUP_MP_EM001");
     }
-    if (num102 > 0) {
+    if (em102Num > 0) {
         atn::SE::LoadBank("GROUP_MP_EM102");
     }
-    if (num2 > 0) {
+    if (em002Num > 0) {
         atn::SE::LoadBank("GROUP_MP_EM002");
     }
-    if (num3 > 0) {
+    if (em003Num > 0) {
         atn::SE::LoadBank("GROUP_MP_EM003");
     }
     return 1;
@@ -4001,20 +4001,20 @@ void Manager2::UpdatePlay() {
     if (mGameInfo != 0) {
         gD2AMpMenuCockpit->SetTime(time);
         if (mGameMode != GAME_MODE_RAID && mPlayStep == 0 && mState.GetState() != STATE_PLAY_END) {
-            int score2 = 0;
-            int score1 = 0;
+            int blueScore = 0;
+            int redScore = 0;
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = GetPlayer(i);
                 if (player->mValid == 1) {
                     if (player->mTeam == TEAM_BLUE) {
-                        score2 += player->mScore.GetScore();
+                        blueScore += player->mScore.GetScore();
                     } else if (player->mTeam == TEAM_RED) {
-                        score1 += player->mScore.GetScore();
+                        redScore += player->mScore.GetScore();
                     }
                 }
             }
-            gD2AMpMenuCockpit->SetTeamScore(score2, 0);
-            gD2AMpMenuCockpit->SetTeamScore(score1, 1);
+            gD2AMpMenuCockpit->SetTeamScore(blueScore, 0);
+            gD2AMpMenuCockpit->SetTeamScore(redScore, 1);
         }
     }
     UpdateRespawns();
@@ -4098,8 +4098,8 @@ void Manager2::DecidePlayRule() {
         mRule.mPlayStage = mRule.mStage;
     }
     NumberList rest;
-    NumberList places2;
-    NumberList places1;
+    NumberList bluePlaces;
+    NumberList redPlaces;
     unsigned int num = 5;
     if (mGameMode != GAME_MODE_TEAM) {
         num = 6;
@@ -4109,7 +4109,7 @@ void Manager2::DecidePlayRule() {
     }
     for (unsigned int i = 0; i < num; i++) {
         int no = rand() % rest.size();
-        places2.push_back(rest[no]);
+        bluePlaces.push_back(rest[no]);
         rest.erase(rest.begin() + no);
     }
     for (unsigned int i = 0; i < num; i++) {
@@ -4117,7 +4117,7 @@ void Manager2::DecidePlayRule() {
     }
     for (unsigned int i = 0; i < num; i++) {
         int no = rand() % rest.size();
-        places1.push_back(rest[no]);
+        redPlaces.push_back(rest[no]);
         rest.erase(rest.begin() + no);
     }
     for (int i = 0; i < 3; i++) {
@@ -4151,15 +4151,15 @@ void Manager2::DecidePlayRule() {
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i].mValid == 1) {
             if (mPlayers[i].mTeam == TEAM_BLUE) {
-                mRule.mStartPoints[i] = TakeNumber(places2);
+                mRule.mStartPoints[i] = TakeNumber(bluePlaces);
             } else {
-                mRule.mStartPoints[i] = TakeNumber(places1);
+                mRule.mStartPoints[i] = TakeNumber(redPlaces);
             }
         } else if (mSlotIds[slot] != 0) {
             if (GetSlotTeam(mSlotIds[slot]) == 0 || GetSlotTeam(mSlotIds[slot]) == 2) {
-                mRule.mStartPoints[i] = TakeNumber(places2);
+                mRule.mStartPoints[i] = TakeNumber(bluePlaces);
             } else {
-                mRule.mStartPoints[i] = TakeNumber(places1);
+                mRule.mStartPoints[i] = TakeNumber(redPlaces);
             }
             slot++;
         }
@@ -4460,18 +4460,18 @@ int Manager2::SayMenuText(int no) {
 // Tells all players who has defeated whom.
 int Manager2::NotifyDefeat(const CharaTask* attacker, const CharaTask* target) {
     unsigned short type = 0;
-    unsigned short no = 0;
+    unsigned short ids = 0;
     if (FindPlayerByChara(attacker) != 0) {
         PlayerInfo* player = FindPlayerByChara(attacker);
         if (FindPlayerByChara(target) != 0) {
             PlayerInfo* other = FindPlayerByChara(target);
             if (other->mIsOwn == 1 || IsOwnComPlayer(other)) {
                 type = 22;
-                no = player->mId << 8 | other->mId;
+                ids = player->mId << 8 | other->mId;
             }
         } else if (FindEntryByChara(target) != 0) {
             if (FindEntryByChara(target)->mIsLocal == 1) {
-                no = player->mId << 8 | GetEntryIndex(target);
+                ids = player->mId << 8 | GetEntryIndex(target);
                 type = 23;
             }
         }
@@ -4480,7 +4480,7 @@ int Manager2::NotifyDefeat(const CharaTask* attacker, const CharaTask* target) {
         if (FindPlayerByChara(target) != 0) {
             PlayerInfo* other = FindPlayerByChara(target);
             if (other->mIsOwn == 1 || IsOwnComPlayer(other)) {
-                no = GetEntryIndex(attacker) << 8 | other->mId;
+                ids = GetEntryIndex(attacker) << 8 | other->mId;
                 type = 24;
             }
         } else {
@@ -4488,11 +4488,11 @@ int Manager2::NotifyDefeat(const CharaTask* attacker, const CharaTask* target) {
         }
     }
     if (type != 0) {
-        ShowMessage(gManager2->GetMyPlayerInfo(), type, no);
+        ShowMessage(gManager2->GetMyPlayerInfo(), type, ids);
         atn::net::Packet<VoiceNoData> packet(MESSAGE_CHAT);
         VoiceNoData* data = packet.GetData();
         data->mChara = type;
-        data->mNo = no;
+        data->mNo = ids;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_CHAT, data, 0);
         return 1;
     }
@@ -4618,7 +4618,7 @@ void Manager2::RemoveLeftPlayers() {
 // Shares the enemies out among the consoles: each console moves every n-th enemy.
 void Manager2::AssignEnemies() {
     int own = gNetManager->GetMemberIndex(gNetManager->GetMyId());
-    int consoles = gNetManager->GetMemberNum();
+    int consoleNum = gNetManager->GetMemberNum();
     int num = 0;
     mEntries.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -4630,7 +4630,7 @@ void Manager2::AssignEnemies() {
         if (db::CHARA_ID_MP_ELZA <= charaId && charaId < db::CHARA_ID_MP_END) {
             continue;
         }
-        int mine = num++ % consoles == own;
+        int mine = num++ % consoleNum == own;
         ListEntry entry;
         entry.mChara = enemy;
         entry.mIsLocal = mine != 0;
@@ -5641,15 +5641,15 @@ void OnRule();
 void OnReady(PlayerInfo* player);
 void OnNotReady(PlayerInfo* player);
 void OnTeam(PlayerInfo* player);
-void OnPlayerState(PlayerInfo* player, unsigned char message);
+void OnPlayerState(PlayerInfo* player, unsigned char type);
 void OnEquip(PlayerInfo* player);
 void OnWeapon(PlayerInfo* player);
 void OnPlayerStatus(PlayerInfo* player);
 void OnLoaded(PlayerInfo* player);
 void OnPlayEnd(PlayerInfo* player);
-void OnEnemyStatus(unsigned char message);
+void OnEnemyStatus(unsigned char type);
 void OnEnemySync();
-void OnEnemyUpdateLoc(unsigned char message);
+void OnEnemyUpdateLoc(unsigned char type);
 void OnEnemyHit();
 void OnSpecialArms(PlayerInfo* player);
 void OnResolveTeamBalance();
@@ -7076,11 +7076,11 @@ void OnEnemyRevive() {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    int no = *data;
-    if (no < 0 || (int)gManager2->mEntries.size() <= no) {
+    int entryNo = *data;
+    if (entryNo < 0 || (int)gManager2->mEntries.size() <= entryNo) {
         return;
     }
-    ListEntry* entry = &gManager2->mEntries[no];
+    ListEntry* entry = &gManager2->mEntries[entryNo];
     if (entry->mChara != 0) {
         ReviveSlotChara(entry);
     }
@@ -7960,9 +7960,9 @@ void Manager2::ShowErrorMessage(int message) {
             atn::swprintf(buffer, format, code, reason);
             text = buffer;
         } else if (gNetManager->GetErrorNum()) {
-            int value;
-            int code = gNetManager->PopError(&value);
-            const wchar_t* reason = GetErrorReason(&code, value);
+            int errorValue;
+            int code = gNetManager->PopError(&errorValue);
+            const wchar_t* reason = GetErrorReason(&code, errorValue);
             if (code >= 10000) {
                 atn::swprintf(buffer, gGameTextList->GetText(ID_ERROR_CODE), code, reason);
             } else {
@@ -8137,16 +8137,16 @@ int Manager2::GetComPlayerLimit(int mode) {
     if (mode == -1) {
         mode = gManager2 != 0 ? gManager2->mGameMode : 0;
     }
-    int num;
+    int playerMax;
     if (mode == GAME_MODE_RAID) {
-        num = 7;
+        playerMax = 7;
     } else {
-        num = 6;
+        playerMax = 6;
         if (mode == GAME_MODE_TEAM) {
-            num = 8;
+            playerMax = 8;
         }
     }
-    return num - 2;
+    return playerMax - 2;
 }
 
 void Manager2::ClearComPlayerMax() {

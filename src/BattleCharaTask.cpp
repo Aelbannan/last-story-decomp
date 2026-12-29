@@ -333,8 +333,8 @@ void BattleCharaTask::ExecuteChara() {
     } else if (!IsPausedTask() && !mInactive) {
         Update();
     } else {
-        float length = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
-        UpdateEquipModels(length);
+        float squareLength = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+        UpdateEquipModels(squareLength);
     }
     if (mType == TYPE_ENEMY && IsLiving() && !IsUntargetable() && mAIData.mBattleMode != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -2712,9 +2712,9 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
                 const db::Skill* skill = other->mSkill;
                 if (skill != 0 && IsRecoverCircle(skill) &&
                     (skill->mFlags & db::Skill::FLAG_AI_IGNORE) != db::Skill::FLAG_AI_IGNORE) {
-                    float length = (other->GetPosition() - mPosition).GetSquareLength();
-                    if (length < min) {
-                        min = length;
+                    float squareLength = (other->GetPosition() - mPosition).GetSquareLength();
+                    if (squareLength < min) {
+                        min = squareLength;
                         effect = other;
                     }
                 }
@@ -2747,9 +2747,9 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
                                                  ? db::GetSkill(player->GetStatus()->mSkillPacks[0].mSkillIds[0])
                                                  : 0;
                     if (skill != 0 && IsRecoverCircle(skill)) {
-                        float length = (mPosition - player->GetPosition()).GetSquareLength();
-                        if (length < min) {
-                            min = length;
+                        float squareLength = (mPosition - player->GetPosition()).GetSquareLength();
+                        if (squareLength < min) {
+                            min = squareLength;
                             target = player;
                         }
                     }
@@ -2772,9 +2772,9 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
                     if (IsActiveFriend(player) &&
                         (player->GetParam()->mJob == CharaParam::JOB_MAGIC ||
                          player->GetParam()->mJob == CharaParam::JOB_HEAL)) {
-                        float length = (mPosition - player->GetPosition()).GetSquareLength();
-                        if (length < min) {
-                            min = length;
+                        float squareLength = (mPosition - player->GetPosition()).GetSquareLength();
+                        if (squareLength < min) {
+                            min = squareLength;
                             target = player;
                         }
                     }

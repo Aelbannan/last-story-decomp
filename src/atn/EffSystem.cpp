@@ -525,20 +525,20 @@ void InitTextureAnimation(EffectEntry* entry) {
 
 // 0x8022D790: the part of the texture that is shown at a time, returns the number of the frame.
 int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame) {
-    int num = entry->mFrameNum;
+    int frameNum = entry->mFrameNum;
     rect->x = entry->mTexRect[0];
     rect->y = entry->mTexRect[1];
     rect->z = entry->mTexRect[2];
     rect->w = entry->mTexRect[3];
-    if (num <= 1) {
+    if (frameNum <= 1) {
         return 0;
     }
-    int loop = time / num;
-    int step = time - loop * num;
+    int loop = time / frameNum;
+    int step = time - loop * frameNum;
     if (entry->mLoopNum > 0.0f && loop >= entry->mLoopNum) {
-        step = num - 1;
+        step = frameNum - 1;
     }
-    float rate = (float)step / (float)num;
+    float rate = (float)step / (float)frameNum;
     int type = entry->mAnimeType == 5 ? 0 : entry->mAnimeType;
     switch (type) {
         case 2:

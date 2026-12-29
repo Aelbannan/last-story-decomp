@@ -397,9 +397,9 @@ void MindowsFolder::Draw(const MindowsDrawParam* param, int indent, int* rowCoun
     }
 }
 
-void MindowsFolder::AddInt(const char* name, int* dest, int min, int max, int step,
+void MindowsFolder::AddInt(const char* name, int* value, int min, int max, int step,
                        MindowsCallback callback, void* listener) {
-    MindowsInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsInt(this, name, dest, min, max, step);
+    MindowsInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsInt(this, name, value, min, max, step);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {
@@ -417,9 +417,9 @@ void MindowsCommon::SetListener(MindowsCallback callback, void* listener) {
     mListener = listener;
 }
 
-void MindowsFolder::AddUInt(const char* name, unsigned int* dest, unsigned int min,
+void MindowsFolder::AddUInt(const char* name, unsigned int* value, unsigned int min,
                         unsigned int max, unsigned int step, MindowsCallback callback, void* listener) {
-    MindowsUInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsUInt(this, name, dest, min, max, step);
+    MindowsUInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsUInt(this, name, value, min, max, step);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {
@@ -432,9 +432,9 @@ void MindowsFolder::AddUInt(const char* name, unsigned int* dest, unsigned int m
     }
 }
 
-void MindowsFolder::AddFloat(const char* name, float* dest, float min, float max, float step,
+void MindowsFolder::AddFloat(const char* name, float* value, float min, float max, float step,
                          MindowsCallback callback, void* listener) {
-    MindowsFloat* item = new (MEMORY_TAG_14, "", "", 0) MindowsFloat(this, name, dest, min, max, step);
+    MindowsFloat* item = new (MEMORY_TAG_14, "", "", 0) MindowsFloat(this, name, value, min, max, step);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {
@@ -447,9 +447,9 @@ void MindowsFolder::AddFloat(const char* name, float* dest, float min, float max
     }
 }
 
-void MindowsFolder::AddRadian(const char* name, float* dest, float min, float max, float step,
+void MindowsFolder::AddRadian(const char* name, float* value, float min, float max, float step,
                           MindowsCallback callback, void* listener) {
-    MindowsRadian* item = new (MEMORY_TAG_14, "", "", 0) MindowsRadian(this, name, dest, min, max, step);
+    MindowsRadian* item = new (MEMORY_TAG_14, "", "", 0) MindowsRadian(this, name, value, min, max, step);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {
@@ -462,8 +462,8 @@ void MindowsFolder::AddRadian(const char* name, float* dest, float min, float ma
     }
 }
 
-void MindowsFolder::AddBool(const char* name, int* dest, MindowsCallback callback, void* listener) {
-    MindowsBool* item = new (MEMORY_TAG_14, "", "", 0) MindowsBool(this, name, dest);
+void MindowsFolder::AddBool(const char* name, int* value, MindowsCallback callback, void* listener) {
+    MindowsBool* item = new (MEMORY_TAG_14, "", "", 0) MindowsBool(this, name, value);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {
@@ -476,9 +476,9 @@ void MindowsFolder::AddBool(const char* name, int* dest, MindowsCallback callbac
     }
 }
 
-void MindowsFolder::AddFlag(const char* name, unsigned int* dest, unsigned int mask,
+void MindowsFolder::AddFlag(const char* name, unsigned int* value, unsigned int mask,
                         MindowsCallback callback, void* listener) {
-    MindowsFlag* item = new (MEMORY_TAG_14, "", "", 0) MindowsFlag(this, name, dest, mask);
+    MindowsFlag* item = new (MEMORY_TAG_14, "", "", 0) MindowsFlag(this, name, value, mask);
     if (item != 0) {
         item->SetListener(callback, listener);
         if (mFirstChild == 0) {

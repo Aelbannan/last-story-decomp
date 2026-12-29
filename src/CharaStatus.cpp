@@ -157,9 +157,9 @@ void CharaStatus::CalcBaseParam() {
     if (mOwner->IsEnemy() && (Config::instance_->mGameOver.mEasyModeType == 2 ||
                                db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) &&
         GameTask::Order() != 0) {
-        int num = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY_NUM);
-        if (num > 0) {
-            float rate = MAX(0.1f, 1.0f - 0.2f * num);
+        int retryNum = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY_NUM);
+        if (retryNum > 0) {
+            float rate = MAX(0.1f, 1.0f - 0.2f * retryNum);
             mBaseParam.mMaxHP *= rate;
             mBaseParam.mAtk *= rate;
             mBaseParam.mMAtk *= rate;
@@ -1608,9 +1608,9 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
             break;
         case db::itm::DOPING_TYPE_ARROW_DAMAGE:
             if (GameTask::Order() != 0) {
-                int num = (int)value;
-                num += GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
-                GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE, MIN(num, 990), 0);
+                int arrowDamage = (int)value;
+                arrowDamage += GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
+                GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE, MIN(arrowDamage, 990), 0);
                 message = BattleTask::LOG_EVENT_DOPING_ARROW_DAMAGE;
             }
             break;
@@ -1735,25 +1735,25 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         const ArmsParam* arms1 = GetArmsParam(0, weapon1);
         AddMeanParam(&param, arms0, arms1);
     } else {
-        int weapon = equipment.mWeapon[0].mNumber;
+        int weaponNo = equipment.mWeapon[0].mNumber;
         if (kind0 == 1 && slot0 == 0) {
-            weapon = number0;
+            weaponNo = number0;
         }
         if (kind1 == 1 && slot1 == 0) {
-            weapon = number1;
+            weaponNo = number1;
         }
-        AddParam(&param, GetArmsParam(0, weapon));
+        AddParam(&param, GetArmsParam(0, weaponNo));
     }
     if (!MP::IsVersusBattle()) {
         for (int i = 0; i < 4; i++) {
-            int armor = equipment.mArmor[i].mNumber;
+            int armorNo = equipment.mArmor[i].mNumber;
             if (kind0 == 2 && slot0 == i) {
-                armor = number0;
+                armorNo = number0;
             }
             if (kind1 == 2 && slot1 == i) {
-                armor = number1;
+                armorNo = number1;
             }
-            AddParam(&param, db::GetEquipParam(i, armor));
+            AddParam(&param, db::GetEquipParam(i, armorNo));
         }
     }
     float maxHPRate = 0.0f;
@@ -1765,14 +1765,14 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         if (i == 1 && playerType != db::PLAYER_TYPE_SEIREN) {
             break;
         }
-        int weapon = equipment.mWeapon[i].mNumber;
+        int weaponNo = equipment.mWeapon[i].mNumber;
         if (kind0 == 1 && slot0 == i) {
-            weapon = number0;
+            weaponNo = number0;
         }
         if (kind1 == 1 && slot1 == i) {
-            weapon = number1;
+            weaponNo = number1;
         }
-        const ArmsParam* arms = GetArmsParam(0, weapon);
+        const ArmsParam* arms = GetArmsParam(0, weaponNo);
         if (arms != 0) {
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = arms->mSPs[j];
@@ -1784,14 +1784,14 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         }
     }
     for (int i = 0; i < 4; i++) {
-        int armor = equipment.mArmor[i].mNumber;
+        int armorNo = equipment.mArmor[i].mNumber;
         if (kind0 == 2 && slot0 == i) {
-            armor = number0;
+            armorNo = number0;
         }
         if (kind1 == 2 && slot1 == i) {
-            armor = number1;
+            armorNo = number1;
         }
-        const EquipParam* equip = db::GetEquipParam(i, armor);
+        const EquipParam* equip = db::GetEquipParam(i, armorNo);
         if (equip != 0) {
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = equip->mSPs[j];

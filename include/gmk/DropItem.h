@@ -29,7 +29,7 @@ public:
     virtual int ScriptTrigger(ScriptParam* param);  // 0x8040AB64
     // 0x803FB788, weak: can it be taken
     virtual bool IsActive() { return IsDropped() && mKindNo >= 0; }
-    virtual void Slot24(int arg0, int arg1);      // 0x8040B1F8, sets the treasure table
+    virtual void Slot24(int treasureId, int unused);  // 0x8040B1F8, sets the treasure table
     virtual void SetMindows(atn::MindowsFolder* folder) {}  // 0x8040B4B4
 
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4

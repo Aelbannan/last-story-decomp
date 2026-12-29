@@ -37,9 +37,9 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     mAcceleration.y = 0.0f;
     mReturnPosition = owner->GetPosition() - velocity * 5.0f - mOwner->mVelocity * 3.0f;
 
-    atn::Vector3 v(mOwner->mVelocity);
-    v.y += -0.015f;
-    mOwner->SetVelocity(v);
+    atn::Vector3 newVelocity(mOwner->mVelocity);
+    newVelocity.y += -0.015f;
+    mOwner->SetVelocity(newVelocity);
 }
 
 int ControlDropDown::Execute() {
@@ -54,11 +54,11 @@ int ControlDropDown::Execute() {
                 GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
             }
         } else {
-            atn::Vector3 v(mOwner->mVelocity);
-            v.x += mAcceleration.x;
-            v.y += mAcceleration.y;
-            v.z += mAcceleration.z;
-            mOwner->mVelocity = v;
+            atn::Vector3 newVelocity(mOwner->mVelocity);
+            newVelocity.x += mAcceleration.x;
+            newVelocity.y += mAcceleration.y;
+            newVelocity.z += mAcceleration.z;
+            mOwner->mVelocity = newVelocity;
         }
 
         if (!mOwner->IsEnemy() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
@@ -231,11 +231,11 @@ int ControlDropDownQuadruped::Execute() {
     }
     if (model->GetMotionFrame(0) <= 14.0f) {
         CharaTask* owner = mOwner;
-        atn::Vector3 v(owner->mVelocity);
-        v.x += mAcceleration.x;
-        v.y += mAcceleration.y;
-        v.z += mAcceleration.z;
-        owner->mVelocity = v;
+        atn::Vector3 newVelocity(owner->mVelocity);
+        newVelocity.x += mAcceleration.x;
+        newVelocity.y += mAcceleration.y;
+        newVelocity.z += mAcceleration.z;
+        owner->mVelocity = newVelocity;
         move = 1.0f;
     }
     atn::Vector3 position(mOwner->GetPosition());  // the original makes this copy and does not use it

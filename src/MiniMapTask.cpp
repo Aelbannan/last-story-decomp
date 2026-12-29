@@ -298,9 +298,9 @@ void MiniMapTask::ParseTable() {
             float a = atn::atof(csv.GetNextCell());
             int iconNo = AddIcon(atn::Vector3(x, y, z), atn::Color(r, g, b, a), 1.0f);
             mIcons[iconNo].mShowOutside = 0;
-            const char* flag = csv.GetNextCell();
-            if (strcmp(flag, "") != 0) {
-                mIcons[iconNo].mGlobalFlag = atn::atoi(flag);
+            const char* flagText = csv.GetNextCell();
+            if (strcmp(flagText, "") != 0) {
+                mIcons[iconNo].mGlobalFlag = atn::atoi(flagText);
             }
         } else if (strcmp(cell, "RADAR") == 0) {
             mParam.mRange = atn::atof(csv.GetNextCell());

@@ -74,7 +74,7 @@ private:
     // Inlined helpers; the names are descriptive.
     void ResetAction(int action);
     void EndAction();
-    void SetCatchMotion(int motionNo, float frame, int loop, float speed);
+    void SetCatchMotion(int motionNo, float blend, int loop, float speed);
     void SetCaughtChara(CharaTask* chara);
     void ReleaseChara();
     void PlayGuardEffect();

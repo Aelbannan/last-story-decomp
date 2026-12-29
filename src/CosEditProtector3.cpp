@@ -1393,11 +1393,11 @@ void CosEditProtector::UpdateArmorList() {
             task->SetVariableUv("iconUv01", iconUv);
             if (line.mCharaId >= 0) {
                 const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(line.mCharaId);
-                int no = table != 0 ? table->mFaceNo : 0;
-                if (no > 0) {
-                    no--;
-                    int column = no % 4;
-                    int row = no / 4;
+                int faceNo = table != 0 ? table->mFaceNo : 0;
+                if (faceNo > 0) {
+                    faceNo--;
+                    int column = faceNo % 4;
+                    int row = faceNo / 4;
                     faceUv = atn::Vector4(column * 0.25f, row * 0.5f, (column + 1) * 0.25f, (row + 1) * 0.5f);
                 }
             }
@@ -1453,11 +1453,11 @@ void CosEditProtector::UpdateWeaponList() {
                 atn::Vector4 faceUv(1.0f, 1.0f, 1.0f, 1.0f);
                 if (line.mCharaId >= 0) {
                     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(line.mCharaId);
-                    int no = table != 0 ? table->mFaceNo : 0;
-                    if (no > 0) {
-                        no--;
-                        int column = no % 4;
-                        int row = no / 4;
+                    int faceNo = table != 0 ? table->mFaceNo : 0;
+                    if (faceNo > 0) {
+                        faceNo--;
+                        int column = faceNo % 4;
+                        int row = faceNo / 4;
                         faceUv = atn::Vector4(column * 0.25f, row * 0.5f, (column + 1) * 0.25f, (row + 1) * 0.5f);
                     }
                     // BUG: compares a character id with a player type, and the next lines set the timer again.

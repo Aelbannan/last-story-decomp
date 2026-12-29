@@ -283,7 +283,8 @@ public:
     // 0x80485028, name descriptive
     void AddPointLight(int id, const atn::Vector3& position, float radius, unsigned int argb);
     // 0x80485964, name descriptive
-    void AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float, float, unsigned int argb);
+    void AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float length, float angle,
+                      unsigned int argb);
     void RemoveDirectionalLight();  // inlined in 0x804862C4 and 0x8048FC7C, the name is descriptive
     void AddDirectionalLight(const atn::Vector3& direction, unsigned int argb);  // 0x804862C4, name descriptive
     void SetGodRay(unsigned int argb, float blur);  // 0x80486BEC, name descriptive

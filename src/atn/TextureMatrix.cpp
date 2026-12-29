@@ -53,17 +53,17 @@ void CalcLightPerspective(Matrix3x4& matrix, float angle, float aspect, float sc
 void CalcLightOrtho(Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
                     float transS, float transT) {
     memset(&matrix, 0, sizeof(matrix));
-    float tmp;
-    tmp = 1.0f / (right - left);
-    matrix.m[0][0] = 2.0f * tmp * scaleS;
+    float inverseSize;
+    inverseSize = 1.0f / (right - left);
+    matrix.m[0][0] = 2.0f * inverseSize * scaleS;
     matrix.m[0][1] = 0.0f;
     matrix.m[0][2] = 0.0f;
-    matrix.m[0][3] = -(right + left) * tmp * scaleS + transS;
+    matrix.m[0][3] = -(right + left) * inverseSize * scaleS + transS;
     matrix.m[1][0] = 0.0f;
-    tmp = 1.0f / (top - bottom);
-    matrix.m[1][1] = 2.0f * tmp * scaleT;
+    inverseSize = 1.0f / (top - bottom);
+    matrix.m[1][1] = 2.0f * inverseSize * scaleT;
     matrix.m[1][2] = 0.0f;
-    matrix.m[1][3] = -(top + bottom) * tmp * scaleT + transT;
+    matrix.m[1][3] = -(top + bottom) * inverseSize * scaleT + transT;
     matrix.m[2][0] = 0.0f;
     matrix.m[2][1] = 0.0f;
     matrix.m[2][2] = 0.0f;

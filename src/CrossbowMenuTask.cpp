@@ -196,9 +196,9 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     if (IsUnlimitedItem(item) != 0) {
         strcpy(numStr, "--");
     }
-    int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
-    if (flag > 0 && item->mId == ITEM_ARROW) {
-        atn::swprintf(nameBuf, L"%s + %d", item->mName, flag / 10);
+    int arrowDamage = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
+    if (arrowDamage > 0 && item->mId == ITEM_ARROW) {
+        atn::swprintf(nameBuf, L"%s + %d", item->mName, arrowDamage / 10);
     } else {
         atn::swprintf(nameBuf, L"%s", item->mName);
     }

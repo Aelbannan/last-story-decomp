@@ -167,9 +167,9 @@ void Lemon::Move() {
         if (normal.GetSquareLength() > 0.0f) {
             normal.Normalize();
         }
-        atn::Vector3 vn = normal.Dot(mVelocity) * normal;
-        atn::Vector3 vt = mVelocity - vn;
-        mVelocity = (-vn) * mBounceRate + vt * mSlideRate;
+        atn::Vector3 normalVelocity = normal.Dot(mVelocity) * normal;
+        atn::Vector3 slideVelocity = mVelocity - normalVelocity;
+        mVelocity = (-normalVelocity) * mBounceRate + slideVelocity * mSlideRate;
         mPosition = newPos;
     } else {
         mPosition += mVelocity;
@@ -212,9 +212,9 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
         float nearest = 1e16f;
         int index = -1;
         for (int i = 0; i < count; i++) {
-            float distance = last.GetSquareDistance(entries[i].mContact);
-            if (nearest > distance) {
-                nearest = distance;
+            float squareDistance = last.GetSquareDistance(entries[i].mContact);
+            if (nearest > squareDistance) {
+                nearest = squareDistance;
                 index = i;
             }
         }

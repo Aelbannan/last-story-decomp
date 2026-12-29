@@ -460,8 +460,8 @@ void D2AMpMenuFriend::UpdateKey() {
             }
             gNetManager->GetUserData()->AddFriend(key, 0);
             atn::net::UserData* user = gNetManager->GetUserData();
-            int result = user->GetError();
-            if (result == 0) {
+            int error = user->GetError();
+            if (error == 0) {
                 user->UpdateCheckSum();
                 SaveUserList(gNetManager->GetUserData(), atn::net::UserData::SAVE_SIZE);
                 mSaving = true;
@@ -470,13 +470,13 @@ void D2AMpMenuFriend::UpdateKey() {
             } else {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
                 gD2ACommonDialog->ShowLayouts();
-                if (result == 3) {
+                if (error == 3) {
                     gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_07));
                     PlaySystemSe(11);
-                } else if (result == 1) {
+                } else if (error == 1) {
                     gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_08));
                     PlaySystemSe(11);
-                } else if (result == 2) {
+                } else if (error == 2) {
                     gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_16));
                     PlaySystemSe(11);
                 }

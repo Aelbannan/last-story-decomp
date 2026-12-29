@@ -62,14 +62,14 @@ void ShakeCamera::Draw() {
 }
 
 int ShakeCamera::ScriptTrigger(ScriptParam* param) {
-    int value;
+    int state;
 
     if (param == 0) {
         return 0;
     }
-    value = param->mState;
-    if (value == 1 || value == 2) {
-        mState = value;
+    state = param->mState;
+    if (state == 1 || state == 2) {
+        mState = state;
         mTimer = mWaitFrameMin + rand() % mWaitFrame;
     }
     return mState;

@@ -592,12 +592,12 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
                 icon = mStatusEven[row][i];
             }
             if (icon != 0) {
-                int val = abs(diff[i]);
+                int difference = abs(diff[i]);
                 sprintf(name, "param%02d_updw", i);
                 atn::D2ARect pos = list->GetRect(name);
                 icon->MeltTask();
                 icon->SetVariableRect("basePos", pos);
-                icon->SetVariableNumber("paramDif", val, 0);
+                icon->SetVariableNumber("paramDif", difference, 0);
             }
         }
     }

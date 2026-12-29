@@ -113,10 +113,10 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, co
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_AFTER_FALL_OVER, 0x2D, 1.0f, 10.0f);
     }
     if (mOwner->IsPlayer() && GameTask::instance_ != 0) {
-        int val = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_HEAD_BUMP_NUM) + 1 < 999
+        int bumpNum = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_HEAD_BUMP_NUM) + 1 < 999
                       ? GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_HEAD_BUMP_NUM) + 1
                       : 999;
-        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_HEAD_BUMP_NUM, val, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_HEAD_BUMP_NUM, bumpNum, 0);
     }
 }
 

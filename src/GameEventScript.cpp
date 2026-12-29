@@ -1066,18 +1066,18 @@ atn::SoundHandle PlayEventSe(int sound, float volume);  // 0x803935FC, name desc
 
 // Both return the square of the old length. Always inlined, the names are descriptive; the game has the two tests.
 static inline float NormalizeSafe(atn::Vector3& v) {
-    float length = v.GetSquareLength();
-    if (!(atn::Abs(length) < FLT_EPSILON)) {
+    float squareLength = v.GetSquareLength();
+    if (!(atn::Abs(squareLength) < FLT_EPSILON)) {
         v.Normalize();
     }
-    return length;
+    return squareLength;
 }
 static inline float NormalizeIfNotZero(atn::Vector3& v) {
-    float length = v.GetSquareLength();
-    if (length > 0.0f) {
+    float squareLength = v.GetSquareLength();
+    if (squareLength > 0.0f) {
         v.Normalize();
     }
-    return length;
+    return squareLength;
 }
 
 // The sphere that starts the pages of the areas. During a ControlWallSlash it is on the ground below.
@@ -1190,9 +1190,9 @@ static inline void Warp(CharaTask* chara, const gs::WarpPoint* point) {
     }
     chara->SetPosition(point->mPosition);
     chara->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
-    bool flag = chara->mColliCapsule.GetFlags() & atn::ColliBase::FLAG_ACTIVE;
+    bool wasActive = chara->mColliCapsule.GetFlags() & atn::ColliBase::FLAG_ACTIVE;
     chara->Update();
-    if (flag) {
+    if (wasActive) {
         chara->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
         chara->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -1502,17 +1502,17 @@ int GameEventScript::GetPageNo(const T& place) {
             return -1;
         }
     }
-    int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON);
-    int no = -1;
+    int isLeaving = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON);
+    int pageNo = -1;
     for (int i = place.mPages.size() - 1; i >= 0; i--) {
         if (IsPageTrue(FindPage(place.mPages[i]), 0)) {
-            no = i;
+            pageNo = i;
             break;
         }
     }
-    if (flag != 0 && no >= 0) {
+    if (isLeaving != 0 && pageNo >= 0) {
         bool found = false;
-        gs::EventScript* page = FindPage(place.mPages[no]);
+        gs::EventScript* page = FindPage(place.mPages[pageNo]);
         for (int i = 0; i < page->mConditionCount; i++) {
             const gs::EventBootCondition& condition = page->mConditions[i];
             if (condition.mType == FLAG_GLOBAL && condition.mIndex == GLOBAL_FLAG_LEAVE_DUNGEON) {
@@ -1521,10 +1521,10 @@ int GameEventScript::GetPageNo(const T& place) {
             }
         }
         if (!found) {
-            no = -1;
+            pageNo = -1;
         }
     }
-    return no;
+    return pageNo;
 }
 
 // 0x80397BEC
@@ -4543,13 +4543,13 @@ void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::Command* com
         if (team != 0) {
             CharaTask** members = team->mMembers;
             CharaTask* farthest = 0;
-            float maxLength = 0.0f;
+            float maxSquareLength = 0.0f;
             for (int i = 0; i < team->mMemberNum; i++) {
                 CharaTask* chara = members[i];
                 if (chara->GetAIData()->mBattleMode > 0) {
-                    float length = (player->GetPosition() - chara->GetPosition()).GetSquareLength();
-                    if (length > maxLength) {
-                        maxLength = length;
+                    float squareLength = (player->GetPosition() - chara->GetPosition()).GetSquareLength();
+                    if (squareLength > maxSquareLength) {
+                        maxSquareLength = squareLength;
                         farthest = chara;
                     }
                 }
@@ -4618,22 +4618,22 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::Command* 
             }
             break;
         default: {
-            const atn::EfpFile* efp1 = BattleEffSe::GetApplyEfp(com->mSkillId);
-            const atn::EfpFile* efp2 = BattleEffSe::GetLoopEfp(com->mSkillId);
-            const atn::EfpFile* efp3 = BattleEffSe::GetExplodeEfp(com->mSkillId);
-            if (efp1 != 0 || efp2 != 0 || efp3 != 0) {
+            const atn::EfpFile* applyEfp = BattleEffSe::GetApplyEfp(com->mSkillId);
+            const atn::EfpFile* loopEfp = BattleEffSe::GetLoopEfp(com->mSkillId);
+            const atn::EfpFile* explodeEfp = BattleEffSe::GetExplodeEfp(com->mSkillId);
+            if (applyEfp != 0 || loopEfp != 0 || explodeEfp != 0) {
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mMemberNum; i++) {
                     const CharaTask* chara = members[i];
                     atn::eff::nbEffGroup(chara, 9997);
-                    if (efp1 != 0) {
-                        atn::EffectManager::instance_->PlayEfp(*efp1, chara->GetModel(), 1.0f);
+                    if (applyEfp != 0) {
+                        atn::EffectManager::instance_->PlayEfp(*applyEfp, chara->GetModel(), 1.0f);
                     }
-                    if (efp2 != 0) {
-                        atn::EffectManager::instance_->PlayEfp(*efp2, chara->GetModel(), 1.0f);
+                    if (loopEfp != 0) {
+                        atn::EffectManager::instance_->PlayEfp(*loopEfp, chara->GetModel(), 1.0f);
                     }
-                    if (efp3 != 0) {
-                        atn::EffectManager::instance_->PlayEfp(*efp3, chara->GetPosition(), chara->GetRotation(),
+                    if (explodeEfp != 0) {
+                        atn::EffectManager::instance_->PlayEfp(*explodeEfp, chara->GetPosition(), chara->GetRotation(),
                                                                chara->GetConditionEffScale());
                     }
                 }
@@ -6076,16 +6076,16 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
     const db::TreasureTable* treasure =
         db::GetTreasureTable(box != 0 && box->mHasTreasure != 0 ? box->mTreasureNo : -1);
     int gimmickId = 0;
-    int no = 0;
+    int gimmickNo = 0;
     if ((com->mFlags & Com097::FLAG_BOX_OF_PAGE) != Com097::FLAG_BOX_OF_PAGE) {
         gimmickId = com->mGimmickId;
-        no = com->mNo;
+        gimmickNo = com->mNo;
     } else if (treasure != 0 && box != 0) {
         gimmickId = 21000 + treasure->mGimmickNo;
-        no = box->mId;
+        gimmickNo = box->mId;
     }
     GimmickCommon* gimmick =
-        GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(gimmickId, no) : 0;
+        GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(gimmickId, gimmickNo) : 0;
     int wait = 1;
     switch (mComStep) {
     case 0:
@@ -6286,12 +6286,12 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command)
                 bonus = (int)(chapter->mAddLevel * difficulty.mLevelMul + 0.2f);
                 bonus += difficulty.mLevelAdd;
             }
-            int exp = param->mLv;
+            int level = param->mLv;
             int starNum = param->mStarNum;
             if (GameTask::instance_ != 0 && GameTask::instance_->mChapterTable != 0) {
-                exp = param->mLevelAdd + GameTask::instance_->GetAdditionalLevel();
+                level = param->mLevelAdd + GameTask::instance_->GetAdditionalLevel();
             }
-            Inventory::instance_->AddExp(0, exp + bonus, starNum, 0, 1.0f);
+            Inventory::instance_->AddExp(0, level + bonus, starNum, 0, 1.0f);
         }
     }
     result.mNext = GetNextCommand(com);
@@ -6865,18 +6865,18 @@ void GameEventScript::FindKeyPage(Manager* manager, const atn::SimpleArray<gs::N
                 gs::EventScript* page = FindPage(point.mPages[infos[i].mPage]);
                 if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_KEY) {
                     atn::Vector3 direction = chara->GetPosition() - player->GetPosition();
-                    float distance = direction.GetSquareLength();
-                    if (!(atn::Abs(distance) < FLT_EPSILON)) {
+                    float squareDistance = direction.GetSquareLength();
+                    if (!(atn::Abs(squareDistance) < FLT_EPSILON)) {
                         direction.Normalize();
                     }
                     bool canStart = false;
-                    if (distance < 400.0f && direction.Dot(playerDirection) > 0.1f) {
+                    if (squareDistance < 400.0f && direction.Dot(playerDirection) > 0.1f) {
                         canStart = true;
                     }
                     if (canStart && CanAct(player) && !IsKeyDisabled()) {
                         infos[i].mFlags |= EventPageInfo::FLAG_KEY;
-                        infos[i].mLength = distance;
-                        if (mKeyPageInfo == 0 || distance < mKeyPageInfo->mLength) {
+                        infos[i].mLength = squareDistance;
+                        if (mKeyPageInfo == 0 || squareDistance < mKeyPageInfo->mLength) {
                             mKeyPageInfo = &infos[i];
                         }
                     }
@@ -6928,10 +6928,10 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                 GameTask* game = GameTask::instance_;
                 float min = 1e16f;
                 for (unsigned int i = 0; i < pages.size(); i++) {
-                    float distance =
+                    float squareDistance =
                         (game->GetCamera().mCamera.GetPosition() - pages[i].mChara->GetPosition()).GetSquareLength();
-                    if (distance < min) {
-                        min = distance;
+                    if (squareDistance < min) {
+                        min = squareDistance;
                         mLookedPageId = pages[i].mPage;
                     }
                 }

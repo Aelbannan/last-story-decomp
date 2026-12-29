@@ -297,10 +297,10 @@ CharaTask* TeamAI::GetNearestChara(const CharaTask* target) const {
     float nearest = FLT_MAX;
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        float length = (target->GetPosition() - chara->GetPosition()).GetSquareLength();
-        if (length < nearest) {
+        float squareLength = (target->GetPosition() - chara->GetPosition()).GetSquareLength();
+        if (squareLength < nearest) {
             nearestChara = chara;
-            nearest = length;
+            nearest = squareLength;
         }
     }
     return nearestChara;
@@ -334,10 +334,10 @@ int TeamAI::SelectPoint(int index, T* const* points, int select) {
             for (int i = 0; i < count; i++) {
                 if (mPointMemberNums[i] <= mPointMemberSum / count) {
                     const T* point = points[i];
-                    float length = (point->mPosition - mMembers[index]->GetPosition()).GetSquareLength();
-                    if (length < nearest) {
+                    float squareLength = (point->mPosition - mMembers[index]->GetPosition()).GetSquareLength();
+                    if (squareLength < nearest) {
                         no = i;
-                        nearest = length;
+                        nearest = squareLength;
                     }
                 }
             }
@@ -406,16 +406,16 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         if (IsAbsent(chara)) {
             continue;
         }
-        float length = line.GetSquareLength();
-        float key = -line.Dot(end - chara->GetPosition()) / length;
+        float squareLength = line.GetSquareLength();
+        float key = -line.Dot(end - chara->GetPosition()) / squareLength;
         if (charas.find(key) != charas.end()) {
             key += 0.001f * RANDOM_RATE();
         }
         charas.insert(std::map<float, CharaTask*>::value_type(key, chara));
     }
     for (int i = 0; i < pointCount; i++) {
-        float length = line.GetSquareLength();
-        float key = -line.Dot(end - group->mPoints[i]->mPosition) / length;
+        float squareLength = line.GetSquareLength();
+        float key = -line.Dot(end - group->mPoints[i]->mPosition) / squareLength;
         if (points.find(key) != points.end()) {
             key += 0.001f * RANDOM_RATE();
         }
@@ -526,13 +526,13 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
 
 // 0x805B1AA0
 void TeamAI::ExecFlagCommand(FlagCommand& command) {
-    int result;
+    int flagValue;
     switch (command.mFlagType) {
         case FlagCommand::FLAG_LOCAL:
-            result = GameTask::instance_->GetLocalFlag(command.mIndex);
+            flagValue = GameTask::instance_->GetLocalFlag(command.mIndex);
             break;
         case FlagCommand::FLAG_GLOBAL:
-            result = GameTask::instance_->GetGlobalFlag(command.mIndex);
+            flagValue = GameTask::instance_->GetGlobalFlag(command.mIndex);
             break;
         default:
             return;
@@ -555,53 +555,53 @@ void TeamAI::ExecFlagCommand(FlagCommand& command) {
     }
     switch (command.mOperator) {
         case OPERATOR_SET:
-            result = value;
+            flagValue = value;
             break;
         case OPERATOR_ADD:
-            result += value;
+            flagValue += value;
             break;
         case OPERATOR_SUBTRACT:
-            result -= value;
+            flagValue -= value;
             break;
         case OPERATOR_MULTIPLY:
-            result *= value;
+            flagValue *= value;
             break;
         case OPERATOR_DIVIDE:
-            result /= value;
+            flagValue /= value;
             break;
         case OPERATOR_EQUAL:
-            result = result == value;
+            flagValue = flagValue == value;
             break;
         case OPERATOR_NOT_EQUAL:
-            result = result != value;
+            flagValue = flagValue != value;
             break;
         case OPERATOR_LESS:
-            result = result < value;
+            flagValue = flagValue < value;
             break;
         case OPERATOR_LESS_EQUAL:
-            result = result <= value;
+            flagValue = flagValue <= value;
             break;
         case OPERATOR_GREATER:
-            result = result > value;
+            flagValue = flagValue > value;
             break;
         case OPERATOR_GREATER_EQUAL:
-            result = result >= value;
+            flagValue = flagValue >= value;
             break;
         case OPERATOR_AND:
-            result &= value;
+            flagValue &= value;
             break;
         case OPERATOR_OR:
-            result |= value;
+            flagValue |= value;
             break;
         default:
             return;
     }
     switch (command.mFlagType) {
         case FlagCommand::FLAG_LOCAL:
-            GameTask::instance_->SetLocalFlag(command.mIndex, result);
+            GameTask::instance_->SetLocalFlag(command.mIndex, flagValue);
             break;
         case FlagCommand::FLAG_GLOBAL:
-            GameTask::instance_->SetGlobalFlag(command.mIndex, result, 0);
+            GameTask::instance_->SetGlobalFlag(command.mIndex, flagValue, 0);
             break;
     }
 }

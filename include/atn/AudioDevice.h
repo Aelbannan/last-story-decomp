@@ -64,7 +64,7 @@ public:
 
     static void Create();  // 0x800463A8, the name is descriptive
 
-    int Open(const char* path);         // 0x80046EE0, name descriptive: opens the archive
+    int Open(const char* name);         // 0x80046EE0, name descriptive: opens the archive
     void Close();                       // 0x80047628, name descriptive: closes it
     void SetSoundHeap(unsigned int size);  // 0x80047B54
     // 0x80047C74, name descriptive: starts the reverb and the speaker of the remote control

@@ -67,7 +67,7 @@ public:
     virtual void ExecutePage();                        // slot 9, 0x805277C4
     virtual void EnterPage();                          // slot 10, 0x80527920
     virtual void SetLayoutVisible(int visible);        // slot 13, 0x80528DFC
-    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x80528ED8
+    virtual void SetMindows(atn::MindowsFolder* parent);  // slot 14, 0x80528ED8
     virtual void ResetFrameOn();                       // slot 16, 0x80528FEC
     virtual int IsLoading();                           // slot 17, 0x80526C18
 

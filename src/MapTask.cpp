@@ -869,9 +869,9 @@ void MapTask::UpdateArea() {
 void MapTask::LoadAreaFromFlags() {
     if (GameTask::instance_ != 0) {
         int index = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX);
-        unsigned int value = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND);
-        float blend = (int)(value >> 16) / 10000.0f;
-        float speed = (int)(value & 0xFFFF) / 10000.0f;
+        unsigned int packedBlend = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND);
+        float blend = (int)(packedBlend >> 16) / 10000.0f;
+        float speed = (int)(packedBlend & 0xFFFF) / 10000.0f;
         ChangeArea(index, blend, speed);
         atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->SetEnabled(
             GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4));
@@ -880,9 +880,9 @@ void MapTask::LoadAreaFromFlags() {
 
 void MapTask::SaveAreaToFlags() {
     if (GameTask::instance_ != 0) {
-        int value = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
+        int packedBlend = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX, mAreaIndex, 0);
-        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND, value, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND, packedBlend, 0);
         GameTask::instance_->SetGlobalFlag(
             GLOBAL_FLAG_SAVED_LAYER_4,
             atn::RenderManager::instance_->GetLayer(atn::RenderManager::LAYER_REFLECT)->IsEnabled(), 0);

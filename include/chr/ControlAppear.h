@@ -26,7 +26,7 @@ private:
 // Vtable 0x8077CE40.
 class ControlAppearEnd : public ControlBase {
 public:
-    ControlAppearEnd(CharaTask* owner, int motionNo, float frame);  // 0x80188BD8
+    ControlAppearEnd(CharaTask* owner, int motionNo, float blend);  // 0x80188BD8
     virtual int Execute();  // slot 1, 0x80188C70
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80188D3C
 };

@@ -838,8 +838,8 @@ void D2AMpMenuLobby::UpdateButtonColors() {
                 }
             }
         } else {
-            unsigned char flag = true;
-            if (!gManager2->AreAllAnswered(0, &flag) && !flag && gNetManager->GetMemberNum() > 1 &&
+            unsigned char found = true;
+            if (!gManager2->AreAllAnswered(0, &found) && !found && gNetManager->GetMemberNum() > 1 &&
                 gManager2->GetMode() != GAME_MODE_RAID) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
             } else if (gManager2->GetMode() != GAME_MODE_RAID &&
@@ -1001,13 +1001,13 @@ void D2AMpMenuLobby::UpdateTeamSelect() {
             }
         }
     } else {
-        int result = gManager2->GetPendingState(mTeamRequest);
-        if (result == -2) {
+        int state = gManager2->GetPendingState(mTeamRequest);
+        if (state == -2) {
             mTeamRequest = -1;
-        } else if (result == -1) {
+        } else if (state == -1) {
             gManager2->ReleasePending(mTeamRequest);
             mTeamRequest = -1;
-        } else if (result == 1) {
+        } else if (state == 1) {
             int* answer = gManager2->GetPendingData(mTeamRequest);
             if (answer != 0) {
                 player->mTeam = *answer;
@@ -1504,10 +1504,10 @@ void D2AMpMenuLobby::ShowMapPicture(int map) {
         }
     }
     if (gManager2->mSaveLoad != 0) {
-        int value = gManager2->GetSavedChapterNo();
-        mMapBase->GetVars().SetVariableColor("col0002(1)", value >= 407000 ? 0 : 255, 0);
-        mMapBase->GetVars().SetVariableColor("col0009(1)", value >= 407000 ? 0 : 255, 0);
-        mMapBase->GetVars().SetVariableFloat("ruriXposCorrection", value >= 407000 ? -100 : 0);
+        int chapterNo = gManager2->GetSavedChapterNo();
+        mMapBase->GetVars().SetVariableColor("col0002(1)", chapterNo >= 407000 ? 0 : 255, 0);
+        mMapBase->GetVars().SetVariableColor("col0009(1)", chapterNo >= 407000 ? 0 : 255, 0);
+        mMapBase->GetVars().SetVariableFloat("ruriXposCorrection", chapterNo >= 407000 ? -100 : 0);
     }
 }
 

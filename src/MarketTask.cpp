@@ -54,8 +54,8 @@ bool MarketTask::Query() {
         MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
             int count = GetMarketItemNum();
-            int value = rand() % count * 58 + rand() % 58;
-            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, value, 1);
+            int priceIndex = rand() % count * 58 + rand() % 58;
+            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, priceIndex, 1);
         }
     }
 
@@ -89,12 +89,12 @@ void MarketTask::UpdatePrices() {
     if (GameTask::instance_ != 0) {
         MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
-            int value = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag) + 1;
-            if (value % 58 == 0) {
+            int priceIndex = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag) + 1;
+            if (priceIndex % 58 == 0) {
                 int count = GetMarketItemNum();
-                value = (rand() % count) * 58;
+                priceIndex = (rand() % count) * 58;
             }
-            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, value, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, priceIndex, 0);
         }
     }
 
@@ -127,8 +127,8 @@ int MarketTask::GetPrice(int id) const {
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
-            int flag = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag);
-            float rate = GetMarketRate(flag / 58, flag % 58);
+            int priceIndex = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag);
+            float rate = GetMarketRate(priceIndex / 58, priceIndex % 58);
             if (rate > 100.0f) {
                 rate = (rate - 100.0f) * mPower + 100.0f;
             }

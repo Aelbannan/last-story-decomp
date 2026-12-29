@@ -523,7 +523,7 @@ public:
     int GetLastPlace();  // 0x804E4C38, name descriptive
     int GetWinnerTeam() const;  // 0x804E4C60, name descriptive: team that has won, 3 if none
     int GetGainedExp(const PlayerInfo* player);  // 0x804E4D74, name descriptive: experience that a player gets
-    int RequestRanking(int, bool isFirst);  // 0x804E4DD8, name descriptive
+    int RequestRanking(int type, bool isFirst);  // 0x804E4DD8, name descriptive
     void EndRanking();  // 0x804E4E78, name descriptive: ends the ranking request
     void UpdateRespawns();  // 0x804E4EB4, name descriptive: brings the defeated characters back
     void PlayRandomVoice();  // inlined in MP::Manager2::UpdatePlay, descriptive name

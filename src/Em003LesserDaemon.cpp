@@ -92,10 +92,10 @@ inline int Em003LesserDaemon::GetFarthestPoint() {
     float max = 0.0f;
     int result = -1;
     for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-        float distance = (mPosition - mWarpPoint[i]).GetSquareLength();
-        if (distance > max) {
+        float squareDistance = (mPosition - mWarpPoint[i]).GetSquareLength();
+        if (squareDistance > max) {
             result = i;
-            max = distance;
+            max = squareDistance;
         }
     }
     return result;
@@ -118,10 +118,10 @@ inline void Em003LesserDaemon::StartDashToFarthestPoint() {
     int index = -1;
     float max = 0.0f;
     for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-        float distance = (mPosition - mWarpPoint[i]).GetSquareLength();
-        if (distance > max) {
+        float squareDistance = (mPosition - mWarpPoint[i]).GetSquareLength();
+        if (squareDistance > max) {
             index = i;
-            max = distance;
+            max = squareDistance;
         }
     }
     if (index >= 0 && index < (int)mWarpPoint.size()) {
@@ -650,8 +650,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
     if (mActionMode != ACTION_MODE_NORMAL || mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         info.mForce *= 0.0f;
     }
-    float force = info.mForce.GetSquareLength();
-    if (!(fabsf(force) < FLT_EPSILON) && force >= 25.0f) {
+    float squareForce = info.mForce.GetSquareLength();
+    if (!(fabsf(squareForce) < FLT_EPSILON) && squareForce >= 25.0f) {
         info.mForce.Normalize();
         info.mForce *= 4.9f;
     }
@@ -1205,10 +1205,10 @@ inline int Em003LesserDaemon::GetNearestPoint() {
     int result = -1;
     float min = 1e16f;
     for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-        float distance = (mMoveStart - mWarpPoint[i]).GetSquareLength();
-        if (distance < min) {
+        float squareDistance = (mMoveStart - mWarpPoint[i]).GetSquareLength();
+        if (squareDistance < min) {
             result = i;
-            min = distance;
+            min = squareDistance;
         }
     }
     return result;

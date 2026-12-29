@@ -601,14 +601,14 @@ void Em314Ivy::FindTargetPlayer() {
                 continue;
             }
         }
-        float distance = (player->GetPosition() - mPosition).GetSquareLength();
-        if (distance < mTargetSquareDistance) {
+        float squareDistance = (player->GetPosition() - mPosition).GetSquareLength();
+        if (squareDistance < mTargetSquareDistance) {
             mAIData.mTarget = player;
-            mTargetSquareDistance = distance;
+            mTargetSquareDistance = squareDistance;
         }
         if (player->mProvoking) {
             mAIData.mTarget = player;
-            mTargetSquareDistance = distance;
+            mTargetSquareDistance = squareDistance;
             break;
         }
     }

@@ -95,8 +95,8 @@ bool Em401_01_WhiteLeoPard::Query() {
         }
         int nodeNo = mModel.GetNodeNoByName("lefthand", 0);
         if (nodeNo >= 0) {
-            atn::Vector3 a = atn::GetTranslation(*mModel.GetNodeMatrix(mReferenceNodeNo));
-            atn::Vector3 b = atn::GetTranslation(*mModel.GetNodeMatrix(nodeNo));
+            atn::Vector3 referencePosition = atn::GetTranslation(*mModel.GetNodeMatrix(mReferenceNodeNo));
+            atn::Vector3 handPosition = atn::GetTranslation(*mModel.GetNodeMatrix(nodeNo));
         }
         mTurnRate = 0.1f;
         mMotionSpeeds.x = 0.4f;
@@ -153,9 +153,10 @@ void Em401_01_WhiteLeoPard::Draw() {
     mBlinkFrame = (mBlinkFrame + 1) % 120;
     float rate = mBlinkFrame / 120.0f;
     atn::Material* material = mModel.GetMaterialVariation("em405_efc");
-    atn::Color a = atn::Color(material->GetMatColor());
-    a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
-    mModel.SetMaterialColor("em405_efc", a, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
+    atn::Color color = atn::Color(material->GetMatColor());
+    color.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
+    mModel.SetMaterialColor("em405_efc", color, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
     if (Config::instance_->mDrawCharaColli) {
         atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f,
                                             (float)M_PI / 2, 20, 0xFFFF0000);

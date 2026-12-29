@@ -56,9 +56,9 @@ float XSCameraAnimation::CalcCurveValue(const KeyAnimMap& keys, float frame) con
     if (0.0f == prev->second.mOutTangentX && 0.0f == prev->second.mOutTangentY) {
         return prevValue;
     }
-    Vector4 a(prevFrame, prevValue, prev->second.mOutTangentX, prev->second.mOutTangentY);
-    Vector4 b(nextFrame, nextValue, next->second.mInTangentX, next->second.mInTangentY);
-    AnimSegment curve(a, b, frame, true);
+    Vector4 startPoint(prevFrame, prevValue, prev->second.mOutTangentX, prev->second.mOutTangentY);
+    Vector4 endPoint(nextFrame, nextValue, next->second.mInTangentX, next->second.mInTangentY);
+    AnimSegment curve(startPoint, endPoint, frame, true);
     return curve.Evaluate();
 }
 
@@ -71,8 +71,11 @@ void XSCameraAnimation::GetKeyAnimVectorValue(Vector3& result, AnimElement x, An
 }
 
 // 0x805BF4B8
-bool XSCameraAnimation::AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d) {
-    return mKeys[element].insert(KeyAnimMap::value_type(frame, KeyAnimData(value, a, b, c, d))).second;
+bool XSCameraAnimation::AddKey(AnimElement element, float frame, float value, float inTangentX, float inTangentY,
+                               float outTangentX, float outTangentY) {
+    return mKeys[element]
+        .insert(KeyAnimMap::value_type(frame, KeyAnimData(value, inTangentX, inTangentY, outTangentX, outTangentY)))
+        .second;
 }
 
 // 0x805BF594

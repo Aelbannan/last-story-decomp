@@ -307,8 +307,8 @@ void PickTask::Execute() {
                     if (seesPlayer != 0) {
                         pick.mSightFrame++;
                     } else if (pick.mSightFrame > 0) {
-                        int val = pick.mSightFrame - 3;
-                        pick.mSightFrame = val > 0 ? val : 0;
+                        int sightFrame = pick.mSightFrame - 3;
+                        pick.mSightFrame = sightFrame > 0 ? sightFrame : 0;
                     }
                     if (pick.mSightFrame > 150) {
                         spottedPlayer = 1;

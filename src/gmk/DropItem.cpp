@@ -111,11 +111,11 @@ void DropItem::Execute() {
             atn::Vector3 position = player->GetColliCapsule()->GetShape().mStart;
             if (mPosition.y - 15.0f < position.y && position.y < 15.0f + mPosition.y) {
                 position.y = mPosition.y;
-                float distance = (mPosition - position).GetSquareLength();
-                if (distance < showRange * showRange) {
+                float squareDistance = (mPosition - position).GetSquareLength();
+                if (squareDistance < showRange * showRange) {
                     isShown = 1;
                 }
-                if (distance < nearRange * nearRange) {
+                if (squareDistance < nearRange * nearRange) {
                     isNear = 1;
                 }
                 if (mIsMpWeapon != 0) {
@@ -129,7 +129,7 @@ void DropItem::Execute() {
                     if (mTakeRequest != 0) {
                         isTaken = 1;
                     }
-                } else if (distance < 7.5f * 7.5f) {
+                } else if (squareDistance < 7.5f * 7.5f) {
                     isTaken = 1;
                 }
             }
@@ -503,8 +503,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void DropItem::Slot24(int arg0, int arg1) {
-    mTreasureTable = arg0;
+void DropItem::Slot24(int treasureId, int unused) {
+    mTreasureTable = treasureId;
 }
 
 void DropItem::GiveItem() {

@@ -74,7 +74,7 @@ public:
     void Start();                            // 0x80499B9C: starts the effects, name descriptive
     void Stop();                             // 0x80499C48: removes the effects, name descriptive
     void SetScene(atn::Scene* scene);        // 0x80499CCC, name descriptive: sets the scene of all children and swings
-    void SetAreaScenes(MapPartsArea* area);  // 0x80499D60, name descriptive: sets the scene of the area of each swing
+    void SetAreaScenes(MapPartsArea* areas);  // 0x80499D60, name descriptive: sets the scene of the area of each swing
 
     const char* GetFileName() const { return mFile.GetName(); }  // inlined in MapTask::SetPartsScenes, name descriptive
     const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in gmk::MapLift::Query, name descriptive

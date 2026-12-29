@@ -40,7 +40,7 @@ public:
     virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetMindows(atn::MindowsFolder* parent);
     virtual void SetGimmickState(int state);
 
     static Ocean* SetTask(atn::Task* parent, int id, int no);  // 0x80418198

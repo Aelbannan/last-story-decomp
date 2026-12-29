@@ -27,7 +27,7 @@ public:
         TYPE_HAZE = 6, TYPE_COLOR_FADE = 7
     };
     // Set the fog and the haze of an area of the map. The names are descriptive.
-    void SetAreaFog(MapArea* area, const void* action);
+    void SetAreaFog(MapArea* area, const void* data);
     void SetAreaHaze(MapArea* area, void* param);
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);

@@ -130,9 +130,9 @@ int PlayEffect::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    int value = param->mState;
-    mState = value;
-    return value;
+    int state = param->mState;
+    mState = state;
+    return state;
 }
 
 void PlayEffect::UpdateEffect(int mode) {

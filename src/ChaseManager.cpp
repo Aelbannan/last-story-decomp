@@ -306,13 +306,13 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
         return mFoundPlayer;
     }
     PlayerTask* nearest = 0;
-    float minDistance = 10000000000.0f;
+    float minSquareDistance = 10000000000.0f;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         PlayerTask* player = mPlayers[i];
-        float distance = (position - player->GetPosition()).GetSquareLength();
-        if (distance < minDistance) {
+        float squareDistance = (position - player->GetPosition()).GetSquareLength();
+        if (squareDistance < minSquareDistance) {
             nearest = player;
-            minDistance = distance;
+            minSquareDistance = squareDistance;
         }
     }
     return nearest;

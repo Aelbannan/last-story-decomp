@@ -40,7 +40,7 @@ void ParseCostumeEditInfo(db::CostumeEditInfo& info, const char* data, unsigned 
 // 0x8020CC64, name descriptive
 void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param);
 // 0x8020D608, name descriptive: index of a part or -1
-int GetOptionIndex(const db::CostumeEditInfo* info, unsigned int crc);
+int GetOptionIndex(const db::CostumeEditInfo* info, unsigned int nameCrc);
 void LoadOptionParts();  // 0x8020D688, name descriptive: reads database/cosedit/option/option_parts.csv and its names
 db::OptionList* GetOptionList(int type, int place);  // 0x8020DB18, name descriptive
 void LoadOptionLevel();  // 0x8020DB58, name descriptive: reads database/cosedit/option/pc_set_%c_level.csv

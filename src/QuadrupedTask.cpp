@@ -120,8 +120,8 @@ void QuadrupedTask::Execute() {
     if (!IsPausedTask() && !mInactive) {
         Update();
     } else {
-        float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
-        UpdateEquipModels(distance);
+        float squareDistance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
+        UpdateEquipModels(squareDistance);
     }
 }
 

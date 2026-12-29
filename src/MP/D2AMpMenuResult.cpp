@@ -373,20 +373,20 @@ void D2AMpMenuResult::Draw() {
         }
         mRankBase->GetVars().SetVariableString("string0028(1)", L"");
         PlayerInfo* player = gManager2->GetMyPlayerInfo();
-        const wchar_t* result;
+        const wchar_t* resultText;
         if (mResult == MatchResult::OUTCOME_WIN) {
-            result = gMpText->GetText(ID_RESULT_MESSAGE_08);
+            resultText = gMpText->GetText(ID_RESULT_MESSAGE_08);
         } else if (mResult == MatchResult::OUTCOME_LOSE) {
-            result = gMpText->GetText(ID_RESULT_MESSAGE_09);
+            resultText = gMpText->GetText(ID_RESULT_MESSAGE_09);
         } else {
-            result = gMpText->GetText(ID_RESULT_MESSAGE_10);
+            resultText = gMpText->GetText(ID_RESULT_MESSAGE_10);
         }
         int team = ID_RESULT_MESSAGE_04;
         if (player->mTeam == TEAM_BLUE) {
             team = ID_RESULT_MESSAGE_03;
         }
         wchar_t text[256];
-        atn::swprintf(text, L"%s %s\0", gMpText->GetText(team), result);
+        atn::swprintf(text, L"%s %s\0", gMpText->GetText(team), resultText);
         float size, y, x;
         x = 319.0f;
         y = 42.0f;
@@ -475,9 +475,9 @@ void D2AMpMenuResult::SetOwnResult() {
     atn::static_vector<PlayerInfo, PLAYER_MAX>& players = result->mPlayers;
     for (int i = 0; i < (int)players.size(); i++) {
         if (own->mId == players[i].mId && own->mTeam == players[i].mTeam && players[i].mValid == 1) {
-            int id1 = gManager2->GetHealerChara(GAME_MODE_TEAM);
-            int id2 = gManager2->GetHealerChara(GAME_MODE_RAID);
-            if (id1 != players[i].mSetting.mChara && id2 != players[i].mSetting.mChara) {
+            int teamHealer = gManager2->GetHealerChara(GAME_MODE_TEAM);
+            int raidHealer = gManager2->GetHealerChara(GAME_MODE_RAID);
+            if (teamHealer != players[i].mSetting.mChara && raidHealer != players[i].mSetting.mChara) {
                 const atn::net::Manager::Player& console = gManager2->mResultConsoles[players[i].mId];
                 const db::CharaIdTable* chara =
                     db::GetCharaIdTableFromCharaId(players[i].mSetting.mChara + db::CHARA_ID_MP_ELZA);

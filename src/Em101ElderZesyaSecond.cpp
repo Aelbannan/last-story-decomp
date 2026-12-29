@@ -153,9 +153,9 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         PlayBarrierEfp();
         atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
-        int flag = mBarrierType == 0 ? 233 : 234;
-        if (GameTask::instance_->GetLocalFlag(flag) == 0) {
-            GameTask::instance_->SetLocalFlag(flag, 1);
+        int flagNo = mBarrierType == 0 ? 233 : 234;
+        if (GameTask::instance_->GetLocalFlag(flagNo) == 0) {
+            GameTask::instance_->SetLocalFlag(flagNo, 1);
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -535,10 +535,10 @@ int Em101ElderZesyaSecond::SelectFarPoint(atn::Vector3& position, float& angle) 
     }
     for (unsigned int i = 0; i < mWarpPoint.size() - 1; i++) {
         for (unsigned int j = mWarpPoint.size() - 1; j > i; j--) {
-            float a = (mWarpPoint[j]->mPosition - mPosition).GetSquareLength();
+            float squareDistance = (mWarpPoint[j]->mPosition - mPosition).GetSquareLength();
             unsigned int previous = j - 1;
-            float b = (mWarpPoint[previous]->mPosition - mPosition).GetSquareLength();
-            if (a > b) {
+            float previousSquareDistance = (mWarpPoint[previous]->mPosition - mPosition).GetSquareLength();
+            if (squareDistance > previousSquareDistance) {
                 std::swap(mWarpPoint[j], mWarpPoint[previous]);
             }
         }

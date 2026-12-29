@@ -63,8 +63,8 @@ void Em002_02SkeltonKing::Execute() {
                 mThrowEnemy = FindEnemyToThrow();
                 if (mThrowEnemy != 0) {
                     atn::Vector3 toSkelton = mThrowEnemy->GetPosition() - mPosition;
-                    float length = toSkelton.GetSquareLength();
-                    if (length < toTarget.GetSquareLength()) {
+                    float squareLength = toSkelton.GetSquareLength();
+                    if (squareLength < toTarget.GetSquareLength()) {
                         mActionMode = ACTION_MODE_APPROACH_ENEMY;
                         MoveToChara(mThrowEnemy, -1.0f, 0);
                         mApproachTimer = 0;
@@ -86,7 +86,7 @@ void Em002_02SkeltonKing::Execute() {
 }
 
 CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
-    float nearestLength = 1.0e16f;
+    float nearestSquareLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsLiving() && enemy != this &&
@@ -94,10 +94,10 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
             mUnreachedEnemy != enemy &&
             enemy->GetCtrlMode() == CONTROL_MODE_AI) {
             atn::Vector3 diff = enemy->GetPosition() - mPosition;
-            float length = diff.GetSquareLength();
-            if (nearest == 0 || length < nearestLength) {
+            float squareLength = diff.GetSquareLength();
+            if (nearest == 0 || squareLength < nearestSquareLength) {
                 nearest = enemy;
-                nearestLength = length;
+                nearestSquareLength = squareLength;
             }
         }
     }

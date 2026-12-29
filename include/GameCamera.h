@@ -370,8 +370,8 @@ public:
 
     // Moves the camera from the values at the start of the mode to the ones given.
     // 0x8038AEF0, name descriptive
-    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player,
-                        int checkColli, float angle, float rate);
+    void MoveFromBackup(const atn::Vector3& newPosition, const atn::Vector3& newTarget, const CharaTask* player,
+                        int checkColli, float newAngle, float rate);
     // Collisions of the camera. The base is the point that the camera must be able to see.
     // 0x8038E23C, name descriptive
     void CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position,

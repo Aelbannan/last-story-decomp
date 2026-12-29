@@ -59,7 +59,7 @@ public:
     int CheckRange() const;
     void Noop();
     // 0x801ED928, name descriptive: placement and color of the part on the screen, with those of its parents
-    void CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
+    void CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* outTransform);
     // Adds the variables of this part to those of mData; called by the AddVariables overrides. The name is
     // descriptive.
     void AddCommonVariables();  // 0x801EC784
