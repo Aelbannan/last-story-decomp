@@ -16,7 +16,7 @@
 #include "db/Item.h"
 #include "db/Skill.h"
 
-CrossbowMenuTask* gCrossbowMenuTask = 0;
+CrossbowMenuTask* CrossbowMenuTask::instance_ = 0;
 
 // 0x80782900, name descriptive: icons of the arrows
 static CrossbowMenuTask::ArrowIcon sArrowIcons[7] = {
@@ -30,10 +30,10 @@ static CrossbowMenuTask::ArrowIcon sArrowIcons[7] = {
 };
 
 CrossbowMenuTask* CrossbowMenuTask::SetTask(atn::Task* parent) {
-    if (gCrossbowMenuTask == 0) {
-        gCrossbowMenuTask = new (MEMORY_TAG_1, "", "", 0) CrossbowMenuTask(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) CrossbowMenuTask(parent);
     }
-    return gCrossbowMenuTask;
+    return instance_;
 }
 
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
@@ -43,8 +43,8 @@ CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
 }
 
 CrossbowMenuTask::~CrossbowMenuTask() {
-    if (gCrossbowMenuTask != 0) {
-        gCrossbowMenuTask = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -202,7 +202,7 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     } else {
         atn::swprintf(nameBuf, L"%s", item->mName);
     }
-    if (gManager2 != 0 && item->mId == ITEM_ARROW) {
+    if (MP::Manager2::instance_ != 0 && item->mId == ITEM_ARROW) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
         if (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || player->mCharaId == db::CHARA_ID_MP_ZEFA) {

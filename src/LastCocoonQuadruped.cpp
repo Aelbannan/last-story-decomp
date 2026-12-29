@@ -629,7 +629,9 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     } else if (mType == TYPE_ENEMY) {
         mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
-    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit =
+        atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule,
+                                                 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;
@@ -952,8 +954,8 @@ void LastCocoonQuadruped::UpdateEscape() {
         atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);
-        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, atn::ColliList::QUERY_ONLY_TREE,
-                                       &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition,
+                                                      atn::ColliList::QUERY_ONLY_TREE, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1022,9 +1024,9 @@ void LastCocoonQuadruped::UpdateCatch() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
-                                  atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
-                                  0);
+        atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                 atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA,
+                                                 &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1043,9 +1045,9 @@ void LastCocoonQuadruped::UpdateCatch() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
-                                  atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
-                                  0);
+        atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                 atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA,
+                                                 &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mColliOffset;
         mPosition.y -= sphere.mRadius;
@@ -1308,7 +1310,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliResult entry;
-                if (gColliList->FindSegmentHit(&entry, start, end, 0, player->GetColliCapsule(), 0) &&
+                if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, 0, player->GetColliCapsule(), 0) &&
                     (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA &&
                     entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
@@ -1352,8 +1354,8 @@ void LastCocoonQuadruped::FindSidePosition(atn::Vector3* position, float* rotati
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
-                                  &mColliCapsule, 0);
+        atn::ColliList::instance_->FindSphereHit(&entry, start, end, mColliSphere.mRadius,
+                                                 atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
         end = entry.mPosition;
         float squareDistance = (end - start).GetSquareLength();
         if (squareDistance > maxSquareDistance) {

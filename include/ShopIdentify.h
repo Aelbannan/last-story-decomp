@@ -29,8 +29,10 @@ public:
         int mIsIdentified;  // +0x0C, 1 after the player has paid
     };
 
-    // 0x80588688, name descriptive, creates gShopIdentify
+    // 0x80588688, name descriptive, creates ShopIdentify::instance_
     static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);
+
+    static ShopIdentify* instance_;  // 0x8087F9D8, name descriptive as in the sister classes
 
     ShopIdentify(atn::Task* parent, int shopNo, int town);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
@@ -73,7 +75,5 @@ private:
     std::vector<Entry> mEntries;    // +0x25C28, the list
     unsigned char mUnk25C34[0x4];   // +0x25C34, never used
 };
-
-extern ShopIdentify* gShopIdentify;  // the instance, the name is descriptive
 
 #endif  // SHOPIDENTIFY_H

@@ -34,7 +34,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
 int ControlCannonLift::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (!mOwner->HasCannonball()) {
-        if (gManager2 != 0) {
+        if (MP::Manager2::instance_ != 0) {
             bool ok = false;
             bool fail = false;
             if (!mRequested) {
@@ -60,11 +60,11 @@ int ControlCannonLift::Execute() {
                         fail = true;
                     }
                 } else if (seq != -1) {
-                    int state = gManager2->GetPendingState(seq);
+                    int state = MP::Manager2::instance_->GetPendingState(seq);
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        int* data = gManager2->GetPendingData(mBall->mPendingMessage);
+                        int* data = MP::Manager2::instance_->GetPendingData(mBall->mPendingMessage);
                         if (data != 0 && data[0] == mBall->GetId() && data[1] == mBall->GetNo()) {
                             ok = true;
                         } else {
@@ -75,7 +75,7 @@ int ControlCannonLift::Execute() {
                     }
                 }
                 if (release == true) {
-                    gManager2->ReleasePending(mBall->mPendingMessage);
+                    MP::Manager2::instance_->ReleasePending(mBall->mPendingMessage);
                     mPending = false;
                 }
             }
@@ -106,7 +106,7 @@ int ControlCannonLift::Execute() {
         }
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
-        if (gManager2 != 0) {
+        if (MP::Manager2::instance_ != 0) {
             if (mOwner->HasCannonball()) {
                 return 1;
             }
@@ -126,9 +126,9 @@ boost::function<void()> ControlCannonLift::GetNextFunc() const {
 }
 
 void ControlCannonLift::Cancel() {
-    if (gManager2 != 0 && !mOwner->HasCannonball()) {
+    if (MP::Manager2::instance_ != 0 && !mOwner->HasCannonball()) {
         if (mPending == true) {
-            gManager2->ReleasePending(mBall->mPendingMessage);
+            MP::Manager2::instance_->ReleasePending(mBall->mPendingMessage);
             mPending = false;
         }
         gmk::ScriptParam param;

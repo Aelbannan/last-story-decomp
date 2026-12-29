@@ -441,7 +441,9 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     } else if (mType == TYPE_ENEMY) {
         mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
-    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit =
+        atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule,
+                                                 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;

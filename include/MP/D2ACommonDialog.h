@@ -8,8 +8,6 @@ namespace MP {
 class D2ACommonDialog;
 }
 
-extern MP::D2ACommonDialog* gD2ACommonDialog;
-
 namespace MP {
 
 // Common notice and yes/no dialog for multiplayer menus. sizeof 0x78 (0x804AC430),
@@ -17,9 +15,11 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2ACommonDialog : public atn::Task {
 public:
-    static D2ACommonDialog* GetInstance() { return gD2ACommonDialog; }  // 0x804D16E0, weak
-    // 0x804AC430, name descriptive, creates gD2ACommonDialog
+    static D2ACommonDialog* GetInstance() { return instance_; }  // 0x804D16E0, weak
+    // 0x804AC430, name descriptive, creates MP::D2ACommonDialog::instance_
     static D2ACommonDialog* CreateInstance(atn::Task* parent);
+
+    static D2ACommonDialog* instance_;  // 0x8087F588, name descriptive as in the sister classes
 
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
     virtual ~D2ACommonDialog();                   // 0x804AC588

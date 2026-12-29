@@ -22,8 +22,10 @@ public:
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };
 
-    // 0x80584FE8, name descriptive, creates gShopBuySell
+    // 0x80584FE8, name descriptive, creates ShopBuySell::instance_
     static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);
+
+    static ShopBuySell* instance_;  // 0x8087F9C8, name descriptive as in the sister classes
 
     ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
@@ -57,7 +59,5 @@ private:
     int mListCursor;                               // +0x25C90, 0x805850C4, cursor in buy list
     int mListTop;                                  // +0x25C94, 0x805850C8, first visible line in buy list
 };
-
-extern ShopBuySell* gShopBuySell;  // the instance, the name is descriptive
 
 #endif  // SHOPBUYSELL_H

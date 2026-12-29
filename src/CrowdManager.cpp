@@ -249,7 +249,7 @@ void CrowdManager::AddNpc() {
         }
         npc->SetPosition(pos);
 
-        gAIManager->ExecuteScript(npc);
+        AIManager::instance_->ExecuteScript(npc);
         npc->GetAIData()->mStartMovePoint = npc->GetAIData()->mPointMove.mNow;
         npc->SetControlMode(CharaTask::CONTROL_MODE_AI);
         npc->SetFlag(CharaTask::CHARA_FLAG_NEAR);

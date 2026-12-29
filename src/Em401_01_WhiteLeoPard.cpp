@@ -491,7 +491,8 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     } else if (mType == TYPE_ENEMY) {
         mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
-    int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    int hit =
+        atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -741,8 +742,9 @@ void Em401_01_WhiteLeoPard::UpdateDash() {
     atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(mPosition);
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius,
-                              atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
+    atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius,
+                                             atn::ColliAttribute::FLAG_PASS_ENEMY | atn::ColliList::QUERY_NO_CHARA,
+                                             &mColliCapsule, 0);
     mPosition = entry.mPosition;
     mPosition -= mColliOffset;
     mPosition.y -= shape.mRadius;

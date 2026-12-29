@@ -22,17 +22,17 @@
 #include "db/MemberTable.h"
 #include "std/basic_string.h"
 
-ShopBuySell* gShopBuySell;
+ShopBuySell* ShopBuySell::instance_;
 
 static const int sParamTexts[5] = {19, 22, 21, 20, 18};  // 0x80761670, name descriptive: texts of the parameters
 static const int sWeaponParams[3] = {0, 4, 2};  // 0x80761684, name descriptive: parameters shown for a weapon
 static const int sArmorParams[3] = {1, 3, 2};  // 0x80761690, name descriptive: parameters shown for armor
 
 ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int shopNo, int town) {
-    if (gShopBuySell == 0) {
-        gShopBuySell = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, shopNo, town);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, shopNo, town);
     }
-    return gShopBuySell;
+    return instance_;
 }
 
 ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town)
@@ -95,8 +95,8 @@ ShopBuySell::ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town)
 }
 
 ShopBuySell::~ShopBuySell() {
-    if (gShopBuySell != 0) {
-        gShopBuySell = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -198,7 +198,7 @@ void ShopBuySell::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
+        MenuCommonTask::instance_->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case STATE_BUY_LIST:
@@ -450,7 +450,7 @@ void ShopBuySell::DrawBuyList() {
                 const ArmsParam* weapon = db::GetWeaponByItemId(shopItem->mItemId);
                 if (weapon != 0) {
                     mMaterialList[i]->SetVariableString("itemName",
-                                                        gGameTextList->GetText(
+                                                        GameTextList::instance_->GetText(
                                                             weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");

@@ -611,7 +611,8 @@ void Em202Spider::UpdateWallEffect() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                      0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -868,13 +869,16 @@ void Em202Spider::StartRunAway() {
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -GetDirection().x, 0.0f, 0.0f);
     end += GetPosition();
-    int side = gColliList->FindSegmentHit(&sideEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
+    int side =
+        atn::ColliList::instance_->FindSegmentHit(&sideEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
     if (side != 0 && (sideEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {
         side = 0;
     }
     end = atn::Vector3(0.0f, 0.0f, 1000.0f * -GetDirection().z);
     end += GetPosition();
-    int front = gColliList->FindSegmentHit(&frontEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
+    int front =
+        atn::ColliList::instance_->FindSegmentHit(&frontEntry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                  0);
     if (front != 0 && (frontEntry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) != atn::ColliBase::FLAG_TREE) {
         front = 0;
     }

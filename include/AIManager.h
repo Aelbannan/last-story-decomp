@@ -71,6 +71,8 @@ public:
     // Returns the instance; a call to it is visible in the load order of 0x80254F6C.
     static AIManager* Instance();
 
+    static AIManager* instance_;  // 0x8087EE68, name descriptive as in the sister classes
+
     void StartScene();  // 0x80016888, name descriptive: starts the characters of a scene
     // 0x80016A94, name descriptive: moves a character to a random MovePoint: one for which the
     // function is true, or without a function one of its area
@@ -168,8 +170,6 @@ public:
     atn::MindowsScopePtr mFolder;           // +0x7DC
 };
 
-extern AIManager* gAIManager;    // the name is descriptive
-
-inline AIManager* AIManager::Instance() { return gAIManager; }
+inline AIManager* AIManager::Instance() { return instance_; }
 
 #endif  // AIMANAGER_H

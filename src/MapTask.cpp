@@ -434,7 +434,7 @@ void MapTask::ReadMapFile() {
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
         atn::RenderConfig::instance_->mNoDepth = IsNoDepthMap(mType, mId, mSubId);
         atn::RenderConfig::instance_->mDeferred = GetMapDeferred(mType, mId, mSubId);
-        gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        atn::PostFxManager::instance_->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < atn::RenderManager::LAYER_NUM; i++) {
             if (atn::RenderManager::instance_->GetLayer(i) != 0) {
                 atn::RenderManager::instance_->GetLayer(i)->SetEnabled(1);

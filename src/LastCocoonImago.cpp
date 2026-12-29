@@ -637,7 +637,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     shape = mColliSphere;
     unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;

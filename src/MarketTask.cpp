@@ -11,13 +11,13 @@
 #include "db/Item.h"
 #include "db/MarketPrice.h"
 
-MarketTask* gMarketTask;
+MarketTask* MarketTask::instance_;
 
 MarketTask* MarketTask::SetTask(atn::Task* parent) {
-    if (gMarketTask == 0) {
-        gMarketTask = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
     }
-    return gMarketTask;
+    return instance_;
 }
 
 MarketTask::MarketTask(atn::Task* parent)
@@ -45,7 +45,7 @@ MarketTask::MarketTask(atn::Task* parent)
 }
 
 MarketTask::~MarketTask() {
-    gMarketTask = 0;
+    instance_ = 0;
     mSound.Stop(0, 0);
 }
 

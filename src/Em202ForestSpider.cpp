@@ -547,7 +547,7 @@ void Em202ForestSpider::UpdateThread() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const db::CharaIdTable* table = mCaughtChara->GetCharaIdTable();
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_CATCHE), table->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_SPIDER_CATCHE), table->mName);
             BattleTask::instance_->AddLogMessage(text);
             GameTask::instance_->SetLocalFlag(110, mCaughtChara->IsPlayer() ? 10 : mCaughtChara->GetScriptId());
             StartPull();
@@ -634,7 +634,7 @@ void Em202ForestSpider::UpdateSwallow() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const db::CharaIdTable* table = mCaughtChara->GetCharaIdTable();
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_EATEN), table->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_SPIDER_EATEN), table->mName);
         BattleTask::instance_->AddLogMessage(text);
         mThreadWait = 600;
         mCaughtCharas.push_back(mCaughtChara);
@@ -959,7 +959,8 @@ void Em202ForestSpider::PlayLegHits() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, GetPosition(), end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                      0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -997,7 +998,7 @@ void Em202ForestSpider::ReviveCharas() {
     if (count > 0) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_BRING), mIdTable->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_SPIDER_BRING), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -1054,7 +1055,8 @@ int Em202ForestSpider::CanSeeChara(CharaTask* chara) {
     atn::Vector3 start = mModel.GetNodeMatrix("head")->GetTranslation();
     atn::Vector3 end = chara->GetModel()->GetNodeMatrix("waist")->GetTranslation();
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
+                                                  0)) {
         return 0;
     }
     return 1;

@@ -516,11 +516,11 @@ void ChangeCampFontColor(int type, atn::Color* color, atn::Color* shadowColor) {
 void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     ChangeCampFontColor(1, color, shadowColor);
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
-    if (manager != 0 && gMenuCommonTask != 0) {
+    if (manager != 0 && MenuCommonTask::instance_ != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
+            MenuCommonTask::instance_->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
+            MenuCommonTask::instance_->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
         }
     }
 }
@@ -564,7 +564,7 @@ void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, Layout
                                    int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     matrix.PreMultiply(part->GetInstance()->mMtx);
-    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
+    MenuCommonTask::instance_->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
                               rect->mZ, isDecided);
 }
 
@@ -572,7 +572,7 @@ void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, con
                                      const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     matrix.PreMultiply(part->GetInstance()->mMtx);
-    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
+    MenuCommonTask::instance_->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
                               rect->mZ, isDecided);
 }
 

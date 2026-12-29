@@ -148,8 +148,8 @@ void RandomMerchant::Execute() {
                 int price;
                 if (DrawMerchantItem(table, &itemId, &num, &price) && itemId > 0) {
                     SetItem(itemId, num, price);
-                    if (gMarketTask != 0 && gMarketTask->IsMarketItem(itemId)) {
-                        mPrice = 0.2f * (mItemNum * gMarketTask->GetPrice(mItem));
+                    if (MarketTask::instance_ != 0 && MarketTask::instance_->IsMarketItem(itemId)) {
+                        mPrice = 0.2f * (mItemNum * MarketTask::instance_->GetPrice(mItem));
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {

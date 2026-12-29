@@ -207,9 +207,9 @@ void Em316LastLaser::Execute() {
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mPosition, end,
-                                       atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliList::QUERY_NO_CHARA,
-                                       &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mPosition, end,
+                                                      atn::ColliAttribute::FLAG_PASS_SHOT |
+                                                      atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
             end = entry.mPosition;
             mLaserTrace.MoveEnd(entry.mPosition, entry.mNormal);
         }
@@ -297,7 +297,8 @@ void Em316LastLaser::UpdateLaser() {
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mPosition, end, atn::ColliList::QUERY_ONLY_CHARA, &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mPosition, end, atn::ColliList::QUERY_ONLY_CHARA,
+                                                      &mColliCapsule, 0)) {
             if (entry.mOwner != 0 &&
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_DEFENSE_LASER);

@@ -288,7 +288,7 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
     }
     if (mId != 48000) {
         if (param->mAttacker == 0 ||
-            (!param->mAttacker->IsEnemy() && gManager2 == 0)) {
+            (!param->mAttacker->IsEnemy() && MP::Manager2::instance_ == 0)) {
             return 0;
         }
         if (param->mSkill != 0) {

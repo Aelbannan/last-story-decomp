@@ -1185,10 +1185,12 @@ int ActionCameraChange::Update(Action* action) {
                     ignored = camera->mTargetLocalisation.mActor->GetColli();
                 }
                 atn::Vector3 hit;
-                int hitFront = gColliList->FindSegmentHitPosition(&hit, camera->GetPosition(), camera->GetTarget(), 0,
-                                                                    ignored, 0);
+                int hitFront =
+                    atn::ColliList::instance_->FindSegmentHitPosition(&hit, camera->GetPosition(), camera->GetTarget(),
+                                                                      0, ignored, 0);
                 int hitBack =
-                    gColliList->FindSegmentHitPosition(&hit, camera->GetTarget(), camera->GetPosition(), 0, ignored, 0);
+                    atn::ColliList::instance_->FindSegmentHitPosition(&hit, camera->GetTarget(), camera->GetPosition(),
+                                                                      0, ignored, 0);
                 if (hitFront == 0 && hitBack == 0) {
                     selected = number - 1;
                     break;

@@ -655,7 +655,8 @@ int Em206EggMonster::SelectAction() {
         atn::Vector3 end = mTarget->GetPosition();
         start.y += 20.0f;
         end.y += 20.0f;
-        bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
+        bool isVisible =
+            !atn::ColliList::instance_->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
         switch (mPhase) {
         case PHASE_WALK:
             if (distance < 60.0f && mCanAttack != 0) {
@@ -821,8 +822,8 @@ void Em206EggMonster::UpdateJump() {
         move.Transform(atn::RotMatrix('y', mRotation.y));
         atn::ColliResult entry;
         atn::Sphere shape = GetColliSphere(mPosition);
-        gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, atn::ColliList::QUERY_NO_CHARA,
-                                  &mColliCapsule, 0);
+        atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius,
+                                                 atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mColliOffset;
@@ -1165,8 +1166,8 @@ void Em206EggMonster::UpdateSword() {
         atn::Vector3 start = mSwordMatrix.GetTranslation();
         atn::Vector3 end = start + mSwordMove;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_SHOT | 2, &mColliCapsule,
-                                       0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_SHOT | 2,
+                                                      &mColliCapsule, 0)) {
             CharaTask* chara = 0;
             if (entry.mOwner != 0 &&
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {

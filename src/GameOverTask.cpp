@@ -21,7 +21,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 
-GameOverTask* gGameOverTask;
+GameOverTask* GameOverTask::instance_;
 
 namespace {
 
@@ -50,10 +50,10 @@ const int sRevisitItems[3] = { GameOverTask::ITEM_LEAVE_DUNGEON, GameOverTask::I
 }  // namespace
 
 GameOverTask* GameOverTask::SetTask(atn::Task* parent, int menuKind) {
-    if (parent != 0 && gGameOverTask == 0) {
-        gGameOverTask = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, menuKind);
+    if (parent != 0 && instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, menuKind);
     }
-    return gGameOverTask;
+    return instance_;
 }
 
 GameOverTask::GameOverTask(atn::Task* parent, int menuKind)
@@ -75,7 +75,7 @@ GameOverTask::GameOverTask(atn::Task* parent, int menuKind)
 }
 
 GameOverTask::~GameOverTask() {
-    gGameOverTask = 0;
+    instance_ = 0;
 }
 
 bool GameOverTask::Query() {
@@ -172,8 +172,8 @@ void GameOverTask::SetState(int state) {
 }
 
 void GameOverTask::Execute() {
-    if (gMenuCommonTask != 0) {
-        gMenuCommonTask->mTargets.clear();
+    if (MenuCommonTask::instance_ != 0) {
+        MenuCommonTask::instance_->mTargets.clear();
     }
 
     if (mFade != 0) {
@@ -323,15 +323,15 @@ void GameOverTask::Execute() {
             }
             // BUG: mCursor stays at 3 after ITEM_RETRY, but the new list has two entries at most.
             MakeItems();
-            gMenuCommonTask->Show();
-            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(ID_SAVE_BROKEN));
+            MenuCommonTask::instance_->Show();
+            MenuCommonTask::instance_->SetWarningMessage(GameTextList::instance_->GetText(ID_SAVE_BROKEN));
             SetState(STATE_LOAD_ERROR);
             PlaySystemSe(11);
         }
     } else if (mState == STATE_LOAD_ERROR) {
-        if (gMenuCommonTask->mIsInfo6Open == 0) {
-            gMenuCommonTask->HideWithoutCursor();
-            gMenuCommonTask->Hide();
+        if (MenuCommonTask::instance_->mIsInfo6Open == 0) {
+            MenuCommonTask::instance_->HideWithoutCursor();
+            MenuCommonTask::instance_->Hide();
             SetState(STATE_MENU);
             PlaySystemSe(1);
         }
@@ -395,9 +395,9 @@ void GameOverTask::Execute() {
     mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mZ, 4);
     mCursorLayout->GetVars().SetVariableFloat("wRate", rect.mWidth);
     mCursorLayout->GetVars().SetVariableFloat("hRate", rect.mHeight);
-    if (gMenuCommonTask != 0) {
+    if (MenuCommonTask::instance_ != 0) {
         sprintf(varName, "select_text%02d", cursorIndex);
-        gMenuCommonTask->MarkText(mLayout, varName);
+        MenuCommonTask::instance_->MarkText(mLayout, varName);
     }
 
     if (fadeOut) {

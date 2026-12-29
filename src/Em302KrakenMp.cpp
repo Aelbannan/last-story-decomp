@@ -715,7 +715,8 @@ void Em302KrakenMp::UpdateShadesAttack() {
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, mAIData.mTarget->GetColliCapsule(), 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mAttackPosition, end, 0,
+                                                      mAIData.mTarget->GetColliCapsule(), 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -816,8 +817,8 @@ void Em302KrakenMp::StartAppearAction(int type) {
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu022Efp, position, atn::constant::VEC3_ZERO, 1.0f);
-    if (gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_APPEAR);
+    if (MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_APPEAR);
     }
 }
 
@@ -834,8 +835,8 @@ void Em302KrakenMp::StartDisappear() {
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
-    if (mBattleTimer >= 150 && gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
+    if (mBattleTimer >= 150 && MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
     }
 }
 
@@ -855,7 +856,7 @@ void Em302KrakenMp::StartLaserCharge() {
     mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_CHARGE);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_CHARGE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -937,12 +938,13 @@ void Em302KrakenMp::SetSyncState(const SyncState* state) {
         StartDeath();
         return;
     }
-    if (kraken->mActionMode == ACTION_MODE_APPEAR && mActionMode != ACTION_MODE_APPEAR && gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_APPEAR);
+    if (kraken->mActionMode == ACTION_MODE_APPEAR && mActionMode != ACTION_MODE_APPEAR &&
+        MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_APPEAR);
     }
     if (kraken->mActionMode == ACTION_MODE_DISAPPEAR && mActionMode != ACTION_MODE_DISAPPEAR && mBattleTimer >= 150 &&
-        gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
+        MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_DISAPPEAR);
     }
     mActionMode = kraken->mActionMode;
     mAction.mState = kraken->mActionState;

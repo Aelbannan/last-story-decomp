@@ -116,14 +116,14 @@ int ControlWallUp::Execute() {
         }
     }
     if (result != 0 && mSlashNext && mSlashTarget == 0) {
-        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
+        if (MP::Manager2::instance_ == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             mBasePosition.y = mCursorPosition.y = mStartHeight;
         }
         atn::Vector3 start(mBasePosition);
         start.y = mBasePosition.y;
         AdjustGoalPosition(mOwner, start, mCursorPosition);
-        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
+        if (MP::Manager2::instance_ == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             atn::ColliResult entry;
             atn::Vector3 top(mCursorPosition);
@@ -241,7 +241,7 @@ int ControlWallSlash::Execute() {
                 mOwner->mMainArms->mUseNum = MAX(mOwner->mMainArms->mUseNum - 1, 0);
             }
         }
-        if (gManager2 == 0) {
+        if (MP::Manager2::instance_ == 0) {
             if (mTimer > 7.0f) {
                 atn::RenderConfig::instance_->SetFrameStep(0.5f);
             } else {

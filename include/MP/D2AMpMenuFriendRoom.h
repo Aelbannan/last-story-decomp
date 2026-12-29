@@ -10,17 +10,17 @@ namespace MP {
 class D2AMpMenuFriendRoom;
 }
 
-extern MP::D2AMpMenuFriendRoom* gD2AMpMenuFriendRoom;
-
 namespace MP {
 
 // List of the rooms of the friends: opens an own room or enters one. sizeof 0x110 (0x804B9D44). The class name is from
 // RTTI; member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
-    static D2AMpMenuFriendRoom* GetInstance() { return gD2AMpMenuFriendRoom; }  // 0x804D5FBC, weak
+    static D2AMpMenuFriendRoom* GetInstance() { return instance_; }  // 0x804D5FBC, weak
     // 0x804B9D44, name descriptive: creates the instance when needed
     static D2AMpMenuFriendRoom* CreateInstance(atn::Task* parent);
+
+    static D2AMpMenuFriendRoom* instance_;  // 0x8087F5B8, name descriptive as in the sister classes
 
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
     virtual ~D2AMpMenuFriendRoom();                   // slot 0, 0x804BA088

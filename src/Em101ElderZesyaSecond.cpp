@@ -159,7 +159,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL2_BARRIER_PUT);
+        const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_ZESYA_EL2_BARRIER_PUT);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -454,7 +454,7 @@ void Em101ElderZesyaSecond::UpdateThunder() {
         atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mThunderPosition = entry.mPosition;
         }
         mThunderPosition += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -464,7 +464,7 @@ void Em101ElderZesyaSecond::UpdateThunder() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL2_THUNDER), mIdTable->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_ZESYA_EL2_THUNDER), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         BattleTask::instance_->Explode(this, mSkill, mHitId, mThunderPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
@@ -503,7 +503,8 @@ void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA,
+                                                  &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;

@@ -735,8 +735,9 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     atn::Vector3 prevPosition(position);
     atn::ColliResult entry;
     atn::Sphere sphere = GetColliSphere(position);
-    int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, GetColliMask(), &mColliCapsule,
-                                          0);
+    int hit =
+        atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, GetColliMask(),
+                                                 &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;

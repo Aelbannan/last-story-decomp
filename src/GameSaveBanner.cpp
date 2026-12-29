@@ -30,7 +30,7 @@ enum { BANNER_NUM = 1 };
 #define SET_ICON_SPEED(banner, icon, speed) \
     ((banner)->iconSpeed = ((banner)->iconSpeed & ~(ICON_SPEED_MASK << ((icon) * 2))) | ((speed) << ((icon) * 2)))
 
-GameSaveBanner* gGameSaveBanner;
+GameSaveBanner* GameSaveBanner::instance_;
 
 // The list of the pictures and texts of the banner. The name is descriptive.
 static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";
@@ -42,13 +42,13 @@ inline GameSaveBanner::GameSaveBanner(atn::Task* parent, GameSaveBackground* bac
 }
 
 GameSaveBanner* GameSaveBanner::SetTask(atn::Task* parent, GameSaveBackground* background) {
-    if (gGameSaveBanner == 0) {
-        gGameSaveBanner = new (MEMORY_TAG_1, "", "", 0) GameSaveBanner(parent, background);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) GameSaveBanner(parent, background);
     }
-    return gGameSaveBanner;
+    return instance_;
 }
 
-GameSaveBanner::~GameSaveBanner() { gGameSaveBanner = 0; }
+GameSaveBanner::~GameSaveBanner() { instance_ = 0; }
 
 bool GameSaveBanner::Query() {
     switch (mState) {

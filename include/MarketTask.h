@@ -23,6 +23,8 @@ class MarketTask : public atn::Task {
 public:
     static MarketTask* SetTask(atn::Task* parent);  // 0x804A1DDC, name descriptive
 
+    static MarketTask* instance_;  // 0x8087F578, name descriptive as in the sister classes
+
     explicit MarketTask(atn::Task* parent);  // 0x804A1E44
     virtual ~MarketTask();                   // 0x804A2078
     virtual bool Query();                    // 0x804A2128
@@ -62,7 +64,5 @@ private:
     int mSoundTimer;                               // +0x240, frames left before the sound is stopped
     atn::MindowsScopePtr mFolder;                  // +0x244
 };
-
-extern MarketTask* gMarketTask;
 
 #endif  // MARKETTASK_H

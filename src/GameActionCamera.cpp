@@ -83,7 +83,8 @@ void GameActionCamera::Start(int frame) {
         position.Transform(
             atn::RotMatrixY(1.2f * (float)M_PI + mCharaRotation.y - 0.4f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (gColliList->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                              0)) {
             position = hit;
         }
         break;
@@ -93,7 +94,8 @@ void GameActionCamera::Start(int frame) {
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
         position += target;
-        if (gColliList->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHitPosition(&hit, target, position, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                              0)) {
             position = hit;
         }
         break;
@@ -168,8 +170,9 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
     atn::ColliResult entry;
     atn::Vector3 start = target;
     atn::Vector3 end = position;
-    if (gColliList->FindSegmentHit(&entry, start, end,
-                                   atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end,
+                                                  atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact + entry.mNormal;
     }
     float step = (target - position).GetLength() / 4.0f;
@@ -182,8 +185,9 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
         move = (position - current).GetNormalize() * step;
         next = current + move;
         zero = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (gColliList->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f,
-                                      atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSphereHit(&entry, next, atn::Vector3(0.0f, 0.0f, 0.0f), 3.0f,
+                                                     atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                     atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             current.x = entry.mPosition.x;
             current.y = (next.y + entry.mPosition.y) / 2.0f;
             current.z = entry.mPosition.z;
@@ -217,8 +221,9 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
         atn::Vector3 end;
         start = target;
         end = camera;
-        if (!gColliList->FindSegmentHit(&entry, start, end,
-                                        atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!atn::ColliList::instance_->FindSegmentHit(&entry, start, end,
+                                                       atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                       atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             break;
         }
     }
@@ -505,7 +510,7 @@ void GameActionCamera::Update() {
             mMotionChara = mChara;
             atn::Model* model = mMotionChara->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-                if (gManager2) {
+                if (MP::Manager2::instance_) {
                     mMotionChara->GetModel()->SetMotion(0, mMotionChara->GetBaseMotions(CharaTask::BASE_MOTION_WAIT),
                                                         0.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
@@ -536,19 +541,20 @@ void GameActionCamera::Update() {
             } else {
                 mFrame++;
                 if (mFrame >= 3 && mFrame < endFrame - 5 && mCharaInfos[mCharaInfoIndex].mSkillNum <= 0 &&
-                    Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) && !gManager2) {
+                    Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) && !MP::Manager2::instance_) {
                     mFrame = endFrame - 5;
                 }
                 if (GameUI::Order()->HasNewSkill()) {
                     if (mFrame == endFrame - 5) {
                         if (GameUI::Order()->HasNewSkill()) {
-                            if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) || gManager2) {
+                            if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) ||
+                                MP::Manager2::instance_) {
                                 mFrame = endFrame - 5;
                             } else {
                                 mFrame = endFrame - 6;
                                 GameUI::Order()->mIsResultKept = 1;
-                                gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_RESULT,
-                                                               atn::Vector3(atn::constant::VEC3_ZERO), 0);
+                                MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_RESULT,
+                                                                         atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
                     } else if (mFrame < endFrame - 5) {

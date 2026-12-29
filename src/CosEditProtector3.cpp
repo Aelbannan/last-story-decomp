@@ -206,7 +206,7 @@ void CosEditProtector::ExecEquipSelect() {
             SetWeaponSkills(mEquipSelect, weapon, 1);
             const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
             if (item != 0) {
-                gMenuCommonTask->SetHelp(item->mHelp, 0);
+                MenuCommonTask::instance_->SetHelp(item->mHelp, 0);
             }
             break;
         }
@@ -217,7 +217,7 @@ void CosEditProtector::ExecEquipSelect() {
             SetArmorSkills(mEquipSelect, armor, 1);
             const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
             if (item != 0) {
-                gMenuCommonTask->SetHelp(item->mHelp, 0);
+                MenuCommonTask::instance_->SetHelp(item->mHelp, 0);
             }
             break;
         }
@@ -301,7 +301,7 @@ void CosEditProtector::ExecArmorSelect() {
             SetArmorSkills(mEquipSelect, item->mArmor, 1);
             const db::Item* param = db::GetItem(db::GetItemIdByArmor(item->mArmor));
             if (param != 0) {
-                gMenuCommonTask->SetHelp(param->mHelp, 0);
+                MenuCommonTask::instance_->SetHelp(param->mHelp, 0);
             }
         }
     }
@@ -323,7 +323,7 @@ void CosEditProtector::ExecArmorSelect() {
             if (mSlot == EquipParam::CATEGORY_LOWER &&
                 db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER,
                                                    equipment.mArmor[EquipParam::CATEGORY_UPPER].mNumber))) {
-                MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(ID_EQUIP_CHANGE_ENABLE));
+                MenuCommonTask::GetInstance()->OpenMessage(GameTextList::instance_->GetText(ID_EQUIP_CHANGE_ENABLE));
                 PlaySystemSe(11);
                 return;
             }
@@ -333,7 +333,7 @@ void CosEditProtector::ExecArmorSelect() {
                 if (!item->mCanEquip) {
                     PlaySystemSe(11);
                     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(item->mCharaId);
-                    const wchar_t* format = gGameTextList->GetText(ID_CAMP_CANT_CHANGE);
+                    const wchar_t* format = GameTextList::instance_->GetText(ID_CAMP_CANT_CHANGE);
                     wchar_t text[256];
                     atn::swprintf(text, format, table->mName, db::GetItem(db::GetItemIdByArmor(armor))->mName);
                     MenuCommonTask::GetInstance()->SetWarningMessage(text);
@@ -358,7 +358,8 @@ void CosEditProtector::ExecArmorSelect() {
             } else {
                 if (!item->mCanEquip) {
                     PlaySystemSe(11);
-                    MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(ID_CAMP_CANT_CHANGE_DRESS));
+                    MenuCommonTask::GetInstance()->OpenMessage(
+                        GameTextList::instance_->GetText(ID_CAMP_CANT_CHANGE_DRESS));
                     return;
                 }
                 changed = EquipArmor(playerType, chara, item, 1, 1);
@@ -413,7 +414,7 @@ void CosEditProtector::ExecWeaponSelect() {
         SetWeaponSkills(mEquipSelect, weapon, item.mUnappraisedIndex < 0);
         const db::Item* param = db::GetItem(GetItemIdByWeapon(weapon));
         if (param != 0) {
-            gMenuCommonTask->SetHelp(param->mHelp, 0);
+            MenuCommonTask::instance_->SetHelp(param->mHelp, 0);
         }
     }
 
@@ -434,10 +435,11 @@ void CosEditProtector::ExecWeaponSelect() {
                 if (!item.mCanEquip) {
                     PlaySystemSe(11);
                     if (!CanChangeWeapon(db::GetPlayerTypeFromCharaId(item.mCharaId), item.mSlot)) {
-                        MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(ID_CAMP_CANT_EQUIP));
+                        MenuCommonTask::GetInstance()->OpenMessage(
+                            GameTextList::instance_->GetText(ID_CAMP_CANT_EQUIP));
                     } else {
                         const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(item.mCharaId);
-                        const wchar_t* format = gGameTextList->GetText(ID_CAMP_CANT_CHANGE);
+                        const wchar_t* format = GameTextList::instance_->GetText(ID_CAMP_CANT_CHANGE);
                         wchar_t text[256];
                         atn::swprintf(text, format, table->mName, db::GetItem(GetItemIdByWeapon(weapon))->mName);
                         MenuCommonTask::GetInstance()->SetWarningMessage(text);
@@ -1446,7 +1448,7 @@ void CosEditProtector::UpdateWeaponList() {
                 } else {
                     cell = Inventory::instance_->GetUnknownIconCell();
                     int text = weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE;
-                    task->SetVariableString("item01", gGameTextList->GetText(text));
+                    task->SetVariableString("item01", GameTextList::instance_->GetText(text));
                 }
                 atn::Vector4 iconUv = Inventory::instance_->GetIconUv(cell);
                 task->SetVariableUv("iconUv01", iconUv);

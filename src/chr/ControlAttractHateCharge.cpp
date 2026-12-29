@@ -127,7 +127,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
 int ControlOverdrive::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
-    if (mOwner->IsPlayer() && gManager2 == 0) {
+    if (mOwner->IsPlayer() && MP::Manager2::instance_ == 0) {
         if (model->GetMotionFrame(0) >= 14.0f && model->GetMotionFrame(0) <= 20.0f) {
             // Not used; the comparison is still in the game (0x801B7A60). The name is descriptive.
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.1f);

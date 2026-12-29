@@ -62,7 +62,7 @@ static const struct {
     int mNum;
 } sMenus[4] = {{sMenuNormal, 4}, {sMenuCrossbow, 5}, {sMenuArmor, 3}, {sMenuArmor, 3}};
 
-ShopUpGrade* gShopUpGrade;
+ShopUpGrade* ShopUpGrade::instance_;
 
 // Deletes the records of upgraded items that nobody has.
 static void DeleteUnusedUpgradeItems() {  // 0x8058AAC0, name descriptive
@@ -97,10 +97,10 @@ static void DeleteUnusedUpgradeItems() {  // 0x8058AAC0, name descriptive
 }
 
 ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town, int kind) {
-    if (gShopUpGrade == 0) {
-        gShopUpGrade = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, shopNo, town, kind);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, shopNo, town, kind);
     }
-    return gShopUpGrade;
+    return instance_;
 }
 
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
@@ -168,8 +168,8 @@ ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
 }
 
 ShopUpGrade::~ShopUpGrade() {
-    if (gShopUpGrade != 0) {
-        gShopUpGrade = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -310,7 +310,7 @@ void ShopUpGrade::Draw() {
     case STATE_TOP_MENU:
         mTopBase->MeltTask();
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
+        MenuCommonTask::instance_->SetTextCursor(mTopBase, name, 0);
         break;
     case STATE_ITEM_LIST:
         DrawItemPage();
@@ -691,7 +691,7 @@ void ShopUpGrade::DrawItemPage() {
         int row = mListCursors[mTab] - mListTops[mTab];
         sprintf(name, "list_cursor%d", row + 1);
         atn::D2ARect rect = mUpgradeListBase->GetRect(name);
-        gMenuCommonTask->SetLayoutCursor(mUpgradeList[row], 0, &rect, 0);
+        MenuCommonTask::instance_->SetLayoutCursor(mUpgradeList[row], 0, &rect, 0);
     }
     mCampSort->MeltTask();
     atn::D2ARect rect;
@@ -1498,7 +1498,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
         }
     }
     if (Config::instance_->GetUI().mShowItemName != 0) {
-        gMenuCommonTask->DrawItemName(entry->mItemId);
+        MenuCommonTask::instance_->DrawItemName(entry->mItemId);
     }
 }
 
@@ -1510,7 +1510,8 @@ void ShopUpGrade::SetItemTexts(Layout* layout, const db::Item* item, int price, 
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
                 layout->SetVariableString("itemName",
-                                          gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
+                                          GameTextList::instance_->GetText(weapon->mKind +
+                                                                           ID_WEAPON_UNKNOWN_NAME_NONE));
             } else {
                 layout->SetVariableString("itemName", L"--");
             }

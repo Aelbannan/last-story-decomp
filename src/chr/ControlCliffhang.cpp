@@ -246,8 +246,8 @@ int ControlCliffhang::LoadPoint(int pointId) {
         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
             side.Normalize();
         }
-        if (gColliList->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f,
-                                               atn::ColliList::QUERY_NO_CHARA, 0,
+        if (atn::ColliList::instance_->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f,
+                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                  0) != 0) {
             normal = side;
         } else {

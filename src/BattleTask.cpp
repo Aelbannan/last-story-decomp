@@ -893,8 +893,8 @@ void BattleTask::Execute() {
                 if (leader != 0 && leader->IsLiving() && chara->IsSameSide(leader, 1)) {
                     leaderAttractsHate = leader->GetAttractHate();
                 }
-                if (gAIManager->IsOffensiveWithTarget() != 0) {
-                    hasTarget = gAIManager->GetTargetNum() != 0;
+                if (AIManager::instance_->IsOffensiveWithTarget() != 0) {
+                    hasTarget = AIManager::instance_->GetTargetNum() != 0;
                 }
                 if (Config::Order()->mEnableMorale != 0) {
                     float morale = instance_->mMorale;
@@ -2190,7 +2190,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
         if (attacker->mHitCount == 0) {
             power = 1;
             weak = true;
-        } else if (attacker->mHitCount == 1 && gManager2 == 0) {
+        } else if (attacker->mHitCount == 1 && MP::Manager2::instance_ == 0) {
             power++;
         }
     }
@@ -2204,7 +2204,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
             if (attacker->mHitCount + 1 < hitNum) {
                 power = 1;
                 weak = true;
-            } else if (gManager2 == 0) {
+            } else if (MP::Manager2::instance_ == 0) {
                 power++;
             }
         }
@@ -2248,8 +2248,8 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
 void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
                                  const atn::Vector3& position, int time, float radius, float attackPowerRate,
                                  AttackInfo* result) {
-    if (gManager2 != 0 && (target->GetStatus()->mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
-        skill != 0 &&
+    if (MP::Manager2::instance_ != 0 &&
+        (target->GetStatus()->mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE && skill != 0 &&
         (skill->mId == db::SKILL_ID_STICKY_ARROW_ENEMY || skill->mId == db::SKILL_ID_PARALYSIS_ARROW_ENEMY)) {
         Battle::ApplyResult damage;
         damage.mAmount = 0;
@@ -2465,8 +2465,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                                 AddWeaponSPLog(attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SNATCH), attacker);
                                 wchar_t text[256];
                                 const db::CharaIdTable* data = attacker->GetCharaIdTable();
-                                atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
-                                              num);
+                                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_SKL_STEAL), data->mName,
+                                              item->mName, num);
                                 if (Config::instance_->mLogMessageMode > Config::LOG_MESSAGE_OFF &&
                                     LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);
@@ -2719,7 +2719,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     PlayAttackHitEff(info);
     PlayAttackHitSe(info);
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         mAttackInfo.mIsHateAdded = 0;
     }
     if (mAttackInfo.mIsHateAdded != 0) {
@@ -2897,8 +2897,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         target->GetParam()->CheckParamFlag(CharaParamBase::FLAG_POISON_ATTACKER)) {
         attacker->mStatus.SetConditionChange(CharaStatus::COND_WEAK_POISON, 0, 0, 0, 0, 0, 1);
     }
-    if (gManager2 != 0 && attacker != 0 && attacker->GetMainArms() != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
-        attacker->GetMainArms()->mIsUseLimited != 0) {
+    if (MP::Manager2::instance_ != 0 && attacker != 0 && attacker->GetMainArms() != 0 &&
+        info.mKind == AttackInfo::KIND_ATTACK && attacker->GetMainArms()->mIsUseLimited != 0) {
         attacker->GetMainArms()->mUseNum = MAX(attacker->GetMainArms()->mUseNum - 1, 0);
     }
     return 1;
@@ -3073,7 +3073,7 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
     if (index < 0) {
         return false;
     }
-    if (gManager2 != 0 && gManager2->mState.GetState() != MP::STATE_PLAY) {
+    if (MP::Manager2::instance_ != 0 && MP::Manager2::instance_->mState.GetState() != MP::STATE_PLAY) {
         return false;
     }
     point.mChara = target;
@@ -3546,7 +3546,7 @@ void BattleTask::SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick) {
 
 // 0x8010220C
 void BattleTask::DrawReticle(int unused) {
-    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
+    if (MP::Manager2::instance_ != 0 && !MP::Manager2::instance_->IsPlayRunning()) {
         return;
     }
     float centerX = 0.5f * atn::GraphicsDevice::instance_->GetWidth();
@@ -3657,7 +3657,7 @@ void BattleTask::SetHate(const CharaTask* chara, const CharaTask* target, int ha
 
 // 0x80102A40
 void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target, int hate, int minHate) {
-    if (gManager2 == 0 && hate >= 100000) {
+    if (MP::Manager2::instance_ == 0 && hate >= 100000) {
         hate = 200;
         const HateParam* param = GetHateParam(Config::instance_->mAttractHate.mParamIndex);
         int index = GetCharaIndex(chara);
@@ -3699,7 +3699,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
 // 0x80102EAC
 void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused) {
     GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
-    if (target != 0 && target->IsPlayer() && gManager2 == 0) {
+    if (target != 0 && target->IsPlayer() && MP::Manager2::instance_ == 0) {
         hate = hate * 1.0f;
     }
     int index = GetCharaIndex(chara);
@@ -4098,7 +4098,7 @@ void BattleTask::UpdateHate() {
                     }
                 }
                 if (target->GetChantFrame() > 10.0f) {
-                    if (gManager2 == 0) {
+                    if (MP::Manager2::instance_ == 0) {
                         if (target->mType == CharaTask::TYPE_ENEMY) {
                             hate.mSkillHate[j] = 0;
                             hate.mSkillHateTime[j] = 0;
@@ -4444,14 +4444,14 @@ void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelB
         sound.SetPitch(pitch, 0);
         sound.FadeIn(10);
     }
-    if (gPopupTask != 0 && level >= 1) {
+    if (PopupTask::instance_ != 0 && level >= 1) {
         wchar_t text[2] = L"";
         atn::Vector3 position(0.0f, 3.0f, 0.0f);
         if (model != 0 && model->GetNodeMatrix("neck") != 0) {
             position += atn::GetTranslation(*model->GetNodeMatrix("neck"));
         }
-        gPopupTask->AddPopup(PopupTask::TYPE_BOOST, text, position, level == 2, 0, 1, false, 0, 0,
-                             PopupTask::SIZE_NORMAL, -1, -1);
+        PopupTask::instance_->AddPopup(PopupTask::TYPE_BOOST, text, position, level == 2, 0, 1, false, 0, 0,
+                                       PopupTask::SIZE_NORMAL, -1, -1);
     }
 }
 
@@ -4790,7 +4790,7 @@ void BattleTask::StopSleepEfp(const atn::ModelBase* key) {
 
 // 0x80108090
 BattleTask::HateStruct::HateStruct() : mDamageHate(0), mDamageHateIndex(0), mDamageHateNum(0) {
-    mDamageHateNum = gManager2 == 0 ? 5 : 10;
+    mDamageHateNum = MP::Manager2::instance_ == 0 ? 5 : 10;
     mDamageHate = new (MEMORY_TAG_3, "", "", 0) short[mDamageHateNum];
     mDamageHateIndex = new (MEMORY_TAG_3, "", "", 0) short[mDamageHateNum];
     Clear();
@@ -4902,13 +4902,13 @@ int BattleTask::HateStruct::CalcHate(int index) const {
         if (distance < range && mSkillHateTime[index] > 0) {
             hate += mSkillHate[index];
         }
-        if (target->mType == CharaTask::TYPE_PLAYER && gManager2 == 0 &&
+        if (target->mType == CharaTask::TYPE_PLAYER && MP::Manager2::instance_ == 0 &&
             db::GetPlayerTypeFromCharaId(target->mCharaId) != db::PLAYER_TYPE_QUARK) {
             hate = MAX(hate - config->mPlayerMinusHate, 0);
         }
         hate = MAX(hate + target->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_HATE, -1), 0);
         result = hate * mHateRate[index] + 0.1f;
-        if (BattleTask::instance_ != 0 && gManager2 == 0) {
+        if (BattleTask::instance_ != 0 && MP::Manager2::instance_ == 0) {
             float rate = BattleTask::instance_->mHate[index].mHatedRate;
             rate *= 1.0f - mIgnoreLongRate[index];
             result *= rate;
@@ -5002,7 +5002,7 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     if (!result.IsDamage() || (skipZero && result.mAmount == 0 && result.mLevelChange == 0)) {
         return;
     }
-    if (gManager2 == 0) {
+    if (MP::Manager2::instance_ == 0) {
         if (target != 0 && (target->IsPlayer() || target->IsFriend()) &&
             SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
             return;
@@ -5014,7 +5014,7 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     } else {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (attacker != 0 && !attacker->GetRemote()) {
-            if (gManager2->GetMode() != MP::GAME_MODE_RAID) {
+            if (MP::Manager2::instance_->GetMode() != MP::GAME_MODE_RAID) {
                 if (player != 0) {
                     if (target != 0 && target->IsSameSide(player, 1) &&
                         SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
@@ -5026,11 +5026,11 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
                     }
                 }
             } else {
-                if (gManager2->FindPlayerByChara(target) != 0 &&
+                if (MP::Manager2::instance_->FindPlayerByChara(target) != 0 &&
                     SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
                     return;
                 }
-                if (gManager2->FindEntryByChara(target) != 0 &&
+                if (MP::Manager2::instance_->FindEntryByChara(target) != 0 &&
                     SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
                     return;
                 }
@@ -5065,8 +5065,8 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     wchar_t text[32];
     memset(text, 0, sizeof(text));
     swprintf(text, sizeof(text) / sizeof(text[0]), L"%d\0", amount);
-    gPopupTask->AddPopup(type, text, position, 0, flags, result.mComboCount, result.mLevelChange != 0, attacker, target,
-                         sizeType, result.mElement, result.mWeaknessAttribute);
+    PopupTask::instance_->AddPopup(type, text, position, 0, flags, result.mComboCount, result.mLevelChange != 0,
+                                   attacker, target, sizeType, result.mElement, result.mWeaknessAttribute);
 }
 
 // 0x80108F38
@@ -5075,67 +5075,67 @@ void BattleTask::PopupCondition(const atn::Vector3& position, unsigned int condi
     int type = 3;
     switch (condition) {
         case CharaStatus::COND_POISON:
-            text = gGameTextList->GetText(ID_POPUP_COND_POISON);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_POISON);
             break;
         case CharaStatus::COND_WEAK_POISON:
-            text = gGameTextList->GetText(ID_POPUP_COND_POISON_MILD);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_POISON_MILD);
             break;
         case CharaStatus::COND_CONFUSION:
-            text = gGameTextList->GetText(ID_POPUP_COND_CONFUSE);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_CONFUSE);
             break;
         case CharaStatus::COND_SILENCE:
-            text = gGameTextList->GetText(ID_POPUP_COND_SILENCE);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_SILENCE);
             break;
         case CharaStatus::COND_SLEEP:
-            text = gGameTextList->GetText(ID_POPUP_COND_SLEEP);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_SLEEP);
             break;
         case CharaStatus::COND_DEAD:
-            text = gGameTextList->GetText(ID_POPUP_COND_DEAD);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_DEAD);
             break;
         case CharaStatus::COND_STONE:
-            text = gGameTextList->GetText(ID_POPUP_COND_STONE);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_STONE);
             break;
         case CharaStatus::COND_PARALYSIS:
-            text = gGameTextList->GetText(ID_POPUP_COND_PARALYZE);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_PARALYZE);
             break;
         case CharaStatus::COND_SHADE:
-            text = gGameTextList->GetText(ID_POPUP_COND_BETRAY);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_BETRAY);
             break;
         case CharaStatus::COND_DIZZY:
-            text = gGameTextList->GetText(ID_POPUP_COND_PIYO);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_PIYO);
             break;
         case CharaStatus::COND_BETOBETO:
-            text = gGameTextList->GetText(ID_POPUP_COND_BETO);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_BETO);
             break;
         case CharaStatus::COND_CHARM:
-            text = gGameTextList->GetText(ID_POPUP_COND_CHARM);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_CHARM);
             break;
         case CharaStatus::COND_SHIELD_BREAK:
-            text = gGameTextList->GetText(ID_POPUP_COND_SHIELD_BREAK);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_SHIELD_BREAK);
             break;
         case CharaStatus::COND_GUARD_BREAK:
-            text = gGameTextList->GetText(ID_POPUP_GUARD_BREAK);
+            text = GameTextList::instance_->GetText(ID_POPUP_GUARD_BREAK);
             break;
         case CharaStatus::COND_SLOW:
         case CharaStatus::COND_WEAK_SLOW:
-            text = gGameTextList->GetText(ID_POPUP_COND_SLOW);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_SLOW);
             break;
         case CharaStatus::COND_GATHERING_SLOW:
-            text = gGameTextList->GetText(ID_POPUP_COND_HATE_SLOW);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_HATE_SLOW);
             break;
         case CharaStatus::COND_LEVEL_DOWN:
-            text = gGameTextList->GetText(ID_POPUP_COND_LEVELDOWN);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_LEVELDOWN);
             break;
         case CharaStatus::COND_STOP:
-            text = gGameTextList->GetText(ID_POPUP_COND_STOP);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_STOP);
             break;
         case CharaStatus::COND_SLIP:
-            text = gGameTextList->GetText(ID_POPUP_COND_SLIP);
+            text = GameTextList::instance_->GetText(ID_POPUP_COND_SLIP);
             type = PopupTask::TYPE_SLIP;
             break;
     }
     if (text != 0) {
-        gPopupTask->AddPopup(type, text, position, -188, 0, 1, 0, 0, 0, PopupTask::SIZE_NORMAL, -1, -1);
+        PopupTask::instance_->AddPopup(type, text, position, -188, 0, 1, 0, 0, 0, PopupTask::SIZE_NORMAL, -1, -1);
     }
 }
 
@@ -5153,15 +5153,15 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             if (value == ID_ATTACK_AUTO || value == ID_ATTACK_MANUAL) {
                 important = 1;
             }
-            wcscpy(text, gGameTextList->GetText(value));
+            wcscpy(text, GameTextList::instance_->GetText(value));
             break;
         case LOG_EVENT_GET_ITEM: {
             important = 1;
             const db::Item* item = db::GetItem(value);
             if (item != 0) {
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), item->mName, num);
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), item->mName, num);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_NO_ITEM), value);
             }
             break;
         }
@@ -5169,24 +5169,24 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             important = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(value);
             if (weapon != 0) {
-                const wchar_t* name = gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), name, num);
+                const wchar_t* name = GameTextList::instance_->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), name, num);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_NO_ITEM), value);
             }
             break;
         }
         case LOG_EVENT_GET_MONEY:
         case LOG_EVENT_LOST_MONEY:
             important = 1;
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId), value);
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), value);
             break;
         case LOG_EVENT_SURROUNDED:
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId));
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId));
             break;
         case LOG_EVENT_CHECK_POINT:
             important = 1;
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId));
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId));
             break;
         case LOG_EVENT_ENEMY_DEAD:
         case LOG_EVENT_FRIEND_DEAD:
@@ -5197,17 +5197,17 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
         case LOG_EVENT_FRIEND_BAD_CONDITION_REGIST:
         case LOG_EVENT_REVIVE: {
             const db::CharaIdTable* table = chara->GetCharaIdTable();
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), table->mName);
             break;
         }
         case LOG_EVENT_ENEMY_SKILL:
         case LOG_EVENT_FRIEND_SKILL: {
             const db::Skill* skill = db::GetSkill(value);
             if (skill != 0 && chara != 0 && chara->GetCharaIdTable() != 0) {
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
                               skill->mName);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_NO_SKILL), value);
             }
             break;
         }
@@ -5215,21 +5215,23 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
             if (growth != 0 && chara != 0 && chara->GetCharaIdTable() != 0) {
                 const wchar_t* name = growth->mName.c_str();
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, name);
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
+                              name);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_NO_SKILL), value);
             }
             break;
         }
         case LOG_EVENT_GROWTH_LEVEL:
             if (chara != 0 && chara->GetCharaIdTable() != 0) {
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, value);
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
+                              value);
             }
             break;
         case LOG_EVENT_GROWTH_HP:
         case LOG_EVENT_GROWTH_ATK:
         case LOG_EVENT_GROWTH_DEF:
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId), value, num);
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), value, num);
             break;
         case LOG_EVENT_DOPING_HP:
         case LOG_EVENT_DOPING_ATK:
@@ -5241,14 +5243,15 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
         case LOG_EVENT_DOPING_SKILL_GATHERING:
         case LOG_EVENT_DOPING_ARROW_DAMAGE: {
             const db::CharaIdTable* table = chara->GetCharaIdTable();
-            atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName, value);
+            atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), table->mName, value);
             break;
         }
         case LOG_EVENT_LEARN_SKILL: {
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
             if (chara != 0 && chara->GetCharaIdTable() != 0 && growth != 0) {
                 const wchar_t* name = growth->mName.c_str();
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, name);
+                atn::swprintf(text, GameTextList::instance_->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
+                              name);
             }
             break;
         }
@@ -5273,7 +5276,7 @@ void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_WPSP);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_WPSP);
     wchar_t name[256];
     memset(name, 0, sizeof(name));
     if (MakeSpTypeText(name, sp)) {
@@ -5478,8 +5481,8 @@ void BattleTask::UpdateEnemyNotice() {
 // 0x8010A308
 void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius) {
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) && entry.mAttribute != 0 &&
-        entry.mAttribute->mId == COLLI_ATTR_WATER_SURFACE) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+        entry.mAttribute != 0 && entry.mAttribute->mId == COLLI_ATTR_WATER_SURFACE) {
         enum { SMALL, LARGE, TOWN } type;
         if (radius < 6.0f) {
             type = SMALL;
@@ -5534,7 +5537,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
                                            1);
     PopupTask::PopupText param;
     param.mType = PopupTask::TYPE_SURROUND;
-    param.mText = gGameTextList->GetText(ID_POPUP_SURROUND);
+    param.mText = GameTextList::instance_->GetText(ID_POPUP_SURROUND);
     param.mPosition.Set(0.0f, 3.0f, 0.0f);
     param.mNode = chara->GetModel()->GetNodeMatrix("neck");
     if (param.mNode == 0) {
@@ -5545,7 +5548,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     param.mEndFrame = 40.0f;
     param.mValue = enemy ? 0xFF6496E6 : 0xFFFF2020;
     param.mSizeType = PopupTask::SIZE_SMALL;
-    gPopupTask->PushPopup(param);
+    PopupTask::instance_->PushPopup(param);
     if (chara->IsPlayer() && GameTask::instance_ != 0 &&
         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG010_PROGRESS) >= 7) {
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SURROUND);
@@ -5786,8 +5789,8 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
             }
         }
     }
-    if (attacker->IsPlayer() && attacker->HasCrossbow() && gCrossbowMenuTask != 0) {
-        const db::Item* item = db::GetItem(gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor]);
+    if (attacker->IsPlayer() && attacker->HasCrossbow() && CrossbowMenuTask::instance_ != 0) {
+        const db::Item* item = db::GetItem(CrossbowMenuTask::instance_->mItemIds[CrossbowMenuTask::instance_->mCursor]);
         if (item != 0) {
             for (int i = 0; i < 2; i++) {
                 const db::wp::SP& sp = item->mSPs[i];
@@ -5942,7 +5945,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                         }
                     }
                 }
-                if (gManager2 != 0) {
+                if (MP::Manager2::instance_ != 0) {
                     const Arms* third =
                         chara->mTempArms == 0 && chara->mArms.size() >= 3 ? chara->GetArmsList()[2] : 0;
                     if (third != 0 && third->GetParam() != 0 &&
@@ -6121,7 +6124,7 @@ float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
               PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA)))) {
             speed *= 2.0f;
         }
-        if (chara->IsPlayer() && gManager2 != 0) {
+        if (chara->IsPlayer() && MP::Manager2::instance_ != 0) {
             speed *= 1.4f;
         }
     }
@@ -6205,10 +6208,10 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
                             const db::CharaIdTable* data = chara->GetCharaIdTable();
-                            atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
-                                          num);
+                            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_SKL_STEAL), data->mName,
+                                          item->mName, num);
                         } else {
-                            atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), itemId);
+                            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_NO_ITEM), itemId);
                         }
                         if (Config::instance_->mLogMessageMode > Config::LOG_MESSAGE_OFF &&
                             LogMessageTask::instance_ != 0) {

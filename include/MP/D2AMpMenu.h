@@ -12,8 +12,6 @@ namespace MP {
 class D2AMpMenu;
 }
 
-extern MP::D2AMpMenu* gD2AMpMenu;
-
 namespace MP {
 
 // Main menu of the online game: title, choice of the match, choice of the rules and the ranking. sizeof 0x29B0
@@ -31,9 +29,11 @@ public:
         MODE_RAID = 2,
         MODE_PLAYER = 3  // everyone alone
     };
-    static D2AMpMenu* GetInstance() { return gD2AMpMenu; }    // 0x804D16D0, weak
+    static D2AMpMenu* GetInstance() { return instance_; }    // 0x804D16D0, weak
     // 0x804AE820, name descriptive: creates the instance when needed
     static D2AMpMenu* CreateInstance(atn::Task* parent);
+
+    static D2AMpMenu* instance_;  // 0x8087F59C, name descriptive as in the sister classes
 
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
     virtual ~D2AMpMenu();                   // slot 0, 0x804AF288

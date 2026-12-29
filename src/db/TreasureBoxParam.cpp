@@ -191,8 +191,8 @@ static inline void GetRate(const db::TBItem& item, unsigned int flags, float& ra
         IsItemKind(item.mItemId, db::Item::CATEGORY_GROWTH)) {
         rate = 0.0f;
     }
-    if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_RAID && item.mItemId >= ITEM_POINT_1 &&
-        item.mItemId <= ITEM_POINT_10) {
+    if (MP::Manager2::instance_ != 0 && MP::Manager2::instance_->GetMode() == MP::GAME_MODE_RAID &&
+        item.mItemId >= ITEM_POINT_1 && item.mItemId <= ITEM_POINT_10) {
         rate = 0.0f;
     }
 }

@@ -115,7 +115,7 @@ void SelectMember::Draw() {
                 sprintf(name, "cursur_point%d", mCursor);
             }
             atn::D2ARect rect = mSelectBase->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
             break;
         }
         case STATE_CONFIRM: {
@@ -124,7 +124,7 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
             atn::D2ARect rect = mSelectInfo->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
             break;
         }
         case STATE_ASK_SAVE: {
@@ -133,7 +133,7 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
             atn::D2ARect rect = mSelectInfo->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
             break;
         }
     }
@@ -148,12 +148,13 @@ void SelectMember::SetState(int state) {
             if (mPlaceId == db::PLACE_TOWER_OF_TRIALS) {
                 mSelectInfo->GetVars().SetVariableString("check_msg", GetMenuText(0, 9000152));
             } else {
-                mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_MEMBER));
+                mSelectInfo->GetVars().SetVariableString("check_msg",
+                                                         GameTextList::instance_->GetText(ID_SELECT_MEMBER));
             }
             break;
         case STATE_ASK_SAVE:
             mInfoCursor = 0;
-            mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_SAVE));
+            mSelectInfo->GetVars().SetVariableString("check_msg", GameTextList::instance_->GetText(ID_SELECT_SAVE));
             break;
         case STATE_SAVE:
             MenuSaveTask::SetTask(this);

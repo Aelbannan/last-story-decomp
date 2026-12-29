@@ -95,7 +95,7 @@ const wchar_t* GetMenuText(int list, int index) {
         return sText.c_str();
     }
     if (list == 1) {
-        const wchar_t* text = gGameTextList->GetText(index);
+        const wchar_t* text = GameTextList::instance_->GetText(index);
         if (text != 0) {
             return text;
         }

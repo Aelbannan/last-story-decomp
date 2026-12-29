@@ -312,8 +312,8 @@ void Em308ParmCrab::Execute() {
         line.mEnd = mPosition;
         line.mEnd.y -= 5.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
-            entry.mAttribute != 0) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                      0) && entry.mAttribute != 0) {
             unsigned int attribute = entry.mAttribute->mId;
             if (attribute == COLLI_ATTR_WATER || attribute == COLLI_ATTR_MUDDY_WATER ||
                 (attribute >= COLLI_ATTR_UNDERWATER && attribute <= COLLI_ATTR_WATER_WAIST)) {
@@ -493,7 +493,8 @@ void Em308ParmCrab::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA,
+                                                             0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mRange;

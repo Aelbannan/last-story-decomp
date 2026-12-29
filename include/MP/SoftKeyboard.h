@@ -35,6 +35,8 @@ public:
     virtual void Draw();         // slot 3, 0x80505084
 
     static SoftKeyboard* SetTask(atn::Task* parent);  // 0x80502978, the name follows the other tasks
+
+    static SoftKeyboard* instance_;  // 0x8087F860, name descriptive as in the sister classes
     // 0x80504C04, name descriptive: shows the text of the keyboard in the layout
     void ShowText();
     void Open();                                      // 0x805053FC, name descriptive: opens the keyboard
@@ -68,7 +70,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::SoftKeyboard* gSoftKeyboard;
 
 #endif  // MP_SOFTKEYBOARD_H

@@ -239,10 +239,10 @@ void WindyItem::Execute() {
             mCatchState = CATCH_HOLD;
             mCatchNum++;
             FlyingItem& unit = mUnits[mCatchIndex];
-            if (gPopupTask != 0) {
+            if (PopupTask::instance_ != 0) {
                 PopupTask::PopupText param;
                 param.mType = PopupTask::TYPE_COUNT;
-                param.mCombo = gPopupTask->TakeComboLayout(player, mCatchNum);
+                param.mCombo = PopupTask::instance_->TakeComboLayout(player, mCatchNum);
                 if (mCatchNum >= 5) {
                     param.mComboNum = 100;
                 }
@@ -250,7 +250,7 @@ void WindyItem::Execute() {
                 param.mPosition = unit.mPath.GetPosition(unit.mPathRate);
                 // BUG: replaces the number from above, for which PopupTask would show "MAX".
                 param.mComboNum = mCatchNum;
-                gPopupTask->PushPopup(param);
+                PopupTask::instance_->PushPopup(param);
             }
             const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->GetChapterNo());
             char name[16];

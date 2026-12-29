@@ -37,8 +37,8 @@ void Gun::DrawRegister() {
     }
     int arrowVisible = 1;
     int bananaVisible = 0;
-    if (gCrossbowMenuTask != 0) {
-        switch (gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor]) {
+    if (CrossbowMenuTask::instance_ != 0) {
+        switch (CrossbowMenuTask::instance_->mItemIds[CrossbowMenuTask::instance_->mCursor]) {
         case ITEM_PRANK_BANANA:
             bananaVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_PRANK_BANANA) > 0;
             arrowVisible = 0;

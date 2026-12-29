@@ -64,7 +64,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     }
     model->SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         model->SetMotionSpeed(0, 1.2f);
     }
     mTimer = 2.0f * model->GetMotionEndFrame(0);
@@ -405,8 +405,9 @@ int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->GetModel()->GetMotionFrame(0) >= mOwner->GetModel()->GetMotionEndFrame(0)) {
         result = 1;
-        if (mOwner->IsPlayer() && gManager2 != 0 && gManager2->GetMode() != MP::GAME_MODE_RAID) {
-            gManager2->GivePlaceItem();
+        if (mOwner->IsPlayer() && MP::Manager2::instance_ != 0 &&
+            MP::Manager2::instance_->GetMode() != MP::GAME_MODE_RAID) {
+            MP::Manager2::instance_->GivePlaceItem();
         }
     }
     mOwner->MoveWithTurn(0.0f, mOwner->GetRotation(), mOwner->mMoveSpeed, 0);

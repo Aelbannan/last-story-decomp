@@ -342,10 +342,10 @@ void Bullet::CheckHits() {
     }
     int hit;
     if ((mFlags & FLAG_SPHERE) == FLAG_SPHERE) {
-        hit = gColliList->FindSphereHit(&entry, mLastPosition, mPosition - mLastPosition,
-                                        mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
+        hit = atn::ColliList::instance_->FindSphereHit(&entry, mLastPosition, mPosition - mLastPosition,
+                                                       mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
     } else {
-        hit = gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, ignore, 0);
+        hit = atn::ColliList::instance_->FindSegmentHit(&entry, mLastPosition, mPosition, mask, ignore, 0);
     }
     if (hit != 0 && (mFlags & FLAG_PASS_WALLS) == FLAG_PASS_WALLS &&
         (entry.mFlags & atn::ColliResult::HIT_GROUND) != atn::ColliResult::HIT_GROUND &&
@@ -629,7 +629,7 @@ void Bullet::CheckMapHit() {
         mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
         BattleTask::Order()->ApplySkillInRange(mOwner, mParam.mSkill, mHitId, mPosition, 0, 30, -1, 1);
         End(1, 0);
     }
@@ -641,7 +641,7 @@ void Bullet::CheckMapHitEffect() {
         mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
         mOwnerEffect->PlayLoopEfp(entry.mPosition);
         End(1, 0);
     }

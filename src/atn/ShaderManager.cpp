@@ -104,12 +104,12 @@ static Material* sSystemMaterials[4];  // 0x807C75A0, name descriptive: material
 
 }  // namespace atn
 
-atn::ShaderManager* gShaderManager;
+atn::ShaderManager* atn::ShaderManager::instance_;
 
 namespace atn {
 
 void ShaderManager::CreateInstance() {
-    gShaderManager = new (MEMORY_TAG_6, "", "", 0) ShaderManager;
+    instance_ = new (MEMORY_TAG_6, "", "", 0) ShaderManager;
 }
 
 ShaderManager::ShaderManager() {

@@ -451,7 +451,8 @@ void Em202SpiderBase::SelectAction() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA,
+                                                             0, 0)) {
             if (distance < GetTackleDistance()) {
                 SetControlMode(CONTROL_MODE_ACTION);
                 if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {

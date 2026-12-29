@@ -152,7 +152,8 @@ void MotionObject::Execute() {
             line.mStart.y += 10.0f;
             line.mEnd.y -= 10.0f;
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0 &&
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, line.mStart, line.mEnd,
+                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0 &&
                 entry.mOwner == colli.mObject) {
                 player->SetPosition(entry.mContact);
                 player->CalcBaseMatrix();

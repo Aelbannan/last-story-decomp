@@ -31,7 +31,7 @@
 #include "std/basic_string.h"
 #include "std/vector.h"
 
-TacView* gTacView;
+TacView* TacView::instance_;
 
 // The next helpers are inlined at every use, their names are descriptive.
 static inline int PressKey(atn::Pad::Key key) {
@@ -124,10 +124,10 @@ db::Skill sCommonSkill[COMMON_SKILL_NUM];
 }  // namespace
 
 TacView* TacView::SetTask(atn::Task* parent) {
-    if (gTacView == 0) {
-        gTacView = new (MEMORY_TAG_3, "", "", 0) TacView(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_3, "", "", 0) TacView(parent);
     }
-    return gTacView;
+    return instance_;
 }
 
 TacView::TacView(atn::Task* parent)
@@ -163,20 +163,20 @@ TacView::TacView(atn::Task* parent)
         sCommonSkill[i].mId = COMMON_SKILL_ID[i];
         sCommonSkill[i].mEffect.mTargetType = 0;
         if (COMMON_SKILL_NAME2[i] < 0) {
-            sCommonSkill[i].mName = gGameTextList->GetText(COMMON_SKILL_NAME[i]);
+            sCommonSkill[i].mName = GameTextList::instance_->GetText(COMMON_SKILL_NAME[i]);
         } else {
-            sCommonSkill[i].mName = gGameTextList->GetText(COMMON_SKILL_NAME2[i]);
+            sCommonSkill[i].mName = GameTextList::instance_->GetText(COMMON_SKILL_NAME2[i]);
         }
         if (COMMON_SKILL_HELP2[i] < 0) {
-            sCommonSkill[i].mHelp = gGameTextList->GetText(COMMON_SKILL_HELP[i]);
+            sCommonSkill[i].mHelp = GameTextList::instance_->GetText(COMMON_SKILL_HELP[i]);
         } else {
-            sCommonSkill[i].mHelp = gGameTextList->GetText(COMMON_SKILL_HELP2[i]);
+            sCommonSkill[i].mHelp = GameTextList::instance_->GetText(COMMON_SKILL_HELP2[i]);
         }
     }
 }
 
 TacView::~TacView() {
-    gTacView = 0;
+    instance_ = 0;
 }
 
 bool TacView::Query() {
@@ -343,9 +343,10 @@ void TacView::Execute() {
             if (GameUI::instance_ != 0) {
                 offset = 60.0f * GameUI::instance_->GetInfoBarRate();
             }
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_TACVIEW, atn::Vector3(0.0f, -offset, 0.0f),
-                                           0);
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK_LEFT, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_SKIP_TACVIEW,
+                                                     atn::Vector3(0.0f, -offset, 0.0f), 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK_LEFT,
+                                                     atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
     } else if (mMode == MODE_TARGET) {
         camera.ControlBirdView();
@@ -383,28 +384,29 @@ void TacView::Execute() {
             offset = 60.0f * GameUI::instance_->GetInfoBarRate();
         }
         if (mTarget.mChara == 0) {
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND,
+                                                     atn::Vector3(0.0f, -offset, 0.0f), 0);
         } else {
             const db::Skill* skill = mCommand.GetSkill();
             switch (db::GetPlayerTypeFromCharaId(mTarget.mChara->GetCharaId())) {
                 case db::PLAYER_TYPE_ELZA:
-                    gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND, atn::Vector3(0.0f, -offset, 0.0f),
-                                                   0);
+                    MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIND,
+                                                             atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
                 case db::PLAYER_TYPE_QUARK:
                 case db::PLAYER_TYPE_SEIREN:
                     if (skill == 0 || IsAttackSkill(skill)) {
-                        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
-                                                       atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
+                                                                 atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
-                        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_MOVE,
-                                                       atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_MOVE,
+                                                                 atn::Vector3(0.0f, -offset, 0.0f), 0);
                     }
                     break;
                 case db::PLAYER_TYPE_YURIS:
                 case db::PLAYER_TYPE_JACKAL:
-                    gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
-                                                   atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_ATTACK,
+                                                             atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
             }
         }

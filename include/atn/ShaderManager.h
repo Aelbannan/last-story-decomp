@@ -10,8 +10,10 @@ namespace atn {
 // All loaded shaders, sizeof 0x24. The name is descriptive.
 class ShaderManager {
 public:
+    static ShaderManager* instance_;  // 0x8087EFE0, name descriptive as in the sister classes
+
     ShaderManager();            // inlined in ShaderManager::CreateInstance
-    static void CreateInstance();  // 0x800C5644, name descriptive: creates gShaderManager
+    static void CreateInstance();  // 0x800C5644, name descriptive: creates atn::ShaderManager::instance_
 
     ShaderLod* FindShaderLod(const char* name) const;  // 0x800C5F5C, name descriptive
     ShaderLod* FindShaderLod(unsigned int crc) const;  // 0x800C5FF0, name descriptive
@@ -30,7 +32,5 @@ private:
 };
 
 }  // namespace atn
-
-extern atn::ShaderManager* gShaderManager;
 
 #endif  // ATN_SHADERMANAGER_H

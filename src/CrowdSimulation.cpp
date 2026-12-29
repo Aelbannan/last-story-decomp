@@ -50,7 +50,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<gs::AiUnit>
             }
         }
         for (unsigned int j = 0; j < (*mTypes)[i].mNum; j++) {
-            int point = gAIManager->GetRandomMovePoint((*mTypes)[i].mAreaID, 0);
+            int point = AIManager::instance_->GetRandomMovePoint((*mTypes)[i].mAreaID, 0);
             mPersons[index].mTypeNo = i;
             mPersons[index].mPoint = point;
             mPersons[index].mDestPoint = point;
@@ -85,7 +85,7 @@ void CrowdSimulation::Execute() {
 
         if (person.mNpc == 0) {
             if (person.mPoint == person.mDestPoint || person.mPoint <= 0 || person.mDestPoint <= 0) {
-                person.mDestPoint = gAIManager->FindMovePointInDirection(
+                person.mDestPoint = AIManager::instance_->FindMovePointInDirection(
                     person.mPoint, person.mPosition, person.mDirection.y, (*mTypes)[person.mTypeNo].mAreaID, 360.0f,
                     100.0f, 10000.0f, 0, 1);
                 if (person.mDestPoint != 0 && person.mPoint != person.mDestPoint) {

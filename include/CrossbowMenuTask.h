@@ -36,6 +36,9 @@ public:
     // 0x801E9398. Named like the creators in LastWorld_tools.rso.
     static CrossbowMenuTask* SetTask(atn::Task* parent);
 
+    // Set by SetTask, cleared by the destructor.
+    static CrossbowMenuTask* instance_;  // 0x8087F120, name descriptive as in the sister classes
+
     void MakeItemList();                        // 0x801E9544, name descriptive: rebuilds mItemIds
     void ResetCursor();                         // 0x801E97DC, name descriptive: resets selection to 0
     void SetArrowSlot(int index, int slot);     // 0x801E9B84, name descriptive: updates one arrow slot in the layout
@@ -55,7 +58,5 @@ public:
     int mIsSingle;               // +0x160, 0x801E942C: there is only one kind of arrow
     unsigned char mUnk164[0x4];  // +0x164, never used
 };
-
-extern CrossbowMenuTask* gCrossbowMenuTask;  // set by SetTask, cleared by the destructor
 
 #endif  // CROSSBOWMENUTASK_H

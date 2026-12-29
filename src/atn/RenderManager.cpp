@@ -340,7 +340,7 @@ void RenderManager::Render() {
         DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
 
-    gPostFxManager->FreeBuffers();
+    PostFxManager::instance_->FreeBuffers();
     device->mClearColor = RenderConfig::instance_->GetClearColor().ToArgb();
     device->BeginFrame();
     SetScene(0);
@@ -348,7 +348,7 @@ void RenderManager::Render() {
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mDebugParam.mDrawLight != 0) {
-        gLightList->DrawDebug();
+        LightList::instance_->DrawDebug();
     }
 
     for (int i = 0; i < LAYER_NUM; i++) {

@@ -112,7 +112,8 @@ void EnemyLizerdBlade::StartTackle() {
     start.y += 8.0f;
     end.y += 8.0f;
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                  0, 0)) {
         mTackleTimer -= 30;
     } else {
         mActionMode = ACTION_MODE_TACKLE;
@@ -185,7 +186,8 @@ void EnemyLizerdBlade::StartPress() {
         return;
     }
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
+                                                  0, 0)) {
         mPressTimer -= 30;
     } else {
         mActionMode = ACTION_MODE_PRESS;
@@ -224,7 +226,7 @@ void EnemyLizerdBlade::UpdatePress() {
             end.y -= 5.0f;
             unsigned int mask = GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
                 mJumpEnd.y = entry.mContact.y;
             }
         } else {

@@ -187,7 +187,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind)
     }
     mOwner->ClearChant();
     wchar_t buffer[64];
-    atn::swprintf(buffer, gGameTextList->GetText(ID_LOG_BETRAY01), mOwner->GetCharaIdTable()->mName);
+    atn::swprintf(buffer, GameTextList::instance_->GetText(ID_LOG_BETRAY01), mOwner->GetCharaIdTable()->mName);
     BattleTask::instance_->AddLogMessage(buffer);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);

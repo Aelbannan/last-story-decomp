@@ -230,7 +230,7 @@ void SkillEffect::Update(int isPaused) {
             }
             if (mSkill->mLaunchKind == db::SkillBase::LAUNCH_THROW_PLACE ||
                 mSkill->mLaunchKind == db::SkillBase::LAUNCH_PLACE) {
-                if (gColliList->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
+                if (atn::ColliList::instance_->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                          mPosition + atn::Vector3(0.0f, -12.0f,
                                                                                   0.0f), atn::ColliList::QUERY_NO_CHARA,
                                                                                   0, 0) == 0) {
@@ -395,7 +395,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
 
     unsigned int mask = atn::ColliAttribute::FLAG_PASS_CIRCLE | atn::ColliList::QUERY_NO_CHARA;
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
         if (onlyFlat != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;
         } else {
@@ -420,13 +420,13 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 wallStart = position + atn::Vector3(0.0f, 1.0f, 0.0f);
                     atn::Vector3 wallEnd = position + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
-                    if (gColliList->FindSegmentHit(&entry, wallStart, wallEnd, mask, 0, 0) != 0) {
+                    if (atn::ColliList::instance_->FindSegmentHit(&entry, wallStart, wallEnd, mask, 0, 0) != 0) {
                         wallEnd = entry.mPosition;
                         wallEnd += entry.mNormal * 2.0f;
                     }
                     groundStart = wallEnd;
                     groundEnd = wallEnd + atn::Vector3(0.0f, -25.0f, 0.0f);
-                    if (gColliList->FindSegmentHit(&entry, groundStart, groundEnd, mask, 0, 0) != 0) {
+                    if (atn::ColliList::instance_->FindSegmentHit(&entry, groundStart, groundEnd, mask, 0, 0) != 0) {
                         float stepCos = (float)cos(atn::math::DegreeToRadian(5.0f));
                         if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
                             if (entry.mPosition.y < minY) {

@@ -11,17 +11,17 @@ namespace MP {
 class D2AMpMenuFriend;
 }
 
-extern MP::D2AMpMenuFriend* gD2AMpMenuFriend;
-
 namespace MP {
 
 // List of the friends: adds one by the key and deletes one. sizeof 0x3B8 (0x804B6988). The class name is from RTTI;
 // member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenuFriend : public atn::Task {
 public:
-    static D2AMpMenuFriend* GetInstance() { return gD2AMpMenuFriend; }  // 0x804D5FB4, weak
+    static D2AMpMenuFriend* GetInstance() { return instance_; }  // 0x804D5FB4, weak
     // 0x804B6988, name descriptive: creates the instance when needed
     static D2AMpMenuFriend* CreateInstance(atn::Task* parent);
+
+    static D2AMpMenuFriend* instance_;  // 0x8087F5B0, name descriptive as in the sister classes
 
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0
     virtual ~D2AMpMenuFriend();                   // slot 0, 0x804B6D4C

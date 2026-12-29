@@ -442,6 +442,8 @@ public:
     static bool IsHostInstance() { return Instance() != 0 && Instance()->IsHost() != 0; }
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
+    static Manager2* instance_;  // 0x8087F610, name descriptive as in the sister classes
+
     explicit Manager2(atn::Task* parent);
     static void OnEvent(int type, void* target, void* param);  // 0x804EB938, name descriptive: EventHookList::Func
     static void OnProfilerTimer(void* listener, void* value);  // 0x804F60D8, name descriptive
@@ -933,20 +935,18 @@ public:
 
 }  // namespace MP
 
-extern MP::Manager2* gManager2;
-
 // Both are defined in unk/unk_805010C4.cpp.
 // 0x805010C4, name descriptive: kills the character of a slot without the event hooks
 void KillSlotChara(MP::CharaSlot* slot);
 void ReviveSlotChara(MP::CharaSlot* slot);  // 0x805011D0, name descriptive: brings the character back
 
-inline MP::Manager2* MP::Manager2::Instance() { return gManager2; }
+inline MP::Manager2* MP::Manager2::Instance() { return instance_; }
 
 inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
-    if (gManager2 == 0) {
-        gManager2 = new (MEMORY_TAG_1, "", "", 0) Manager2(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) Manager2(parent);
     }
-    return gManager2;
+    return instance_;
 }
 
 namespace MP {
@@ -954,7 +954,8 @@ namespace MP {
 // Is a battle between players or teams running? Inlined in BattleTask::FindLockOnPoint, CharaStatus.cpp, CharaTask.cpp
 // and chr/ControlCharge.cpp; the name and the place are descriptive. Through IsVersusMode the code differs.
 inline bool IsVersusBattle() {
-    return gManager2 != 0 && (gManager2->GetMode() == GAME_MODE_PLAYER || gManager2->GetMode() == GAME_MODE_TEAM);
+    return Manager2::instance_ != 0 &&
+           (Manager2::instance_->GetMode() == GAME_MODE_PLAYER || Manager2::instance_->GetMode() == GAME_MODE_TEAM);
 }
 
 }  // namespace MP

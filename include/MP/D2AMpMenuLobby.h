@@ -12,8 +12,6 @@ namespace MP {
 class D2AMpMenuLobby;
 }
 
-extern MP::D2AMpMenuLobby* gD2AMpMenuLobby;
-
 namespace MP {
 
 // Online lobby: the six players, their characters and the choice of the map, sizeof 0xF98. The class name is from RTTI.
@@ -35,8 +33,10 @@ public:
         STATE_END = 9,
         STATE_START_GAME = 10   // connects the players for the match
     };
-    static D2AMpMenuLobby* GetInstance() { return gD2AMpMenuLobby; }  // 0x804D5FC4, weak
+    static D2AMpMenuLobby* GetInstance() { return instance_; }  // 0x804D5FC4, weak
     static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int clearChara, int mode);  // 0x804BBBA0, name descriptive
+
+    static D2AMpMenuLobby* instance_;  // 0x8087F5C4, name descriptive as in the sister classes
 
     D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode);
     virtual ~D2AMpMenuLobby();

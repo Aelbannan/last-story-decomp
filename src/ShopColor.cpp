@@ -17,13 +17,13 @@
 #include "atn/StringUtil.h"
 #include "db/Item.h"
 
-ShopColor* gShopColor;
+ShopColor* ShopColor::instance_;
 
 ShopColor* ShopColor::CreateInstance(atn::Task* parent, int shopNo, int town) {
-    if (gShopColor == 0) {
-        gShopColor = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, shopNo, town);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, shopNo, town);
     }
-    return gShopColor;
+    return instance_;
 }
 
 ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
@@ -47,8 +47,8 @@ ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
 }
 
 ShopColor::~ShopColor() {
-    if (gShopColor != 0) {
-        gShopColor = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -135,7 +135,7 @@ void ShopColor::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
+        MenuCommonTask::instance_->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case STATE_COLOR_LIST: {
@@ -147,7 +147,7 @@ void ShopColor::Draw() {
             char name[64];
             sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
             atn::D2ARect rect = mColorListBase->GetRect(name);
-            gMenuCommonTask->SetLayoutCursor(mColorList[mListCursor - mListTop], 0, &rect, 0);
+            MenuCommonTask::instance_->SetLayoutCursor(mColorList[mListCursor - mListTop], 0, &rect, 0);
         }
         break;
     }
@@ -285,7 +285,7 @@ void ShopColor::UpdateColorList() {
             const db::Item* item = db::GetItem(entry->mItemId);
             if (item != 0) {
                 wchar_t text[64];
-                atn::swprintf(text, gGameTextList->GetText(ID_ITEM_CHANGE), item->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEM_CHANGE), item->mName);
                 mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);
@@ -369,7 +369,7 @@ void ShopColor::DrawMaterials(DyeEntry* entry) {
     Inventory* inventory = Inventory::instance_;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {
-        gMenuCommonTask->SetHelp(item->mHelp, 0);
+        MenuCommonTask::instance_->SetHelp(item->mHelp, 0);
     }
     atn::D2ARect rect;
     for (int i = 0; i < NEED_MAX; i++) {

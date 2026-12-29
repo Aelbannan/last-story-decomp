@@ -8,7 +8,7 @@
 
 // Copy of all texts of the file, one after the other.
 wchar_t* gTextBuffer;
-MP::Text* gMpText;
+MP::Text* MP::Text::instance_;
 
 namespace MP {
 
@@ -19,14 +19,14 @@ inline Text::Text(atn::Task* parent) : atn::Task(parent) {
 }
 
 Text* Text::SetTask(atn::Task* parent) {
-    if (gMpText == 0) {
-        gMpText = new (MEMORY_TAG_1, "", "", 0) Text(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) Text(parent);
     }
-    return gMpText;
+    return instance_;
 }
 
 Text::~Text() {
-    gMpText = 0;
+    instance_ = 0;
     if (gTextBuffer != 0) {
         delete[] gTextBuffer;
         gTextBuffer = 0;

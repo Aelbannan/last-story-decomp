@@ -879,8 +879,8 @@ int Em204BigMulue::GetWallCenter(atn::Vector3* center) {
         start.y += 20.0f;
         atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
         direction.Transform(matrix);
-        if (!gColliList->FindSphereHitPosition(&hit, start, direction, shape.mRadius, atn::ColliList::QUERY_NO_CHARA, 0,
-                                               0)) {
+        if (!atn::ColliList::instance_->FindSphereHitPosition(&hit, start, direction, shape.mRadius,
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             break;
         }
         points[i] = hit;

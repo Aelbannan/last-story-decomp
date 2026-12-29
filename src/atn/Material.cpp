@@ -1030,7 +1030,7 @@ void Material::AddShaderSuffix(char* shader) {
     if (FindTexture(TEXTURE_TYPE_FRAME_BUFFER1) != 0) {
         strcat(shader, "_FB");
     }
-    if (gShaderManager->FindShaderLod(shader) == 0) {
+    if (ShaderManager::instance_->FindShaderLod(shader) == 0) {
         char message[256];
         sprintf(message, "WARNING Shader was not found '%s'\n", shader);
         message[255] = 0;

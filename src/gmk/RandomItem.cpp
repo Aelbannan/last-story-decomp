@@ -323,10 +323,10 @@ void RandomItem::UpdateItem() {
                 atn::Vector3 position = mItemPosition + atn::Vector3(0.0f, 13.0f, 0.0f);
                 atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->PlayEfp(mEfpGet, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-                if (gPopupTask != 0) {
+                if (PopupTask::instance_ != 0) {
                     PopupTask::PopupText param;
                     param.mType = PopupTask::TYPE_COUNT;
-                    param.mCombo = gPopupTask->TakeComboLayout(player, mTakenNum);
+                    param.mCombo = PopupTask::instance_->TakeComboLayout(player, mTakenNum);
                     if (mTakenNum >= mTakenNumMax) {
                         param.mComboNum = 100;
                     }
@@ -334,7 +334,7 @@ void RandomItem::UpdateItem() {
                     param.mPosition = position;
                     // BUG: replaces the number from above, for which PopupTask would show "MAX".
                     param.mComboNum = mTakenNum;
-                    gPopupTask->PushPopup(param);
+                    PopupTask::instance_->PushPopup(param);
                 }
                 const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetChapterNo(),
                                                                   mArea->mTableType);

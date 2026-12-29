@@ -911,7 +911,7 @@ void NewTitleTask::Execute() {
                 if (mSaveBackground == 0) {
                     mSaveBackground = GameSaveBackground::SetTask(this);
                 }
-                if (gGameSaveBanner == 0) {
+                if (GameSaveBanner::instance_ == 0) {
                     GameSaveBanner::SetTask(this, mSaveBackground);
                 }
                 SetState(STATE_CHECK_SPACE);
@@ -924,7 +924,7 @@ void NewTitleTask::Execute() {
                 char name[0x100];
                 int size;
                 GameSaveLoadCommon::GetWholeSaveFilename(name, size);
-                size += gGameSaveBanner->GetSize();
+                size += GameSaveBanner::instance_->GetSize();
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
                     int error;
@@ -986,16 +986,16 @@ void NewTitleTask::Execute() {
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
                     if (Config::instance_->mNoSave == 0) {
-                        if (gGameSaveBanner != 0 && gGameSaveBanner->IsQueriedTask()) {
-                            if (gGameSaveBanner != 0) {
-                                gGameSaveBanner->SaveBanner();
+                        if (GameSaveBanner::instance_ != 0 && GameSaveBanner::instance_->IsQueriedTask()) {
+                            if (GameSaveBanner::instance_ != 0) {
+                                GameSaveBanner::instance_->SaveBanner();
                             }
                             SetState(STATE_WAIT_SAVE);
                         } else {
                             if (mSaveBackground == 0) {
                                 mSaveBackground = GameSaveBackground::SetTask(this);
                             }
-                            if (gGameSaveBanner == 0) {
+                            if (GameSaveBanner::instance_ == 0) {
                                 GameSaveBanner::SetTask(this, mSaveBackground);
                             }
                             SetState(STATE_WAIT_BANNER);
@@ -1015,8 +1015,8 @@ void NewTitleTask::Execute() {
             break;
         }
         case STATE_WAIT_BANNER:
-            if (gGameSaveBanner == 0 || gGameSaveBanner->IsQueriedTask()) {
-                GameSaveBanner* banner = gGameSaveBanner;
+            if (GameSaveBanner::instance_ == 0 || GameSaveBanner::instance_->IsQueriedTask()) {
+                GameSaveBanner* banner = GameSaveBanner::instance_;
                 if (banner != 0) {
                     banner->SaveBanner();
                 }
@@ -1028,8 +1028,8 @@ void NewTitleTask::Execute() {
             if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {
                 break;
             }
-            if (gGameSaveBanner != 0) {
-                gGameSaveBanner->DeleteTask();
+            if (GameSaveBanner::instance_ != 0) {
+                GameSaveBanner::instance_->DeleteTask();
             }
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {

@@ -105,14 +105,14 @@ public:
     const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }
     static GameTextList* GetInstance();  // 0x803D70A0, weak; the name is descriptive
 
+    static GameTextList* instance_;  // 0x8087F1E4, name descriptive as in the sister classes
+
 private:
     atn::ptr_string_base<wchar_t, 0> mTexts[515];  // +0x0000
 };
 
-extern GameTextList* gGameTextList;  // the name is descriptive
+inline GameTextList* GameTextList::GetInstance() { return instance_; }
 
-inline GameTextList* GameTextList::GetInstance() { return gGameTextList; }
-
-void CreateGameTextList();  // 0x8020C028, name descriptive: creates gGameTextList
+void CreateGameTextList();  // 0x8020C028, name descriptive: creates GameTextList::instance_
 
 #endif  // GAMETEXTLIST_H

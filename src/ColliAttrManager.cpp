@@ -226,7 +226,7 @@ int ColliAttrManager::CheckAttr(atn::ColliResult* result, const CharaTask* chara
         result->mPosition.y = 0.0f;
         return mForceAttrId;
     }
-    atn::ColliList* colliList = gColliList;
+    atn::ColliList* colliList = atn::ColliList::instance_;
     if (colliList->FindSegmentHit(result, start, end, chara->GetColliMask(), &chara->mColliCapsule, 0)) {
         if (result->mAttribute != 0) {
             return result->mAttribute->mId;

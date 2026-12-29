@@ -170,7 +170,7 @@ void DropItem::Execute() {
             if (mItemSlot.IsRollingOrPop()) {
                 mItemSlot.StopSlot(0);
             }
-            if (gManager2 == 0) {
+            if (MP::Manager2::instance_ == 0) {
                 mItemSlot.ShowItem();
                 GiveItem();
             } else {
@@ -204,7 +204,7 @@ void DropItem::Execute() {
                 }
             }
             if (mNameAlpha > 0.8f && (!mItemSlot.mHasSlot || (!mItemSlot.HasItem() && !mItemSlot.IsRollingOrPop())) &&
-                (mIsMpWeapon == 0 || gManager2 == 0)) {
+                (mIsMpWeapon == 0 || MP::Manager2::instance_ == 0)) {
                 mItemSlot.mShowRareWaiting = 1;
                 mItemSlot.mHideRare = 0;
             } else {
@@ -248,7 +248,7 @@ void DropItem::Execute() {
     case 6:
         if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            if (mPendingMessage == -1 || gManager2 == 0) {
+            if (mPendingMessage == -1 || MP::Manager2::instance_ == 0) {
                 FreezeTask();
             } else {
                 mState = 7;
@@ -265,11 +265,11 @@ void DropItem::Execute() {
                 GiveItem();
             }
         } else if (mPendingMessage != -1) {
-            int state = gManager2->GetPendingState(mPendingMessage);
+            int state = MP::Manager2::instance_->GetPendingState(mPendingMessage);
             if (state == MP::PendingMessage::WAIT) {
                 isDone = false;
             } else if (state == MP::PendingMessage::ANSWERED) {
-                int* data = gManager2->GetPendingData(mPendingMessage);
+                int* data = MP::Manager2::instance_->GetPendingData(mPendingMessage);
                 if (data != 0 && data[0] == mId && data[1] == mNo) {
                     if (mItem != 0) {
                         mItemSlot.ShowItem();
@@ -280,7 +280,7 @@ void DropItem::Execute() {
         }
         if (isDone == true) {
             mState = 8;
-            gManager2->ReleasePending(mPendingMessage);
+            MP::Manager2::instance_->ReleasePending(mPendingMessage);
         }
         break;
     }
@@ -310,7 +310,7 @@ void DropItem::Draw() {
     mSlotOk.FreezeTask();
     mSlotOk.SetTimer(10.0f);
     mSlotOk.SetStep(0.0f);
-    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
+    if (MP::Manager2::instance_ != 0 && !MP::Manager2::instance_->IsPlayRunning()) {
         return;
     }
     if (mNameAlpha > 0.0f) {
@@ -438,7 +438,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         if (mFallToGround != 0) {
             atn::Vector3 hit;
-            if (gColliList->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
+            if (atn::ColliList::instance_->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                      mPosition + atn::Vector3(0.0f, -200.0f, 0.0f),
                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mPosition = hit;
@@ -446,7 +446,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             }
         }
         mIsMpWeapon = 0;
-        if (gManager2 != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
+        if (MP::Manager2::instance_ != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
             mShowName = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(mItem->mId);
             if (weapon != 0 && weapon->mCategory == ArmsParam::CATEGORY_SWORD) {
@@ -521,19 +521,19 @@ void DropItem::GiveItem() {
     if (mIsMpWeapon != 0 && player != 0 && weapon != 0) {
         player->EquipSpecialArms(weapon->mCategory, weapon->mNumber, 1);
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         switch (mItem->mId) {
         case ITEM_POINT_1:
-            gManager2->AddScore(player, 1);
+            MP::Manager2::instance_->AddScore(player, 1);
             break;
         case ITEM_POINT_3:
-            gManager2->AddScore(player, 3);
+            MP::Manager2::instance_->AddScore(player, 3);
             break;
         case ITEM_POINT_5:
-            gManager2->AddScore(player, 5);
+            MP::Manager2::instance_->AddScore(player, 5);
             break;
         case ITEM_POINT_10:
-            gManager2->AddScore(player, 10);
+            MP::Manager2::instance_->AddScore(player, 10);
             break;
         }
     }

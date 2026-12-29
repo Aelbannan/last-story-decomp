@@ -389,8 +389,8 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         StartShieldBreak();
         atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        gPopupTask->AddPopup(PopupTask::TYPE_DAMAGE, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0,
-                             PopupTask::SIZE_NORMAL, -1, -1);
+        PopupTask::instance_->AddPopup(PopupTask::TYPE_DAMAGE, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0,
+                                       PopupTask::SIZE_NORMAL, -1, -1);
     } else {
         PlayGuardEffect();
         info.mResult.mAmount = 0;

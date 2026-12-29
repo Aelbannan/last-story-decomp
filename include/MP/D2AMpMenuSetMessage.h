@@ -17,6 +17,8 @@ class D2AMpMenuSetMessage : public atn::Task {
 public:
     static D2AMpMenuSetMessage* CreateInstance(atn::Task* parent);  // 0x804C8778, name descriptive
 
+    static D2AMpMenuSetMessage* instance_;  // 0x8087F5EC, name descriptive as in the sister classes
+
     explicit D2AMpMenuSetMessage(atn::Task* parent);  // 0x804C87E0
     virtual ~D2AMpMenuSetMessage();                   // slot 0, 0x804C8C30
     virtual bool Query();                             // slot 1, 0x804C8CF4
@@ -99,7 +101,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuSetMessage* gD2AMpMenuSetMessage;
 
 #endif  // MP_D2AMPMENUSETMESSAGE_H

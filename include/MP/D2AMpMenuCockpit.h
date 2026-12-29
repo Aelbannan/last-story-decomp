@@ -9,8 +9,6 @@ namespace MP {
 class D2AMpMenuCockpit;
 }
 
-extern MP::D2AMpMenuCockpit* gD2AMpMenuCockpit;
-
 namespace MP {
 
 // Display of an online match: start signal, time and points, crowns, names of the team and notices. sizeof 0x110
@@ -18,9 +16,11 @@ namespace MP {
 // address.
 class D2AMpMenuCockpit : public atn::Task {
 public:
-    static D2AMpMenuCockpit* GetInstance() { return gD2AMpMenuCockpit; }  // 0x804D16D8, weak
+    static D2AMpMenuCockpit* GetInstance() { return instance_; }  // 0x804D16D8, weak
     // 0x804B4C50, name descriptive: creates the instance when needed
     static D2AMpMenuCockpit* CreateInstance(atn::Task* parent);
+
+    static D2AMpMenuCockpit* instance_;  // 0x8087F5A8, name descriptive as in the sister classes
 
     explicit D2AMpMenuCockpit(atn::Task* parent);  // 0x804B4CB8
     virtual ~D2AMpMenuCockpit();                   // slot 0, 0x804B4F70

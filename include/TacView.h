@@ -219,6 +219,9 @@ public:
     void SetAreaTarget(SkillEffect* effect);  // 0x805AE038, name descriptive: stores the area below the pointer
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
+
+    // The running task, null outside of battles.
+    static TacView* instance_;  // 0x8087F9F8, name descriptive as in the sister classes
     const Target& GetTarget() const { return mTarget; }
     bool IsAreaSelected() const { return mIsMoved != 0 || mArea.mIsCommand; }  // inlined in 0x803DAB4C, descriptive
     int IsOpen() const { return mIsOpen; }         // 0x803D718C, weak
@@ -304,8 +307,6 @@ public:
                                                             // camera moves
 };
 
-extern TacView* gTacView;      // the running task, null outside of battles
-
-inline TacView* TacView::GetInstance() { return gTacView; }
+inline TacView* TacView::GetInstance() { return instance_; }
 
 #endif  // TACVIEW_H

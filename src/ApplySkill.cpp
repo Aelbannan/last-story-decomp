@@ -207,7 +207,7 @@ static float GetHitRate(int num) {
     float rate = 1.0f;
     float step = 1.2f;
     float max = 2.0f;
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         step = 1.07f;
         max = 2.6f;
     } else if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
@@ -285,7 +285,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         total = total * rate;
         damage = total * skill->mEffect.mDamageRate;
 
-        if (gManager2 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
+        if (MP::Manager2::instance_ == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
             if ((config.mLvBonusType == 0 && attacker->mOwner->IsPlayer() &&
                  target->mOwner->IsEnemy()) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->IsPlayer() &&
@@ -343,7 +343,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
 
         if (IsAbsorbed(skill, attacker, target, flags)) {
             float rate = -1.0f;
-            if (gManager2 != 0) {
+            if (MP::Manager2::instance_ != 0) {
                 rate = -0.1f;
             }
             damage *= rate;
@@ -400,11 +400,11 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         }
         result = MIN(result, 99999);
     }
-    if (gManager2 != 0) {
-        if (gManager2->GetPlayStep() != 0) {
+    if (MP::Manager2::instance_ != 0) {
+        if (MP::Manager2::instance_->GetPlayStep() != 0) {
             result = 0;
         } else if (target->mOwner != 0) {
-            const MP::PlayerInfo* player = gManager2->FindPlayerByChara(target->mOwner);
+            const MP::PlayerInfo* player = MP::Manager2::instance_->FindPlayerByChara(target->mOwner);
             if (player != 0 &&
                 ((player->mProtectionFlags & CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE) ||
                  (player->mProtectionFlags & CharaParamBase::FLAG_NO_MAGIC_DAMAGE))) {
@@ -728,31 +728,32 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mWeaknessAttribute = FindWeaknessAttribute(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
-        if (gNetManager != 0 && !gNetManager->IsOffline() && gManager2 != 0) {
-            own = gManager2->mIsOwnDamage;
+        if (gNetManager != 0 && !gNetManager->IsOffline() && MP::Manager2::instance_ != 0) {
+            own = MP::Manager2::instance_->mIsOwnDamage;
             if (own == 0 && target->mOwner != 0) {
                 CharaTask* targetChara = target->mOwner;
                 CharaTask* attackerChara = attacker->mOwner;
-                gManager2->FindPlayerByChara(attackerChara);  // the result is not used
-                const MP::PlayerInfo* player = gManager2->FindPlayerByChara(targetChara);
-                if (gManager2->GetMode() == MP::GAME_MODE_TEAM || gManager2->GetMode() == MP::GAME_MODE_PLAYER) {
+                MP::Manager2::instance_->FindPlayerByChara(attackerChara);  // the result is not used
+                const MP::PlayerInfo* player = MP::Manager2::instance_->FindPlayerByChara(targetChara);
+                if (MP::Manager2::instance_->GetMode() == MP::GAME_MODE_TEAM ||
+                    MP::Manager2::instance_->GetMode() == MP::GAME_MODE_PLAYER) {
                     if (player != 0 && player->mValid == 1 &&
-                        (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) {
+                        (player->mIsOwn == 1 || MP::Manager2::instance_->IsOwnComPlayer(player))) {
                         own = 1;
                     }
                 } else {
-                    gManager2->FindEntryByChara(attackerChara);  // the result is not used
-                    const MP::ListEntry* entry = gManager2->FindEntryByChara(targetChara);
+                    MP::Manager2::instance_->FindEntryByChara(attackerChara);  // the result is not used
+                    const MP::ListEntry* entry = MP::Manager2::instance_->FindEntryByChara(targetChara);
                     // Both branches are the same.
                     if (attackerChara != 0) {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
+                             (player->mIsOwn == 1 || MP::Manager2::instance_->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mIsLocal == 1)) {
                             own = 1;
                         }
                     } else {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
+                             (player->mIsOwn == 1 || MP::Manager2::instance_->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mIsLocal == 1)) {
                             own = 1;
                         }
@@ -838,11 +839,11 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         direction.Normalize();
         atn::Vector3 start = target->GetPosition();
         start.y += 10.0f;
-        atn::ColliList* list = gColliList;
+        atn::ColliList* list = atn::ColliList::instance_;
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             isWallBehindTarget = attacker->IsInFront(target);
-            rate += target->IsBoss() == 1 || gManager2 != 0 ? 0.05f : 0.3f;
+            rate += target->IsBoss() == 1 || MP::Manager2::instance_ != 0 ? 0.05f : 0.3f;
         }
     }
     if (RANDOM_RATE() < rate) {
@@ -852,7 +853,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
                 if (isWallBehindTarget) {
                     result = ATTACK_BONUS_SIDE_WALL;
                 } else if (attacker->IsInFront(target)) {
-                    if (target->CanSwap(attacker) && rand() % 3 == 0 && gManager2 == 0) {
+                    if (target->CanSwap(attacker) && rand() % 3 == 0 && MP::Manager2::instance_ == 0) {
                         result = ATTACK_BONUS_SWAP;
                     } else {
                         result = ATTACK_BONUS_MULTI;

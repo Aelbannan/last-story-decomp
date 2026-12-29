@@ -37,8 +37,8 @@ void ReviveSlotChara(MP::CharaSlot* slot) {
 namespace MP {
 
 void PlayerScore::SetScore(int value) {
-    if (gManager2 != 0 && gManager2->IsPlaying() == 1 &&
-        (gManager2->GetPlayStep() == 3 || gManager2->GetPlayStep() == 4)) {
+    if (Manager2::instance_ != 0 && Manager2::instance_->IsPlaying() == 1 &&
+        (Manager2::instance_->GetPlayStep() == 3 || Manager2::instance_->GetPlayStep() == 4)) {
         return;
     }
     mScore = value;

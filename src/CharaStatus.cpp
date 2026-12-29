@@ -240,7 +240,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
         param->mLv = MIN(99, MAX(1, level));
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->IsEnemy()) {
+    if (MP::Manager2::instance_ == 0 && mOwner != 0 && mOwner->IsEnemy()) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
@@ -253,7 +253,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
     if (curve == 0) {
         return;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         int limit = 60;
         if (mOwner != 0 && mOwner->IsEnemy()) {
             limit = 120;
@@ -359,7 +359,7 @@ void CharaStatus::SetPlayerSkills() {
     if (param == 0) {
         return;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         return;
     }
     UpdateLevelSkills(type);
@@ -678,15 +678,15 @@ void CharaStatus::Update() {
             }
             if (attacker != 0 && BattleTask::Order() != 0) {
                 unsigned char old = 0;
-                if (gManager2 != 0) {
-                    old = gManager2->mIsOwnDamage;
+                if (MP::Manager2::instance_ != 0) {
+                    old = MP::Manager2::instance_->mIsOwnDamage;
                     if (!old) {
-                        gManager2->SetOwnDamage(1);
+                        MP::Manager2::instance_->SetOwnDamage(1);
                     }
                 }
                 BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetDirection());
-                if (gManager2 != 0) {
-                    gManager2->SetOwnDamage(old);
+                if (MP::Manager2::instance_ != 0) {
+                    MP::Manager2::instance_->SetOwnDamage(old);
                 }
             } else {
                 mHP = 1.0f;
@@ -1373,7 +1373,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
         }
     }
     level += (int)mGrowth.mLv;
-    if (gManager2 == 0 || useTableInMp != 0) {
+    if (MP::Manager2::instance_ == 0 || useTableInMp != 0) {
         const LevelEntry* entry = FindLevelEntry(mOwner->GetCharaId());
         if (entry != 0) {
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
@@ -1383,7 +1383,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
             }
         }
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->IsEnemy()) {
+    if (MP::Manager2::instance_ == 0 && mOwner != 0 && mOwner->IsEnemy()) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             level = MIN(69, MAX(1, level));
         } else {

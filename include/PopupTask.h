@@ -16,8 +16,6 @@ class Matrix3x4;
 
 class PopupTask;
 
-extern PopupTask* gPopupTask;
-
 // sizeof 0x17D8. Creator 0x8054A6EC, constructor 0x8054A754, destructor 0x8054A924, vtable 0x80794A84.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 // The names of the members are descriptive, except those with the word of a layout,
@@ -57,8 +55,10 @@ public:
         TYPE_SCORE = 8,      // shows the value
         TYPE_COUNT = 9       // a number that a gimmick counts
     };
-    static PopupTask* GetInstance() { return gPopupTask; }    // 0x8036635C, weak
+    static PopupTask* GetInstance() { return instance_; }    // 0x8036635C, weak
     static PopupTask* SetTask(atn::Task* parent);  // 0x8054A6EC, creates and returns the instance
+
+    static PopupTask* instance_;  // 0x8087F8A8, name descriptive as in the sister classes
 
     // A layout that several texts share. sizeof 0xC. The name is descriptive.
     struct Layout {

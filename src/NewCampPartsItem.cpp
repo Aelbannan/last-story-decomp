@@ -88,11 +88,11 @@ struct ItemTypeLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mIsKnown == 0 && weaponA != 0) {
-            nameA = gGameTextList->GetText(weaponA->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
+            nameA = GameTextList::instance_->GetText(weaponA->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mIsKnown == 0 && weaponB != 0) {
-            nameB = gGameTextList->GetText(weaponB->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
+            nameB = GameTextList::instance_->GetText(weaponB->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         wchar_t baseA[64];
         wchar_t baseB[64];
@@ -261,7 +261,7 @@ void NewCampPartsItem::Draw() {
 
     if (mCampSort != 0) {
         mCampSort->FreezeTask();
-        if (mState == STATE_LIST && gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
+        if (mState == STATE_LIST && MenuCommonTask::instance_->GetInfoBarOffset() >= -5.0f) {
             mCampSort->MeltTask();
             rect.mX = 515.0f;
             rect.mY = 360.0f;
@@ -458,7 +458,8 @@ void NewCampPartsItem::SetListTexts() {
                         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
                         model->SetVariableString("num", L"1");
                         model->SetVariableString("item",
-                                                 gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
+                                                 GameTextList::instance_->GetText(weapon->mKind +
+                                                                                  ID_WEAPON_UNKNOWN_NAME_NONE));
                         icon = Inventory::instance_->GetUnknownIconCell();
                     }
                     atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
@@ -550,13 +551,13 @@ void NewCampPartsItem::UpdateList() {
         if (entry.mIsKnown != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
-                gMenuCommonTask->SetHelp(item->mHelp, 0);
+                MenuCommonTask::instance_->SetHelp(item->mHelp, 0);
             }
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
         }
         if (Config::Order()->GetUI().mShowItemName != 0) {
-            gMenuCommonTask->DrawItemName(entry.mItemId);
+            MenuCommonTask::instance_->DrawItemName(entry.mItemId);
         }
     }
 }

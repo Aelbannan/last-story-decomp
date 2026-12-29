@@ -20,10 +20,10 @@ static const int sNoticeTexts[7] = {ID_INFO_BOSS_APPEAR,         ID_INFO_BOSS_DI
                                     ID_INFO_PVP_POINTUP};
 
 D2AMpMenuCockpit* D2AMpMenuCockpit::CreateInstance(atn::Task* parent) {
-    if (gD2AMpMenuCockpit == 0) {
-        gD2AMpMenuCockpit = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuCockpit(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuCockpit(parent);
     }
-    return gD2AMpMenuCockpit;
+    return instance_;
 }
 
 D2AMpMenuCockpit::D2AMpMenuCockpit(atn::Task* parent)
@@ -48,8 +48,8 @@ D2AMpMenuCockpit::D2AMpMenuCockpit(atn::Task* parent)
 }
 
 D2AMpMenuCockpit::~D2AMpMenuCockpit() {
-    if (gD2AMpMenuCockpit != 0) {
-        gD2AMpMenuCockpit = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -135,7 +135,7 @@ void D2AMpMenuCockpit::UpdateStart() {
 
 // Only a match of two teams has points, else they are outside of the screen.
 void D2AMpMenuCockpit::PlacePoints() {
-    if (gD2AMpMenu->mMode != D2AMpMenu::MODE_TEAM) {
+    if (D2AMpMenu::instance_->mMode != D2AMpMenu::MODE_TEAM) {
         mPoint->GetVars().SetVariablePos("pos0005", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0036", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0037", 800.0f, 0);
@@ -178,13 +178,13 @@ void D2AMpMenuCockpit::Draw() {
 }
 
 void D2AMpMenuCockpit::UpdateNames() {
-    if (gManager2->GetMyPlayerInfo() == 0) {
+    if (Manager2::instance_->GetMyPlayerInfo() == 0) {
         return;
     }
-    int team = gManager2->GetMyPlayerInfo()->mTeam;
-    if (gManager2->GetMode() == GAME_MODE_PLAYER && gManager2->GetPlayStep() < 5) {
+    int team = Manager2::instance_->GetMyPlayerInfo()->mTeam;
+    if (Manager2::instance_->GetMode() == GAME_MODE_PLAYER && Manager2::instance_->GetPlayStep() < 5) {
         // Crowns of the first two places; the result is sorted by the points.
-        atn::static_vector<PlayerInfo, PLAYER_MAX>& players = gManager2->GetResult()->mPlayers;
+        atn::static_vector<PlayerInfo, PLAYER_MAX>& players = Manager2::instance_->GetResult()->mPlayers;
         PlayerInfo* prev = 0;
         int place = 1;
         for (unsigned int i = 0; i < players.size(); i++) {
@@ -221,10 +221,10 @@ void D2AMpMenuCockpit::UpdateNames() {
             prev = player;
         }
     }
-    if (gManager2->GetMode() == GAME_MODE_TEAM) {
+    if (Manager2::instance_->GetMode() == GAME_MODE_TEAM) {
         // Names of the own team.
-        for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
-            PlayerInfo* player = gManager2->GetPlayer(i);
+        for (int i = 0; i < Manager2::instance_->GetPlayerNum(); i++) {
+            PlayerInfo* player = Manager2::instance_->GetPlayer(i);
             const atn::net::Manager::Player* member = &gNetManager->GetPlayerData(i);
             if (member != 0 && player != 0 && team == player->mTeam) {
                 const atn::Matrix3x4* matrix = player->mChara->GetModel()->GetNodeMatrix("neck");
@@ -237,12 +237,14 @@ void D2AMpMenuCockpit::UpdateNames() {
                     mName[i]->Melt();
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.x, 0);
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.y, 1);
-                    mName[i]->GetVars().SetVariableString(
-                        "name",
-                        gManager2->IsComPlayer(player) ? gMpText->GetText(ID_RESULT_MESSAGE_06) : member->mName);
-                    mName[i]->GetVars().SetVariableString(
-                        "nameSub",
-                        gManager2->IsComPlayer(player) ? gMpText->GetText(ID_RESULT_MESSAGE_06) : member->mName);
+                    mName[i]->GetVars().SetVariableString("name",
+                                                          Manager2::instance_->IsComPlayer(player)
+                                                          ? Text::instance_->GetText(ID_RESULT_MESSAGE_06)
+                                                          : member->mName);
+                    mName[i]->GetVars().SetVariableString("nameSub",
+                                                          Manager2::instance_->IsComPlayer(player)
+                                                          ? Text::instance_->GetText(ID_RESULT_MESSAGE_06)
+                                                          : member->mName);
                     if (team == TEAM_RED) {
                         mName[i]->SetVColorRGB("nameColor", 255.0f, 120.0f, 120.0f);
                     } else {
@@ -256,7 +258,7 @@ void D2AMpMenuCockpit::UpdateNames() {
 
 void D2AMpMenuCockpit::SetTime(int time) {
     if (time < 0) {
-        if (gManager2->GetMode() == GAME_MODE_RAID) {
+        if (Manager2::instance_->GetMode() == GAME_MODE_RAID) {
             mPoint->GetVars().SetVariableColor("col0040", 0.0f, 0);
             mPoint->GetVars().SetVariableColor("col0041", 0.0f, 0);
             mPoint->GetVars().SetVariableColor("col0042", 0.0f, 0);
@@ -271,7 +273,7 @@ void D2AMpMenuCockpit::SetTime(int time) {
     atn::swprintf(text, L"%02d", time % 60);
     mPoint->SetVInt("string0040(1)", time / 60, 0);
     mPoint->GetVars().SetVariableString("string0041(1)", text);
-    if (gManager2->IsLastMinute()) {
+    if (Manager2::instance_->IsLastMinute()) {
         mPoint->SetVColor("col0040", 0xFFFF0000);
         mPoint->SetVColor("col0041", 0xFFFF0000);
         mPoint->SetVColor("col0042", 0xFFFF0000);
@@ -320,7 +322,7 @@ void D2AMpMenuCockpit::ShowNotice(int no) {
     mPopup->Melt();
     mPopup->SetTimer(0.0f);
     if (0 <= no && no < 7) {
-        mPopup->GetVars().SetVariableString("message", gMpText->GetText(sNoticeTexts[no]));
+        mPopup->GetVars().SetVariableString("message", Text::instance_->GetText(sNoticeTexts[no]));
     }
     if (no == 6) {
         atn::SE::Play("SE_UI001_023", 1.0f, 0, -1);
@@ -345,4 +347,4 @@ void D2AMpMenuCockpit::OnOpen() {
 
 }  // namespace MP
 
-MP::D2AMpMenuCockpit* gD2AMpMenuCockpit;
+MP::D2AMpMenuCockpit* MP::D2AMpMenuCockpit::instance_;

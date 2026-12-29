@@ -15,8 +15,8 @@
 namespace atn {
 
 void ColliList::CreateInstance() {
-    if (gColliList == 0) {
-        gColliList = new (MEMORY_TAG_3, "", "", 0) ColliList();
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_3, "", "", 0) ColliList();
     }
 }
 
@@ -697,4 +697,4 @@ int ColliList::FindSegmentHit(ColliResult* result, const Vector3& start, const V
 
 }  // namespace atn
 
-atn::ColliList* gColliList;
+atn::ColliList* atn::ColliList::instance_;

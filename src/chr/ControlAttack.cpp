@@ -169,7 +169,8 @@ float ControlAttackBase::GetMotionSpeed() const {
     if ((mOwner->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
-    if (SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL && gManager2 != 0) {
+    if (SetConfig::instance_->GetController().mAttackType != SetConfig::ATTACK_TYPE_NORMAL &&
+        MP::Manager2::instance_ != 0) {
         speed *= 0.85f;
     }
     return speed;
@@ -603,7 +604,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
 
 int ControlMultiAttack::Execute() {
     atn::Model* model = mOwner->GetModel();
-    if (gManager2 == 0 && mOwner->IsPlayer()) {
+    if (MP::Manager2::instance_ == 0 && mOwner->IsPlayer()) {
         if (model->GetMotionFrame(0) >= 11.0f && model->GetMotionFrame(0) <= 16.0f) {
             atn::RenderConfig::instance_->SetFrameStep(0.5f);
         } else {
@@ -672,7 +673,7 @@ int ControlGuardCounter::Execute() {
     if (model->GetMotionFrame(0) >= 12.0f) {
         if (mGuarded == 0) {
             result = 1;
-        } else if (gManager2 == 0 && mOwner->IsPlayer()) {
+        } else if (MP::Manager2::instance_ == 0 && mOwner->IsPlayer()) {
             if (model->GetMotionFrame(0) >= 18.0f) {
                 atn::RenderConfig::instance_->SetFrameStep(1.0f);
             } else {
@@ -856,7 +857,7 @@ int ControlAttackLastOne::Execute() {
         result = 1;
     }
     if (frame >= 28.0f) {
-        if (mOwner->IsPlayer() && gManager2 == 0) {
+        if (mOwner->IsPlayer() && MP::Manager2::instance_ == 0) {
             float step = MIN(1.0f, 0.2f + atn::RenderConfig::instance_->GetFrameStep());
             atn::RenderConfig::instance_->SetFrameStep(step);
         }
@@ -867,7 +868,7 @@ int ControlAttackLastOne::Execute() {
             }
         }
     } else if (frame >= 23.0f) {
-        if (mOwner->IsPlayer() && gManager2 == 0) {
+        if (mOwner->IsPlayer() && MP::Manager2::instance_ == 0) {
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.2f);
             atn::RenderConfig::instance_->SetFrameStep(step);
         }

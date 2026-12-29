@@ -186,7 +186,7 @@ int ControlCharge::Execute() {
             mRadius = skill->mEffect.mRadius;
             if (mHasGoal == 0) {
                 if (skill->mId == db::SKILL_ID_DEATH_SENTENCE || skill->mId == db::SKILL_ID_SHADOW_STITCH) {
-                    AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
+                    AiTarget* aiTarget = AIManager::instance_->FindTarget(mOwner, skill);
                     if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara != 0 &&
                         aiTarget->mChara->IsLiving()) {
                         target = aiTarget->mChara;
@@ -335,7 +335,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     float ground;
     float height = goal.y;
-    float depth = gManager2 != 0 ? 50.0f : 30.0f;
+    float depth = MP::Manager2::instance_ != 0 ? 50.0f : 30.0f;
     ground = goal.y - depth;
     isHit = false;
     for (int i = 0; i < 4; i++) {
@@ -359,7 +359,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     if (isHit) {
         goal.y = ground;
-        if (height - ground > 20.0f && gManager2 == 0) {
+        if (height - ground > 20.0f && MP::Manager2::instance_ == 0) {
             from = start;
             to = goal;
             from.y += 3.0f;
@@ -407,7 +407,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, MOTION_ID::CH_ATS02, 0.0f, 0, 0, 0.1f, 1);
-    if (gManager2 == 0) {
+    if (MP::Manager2::instance_ == 0) {
         mStartPosition.y += 9.0f * MIN(1.0f, (mGoalPosition - mStartPosition).GetLengthXZ() / 20.0f);
     }
     mOwner->SetPosition(mStartPosition);
@@ -513,11 +513,11 @@ int ControlHighJumpAttack::Execute() {
             Hit(skill, mOwner->GetPosition() + mOwner->GetDirection() * 10.0f, mOwner->GetRotation());
             if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
                 mOwner->GetStatus()->mTension = 0.0f;
-                if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
-                    gAIManager->RemoveTarget(mOwner, skill);
+                if (AIManager::instance_ != 0 && AIManager::instance_->FindTarget(mOwner, skill) != 0) {
+                    AIManager::instance_->RemoveTarget(mOwner, skill);
                 }
             }
-            if (mOwner->IsPlayer() && gManager2 != 0) {
+            if (mOwner->IsPlayer() && MP::Manager2::instance_ != 0) {
                 CharaStatus* status = mOwner->GetStatus();
                 status->mMP = MAX(0.0f, status->mMP - 0.25f * status->mBaseParam.mMaxMP);
                 mOwner->GetStatus()->SetConditionWithTime(CharaStatus::COND_NO_SKILL_GAUGE, 150, 0);
@@ -624,8 +624,8 @@ int ControlQuarkSeirenAttack::Execute() {
         Hit(skill, mOwner->GetPosition() + mOwner->GetDirection() * 10.0f, mOwner->GetRotation());
         if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             mOwner->GetStatus()->mTension = 0.0f;
-            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
-                gAIManager->RemoveTarget(mOwner, skill);
+            if (AIManager::instance_ != 0 && AIManager::instance_->FindTarget(mOwner, skill) != 0) {
+                AIManager::instance_->RemoveTarget(mOwner, skill);
             }
         }
     }

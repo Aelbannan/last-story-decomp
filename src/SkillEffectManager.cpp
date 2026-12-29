@@ -174,7 +174,7 @@ void SkillEffectManager::Execute() {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0 && player->GetStatus()->mHP < 0.3f * player->GetStatus()->GetMaxHP()) {
         PlayHealCircleEff();
-    } else if (gManager2 != 0) {
+    } else if (MP::Manager2::instance_ != 0) {
         for (i = 0; i < 32; i++) {
             if (effects[i].IsActive() && effects[i].mFrame > 90) {
                 effects[i].ClearEff(0);
@@ -208,7 +208,7 @@ SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* own
         SkillEffect* effect = FindFree();
         if (effect != 0) {
             effect->Start(skill, owner, target, position, rotation, scale, callback);
-            if (gManager2 != 0 && IsRecoverCircle(skill)) {
+            if (MP::Manager2::instance_ != 0 && IsRecoverCircle(skill)) {
                 effect->PlayEff(&mMw003fEff);
             }
         }
@@ -260,9 +260,11 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                             nextSkill = db::GetSkill(nextSkill->mWeakSkillId);
                         }
                         if (IsHealMagic(nextSkill) || IsSupportMagic(nextSkill)) {
-                            supports.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
+                            supports.push_back(std::make_pair(nextSkill,
+                                                              MP::Manager2::instance_ == 0 ? effect->mOwner : owner));
                         } else {
-                            attacks.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
+                            attacks.push_back(std::make_pair(nextSkill,
+                                                             MP::Manager2::instance_ == 0 ? effect->mOwner : owner));
                         }
                     }
                     if (owner->GetRemote()) {
@@ -432,7 +434,7 @@ bool SkillEffectManager::HasEffect(const db::Skill* skill, const CharaTask* owne
 // 0x8059C804
 void SkillEffectManager::StartGroup10(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 10);
-    const atn::EfpFile& efp = (chara->IsEnemy() && gManager2 == 0) ? mSc021aEfp : mSc001aEfp;
+    const atn::EfpFile& efp = (chara->IsEnemy() && MP::Manager2::instance_ == 0) ? mSc021aEfp : mSc001aEfp;
     atn::EffectManager::instance_->PlayEfp(efp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
@@ -456,7 +458,7 @@ void SkillEffectManager::StopGroup11(const CharaTask* chara) {
 // 0x8059C9A0
 void SkillEffectManager::StartGroup12(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 12);
-    const atn::EfpFile& efp = (chara->IsEnemy() && gManager2 == 0) ? mSc020aEfp : mSc028aEfp;
+    const atn::EfpFile& efp = (chara->IsEnemy() && MP::Manager2::instance_ == 0) ? mSc020aEfp : mSc028aEfp;
     atn::EffectManager::instance_->PlayEfp(efp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }

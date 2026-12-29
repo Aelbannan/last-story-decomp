@@ -54,8 +54,10 @@ public:
         CharaTask* mChara;              // +0x08
     };
 
-    // 0x8058ABF8, name descriptive, creates gShopUpGrade
+    // 0x8058ABF8, name descriptive, creates ShopUpGrade::instance_
     static ShopUpGrade* CreateInstance(atn::Task* parent, int shopNo, int town, int kind);
+
+    static ShopUpGrade* instance_;  // 0x8087F9E0, name descriptive as in the sister classes
 
     ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind);
     virtual ~ShopUpGrade();           // slot 0, 0x8058B408
@@ -131,7 +133,5 @@ private:
     int mOldItemId;                     // +0x26110, id of the item before
     unsigned char mUnk26114[0x4];       // +0x26114, never used
 };
-
-extern ShopUpGrade* gShopUpGrade;  // the instance, the name is descriptive
 
 #endif  // SHOPUPGRADE_H

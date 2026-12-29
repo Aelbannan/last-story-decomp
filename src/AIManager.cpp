@@ -53,16 +53,16 @@ static const char* const sActionName[] = {
 };
 static const char* const sKindName[] = {"[TPC]", "[Enemy]", "[Friend]", "[Player]", "[NPC]", 0};
 
-AIManager* gAIManager;
+AIManager* AIManager::instance_;
 
 // One bit for each HidePoint that AIManager::FindHidePoint has tested.
 static unsigned int sTestedPoints[128];
 
 AIManager* AIManager::SetTask(atn::Task* parent) {
-    if (gAIManager == 0) {
-        gAIManager = new (MEMORY_TAG_3, "", "", 0) AIManager(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_3, "", "", 0) AIManager(parent);
     }
-    return gAIManager;
+    return instance_;
 }
 
 AIManager::AIManager(atn::Task* parent)
@@ -98,7 +98,7 @@ AIManager::AIManager(atn::Task* parent)
 }
 
 AIManager::~AIManager() {
-    gAIManager = 0;
+    instance_ = 0;
     DeleteScriptLibrary();
 }
 
@@ -1005,15 +1005,15 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
     while (target != mCharaTargets.end()) {
         if (target->mOwner == chara) {
             if (skill == 0) {
-                if (gTacView != 0) {
-                    gTacView->SetCommandAiTargetTable(target->mOwner, 6);
+                if (TacView::instance_ != 0) {
+                    TacView::instance_->SetCommandAiTargetTable(target->mOwner, 6);
                 }
                 mCharaTargets.erase(target);
             } else {
                 const db::Skill* weakSkill = skill->mWeakSkillId > 0 ? db::GetSkill(skill->mWeakSkillId) : 0;
                 if (target->mSkill == skill || (weakSkill != 0 && target->mSkill == weakSkill)) {
-                    if (gTacView != 0) {
-                        gTacView->SetCommandAiTargetTable(target->mOwner, 6);
+                    if (TacView::instance_ != 0) {
+                        TacView::instance_->SetCommandAiTargetTable(target->mOwner, 6);
                     }
                     mCharaTargets.erase(target);
                 } else {
@@ -1065,8 +1065,8 @@ void AIManager::UpdateTargets() {
         }
         if (remove) {
             if (target->mOwner != 0) {
-                if (gTacView != 0) {
-                    gTacView->SetCommandAiTargetTable(target->mOwner, 6);
+                if (TacView::instance_ != 0) {
+                    TacView::instance_->SetCommandAiTargetTable(target->mOwner, 6);
                 }
                 mCharaTargets.erase(target);
             } else {

@@ -193,7 +193,7 @@ void CosEditProtector::ExecPaletteSelect() {
 void CosEditProtector::ExecColorSetLoad() {
     if (mLoadSetAsked != 0) {
         mLoadSetAsked = 0;
-        if (gMenuCommonTask->mQuestionCursor == 0) {
+        if (MenuCommonTask::instance_->mQuestionCursor == 0) {
             int playerType = GetEditChara()->mPlayerType;
             CharaTask* chara = GetEditChara()->mChara;
             int set;
@@ -211,7 +211,7 @@ void CosEditProtector::ExecColorSetLoad() {
         return;
     }
     if (mLoadSetDone != 0) {
-        gMenuCommonTask->OpenMessage(gGameTextList->GetText(ID_COLOR_CHANGE));
+        MenuCommonTask::instance_->OpenMessage(GameTextList::instance_->GetText(ID_COLOR_CHANGE));
         mLoadSetDone = 0;
         return;
     }
@@ -226,7 +226,7 @@ void CosEditProtector::ExecColorSetLoad() {
             PlaySystemSe(11);
         } else if (mIsDefaultSets == 1) {
             if (mDefaultSetCursor < (int)mDefaultSets.size()) {
-                gMenuCommonTask->SetCheckMessage(4, 1);
+                MenuCommonTask::instance_->SetCheckMessage(4, 1);
                 mLoadSetAsked = 1;
                 PlaySystemSe(1);
             } else {
@@ -236,7 +236,7 @@ void CosEditProtector::ExecColorSetLoad() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_EMPTY_PRESET_COLOR));
             PlaySystemSe(11);
         } else {
-            gMenuCommonTask->SetCheckMessage(4, 1);
+            MenuCommonTask::instance_->SetCheckMessage(4, 1);
             mLoadSetAsked = 1;
             PlaySystemSe(1);
         }
@@ -279,14 +279,14 @@ void CosEditProtector::ExecColorSetLoad() {
 void CosEditProtector::ExecColorSetSave() {
     if (mLoadSetAsked != 0) {
         mLoadSetAsked = 0;
-        if (gMenuCommonTask->mQuestionCursor == 0) {
+        if (MenuCommonTask::instance_->mQuestionCursor == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->GetCharaId());
             const CostumeEditParamEx& colors = Inventory::instance_->mColors[playerType];
             CostumeEditParamEx& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
-            gMenuCommonTask->OpenMessage(gGameTextList->GetText(ID_SAVE_END));
+            MenuCommonTask::instance_->OpenMessage(GameTextList::instance_->GetText(ID_SAVE_END));
             UpdateColorSetList();
             PlaySystemSe(12);
         } else {
@@ -304,7 +304,7 @@ void CosEditProtector::ExecColorSetSave() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
         } else {
-            gMenuCommonTask->SetCheckMessage(3, 1);
+            MenuCommonTask::instance_->SetCheckMessage(3, 1);
             mLoadSetAsked = 1;
             PlaySystemSe(1);
         }

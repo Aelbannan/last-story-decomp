@@ -64,7 +64,7 @@ void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
         if (map->mIsTown != 0) {
             continue;
         }
-        if (gManager2 != 0 && map->GetMapType() == MapTask::MAP_TYPE_WORLD) {
+        if (MP::Manager2::instance_ != 0 && map->GetMapType() == MapTask::MAP_TYPE_WORLD) {
             continue;
         }
         MapPartsArea* area = map->GetCurrentArea();
@@ -102,7 +102,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
             if (map->GetMapType() != MapTask::MAP_TYPE_6 && map->mIsTown == 0 &&
-                (gManager2 == 0 || map->GetMapType() != MapTask::MAP_TYPE_WORLD) &&
+                (MP::Manager2::instance_ == 0 || map->GetMapType() != MapTask::MAP_TYPE_WORLD) &&
                 map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {

@@ -536,17 +536,17 @@ void Em309GhoulSimple::UpdateAction() {
                     atn::ColliResult entry;
                     float speed = 10.0f;
                     atn::Vector3 move(mMoveDirection.x * speed, -5.0f, mMoveDirection.z * speed);
-                    if (gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
-                                                  atn::ColliAttribute::FLAG_PASS_BOSS | atn::ColliList::QUERY_NO_CHARA,
-                                                  0, 0)) {
+                    if (atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                                 atn::ColliAttribute::FLAG_PASS_BOSS |
+                                                                 atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         mPosition = entry.mPosition;
                         if ((entry.mFlags & atn::ColliResult::HIT_WALL) == atn::ColliResult::HIT_WALL) {
                             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
                             atn::Vector3 direction;
                             atn::Vector3 end = sphere.mCenter + mMoveDirection * 50.0f;
                             atn::ColliResult wall;
-                            if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, atn::ColliList::QUERY_NO_CHARA,
-                                                           0, 0)) {
+                            if (atn::ColliList::instance_->FindSegmentHit(&wall, sphere.mCenter, end,
+                                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                                 direction = mMoveDirection;
                                 direction.y = 0.0f;
                                 direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));

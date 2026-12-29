@@ -215,7 +215,7 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
     if (mMapIdTable != 0 && !atn::SE::IsLoadedBank(mMapIdTable->mSoundBank)) {
         atn::SE::LoadBank(mMapIdTable->mSoundBank);
     }
-    if (GameVoice::instance_ != 0 && gManager2 == 0) {
+    if (GameVoice::instance_ != 0 && MP::Manager2::instance_ == 0) {
         if (mapType == MapTask::MAP_TYPE_TOWN) {
             GameVoice::instance_->mVoiceNum = 2;
         } else {
@@ -542,7 +542,7 @@ void GameScene::Start(int pointId) {
     BattleTask::instance_->SetTaskPause(0);
     EnemyManager::instance_->StartAll();
     NpcManager::instance_->StartAll();
-    gAIManager->StartScene();
+    AIManager::instance_->StartScene();
     PlayerManager::instance_->StartAll();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
@@ -626,8 +626,9 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
     atn::Vector3 offset(0.0f, 3.0f, 0.0f);
     for (int i = 0; i < 4; i++) {
         if (candidates[i].mNo != 0 && nearest > candidates[i].mSquareLength) {
-            if (checkWay == 0 || !gColliList->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
-                                                        colliMask | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+            if (checkWay == 0 ||
+                !atn::ColliList::instance_->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
+                                                           colliMask | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 nearest = candidates[i].mSquareLength;
                 result = candidates[i].mNo;
             }
@@ -2268,7 +2269,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 chara->StartDuckUnderB(from.mPosition, to.mPosition);
                 break;
             case gs::InteractionPoint::KIND_FALL_DEAD:
-                if (gManager2 == 0) {
+                if (MP::Manager2::instance_ == 0) {
                     chara->StartFallDead(rotation);
                 }
                 break;

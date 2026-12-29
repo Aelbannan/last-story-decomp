@@ -281,7 +281,7 @@ void Dialog::Start() {
         }
     }
     atn::TextAnimation::instance_->FadeOut(0);
-    gPostFxManager->mLayer = atn::RenderManager::LAYER_POST_FX_OVER_2D;
+    atn::PostFxManager::instance_->mLayer = atn::RenderManager::LAYER_POST_FX_OVER_2D;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->GetDof();
     mIsTextComplete = 0;
@@ -304,7 +304,7 @@ bool Dialog::WaitForButton() {
 
 // 0x80229240
 void Dialog::End() {
-    gPostFxManager->mLayer = atn::RenderManager::LAYER_POST_FX;
+    atn::PostFxManager::instance_->mLayer = atn::RenderManager::LAYER_POST_FX;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mSavedFlag, 0);
     }

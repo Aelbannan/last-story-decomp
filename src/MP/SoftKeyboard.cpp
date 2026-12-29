@@ -19,7 +19,7 @@
 #include "atn/Pad.h"
 #include "atn/ptr_string.h"
 
-MP::SoftKeyboard* gSoftKeyboard;
+MP::SoftKeyboard* MP::SoftKeyboard::instance_;
 
 namespace MP {
 
@@ -88,10 +88,10 @@ static inline const wchar_t* GetKeyText(int index) {
 }
 
 SoftKeyboard* SoftKeyboard::SetTask(atn::Task* parent) {
-    if (gSoftKeyboard == 0) {
-        gSoftKeyboard = new (MEMORY_TAG_1, "", "", 0) SoftKeyboard(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) SoftKeyboard(parent);
     }
-    return gSoftKeyboard;
+    return instance_;
 }
 
 SoftKeyboard::SoftKeyboard(atn::Task* parent)
@@ -133,7 +133,7 @@ SoftKeyboard::SoftKeyboard(atn::Task* parent)
 }
 
 SoftKeyboard::~SoftKeyboard() {
-    gSoftKeyboard = 0;
+    instance_ = 0;
 }
 
 bool SoftKeyboard::Query() {
@@ -211,7 +211,7 @@ void SoftKeyboard::Execute() {
         }
         break;
     case STATE_DIALOG:
-        if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
+        if (!D2ACommonDialog::instance_->IsClosed() && D2ACommonDialog::instance_->IsAnswered()) {
             mState = STATE_INPUT;
         }
         break;
@@ -233,7 +233,7 @@ void SoftKeyboard::Draw() {
         sprintf(name, "null_020%d", i + 1);
         atn::D2ARect rect = mBase->GetRect(name);
         mFunctionKey[i]->SetVRect("pos0068(1)", rect);
-        const wchar_t* text = gGameTextList->GetText(sFunctionKeyText[i]);
+        const wchar_t* text = GameTextList::instance_->GetText(sFunctionKeyText[i]);
         mFunctionKey[i]->GetVars().SetVariableString("string0066(1)", text);
     }
     if (atn::Pad::instance_->IsClassicController(atn::Pad::Port(0))) {
@@ -245,7 +245,7 @@ void SoftKeyboard::Draw() {
     }
     sprintf(name, "cursor_%04d", mCursor + 1);
     atn::D2ARect rect = mBase->GetRect(name);
-    gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+    MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
     if (wcslen(gNetManager->GetUserData()->GetName()) == 0) {
         mBase->GetVars().SetVariablePos("pos0017", 1000.0f, 0);
         mBase->GetVars().SetVariablePos("pos0007", 1000.0f, 0);
@@ -285,7 +285,7 @@ void SoftKeyboard::OnPress(int row, int column, const Key& key) {
     } else if (key.mCode == L'\x2190') {
         OnDelete();
     } else if (key.mCode == L'+') {
-        const atn::ptr_string_base<wchar_t, 0> string(gMpText->GetText(rand() % 50 + ID_RANDOM_NAME_01));
+        const atn::ptr_string_base<wchar_t, 0> string(Text::instance_->GetText(rand() % 50 + ID_RANDOM_NAME_01));
         if (wcslen(string.c_str()) != 0) {
             mKeyboard.SetText(string.c_str());
             mLength = wcslen(string.c_str());
@@ -363,9 +363,9 @@ void SoftKeyboard::OnFinish() {
         PlaySystemSe(1);
         Close();
     } else {
-        gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
-        gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_NAMESET), 0);
-        gD2ACommonDialog->ShowLayouts();
+        D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 0);
+        D2ACommonDialog::instance_->SetTextLine(GameTextList::instance_->GetText(ID_ONLINE_NAMESET), 0);
+        D2ACommonDialog::instance_->ShowLayouts();
         mState = STATE_DIALOG;
     }
 }

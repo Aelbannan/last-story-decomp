@@ -614,14 +614,14 @@ void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
                 if (chara->IsLiving() || command.mType == AimGimmickCommand::MEMBERS_ALL) {
-                    gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
+                    AIManager::instance_->SetAimGimmick(chara, command.mGimmickId, command.mNo);
                 }
             }
             break;
         case AimGimmickCommand::MEMBERS_MAGICIAN: {
             CharaTask* chara = GetMagician();
             if (chara != 0) {
-                gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
+                AIManager::instance_->SetAimGimmick(chara, command.mGimmickId, command.mNo);
             } else if (atn::ErrorMessage::instance_ != 0) {
                 char text[0x100];
                 sprintf(text, "[TeamAI] Error: ExecuteAimGimmick chara not found [gm%03d_%03d_%04d]\0",

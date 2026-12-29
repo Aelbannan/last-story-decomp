@@ -3430,7 +3430,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::Command* c
         }
     }
     if (chara != 0) {
-        gAIManager->SetAimGimmick(chara, com->mGimmickId, com->mNo);
+        AIManager::instance_->SetAimGimmick(chara, com->mGimmickId, com->mNo);
     } else if (atn::ErrorMessage::instance_ != 0) {
         char text[0x100];
         sprintf(text, "ScriptError: ExecComAimGimmick chara not found [gm%03d_%03d_%04d]\0", com->mGimmickId / 1000,
@@ -3446,7 +3446,7 @@ void GameEventScript::ExecComAimChara(ExecResult& result, const gs::Command* com
     const Com027* com = static_cast<const Com027*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-    gAIManager->AddMaxHate(chara, target);
+    AIManager::instance_->AddMaxHate(chara, target);
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
 }
@@ -4295,7 +4295,7 @@ void GameEventScript::ExecComBirdView(ExecResult& result, const gs::Command* com
             GameTask::instance_->StartBirdView(com->mPointId);
         } else if (GameTask::instance_->GetCamera().GetMode() == GameCamera::MODE_BIRD_VIEW) {
             if (com->mType == 2) {
-                gTacView->Open();
+                TacView::instance_->Open();
             }
             wait = 1;
         }
@@ -4310,8 +4310,8 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::Command* com
     int wait = 0;
     if (GameTask::instance_ != 0) {
         if (com->mType == 2) {
-            if (gTacView->IsOpen() == 0) {
-                gTacView->Close();
+            if (TacView::instance_->IsOpen() == 0) {
+                TacView::instance_->Close();
                 GameTask::instance_->EndBirdView(1);
                 wait = 0;
             } else {
@@ -5618,9 +5618,10 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 atn::ColliResult entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if ((com->mFlags & Com092::FLAG_MOVE) == Com092::FLAG_MOVE) {
-                    if (gColliList->FindSegmentHit(&entry, gimmick->GetPosition() + direction * 12.0f + height,
-                                                     gimmick->GetPosition() + height, atn::ColliList::QUERY_NO_CHARA, 0,
-                                                     0)) {
+                    if (atn::ColliList::instance_->FindSegmentHit(&entry,
+                                                                  gimmick->GetPosition() + direction * 12.0f + height,
+                                                                  gimmick->GetPosition() + height,
+                                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                         position = entry.mPosition + direction * distance;
                     }
                     position.y = chara->GetPosition().y;
@@ -5629,8 +5630,8 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
                 }
                 position += side;
                 height.Set(0.0f, 12.0f, 0.0f);
-                if (gColliList->FindSegmentHit(&entry, position + height, position - height * 2.0f,
-                                               atn::ColliList::QUERY_NO_CHARA, 0,
+                if (atn::ColliList::instance_->FindSegmentHit(&entry, position + height, position - height * 2.0f,
+                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                  0)) {
                     position = entry.mPosition;
                 }
@@ -6098,8 +6099,10 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
             if ((com->mFlags & Com097::FLAG_MOVE) == Com097::FLAG_MOVE) {
                 atn::ColliResult entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
-                if (gColliList->FindSegmentHit(&entry, gimmick->GetPosition() + direction * 20.0f + height,
-                                               gimmick->GetPosition() + height, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+                if (atn::ColliList::instance_->FindSegmentHit(&entry,
+                                                              gimmick->GetPosition() + direction * 20.0f + height,
+                                                              gimmick->GetPosition() + height,
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                     position = entry.mPosition + direction * distance;
                 }
                 position.y = chara->GetPosition().y;

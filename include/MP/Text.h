@@ -17,6 +17,8 @@ public:
 
     static Text* SetTask(atn::Task* parent);  // 0x80505DD4
 
+    static Text* instance_;  // 0x8087F86C, name descriptive as in the sister classes
+
     const wchar_t* GetText(int index) { return mTexts[index].c_str(); }
 
 private:
@@ -29,7 +31,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::Text* gMpText;
 
 #endif  // MP_TEXT_H

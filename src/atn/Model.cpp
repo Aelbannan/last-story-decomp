@@ -433,16 +433,16 @@ void ModelBase::CreateMaterials() {
                 sprintf(text, "WARNING Material '%s' was not matched in model '%s'\n", name, GetName());
                 text[255] = 0;
                 ErrorMessage::instance_->AddError(text);
-                shader = gShaderManager->FindShaderLod("error_unmatched_material");
+                shader = ShaderManager::instance_->FindShaderLod("error_unmatched_material");
             } else {
-                shader = gShaderManager->FindShaderLod(source->mShaderCrc);
+                shader = ShaderManager::instance_->FindShaderLod(source->mShaderCrc);
             }
             if (shader == 0) {
                 char text[256];
                 sprintf(text, "WARNING Shader was not found for model '%s'\n", GetName());
                 text[255] = 0;
                 ErrorMessage::instance_->AddError(text);
-                shader = gShaderManager->FindShaderLod("error_missing_shader");
+                shader = ShaderManager::instance_->FindShaderLod("error_missing_shader");
             }
             mUsedShaderLods[i] = shader;
             shader->mRefCount++;
@@ -474,7 +474,7 @@ void ModelBase::CreateMaterials() {
             }
         } else {
             // BUG: mUsedShaderLods is not filled here, ReleaseFiles goes through its null pointers.
-            ShaderLod* shader = gShaderManager->FindShaderLod("error_missing_material");
+            ShaderLod* shader = ShaderManager::instance_->FindShaderLod("error_missing_material");
             for (int i = 0; i < lod.mChunk->mMaterialCount; i++) {
                 shader->mRefCount++;
                 shader->CreateMaterial(&mMaterialSet.mMaterials[i]);
@@ -1493,7 +1493,7 @@ void ModelBase::SetTextureTrans(float u, float v) {
 // LAYER_3D_OUTLINE changes the color of the first material only, so the set has one material for the whole model.
 ModelMaterialSet* ModelBase::CreateOutlineMaterialSet(const char* shaderName) const {
     ModelMaterialSet* set = new (MEMORY_TAG_6, "", "", 0) ModelMaterialSet;
-    ShaderLod* shader = gShaderManager->FindShaderLod(shaderName);
+    ShaderLod* shader = ShaderManager::instance_->FindShaderLod(shaderName);
     shader->mRefCount++;
     set->mMaterials.Create(1, MEMORY_TAG_6);
     shader->CreateMaterial(&set->mMaterials[0]);

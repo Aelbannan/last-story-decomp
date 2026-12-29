@@ -477,17 +477,19 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             atn::Vector3 end(start + move);
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 move = mOwner->GetDirection() * -25.0f;
                 move.Transform(atn::RotMatrixY(0.9424779f));
                 mGoalPosition = mOwner->GetPosition() + move;
                 end = start + move;
-                if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+                if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                              0)) {
                     move = mOwner->GetDirection() * -25.0f;
                     move.Transform(atn::RotMatrixY(-0.9424779f));
                     mGoalPosition = mOwner->GetPosition() + move;
                     end = start + move;
-                    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+                    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                                  0)) {
                         move = mOwner->GetDirection() * -20.0f;
                         mGoalPosition = mOwner->GetPosition() + move;
                     }
@@ -497,7 +499,7 @@ int ControlThrustForGhoul::Execute() {
             start.y += 10.0f;
             end = mGoalPosition;
             end.y -= 10.0f;
-            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mGoalPosition = entry.mContact;
             }
             mStartPosition = mOwner->GetPosition();
@@ -1369,8 +1371,8 @@ int ControlAbsorbedHP::Execute() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             wchar_t text[32];
             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", result.mAmount);
-            gPopupTask->AddPopup(PopupTask::TYPE_HEAL, text, position, 0, 0, 1, false, 0, 0, PopupTask::SIZE_NORMAL, -1,
-                                 -1);
+            PopupTask::instance_->AddPopup(PopupTask::TYPE_HEAL, text, position, 0, 0, 1, false, 0, 0,
+                                           PopupTask::SIZE_NORMAL, -1, -1);
         }
         if (mOwner->IsPlayer()) {
             GameUI::instance_->mIsLeverShown = 1;

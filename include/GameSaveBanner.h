@@ -26,6 +26,8 @@ public:
     // 0x803B9044. Named like the creators in LastWorld_tools.rso.
     static GameSaveBanner* SetTask(atn::Task* parent, GameSaveBackground* background);
 
+    static GameSaveBanner* instance_;  // 0x8087F470, name descriptive as in the sister classes
+
     void ReadBannerList();  // 0x803B9324, name descriptive
     void SaveBanner();      // 0x803B9638, name descriptive: saves the banner if it is not the same as before
     int SaveRequest(int& error);  // removed by the linker, see GameSaveBanner.cpp
@@ -50,7 +52,5 @@ public:
     NANDBanner mBanner;              // +0x160, the new banner
     NANDBanner mLastBanner;          // +0xF200, the banner of the last save
 };
-
-extern GameSaveBanner* gGameSaveBanner;  // the instance, the name is descriptive
 
 #endif  // GAMESAVEBANNER_H

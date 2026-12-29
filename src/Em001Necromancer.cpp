@@ -335,7 +335,7 @@ void Em001Necromancer::Draw() {
             mUiPointSlash->MeltTask();
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.x, 0);
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
-            const wchar_t* text = gGameTextList->GetText(ID_POINT_UI_FINISH);
+            const wchar_t* text = GameTextList::instance_->GetText(ID_POINT_UI_FINISH);
             if (text != 0) {
                 mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
                 mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
@@ -584,7 +584,8 @@ void Em001Necromancer::StartWarpIn() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA,
+                                                  &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;
@@ -645,7 +646,7 @@ void Em001Necromancer::CallReinforce() {
             start.y += 10.0f;
             atn::Vector3 end = position;
             end.y -= 10.0f;
-            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 position = entry.mContact;
             }
             chara->SetDeadDone(0);
@@ -675,7 +676,7 @@ void Em001Necromancer::CallReinforce() {
     if (nameCount > 1) {
         wchar_t text[32];
         const db::CharaIdTable* firstTable = first->GetCharaIdTable();
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_NECRO_SUMMON_ASASSIN), mIdTable->mName,
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_NECRO_SUMMON_ASASSIN), mIdTable->mName,
                       firstTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }

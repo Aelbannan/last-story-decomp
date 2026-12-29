@@ -522,7 +522,7 @@ void NewCampPartsOption::Draw() {
                 rect.mWidth = 2.1f;
                 rect.mHeight = 0.2f;
                 rect.mZ = 0.0f;
-                gMenuCommonTask->SetCursor(mBrightnessBar, 0, &rect, 0);
+                MenuCommonTask::instance_->SetCursor(mBrightnessBar, 0, &rect, 0);
             }
         } else if (mOptionState == STATE_COMMAND) {
             if (mIsCommandChange == 0) {
@@ -618,10 +618,10 @@ void NewCampPartsOption::Draw() {
 
     if (isActive) {
         if (mOptionState == STATE_PAGE) {
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_SETTING, atn::constant::VEC3_ZERO, 0);
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_DEFAULT, atn::constant::VEC3_ZERO, 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_SETTING, atn::constant::VEC3_ZERO, 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_DEFAULT, atn::constant::VEC3_ZERO, 0);
         } else if (mOptionState != STATE_BRIGHTNESS && mOptionState != STATE_DEFAULT) {
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK, atn::constant::VEC3_ZERO, 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_BACK, atn::constant::VEC3_ZERO, 0);
         }
     }
 }
@@ -762,7 +762,7 @@ void NewCampPartsOption::EnterPage() {
 }
 
 inline void NewCampPartsOption::UpdateDefault() {
-    if (gMenuCommonTask->mQuestionCursor == 0) {
+    if (MenuCommonTask::instance_->mQuestionCursor == 0) {
         SetConfig::instance_->SetDefault();
         LoadSettings();
         ReadCommandNames();
@@ -947,7 +947,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_DEFAULT:
-            gMenuCommonTask->SetCheckMessage(8, 1);
+            MenuCommonTask::instance_->SetCheckMessage(8, 1);
             break;
     }
     if (isItems) {

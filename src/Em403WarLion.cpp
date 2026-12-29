@@ -539,7 +539,8 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     } else if (mType == TYPE_ENEMY) {
         mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
     }
-    int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    int hit =
+        atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -861,8 +862,8 @@ void Em403WarLion::SelectAction() {
 // the name is descriptive.
 int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
-    return gColliList->FindSegmentHit(entry, position, down + position, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,
-                                      0);
+    return atn::ColliList::instance_->FindSegmentHit(entry, position, down + position, atn::ColliList::QUERY_NO_CHARA,
+                                                     &mColliCapsule, 0);
 }
 
 void Em403WarLion::StartNormalAttack(int fast) {
@@ -1085,8 +1086,8 @@ void Em403WarLion::UpdateEscape() {
         atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
-        if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, atn::ColliList::QUERY_NO_CHARA,
-                                       &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition,
+                                                      atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mEscapeRotation;
@@ -1162,7 +1163,7 @@ void Em403WarLion::UpdateRush() {
     start.y += 15.0f;
     atn::Vector3 end = mPosition;
     end.y -= 15.0f;
-    if (gColliList->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mPosition.y = hit.y;
     }
 }
@@ -1287,7 +1288,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliResult entry;
-                if (gColliList->FindSegmentHit(&entry, start, end, 0, player->GetColliCapsule(), 0) &&
+                if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, 0, player->GetColliCapsule(), 0) &&
                     (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA &&
                     entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
@@ -1331,8 +1332,8 @@ void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, co
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        gColliList->FindSphereHit(&entry, start, end, mColliSphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
-                                  &mColliCapsule, 0);
+        atn::ColliList::instance_->FindSphereHit(&entry, start, end, mColliSphere.mRadius,
+                                                 atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0);
         end = entry.mPosition;
         float squareDistance = (end - start).GetSquareLength();
         if (squareDistance > maxSquareDistance) {

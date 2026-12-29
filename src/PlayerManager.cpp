@@ -33,7 +33,7 @@ bool PlayerManager::Query() {
 void PlayerManager::CreatePlayer(int mapType) {
     if (mapType == MapTask::MAP_TYPE_MP_COOP || mapType == MapTask::MAP_TYPE_MP_PVP) {
         int charaId = db::CHARA_ID_MP_ELZA;
-        MP::PlayerInfo* info = gManager2->GetMyPlayerInfo();
+        MP::PlayerInfo* info = MP::Manager2::instance_->GetMyPlayerInfo();
         if (info != 0) {
             charaId += info->mSetting.mChara;
         }

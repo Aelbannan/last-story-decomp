@@ -358,14 +358,15 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == ACTION_MODE_WEAKEN && mActionMode != ACTION_MODE_WEAKEN) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
-        if (gManager2 != 0) {
-            gManager2->ShowNotice(MP::NOTICE_BOSS_WEAK);
-            gManager2->SetComPlayerAiTargets(0);
+        if (MP::Manager2::instance_ != 0) {
+            MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_WEAK);
+            MP::Manager2::instance_->SetComPlayerAiTargets(0);
         }
     }
-    if (vampireState->mActionMode == ACTION_MODE_ROLLING && mActionMode != ACTION_MODE_ROLLING && gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_WARNING);
-        gManager2->SetComPlayerAiTargets(1);
+    if (vampireState->mActionMode == ACTION_MODE_ROLLING && mActionMode != ACTION_MODE_ROLLING &&
+        MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_WARNING);
+        MP::Manager2::instance_->SetComPlayerAiTargets(1);
     }
     if (vampireState->mActionMode == ACTION_MODE_STUN && mActionMode != ACTION_MODE_STUN) {
         atn::eff::nbEffGroup(this, 100);
@@ -399,7 +400,8 @@ void Em305VampireMp::SelectAction() {
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliResult entry;
-            if (!gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+            if (!atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA,
+                                                           &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
                 direction.Normalize();
                 mRotation.y = atn::GetRotationFromDirection(direction).y;

@@ -93,7 +93,8 @@ void PickTask::Execute() {
                     if (distSq < sightRadius * sightRadius) {
                         if (diff.Dot(chara->GetDirection()) >= 0.5f &&
                             (!other->GetHide() || diff.Dot(other->GetDirection()) > 0.0f)) {
-                            if (gColliList->FindSegmentHitPosition(0, chara->GetColliCapsule()->GetShape().mEnd,
+                            if (atn::ColliList::instance_->FindSegmentHitPosition(0,
+                                chara->GetColliCapsule()->GetShape().mEnd,
                                                                      other->GetColliCapsule()->GetShape().mEnd,
                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0) {
                                 mFlags[i][j] |= FLAG_SEES;

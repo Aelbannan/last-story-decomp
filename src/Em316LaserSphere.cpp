@@ -517,7 +517,7 @@ void Em316LaserSphere::ControlDead() {
         atn::Sphere sphere = GetColliSphere(mPosition);
         unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
         mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
-        int isHit = gColliList->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
+        int isHit = atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
                                                 &mColliCapsule, 0);
         mFallMove.y += mFallAcceleration;
         if (isHit) {

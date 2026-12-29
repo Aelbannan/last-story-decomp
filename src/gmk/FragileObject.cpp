@@ -60,7 +60,7 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
     if (mId == 1110) {
         attribute |= 6;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         attribute |= atn::ColliAttribute::FLAG_PASS_SHOT;
     }
     mTargetCollision.SetAttributeFlags(attribute);

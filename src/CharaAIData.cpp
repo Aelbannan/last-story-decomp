@@ -116,7 +116,7 @@ void CharaAIData::SetAction(int action) {
 // 0x8011C074
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
-    if (mActMode == ACT_BATTLE_MOVE || (mActMode == ACT_WAIT && !gAIManager->IsOutOfRecoverCircles(chara))) {
+    if (mActMode == ACT_BATTLE_MOVE || (mActMode == ACT_WAIT && !AIManager::instance_->IsOutOfRecoverCircles(chara))) {
         chara->SetGuard(1);
         chara->SetLookTarget(mTarget);
     } else {
@@ -200,7 +200,7 @@ void CharaAIData::StartMeleeAttack(CharaTask* chara) {
     }
     atn::Vector3 from = chara->GetColliCapsule()->GetEnd();
     atn::Vector3 to = mTarget->GetColliCapsule()->GetEnd();
-    if (gColliList->FindSegmentHitPosition(0, from, to, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHitPosition(0, from, to, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mActModeSub = 0;
         mPointMove.SetTarget(mTarget, chara->GetPosition(), 0);
         mPointMove.Start();
@@ -255,7 +255,7 @@ void CharaAIData::StartGuardHealCircle(CharaTask* chara) {
     StartAction(chara, ACT_GUARD_CIRCLE);
     atn::Vector3 position;
     float radius;
-    if (gAIManager->FindNearestRecoverCircle(chara, &position, &radius)) {
+    if (AIManager::instance_->FindNearestRecoverCircle(chara, &position, &radius)) {
         mDestPosition = position;
         mDistance = 0.75f * radius;
     } else {

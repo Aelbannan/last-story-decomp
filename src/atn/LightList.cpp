@@ -4,7 +4,7 @@
 
 #include "MemoryTag.h"
 
-atn::LightList* gLightList;
+atn::LightList* atn::LightList::instance_;
 
 namespace atn {
 
@@ -41,7 +41,7 @@ void NearLights::Add(const Light* light, float distance) {
 }
 
 void LightList::CreateInstance() {
-    gLightList = new (MEMORY_TAG_6, "", "", 0) LightList;
+    instance_ = new (MEMORY_TAG_6, "", "", 0) LightList;
 }
 
 void LightList::Remove(int index) {

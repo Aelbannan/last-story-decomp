@@ -21,7 +21,10 @@ namespace atn {
 class PostFxManager : private Task {
 public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
-    static PostFxManager* CreateInstance(Task* parent);  // 0x800A8FF0, name descriptive: creates gPostFxManager
+    // 0x800A8FF0, name descriptive: creates atn::PostFxManager::instance_
+    static PostFxManager* CreateInstance(Task* parent);
+
+    static PostFxManager* instance_;  // 0x8087EF8C, name descriptive as in the sister classes
 
     PostFxManager(Task* parent);  // inlined in PostFxManager::CreateInstance
     virtual ~PostFxManager();     // 0x800A9450
@@ -56,12 +59,10 @@ public:
 
 }  // namespace atn
 
-extern atn::PostFxManager* gPostFxManager;  // set by PostFxManager::CreateInstance, the name is descriptive
-
 namespace atn {
 
 // Weak function at 0x804ABF20; the name is descriptive.
-inline PostFxManager* PostFxManager::GetInstance() { return gPostFxManager; }
+inline PostFxManager* PostFxManager::GetInstance() { return instance_; }
 
 }  // namespace atn
 

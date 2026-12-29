@@ -836,7 +836,7 @@ void Em203GreaterDaemon::UpdateFlare() {
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= 31.0f) {
-            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_B_FLARE);
+            const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GDAEMON_B_FLARE);
             wchar_t text[256];
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::Order()->AddLogMessage(text);
@@ -1316,7 +1316,7 @@ void Em203GreaterDaemon::StartAbsorbArganan() {
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
         wchar_t text[256];
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_B_ABSORB), mIdTable->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GDAEMON_B_ABSORB), mIdTable->mName);
         BattleTask::Order()->AddLogMessage(text);
     }
 }

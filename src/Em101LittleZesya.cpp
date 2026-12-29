@@ -36,7 +36,8 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
         position = target->GetPosition() + difference.GetNormalize() * 40.0f;
         atn::ColliResult entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
-        if (gColliList->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA,
+                                                      &mColliCapsule, 0)) {
             position = entry.mPosition;
         }
     }
@@ -488,7 +489,7 @@ void Em101LittleZesya::StartWarpToGoal() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_LIT_JUMP);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_ZESYA_LIT_JUMP);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mHighJumpAttackGoal).y, 0.0f);
@@ -519,7 +520,7 @@ void Em101LittleZesya::StartHighJump() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_LIT_JSLASH);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_ZESYA_LIT_JSLASH);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     SetJumpPoint();

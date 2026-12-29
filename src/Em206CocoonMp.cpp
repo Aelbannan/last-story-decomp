@@ -168,8 +168,8 @@ inline void Em206CocoonMp::StartRage() {
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
-    if (gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_WARNING);
+    if (MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_WARNING);
     }
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
@@ -185,8 +185,8 @@ inline void Em206CocoonMp::StartRoll() {
     mModel.SetMotion(0, MOTION_ID::CH_ATD00, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
-    if (gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
+    if (MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
     }
 }
 
@@ -235,8 +235,8 @@ inline void Em206CocoonMp::StartRollEnd() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, MOTION_ID::CH_ATD00, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
-    if (gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
+    if (MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
     }
 }
 
@@ -587,7 +587,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     shape = mColliSphere;
     unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -948,7 +948,7 @@ void Em206CocoonMp::UpdateDash() {
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -1045,7 +1045,7 @@ void Em206CocoonMp::UpdateTurn() {
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = atn::ColliList::QUERY_NO_CHARA;
     mask |= GetColliMask();
-    gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    atn::ColliList::instance_->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
@@ -1133,13 +1133,13 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
         StartDead();
         return;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         if ((cocoonState->mActionMode == ACTION_MODE_ROLL && mActionMode != ACTION_MODE_ROLL) ||
             (cocoonState->mActionMode == ACTION_MODE_ROLL_END && mActionMode != ACTION_MODE_ROLL_END)) {
-            gManager2->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
+            MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_TRANSFORM);
         }
         if (cocoonState->mIsRaging != 0 && mIsRaging == 0) {
-            gManager2->ShowNotice(MP::NOTICE_BOSS_WARNING);
+            MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_WARNING);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
                 GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);

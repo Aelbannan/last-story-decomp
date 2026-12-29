@@ -25,6 +25,8 @@ public:
 
     static D2AMpMenuRankMark* Create(atn::Task* parent);  // creates the instance when needed, inlined in 0x804AE888
 
+    static D2AMpMenuRankMark* instance_;  // 0x8087F5A0, name descriptive as in the sister classes
+
     explicit D2AMpMenuRankMark(atn::Task* parent);
     virtual ~D2AMpMenuRankMark();  // slot 0, 0x804B4304
     virtual bool Query();          // slot 1, 0x804B43A8
@@ -62,7 +64,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuRankMark* gD2AMpMenuRankMark;
 
 #endif  // MP_D2AMPMENURANKMARK_H

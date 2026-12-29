@@ -374,7 +374,7 @@ void Em101ElderZesya::Execute() {
     }
     if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            AiTarget* target = gAIManager != 0 ? gAIManager->FindTarget(player, 0) : 0;
+            AiTarget* target = AIManager::instance_ != 0 ? AIManager::instance_->FindTarget(player, 0) : 0;
             if (target != 0 && target->mType == AiTarget::TYPE_CHARA && target->mChara == this) {
                 BattleTask::instance_->SetHate(player, this, 200000);
             } else {
@@ -586,7 +586,7 @@ inline void Em101ElderZesya::StartHighJump() {
     ResetAction();
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL_JSLASH);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_ZESYA_EL_JSLASH);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     FindHighJumpPosition();
@@ -709,7 +709,7 @@ void Em101ElderZesya::UpdateThunder() {
         atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             mThunderPosition = entry.mPosition;
         }
         mThunderPosition += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -766,7 +766,8 @@ void Em101ElderZesya::AppearAtNextPoint() {
     atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
-    if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, mWarpPosition, end, atn::ColliList::QUERY_NO_CHARA,
+                                                  &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mWarpRotationY;

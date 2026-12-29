@@ -13,8 +13,6 @@ namespace MP {
 class Popup;
 }
 
-extern MP::Popup* gPopup;
-
 namespace MP {
 
 // sizeof 0x90. Creator 0x805012C8 with the constructor inlined in it, destructor 0x80501434, vtable 0x80792A70.
@@ -22,7 +20,7 @@ namespace MP {
 // The names of the members are descriptive, unless a comment says something else.
 class Popup : public atn::Task {
 public:
-    static Popup* GetInstance() { return gPopup; }        // 0x804D640C, weak
+    static Popup* GetInstance() { return instance_; }        // 0x804D640C, weak
     // sizeof 0xC. The type name is descriptive.
     struct Entry {
         Entry() : mItem(0), mSquareDistance(1e16f), mDirectionDot(0.0f) {}
@@ -39,6 +37,8 @@ public:
 
     // 0x805012C8. Named like the creators in LastWorld_tools.rso.
     static Popup* SetTask(atn::Task* parent);
+
+    static Popup* instance_;  // 0x8087F840, name descriptive as in the sister classes
 
     atn::D2A_TaskGroup<atn::D2A_Task*, 4> mLayouts;  // +0x48, capacity checked at 0x8050139C
     Entry mEntries[4];                               // +0x5C, elements of 0xC bytes

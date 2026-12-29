@@ -87,7 +87,7 @@
 #include "revoex/net_startup.h"
 #include "std/ios_base/Init.h"
 
-MP::Manager2* gManager2;
+MP::Manager2* MP::Manager2::instance_;
 int gMatchVersion = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
 
 namespace MP {
@@ -247,7 +247,7 @@ void MakeCharaPacket(CharaPacket* packet, const CharaTask* chara) {
     packet->mTransparent = chara->mTransparent;
     packet->mHasHideSide = chara->GetHide() && chara->GetHideSide() != CharaPointMove::HIDE_SIDE_NONE;
     packet->mIsEntry = 0;
-    packet->mTarget = gManager2->GetTargetId(chara->mAIData.mTarget);
+    packet->mTarget = Manager2::instance_->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK);
     packet->mCondition4 = chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE);
     packet->mCondition2000000 = chara->mStatus.CheckCondition(CharaStatus::COND_SLIP);
@@ -719,7 +719,7 @@ Manager2::~Manager2() {
     gPacketPack = 0;
     gNetManager = 0;
     EventHookList::GetInstance()->Clear();
-    gManager2 = 0;
+    instance_ = 0;
     if (mUnk9974 != 0) {
         mUnk9974 = 0;
     }
@@ -740,9 +740,9 @@ bool Manager2::Query() {
     mFadeColor->mStart = 99999;
     if (!atn::SE::IsLoadingBank(0) && !mMenuEfp.IsLoading() && IsChildTaskAllQueried()) {
         atn::eff::nbEffGroup(this, 0);
-        gD2AMpMenu->SetTaskPause(0);
-        gD2AMpMenu->StartFadeOut(0);
-        gD2ACommonDialog->SetTaskPause(0);
+        D2AMpMenu::instance_->SetTaskPause(0);
+        D2AMpMenu::instance_->StartFadeOut(0);
+        D2ACommonDialog::instance_->SetTaskPause(0);
         mFadeColor->mStart = 0;
         return true;
     }
@@ -2152,14 +2152,14 @@ void Manager2::SendLobbyData(PlayerInfo* player, int type) {
     switch (type) {
     case 0:
         for (int i = 0; i < sizeof(mLobbySequences) / sizeof(mLobbySequences[0]); i++) {
-            gManager2->SetLobbySequence(i, -1);
+            instance_->SetLobbySequence(i, -1);
         }
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
                 mLobbySequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(mPlayers[i].mId, MESSAGE_SYNCALLMESSAGE_HOST, data,
                                                                    1);
-                gManager2->AddPending(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
+                instance_->AddPending(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
             }
         }
         break;
@@ -2212,9 +2212,9 @@ inline void SendWeapon(GameSaveData* save, PlayerInfo* player, int chara, int sl
 }
 
 void Manager2::SendOwnEquip() {
-    PlayerInfo* player = gManager2->GetMyPlayerInfo();
-    if (gManager2->mSaveLoad != 0) {
-        GameSaveData* save = gManager2->mSaveLoad->GetSaveData();
+    PlayerInfo* player = instance_->GetMyPlayerInfo();
+    if (instance_->mSaveLoad != 0) {
+        GameSaveData* save = instance_->mSaveLoad->GetSaveData();
         if (save != 0) {
             int chara = db::CHARA_ID_MP_ELZA + player->mSetting.mChara;
             atn::net::Packet<EquipData> equip(MESSAGE_PLAYER_INFO_PROTECTOR);
@@ -2235,7 +2235,7 @@ void Manager2::SendOwnEquip() {
         if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
             mLoadSequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
             ManagerMP::Instance()->GetPacketPack()->AddMessage(mPlayers[i].mId, MESSAGE_SYNC_DUMMY, data, 1);
-            gManager2->AddPending(mPlayers[i].mId, 300, mLoadSequences[mPlayers[i].mId]);
+            instance_->AddPending(mPlayers[i].mId, 300, mLoadSequences[mPlayers[i].mId]);
         }
     }
     ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
@@ -2353,8 +2353,8 @@ bool Manager2::UpdateCountdown(int updateAtEnd) {
             return 1;
         }
     }
-    if (gD2AMpMenuLobby != 0) {
-        gD2AMpMenuLobby->SetMapTime(mCountdown);
+    if (D2AMpMenuLobby::instance_ != 0) {
+        D2AMpMenuLobby::instance_->SetMapTime(mCountdown);
     }
     return mCountdown == 0;
 }
@@ -2381,14 +2381,14 @@ void Manager2::PlayCheerSound() {
 }
 
 void Manager2::SkipNotices() {
-    if (gD2AMpMenuCockpit != 0) {
-        gD2AMpMenuCockpit->SkipNotices();
+    if (D2AMpMenuCockpit::instance_ != 0) {
+        D2AMpMenuCockpit::instance_->SkipNotices();
     }
 }
 
 void Manager2::ShowNotice(int no) {
-    if (gD2AMpMenuCockpit != 0) {
-        gD2AMpMenuCockpit->ShowNotice(no);
+    if (D2AMpMenuCockpit::instance_ != 0) {
+        D2AMpMenuCockpit::instance_->ShowNotice(no);
     }
 }
 
@@ -2468,7 +2468,7 @@ void Manager2::AddScore(CharaTask* chara, int score) {
         player->mScore.Add(score);
         if (mGameMode != GAME_MODE_RAID && player == GetMyPlayerInfo()) {
             if (old != player->mScore.GetScore()) {
-                PopupTask* popup = gPopupTask;
+                PopupTask* popup = PopupTask::instance_;
                 if (popup != 0) {
                     popup->AddPopup(PopupTask::TYPE_SCORE, L"", player->mChara->GetChantCountPos(),
                                     player->mScore.GetScore() - old,
@@ -2781,8 +2781,8 @@ inline int GetRandom(int num) {
 // Number of players of each team.
 inline void CountTeams(int* counts) {
     memset(counts, 0, 3 * sizeof(int));
-    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
-        PlayerInfo* player = gManager2->GetPlayer(i);
+    for (int i = 0; i < Manager2::instance_->GetPlayerNum(); i++) {
+        PlayerInfo* player = Manager2::instance_->GetPlayer(i);
         if (player->mValid == 1) {
             counts[player->mTeam]++;
         }
@@ -3043,14 +3043,14 @@ inline int GetRandomChara(const int* table, int num) {
     int counts[22];
     for (int i = 0; i < num; i++) {
         counts[i] = 0;
-        for (int j = 0; j < gManager2->GetPlayerNum(); j++) {
-            PlayerInfo* player = gManager2->GetPlayer(j);
+        for (int j = 0; j < Manager2::instance_->GetPlayerNum(); j++) {
+            PlayerInfo* player = Manager2::instance_->GetPlayer(j);
             if (player->mValid == 1 && player->mSetting.mChara == table[i]) {
                 counts[i]++;
             }
         }
         for (int j = 0; j < 8; j++) {
-            if (table[i] == gManager2->mSlotCharas[j]) {
+            if (table[i] == Manager2::instance_->mSlotCharas[j]) {
                 counts[i]++;
             }
         }
@@ -3317,7 +3317,7 @@ int Manager2::CreateGameTask() {
     mUnk60C = 0;
     ClearResult();
     D2AMpMenuResult::CreateInstance(this);
-    gD2AMpMenuResult->SetTaskPause(1);
+    D2AMpMenuResult::instance_->SetTaskPause(1);
     mHostId = gNetManager->GetHostId();
     mMustSetLevels = 1;
     mRaidHelpPending = 1;
@@ -3330,7 +3330,7 @@ int Manager2::CreateGameTask() {
                     player->mValid = 1;
                     player->mId = mSlotIds[i];
                     player->mSetting.mChara = (signed char)mSlotCharas[i];
-                    player->mTeam = gManager2->GetSlotTeam(mSlotIds[i]);
+                    player->mTeam = instance_->GetSlotTeam(mSlotIds[i]);
                     player->mLevel = mGameMode == GAME_MODE_RAID ? 80 : 60;
                     break;
                 }
@@ -3351,7 +3351,7 @@ int Manager2::CreateGameTask() {
             player->mIsEndPhase = 0;
             if (player != own && player->mChara == 0) {
                 mSetupPlayer = player;
-                player->mChara = Chara<EnemyTask>::SetTask(gManager2, 700000 + player->mSetting.mChara);
+                player->mChara = Chara<EnemyTask>::SetTask(instance_, 700000 + player->mSetting.mChara);
                 if (player->mTeam == 0) {
                     return 0;
                 }
@@ -3384,7 +3384,7 @@ int Manager2::CreateGameTask() {
     }
     mSetupPlayer = GetMyPlayerInfo();
     Popup::SetTask(this);
-    gPopup->SetTaskPause(1);
+    Popup::instance_->SetTaskPause(1);
     mMs001eEfp.LoadRequest(sMs001eEfpFile);
     mMw003fEff.LoadRequest(sMw003fEffFile);
     int em001Num = 0;
@@ -3452,8 +3452,8 @@ void Manager2::DeleteGameTask(bool initSlots) {
             }
         }
     }
-    if (gPopup != 0) {
-        gPopup->DeleteTask();
+    if (Popup::instance_ != 0) {
+        Popup::instance_->DeleteTask();
     }
     mMs001eEfp.Destroy();
     mMw003fEff.Destroy();
@@ -3469,8 +3469,8 @@ void Manager2::DeleteGameTask(bool initSlots) {
 void Manager2::InitSlots() {
     memset(mSlotIds, 0, sizeof(mSlotIds));
     memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
-    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
-        PlayerInfo* player = gManager2->GetPlayer(i);
+    for (int i = 0; i < instance_->GetPlayerNum(); i++) {
+        PlayerInfo* player = instance_->GetPlayer(i);
         player->mSetting.mChara = 0;
         player->mId = PLAYER_ID_NONE;
         player->mValid = 0;
@@ -3999,7 +3999,7 @@ void Manager2::UpdatePlay() {
         }
     }
     if (mGameInfo != 0) {
-        gD2AMpMenuCockpit->SetTime(time);
+        D2AMpMenuCockpit::instance_->SetTime(time);
         if (mGameMode != GAME_MODE_RAID && mPlayStep == 0 && mState.GetState() != STATE_PLAY_END) {
             int blueScore = 0;
             int redScore = 0;
@@ -4013,8 +4013,8 @@ void Manager2::UpdatePlay() {
                     }
                 }
             }
-            gD2AMpMenuCockpit->SetTeamScore(blueScore, 0);
-            gD2AMpMenuCockpit->SetTeamScore(redScore, 1);
+            D2AMpMenuCockpit::instance_->SetTeamScore(blueScore, 0);
+            D2AMpMenuCockpit::instance_->SetTeamScore(redScore, 1);
         }
     }
     UpdateRespawns();
@@ -4054,7 +4054,8 @@ void Manager2::UpdateSync() {
     if ((schedule & 8) == 8) {
         SendStatusData();
     }
-    if (gD2AMpMenuMessageList != 0 && gD2AMpMenuMessageList->GetState() == D2AMpMenuMessageList::STATE_END) {
+    if (D2AMpMenuMessageList::instance_ != 0 &&
+        D2AMpMenuMessageList::instance_->GetState() == D2AMpMenuMessageList::STATE_END) {
         CharaTask* chara = player->mChara;
         if (chara != 0 && !chara->GetCrouch() && (!chara->GetHide() || !chara->IsHidingAtSide())) {
             int key = -1;
@@ -4488,7 +4489,7 @@ int Manager2::NotifyDefeat(const CharaTask* attacker, const CharaTask* target) {
         }
     }
     if (type != 0) {
-        ShowMessage(gManager2->GetMyPlayerInfo(), type, ids);
+        ShowMessage(instance_->GetMyPlayerInfo(), type, ids);
         atn::net::Packet<VoiceNoData> packet(MESSAGE_CHAT);
         VoiceNoData* data = packet.GetData();
         data->mChara = type;
@@ -4601,7 +4602,8 @@ void Manager2::RemoveLeftPlayers() {
     if (left) {
         if (mState.GetState() == STATE_LOBBY && mGameMode == GAME_MODE_TEAM &&
             gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_ANYBODY &&
-            gD2AMpMenuLobby != 0 && gD2AMpMenuLobby->GetState() < D2AMpMenuLobby::STATE_CHOOSE_MAP) {
+            D2AMpMenuLobby::instance_ != 0 &&
+            D2AMpMenuLobby::instance_->GetState() < D2AMpMenuLobby::STATE_CHOOSE_MAP) {
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = &mPlayers[i];
                 if (player->mValid) {
@@ -5255,7 +5257,7 @@ struct SpecialArmsData : atn::net::FuncMessagePayload {
 
 // Called when something happens in the game; tells it to the other players.
 void Manager2::OnEvent(int type, void* target, void* param) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     switch (type) {
@@ -5264,23 +5266,23 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (player == 0) {
             break;
         }
-        if (player == gManager2->GetMyPlayerInfo() || gManager2->IsOwnComPlayer(player) == 1) {
-            player->mRespawnTime = gManager2->GetRespawnTime();
-            if (player == gManager2->GetMyPlayerInfo()) {
-                gManager2->SayMessage(gNetManager->GetUserData()->GetSetting()->mVoiceNos[4]);
+        if (player == instance_->GetMyPlayerInfo() || instance_->IsOwnComPlayer(player) == 1) {
+            player->mRespawnTime = instance_->GetRespawnTime();
+            if (player == instance_->GetMyPlayerInfo()) {
+                instance_->SayMessage(gNetManager->GetUserData()->GetSetting()->mVoiceNos[4]);
             }
         }
-        if (gManager2->mGameMode != GAME_MODE_RAID) {
+        if (instance_->mGameMode != GAME_MODE_RAID) {
             if (GameVoice::instance_ != 0 && GameVoice::instance_->HasFreeVoice() &&
-                !gManager2->mCommentVoice.IsAttachedSound()) {
+                !instance_->mCommentVoice.IsAttachedSound()) {
                 GameVoice* voice = GameVoice::instance_;
-                gManager2->mCommentVoice =
+                instance_->mCommentVoice =
                     voice->Play(sDownVoices[rand() % (sizeof(sDownVoices) / sizeof(sDownVoices[0]))], 1.0f, 0, 1);
             }
-            gManager2->mCheerSound.Stop(15, 0);
-            gManager2->mCheerSound =
+            instance_->mCheerSound.Stop(15, 0);
+            instance_->mCheerSound =
                 atn::SE::Play(sCheerSe[rand() % (sizeof(sCheerSe) / sizeof(sCheerSe[0]))], 1.0f, 0, -1);
-            gManager2->mCheerSound.FadeIn(10);
+            instance_->mCheerSound.FadeIn(10);
         }
         break;
     }
@@ -5351,15 +5353,15 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                 packet.GetData()->mSPs[i] = event->mAttacker->GetStatus()->mSPs[i];
             }
         }
-        packet.GetData()->mAttacker = gManager2->GetTargetId(event->mAttacker);
-        packet.GetData()->mTarget = gManager2->GetTargetId(event->mTarget);
+        packet.GetData()->mAttacker = instance_->GetTargetId(event->mAttacker);
+        packet.GetData()->mTarget = instance_->GetTargetId(event->mTarget);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, id, packet.GetData(), 1);
         break;
     }
     case EventHookList::EVENT_SPECIAL_ENEMY_DAMAGED: {
         const AttackInfo* info = (const AttackInfo*)param;
-        TargetId attacker = gManager2->GetTargetId(info->mAttacker);
-        TargetId target = gManager2->GetTargetId(info->mTarget);
+        TargetId attacker = instance_->GetTargetId(info->mAttacker);
+        TargetId target = instance_->GetTargetId(info->mTarget);
         atn::net::Packet<EnemyHitData> packet(MESSAGE_DAMAGED_ENEMY_SP);
         EnemyHitData* data = packet.GetData();
         data->mSkill = info->mSkill->mId;
@@ -5386,8 +5388,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         atn::net::Packet<NumberData> packet(MESSAGE_ENEMY_REINFORCE);
         NumberData* data = packet.GetData();
         data->mValue = -1;
-        for (int i = 0; i < gManager2->mEntries.size(); i++) {
-            if (gManager2->mEntries[i].mChara == (CharaTask*)param) {
+        for (int i = 0; i < instance_->mEntries.size(); i++) {
+            if (instance_->mEntries[i].mChara == (CharaTask*)param) {
                 data->mValue = i;
                 break;
             }
@@ -5402,7 +5404,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (event->mHoming == 0) {
             atn::net::Packet<BulletData> packet(MESSAGE_BULLET_REGISTER);
             BulletData* data = packet.GetData();
-            data->mOwner = gManager2->GetTargetId(event->mOwner);
+            data->mOwner = instance_->GetTargetId(event->mOwner);
             data->mSkill = event->mSkill;
             data->mPosition = event->mPosition;
             data->mDirection = event->mDirection;
@@ -5411,12 +5413,12 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         } else {
             atn::net::Packet<HomingBulletData> packet(MESSAGE_HOMING_BULLET_REGISTER);
             HomingBulletData* data = packet.GetData();
-            data->mOwner = gManager2->GetTargetId(event->mOwner);
+            data->mOwner = instance_->GetTargetId(event->mOwner);
             data->mSkill = event->mSkill;
             data->mPosition = event->mPosition;
             data->mDirection = event->mDirection;
             data->mFlags = event->mFlags;
-            data->mTarget = gManager2->GetTargetId(event->mHoming->mTarget);
+            data->mTarget = instance_->GetTargetId(event->mHoming->mTarget);
             data->mAcceleration = event->mHoming->mAcceleration;
             data->mSpeed = event->mHoming->mSpeed;
             data->mSpeedAddMax = event->mHoming->mSpeedAddMax;
@@ -5432,7 +5434,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         const DamageEvent* event = (const DamageEvent*)param;
         atn::net::Packet<DamageData> packet(MESSAGE_HIT_FORCE);
         DamageData* data = packet.GetData();
-        data->mTarget = gManager2->GetTargetId((const CharaTask*)target);
+        data->mTarget = instance_->GetTargetId((const CharaTask*)target);
         data->mHitId = event->mHitId;
         data->mDirection = event->mDirection;
         data->mPosition = event->mPosition;
@@ -5458,7 +5460,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         atn::net::Packet<SkillEffectData> packet(messageId);
         SkillEffectData* data = packet.GetData();
-        data->mChara = gManager2->GetTargetId((const CharaTask*)target);
+        data->mChara = instance_->GetTargetId((const CharaTask*)target);
         data->mSkill = event->mSkill;
         data->mPosition = event->mPosition;
         data->mDirection = event->mDirection;
@@ -5477,15 +5479,15 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mValue0 = scriptParam->mValue0;
         data->mValue1 = scriptParam->mValue1;
         data->mPosition = scriptParam->mPosition;
-        data->mChara = gManager2->GetTargetId(scriptParam->mChara);
+        data->mChara = instance_->GetTargetId(scriptParam->mChara);
         if (gimmick->GetKind() == GimmickCommon::KIND_DROP_ITEM && scriptParam->mState == 5) {
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
             if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 item->mPendingMessage = -2;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_GIMMICK_TRIGGER, data, 1);
             } else {
-                data->mSequence = gManager2->GetMyPlayerInfo()->GetNextSequence();
-                if (gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
+                data->mSequence = instance_->GetMyPlayerInfo()->GetNextSequence();
+                if (instance_->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
                     item->mPendingMessage = data->mSequence;
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_GIMMICK_TRIGGER, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
@@ -5501,8 +5503,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                 }
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_GIMMICK_TRIGGER, data, 1);
             } else {
-                data->mSequence = gManager2->GetMyPlayerInfo()->GetNextSequence();
-                if (gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
+                data->mSequence = instance_->GetMyPlayerInfo()->GetNextSequence();
+                if (instance_->AddPending(gNetManager->GetHostId(), 150, data->mSequence) == 1) {
                     ball->SetPendingMessage(data->mSequence);
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_GIMMICK_TRIGGER, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
@@ -5588,7 +5590,7 @@ error:
 int AcceptMember(const unsigned char* data, void* param) {
     if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
         if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND &&
-            gManager2->mState.GetState() != STATE_LOBBY) {
+            Manager2::instance_->mState.GetState() != STATE_LOBBY) {
             return 0;
         }
         if (data != 0) {
@@ -5597,20 +5599,20 @@ int AcceptMember(const unsigned char* data, void* param) {
             }
             if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 unsigned char mode = data[1];
-                if (mode != gManager2->GetMode() &&
-                    (mode == GAME_MODE_RAID || gManager2->GetMode() == GAME_MODE_RAID)) {
+                if (mode != Manager2::instance_->GetMode() &&
+                    (mode == GAME_MODE_RAID || Manager2::instance_->GetMode() == GAME_MODE_RAID)) {
                     return 0;
                 }
             }
         }
     }
-    if (gManager2->mLobbyLocked == 1) {
+    if (Manager2::instance_->mLobbyLocked == 1) {
         return 0;
     }
     gNetManager->BeginJoining(5400);
     if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
-        gManager2->SetLobbyTimerWait(450);
-        gManager2->SetStartLocked(1);
+        Manager2::instance_->SetLobbyTimerWait(450);
+        Manager2::instance_->SetStartLocked(1);
     }
     return 1;
 }
@@ -5950,7 +5952,7 @@ struct LobbyStateData : PlayerStateData {
 // Takes over a position that the console of the character has sent.
 // 0x804EE4F4, name descriptive.
 bool ApplyMoveData(CharaSlot* slot, const MoveData* data) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return false;
     }
     CharaTask* chara = slot->mChara;
@@ -6000,7 +6002,7 @@ void OnPlayerMove(PlayerInfo* player) {
 // MESSAGE_PLAYER_STATUS.
 // 0x804EE908, name descriptive.
 void OnCharaData(PlayerInfo* player) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const CharaData* data = (const CharaData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6012,7 +6014,7 @@ void OnCharaData(PlayerInfo* player) {
 // MESSAGE_PLAYER_SYNC.
 // 0x804EE9F4, name descriptive.
 void OnStatusData(PlayerInfo* player) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const StatusData* data = (const StatusData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6462,7 +6464,7 @@ void OnStage() {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mStage = *data;
+    Manager2::instance_->mRule.mStage = *data;
 }
 
 // MESSAGE_RULE_TIME_LIMIT.
@@ -6473,8 +6475,8 @@ void OnTimeLimit() {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mTimeLimit = *data;
-    if (gManager2->mState.GetState() == STATE_PLAY && gManager2->GetMode() == GAME_MODE_RAID) {
+    Manager2::instance_->mRule.mTimeLimit = *data;
+    if (Manager2::instance_->mState.GetState() == STATE_PLAY && Manager2::instance_->GetMode() == GAME_MODE_RAID) {
         if (GameBgm::instance_ != 0) {
             GameBgm::instance_->ChangeBgm(1341, 0.7f, 15, 1, 0);
         }
@@ -6503,7 +6505,7 @@ void OnScoreLimit() {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mScoreLimit = *data;
+    Manager2::instance_->mRule.mScoreLimit = *data;
 }
 
 // MESSAGE_RULE_GAMESTART.
@@ -6514,13 +6516,13 @@ void OnRule() {
         return;
     }
     const RuleData* data = (const RuleData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mPlayStage = data->mStage;
-    gManager2->mRule.mTimeLimit = data->mTimeLimit;
-    gManager2->mRule.mScoreLimit = data->mScoreLimit;
-    memcpy(gManager2->mRule.mStartPoints, data->mStartPoints, sizeof(data->mStartPoints));
-    memcpy(gManager2->mRule.mItemIndices, data->mItemIndices, sizeof(data->mItemIndices));
-    gManager2->mRule.mRandom = data->mRandom;
-    gManager2->mRule.mIsDecided = 1;
+    Manager2::instance_->mRule.mPlayStage = data->mStage;
+    Manager2::instance_->mRule.mTimeLimit = data->mTimeLimit;
+    Manager2::instance_->mRule.mScoreLimit = data->mScoreLimit;
+    memcpy(Manager2::instance_->mRule.mStartPoints, data->mStartPoints, sizeof(data->mStartPoints));
+    memcpy(Manager2::instance_->mRule.mItemIndices, data->mItemIndices, sizeof(data->mItemIndices));
+    Manager2::instance_->mRule.mRandom = data->mRandom;
+    Manager2::instance_->mRule.mIsDecided = 1;
 }
 
 // 0x804F147C, name descriptive: message handler, player is ready
@@ -6546,7 +6548,7 @@ void OnTeam(PlayerInfo* player) {
 // Takes over the teams and characters that the host has sent.
 inline void SetPlayers(const unsigned char* teams, const signed char* charas) {
     for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
-        PlayerInfo* other = gManager2->GetPlayer(i);
+        PlayerInfo* other = Manager2::instance_->GetPlayer(i);
         if (other != 0) {
             other->mTeam = teams[i];
             other->mSetting.mChara = charas[i];
@@ -6642,7 +6644,7 @@ void OnLoaded(PlayerInfo* player) {
 // 0x804F1F38, name descriptive.
 void OnPlayEnd(PlayerInfo* player) {
     int i;
-    Manager2* manager = gManager2;
+    Manager2* manager = Manager2::instance_;
     player->mPlayEnd = 1;
     if (player->mChara != 0) {
         player->mChara->SetTaskPause(0);
@@ -6656,25 +6658,25 @@ void OnPlayEnd(PlayerInfo* player) {
             }
         }
     }
-    gManager2->mLoadSequences[player->mId & 0xF] = 1;
+    Manager2::instance_->mLoadSequences[player->mId & 0xF] = 1;
 }
 
 // MESSAGE_ENEMY_STATUS and MESSAGE_ENEMY_STATUS_SP.
 // 0x804F2044, name descriptive.
 void OnEnemyStatus(unsigned char type) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const CharaData* data = (const CharaData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mChara.mIsEntry) {
-        Manager2* manager = gManager2;
+        Manager2* manager = Manager2::instance_;
         PlayerInfo* player = manager->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_status\n");
         if (data->mId != ManagerMP::Instance()->GetMyId() && player->mChara != 0) {
             ApplyCharaPacket(&data->mChara, player->mChara);
         }
     } else {
-        BattleCharaTask* chara = (BattleCharaTask*)gManager2->mEntries[data->mId].mChara;
+        BattleCharaTask* chara = (BattleCharaTask*)Manager2::instance_->mEntries[data->mId].mChara;
         if (chara != 0) {
             ApplyCharaPacket(&data->mChara, chara);
             if (type == FUNC_ENEMY_STATUS_SP) {
@@ -6702,12 +6704,12 @@ void OnEnemyStatus(unsigned char type) {
 // MESSAGE_ENEMY_SYNC.
 // 0x804F225C, name descriptive.
 void OnEnemySync() {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const StatusData* data = (const StatusData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mIsEntry) {
-        Manager2* manager = gManager2;
+        Manager2* manager = Manager2::instance_;
         PlayerInfo* player = manager->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_sync\n");
         if (player->mChara != 0) {
@@ -6719,16 +6721,16 @@ void OnEnemySync() {
         player->mUnk0D0_00002000 = data->mUnk08_40;
         player->mIsEndPhase = data->mIsEndPhase;
     } else {
-        ListEntry* entry = &gManager2->mEntries[data->mId];
+        ListEntry* entry = &Manager2::instance_->mEntries[data->mId];
         CharaTask* chara = entry->mChara;
         if (chara != 0) {
-            gManager2->SetOwnDamage(1);
+            Manager2::instance_->SetOwnDamage(1);
             if (chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) && data->mHP > 0) {
                 ReviveSlotChara(entry);
             } else if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) && data->mHP <= 0) {
                 KillSlotChara(entry);
             }
-            gManager2->SetOwnDamage(0);
+            Manager2::instance_->SetOwnDamage(0);
             chara->GetStatus()->mHP = data->mHP;
         }
     }
@@ -6737,21 +6739,21 @@ void OnEnemySync() {
 // MESSAGE_ENEMY_UPDATE_LOC and MESSAGE_ENEMY_UPDATE_LOC_MOT1.
 // 0x804F2454, name descriptive.
 void OnEnemyUpdateLoc(unsigned char type) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const CharaMoveData* data = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mIsEntry) {
-        CharaSlot* player = gManager2->FindComputerPlayer(data->mId);
+        CharaSlot* player = Manager2::instance_->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mId,
-                    gManager2->mUnk5C0, gManager2->mState);
+                    Manager2::instance_->mUnk5C0, Manager2::instance_->mState);
         if (ApplyMoveData(player, (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer()) == true) {
             const CharaMoveData* move = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
             ApplyMotionPacket(&move->mMotion, player->mChara->GetModel(), 0);
             player->mChara->GetModel()->SetActiveSetNum(1);
         }
     } else {
-        CharaTask* chara = gManager2->mEntries[data->mId].mChara;
+        CharaTask* chara = Manager2::instance_->mEntries[data->mId].mChara;
         if (chara != 0) {
             chara->SetPosition(data->mPosition);
             atn::Vector3 move = data->mMove;
@@ -6829,7 +6831,7 @@ void OnEnemyHit() {
 // MESSAGE_PLAYER_WEAPON_TEMP.
 // 0x804F2C48, name descriptive.
 void OnSpecialArms(PlayerInfo* player) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6909,7 +6911,7 @@ void OnPlayerNumber() {
         return;
     }
     const signed char* data = (const signed char*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mPlayerNumber = *data;
+    Manager2::instance_->mRule.mPlayerNumber = *data;
 }
 
 // MESSAGE_BOT_ON_TEAM.
@@ -6920,8 +6922,8 @@ void OnSlots() {
         return;
     }
     const SlotData* data = (const SlotData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    memcpy(gManager2->mSlotIds, data->mIds, sizeof(data->mIds));
-    memcpy(gManager2->mSlotCharas, data->mCharas, sizeof(data->mCharas));
+    memcpy(Manager2::instance_->mSlotIds, data->mIds, sizeof(data->mIds));
+    memcpy(Manager2::instance_->mSlotCharas, data->mCharas, sizeof(data->mCharas));
 }
 
 // MESSAGE_ACK: the answer to a message.
@@ -6932,7 +6934,7 @@ void OnAnswer() {
         return;
     }
     const AnswerData* data = (const AnswerData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PendingMessage* pending = gManager2->FindPending(data->mSequence);
+    PendingMessage* pending = Manager2::instance_->FindPending(data->mSequence);
     if (pending != 0) {
         pending->mState = PendingMessage::ANSWERED;
         pending->mTime = 300;
@@ -6952,11 +6954,11 @@ void OnTeamRequest(PlayerInfo* player, unsigned int id) {
         atn::net::Packet<AnswerData> packet(MESSAGE_ACK);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
-        answer->mValues[0] = gManager2->SetPlayerTeam(player, data->mTeam);
+        answer->mValues[0] = Manager2::instance_->SetPlayerTeam(player, data->mTeam);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(id, MESSAGE_ACK, answer, 1);
-        gManager2->mFlushRequest = 1;
-        gManager2->mFlushId = id;
-        gManager2->mFlushReliable = 1;
+        Manager2::instance_->mFlushRequest = 1;
+        Manager2::instance_->mFlushId = id;
+        Manager2::instance_->mFlushReliable = 1;
     }
 }
 
@@ -6967,7 +6969,7 @@ void OnRequestCharacter(PlayerInfo* player, unsigned int id) {
 // Message FUNC_NOTIFY_CHARACTER: a player has chosen a character.
 // 0x804F36FC, name descriptive.
 void OnNotifyCharacter(PlayerInfo* player) {
-    if (gManager2->mIsGameStarting == 1) {
+    if (Manager2::instance_->mIsGameStarting == 1) {
         return;
     }
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
@@ -6984,11 +6986,11 @@ void OnNotifyCharacter(PlayerInfo* player) {
 // MESSAGE_PLAYER_BEATABLE: a player gets or loses the protection.
 // 0x804F3884, name descriptive.
 void OnProtection() {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const PlayerFlagData* data = (const PlayerFlagData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PlayerInfo* player = gManager2->FindPlayerById(data->mId);
+    PlayerInfo* player = Manager2::instance_->FindPlayerById(data->mId);
     unsigned char on = data->mOn;
     if (player != 0 && player->mChara != 0) {
         if (on) {
@@ -7013,11 +7015,11 @@ void OnProtection() {
 // MESSAGE_PLAYER_LIFE: a player dies or comes back.
 // 0x804F39D8, name descriptive.
 void OnPlayerLife() {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const PlayerLifeData* data = (const PlayerLifeData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    PlayerInfo* player = gManager2->FindPlayerById(data->mId);
+    PlayerInfo* player = Manager2::instance_->FindPlayerById(data->mId);
     if (player == 0) {
         return;
     }
@@ -7040,7 +7042,7 @@ void OnLifeRule() {
         return;
     }
     const unsigned char* data = ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mLifeRule = *data;
+    Manager2::instance_->mRule.mLifeRule = *data;
 }
 
 // MESSAGE_PLAYER_WARP: the characters go back to their start positions.
@@ -7050,7 +7052,7 @@ void OnResetPositions() {
         return;
     }
     for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
-        PlayerInfo* player = gManager2->GetPlayer(i);
+        PlayerInfo* player = Manager2::instance_->GetPlayer(i);
         if (player->mValid && player->mChara != 0 &&
             (player->mIsOwn == 1 || MP::Manager2::Instance()->IsOwnComPlayer(player))) {
             MP::Manager2::Instance()->SetStartPosition(player->mChara, 1, 0);
@@ -7066,21 +7068,21 @@ void OnMessage(PlayerInfo* player) {
         return;
     }
     const VoiceNoData* data = (const VoiceNoData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->ShowMessage(player, data->mChara, data->mNo);
+    Manager2::instance_->ShowMessage(player, data->mChara, data->mNo);
 }
 
 // MESSAGE_ENEMY_REINFORCE: an enemy comes back.
 // 0x804F3E54, name descriptive.
 void OnEnemyRevive() {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const int* data = (const int*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     int entryNo = *data;
-    if (entryNo < 0 || (int)gManager2->mEntries.size() <= entryNo) {
+    if (entryNo < 0 || (int)Manager2::instance_->mEntries.size() <= entryNo) {
         return;
     }
-    ListEntry* entry = &gManager2->mEntries[entryNo];
+    ListEntry* entry = &Manager2::instance_->mEntries[entryNo];
     if (entry->mChara != 0) {
         ReviveSlotChara(entry);
     }
@@ -7129,7 +7131,7 @@ void OnResultItem() {
     }
     const ReceivedResultItem* data = (const ReceivedResultItem*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (data->mId <= 7) {
-        gManager2->GetResult()->mPlayerItemIds[data->mId] = data->mItem;
+        Manager2::instance_->GetResult()->mPlayerItemIds[data->mId] = data->mItem;
     }
 }
 
@@ -7140,25 +7142,25 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
         ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
-    if (gManager2->mState.GetState() == STATE_PLAY && gManager2->GetPlayStep() != 0) {
+    if (Manager2::instance_->mState.GetState() == STATE_PLAY && Manager2::instance_->GetPlayStep() != 0) {
         return;
     }
     const LobbyData* data = (const LobbyData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
+    for (int i = 0; i < Manager2::instance_->GetPlayerNum(); i++) {
         PlayerInfo* other = MP::Manager2::Instance()->GetPlayer(i);
         other->mPrevChara = data->mPrevCharas[i];
         other->mPrevTeam = data->mPrevTeams[i];
     }
     if (data->mType != 2) {
-        gManager2->mRule.mStage = data->mStage;
+        Manager2::instance_->mRule.mStage = data->mStage;
     }
-    gManager2->mRule.mTimeLimit = data->mTimeLimit;
-    gManager2->mRule.mPlayerNumber = data->mPlayerNumber;
-    gManager2->mRule.mLifeRule = data->mLifeRule;
-    gManager2->mGameMode = data->mMode;
-    gManager2->SetComPlayerMax(data->mComPlayerMax);
-    gManager2->SetUseHealer(data->mUseHealer);
-    gManager2->mLobbyTimer = data->mLobbyTimer;
+    Manager2::instance_->mRule.mTimeLimit = data->mTimeLimit;
+    Manager2::instance_->mRule.mPlayerNumber = data->mPlayerNumber;
+    Manager2::instance_->mRule.mLifeRule = data->mLifeRule;
+    Manager2::instance_->mGameMode = data->mMode;
+    Manager2::instance_->SetComPlayerMax(data->mComPlayerMax);
+    Manager2::instance_->SetUseHealer(data->mUseHealer);
+    Manager2::instance_->mLobbyTimer = data->mLobbyTimer;
     player->mReady = data->mFlags.mReady;
     player->mMapVote = data->mFlags.mMapVote;
     player->mMapNumber = data->mFlags.mMapNumber;
@@ -7168,26 +7170,26 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
         player->mTeam = data->mFlags.mTeam;
         player->mLobbyState = data->mFlags.mLobbyState;
     }
-    if (gManager2->GetMyPlayerInfo() != 0) {
+    if (Manager2::instance_->GetMyPlayerInfo() != 0) {
         SetPlayers(data->mTeams, data->mCharas);
     }
-    gManager2->mRule.mCharaRule = data->mCharaRule;
+    Manager2::instance_->mRule.mCharaRule = data->mCharaRule;
     switch (data->mType) {
     case 0: {
         atn::net::Packet<AnswerData> packet(MESSAGE_ACK);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(id, MESSAGE_ACK, answer, 1);
-        gManager2->mFlushRequest = 1;
-        gManager2->mFlushId = id;
-        gManager2->mFlushReliable = 1;
-        if (gD2AMpMenuLobby != 0) {
-            gD2AMpMenuLobby->SetRuleState(2);
+        Manager2::instance_->mFlushRequest = 1;
+        Manager2::instance_->mFlushId = id;
+        Manager2::instance_->mFlushReliable = 1;
+        if (D2AMpMenuLobby::instance_ != 0) {
+            D2AMpMenuLobby::instance_->SetRuleState(2);
         }
         break;
     }
     case 1:
-        gManager2->mStepDone[0] = 1;
+        Manager2::instance_->mStepDone[0] = 1;
         break;
     }
 }
@@ -7204,16 +7206,16 @@ void OnEquipEnd(unsigned int id) {
     AnswerData* answer = packet.GetData();
     answer->mSequence = data->mSequence;
     ManagerMP::Instance()->GetPacketPack()->AddMessage(id, MESSAGE_ACK, answer, 1);
-    gManager2->mFlushRequest = 1;
-    gManager2->mFlushId = id;
-    gManager2->mFlushReliable = 1;
+    Manager2::instance_->mFlushRequest = 1;
+    Manager2::instance_->mFlushId = id;
+    Manager2::instance_->mFlushReliable = 1;
 }
 
 // MESSAGE_SYNC_COMPLETE.
 // 0x804F4E20, name descriptive.
 void OnSync(unsigned int id) {
     if (id < PLAYER_MAX) {
-        gManager2->SetSyncFlag(id, 1);
+        Manager2::instance_->SetSyncFlag(id, 1);
     }
 }
 
@@ -7222,42 +7224,42 @@ void OnSync(unsigned int id) {
 void OnScores() {
     const ScoreData* data = (const ScoreData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     for (int i = 0; i < PLAYER_MAX; i++) {
-        PlayerInfo* player = gManager2->GetPlayer(i);
+        PlayerInfo* player = Manager2::instance_->GetPlayer(i);
         if (player != 0) {
             player->mScore.SetScore(data->mScores[i]);
         }
     }
-    gManager2->GetResult()->mResult = data->mResult;
-    gManager2->mIsTimeUp = data->mResult == 1;
-    gManager2->SetPlayStep(3);
+    Manager2::instance_->GetResult()->mResult = data->mResult;
+    Manager2::instance_->mIsTimeUp = data->mResult == 1;
+    Manager2::instance_->SetPlayStep(3);
 }
 
 // MESSAGE_REQUEST_GAME_START.
 // 0x804F4F44, name descriptive.
 void OnReadyFlag(unsigned int id) {
     if (id < PLAYER_MAX) {
-        gManager2->SetReadyFlag(id, 1);
+        Manager2::instance_->SetReadyFlag(id, 1);
     }
 }
 
 // MESSAGE_RESPONCE_GAME_START: the match starts.
 // 0x804F4F68, name descriptive.
 void OnStart() {
-    gManager2->mState = 29;
-    gD2AMpMenu->SetState(D2AMpMenu::STATE_PLAY);
-    gD2AMpMenuCockpit->SetTaskPause(0);
-    gD2AMpMenuCockpit->SetState(D2AMpMenuCockpit::STATE_START);
-    gD2AMpMenuCockpit->SetTime(gManager2->mRule.mTimeLimit);
+    Manager2::instance_->mState = 29;
+    D2AMpMenu::instance_->SetState(D2AMpMenu::STATE_PLAY);
+    D2AMpMenuCockpit::instance_->SetTaskPause(0);
+    D2AMpMenuCockpit::instance_->SetState(D2AMpMenuCockpit::STATE_START);
+    D2AMpMenuCockpit::instance_->SetTime(Manager2::instance_->mRule.mTimeLimit);
 }
 
 // MESSAGE_REQUEST_TIME: a player asks for the time.
 // 0x804F4FC8, name descriptive.
 void OnTimeRequest(unsigned int id) {
-    if (gManager2->mState.GetState() != STATE_PLAY) {
+    if (Manager2::instance_->mState.GetState() != STATE_PLAY) {
         return;
     }
     const SequenceData* data = (const SequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    s64 time = OSGetTime() - gManager2->mStartTime;
+    s64 time = OSGetTime() - Manager2::instance_->mStartTime;
     atn::net::Packet<TimeAnswerData> packet(MESSAGE_ACK);
     TimeAnswerData* answer = packet.GetData();
     answer->mTime = time;
@@ -7267,8 +7269,8 @@ void OnTimeRequest(unsigned int id) {
 
 // 0x804F50C8, name descriptive: message FUNC_ENTER_SETTING.
 void OnEnterSetting(unsigned int id) {
-    if (gD2AMpMenuLobby != 0) {
-        gD2AMpMenuLobby->SetRuleState(1);
+    if (D2AMpMenuLobby::instance_ != 0) {
+        D2AMpMenuLobby::instance_->SetRuleState(1);
     }
 }
 
@@ -7307,11 +7309,11 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
                     if (!IsEnemy(target)) {
                         own = 1;
-                        atn::swprintf(text, gGameTextList->GetText(ID_LOG_FRIEND_DEAD),
+                        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_FRIEND_DEAD),
                                       attacker->mChara->GetCharaIdTable()->mName,
                                       target->mChara->GetCharaIdTable()->mName);
                     } else {
-                        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENEMY_DEAD),
+                        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENEMY_DEAD),
                                       attacker->mChara->GetCharaIdTable()->mName,
                                       target->mChara->GetCharaIdTable()->mName);
                     }
@@ -7320,7 +7322,7 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* attacker = FindPlayerById(no >> 8);
                 ListEntry* target = &mEntries[no & 0xFF];
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENEMY_DEAD),
+                    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENEMY_DEAD),
                                   attacker->mChara->GetCharaIdTable()->mName,
                                   target->mChara->GetCharaIdTable()->mName);
                 }
@@ -7329,7 +7331,7 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* target = FindPlayerById(no & 0xFF);
                 own = 1;
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(ID_LOG_FRIEND_DEAD),
+                    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_FRIEND_DEAD),
                                   attacker->mChara->GetCharaIdTable()->mName,
                                   target->mChara->GetCharaIdTable()->mName);
                 }
@@ -7339,7 +7341,7 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
             }
         }
     } else {
-        D2AMpMenuLobby* lobby = gD2AMpMenuLobby;
+        D2AMpMenuLobby* lobby = D2AMpMenuLobby::instance_;
         if (lobby == 0) {
             return 0;
         }
@@ -7352,16 +7354,16 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
             if (voice == 0) {
                 return 0;
             }
-            gD2AMpMenuLobby->OpenBalloon(player, voice->GetText(), voice->mTime + 10, 0);
+            D2AMpMenuLobby::instance_->OpenBalloon(player, voice->GetText(), voice->mTime + 10, 0);
         } else {
-            if (gMpText == 0) {
+            if (Text::instance_ == 0) {
                 return 0;
             }
             // The texts of the menu.
             if (no < ID_LOBBY_REQUEST_RULE_MESSAGE_01 || no > ID_LOBBY_REQUEST_RULE_MESSAGE_07) {
                 return 0;
             }
-            const wchar_t* text = gMpText->GetText(no);
+            const wchar_t* text = Text::instance_->GetText(no);
             if (text == 0) {
                 return 0;
             }
@@ -7488,30 +7490,30 @@ void OnRankingLoaded(int error, Ranking::Entry* rankingEntries) {
 }  // namespace MP
 
 int LoadUserList(atn::net::UserData* list, int size) {
-    if (gManager2->mSaveLoad != 0) {
-        return gManager2->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_LOAD, list, size);
+    if (MP::Manager2::instance_->mSaveLoad != 0) {
+        return MP::Manager2::instance_->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_LOAD, list, size);
     }
     return 0;
 }
 
 int SaveUserList(atn::net::UserData* list, int size) {
-    if (gManager2->mSaveLoad != 0) {
-        return gManager2->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_SAVE, list, size);
+    if (MP::Manager2::instance_->mSaveLoad != 0) {
+        return MP::Manager2::instance_->mSaveLoad->AddRequest(MP::SaveLoad::REQUEST_SAVE, list, size);
     }
     return 0;
 }
 
 int IsProcessingUserList() {
-    if (gManager2->mSaveLoad != 0) {
-        return gManager2->mSaveLoad->IsProcessing();
+    if (MP::Manager2::instance_->mSaveLoad != 0) {
+        return MP::Manager2::instance_->mSaveLoad->IsProcessing();
     }
     return 0;
 }
 
 // 0x804F7F38, name descriptive: error of the save
 int GetSaveError() {
-    if (gManager2->mSaveLoad != 0) {
-        return gManager2->mSaveLoad->mLastError;
+    if (MP::Manager2::instance_->mSaveLoad != 0) {
+        return MP::Manager2::instance_->mSaveLoad->mLastError;
     }
     return 0;
 }
@@ -7868,17 +7870,17 @@ void Manager2::DrawDebugInfo() {
 const wchar_t* Manager2::GetStageText(int mode, int no) {
     if (mode == GAME_MODE_PLAYER || mode == GAME_MODE_TEAM) {
         if (0 <= no && no < 9) {
-            return gMpText->GetText(no + ID_STAGE_PVP_01);
+            return Text::instance_->GetText(no + ID_STAGE_PVP_01);
         }
         if (no == 9) {
-            return gMpText->GetText(ID_STAGE_RANDOM);
+            return Text::instance_->GetText(ID_STAGE_RANDOM);
         }
     } else if (mode == GAME_MODE_RAID) {
         if (0 <= no && no < 5) {
-            return gMpText->GetText(no + ID_STAGE_RAID_01);
+            return Text::instance_->GetText(no + ID_STAGE_RAID_01);
         }
         if (no == 5) {
-            return gMpText->GetText(ID_STAGE_RANDOM);
+            return Text::instance_->GetText(ID_STAGE_RANDOM);
         }
     }
     return L"UNSUPPORTED";
@@ -7887,7 +7889,7 @@ const wchar_t* Manager2::GetStageText(int mode, int no) {
 const wchar_t* Manager2::GetRankName(int exp) {
     const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(exp);
     if (rank != 0) {
-        return gMpText->GetText(rank->mNo);
+        return Text::instance_->GetText(rank->mNo);
     }
     return L"UNSUPPORTED";
 }
@@ -7895,7 +7897,7 @@ const wchar_t* Manager2::GetRankName(int exp) {
 const wchar_t* Manager2::GetRankNameByPoint(int exp) {
     const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(exp);
     if (rank != 0) {
-        return gMpText->GetText(rank->mNo + ID_TITLE_01_S);
+        return Text::instance_->GetText(rank->mNo + ID_TITLE_01_S);
     }
     return L"UNSUPPORTED";
 }
@@ -7929,7 +7931,7 @@ bool Manager2::SendTeam(int team, PlayerInfo* player, int* sequence, bool now) {
     data->mSequence = player->GetNextSequence();
     data->mTeam = team;
     if (sequence != 0) {
-        if (!gManager2->AddPending(gNetManager->GetHostId(), 150, data->mSequence)) {
+        if (!instance_->AddPending(gNetManager->GetHostId(), 150, data->mSequence)) {
             return false;
         }
         *sequence = data->mSequence;
@@ -7943,19 +7945,19 @@ bool Manager2::SendTeam(int team, PlayerInfo* player, int* sequence, bool now) {
 
 // Shows a message; -1 for the last error of the network.
 void Manager2::ShowErrorMessage(int message) {
-    if (gNetManager == 0 || gD2ACommonDialog == 0) {
+    if (gNetManager == 0 || D2ACommonDialog::instance_ == 0) {
         return;
     }
-    if (gD2ACommonDialog != 0) {
+    if (D2ACommonDialog::instance_ != 0) {
         const wchar_t* text = 0;
         wchar_t buffer[512];
         if (message != -1) {
-            text = gMpText->GetText(message);
+            text = Text::instance_->GetText(message);
         } else if (SCCheckPCMessageRestriction()) {
-            text = gMpText->GetText(ID_ERROR_MESSAGE_03);
+            text = Text::instance_->GetText(ID_ERROR_MESSAGE_03);
         } else if (gNetManager->HasServiceError()) {
             int code = gNetManager->GetLastErrorCode();
-            const wchar_t* format = gGameTextList->GetText(ID_ERROR_CODE);
+            const wchar_t* format = GameTextList::instance_->GetText(ID_ERROR_CODE);
             const wchar_t* reason = GetErrorReason(&code, 0);
             atn::swprintf(buffer, format, code, reason);
             text = buffer;
@@ -7964,20 +7966,20 @@ void Manager2::ShowErrorMessage(int message) {
             int code = gNetManager->PopError(&errorValue);
             const wchar_t* reason = GetErrorReason(&code, errorValue);
             if (code >= 10000) {
-                atn::swprintf(buffer, gGameTextList->GetText(ID_ERROR_CODE), code, reason);
+                atn::swprintf(buffer, GameTextList::instance_->GetText(ID_ERROR_CODE), code, reason);
             } else {
                 atn::swprintf(buffer, L"%s", reason);
             }
             text = buffer;
         }
         if (text == 0) {
-            text = gMpText->GetText(ID_ERROR_MESSAGE_16);
+            text = Text::instance_->GetText(ID_ERROR_MESSAGE_16);
         }
         if (text != 0) {
-            gD2ACommonDialog->OpenNotice(0, 1.0f, 2);
-            gD2ACommonDialog->ClearTexts();
-            gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetText(text);
+            D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 2);
+            D2ACommonDialog::instance_->ClearTexts();
+            D2ACommonDialog::instance_->ShowLayouts();
+            D2ACommonDialog::instance_->SetText(text);
         }
         if (Ranking::instance_->GetState() == atn::net::Ranking::STATE_ERROR) {
             Ranking::instance_->End();
@@ -8062,7 +8064,7 @@ const wchar_t* Manager2::GetErrorReason(int* code, int value) {
     if (mErrorTextNo == -1) {
         return L"";
     }
-    return gMpText->GetText(mErrorTextNo);
+    return Text::instance_->GetText(mErrorTextNo);
 }
 
 void StateMachine::SetState(int state) {
@@ -8091,9 +8093,10 @@ void StateMachine::SetState(int state) {
 
 // Shows an error and goes to another state afterwards.
 void Manager2::SetError(int message, int nextState) {
-    if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND && gD2AMpMenuFriendRoom != 0 &&
-        gD2AMpMenuFriendRoom->GetState() == D2AMpMenuFriendRoom::STATE_CONNECT) {
-        gD2AMpMenuFriendRoom->SetState(D2AMpMenuFriendRoom::STATE_CONNECT_END);
+    if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND &&
+        D2AMpMenuFriendRoom::instance_ != 0 &&
+        D2AMpMenuFriendRoom::instance_->GetState() == D2AMpMenuFriendRoom::STATE_CONNECT) {
+        D2AMpMenuFriendRoom::instance_->SetState(D2AMpMenuFriendRoom::STATE_CONNECT_END);
     }
     mErrorTextNo = -1;
     if (message == -2) {
@@ -8135,7 +8138,7 @@ void Manager2::UpdateInputUsed() {
 // Largest number of computer players.
 int Manager2::GetComPlayerLimit(int mode) {
     if (mode == -1) {
-        mode = gManager2 != 0 ? gManager2->mGameMode : 0;
+        mode = instance_ != 0 ? instance_->mGameMode : 0;
     }
     int playerMax;
     if (mode == GAME_MODE_RAID) {

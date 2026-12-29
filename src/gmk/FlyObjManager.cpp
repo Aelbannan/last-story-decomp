@@ -224,11 +224,11 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
         exp = 0;
         bonus = 0;
         Inventory::CalcReward(exp, bonus, 1, 0, 0, 1.0f);
-        if (gPopupTask != 0) {
+        if (PopupTask::instance_ != 0) {
             wchar_t text[32];
             swprintf(text, 32, L"%d", exp);
-            gPopupTask->AddPopup(PopupTask::TYPE_EXP, text, unit.mPosition, 0, 0, 1, false, 0, 0,
-                                 PopupTask::SIZE_NORMAL, -1, -1);
+            PopupTask::instance_->AddPopup(PopupTask::TYPE_EXP, text, unit.mPosition, 0, 0, 1, false, 0, 0,
+                                           PopupTask::SIZE_NORMAL, -1, -1);
         }
     }
     return 0;

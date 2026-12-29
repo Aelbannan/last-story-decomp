@@ -27,7 +27,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER)) {
         mUnk28 = 1;
     }
-    mLights = gLightList->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
+    mLights = LightList::instance_->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
 }
 
 void ModelDraw::DrawNodes(const NodeChunk* node) {

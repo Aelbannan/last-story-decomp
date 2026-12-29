@@ -232,8 +232,9 @@ void NewCampTask::Execute() {
     UpdateCamera();
 
     int isActive = 1;
-    if (gMenuCommonTask != 0 && (gMenuCommonTask->mIsInfoOpen != 0 || gMenuCommonTask->mIsInfo6Open != 0 ||
-                                 gMenuCommonTask->mIsQuestionOpen != 0)) {
+    if (MenuCommonTask::instance_ != 0 &&
+        (MenuCommonTask::instance_->mIsInfoOpen != 0 || MenuCommonTask::instance_->mIsInfo6Open != 0 ||
+         MenuCommonTask::instance_->mIsQuestionOpen != 0)) {
         isActive = 0;
     }
     if (isActive && mIsCameraMove == 0) {
@@ -446,7 +447,7 @@ void NewCampTask::Close() {
     effect.mEnabled = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderManager::instance_->mUseReflectionCamera = 0;
-    gPostFxManager->Reset();
+    atn::PostFxManager::instance_->Reset();
     if (mPageSound.IsAttachedSound()) {
         mPageSound.Stop(10, 0);
     }

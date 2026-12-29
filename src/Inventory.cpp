@@ -296,7 +296,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 &&
                             (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
-                            (gManager2 == 0 ||
+                            (MP::Manager2::instance_ == 0 ||
                              (skill->mId != db::SKILL_ID_ACCELERATE &&
                               skill->mId != db::SKILL_ID_ONLINE_ANCIENT_BARRIER))) {
                             battle->PopupDamage(result, target->GetPopupDefaultPos(), target, target, 0, 0);
@@ -373,8 +373,8 @@ int Inventory::SubItem(int id, int num) {
         item.mNum = result - num;
         result = num;
     }
-    if (gMarketTask != 0 && gMarketTask->IsMarketItem(id) && item.mNum <= 0) {
-        gMarketTask->ClearBoughtItem(id);
+    if (MarketTask::instance_ != 0 && MarketTask::instance_->IsMarketItem(id) && item.mNum <= 0) {
+        MarketTask::instance_->ClearBoughtItem(id);
     }
     return result;
 }
@@ -515,27 +515,27 @@ atn::Vector4 Inventory::GetIconUv(int cell) const {
 
 int Inventory::GetItemMessage(wchar_t* text, int id, int num, int showName) {
     const db::Item* item = db::GetItem(id);
-    if (item == 0 || text == 0 || gGameTextList == 0 || item->mName == 0) {
+    if (item == 0 || text == 0 || GameTextList::instance_ == 0 || item->mName == 0) {
         return 0;
     }
     if (db::IsWeaponItemId(item->mId)) {
         if (showName) {
-            atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEMNAME_ONE), item->mName);
         } else {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                const wchar_t* category = gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
-                atn::swprintf(text, gGameTextList->GetText(ID_WEAPON_UNKNOWN_ITEM_NAME), category);
+                const wchar_t* category = GameTextList::instance_->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_WEAPON_UNKNOWN_ITEM_NAME), category);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
-        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEMNAME_ONE), item->mName);
     } else if (item->mId == ITEM_MONEY || item->mId == ITEM_MONEY_2) {
-        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_GOLD), num);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEMNAME_GOLD), num);
     } else if (num == 1) {
-        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEMNAME_ONE), item->mName);
     } else {
-        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_SOME), item->mName, num);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEMNAME_SOME), item->mName, num);
     }
     return 1;
 }
@@ -1170,7 +1170,7 @@ void Inventory::AdjustReward(int& baseExp, int& bonusExp, int playerLevel, int l
 }
 
 void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, float rate) {
-    if (gManager2 == 0) {
+    if (MP::Manager2::instance_ == 0) {
         int baseExp = 0;
         int bonusExp = 0;
         CalcReward(baseExp, bonusExp, level, starNum, base, rate);

@@ -87,13 +87,13 @@ inline bool Brazier::CheckCrush() {
     dir.y = 0.0f;
     atn::Vector3 start = mPosition + dir * mRadius;
     start.y += mRadius;
-    if (gColliList->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius,
-                                          atn::ColliList::QUERY_NO_CHARA, 0,
+    if (atn::ColliList::instance_->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mRadius,
+                                                         atn::ColliList::QUERY_NO_CHARA, 0,
                                             0) != 0) {
         return true;
     }
-    if (gColliList->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius,
-                                          atn::ColliList::QUERY_ONLY_CHARA, 0,
+    if (atn::ColliList::instance_->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mRadius,
+                                                         atn::ColliList::QUERY_ONLY_CHARA, 0,
                                             0) != 0) {
         return true;
     }
@@ -341,7 +341,8 @@ void Brazier::UpdateRoll() {
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollDirection, sphere.mRadius, 0, 0, 0) != 0) {
+    if (atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, mRollDirection, sphere.mRadius, 0, 0,
+                                                 0) != 0) {
         mRollDirection.y = 0.0f;
     } else {
         mRollDirection.y += Config::instance_->GetGravity();
@@ -406,9 +407,9 @@ bool Brazier::CanReset() {
             }
         }
     }
-    if (gManager2 != 0) {
-        for (int i = 0; i < gManager2->GetPlayerNum(); i++) {
-            MP::PlayerInfo* player = gManager2->GetPlayer(i);
+    if (MP::Manager2::instance_ != 0) {
+        for (int i = 0; i < MP::Manager2::instance_->GetPlayerNum(); i++) {
+            MP::PlayerInfo* player = MP::Manager2::instance_->GetPlayer(i);
             if (player == 0) {
                 continue;
             }

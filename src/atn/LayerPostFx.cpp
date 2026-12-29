@@ -12,9 +12,9 @@ LayerPostFx::LayerPostFx() : IRenderLayer("PostFX", -1, -1) {}
 void LayerPostFx::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
     for (; list != 0; list = list->mNext) {
-        gPostFxManager->ClearBuffers();
+        PostFxManager::instance_->ClearBuffers();
         list->mRender->Render(manager);
-        gPostFxManager->EndBuffers();
+        PostFxManager::instance_->EndBuffers();
     }
 }
 

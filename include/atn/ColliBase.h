@@ -227,6 +227,8 @@ public:
 
     static ColliList* GetInstance();  // 0x801404F8
 
+    static ColliList* instance_;  // 0x8087EE98, name descriptive as in the sister classes
+
     // All hits of a shape with the active objects. Return the number of entries.
     int FindSphereHits(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                        int attribute);  // 0x8004CCA0, name descriptive
@@ -269,8 +271,6 @@ private:
 }  // namespace atn
 
 // The one ColliList; the name of the pointer is descriptive.
-extern atn::ColliList* gColliList;
-
-inline atn::ColliList* atn::ColliList::GetInstance() { return gColliList; }    // 0x801404F8
+inline atn::ColliList* atn::ColliList::GetInstance() { return instance_; }    // 0x801404F8
 
 #endif  // ATN_COLLIBASE_H

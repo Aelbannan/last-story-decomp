@@ -20,10 +20,10 @@
 namespace MP {
 
 D2AMpMenuMessageList* D2AMpMenuMessageList::CreateInstance(atn::Task* parent) {
-    if (gD2AMpMenuMessageList == 0) {
-        gD2AMpMenuMessageList = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuMessageList(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuMessageList(parent);
     }
-    return gD2AMpMenuMessageList;
+    return instance_;
 }
 
 D2AMpMenuMessageList::D2AMpMenuMessageList(atn::Task* parent)
@@ -45,8 +45,8 @@ D2AMpMenuMessageList::D2AMpMenuMessageList(atn::Task* parent)
 D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     mBase = 0;
     mLayouts.clear();
-    if (gD2AMpMenuMessageList != 0) {
-        gD2AMpMenuMessageList = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -110,16 +110,16 @@ void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
     }
     mBase->GetVars().SetVariableString("string0017(1)", enable ? L"$Br" : L"");
     mBase->GetVars().SetVariableString("string0030(1)", enable ? L"$Bl" : L"");
-    mBase->GetVars().SetVariableString("string0031(1)", enable ? gMpText->GetText(ID_MESSAGELIST_01) : L"");
-    mBase->GetVars().SetVariableString("string0032(1)", enable ? gMpText->GetText(ID_MESSAGELIST_02) : L"");
-    mBase->GetVars().SetVariableString("string0033(1)", enable ? gMpText->GetText(ID_MESSAGELIST_03) : L"");
-    mBase->GetVars().SetVariableString("string0034(1)", enable ? gMpText->GetText(ID_MESSAGELIST_03) : L"");
+    mBase->GetVars().SetVariableString("string0031(1)", enable ? Text::instance_->GetText(ID_MESSAGELIST_01) : L"");
+    mBase->GetVars().SetVariableString("string0032(1)", enable ? Text::instance_->GetText(ID_MESSAGELIST_02) : L"");
+    mBase->GetVars().SetVariableString("string0033(1)", enable ? Text::instance_->GetText(ID_MESSAGELIST_03) : L"");
+    mBase->GetVars().SetVariableString("string0034(1)", enable ? Text::instance_->GetText(ID_MESSAGELIST_03) : L"");
 }
 
 // The lobby must not use the same input.
 static inline void SkipLobby() {
-    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->IsMatchStarting()) {
-        gD2AMpMenuLobby->SkipExecute();
+    if (D2AMpMenuLobby::instance_ != 0 && !D2AMpMenuLobby::instance_->IsMatchStarting()) {
+        D2AMpMenuLobby::instance_->SkipExecute();
     }
 }
 
@@ -232,8 +232,8 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
 
 void D2AMpMenuMessageList::UpdateList() {
     // The match starts soon.
-    if (gNetManager != 0 && gNetManager->GetMemberNum() > 1 && !gManager2->IsPlaying() &&
-        gManager2->GetLobbyTimer() < 90) {
+    if (gNetManager != 0 && gNetManager->GetMemberNum() > 1 && !Manager2::instance_->IsPlaying() &&
+        Manager2::instance_->GetLobbyTimer() < 90) {
         SetState(STATE_CLOSE);
         return;
     }
@@ -243,7 +243,7 @@ void D2AMpMenuMessageList::UpdateList() {
     }
     if (input == 1 || input == 2) {
         if (input == 1) {
-            if (gManager2->SayMessage(mCursor)) {
+            if (Manager2::instance_->SayMessage(mCursor)) {
                 SetState(STATE_CLOSE);
             }
         } else {
@@ -298,7 +298,7 @@ void D2AMpMenuMessageList::DrawList() {
         place.mX += 4.0f;
         place.mY += 6.0f;
         const atn::net::MessageSlot& slot = setting.mMessages[i + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
-        const PlayMessage* message = gManager2->GetMessages().Get(slot.mCategory, slot.mIndex);
+        const PlayMessage* message = Manager2::instance_->GetMessages().Get(slot.mCategory, slot.mIndex);
         if (message != 0 && message->GetText() != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
             atn::DrawHelper::instance_->DrawFontSideFade(
@@ -318,5 +318,5 @@ void D2AMpMenuMessageList::End() {
 
 }  // namespace MP
 
-MP::D2AMpMenuMessageList* gD2AMpMenuMessageList;
+MP::D2AMpMenuMessageList* MP::D2AMpMenuMessageList::instance_;
 int gMessagePage;

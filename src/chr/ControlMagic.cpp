@@ -112,11 +112,11 @@ int ControlChant::Execute() {
     const db::Skill* skill;
     int result = 0;
     float rate = BattleTask::instance_->CalcChantSpeed(owner, mSpeedRate);
-    if (gTacView != 0 && gTacView->HasCommand(mOwner, mOwner->GetSkill(), 0) != 0) {
+    if (TacView::instance_ != 0 && TacView::instance_->HasCommand(mOwner, mOwner->GetSkill(), 0) != 0) {
         if (!UsesTension(mOwner->GetSkill())) {
             mChantFrame = MAX(mChantTime - 90.0f, mChantFrame);
         }
-        gTacView->NotifySkillStart(mOwner, mOwner->GetSkill());
+        TacView::instance_->NotifySkillStart(mOwner, mOwner->GetSkill());
     }
     if (mOwner->IsPlayer()) {
         rate *= 2.0f;
@@ -124,7 +124,7 @@ int ControlChant::Execute() {
         const db::Skill* baseSkill = GetBaseSkill();
         const db::Skill* fullSkill = mSkill;
         mOwner->SetSkill(mChantFrame >= mChantTime ? fullSkill : baseSkill);
-        if (gManager2 != 0) {
+        if (MP::Manager2::instance_ != 0) {
             // Up to 9 for a chant that is cut off, but 1 for the full one. Not certain whether that is wanted.
             mExplodeScale = mChantFrame >= mChantTime ? 1.0f : 9.0f * (mChantFrame / mChantTime);
         }
@@ -438,8 +438,8 @@ int ControlMagic::Execute() {
                 GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON_DONE, 1, 0);
                 mOwner->GetStatus()->mTension = 0.0f;
             }
-            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
-                gAIManager->RemoveTarget(mOwner, skill);
+            if (AIManager::instance_ != 0 && AIManager::instance_->FindTarget(mOwner, skill) != 0) {
+                AIManager::instance_->RemoveTarget(mOwner, skill);
             }
             return 1;
         }
@@ -641,8 +641,8 @@ int ControlMagic::Execute() {
         }
         if (UsesTension(skill)) {
             mOwner->GetStatus()->mTension = 0.0f;
-            if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
-                gAIManager->RemoveTarget(mOwner, skill);
+            if (AIManager::instance_ != 0 && AIManager::instance_->FindTarget(mOwner, skill) != 0) {
+                AIManager::instance_->RemoveTarget(mOwner, skill);
             }
         }
         mOwner->mIsFirstMagic = 0;

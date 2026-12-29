@@ -21,9 +21,9 @@
 #include "gs/NpcSetPoint.h"
 
 static inline void ShowMpNotice(int no, int enableAiTarget) {
-    if (gManager2 != 0) {
-        gManager2->ShowNotice(no);
-        gManager2->SetComPlayerAiTargets(enableAiTarget);
+    if (MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(no);
+        MP::Manager2::instance_->SetComPlayerAiTargets(enableAiTarget);
     }
 }
 
@@ -488,8 +488,8 @@ void Em305Vampire::UpdateTackle() {
     } else if (mActionState == 1) {
         bool isHit = false;
         atn::ColliResult entry;
-        if (gColliList->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius,
-                                      atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
+        if (atn::ColliList::instance_->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius,
+                                                     atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
             isHit = true;
         }
         CalcBaseMatrix();

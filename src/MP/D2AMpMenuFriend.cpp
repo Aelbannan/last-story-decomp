@@ -20,10 +20,10 @@
 namespace MP {
 
 D2AMpMenuFriend* D2AMpMenuFriend::CreateInstance(atn::Task* parent) {
-    if (gD2AMpMenuFriend == 0) {
-        gD2AMpMenuFriend = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuFriend(parent);
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuFriend(parent);
     }
-    return gD2AMpMenuFriend;
+    return instance_;
 }
 
 D2AMpMenuFriend::D2AMpMenuFriend(atn::Task* parent)
@@ -67,8 +67,8 @@ D2AMpMenuFriend::D2AMpMenuFriend(atn::Task* parent)
 
 D2AMpMenuFriend::~D2AMpMenuFriend() {
     mLayouts.clear();
-    if (gD2AMpMenuFriend != 0) {
-        gD2AMpMenuFriend = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -97,7 +97,7 @@ inline void D2AMpMenuFriend::ReadFriends() {
 // A friend without a name has a text instead.
 static inline const wchar_t* GetNameText(const wchar_t* name) {
     if (name[0] == 0) {
-        return gMpText->GetText(ID_FRIEND_LIST_MESSAGE_08);
+        return Text::instance_->GetText(ID_FRIEND_LIST_MESSAGE_08);
     }
     return name;
 }
@@ -106,7 +106,7 @@ inline const wchar_t* D2AMpMenuFriend::GetFriendName(atn::net::UserData* user, i
     if (user->IsFriendAccepted(mFriends[index])) {
         return GetNameText(user->GetFriendName(mFriends[index]));
     }
-    return gMpText->GetText(ID_FRIEND_LIST_MESSAGE_06);
+    return Text::instance_->GetText(ID_FRIEND_LIST_MESSAGE_06);
 }
 
 void D2AMpMenuFriend::SetState(int state) {
@@ -122,9 +122,9 @@ void D2AMpMenuFriend::SetState(int state) {
             ReadFriends();
             SetRows();
             if (gNetManager->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
-                gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_18));
+                D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+                D2ACommonDialog::instance_->ShowLayouts();
+                D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_18));
             }
             if (gNetManager->IsConnected()) {
                 mBase->GetVars().SetVariableColor("col0068", 153.0f, 1);
@@ -144,17 +144,17 @@ void D2AMpMenuFriend::SetState(int state) {
             break;
         case STATE_DELETE: {
             mSaving = false;
-            gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-            gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->FreezeTask();
+            D2ACommonDialog::instance_->OpenYesNo(0, 1.0f, 1, 0);
+            D2ACommonDialog::instance_->ShowLayouts();
+            D2ACommonDialog::instance_->FreezeTask();
             mCursor = cursor;
             mSelected = cursor;
             wchar_t text[256] = {0};
             atn::net::UserData* user = gNetManager->GetUserData();
             int index = mSelected + mTop - 1;
             const wchar_t* name = GetFriendName(user, index);
-            atn::swprintf(text, gMpText->GetText(ID_CHECK_MESSAGE_09), name);
-            gD2ACommonDialog->SetTextLine(text, 0);
+            atn::swprintf(text, Text::instance_->GetText(ID_CHECK_MESSAGE_09), name);
+            D2ACommonDialog::instance_->SetTextLine(text, 0);
             break;
         }
         case STATE_INPUT:
@@ -203,8 +203,8 @@ void D2AMpMenuFriend::EndPrevState() {
         }
         break;
     case STATE_DELETE:
-        gD2ACommonDialog->Close();
-        gD2ACommonDialog->HideLayouts();
+        D2ACommonDialog::instance_->Close();
+        D2ACommonDialog::instance_->HideLayouts();
         break;
     case STATE_INPUT:
         mDigit = 0;
@@ -267,14 +267,14 @@ void D2AMpMenuFriend::UpdateList() {
     if (mUpdateTime > 0) {
         mUpdateTime--;
     } else {
-        gManager2->UpdateFriendNames();
+        Manager2::instance_->UpdateFriendNames();
         SetRows();
         mUpdateTime = 150;
     }
-    if (!gD2ACommonDialog->IsClosed()) {
-        if (gD2ACommonDialog->IsAnswered()) {
-            gD2ACommonDialog->Close();
-            gD2ACommonDialog->HideLayouts();
+    if (!D2ACommonDialog::instance_->IsClosed()) {
+        if (D2ACommonDialog::instance_->IsAnswered()) {
+            D2ACommonDialog::instance_->Close();
+            D2ACommonDialog::instance_->HideLayouts();
         }
         return;
     }
@@ -345,13 +345,13 @@ void D2AMpMenuFriend::UpdateList() {
     if (input == 1) {
         if (mCursor == 0) {
             if (gNetManager->IsConnected()) {
-                gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_17));
+                D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+                D2ACommonDialog::instance_->ShowLayouts();
+                D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_17));
             } else if (gNetManager->GetUserData()->IsFriendListFull()) {
-                gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->ShowLayouts();
-                gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_05));
+                D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+                D2ACommonDialog::instance_->ShowLayouts();
+                D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_05));
             } else {
                 SetState(STATE_INPUT);
             }
@@ -373,8 +373,8 @@ void D2AMpMenuFriend::UpdateList() {
 
 void D2AMpMenuFriend::UpdateQuestion() {
     if (!mSaving) {
-        if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->IsYesAnswered()) {
+        if (!D2ACommonDialog::instance_->IsClosed()) {
+            if (D2ACommonDialog::instance_->IsYesAnswered()) {
                 if (DeleteFriend(mMessage) == true) {
                     mSaving = true;
                 } else {
@@ -391,29 +391,30 @@ void D2AMpMenuFriend::UpdateQuestion() {
                 } else if (mCursor > mFriends.size()) {
                     mCursor = mFriends.size();
                 }
-            } else if (gD2ACommonDialog->IsNoAnswered()) {
+            } else if (D2ACommonDialog::instance_->IsNoAnswered()) {
                 SetState(STATE_LIST);
                 mCursor = mSelected;
                 mSelected = -1;
             }
         }
-    } else if (mMessage[0] == 0 || gManager2->mSaveLoad == 0 || !gManager2->mSaveLoad->IsProcessing()) {
+    } else if (mMessage[0] == 0 || Manager2::instance_->mSaveLoad == 0 ||
+               !Manager2::instance_->mSaveLoad->IsProcessing()) {
         PlaySystemSe(12);
         SetState(STATE_LIST);
         if (mMessage[0] != 0) {
-            gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-            gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetText(mMessage);
+            D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+            D2ACommonDialog::instance_->ShowLayouts();
+            D2ACommonDialog::instance_->SetText(mMessage);
         }
         mSaving = false;
     }
 }
 
 void D2AMpMenuFriend::UpdateKey() {
-    if (!gD2ACommonDialog->IsClosed()) {
-        if (gD2ACommonDialog->IsAnswered()) {
-            gD2ACommonDialog->Close();
-            gD2ACommonDialog->HideLayouts();
+    if (!D2ACommonDialog::instance_->IsClosed()) {
+        if (D2ACommonDialog::instance_->IsAnswered()) {
+            D2ACommonDialog::instance_->Close();
+            D2ACommonDialog::instance_->HideLayouts();
             if (gNetManager->GetUserData()->GetError() == 0) {
                 SetState(STATE_START);
             }
@@ -468,16 +469,16 @@ void D2AMpMenuFriend::UpdateKey() {
                 SetOnlineStates();
                 PlaySystemSe(1);
             } else {
-                gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->ShowLayouts();
+                D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+                D2ACommonDialog::instance_->ShowLayouts();
                 if (error == 3) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_07));
+                    D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_07));
                     PlaySystemSe(11);
                 } else if (error == 1) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_08));
+                    D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_08));
                     PlaySystemSe(11);
                 } else if (error == 2) {
-                    gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_16));
+                    D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_16));
                     PlaySystemSe(11);
                 }
             }
@@ -489,10 +490,10 @@ void D2AMpMenuFriend::UpdateKey() {
             SetState(STATE_START);
         }
         SetKeyDigits();
-    } else if (gManager2->mSaveLoad == 0 || !gManager2->mSaveLoad->IsProcessing()) {
-        gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-        gD2ACommonDialog->ShowLayouts();
-        gD2ACommonDialog->SetText(gMpText->GetText(ID_CHECK_MESSAGE_06));
+    } else if (Manager2::instance_->mSaveLoad == 0 || !Manager2::instance_->mSaveLoad->IsProcessing()) {
+        D2ACommonDialog::instance_->OpenNotice(0, 1.0f, 1);
+        D2ACommonDialog::instance_->ShowLayouts();
+        D2ACommonDialog::instance_->SetText(Text::instance_->GetText(ID_CHECK_MESSAGE_06));
         PlaySystemSe(12);
         mSaving = false;
     }
@@ -528,7 +529,7 @@ void D2AMpMenuFriend::Draw() {
         break;
     case STATE_DELETE:
         DrawList();
-        gD2ACommonDialog->MeltTask();
+        D2ACommonDialog::instance_->MeltTask();
         break;
     case STATE_INPUT:
         mLogo->Melt();
@@ -536,7 +537,7 @@ void D2AMpMenuFriend::Draw() {
         for (int i = 0; i < DIGIT_NUM; i++) {
             mInputDigits[i]->Melt();
         }
-        if (gD2ACommonDialog->IsClosed()) {
+        if (D2ACommonDialog::instance_->IsClosed()) {
             mInputCursor->Melt();
         }
         break;
@@ -549,12 +550,12 @@ void D2AMpMenuFriend::Draw() {
 }
 
 void D2AMpMenuFriend::DrawList() {
-    if (gMenuCommonTask != 0) {
-        if (gD2ACommonDialog->IsClosed()) {
+    if (MenuCommonTask::instance_ != 0) {
+        if (D2ACommonDialog::instance_->IsClosed()) {
             char name[64];
             sprintf(name, "cursor_%04d", mCursor + 1);
             atn::D2ARect rect = mBase->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
         }
         mLogo->Melt();
         mBase->Melt();
@@ -606,8 +607,9 @@ void D2AMpMenuFriend::SetRows() {
     } else {
         mMyself->GetVars().SetVariableFloat("showError", 1.0f);
     }
-    const wchar_t* status = gManager2->mState == STATE_OFFLINE ? gMpText->GetText(ID_FRIEND_LIST_MESSAGE_01)
-                                                               : gMpText->GetText(ID_FRIEND_LIST_MESSAGE_05);
+    const wchar_t* status = Manager2::instance_->mState == STATE_OFFLINE
+        ? Text::instance_->GetText(ID_FRIEND_LIST_MESSAGE_01)
+                                                               : Text::instance_->GetText(ID_FRIEND_LIST_MESSAGE_05);
     mMyself->GetVars().SetVariableString("string0027(1)", status);
 
     for (int i = 0; i < ROW_NUM; i++) {
@@ -618,7 +620,8 @@ void D2AMpMenuFriend::SetRows() {
         if (index < mFriends.size()) {
             u64 key = user->GetFriendKey(mFriends[index]);
             if (!user->IsFriendAccepted(mFriends[index])) {
-                mList[i]->GetVars().SetVariableString("string0028(1)", gMpText->GetText(ID_FRIEND_LIST_MESSAGE_06));
+                mList[i]->GetVars().SetVariableString("string0028(1)",
+                                                      Text::instance_->GetText(ID_FRIEND_LIST_MESSAGE_06));
             } else {
                 mList[i]->GetVars().SetVariableString("string0028(1)",
                                                       GetNameText(user->GetFriendName(mFriends[index])));
@@ -630,7 +633,7 @@ void D2AMpMenuFriend::SetRows() {
             mList[i]->GetVars().SetVariableFloat("showError", 0.0f);
             if (gNetManager->IsConnected()) {
                 mList[i]->GetVars().SetVariableString("string0027(1)",
-                                                      gMpText->GetText(GetFriendStateText(mFriends[index])));
+                                                      Text::instance_->GetText(GetFriendStateText(mFriends[index])));
             } else {
                 mList[i]->GetVars().SetVariableString("string0027(1)", L"");
             }
@@ -661,7 +664,7 @@ void D2AMpMenuFriend::SetOnlineStates() {
         int textNo = GetFriendStateText(mFriends[index]);
         atn::D2A_Task::Play(mList[i], 0.0f, 1);
         if (gNetManager->IsConnected()) {
-            mList[i]->GetVars().SetVariableString("string0027(1)", gMpText->GetText(textNo));
+            mList[i]->GetVars().SetVariableString("string0027(1)", Text::instance_->GetText(textNo));
         } else {
             mList[i]->GetVars().SetVariableString("string0027(1)", L"");
         }
@@ -685,8 +688,8 @@ int D2AMpMenuFriend::GetFriendStateText(int friendNo) {
         textNo = ID_FRIEND_LIST_MESSAGE_01;
     // BUG: GetFriendState gives 3 at most, for a friend who has a room open. IsFriendInMode is always 0 too, so this
     // text is never chosen.
-    } else if (state == 4 || gManager2->IsFriendInMode(friendNo, 1) || gManager2->IsFriendInMode(friendNo, 0) ||
-        gManager2->IsFriendInMode(friendNo, 2)) {
+    } else if (state == 4 || Manager2::instance_->IsFriendInMode(friendNo, 1) ||
+               Manager2::instance_->IsFriendInMode(friendNo, 0) || Manager2::instance_->IsFriendInMode(friendNo, 2)) {
         textNo = ID_FRIEND_LIST_MESSAGE_02;
     } else {
         textNo = ID_FRIEND_LIST_MESSAGE_07;
@@ -736,9 +739,9 @@ bool D2AMpMenuFriend::DeleteFriend(wchar_t* message) {
         std::wstring code = atn::net::UserData::MakeFriendKeyText(key);
         const wchar_t* keyText = code.c_str();
         if (isDeleted) {
-            atn::swprintf(message, gMpText->GetText(ID_CHECK_MESSAGE_10), keyText, name);
+            atn::swprintf(message, Text::instance_->GetText(ID_CHECK_MESSAGE_10), keyText, name);
         } else {
-            atn::swprintf(message, gMpText->GetText(ID_CHECK_MESSAGE_11), keyText, name);
+            atn::swprintf(message, Text::instance_->GetText(ID_CHECK_MESSAGE_11), keyText, name);
         }
     }
     mSelected = -1;
@@ -751,4 +754,4 @@ void D2AMpMenuFriend::End() {
 
 }  // namespace MP
 
-MP::D2AMpMenuFriend* gD2AMpMenuFriend;
+MP::D2AMpMenuFriend* MP::D2AMpMenuFriend::instance_;

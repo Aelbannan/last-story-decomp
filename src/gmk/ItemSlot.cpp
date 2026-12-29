@@ -27,8 +27,8 @@
 
 namespace gmk {
 
-ItemSlotAnimeBuffer* gItemSlotAnimeBuffer;
-ItemSlotTextCache* gItemSlotTextCache;
+ItemSlotAnimeBuffer* ItemSlotAnimeBuffer::instance_;
+ItemSlotTextCache* ItemSlotTextCache::instance_;
 
 // Names of the variables of the layouts. The names here are descriptive.
 static const char* const sSlotTextNames[7] = {
@@ -44,9 +44,9 @@ static const char* const sPosName = "pos0001(1)";
 inline void ItemSlot::ReleaseAnime() {
     mState = STATE_LOAD;
     if (mAnime != 0) {
-        if (gItemSlotAnimeBuffer != 0) {
+        if (ItemSlotAnimeBuffer::instance_ != 0) {
             mAnime->mAll.FreezeTask();
-            gItemSlotAnimeBuffer->Release(mAnime);
+            ItemSlotAnimeBuffer::instance_->Release(mAnime);
         }
         mAnime = 0;
     }
@@ -54,7 +54,7 @@ inline void ItemSlot::ReleaseAnime() {
 
 inline void ItemSlot::TakeAnime() {
     if (mAnime == 0) {
-        mAnime = gItemSlotAnimeBuffer->Get();
+        mAnime = ItemSlotAnimeBuffer::instance_->Get();
     }
 }
 
@@ -124,12 +124,12 @@ ItemSlot::~ItemSlot() {
 }
 
 void ItemSlot::Create(atn::Task* parent) {
-    if (gItemSlotAnimeBuffer == 0) {
+    if (ItemSlotAnimeBuffer::instance_ == 0) {
         ItemSlotAnimeBuffer::SetTask(GimmickManager::instance_);
-        gItemSlotAnimeBuffer->Create(12);
-        gItemSlotAnimeBuffer->Load();
+        ItemSlotAnimeBuffer::instance_->Create(12);
+        ItemSlotAnimeBuffer::instance_->Load();
     }
-    if (gItemSlotTextCache == 0) {
+    if (ItemSlotTextCache::instance_ == 0) {
         ItemSlotTextCache::SetTask(GimmickManager::instance_);
     }
 }
@@ -138,7 +138,7 @@ int ItemSlot::IsLoading() {
     if (mState > STATE_LOAD) {
         return 0;
     }
-    if (gItemSlotAnimeBuffer->IsLoading()) {
+    if (ItemSlotAnimeBuffer::instance_->IsLoading()) {
         return 1;
     }
     mState = STATE_WAIT;
@@ -159,7 +159,7 @@ void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2
     if (!mHasSlot) {
         mState = STATE_WAIT;
         if (mAnime == 0) {
-            mAnime = gItemSlotAnimeBuffer->Get();
+            mAnime = ItemSlotAnimeBuffer::instance_->Get();
             if (mAnime != 0 && IsRareDrop()) {
                 mAnime->mSlotOk.SetTimer(0.0f);
             }
@@ -302,7 +302,7 @@ void ItemSlot::ShowTakenItem() {
 
 // Do the layouts stand still? The name is descriptive.
 static inline int IsFrozen() {
-    return gItemSlotAnimeBuffer != 0 ? gItemSlotAnimeBuffer->IsFreezeTask() : 0;
+    return ItemSlotAnimeBuffer::instance_ != 0 ? ItemSlotAnimeBuffer::instance_->IsFreezeTask() : 0;
 }
 
 void ItemSlot::Update() {
@@ -328,7 +328,7 @@ void ItemSlot::Update() {
             mState = STATE_WAIT;
             if (mAnime != 0 && !IsRareDrop()) {
                 mAnime->mSlotOk.FreezeTask();
-                gItemSlotAnimeBuffer->Release(mAnime);
+                ItemSlotAnimeBuffer::instance_->Release(mAnime);
                 mAnime = 0;
             }
         }
@@ -337,7 +337,7 @@ void ItemSlot::Update() {
             mState = STATE_WAIT;
             if (mAnime != 0) {
                 mAnime->mAll.FreezeTask();
-                gItemSlotAnimeBuffer->Release(mAnime);
+                ItemSlotAnimeBuffer::instance_->Release(mAnime);
                 mAnime = 0;
             }
         }
@@ -369,7 +369,7 @@ void ItemSlot::SetLayouts() {
         mAnime->mAll.SetVariablePos(sPosName, mScale, 2);
         mAnime->mAll.SetVariablePos(sPosName, mScale, 3);
     }
-    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
+    if (MP::Manager2::instance_ != 0 && !MP::Manager2::instance_->IsPlayRunning()) {
         return;
     }
 
@@ -502,7 +502,7 @@ void ItemSlot::GiveItem() {
                (mItem->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;
-        if (player != 0 && skill != 0 && (gManager2 == 0 || player->IsLiving())) {
+        if (player != 0 && skill != 0 && (MP::Manager2::instance_ == 0 || player->IsLiving())) {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {
@@ -539,14 +539,14 @@ int ItemSlot::IsRareDrop() const {
 }
 
 void ItemSlot::FreezeLayouts() {
-    if (gItemSlotAnimeBuffer != 0) {
-        gItemSlotAnimeBuffer->FreezeTask();
+    if (ItemSlotAnimeBuffer::instance_ != 0) {
+        ItemSlotAnimeBuffer::instance_->FreezeTask();
     }
 }
 
 void ItemSlot::MeltLayouts() {
-    if (gItemSlotAnimeBuffer != 0) {
-        gItemSlotAnimeBuffer->MeltTask();
+    if (ItemSlotAnimeBuffer::instance_ != 0) {
+        ItemSlotAnimeBuffer::instance_->MeltTask();
     }
 }
 
@@ -558,14 +558,14 @@ int ItemSlot::IsRandomItemId(int id) {
 }
 
 int ItemSlot::HasSeveralItems(int tableId, int itemId, int fromTreasureBox) {
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         return 0;
     }
     const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(tableId);
     if (boxParam != 0) {
         Inventory::CandidateList list;
-        if (gItemSlotTextCache != 0) {
-            gItemSlotTextCache->GetList(list, tableId, itemId, fromTreasureBox);
+        if (ItemSlotTextCache::instance_ != 0) {
+            ItemSlotTextCache::instance_->GetList(list, tableId, itemId, fromTreasureBox);
         } else {
             for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
                 const db::TBItemTable& entry = boxParam->mItems[i];
@@ -595,8 +595,8 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
         const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(mTableId);
         if (boxParam != 0) {
             Inventory::CandidateList list;
-            if (gItemSlotTextCache != 0) {
-                gItemSlotTextCache->GetList(list, mTableId, mSameKindOnly ? mItem->mId : 0, !mSameKindOnly);
+            if (ItemSlotTextCache::instance_ != 0) {
+                ItemSlotTextCache::instance_->GetList(list, mTableId, mSameKindOnly ? mItem->mId : 0, !mSameKindOnly);
             } else {
                 for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
                     const db::TBItemTable& entry = boxParam->mItems[i];

@@ -870,9 +870,12 @@ void CosEditProtector::DrawContents() {
         atn::D2ARect rect = mBoards[1].mBase->GetModel()->GetRect(name);
         mCampSortAnime->GetModel()->SetVRect("basePos", rect);
         mCampSortAnime->GetModel()->SetVariableFloat("titleType", 4.0f);
-        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", gGameTextList->GetText(ID_SETTING_COLOR));
-        mCampSortAnime->GetModel()->SetVariableString("sortMainName", gGameTextList->GetText(ID_SETTING_USER));
-        mCampSortAnime->GetModel()->SetVariableString("sortSubName", gGameTextList->GetText(ID_SETTING_PRISET));
+        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)",
+                                                      GameTextList::instance_->GetText(ID_SETTING_COLOR));
+        mCampSortAnime->GetModel()->SetVariableString("sortMainName",
+                                                      GameTextList::instance_->GetText(ID_SETTING_USER));
+        mCampSortAnime->GetModel()->SetVariableString("sortSubName",
+                                                      GameTextList::instance_->GetText(ID_SETTING_PRISET));
         if (mIsDefaultSets == 0) {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
@@ -960,7 +963,7 @@ void CosEditProtector::DrawContents() {
             if (mState == STATE_WEAPON) {
                 int num = mWeaponItems.size();
                 if (num != 0 && mCursor < num) {
-                    if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
+                    if (MenuCommonTask::instance_->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -988,7 +991,7 @@ void CosEditProtector::DrawContents() {
             } else if (mState == STATE_ARMOR) {
                 int num = mArmorItems[mSlot].size();
                 if (num != 0 && mCursor < num) {
-                    if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
+                    if (MenuCommonTask::instance_->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -1018,11 +1021,12 @@ void CosEditProtector::DrawContents() {
     }
 
     if (IsWaiting()) {
-        gMenuCommonTask->ShowFrameInfo(gGameTextList->GetText(ID_CAMP_DURING_EQUIP));
+        MenuCommonTask::instance_->ShowFrameInfo(GameTextList::instance_->GetText(ID_CAMP_DURING_EQUIP));
     }
     if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mChara != 0) {
-        float offset = 60.0f * gMenuCommonTask->GetOpenRate();
-        gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_TURN, atn::Vector3(0.0f, -offset, 0.0f), 0);
+        float offset = 60.0f * MenuCommonTask::instance_->GetOpenRate();
+        MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_TURN, atn::Vector3(0.0f, -offset, 0.0f),
+                                                 0);
     }
 }
 
@@ -1119,12 +1123,12 @@ void CosEditProtector::DrawCursor() {
         case STATE_BEST_MENU:
             sprintf(name, "list_cursor%d", mBestCursor + 1);
             rect = mEquipBest->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
             break;
         case STATE_HIDE_ARMOR:
             sprintf(name, "list_cursor%d", mNakedCursor + 1);
             rect = mEquipNaked->GetRect(name);
-            gMenuCommonTask->SetCursor(0, 0, &rect, 0);
+            MenuCommonTask::instance_->SetCursor(0, 0, &rect, 0);
             break;
     }
     if (cursorType == 2 && part != 0 && anime != 0 && mPalettePart >= 0) {

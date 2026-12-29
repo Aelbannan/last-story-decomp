@@ -29,6 +29,8 @@ public:
 
     static LibraryTask* SetTask(atn::Task* parent);  // 0x80468F54, name descriptive: creates the instance when needed
 
+    static LibraryTask* instance_;  // 0x8087F508, name descriptive as in the sister classes
+
     explicit LibraryTask(atn::Task* parent);  // 0x80468FBC
     virtual ~LibraryTask();                   // slot 0, 0x80469144
     virtual bool Query();                     // slot 1, 0x80469230
@@ -57,7 +59,5 @@ private:
     BookTask* mBook;                              // +0xA8, the open book
     atn::MindowsScopePtr mMindows;                // +0xAC, debug menu "Library"
 };
-
-extern LibraryTask* gLibraryTask;  // the instance, the name is descriptive
 
 #endif  // LIBRARYTASK_H

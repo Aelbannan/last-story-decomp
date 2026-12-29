@@ -125,7 +125,7 @@ static inline int CountMissing(const GameSaveData* save, const ItemTable::Group*
 }
 
 int ItemTable::ChooseItem(int mode, int stage, int place) const {
-    const GameSaveData* save = gManager2->mSaveLoad->GetSaveData();
+    const GameSaveData* save = Manager2::instance_->mSaveLoad->GetSaveData();
     if (mode == 0 || mode == 1) {
         int no = 0;
         const Group* group = Find(mPvp[place][no]);

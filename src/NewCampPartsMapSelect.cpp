@@ -433,9 +433,9 @@ void NewCampPartsMapSelect::Execute() {
 
     if (mMapSelectState == STATE_NORMAL) {
         if (mZoom == 1) {
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIDE, atn::constant::VEC3_ZERO, 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_WIDE, atn::constant::VEC3_ZERO, 0);
         } else {
-            gMenuCommonTask->AddButtonHint(MenuCommonTask::BUTTON_HINT_ZOOM, atn::constant::VEC3_ZERO, 0);
+            MenuCommonTask::instance_->AddButtonHint(MenuCommonTask::BUTTON_HINT_ZOOM, atn::constant::VEC3_ZERO, 0);
         }
         mUiCursor->SetTimerStep(1.0f);
         if (mUiCursor->GetTimer() >= 5.0f) {
@@ -785,7 +785,7 @@ inline void NewCampPartsMapSelect::UpdateClose() {
 }
 
 inline void NewCampPartsMapSelect::UpdateConfirm() {
-    if (gMenuCommonTask->mQuestionCursor == 0) {
+    if (MenuCommonTask::instance_->mQuestionCursor == 0) {
         PlaySystemSe(1);
         SetState(STATE_LEAVE);
     } else {
@@ -877,7 +877,7 @@ void NewCampPartsMapSelect::SetState(int state) {
             break;
         }
         case STATE_CONFIRM:
-            gMenuCommonTask->SetCheckMessage(0, 1);
+            MenuCommonTask::instance_->SetCheckMessage(0, 1);
             break;
         case STATE_LEAVE: {
             mZoom = 2;
@@ -967,8 +967,8 @@ void NewCampPartsMapSelect::GoToMap() {
         place->mMapType == MapTask::MAP_TYPE_TOWN) {
         GameTask::instance_->StartWarp(place->mPointNo);
     } else {
-        if (gTacView != 0 && gTacView->IsOpen() != 0) {
-            gTacView->Close();
+        if (TacView::instance_ != 0 && TacView::instance_->IsOpen() != 0) {
+            TacView::instance_->Close();
             GameTask::instance_->CloseBattleView();
         }
         GameTask::instance_->ChangeMap(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);

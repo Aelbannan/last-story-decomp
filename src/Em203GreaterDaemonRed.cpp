@@ -833,7 +833,7 @@ void Em203GreaterDaemonRed::UpdateFlare() {
                    mChargeSkill == mFlareID[mLvDown]) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_R_FLARE), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GDAEMON_R_FLARE), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 target(mTarget->GetPosition());
@@ -879,7 +879,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_R_HORMING), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GDAEMON_R_HORMING), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             atn::eff::nbEffGroup(this, 1002);
@@ -1424,7 +1424,7 @@ void Em203GreaterDaemonRed::StartDeath() {
     atn::Vector3 end(mPosition);
     start.y += 5.0f;
     end.y -= 10000.0f;
-    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
         mDeathEndPosition = entry.mPosition;
     }
 }

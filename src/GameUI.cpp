@@ -2718,13 +2718,13 @@ void GameUI::UpdateBattleLayouts() {
         }
     }
 
-    if (gAIManager != 0) {
+    if (AIManager::instance_ != 0) {
         CharaTask* target = 0;
-        atn::static_vector<AiTarget, 16>& orders = gAIManager->mTargets;
+        atn::static_vector<AiTarget, 16>& orders = AIManager::instance_->mTargets;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
             if (order->mType == AiTarget::TYPE_CHARA && order->mChara != 0 && order->mChara->IsLiving() &&
-                gTacView != 0 &&
-                gTacView->mIsOpen != 0) {
+                TacView::instance_ != 0 &&
+                TacView::instance_->mIsOpen != 0) {
                 target = order->mChara;
             }
         }
@@ -2771,7 +2771,7 @@ void GameUI::UpdateBattleLayouts() {
         }
 
         // Lines from the own side to the area of a skill.
-        AiTarget* area = &gAIManager->mMagicCircleTarget;
+        AiTarget* area = &AIManager::instance_->mMagicCircleTarget;
         SkillEffect* effect = 0;
         if (area->mType != 4) {
             effect = area->mSkillEffect;
@@ -2840,7 +2840,8 @@ void GameUI::UpdateBattleLayouts() {
             mCircleBreak->SetTimerStep(1.0f);
         }
         mCircleBreak->GetVars().SetVariableString("diffuseType",
-                                                  gGameTextList->GetText(sDiffuseTexts[mDiffuseParams[0].mType]));
+                                                  GameTextList::instance_->GetText(
+                                                      sDiffuseTexts[mDiffuseParams[0].mType]));
         switch (mDiffuseParams[0].mType) {
         case DiffuseParam::TYPE_FLAME:
         case DiffuseParam::TYPE_FLAME2:
@@ -3858,7 +3859,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 cursor(0.0f, 0.0f, 0.0f);
     if (GameTask::Order() != 0) {
-        if (gTacView->GetArea().mKind == TacView::Area::KIND_AREA) {
+        if (TacView::instance_->GetArea().mKind == TacView::Area::KIND_AREA) {
             cursor = GameTask::Order()->GetCamera().mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->GetCamera().GetMode() == GameCamera::MODE_WALL) {
@@ -4006,41 +4007,41 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
     if (effect != 0 && effect->mOwner != 0 && !effect->mOwner->IsEnemy()) {
         switch (skill->mId) {
         case db::SKILL_ID_FLARE_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_FIRE);
         case db::SKILL_ID_PROMINENCE_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE_STRONG);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_FIRE_STRONG);
         case db::SKILL_ID_FREEZE_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_ICE);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_ICE);
         case db::SKILL_ID_BLIZZARD_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_ICE_STRONG);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_ICE_STRONG);
         case db::SKILL_ID_PLANT_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_FOREST);
         case db::SKILL_ID_FOREST_CIRCLE:
         case db::SKILL_ID_ONLINE_FOREST_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST_STRONG);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_FOREST_STRONG);
         case db::SKILL_ID_HOLY_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_HOLY);
         case db::SKILL_ID_SHINING_CIRCLE:
         case db::SKILL_ID_ONLINE_SHINING_CIRCLE:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY_STRONG);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_HOLY_STRONG);
         case db::SKILL_ID_HEAL:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_HEAL);
         case db::SKILL_ID_RECOVER:
-            return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL_STRONG);
+            return GameTextList::instance_->GetText(ID_TACVIEW_SKL_HEAL_STRONG);
         default:
             if (IsRecoverCircle(skill)) {
-                return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL);
+                return GameTextList::instance_->GetText(ID_TACVIEW_SKL_HEAL);
             }
             break;
         }
     }
     if (effect != 0 && skill != 0 && (skill->mFlags & db::Skill::FLAG_NO_DIFFUSE) == db::Skill::FLAG_NO_DIFFUSE) {
-        return gGameTextList->GetText(ID_TACVIEW_SKL_DAMAGE);
+        return GameTextList::instance_->GetText(ID_TACVIEW_SKL_DAMAGE);
     }
     if (skill != 0 && (skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
-        return gGameTextList->GetText(ID_TACVIEW_SKL_EN_LEADER);
+        return GameTextList::instance_->GetText(ID_TACVIEW_SKL_EN_LEADER);
     }
-    return gGameTextList->GetText(ID_TACVIEW_SKL_ENEMY);
+    return GameTextList::instance_->GetText(ID_TACVIEW_SKL_ENEMY);
 }
 
 void GameUI::ResetFriends() {
@@ -4507,7 +4508,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                 }
             }
         }
-    } else if (gTacView != 0 && gTacView->IsOpen() != 0) {
+    } else if (TacView::instance_ != 0 && TacView::instance_->IsOpen() != 0) {
         atn::Vector3 center = chara->GetChantCountPos();
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
         if (0.0f < position.z && position.z < 1.0f && !chara->IsEnemy()) {
@@ -4522,7 +4523,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             if ((chara->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
                 count *= 2;
             }
-            const db::Skill* skill = gTacView->GetCommandSkill(chara);
+            const db::Skill* skill = TacView::instance_->GetCommandSkill(chara);
             if (skill != 0) {
                 int time = chara->GetRestChantTime();
                 if (IsAttackMagic(skill)) {
@@ -5034,14 +5035,14 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, IconInfo* 
 
     if (help->mAction == IconInfo::ICON_TALK) {
         int text = sGimmickActionIcons[action].mText;
-        task->GetVars().SetVariableString("action_name", gGameTextList->GetText(text));
-        task->GetVars().SetVariableString("action_name_sub", gGameTextList->GetText(text));
+        task->GetVars().SetVariableString("action_name", GameTextList::instance_->GetText(text));
+        task->GetVars().SetVariableString("action_name_sub", GameTextList::instance_->GetText(text));
         task->SetVariableUv("icon_uv", sGimmickActionIcons[action].mUv);
         task->SetVariableUv("icon_mk_uv", sGimmickActionIcons[action].mUv);
     } else {
         int text = sActionIcons[type].mText;
-        task->GetVars().SetVariableString("action_name", gGameTextList->GetText(text));
-        task->GetVars().SetVariableString("action_name_sub", gGameTextList->GetText(text));
+        task->GetVars().SetVariableString("action_name", GameTextList::instance_->GetText(text));
+        task->GetVars().SetVariableString("action_name_sub", GameTextList::instance_->GetText(text));
         task->SetVariableUv("icon_uv", sActionIcons[type].mUv);
         task->SetVariableUv("icon_mk_uv", sActionIcons[type].mUv);
     }
@@ -5467,31 +5468,31 @@ void GameUI::StartCenterMessage(int type, int time, int skillId) {
             const wchar_t* text;
             switch (skill->mId) {
             case db::SKILL_ID_ACCELERATE:
-                text = gGameTextList->GetText(ID_TENSION_MAX_ACCELERATE);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_ACCELERATE);
                 break;
             case db::SKILL_ID_BIG_BANG:
-                text = gGameTextList->GetText(ID_TENSION_MAX_BIG_BANG);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_BIG_BANG);
                 break;
             case db::SKILL_ID_METEOR:
-                text = gGameTextList->GetText(ID_TENSION_MAX_METEOR);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_METEOR);
                 break;
             case db::SKILL_ID_REVIVE:
-                text = gGameTextList->GetText(ID_TENSION_MAX_REVIVE);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_REVIVE);
                 break;
             case db::SKILL_ID_ABSOLUTE_ZERO:
-                text = gGameTextList->GetText(ID_TENSION_MAX_GLACIER);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_GLACIER);
                 break;
             case db::SKILL_ID_ANCIENT_BARRIER:
-                text = gGameTextList->GetText(ID_TENSION_MAX_BARRIER);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_BARRIER);
                 break;
             case db::SKILL_ID_SHADOW_STITCH:
-                text = gGameTextList->GetText(ID_TENSION_MAX_STITCH);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_STITCH);
                 break;
             case db::SKILL_ID_DEATH_SENTENCE:
-                text = gGameTextList->GetText(ID_TENSION_MAX_DEATH);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_DEATH);
                 break;
             case db::SKILL_ID_ANCIENT_SUMMON:
-                text = gGameTextList->GetText(ID_TENSION_MAX_SUMMON);
+                text = GameTextList::instance_->GetText(ID_TENSION_MAX_SUMMON);
                 break;
             default:
                 text = skill->mName;
@@ -5544,54 +5545,54 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
             break;
         case db::itm::DOPING_TYPE_PATK:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_ATK_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_ATK), value);
             }
             break;
         case db::itm::DOPING_TYPE_PDEF:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_DEF_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_DEF), value);
             }
             break;
         case db::itm::DOPING_TYPE_MATK:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_MATK_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_MATK), value);
             }
             break;
         case db::itm::DOPING_TYPE_MDEF:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_MDEF_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_MDEF), value);
             }
             break;
         case db::itm::DOPING_TYPE_SPD:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_AGI_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_AGI), value);
             }
             break;
         case db::itm::DOPING_TYPE_HP:
             if (isForAll) {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP_ALL), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_HP_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP), value);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_HP), value);
             }
             break;
         case db::itm::DOPING_TYPE_SKILL_HASTE:
-            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_HASTE), value);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_SKILL_HASTE), value);
             break;
         case db::itm::DOPING_TYPE_SKILL_GATHERING:
-            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_GATHERING), value);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_SKILL_GATHERING), value);
             break;
         case db::itm::DOPING_TYPE_ARROW_DAMAGE:
-            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ARROW_DAMAGE), value / 10.0f);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_DOPING_ARROW_DAMAGE), value / 10.0f);
             break;
         }
     } else {

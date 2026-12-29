@@ -288,7 +288,7 @@ void Em309Ghoul::Execute() {
             mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHOUL_SWING);
+            const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_SWING);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -305,7 +305,7 @@ void Em309Ghoul::Execute() {
             mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF);
+            const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -766,7 +766,7 @@ void Em309Ghoul::StartNormalAttack() {
     mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_PUNCH), mIdTable->mName);
+    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_PUNCH), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -799,7 +799,7 @@ void Em309Ghoul::StartJumpAttack() {
     mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF), mIdTable->mName);
+    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -822,7 +822,7 @@ void Em309Ghoul::StartDamageRolling() {
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_ROLLING), mIdTable->mName);
+    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_ROLLING), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
@@ -868,9 +868,9 @@ void Em309Ghoul::StartFit() {
     SetParam(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_FIT_DOOR), mIdTable->mName);
+    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_FIT_DOOR), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_CHANCE), mIdTable->mName);
+    atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_CHANCE), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
@@ -967,8 +967,9 @@ void Em309Ghoul::ControlDead() {
     position.Transform(matrix);
     target.Transform(matrix);
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, target, position,
-                                   atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, target, position,
+                                                  atn::ColliAttribute::FLAG_PASS_CAMERA |
+                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {  // BUG: never true, the camera is not slowed down
         float step = atn::RenderConfig::instance_->GetFrameStep();
@@ -1009,7 +1010,7 @@ void Em309Ghoul::UpdateShake() {
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_SHOCK), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_GHOUL_SHOCK), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1190,15 +1191,16 @@ void Em309Ghoul::UpdateDamageRolling() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, atn::ColliList::QUERY_NO_CHARA,
-                                      &mColliCapsule, 0) &&
+        if (atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius,
+                                                     atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0) &&
             (entry.mFlags & atn::ColliResult::HIT_WALL) == atn::ColliResult::HIT_WALL) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mRollMove.GetNormalize() * 50.0f;
             atn::ColliResult wall;
-            if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+            if (atn::ColliList::instance_->FindSegmentHit(&wall, sphere.mCenter, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                          0)) {
                 direction = mRollMove;
                 direction.y = 0.0f;
                 direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));

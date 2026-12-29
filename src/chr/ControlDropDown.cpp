@@ -109,7 +109,7 @@ int ControlDropDown::Execute() {
                                             (player->GetDirection().GetTransformed(randRot)) * 5.0f);
                     }
                 } else {
-                    if (gColliList != 0) {
+                    if (atn::ColliList::instance_ != 0) {
                         atn::Vector3 forward = mOwner->GetDirection();
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
                         atn::Vector3 side = up.Cross(forward);
@@ -119,7 +119,7 @@ int ControlDropDown::Execute() {
                         atn::ColliResult entry;
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
-                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (atn::ColliList::instance_->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition + forward * dist - (up * dist) * 2.0f,
                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
@@ -127,7 +127,7 @@ int ControlDropDown::Execute() {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (atn::ColliList::instance_->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition - forward * dist - (up * dist) * 2.0f,
                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
@@ -135,7 +135,7 @@ int ControlDropDown::Execute() {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (atn::ColliList::instance_->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition + side * dist - (up * dist) * 2.0f,
                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&
@@ -143,7 +143,7 @@ int ControlDropDown::Execute() {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,
+                            if (atn::ColliList::instance_->FindSegmentHit(&entry, mReturnPosition + up * dist,
                                                              mReturnPosition - side * dist - (up * dist) * 2.0f,
                                                              atn::ColliList::QUERY_NO_CHARA, 0,
                                                              0) &&

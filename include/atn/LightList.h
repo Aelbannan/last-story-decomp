@@ -25,7 +25,9 @@ struct NearLights {
 // Lights that are added to those of the scene, sizeof 0xC (0x8007A100). The name is descriptive.
 class LightList {
 public:
-    static void CreateInstance();  // 0x8007A100, name descriptive: creates gLightList
+    static LightList* instance_;  // 0x8087EEF8, name descriptive as in the sister classes
+
+    static void CreateInstance();  // 0x8007A100, name descriptive: creates atn::LightList::instance_
 
     // Inlined in Event::Manager::AddPointLight; the name is descriptive.
     void Add(Light light) { mLights.push_back(light); }
@@ -40,7 +42,5 @@ public:
 };
 
 }  // namespace atn
-
-extern atn::LightList* gLightList;
 
 #endif  // ATN_LIGHTLIST_H

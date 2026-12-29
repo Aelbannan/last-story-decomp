@@ -199,7 +199,7 @@ void NewCampPartsTop::Draw() {
     if (mState == STATE_INFO) {
         char textName[0x40];
         sprintf(textName, "lw_list_text_select%02d", mInfoCursor);
-        gMenuCommonTask->SetTextCursor(mCampInfo3, textName, 0);
+        MenuCommonTask::instance_->SetTextCursor(mCampInfo3, textName, 0);
     }
 }
 
@@ -262,8 +262,8 @@ void NewCampPartsTop::ExecutePage() {
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
-                    if (gTacView != 0 && gTacView->IsOpen() != 0) {
-                        gTacView->Close();
+                    if (TacView::instance_ != 0 && TacView::instance_->IsOpen() != 0) {
+                        TacView::instance_->Close();
                         GameTask::instance_->CloseBattleView();
                     }
                     if (GameBgm::instance_ != 0) {
@@ -334,12 +334,12 @@ void NewCampPartsTop::ExecutePage() {
                 load->mHasHeaders = 0;
                 load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
-            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(ID_SAVE_BROKEN));
+            MenuCommonTask::instance_->SetWarningMessage(GameTextList::instance_->GetText(ID_SAVE_BROKEN));
             mState = STATE_WARNING;
             PlaySystemSe(11);
         }
     } else if (mState == STATE_QUESTION) {
-        if (gMenuCommonTask->mQuestionCursor == 0) {
+        if (MenuCommonTask::instance_->mQuestionCursor == 0) {
             if (table[mInfoCursor] == INFO_CONTINUE) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {
@@ -383,7 +383,7 @@ void NewCampPartsTop::ExecutePage() {
                         return;
                     }
                     if (gHasCheckPoint != 0) {
-                        gMenuCommonTask->SetCheckMessage(2, 0);
+                        MenuCommonTask::instance_->SetCheckMessage(2, 0);
                         mState = STATE_QUESTION;
                     } else {
                         PlaySystemSe(11);
@@ -401,11 +401,11 @@ void NewCampPartsTop::ExecutePage() {
                     }
                     break;
                 case INFO_TITLE:
-                    gMenuCommonTask->SetCheckMessage(1, 0);
+                    MenuCommonTask::instance_->SetCheckMessage(1, 0);
                     mState = STATE_QUESTION;
                     break;
                 case INFO_LEAVE_DUNGEON:
-                    gMenuCommonTask->SetCheckMessage(10, 0);
+                    MenuCommonTask::instance_->SetCheckMessage(10, 0);
                     mState = STATE_QUESTION;
                     break;
             }
@@ -415,7 +415,7 @@ void NewCampPartsTop::ExecutePage() {
             PlaySystemSe(2);
         }
     } else if (mState == STATE_WARNING) {
-        if (gMenuCommonTask->mIsInfo6Open == 0) {
+        if (MenuCommonTask::instance_->mIsInfo6Open == 0) {
             mState = STATE_INFO;
             PlaySystemSe(1);
         }

@@ -7,15 +7,15 @@
 namespace gmk {
 
 class ItemSlotAnimeBuffer;
-extern ItemSlotAnimeBuffer* gItemSlotAnimeBuffer;
-
 // Layouts for all item slots, sizeof 0x58 (allocation in ItemSlot::Create).
 class ItemSlotAnimeBuffer : public RecycleBuffer<ItemSlotAnime> {
 public:
+    static ItemSlotAnimeBuffer* instance_;  // 0x8087F4F8, name descriptive as in the sister classes
+
     explicit ItemSlotAnimeBuffer(atn::Task* parent) : RecycleBuffer<ItemSlotAnime>(parent) {}
     virtual ~ItemSlotAnimeBuffer() {
         ClearEntries();
-        gItemSlotAnimeBuffer = 0;
+        instance_ = 0;
     }
     // Inlined in the destructor, the name is descriptive.
     void ClearEntries() {
@@ -29,8 +29,8 @@ public:
 
     // Inlined in ItemSlot::Create, like Load.
     static void SetTask(atn::Task* parent) {
-        if (gItemSlotAnimeBuffer == 0) {
-            gItemSlotAnimeBuffer = new (MEMORY_TAG_1, "", "", 0) ItemSlotAnimeBuffer(parent);
+        if (instance_ == 0) {
+            instance_ = new (MEMORY_TAG_1, "", "", 0) ItemSlotAnimeBuffer(parent);
         }
     }
 

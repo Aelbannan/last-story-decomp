@@ -9,8 +9,6 @@ namespace MP {
 class D2AMpMenuResult;
 }
 
-extern MP::D2AMpMenuResult* gD2AMpMenuResult;
-
 namespace MP {
 
 // Result of a match. sizeof 0x1A8. Creator 0x804C566C, constructor 0x804C56D4, destructor 0x804C5CE8, vtable
@@ -18,7 +16,7 @@ namespace MP {
 // address.
 class D2AMpMenuResult : public atn::Task {
 public:
-    static D2AMpMenuResult* GetInstance() { return gD2AMpMenuResult; }  // 0x804D5FD4, weak
+    static D2AMpMenuResult* GetInstance() { return instance_; }  // 0x804D5FD4, weak
     enum State {
         STATE_NONE = 0,
         STATE_TIMEUP = 1,        // "time up", only a pause in some matches
@@ -37,6 +35,8 @@ public:
 
     // 0x804C566C, name descriptive: creates the instance when needed
     static D2AMpMenuResult* CreateInstance(atn::Task* parent);
+
+    static D2AMpMenuResult* instance_;  // 0x8087F5E4, name descriptive as in the sister classes
 
     explicit D2AMpMenuResult(atn::Task* parent);
     virtual ~D2AMpMenuResult();  // slot 0, 0x804C5CE8

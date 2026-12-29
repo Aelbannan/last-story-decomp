@@ -73,7 +73,7 @@ int main() {
         gSystemProfiler->mTask.Start();
         if (!HomeButtonMenu::instance_->IsOpen()) {
             gRootTask->LoopExecute();
-            gColliList->UpdateActives();
+            atn::ColliList::instance_->UpdateActives();
         }
         gSystemProfiler->mTask.End();
 
@@ -81,7 +81,7 @@ int main() {
         gRootTask->DrawRoot();
         HomeButtonMenu::instance_->Update();
         if (Config::instance_->mDrawCollision) {
-            gColliList->DrawObjects(1, 0, Config::instance_->mDrawColliAttrColor, -1,
+            atn::ColliList::instance_->DrawObjects(1, 0, Config::instance_->mDrawColliAttrColor, -1,
                                       Config::instance_->mDrawBirdViewColli);
         }
         atn::ErrorMessage::instance_->Update(Config::instance_->mDrawErrorMessage);

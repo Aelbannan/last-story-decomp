@@ -21,7 +21,7 @@ extern const atn::Color gSameColor;    // for the same one, in the equipment pag
 extern const atn::Color gShopSameColor;  // for the same one, in the shop
 
 const wchar_t* GetMenuText(const MenuTextId* text);  // 0x80116EB8, name descriptive: the text of a reference
-// 0x80116FC0, name descriptive: menu text by number; list 1 is gGameTextList, list 0 the texts of
+// 0x80116FC0, name descriptive: menu text by number; list 1 is GameTextList::instance_, list 0 the texts of
 // atn::D2A_Manager
 const wchar_t* GetMenuText(int list, int index);
 // 0x801170C8, name descriptive: a menu text with an argument

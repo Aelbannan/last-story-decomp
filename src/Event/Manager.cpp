@@ -1578,9 +1578,9 @@ void Manager::EndCloudMap() {
 }
 
 void Manager::RemoveLights() {
-    int count = gLightList->mLights.size();
+    int count = atn::LightList::instance_->mLights.size();
     for (int i = 0; i < count; i++) {
-        gLightList->Remove(0);
+        atn::LightList::instance_->Remove(0);
     }
     mLightIds.clear();
 }
@@ -1595,14 +1595,14 @@ void Manager::AddPointLight(int id, const atn::Vector3& position, float radius, 
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (id == mLightIds[i]) {
             mLightIds.erase(mLightIds.begin() + i);
-            gLightList->Remove(i);
+            atn::LightList::instance_->Remove(i);
             break;
         }
     }
     mLightIds.push_back(id);
     atn::Light light;
     light.SetPoint(position, radius, atn::Color(argb));
-    gLightList->Add(light);
+    atn::LightList::instance_->Add(light);
 }
 
 void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float length, float angle,
@@ -1610,21 +1610,21 @@ void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& dir
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (mLightIds[i] == LIGHT_SPOT) {
             mLightIds.erase(mLightIds.begin() + i);
-            gLightList->Remove(i);
+            atn::LightList::instance_->Remove(i);
             break;
         }
     }
     mLightIds.push_back(LIGHT_SPOT);
     atn::Light light;
     light.SetSpot(position, direction, length, angle, atn::Color(argb));
-    gLightList->Add(light);
+    atn::LightList::instance_->Add(light);
 }
 
 inline void Manager::RemoveDirectionalLight() {
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (mLightIds[i] == LIGHT_DIRECTIONAL) {
             mLightIds.erase(mLightIds.begin() + i);
-            gLightList->Remove(i);
+            atn::LightList::instance_->Remove(i);
             break;
         }
     }
@@ -1635,7 +1635,7 @@ void Manager::AddDirectionalLight(const atn::Vector3& direction, unsigned int ar
     mLightIds.push_back(LIGHT_DIRECTIONAL);
     atn::Light light;
     light.SetDirectional(direction, atn::Color(argb));
-    gLightList->Add(light);
+    atn::LightList::instance_->Add(light);
 }
 
 void Manager::SetGodRay(unsigned int argb, float blur) {

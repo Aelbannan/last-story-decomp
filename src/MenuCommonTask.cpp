@@ -29,13 +29,13 @@
 #include "db/Item.h"
 #include "std/vector.h"
 
-MenuCommonTask* gMenuCommonTask;
+MenuCommonTask* MenuCommonTask::instance_;
 
 MenuCommonTask* MenuCommonTask::CreateInstance(atn::Task* parent) {
-    if (parent != 0 && gMenuCommonTask == 0) {
-        gMenuCommonTask = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);
+    if (parent != 0 && instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);
     }
-    return gMenuCommonTask;
+    return instance_;
 }
 
 MenuCommonTask::MenuCommonTask(atn::Task* parent)
@@ -81,8 +81,8 @@ MenuCommonTask::MenuCommonTask(atn::Task* parent)
 }
 
 MenuCommonTask::~MenuCommonTask() {
-    if (gMenuCommonTask != 0) {
-        gMenuCommonTask = 0;
+    if (instance_ != 0) {
+        instance_ = 0;
     }
 }
 
@@ -366,11 +366,11 @@ void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int, float s
 
 void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
-    if (manager != 0 && gMenuCommonTask != 0) {
+    if (manager != 0 && MenuCommonTask::instance_ != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
+            MenuCommonTask::instance_->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
+            MenuCommonTask::instance_->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
         }
     }
 }
@@ -697,7 +697,7 @@ void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int is
     rect.mWidth = 0.01f * (width + 1.0f + 1.0f);
     rect.mHeight = 0.01f * rect.mHeight;
     rect.mZ -= 10.0f;
-    gMenuCommonTask->SetCursor(task, name, &rect, isDecided);
+    instance_->SetCursor(task, name, &rect, isDecided);
 }
 
 void MenuCommonTask::MarkText(atn::D2A_Task* task, const char* name) {
@@ -830,7 +830,7 @@ void MenuCommonTask::SetCheckMessage(int no, int isYes) {
             mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_END_REVISIT));
             break;
         default:
-            mCampInfo2->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_OVERWRITE));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GameTextList::instance_->GetText(ID_OVERWRITE));
             break;
         }
         mIsQuestionOpen = 1;
@@ -912,7 +912,7 @@ void MenuCommonTask::DrawItemName(int itemId) {
     if (item != 0) {
         wchar_t text[128];
         float y = 120.0f;
-        atn::swprintf(text, gGameTextList->GetText(ID_ITEM_NAME), item->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_ITEM_NAME), item->mName);
         float width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);

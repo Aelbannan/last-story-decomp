@@ -567,8 +567,8 @@ void ErrorManager::Update() {
             }
             LoadSystemFont();
         }
-        if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && gManager2 != 0) {
-            gManager2->OnDvdError();
+        if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && MP::Manager2::instance_ != 0) {
+            MP::Manager2::instance_->OnDvdError();
         }
     }
 
@@ -612,7 +612,7 @@ void ErrorManager::Update() {
         }
     } else {
         int canPause = 1;
-        if (gManager2 != 0 && gNetManager->IsConnected()) {
+        if (MP::Manager2::instance_ != 0 && gNetManager->IsConnected()) {
             canPause = 0;
         }
         if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsBusy()) {

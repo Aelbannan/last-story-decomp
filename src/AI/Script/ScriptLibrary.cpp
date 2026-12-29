@@ -340,7 +340,7 @@ int FindNearMovePoint(const atn::Vector3* position, int areaId) {
 int FindHidePointForScript(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int edgeSide = 0;
-    return gAIManager->FindHidePoint(&position, &edgeSide, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
+    return AIManager::instance_->FindHidePoint(&position, &edgeSide, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
 }
 
 int FindHidePointToTarget(const CharaTask* chara) {
@@ -351,7 +351,7 @@ int FindHidePointToTarget(const CharaTask* chara) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return gAIManager->FindHidePoint(&position, &edgeSide, chara, direction, 30.0f, 0);
+    return AIManager::instance_->FindHidePoint(&position, &edgeSide, chara, direction, 30.0f, 0);
 }
 
 int FindHidePointBeside(const CharaTask* chara) {
@@ -366,10 +366,10 @@ int FindHidePointBeside(const CharaTask* chara) {
     float sign = 2.0f * (rand() % 2) - 1.0f;
     atn::Vector3 sideDirection;
     sideDirection = side * 2.0f * sign + direction;
-    int point = gAIManager->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
+    int point = AIManager::instance_->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
     if (point == 0) {
         sideDirection = side * 2.0f * -sign + direction;
-        point = gAIManager->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
+        point = AIManager::instance_->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
     }
     return point;
 }
@@ -382,7 +382,7 @@ int FindHidePointAway(const CharaTask* chara) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return gAIManager->FindHidePoint(&position, &edgeSide, chara, -direction, 60.0f, 0);
+    return AIManager::instance_->FindHidePoint(&position, &edgeSide, chara, -direction, 60.0f, 0);
 }
 
 int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight,
@@ -390,7 +390,7 @@ int FindMovePointForScript(const CharaTask* chara, int point, float angle, float
     if (angle < 0.0f) {
         angle = 360.0f;
     }
-    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, minWeight, flag);
+    return AIManager::instance_->FindMovePointInDirection(chara, angle, minLength, maxLength, minWeight, flag);
 }
 
 int CheckScriptFlag(const CharaTask* chara, int bit) {
@@ -524,9 +524,9 @@ int GetCharaHpRate(const CharaTask* chara) {
 
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other) { return 0; }
 
-int IsCharaOutOfAiArea(const CharaTask* chara) { return gAIManager->IsOutOfAiArea(chara); }
+int IsCharaOutOfAiArea(const CharaTask* chara) { return AIManager::instance_->IsOutOfAiArea(chara); }
 
-int IsCharaOutOfRecoverCircles(const CharaTask* chara) { return gAIManager->IsOutOfRecoverCircles(chara); }
+int IsCharaOutOfRecoverCircles(const CharaTask* chara) { return AIManager::instance_->IsOutOfRecoverCircles(chara); }
 
 int CountCharaRecoverCircles(const CharaTask* chara) {
     int num = 0;

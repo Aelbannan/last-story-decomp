@@ -288,7 +288,7 @@ void Em208Queen::Draw() {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             mUiPointSlash->GetVars().SetVariablePos("base_point", screen.x, 0);
             mUiPointSlash->GetVars().SetVariablePos("base_point", screen.y, 1);
-            const wchar_t* text = gGameTextList->GetText(ID_POINT_UI_BOMB);
+            const wchar_t* text = GameTextList::instance_->GetText(ID_POINT_UI_BOMB);
             if (text != 0) {
                 mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
                 mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
@@ -445,13 +445,13 @@ void Em208Queen::SelectAttack() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     if (mHpLimitReached != 0) {
-        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_SHOUT), mIdTable->mName);
+        atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_SHOUT), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         if (mHpLimitCount == 1) {
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         } else {
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP_G), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP_G), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         StartRoar();
@@ -471,7 +471,7 @@ void Em208Queen::SelectAttack() {
                 jump = false;
             }
             if (jump) {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_JUMP), mIdTable->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_JUMP), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 mJumpCount++;
@@ -485,7 +485,7 @@ void Em208Queen::SelectAttack() {
                 } else {
                     mTackleCount = 1;
                 }
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_DASH), mIdTable->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_DASH), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartTackle(6, 0);
                 mNowHungryRate -= mHungryTackle;
@@ -493,11 +493,11 @@ void Em208Queen::SelectAttack() {
         } else if (mHungry == 1) {
             if (mNowHungryRate >= 1.0f) {
                 mHungry = 0;
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_RAGE), mIdTable->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_RAGE), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             }
             if (mActionTimer > 45 && distance < 35.0f) {
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_ESCAPE), mIdTable->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_ESCAPE), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartCatch();
             }
@@ -511,7 +511,7 @@ void Em208Queen::UpdateJump() {
             mHungry = 1;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
+            atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         SetAction(ACTION_MODE_WAIT);
@@ -523,8 +523,8 @@ void Em208Queen::UpdateJump() {
             move.y += Config::instance_->GetGravity();
             atn::ColliResult entry;
             atn::Sphere sphere = GetColliSphere(mPosition);
-            gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, atn::ColliList::QUERY_ONLY_TREE,
-                                      &mColliCapsule, 0);
+            atn::ColliList::instance_->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius,
+                                                     atn::ColliList::QUERY_ONLY_TREE, &mColliCapsule, 0);
             mPosition = entry.mPosition;
             mPosition -= mColliOffset;
             mPosition.y -= sphere.mRadius;
@@ -693,7 +693,7 @@ void Em208Queen::UpdateSpitOut() {
             atn::Vector3 end = mMouthChara->GetPosition();
             end.y += 3.0f;
             atn::ColliResult entry;
-            if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+            if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) == atn::ColliBase::FLAG_TREE) {
                 entry.mPosition += entry.mNormal;
                 mMouthChara->SetPosition(entry.mPosition);
@@ -783,7 +783,7 @@ void Em208Queen::UpdateTackle() {
                 mHungry = 1;
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
-                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
+                atn::swprintf(text, GameTextList::instance_->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
@@ -814,7 +814,7 @@ void Em208Queen::UpdateTackle() {
         atn::Vector3 end = mTackleGoal;
         end.y += 10.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_ONLY_TREE, 0, 0)) {
             mHungry = 1;
             StartJump(1, mTackleGoal);
             mNowHungryRate -= mHungryJump;
@@ -858,7 +858,8 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
         atn::Vector3 end = target;
         start.y += 10.0f;
         end.y -= 1000.0f;
-        gColliList->FindSegmentHitPosition(&target, start, end, atn::ColliList::QUERY_ONLY_TREE, &mColliCapsule, 0);
+        atn::ColliList::instance_->FindSegmentHitPosition(&target, start, end, atn::ColliList::QUERY_ONLY_TREE,
+                                                          &mColliCapsule, 0);
     }
     mJumpMove = (target - mPosition) / 20.0f;
 }

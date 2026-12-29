@@ -101,8 +101,8 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
     mCtrlModeSub = CTRL_SUB_ATTACK;
     StartMotion(MOTION_ID::CH_SK01B, 1, 1.0f);
     mCapsuleActive = 0;
-    if (mColorType != color && gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
+    if (mColorType != color && MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
     }
     mColorType = color;
 }
@@ -677,9 +677,9 @@ void Em204MulueMp::ShootStings(int fire, int unused) {
     }
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-    if (fire != 0 && gManager2 != 0) {
+    if (fire != 0 && MP::Manager2::instance_ != 0) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
-        int num = gManager2->GetPlayerNum();
+        int num = MP::Manager2::instance_->GetPlayerNum();
         for (int i = 0; i < num; i++) {
             MP::PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
             if (player == 0 || player->mValid != 1 || player->mChara == 0) {
@@ -1048,8 +1048,8 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
     mColorType = mulueState->mColorType;
     mCapsuleActive = mulueState->mCapsuleActive;
     mSecondHalfMusic = mulueState->mSecondHalfMusic;
-    if (color != mColorType && gManager2 != 0) {
-        gManager2->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
+    if (color != mColorType && MP::Manager2::instance_ != 0) {
+        MP::Manager2::instance_->ShowNotice(MP::NOTICE_BOSS_ELEMENT_CHANGE);
     }
 }
 

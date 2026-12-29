@@ -727,7 +727,7 @@ void CharaTask::ParseOptionParts() {
             mScale.y = atn::atof(csv.GetNextCell());
             mScale.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "PBONE") == 0) {
-            if (gManager2 == 0) {
+            if (MP::Manager2::instance_ == 0) {
                 mModel.AddPBone(csv);
             }
         } else if (strcmp(cell, "BOUND_CENTER_NODE") == 0) {
@@ -3326,13 +3326,13 @@ void CharaTask::Update() {
             mPosition = position;
         }
     }
-    if (mRemote && gManager2 != 0) {
+    if (mRemote && MP::Manager2::instance_ != 0) {
         if (!mNetMoved) {
             mPosition += mNetMove;
-            mNetMove *= gManager2->GetCharaSpeedInterpK();
+            mNetMove *= MP::Manager2::instance_->GetCharaSpeedInterpK();
             mRotation.y += MIN(MAX(mNetTurn, -(float)M_PI / 12.0f), (float)M_PI / 12.0f);
             mRotation.y = atn::NormalizeAngle(mRotation.y);
-            mNetTurn *= gManager2->GetCharaSpeedInterpK();
+            mNetTurn *= MP::Manager2::instance_->GetCharaSpeedInterpK();
             mNetTurn = atn::NormalizeAngle(mNetTurn);
         } else {
             mNetMoved = 0;
@@ -3573,7 +3573,8 @@ void CharaTask::Update() {
                     }
                     break;
                 case CTRL_SUB_CHARGE:
-                    if (gManager2 == 0 && Config::instance_->mPlayer.mTacViewWind && mCharaId == db::CHARA_ID_ELZA) {
+                    if (MP::Manager2::instance_ == 0 && Config::instance_->mPlayer.mTacViewWind &&
+                        mCharaId == db::CHARA_ID_ELZA) {
                         break;
                     }
                 case CTRL_SUB_CANNON_TARGET:
@@ -4283,7 +4284,7 @@ void CharaTask::DrawRegister() {
 
     int armed = IsArmsShown();
     if (armed) {
-        if (gManager2 != 0 && (mTempArms != 0 || mTempSubArms != 0)) {
+        if (MP::Manager2::instance_ != 0 && (mTempArms != 0 || mTempSubArms != 0)) {
             if (mTempArms != 0 && !mTempArms->IsLoading()) {
                 mMainArms->DrawRegister();
             }
@@ -4488,15 +4489,15 @@ void CharaTask::DrawRegister() {
     if (mSurrounded && BattleTask::instance_ != 0) {
         BattleTask::instance_->SetSurroundEffect(this);
     }
-    if (gManager2 == 0 || gManager2->IsPlayRunning()) {
+    if (MP::Manager2::instance_ == 0 || MP::Manager2::instance_->IsPlayRunning()) {
         if ((mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
             atn::Vector3 position = GetOverheadPosition();
             const wchar_t* text;
             if (mType == TYPE_ENEMY && !mStatus.CheckCondition(CharaStatus::COND_SHADE) &&
                 !mStatus.CheckCondition(CharaStatus::COND_CHARM) && !MP::IsVersusBattle()) {
-                text = gGameTextList->GetText(ID_POPUP_HASTE);
+                text = GameTextList::instance_->GetText(ID_POPUP_HASTE);
             } else {
-                text = gGameTextList->GetText(ID_POPUP_ACCELERATE);
+                text = GameTextList::instance_->GetText(ID_POPUP_ACCELERATE);
             }
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -4507,7 +4508,7 @@ void CharaTask::DrawRegister() {
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_POISON)) {
             atn::Vector3 position = GetOverheadPosition();
-            const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON);
+            const wchar_t* text = GameTextList::instance_->GetText(ID_POPUP_COND_POISON);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -4517,7 +4518,7 @@ void CharaTask::DrawRegister() {
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
             atn::Vector3 position = GetOverheadPosition();
-            const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON_MILD);
+            const wchar_t* text = GameTextList::instance_->GetText(ID_POPUP_COND_POISON_MILD);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -4538,9 +4539,9 @@ void CharaTask::DrawRegister() {
         }
         atn::Vector3 position = GetOverheadPosition();
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
-        const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
-        const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
-        const wchar_t* text = gGameTextList->GetText(ID_ENEMY_ALONE);
+        const wchar_t* warnText = GameTextList::instance_->GetText(ID_POPUP_PICK_WARN);
+        const wchar_t* detectText = GameTextList::instance_->GetText(ID_POPUP_PICK_DETECT);
+        const wchar_t* text = GameTextList::instance_->GetText(ID_ENEMY_ALONE);
         unsigned int color = 0xA0FFC040;
         if ((!mAIData.mPick.IsNotSearching() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
@@ -4573,8 +4574,8 @@ void CharaTask::DrawRegister() {
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
         if (mAIData.mPick.mShownState != PickData::STATE_NONE) {
             atn::Vector3 position = GetOverheadPosition();
-            const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
-            const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
+            const wchar_t* warnText = GameTextList::instance_->GetText(ID_POPUP_PICK_WARN);
+            const wchar_t* detectText = GameTextList::instance_->GetText(ID_POPUP_PICK_DETECT);
             const wchar_t* text = mAIData.mPick.mShownState == PickData::STATE_FOUND ? detectText : warnText;
             unsigned int color = mAIData.mPick.mShownState == PickData::STATE_FOUND ? 0xA0FF4040 : 0xA0FFC040;
             float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
@@ -4588,7 +4589,7 @@ void CharaTask::DrawRegister() {
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND && !mStatus.IsJobHeal()) {
         atn::Vector3 position = GetOverheadPosition();
-        const wchar_t* text = gGameTextList->GetText(ID_POPUP_PICK_WARN);
+        const wchar_t* text = GameTextList::instance_->GetText(ID_POPUP_PICK_WARN);
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
         float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -4914,7 +4915,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
     if (index >= (int)mArms.size()) {
         return;
     }
-    if (gManager2 != 0 && mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD && mArms.size() > 2) {
+    if (MP::Manager2::instance_ != 0 && mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD && mArms.size() > 2) {
         if ((index == 1 && mArms[1]->GetCategory() == ArmsParam::CATEGORY_SWORD) ||
             (index == 0 && mArms[2]->GetCategory() == ArmsParam::CATEGORY_SWORD)) {
             Arms* arms = mArms[1];
@@ -5175,10 +5176,10 @@ void CharaTask::AttachArms() {
 
 // 0x8014F2B4
 void CharaTask::EquipArms(int kind, int id, int slot) {
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         int player = db::GetPlayerTypeFromCharaId(mCharaId);
         if (0 <= player && player < 7 && mArms.size() < 2 && kind == 0) {
-            int number = gManager2->GetPlayerWeapon(this, slot);
+            int number = MP::Manager2::instance_->GetPlayerWeapon(this, slot);
             if (number >= 0) {
                 if (number >= 1000 && GetArmsParam(0, number) == 0) {
                     db::CreateUpgradeItem(db::GetItem(GetItemIdByWeapon(GetArmsParam(0, number % 1000))),
@@ -5302,7 +5303,7 @@ void CharaTask::EnablePartsShadow() {
 
 // 0x8014FB60
 bool CharaTask::IsArmsShown() {
-    if (gManager2 != 0 && mArmsNo == 0) {
+    if (MP::Manager2::instance_ != 0 && mArmsNo == 0) {
         if (mTempArms != 0 && (mTempArms->IsLoading() || mTempArms != mMainArms)) {
             return false;
         }
@@ -5397,10 +5398,10 @@ void CharaTask::EquipProtector(int kind, int number, int hide) {
     CostumeEditParam* color = 0;
     int colorNo = 0;
     if (kind < EquipParam::CATEGORY_SHIELD) {
-        if (gManager2 != 0) {
+        if (MP::Manager2::instance_ != 0) {
             int player = db::GetPlayerTypeFromCharaId(mCharaId);
-            if (0 <= player && player < 7 && gManager2->GetPlayerProtector(this, kind) != 0) {
-                MP::Equip* info = gManager2->GetPlayerProtector(this, kind);
+            if (0 <= player && player < 7 && MP::Manager2::instance_->GetPlayerProtector(this, kind) != 0) {
+                MP::Equip* info = MP::Manager2::instance_->GetPlayerProtector(this, kind);
                 number = info->mNumber;
                 if (number >= 1000 && db::GetEquipParam(kind, number) == 0) {
                     db::CreateUpgradeItem(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))),
@@ -5447,12 +5448,13 @@ void CharaTask::SetComboParam(CharaTask* attacker) {
         combo = true;
     } else {
         if (attacker != mComboAttacker) {
-            if (gManager2 == 0) {
+            if (MP::Manager2::instance_ == 0) {
                 if ((attacker != 0 && attacker->mType == TYPE_PLAYER) ||
                     (mComboAttacker != 0 && mComboAttacker->mType == TYPE_PLAYER)) {
                     combo = true;
                 }
-            } else if (!gManager2->FindEntryByChara(attacker) && !gManager2->FindEntryByChara(mComboAttacker)) {
+            } else if (!MP::Manager2::instance_->FindEntryByChara(attacker) &&
+                       !MP::Manager2::instance_->FindEntryByChara(mComboAttacker)) {
                 if (attacker != 0 && attacker->mTeam > 0 && mComboAttacker != 0 && mComboAttacker->mTeam > 0 &&
                     attacker->mTeam == mComboAttacker->mTeam) {
                     combo = true;
@@ -5497,7 +5499,7 @@ int CharaTask::IsComboFromTeam(const CharaTask* chara) const {
     int result = 0;
     if (mCircleCombo) {
         result = 1;
-    } else if (gManager2 == 0) {
+    } else if (MP::Manager2::instance_ == 0) {
         if (mComboAttacker != 0 && mComboAttacker->mType == TYPE_PLAYER) {
             result = 1;
         }
@@ -5873,7 +5875,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         }
         if ((ignore & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && mGuard &&
             (dot > (float)cos(0.5f * Config::Order()->mGuard.mTheta) || mProvoking ||
-             (gManager2 != 0 && mType == TYPE_PLAYER)) &&
+             (MP::Manager2::instance_ != 0 && mType == TYPE_PLAYER)) &&
             !mStatus.IsDefenseDown() && !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
             flags |= AttackInfo::FLAG_GUARDED;
         }
@@ -5921,7 +5923,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 !info.mResult.mDefeated) {
                 guard = true;
             }
-            if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER, 0) &&
+            if (MP::Manager2::instance_ == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER, 0) &&
                 !mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER_2, 0)) {
                 guard = false;
             }
@@ -5973,15 +5975,15 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 atn::Vector3 direction(0.0f, 0.0f, mHide ? 1.0f : -1.0f);
                 direction.Transform(atn::RotMatrixY(mRotation.y));
                 float dot = direction.Dot(info.mDirection);
-                if ((dot > (float)cos(0.5f * config->mGuard.mTheta) || (gManager2 != 0 && mType == TYPE_PLAYER)) &&
-                    !mStatus.IsDefenseDown() && !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
+                if ((dot > (float)cos(0.5f * config->mGuard.mTheta) ||
+                     (MP::Manager2::instance_ != 0 && mType == TYPE_PLAYER)) && !mStatus.IsDefenseDown() &&
+                    !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
                     flags |= AttackInfo::FLAG_GUARDED;
                 }
             }
         }
-        if ((ignore & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN && (mType == TYPE_PLAYER || gManager2 != 0) &&
-            GetHide() &&
-            !IsHidingAtSide()) {
+        if ((ignore & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN &&
+            (mType == TYPE_PLAYER || MP::Manager2::instance_ != 0) && GetHide() && !IsHidingAtSide()) {
             flags |= AttackInfo::FLAG_HIDDEN;
         }
         Battle::ApplyFactor option;
@@ -6028,7 +6030,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
     } else if (info.mKind == AttackInfo::KIND_EXPLOSION) {
         if ((ignore & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
             if (info.mSkill->mType == db::Skill::TYPE_MAGIC) {
-                if ((mType == TYPE_PLAYER || gManager2 != 0) && GetHide() && !IsHidingAtSide()) {
+                if ((mType == TYPE_PLAYER || MP::Manager2::instance_ != 0) && GetHide() && !IsHidingAtSide()) {
                     flags |= AttackInfo::FLAG_HIDDEN | AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
                 } else if (mGuard && !mStatus.IsDefenseDown() &&
                            !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
@@ -6122,7 +6124,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
                 if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
                     if (mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER, 0) ||
                         mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER_2, 0) ||
-                        mStatus.IsLearnedSkill(db::SKILL_GROWTH_MAGIC_REFLECT, 0) || gManager2 != 0) {
+                        mStatus.IsLearnedSkill(db::SKILL_GROWTH_MAGIC_REFLECT, 0) || MP::Manager2::instance_ != 0) {
                         return 2;
                     }
                     return 1;
@@ -6608,7 +6610,7 @@ bool CharaTask::HasAiTarget() const {
     if (mType != TYPE_FRIEND || mAITables[1] == 0) {
         return false;
     }
-    return (gAIManager != 0 ? gAIManager->FindTarget(this, 0) : 0) != 0;
+    return (AIManager::instance_ != 0 ? AIManager::instance_->FindTarget(this, 0) : 0) != 0;
 }
 
 // 0x80154C08
@@ -7242,7 +7244,7 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
     if (skill == 0) {
         return;
     }
-    AiTarget* aiTarget = gAIManager != 0 ? gAIManager->FindTarget(this, skill) : 0;
+    AiTarget* aiTarget = AIManager::instance_ != 0 ? AIManager::instance_->FindTarget(this, skill) : 0;
     if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara != 0) {
         if (!aiTarget->mChara->IsUntargetable() && aiTarget->mChara->IsLiving() &&
             !mStatus.CheckCondition(CharaStatus::COND_SHADE) && !mStatus.CheckCondition(CharaStatus::COND_CHARM)) {
@@ -7263,11 +7265,11 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
         (IsHealMagic(skill) || IsSupportMagic(skill))) {
         mChantTime = 30.0f;
     }
-    if (gTacView != 0 && gTacView->HasCommand(this, mSkill, 0)) {
+    if (TacView::instance_ != 0 && TacView::instance_->HasCommand(this, mSkill, 0)) {
         if ((mSkill->mFlags & db::Skill::FLAG_USE_TENSION) != db::Skill::FLAG_USE_TENSION) {
             mChantTime = 90.0f;
         }
-        gTacView->NotifySkillStart(this, mSkill);
+        TacView::instance_->NotifySkillStart(this, mSkill);
     }
     mProgramAction.mStart = mPosition;
     mSkillTarget = target;
@@ -7293,7 +7295,7 @@ void CharaTask::ChangeChantSkill(const db::Skill* skill, CharaTask* target) {
         return;
     }
     if (IsFriendSteered(this)) {
-        AiTarget* aiTarget = gAIManager != 0 ? gAIManager->FindTarget(this, skill) : 0;
+        AiTarget* aiTarget = AIManager::instance_ != 0 ? AIManager::instance_->FindTarget(this, skill) : 0;
         // Nothing uses the result; the game still makes both tests.
         bool heal = false;
         if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_YURIS && aiTarget != 0) {
@@ -7925,7 +7927,7 @@ bool CharaTask::CanSwap(const CharaTask* other) const {
     if (IsNpc() || IsSameSideType(other->mType)) {
         return false;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         return false;
     }
     if (mModel.GetMotion(MOTION_ID::CH_ASA08) == 0) {
@@ -7961,8 +7963,8 @@ static CharaTask* FindSwapTarget(const CharaTask* owner, const atn::Vector3& dir
     atn::Vector3 start = owner->GetPosition();
     start.y += 5.0f;
     atn::Vector3 end = start + direction * 20.0f;
-    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_PLAYER, &owner->mColliCapsule,
-                                   0) && entry.mOwner != 0 &&
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_PLAYER,
+                                                  &owner->mColliCapsule, 0) && entry.mOwner != 0 &&
         (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
         CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
         if (chara->CanSwap(owner)) {
@@ -8100,15 +8102,15 @@ int CharaTask::GetRestChantTime() const {
     int time = 0;
     if (IsChanting() && mSkill != 0) {
         time = MAX((int)(GetChantTime() - GetChantFrame()), 0);
-        if (gTacView != 0 && gTacView->IsOpen() != 0) {
-            if (gTacView->HasCommand(this, mSkill, 1) &&
+        if (TacView::instance_ != 0 && TacView::instance_->IsOpen() != 0) {
+            if (TacView::instance_->HasCommand(this, mSkill, 1) &&
                 (mSkill->mFlags & db::Skill::FLAG_USE_TENSION) != db::Skill::FLAG_USE_TENSION) {
                 time = time > 89 ? 89 : time;
             }
             time = time / 30 * 30 + 15;
         }
-    } else if (gTacView != 0 && gTacView->IsOpen() != 0) {
-        const db::Skill* skill = gTacView->GetCommandSkill(this);
+    } else if (TacView::instance_ != 0 && TacView::instance_->IsOpen() != 0) {
+        const db::Skill* skill = TacView::instance_->GetCommandSkill(this);
         if (skill != 0) {
             time = 75;
             if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
@@ -8315,7 +8317,7 @@ bool CharaTask::IsSameSideType(int type) const {
 // 0x8016F3D0
 int CharaTask::IsSameSide(const CharaTask* other, int checkTeam) const {
     if (checkTeam && this != other) {
-        if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_PLAYER) {
+        if (MP::Manager2::instance_ != 0 && MP::Manager2::instance_->GetMode() == MP::GAME_MODE_PLAYER) {
             return 0;
         }
         if (mStatus.CheckCondition(CharaStatus::COND_CONFUSION) ||
@@ -8380,12 +8382,13 @@ bool CharaTask::HasLowWallInFront() {
     atn::Vector3 end = mPosition + direction;
     start.y += 3.0f;
     end.y += 3.0f;
-    if (gColliList->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         start = mPosition;
         end = mPosition + direction;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!gColliList->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!atn::ColliList::instance_->FindSegmentHitPosition(&hit, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
+                                                               0)) {
             return true;
         }
     }
@@ -8491,7 +8494,7 @@ void CharaTask::MoveToCharaDistance(CharaTask* target, int flags, float distance
 void CharaTask::StartPointMove() {
     ClearAiAction(0, 1, 1, 1);
     mAIData.SetAction(CharaAIData::ACT_WAIT);
-    gAIManager->ExecuteScript(this);
+    AIManager::instance_->ExecuteScript(this);
     SetControlMode(CONTROL_MODE_POINT_MOVE);
     if (mCannonball != 0) {
         ReleaseCannonball();
@@ -8503,7 +8506,7 @@ void CharaTask::StopPointMove() {
     if (mPointMove.IsStopped() == 0 && mPointMove.StopUnlessKept()) {
         ClearAiAction(0, 0, 1, 1);
         mAIData.SetAction(CharaAIData::ACT_WAIT);
-        gAIManager->ExecuteScript(this);
+        AIManager::instance_->ExecuteScript(this);
         GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
         if (scene != 0) {
             scene->mEventScript->RemovePointMove(this);
@@ -8526,7 +8529,7 @@ int CharaTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& 
         if ((mColliCapsule.GetFlags() & atn::ColliBase::FLAG_ACTIVE) != atn::ColliBase::FLAG_ACTIVE) {
             return 0;
         }
-        if (!mAIData.mIsAssigned && mUnique % 4 == gAIManager->GetUpdateGroup()) {
+        if (!mAIData.mIsAssigned && mUnique % 4 == AIManager::instance_->GetUpdateGroup()) {
             return 0;
         }
     }
@@ -8572,13 +8575,13 @@ bool CharaTask::ClimbOver(const atn::Vector3& position, const atn::Vector3& dire
     end.y += 10.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
     atn::ColliResult entry;
-    if (!gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (!atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         start = position;
         end = position;
         start.y += 5.0f;
         end.y += 5.0f;
         end += forward * (3.0f + mColliSphere.mRadius);
-        if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
             GameTask::instance_->GetCurrentScene()->IsNearLowWall(position, forward, this)) {
             StartGuardMountle(forward);
             return true;
@@ -8604,7 +8607,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
     if (mInWater) {
         return false;
     }
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         return false;
     }
     atn::Vector3 start;
@@ -8614,7 +8617,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
     end.y += 5.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0, &mColliCapsule, 0) && entry.mOwner != 0 &&
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, 0, &mColliCapsule, 0) && entry.mOwner != 0 &&
         (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
         CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
         if (!chara->IsSameSideType(mType)) {
@@ -8669,7 +8672,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
         enable = false;
     }
     if (enable && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_VERTICAL_SLICE, 0) &&
-        !(gManager2 != 0 && mStatus.IsJobFighter())) {
+        !(MP::Manager2::instance_ != 0 && mStatus.IsJobFighter())) {
         enable = false;
     }
     if (enable && (!CanAct() || mCannonball != 0 || mCarriedChara != 0)) {
@@ -8710,7 +8713,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     end += forward * (5.0f + (3.0f + mColliSphere.mRadius));
     atn::ColliResult entry;
     unsigned int mask = atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliList::QUERY_NO_CHARA;
-    if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
         mWallRunCount++;
         if (mWallRunCount > limit && GameTask::instance_->GetCurrentScene()->IsNearHighWall(position, forward, this) &&
             entry.mNormal.Dot(-forward) > 0.8660254f) {
@@ -8729,7 +8732,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
                 start.y += 10.0f;
                 end.y += 10.0f;
                 end += forward * (3.0f + mColliSphere.mRadius);
-                if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0) &&
+                if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, mask, 0, 0) &&
                     entry.mNormal.Dot(normal) < 0.25881904f) {
                     corner = true;
                     break;
@@ -8774,8 +8777,9 @@ bool CharaTask::ClimbWall(const atn::Vector3& position, const atn::Vector3& dire
     end.y += 5.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end,
-                                   atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end,
+                                                  atn::ColliAttribute::FLAG_PASS_PLAYER |
+                                                  atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
         ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
          Config::instance_->GetPlayerConfig().mWallMountleTest != 0)) {
         if (entry.mNormal.Dot(-forward) > limit) {
@@ -8820,7 +8824,7 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
     end.y += 5.0f;
     end += forward * (1.154f * mColliSphere.mRadius);
     atn::ColliResult entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
+    if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
         (entry.mFlags & atn::ColliResult::HIT_STEEP) != atn::ColliResult::HIT_STEEP) {
         if ((entry.mFlags & atn::ColliResult::HIT_NO_SEAT) == atn::ColliResult::HIT_NO_SEAT) {
             return false;
@@ -8831,12 +8835,12 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
             atn::Vector3 side = forward.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 3.0f;
             // BUG: sideEntry was meant, here and below.
             entry.mFlags = 0;
-            if (gColliList->FindSegmentHit(&sideEntry, start + side, end + side, atn::ColliList::QUERY_NO_CHARA, 0,
-                                           0) &&
+            if (atn::ColliList::instance_->FindSegmentHit(&sideEntry, start + side, end + side,
+                                                          atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
                 (sideEntry.mFlags & atn::ColliResult::HIT_SEAT) == atn::ColliResult::HIT_SEAT) {
                 entry.mFlags = 0;
-                if (gColliList->FindSegmentHit(&sideEntry, start - side, end - side, atn::ColliList::QUERY_NO_CHARA, 0,
-                                               0) &&
+                if (atn::ColliList::instance_->FindSegmentHit(&sideEntry, start - side, end - side,
+                                                              atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
                     (sideEntry.mFlags & atn::ColliResult::HIT_SEAT) == atn::ColliResult::HIT_SEAT) {
                     atn::Vector3 seat = entry.mContact + entry.mNormal * 3.0f;
                     atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mNormal);
@@ -8870,7 +8874,7 @@ bool CharaTask::JumpAtEdge(const atn::Vector3& position, const atn::Vector3& dir
     atn::Vector3 end = start;
     start.y += 3.0f;
     end.y -= 5.0f;
-    if (!gColliList->FindSegmentHit(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+    if (!atn::ColliList::instance_->FindSegmentHit(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlJump(this, position, direction.GetNormalize()));
         return true;
     }
@@ -9933,7 +9937,7 @@ bool CharaTask::CanSlash() const {
     if (!CanAct()) {
         return false;
     }
-    if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_SLASH, 0)) {
+    if (MP::Manager2::instance_ == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_SLASH, 0)) {
         return false;
     }
     return HasSwordArms() && (GetParam()->mJobType == CharaParam::JOB_TYPE_SWORD ||
@@ -10330,7 +10334,7 @@ atn::Vector3 CharaTask::GetKagenuiTargetPosition(const CharaTask* attacker) cons
         start = target;
         start.y += 5.0f;
         atn::Vector3 end = start - side * 20.0f;
-        if (!gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
+        if (!atn::ColliList::instance_->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             result = target - side * 15.0f;
             break;
         }

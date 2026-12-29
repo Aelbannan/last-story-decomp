@@ -267,8 +267,8 @@ void Protector::LoadModel() {
             name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(name));
             ShowLevelOptions(*mEditInfo, name.c_str());
             if (Inventory::instance_ != 0) {
-                if (gManager2 != 0) {
-                    MP::Equip* info = gManager2->GetPlayerProtector(mOwner, mKind);
+                if (MP::Manager2::instance_ != 0) {
+                    MP::Equip* info = MP::Manager2::instance_->GetPlayerProtector(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
                     SetPartColors(&info->mColors, *mEditInfo, mEditParam);
                 } else {
@@ -469,7 +469,7 @@ void Protector::StartEffect() {
         return;
     }
     int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) : -1;
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         if (mOwner == 0 || mOwner->GetStatus()->mArmorEffect == 0) {
             StopEffect(1);
             return;
@@ -494,7 +494,7 @@ void Protector::StartEffect() {
     }
     mEffectTime = 20;
     int no;
-    if (gManager2 != 0) {
+    if (MP::Manager2::instance_ != 0) {
         no = mOwner->GetStatus()->mArmorEffect - 1;
     } else {
         no = Inventory::instance_->GetPlayerStatusInfo(type).mArmorEffect - 1;

@@ -331,7 +331,7 @@ void SetChannels(const Material* material) {
             isLit = false;
         }
         if (isLit) {
-            const NearLights& nearLights = gLightList->FindNearLights();
+            const NearLights& nearLights = LightList::instance_->FindNearLights();
             for (int j = 0; j < nearLights.mCount; j++) {
                 lights |= 1 << (j + 2);
                 GraphicsDevice::instance_->SetLight(j + 2, nearLights.mLights[j]);
@@ -595,7 +595,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
         }
         material = mMaterialSet->mMaterials[materialNo];
     } else {
-        material = gShaderManager->GetSystemMaterial(materialNo);
+        material = ShaderManager::instance_->GetSystemMaterial(materialNo);
     }
     if (material == 0) {
         return;

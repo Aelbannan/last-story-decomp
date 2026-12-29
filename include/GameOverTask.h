@@ -42,6 +42,8 @@ public:
     };
     static GameOverTask* SetTask(atn::Task* parent, int menuKind);  // 0x80376B68, name descriptive
 
+    static GameOverTask* instance_;  // 0x8087F440, name descriptive as in the sister classes
+
     GameOverTask(atn::Task* parent, int menuKind);
     virtual ~GameOverTask();     // slot 0, 0x80376D40
     virtual bool Query();        // slot 1, 0x80376DD8
@@ -68,7 +70,5 @@ public:
     atn::FadeColor* mFade;                // +0x28C, 0x80376C60
     unsigned char mUnk290[0x8];           // +0x290, never used
 };
-
-extern GameOverTask* gGameOverTask;
 
 #endif  // GAMEOVERTASK_H

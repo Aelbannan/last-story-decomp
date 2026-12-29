@@ -9,8 +9,6 @@ namespace MP {
 class D2AMpMenuSetRule;
 }
 
-extern MP::D2AMpMenuSetRule* gD2AMpMenuSetRule;
-
 namespace MP {
 
 // Online rule settings menu, sizeof 0xA0 (0x804CD97C). The class name is from RTTI.
@@ -18,8 +16,10 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenuSetRule : public atn::Task {
 public:
-    static D2AMpMenuSetRule* GetInstance() { return gD2AMpMenuSetRule; }  // 0x804D5FDC, weak
+    static D2AMpMenuSetRule* GetInstance() { return instance_; }  // 0x804D5FDC, weak
     static D2AMpMenuSetRule* CreateInstance(atn::Task* parent);  // 0x804CD97C, name descriptive
+
+    static D2AMpMenuSetRule* instance_;  // 0x8087F5F0, name descriptive as in the sister classes
 
     explicit D2AMpMenuSetRule(atn::Task* parent);
     virtual ~D2AMpMenuSetRule();

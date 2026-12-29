@@ -742,7 +742,7 @@ void Em302Kraken::UpdateShadesAttack() {
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, mTarget->GetColliCapsule(), 0)) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, mAttackPosition, end, 0, mTarget->GetColliCapsule(), 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -781,7 +781,7 @@ void Em302Kraken::UpdateAbsorb() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_ABSORB);
+        const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_ABSORB);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -828,7 +828,7 @@ void Em302Kraken::UpdateAbsorb() {
             BattleTask::instance_->PopupDamage(result, position, 0, this, 0, 0);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_RECOVER);
+            const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_RECOVER);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -1013,7 +1013,7 @@ void Em302Kraken::StartDisappear() {
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_INVISIBLE);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_INVISIBLE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1034,7 +1034,7 @@ void Em302Kraken::StartLaserCharge() {
     mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_CHARGE);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_CHARGE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1175,7 +1175,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->StartStoneTimer();
         }
-        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_STONE);
+        const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_STONE);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
@@ -1185,7 +1185,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
             targets[i]->GetStatus()->SetConditionWithTime(CharaStatus::COND_POISON, 900, 0);
             targets[i]->StartPoison();
         }
-        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHSADE_POISON);
+        const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GHSADE_POISON);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
@@ -1251,7 +1251,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_SUMMON);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_SUMMON);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
@@ -1271,7 +1271,7 @@ void Em302Kraken::ReviveFeet() {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_REG_REBIVE);
+    const wchar_t* format = GameTextList::instance_->GetText(ID_LOG_ENSP_GSHADE_REG_REBIVE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }

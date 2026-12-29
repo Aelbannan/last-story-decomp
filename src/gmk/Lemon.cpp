@@ -181,7 +181,7 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
     atn::Vector3 velocity = move;
     int isHit = 0;
     int hitCount = 0;
-    atn::ColliResult* entries = gColliList->GetEntries();
+    atn::ColliResult* entries = atn::ColliList::instance_->GetEntries();
     atn::ColliAttribute* colliAttribute = 0;
     unsigned int flags = 0;
     sphere.mCenter = start;
@@ -191,9 +191,9 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
     if (velocity.GetSquareLength() > 0.25f * (radius * radius)) {
         atn::ColliResult entry;
         atn::Vector3 end = velocity + start;
-        if (gColliList->FindSegmentHit(&entry, start, end,
-                                       atn::ColliAttribute::FLAG_PASS_SHOT | atn::ColliAttribute::FLAG_PASS_CAMERA | 2,
-                                       0, 0) != 0) {
+        if (atn::ColliList::instance_->FindSegmentHit(&entry, start, end,
+                                                      atn::ColliAttribute::FLAG_PASS_SHOT |
+                                                      atn::ColliAttribute::FLAG_PASS_CAMERA | 2, 0, 0) != 0) {
             velocity = entry.mContact - start;
             velocity += (entry.mContactNormal * radius) * 0.5f;
         }
@@ -203,9 +203,9 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
         atn::Vector3 last;
         last = sphere.mCenter;
         sphere.mCenter += velocity;
-        int count = gColliList->FindSphereHits(entries, 0x100, &sphere,
-                                               atn::ColliAttribute::FLAG_PASS_SHOT |
-                                               atn::ColliAttribute::FLAG_PASS_CAMERA | 2, 0, 0);
+        int count = atn::ColliList::instance_->FindSphereHits(entries, 0x100, &sphere,
+                                                              atn::ColliAttribute::FLAG_PASS_SHOT |
+                                                              atn::ColliAttribute::FLAG_PASS_CAMERA | 2, 0, 0);
         if (count == 0) {
             break;
         }

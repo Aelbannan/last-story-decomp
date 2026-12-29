@@ -12,12 +12,12 @@
 namespace gmk {
 
 class ItemSlotTextCache;
-extern ItemSlotTextCache* gItemSlotTextCache;
-
 // Keeps the lists of items that a slot can show, sizeof 0xD8E8 (allocation in ItemSlot::Create). The names of the
 // methods and members are descriptive. The type information (0x8078F368) says that the base class is not public.
 class ItemSlotTextCache : private atn::Task {
 public:
+    static ItemSlotTextCache* instance_;  // 0x8087F4FC, name descriptive as in the sister classes
+
     // One list, sizeof 0x120C.
     struct Entry {
         Entry() { Clear(); }
@@ -38,13 +38,13 @@ public:
     explicit ItemSlotTextCache(atn::Task* parent)
         : atn::Task(parent), mNext(0), mMapType(-1), mMapId(0), mMapSubId(0) {}
     virtual ~ItemSlotTextCache() {
-        gItemSlotTextCache = 0;
+        instance_ = 0;
     }
 
     // Inlined in ItemSlot::Create.
     static void SetTask(atn::Task* parent) {
-        if (gItemSlotTextCache == 0) {
-            gItemSlotTextCache = new (MEMORY_TAG_1, "", "", 0) ItemSlotTextCache(parent);
+        if (instance_ == 0) {
+            instance_ = new (MEMORY_TAG_1, "", "", 0) ItemSlotTextCache(parent);
         }
     }
 

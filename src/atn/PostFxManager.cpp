@@ -8,15 +8,15 @@
 #include <revolution/OS.h>
 
 static unsigned long sMaxUsedSize;  // 0x8087EF88, name descriptive: most memory that was in use
-atn::PostFxManager* gPostFxManager;
+atn::PostFxManager* atn::PostFxManager::instance_;
 
 namespace atn {
 
 const unsigned long BUFFER_SIZE = 0x8CA00;
 
 PostFxManager* PostFxManager::CreateInstance(Task* parent) {
-    gPostFxManager = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
-    return gPostFxManager;
+    instance_ = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
+    return instance_;
 }
 
 bool PostFxManager::Query() {
