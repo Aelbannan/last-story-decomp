@@ -76,7 +76,9 @@ MemoryManager::~MemoryManager() {}
 // The two areas of memory of the console, for GetArena.
 enum { ARENA_MEM1, ARENA_MEM2 };
 
-// GetArena, Skip and InitMem1 are inferred: they are inlined in Init, where only the registers show them.
+// GetArena, Skip and InitMem1 are inferred: they are inlined in Init, where only the registers show them. The logic is
+// certain, the wording is not: the casts to u32*, the const of Skip, its write to the parameter and the order of its
+// addition were chosen because the registers of Init match only with them.
 // Returns the start of an arena, also gives its end and its size.
 static inline unsigned char* GetArena(int arena, u32* end, u32* size) {
     unsigned char* begin;
