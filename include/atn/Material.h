@@ -220,8 +220,8 @@ public:
     const char** mTextureNames;              // +0xA4C
 };
 
-// Kinds of textures; an enum in std::sort. The name is in LastWorld_tools.rso. The constants are
-// named after the texts in Material.cpp.
+// Kinds of textures; an enum in the sort of Shader::Slot (0x800C4444). The name is in LastWorld_tools.rso. The
+// constants are named after the texts in Material.cpp.
 enum TextureType {
     TEXTURE_TYPE_NONE = -1,
     TEXTURE_TYPE_COLOR1,

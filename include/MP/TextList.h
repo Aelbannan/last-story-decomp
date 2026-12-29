@@ -9,7 +9,7 @@ namespace MP {
 // file is descriptive, after GameTextList.h.
 enum {
     ID_TITLE_01_S = 21,                      // the 21 ranks without their numbers
-    ID_STAGE_RANDOM = 42,
+    ID_STAGE_RANDOM = 42,                    // the lobby shows it for a random character as well
     ID_STAGE_PVP_01 = 43,                    // the nine stages of a battle
     ID_STAGE_RAID_01 = 56,                   // the five stages of a raid
     ID_MESSAGE_TYPE_HYPHEN = 68,

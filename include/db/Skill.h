@@ -393,7 +393,7 @@ struct SkillBase {
         FLAG_NO_MAGIC_RATE = 0x2,           // mStatusChange.mRates[0] does not count for the magic attack
         FLAG_IGNORE_GUARD = 0x4,            // no guard and no reflection against it
         FLAG_DRAIN = 0x8,                   // the attacker gets half of the damage
-        FLAG_POWERFUL = 0x20,               // the strongest skills: own count down, full linked skill, heals lives
+        FLAG_POWERFUL = 0x20,               // mostly the strong skills: own count down, full linked skill, heals lives
         FLAG_NO_DIFFUSE = 0x40,             // the magic circle cannot be diffused
         FLAG_RANDOM_CONDITION = 0x80,       // one of the conditions, by chance
         FLAG_INSTANT_CONDITION = 0x100,     // condition without the resistance time
