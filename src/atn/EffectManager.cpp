@@ -372,7 +372,6 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
     if (mStopInfoUpdate != 0) {
         return;
     }
-    const EfpCore* data;
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if ((info->mFlags & FLAG_STOPPED) == FLAG_STOPPED) {
             ++info;
@@ -396,7 +395,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
         }
         info->mTime += info->mStep * RenderConfig::instance_->GetFrameStep();
         while (info->mTime >= 1.0f) {
-            data = info->mFile->mCore;
+            const EfpCore* data = info->mFile->GetCore();
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
@@ -432,7 +431,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
                                 type = eff::Locator::TYPE_NONE;
                             }
                         }
-                    } else if (type > eff::Locator::TYPE_CAMERA) {
+                    } else if (type != eff::Locator::TYPE_NONE && type != eff::Locator::TYPE_CAMERA) {
                         type = eff::Locator::TYPE_NONE;
                     }
                     Vector3 position = entry.mPosition;
@@ -463,10 +462,10 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
             info->mFrame++;
             info->mTime -= 1.0f;
         }
-        data = info->mFile->mCore;
+        const EfpCore* data = info->mFile->GetCore();
         if (info->mFrame >= data->mLastFrame && data->mLastFrame != 0 &&
             mDirector.HasEffect(info->mId) == 0) {
-            info = mEfpInfos.erase(info);
+            info = mEfpInfos.remove(info);
         } else {
             ++info;
         }

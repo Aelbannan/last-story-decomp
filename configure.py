@@ -512,7 +512,7 @@ config.libs.append({
         Object(Matching, "atn/EffLink.cpp"),
         Object(Matching, "atn/EffLightData.cpp"),
         Object(Matching, "atn/LoadEffect.cpp"),
-        Object(NonMatching, "atn/EffectManager.cpp"),
+        Object(Matching, "atn/EffectManager.cpp"),
         Object(Matching, "atn/EfpCore.cpp"),
         Object(Matching, "atn/SoundCore.cpp"),
         Object(Matching, "atn/Sound3dEngine.cpp"),

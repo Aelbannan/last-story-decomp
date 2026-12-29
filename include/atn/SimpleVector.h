@@ -136,6 +136,21 @@ public:
         size_--;
         return &mData[index];
     }
+    // Like erase, but the end and the storage are read into variables. Inferred: only the registers of the second call in
+    // EffectManager::UpdateEfpInfo show it (0x8023B58C), with erase they differ. The name is descriptive.
+    T* remove(T* position) {
+        T* last = end();
+        if (position == last) {
+            return last;
+        }
+        unsigned int index = position - mData;
+        for (unsigned int i = index; i < size_ - 1; i++) {
+            mData[i] = mData[i + 1];
+        }
+        T* data = mData;
+        size_--;
+        return data + index;
+    }
 
     // Keeps the memory. Inlined in RenderManager::Render; the name is descriptive.
     void erase_all() { size_ = 0; }
