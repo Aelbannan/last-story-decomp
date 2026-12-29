@@ -118,7 +118,7 @@ public:
     enum {
         WIND_KEY_A_RELEASE = 0,  // the place is chosen when A is released or pressed
         WIND_KEY_A_PRESS = 1,    // the place is chosen by A on an area
-        WIND_KEY_C = 2           // charges with the button of the gathering, A ends it
+        WIND_KEY_C = 2           // charges with KEY_C, A ends it
     };
     // Values of mShakeType, how the player gets free. Names descriptive, from CharaPadData::IsShaken.
     enum { SHAKE_TYPE_REMOTE = 0, SHAKE_TYPE_STICK = 1 };

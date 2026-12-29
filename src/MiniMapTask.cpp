@@ -512,7 +512,8 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     mModel.SetMaterialVisible("m_road_alpha", 0);
     atn::GraphicsDevice::Order()->SetRenderState(atn::STATE_TYPE_UPDATE, 0);
     mModel.Render(manager);
-    atn::GraphicsDevice::Order()->SetRenderState(atn::STATE_TYPE_UPDATE, 3);
+    atn::GraphicsDevice::Order()->SetRenderState(
+        atn::STATE_TYPE_UPDATE, atn::StateBlock::UPDATE_COLOR | atn::StateBlock::UPDATE_ALPHA);
     mModel.Render(manager);
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {

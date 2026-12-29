@@ -65,7 +65,7 @@ public:
     virtual bool IsAboutToAttack();                             // slot 55, 0x8045F6A0
     virtual void ControlDead();                                 // slot 57, 0x8045D224
 
-    // Hit points and timer of a damage sphere. The name is descriptive.
+    // Two numbers of a damage sphere, nothing shows what they mean. The name is descriptive.
     struct SphereState {
         int mUnk00;  // +0x00, last number of the row of the sphere in the table at 0x80754C24; never read
         int mUnk04;  // +0x04, 15 after a hit on the head (0x80459E18); never read

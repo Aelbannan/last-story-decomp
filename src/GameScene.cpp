@@ -590,9 +590,9 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
                              int checkWay) const {
     // The four nearest points that fit.
     struct Candidate {
-        Candidate() : mLength(1e16f), mHeight(1e16f), mNo(0) {}
+        Candidate() : mSquareLength(1e16f), mHeight(1e16f), mNo(0) {}
 
-        float mLength;           // +0x00
+        float mSquareLength;     // +0x00, square of the distance, the height counts twice
         float mHeight;           // +0x04
         int mNo;                 // +0x08
         atn::Vector3 mPosition;  // +0x0C
@@ -605,16 +605,16 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
             !(point.mRadius < minRadius)) {
             float height = point.mPosition.y - position.y;
             float squareLength = height * height + (point.mPosition - position).GetSquareLength();
-            if (candidates[farthest].mLength > squareLength) {
-                candidates[farthest].mLength = squareLength;
+            if (candidates[farthest].mSquareLength > squareLength) {
+                candidates[farthest].mSquareLength = squareLength;
                 candidates[farthest].mHeight = height;
                 candidates[farthest].mNo = i + 1;
                 candidates[farthest].mPosition = point.mPosition;
                 farthest = 0;
-                float max = candidates[0].mLength;
+                float max = candidates[0].mSquareLength;
                 for (int j = 1; j < 4; j++) {
-                    if (candidates[j].mLength > max) {
-                        max = candidates[j].mLength;
+                    if (candidates[j].mSquareLength > max) {
+                        max = candidates[j].mSquareLength;
                         farthest = j;
                     }
                 }
@@ -625,10 +625,10 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int ar
     float nearest = 1e16f;
     atn::Vector3 offset(0.0f, 3.0f, 0.0f);
     for (int i = 0; i < 4; i++) {
-        if (candidates[i].mNo != 0 && nearest > candidates[i].mLength) {
+        if (candidates[i].mNo != 0 && nearest > candidates[i].mSquareLength) {
             if (checkWay == 0 || !gColliList->FindSegmentHit(0, position + offset, candidates[i].mPosition + offset,
                                                         colliMask | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-                nearest = candidates[i].mLength;
+                nearest = candidates[i].mSquareLength;
                 result = candidates[i].mNo;
             }
         }

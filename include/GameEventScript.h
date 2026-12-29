@@ -55,11 +55,13 @@ public:
             FLAG_KEY = 0x20  // the key of the action would start it (0x8039AEB8)
         };
 
-        EventPageInfo() : mPage(-1), mFlags(0), mLength(-1.0f) {}
+        EventPageInfo() : mPage(-1), mFlags(0), mSquareDistance(-1.0f) {}
 
         int mPage;            // +0x00, index in the list of pages, -1 for none
         unsigned int mFlags;  // +0x04
-        float mLength;        // +0x08
+        // +0x08, square of the distance to the player for the action key, the smallest wins; -1 for a box or a
+        // sphere, which wins against every character
+        float mSquareDistance;
     };
 
     // Character that the script moves to a point, sizeof 0x14.

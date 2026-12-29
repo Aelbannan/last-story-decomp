@@ -2198,8 +2198,8 @@ void GameEventScript::FindKeyBox() {
                 canStart &= IsTouchingBox(i, playerSphere, 0);
                 if (canStart && CanAct(player) && !IsKeyDisabled()) {
                     info.mFlags |= EventPageInfo::FLAG_KEY;
-                    info.mLength = -1.0f;
-                    if (mKeyPageInfo == 0 || info.mLength < mKeyPageInfo->mLength) {
+                    info.mSquareDistance = -1.0f;
+                    if (mKeyPageInfo == 0 || info.mSquareDistance < mKeyPageInfo->mSquareDistance) {
                         mKeyPageInfo = &info;
                     }
                 }
@@ -2224,8 +2224,8 @@ void GameEventScript::FindKeySphere() {
                 int canStart = IsTouchingSphere(i, playerSphere, 0);
                 if (canStart && CanAct(player) && !IsKeyDisabled()) {
                     info.mFlags |= EventPageInfo::FLAG_KEY;
-                    info.mLength = -1.0f;
-                    if (mKeyPageInfo == 0 || info.mLength < mKeyPageInfo->mLength) {
+                    info.mSquareDistance = -1.0f;
+                    if (mKeyPageInfo == 0 || info.mSquareDistance < mKeyPageInfo->mSquareDistance) {
                         mKeyPageInfo = &info;
                     }
                 }
@@ -6875,8 +6875,8 @@ void GameEventScript::FindKeyPage(Manager* manager, const atn::SimpleArray<gs::N
                     }
                     if (canStart && CanAct(player) && !IsKeyDisabled()) {
                         infos[i].mFlags |= EventPageInfo::FLAG_KEY;
-                        infos[i].mLength = squareDistance;
-                        if (mKeyPageInfo == 0 || squareDistance < mKeyPageInfo->mLength) {
+                        infos[i].mSquareDistance = squareDistance;
+                        if (mKeyPageInfo == 0 || squareDistance < mKeyPageInfo->mSquareDistance) {
                             mKeyPageInfo = &infos[i];
                         }
                     }

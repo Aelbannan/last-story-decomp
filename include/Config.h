@@ -25,7 +25,7 @@ struct CharaPadData {
         ACTION_SHOOT = 6,
         ACTION_GUARD = 7,
         ACTION_ATTRACT_HATE = 8,
-        ACTION_CHARGE = 9,
+        ACTION_CHARGE = 9,               // KEY_A or KEY_C, after SetConfig::WIND_KEY_
         ACTION_REPLAY = 11,
         ACTION_CAMP_MENU = 16,
         ACTION_ROLL_BACK = 17,           // the camera turns behind the player

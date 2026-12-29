@@ -3,6 +3,10 @@
 #include "EventHookList.h"
 #include "MP/Manager2.h"
 
+// The file name is a stand-in, the real one is not known. The code stands behind the __sinit of MP/PacketPackMP.cpp,
+// which ends that file, and MP/Popup.cpp has the constants 0.0f and 1.0f of this one again, so it had a file of its
+// own.
+
 void KillSlotChara(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
         EventHookList::GetInstance()->SetEnabled(0);
