@@ -660,7 +660,7 @@ config.libs.append({
         Object(Matching, "atn/D2A_Reference.cpp"),
         Object(Matching, "atn/D2A_Window.cpp"),
         Object(Matching, "atn/GameMessageWindow.cpp"),
-        Object(NonMatching, "atn/MemoryManager.cpp"),
+        Object(Matching, "atn/MemoryManager.cpp"),
         Object(Matching, "atn/DLAllocator.cpp"),
         Object(Matching, "atn/Font.cpp"),
         Object(Matching, "atn/LH_Efp.cpp"),
